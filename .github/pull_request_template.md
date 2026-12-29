@@ -1,14 +1,26 @@
+Fixes #
+
+<!-- The task this pull request does. It must be a task you claimed with /claim; without it the pull request is closed. -->
+
 ## What this changes
 
-<!-- What it fixes or adds, in a sentence or two. Link the issue if there is one. -->
+<!-- A sentence or two. -->
+
+## Before and after
+
+<!-- A change people can see: a picture before and one after, only the Trindle window, sample data. Otherwise write "Nothing to see". -->
 
 ## Checked
 
-- [ ] `cargo test --release` passes
-- [ ] `cargo clippy --release -- -D warnings` passes
+- [ ] `cargo test --release --locked` passes on my machine
+- [ ] `cargo clippy --release --locked -- -D warnings` passes on my machine
 - [ ] The change has a test that fails without it
 - [ ] It follows [docs/how-trindle-is-built.md](../docs/how-trindle-is-built.md)
 - [ ] Anything in it written by someone else is named below, with its source and licence
+
+## The check in a new chat
+
+<!-- Paste what the new chat reported when it followed CHECK.md. -->
 
 ## Contributor agreement
 
@@ -18,6 +30,4 @@ If this is your first pull request to Trindle, the CLA check will ask you to pos
 
 > I have read the Trindle contributor copyright assignment (CLA-v1.md) and I hereby assign my copyright in my contributions as it sets out.
 
-You sign once. It covers later pull requests. A check in another Trindle repository may ask once more; that repeats the agreement and changes nothing.
-
-See [CONTRIBUTING.md](../CONTRIBUTING.md). An accepted change is redone in Trindle's own working copy and credited to you with a Co-authored-by line.
+You sign once. It covers later pull requests. See [START-HERE.md](../START-HERE.md) and [CONTRIBUTING.md](../CONTRIBUTING.md). A yes from the maintainer is a squash merge, credited to you.

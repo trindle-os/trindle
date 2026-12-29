@@ -30,3 +30,9 @@ jobs:
           pinned=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
           rustup toolchain install "$pinned" --profile minimal --component clippy
           rustup run "$pinned" cargo clippy --release --locked -- -D warnings
+      - name: Contributor rules
+        run: |
+          apt-get install -y --no-install-recommends jq shellcheck
+          tools/contrib/tests/rules-test.sh
+          LC_ALL=C.UTF-8 tools/contrib/tests/rules-test.sh
+          shellcheck -x -e SC2016 tools/contrib/*.sh tools/contrib/tests/*.sh

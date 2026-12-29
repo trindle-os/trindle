@@ -1,8 +1,22 @@
 # Contributing
 
+**Build Trindle's code without knowing how to code, with your own AI assistant writing it.** You choose the job and try the result. [START-HERE.md](START-HERE.md) has the steps.
+
 Thank you for being interested in Trindle. It is free software and you are free to use it, change it and fork it under the terms of the [licence](LICENSE).
 
+## Changes to the code
+
+Pull requests are welcome on GitHub. Every change starts from a task: read [START-HERE.md](START-HERE.md) for how to find one, claim it and send it. Your AI helper reads the same rules in [AGENTS.md](AGENTS.md).
+
+- Keep one task to a pull request, and link it with `Fixes #123`.
+- Run `cargo test --release --locked` and `cargo clippy --release --locked -- -D warnings` before you send it. Each pull request is checked by them again, and CodeRabbit reviews it.
+- Sign the contributor agreement before your change can be taken. See "Contributor agreement" below.
+- A change is taken when it matches how Trindle is built, described in [docs/how-trindle-is-built.md](docs/how-trindle-is-built.md). One that goes another way is declined with a reason, and forking Trindle for that is welcome.
+- When the maintainer says yes, the pull request is squash merged here: one commit on main, credited to you as its author.
+
 ## Reporting a bug
+
+Building Trindle needs only a GitHub account, and problems and ideas can go to either place: [a GitHub issue](../../issues/new/choose), or Buildmorphic, which needs no GitHub account.
 
 Report bugs at [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) and ask questions on the [Buildmorphic community](https://trindle-community.buildmorphic.com).
 
@@ -15,15 +29,7 @@ A useful report says:
 
 The ring has a **Report a problem** button that writes this up for you. It shows exactly what the report holds, blanks out your name and home folder, and sends nothing by itself.
 
-## Changes to the code
-
-Pull requests are welcome on GitHub. Open an issue first, or say in the pull request what it fixes or adds, so nobody builds something that cannot be taken.
-
-- Keep one change to a pull request, small enough to read in one sitting.
-- Run `cargo test --release` and `cargo clippy --release -- -D warnings` before you send it. Each pull request is checked by them again.
-- Sign the contributor agreement before your change can be taken. See "Contributor agreement" below.
-- The maintainers read your change, and when it is taken, put it into Trindle's own working copy and publish it from there, so the history here stays one line. Your change is credited to you in that commit with a Co-authored-by line.
-- A change is taken when it matches how Trindle is built, described in [docs/how-trindle-is-built.md](docs/how-trindle-is-built.md). One that goes another way is declined with a reason, and forking Trindle for that is welcome.
+Translations and ideas are welcome on the community too.
 
 ## Contributor agreement
 
@@ -39,7 +45,7 @@ If you contribute for a company or a university, or your employer may own what y
 
 If you are under 18, do not sign. Report bugs and ideas instead.
 
-Your GitHub username, account number and the date are kept on a public branch. When a change is taken, your name and email are made public in the Co-authored-by line.
+Your GitHub username, account number and the date are kept on a public branch. When a change is merged, the commit names you as its author, with the name and email your commits carry.
 
 ## Security problems
 
