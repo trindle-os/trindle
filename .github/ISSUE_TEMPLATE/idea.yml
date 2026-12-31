@@ -1,5 +1,5 @@
 name: Suggest an idea
-description: Something Trindle could do
+description: "Something Trindle could do. AI is welcome."
 labels: ["idea"]
 body:
   - type: textarea

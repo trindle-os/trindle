@@ -1,5 +1,5 @@
 name: Report a problem
-description: Something in Trindle does not work as it should
+description: "Something in Trindle does not work as it should. AI is welcome."
 labels: ["report"]
 body:
   - type: textarea

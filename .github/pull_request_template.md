@@ -1,5 +1,7 @@
 Fixes #
 
+<!-- AI is welcome: an assistant may write the code, under the rules in AGENTS.md. -->
+
 <!-- The task this pull request does. It must be a task you claimed with /claim; without it the pull request is closed. -->
 
 ## What this changes

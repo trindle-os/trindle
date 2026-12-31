@@ -6,6 +6,8 @@ Thank you for being interested in Trindle. It is free software and you are free 
 
 ## Changes to the code
 
+**AI is welcome.** Use your own AI assistant for any of the work; it follows the rules in [AGENTS.md](AGENTS.md).
+
 Pull requests are welcome on GitHub. Every change starts from a task: read [START-HERE.md](START-HERE.md) for how to find one, claim it and send it. Your AI helper reads the same rules in [AGENTS.md](AGENTS.md).
 
 - Keep one task to a pull request, and link it with `Fixes #123`.

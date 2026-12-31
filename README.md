@@ -3,7 +3,9 @@
 
 <div align="center">
 
-<img src="docs/images/banner.png" width="1280" alt="Trindle: a small desktop in one circle, for Debian">
+<img src="docs/images/banner.png" width="1280" alt="Trindle: a small desktop, ring or bar, for Debian">
+
+<a href="START-HERE.md"><img src="docs/images/ai-welcome.png" width="600" alt="AI Contributions Welcome"></a>
 
 [![Version](https://img.shields.io/badge/version-0.9.5-fbc711?style=flat-square&labelColor=18181b)](CHANGELOG.md)
 [![Licence](https://img.shields.io/badge/licence-GPL--3.0--or--later-fbc711?style=flat-square&labelColor=18181b)](LICENSE)
@@ -28,19 +30,19 @@ Trail, such as the Asus T100). The stick starts on those too, and Trindle instal
 on a whole disk there; it cannot be installed beside another system on them. This
 has been tried in a virtual machine, not yet on such a computer.
 
-<img src="docs/img/sell-ring.jpg" width="900" alt="The ring open with All apps: the favourites round the middle and every other app round the outside, in pieces for System, Internet, Office, Graphics, Sound and video, and Utilities">
+<img src="docs/img/ring-desktop.png" width="520" alt="The ring: a few favourite apps round it, rows of round buttons for tools, sound and power in the middle, and the time and date">
 
 </div>
 
 Comments are stripped from the published code to keep it lean.
 
-Trindle is a desktop with just one ring. It is written in Rust, down to the compositor that puts
-every window on the screen, with Debian 13 underneath. Nothing sits on the
-screen while you work but your windows and the wallpaper: no bar, no dock, no
-menu button. Click at the very edge of the screen, or press Super, and
-the ring opens in the middle of the screen, your programs round it and the
-clock in the middle. Start what you want and it opens as a normal window, like
-anywhere else. Close the ring and the screen is yours again.
+Trindle is a desktop with a ring or a bar, whichever suits you. It is written in Rust, down to the
+compositor that puts every window on the screen, with Debian 13 underneath. With the ring, nothing
+sits on the screen while you work but your windows and the wallpaper: click at the very edge of the
+screen, or press Super, and the ring opens in the middle, your programs round it and the clock in the
+centre. With the bar, a menu, your favourites, a button for each open window, tools and the clock sit
+along the foot of the screen. The choice is made on the first screen of the USB stick or while
+installing, and can be changed in Settings.
 
 It is built for a cursor and a fingertip, and once the optional voice extra is
 added in Settings you can open an app by saying its name, understood on the
@@ -48,8 +50,20 @@ machine itself with nothing sent anywhere.
 
 Free, open source, and no account, no telemetry and no company behind a login.
 
+## New in beta 5
+
+**Install beta 5 fresh from the new image** rather than updating beta 4.
+
+- A bar can be used in place of the ring.
+- An app in its sandbox that wants to record asks first, and one that will not open in its sandbox asks whether to turn the sandbox off for that app.
+- Changes that let another program act for you ask for the administrator password every time, in Trindle's own box, which says what it is for.
+- Up to nine desktops, and a main screen can be chosen.
+- Debian's own apps are in Apps beside Flathub and AppImageHub.
+
+The full list is in the [changelog](CHANGELOG.md).
+
 <div align="center">
-<img src="docs/img/sell-windows.jpg" width="900" alt="The ring open with four windows running: Firefox, Thunderbird, Folders and Writer, each a tab along the bottom of the outer ring">
+<img src="docs/img/bar-desktop.jpg" width="900" alt="The bar with its menu open: a volume slider and a line of letters on the left, the apps beside them, and along the foot the menu button, favourites, tools and the clock">
 </div>
 
 ## How it works
@@ -63,6 +77,7 @@ Free, open source, and no account, no telemetry and no company behind a login.
 | | |
 | --- | --- |
 | **The ring** | Open windows, favourites, everything else under All apps, the clock, and round buttons for sound, Bluetooth, Wi-Fi, brightness and battery. Opens with a click at the very edge of the screen, a double click on the empty desktop, or Super. |
+| **The bar** | In place of the ring: a menu that rises out of it, favourites, a button for each open window, tools, the battery, notifications and the clock. |
 | **Quick panels** | Press a button and a page opens in the middle of the ring: volume and microphone, Bluetooth pairing, Wi-Fi with a password box, brightness, battery and power modes. |
 | **Tools in the ring** | Round buttons in the middle of the ring for Settings, Apps, Activity, Drives, Screenshot, the clipboard, notifications, the magnifier, the eye dropper and Report a problem, and the tray icons of other programs. At most four tray icons show; a button opens the rest. |
 | **Apps** | Flathub apps, AppImages, Debian's own, software sources, and backups of app settings you can carry to another computer. |
@@ -77,7 +92,7 @@ Free, open source, and no account, no telemetry and no company behind a login.
 
 ## Quick start
 
-Trindle comes as an installation image, built from `tools/iso/`. Write it to a USB stick, start the computer from it and press **Install Trindle**. Nothing else is needed; the steps are below. Once installed, click at the very edge of the screen, or press Super, and the ring opens.
+Trindle comes as an installation image, built from `tools/iso/`. Write it to a USB stick, start the computer from it and press **Install Trindle**. Nothing else is needed; the steps are below. Once installed with the ring, click at the very edge of the screen, or press Super, and the ring opens.
 
 ## Installing
 
@@ -344,6 +359,8 @@ Only the programs listed under [How it is put together](#how-it-is-put-together)
 Software sources you add yourself are other people's programs. They come from a signed apt repository that apt checks.
 
 ## Contributing
+
+**AI is welcome.** Build Trindle with your own AI assistant, no coding knowledge needed: [START-HERE.md](START-HERE.md). The rules for assistants are in [AGENTS.md](AGENTS.md).
 
 Report bugs at [trindle.buildmorphic.com/report](https://trindle.buildmorphic.com/report) and ask questions on the [Buildmorphic community](https://trindle-community.buildmorphic.com). Trindle is free to fork. See [CONTRIBUTING.md](CONTRIBUTING.md). Contact: [distro@trindle.org](mailto:distro@trindle.org).
 

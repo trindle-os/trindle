@@ -1,5 +1,7 @@
 # Rules for AI helpers working on Trindle
 
+People are welcome to build Trindle with their AI assistants. These are the rules for doing it.
+
 Read [START-HERE.md](START-HERE.md) and [docs/how-trindle-is-built.md](docs/how-trindle-is-built.md) before changing anything. A change that goes against them is closed.
 
 ## Before anything else: can this computer build and try Trindle?

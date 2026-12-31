@@ -1,6 +1,6 @@
 # Build Trindle's code without knowing how to code
 
-Your own AI assistant (Claude Code, Codex or another) writes the code. You choose the job and try the result.
+**AI is welcome here.** Your own AI assistant (Claude Code, Codex or another) writes the code. You choose the job and try the result.
 
 1. **Pick a job** from the [issues labelled `ready`](../../issues?q=is%3Aopen+label%3Aready). `good first task` is a good place to begin.
 2. **Claim it:** comment `/claim` on the issue.
