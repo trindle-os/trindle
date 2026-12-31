@@ -1,5 +1,4 @@
-//! The Games page's system steps: the kernel's slowing of split-lock
-//! programs, and the drive games are kept on (common/games.rs).
+//! The Games page's system steps.
 
 use std::path::Path;
 

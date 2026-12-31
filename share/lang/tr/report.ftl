@@ -2,20 +2,19 @@
 # machine translated (Turkish), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = Sorun bildir
+report-title-note = Sorun bildir veya geri bildirim gönder
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = Bir şeyler ters gitti. Rapor gönderilsin mi?
+report-title-crash = Çökme raporu
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = Bu, yazdıklarınızı, bilgisayarınızın ayrıntılarını, bu açılışın hatalarını ve Trindle'ın günlüğünü gönderir. Trindle'ın topladıklarından adlar ve adresler (e-posta, ağ, Wi-Fi) çıkarılır. Dosya adları ve web adresleri günlük satırlarında yine de görünebilir. Dosyalarınızı ve parolalarınızı göndermez.
+report-summary = Yazılanları, bilgisayar ayrıntılarını, geçerli açılışın hatalarını ve Trindle'ın günlüğünü gönderir. Trindle'ın topladıklarından adlar ve adresler (e-posta, ağ, Wi-Fi) çıkarılır. Dosya adları ve web adresleri günlük satırlarında yine de görünebilir. Dosyalar ve parolalar gönderilmez.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = Ne oldu?
+report-what-doing = Ayrıntılar
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = Hangi uygulama?
+report-app-box = Uygulama
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = Emin değilim
@@ -54,28 +53,28 @@ report-save = Kaydet
 report-not-taken = Raporlar henüz gönderilemiyor.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = Denetleniyor.
+report-checking = Denetleniyor…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = Aynı anda çok fazla rapor var.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = Bağlantı bekleniyor.
+report-waiting = Bağlantı bekleniyor
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = Bağlantı bekleniyor. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = Gönderildi. Teşekkürler.
+report-sent = Gönderildi
 
 # Under the typing box while the report is being posted.
-report-sending = Gönderiliyor.
+report-sending = Gönderiliyor…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Downloads/{ $name } olarak kaydedildi.
+report-saved-as = Downloads/{ $name } olarak kaydedildi
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = Buildmorphic kullanıcı adınızı yazın, e-posta adresinizi değil. @ kullanmayın.
+report-no-at = E-posta adresi değil, bir Buildmorphic kullanıcı adı girin (@ olmadan).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = Kullanıcı adı 2 ile 31 karakter uzunluğunda olmalı; küçük harf, rakam ya da tire kullanılabilir.
@@ -117,16 +116,16 @@ report-answered = Sunucu şu kodu gönderdi: { $code }.
 report-say-more = Ne olduğu hakkında birkaç sözcük daha yazın.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = Günlük okunuyor.
+report-reading-log = Günlük okunuyor…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = Rapora eklenecek günlük yok, bu yüzden gönderilemez. Bunun yerine kaydedin.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = İsteğe bağlı resim. Yalnızca proje sahibi görür.
+report-picture-line = İstenirse bir resim ekleyin. Yalnızca proje sahibi görür.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = PNG resmi seç
+report-picture-choose = PNG seç
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = Ekran görüntüsü al
@@ -135,15 +134,15 @@ report-picture-shot = Ekran görüntüsü al
 report-picture-remove = Resmi kaldır
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = Resminiz, { $width } x { $height }
+report-picture-name = Resim, { $width } x { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = PNG resmi seç
+report-picture-choose-title = PNG seç
 
 report-picture-filter = PNG resimleri
 
 # Under the picture while it is being read.
-report-picture-reading = Okunuyor.
+report-picture-reading = Resim okunuyor…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = Ekran görüntüsü alınamadı.
@@ -159,12 +158,9 @@ report-picture-too-large = Resim çok büyük. En fazla { $side } piksel genişl
 
 report-picture-damaged = Resim bozuk.
 
-report-picture-unreadable = Okunamadı.
+report-picture-unreadable = Trindle resmi okuyamadı.
 
-report-sent-as-bug = Gönderildi. Hata raporu numaranız { $number }. Teşekkürler.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle beta aşamasında. Raporlar anonimdir: adlar, e-posta adresleri ve ev klasörleri çıkarılır. Kullanıcı adı isteğe bağlıdır.
+report-sent-as-bug = { $number } numaralı hata raporu olarak gönderildi
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic kullanıcı adı (isteğe bağlı)

@@ -1,6 +1,4 @@
 //! Restore backups (`*.fmpack`) and app lists made by Flat, in Flat's own order.
-//! Input is untrusted: IDs, remotes, checksums and paths are validated before
-//! use, and all of a backup that is put on the disk goes through `put_back`.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -26,7 +24,6 @@ pub struct FlatApp {
     pub name: String,
     remote: String,
     branch: Option<String>,
-
     pub settings: Option<Settings>,
 }
 
@@ -36,9 +33,7 @@ pub struct FlatFile {
     pub apps: Vec<FlatApp>,
     remotes: Vec<(String, String)>,
     global_override: bool,
-
     pub trindle: bool,
-
     left_out: Vec<String>,
 }
 
@@ -47,7 +42,6 @@ pub(super) fn names_not_valid(n: usize) -> String {
 }
 
 impl FlatFile {
-
     pub fn addresses(&self) -> Vec<&str> {
         self.remotes.iter().filter(|r| r.0 != "flathub" && self.apps.iter().any(|a| a.remote == r.0)).map(|r| r.1.as_str()).collect()
     }
@@ -57,10 +51,10 @@ impl FlatFile {
 }
 
 pub(super) fn valid_id(id: &str) -> bool {
-
     let parts: Vec<&str> = id.split('.').collect();
     id.len() <= 255
         && parts.len() >= 3
+        && !crate::store::boxed::docs::is_ours(id)
         && id.chars().next().is_some_and(|c| c.is_ascii_alphabetic())
         && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_'))
 }
@@ -158,7 +152,6 @@ fn packed_apps(json: &Value, left: &mut Left) -> Vec<Packed> {
     let mut packed: Vec<Packed> = Vec::new();
     for a in json["apps"].as_array().cloned().unwrap_or_default() {
         let Some(id) = text(&a["id"]).filter(|i| valid_id(i)) else {
-
             if json["list"].as_array().is_none() {
                 left.bad_names += 1;
             }
@@ -199,7 +192,6 @@ fn listed_apps(json: &Value, is_pack: bool, packed: Vec<Packed>, left: &mut Left
                 if apps.iter().any(|a| a.id == id) {
                     continue;
                 }
-
                 let named = text(&e["remote"]);
                 if named.is_some_and(|r| !valid_remote(r)) {
                     left.left_out.push(t!("store-flat-source-name", name = text(&e["name"]).unwrap_or(id).chars().take(NAME_MOST).collect::<String>()));
@@ -207,7 +199,6 @@ fn listed_apps(json: &Value, is_pack: bool, packed: Vec<Packed>, left: &mut Left
                 }
                 let remote = named.unwrap_or("flathub");
                 let pack = packed.iter().find(|p| p.0 == id);
-
                 let wanted = pack.is_some() && (e.get("keep").is_none() || e["keep"].as_bool() == Some(true));
                 apps.push(FlatApp {
                     id: id.to_string(),
@@ -233,12 +224,10 @@ pub struct Outcome {
     pub already: usize,
     pub settings: usize,
     pub failed: Vec<String>,
-
     pub behind: Vec<String>,
 }
 
 impl Outcome {
-
     fn fail(&mut self, what: &str, why: &str) {
         let (words, behind) = super::refusal::apart(why);
         self.failed.push(t!("store-flat-failed-because", what = what, why = super::refusal::because(&words)));
@@ -246,12 +235,18 @@ impl Outcome {
     }
 }
 
-fn run(args: &[&str]) -> Result<String, String> {
+pub(super) fn run(args: &[&str]) -> Result<String, String> {
+    refused(args)?;
     ended(crate::common::run::parsed(&mut Command::new(args[0])).args(&args[1..]))
 }
 
 fn run_gently(args: &[&str]) -> Result<String, String> {
+    refused(args)?;
     ended(crate::common::run::parsed(crate::common::gentle::program(&mut Command::new(args[0]))).args(&args[1..]))
+}
+
+fn refused(args: &[&str]) -> Result<(), String> {
+    if crate::common::run::flatpak_off(args) { Err(t!("store-flat-no-flatpak").to_string()) } else { Ok(()) }
 }
 
 fn ended(program: &mut Command) -> Result<String, String> {
@@ -297,7 +292,6 @@ fn user_remote(name: &str, recorded: Option<&str>, ticked: bool) -> Result<Strin
         return Ok(local);
     }
     let url = address_for(name, recorded, &system, ticked)?;
-
     let key = format!("{SYSTEM_REPO}/{name}.trustedkeys.gpg");
     let key = Some(key).filter(|k| Path::new(k).is_file());
     let args = remote_add_argv(&local, &url, key.as_deref());
@@ -311,7 +305,6 @@ pub(super) fn remote_add_argv(name: &str, url: &str, key: Option<&str>) -> Vec<S
     if let Some(key) = key {
         args.push(format!("--gpg-import={key}"));
     }
-
     args.push("--".into());
     args.push(name.to_string());
     args.push(url.to_string());
@@ -319,15 +312,14 @@ pub(super) fn remote_add_argv(name: &str, url: &str, key: Option<&str>) -> Vec<S
 }
 
 pub(super) fn install_argv(remote: &str, what: &[String]) -> Vec<String> {
-
     let mut args = vec!["flatpak".to_string(), "install".into(), "--user".into(), "--noninteractive".into(), "-y".into(), "--".into(),
                         remote.to_string()];
     args.extend(what.iter().cloned());
     args
 }
 
-fn installed(id: &str) -> bool {
-    crate::common::run::parsed(&mut Command::new("flatpak")).args(["info", id]).stdout(Stdio::null()).stderr(Stdio::null())
+pub(super) fn installed(id: &str) -> bool {
+    crate::common::flatpak_on::installed() && crate::common::run::parsed(&mut Command::new("flatpak")).args(["info", id]).stdout(Stdio::null()).stderr(Stdio::null())
         .status().is_ok_and(|s| s.success())
 }
 
@@ -364,7 +356,6 @@ fn put_settings_back(file: &FlatFile, app: &FlatApp, s: &Settings, work: &Path) 
 }
 
 pub(super) fn settings_into(file: &FlatFile, app: &FlatApp, s: &Settings, work: &Path, var_app: &Path) -> Result<(), String> {
-
     let blob = put_back::taken_out(&file.path, &s.blob, work)?;
     let blob_s = blob.to_string_lossy().to_string();
     let result = (|| {
@@ -383,7 +374,6 @@ pub(super) fn settings_into(file: &FlatFile, app: &FlatApp, s: &Settings, work: 
             return Err(put_back::outside().to_string());
         }
         std::fs::create_dir_all(var_app).map_err(|e| e.to_string())?;
-
         let own = var_app.join(&app.id);
         let aside = var_app.join(crate::common::files::spare_name(std::ffi::OsStr::new(&app.id), 0));
         let kept = std::fs::rename(&own, &aside).is_ok();
@@ -453,6 +443,10 @@ fn overrides_back(pack: &Path, member: &str, to: &Path) -> Result<bool, String> 
 pub fn restore(file: &FlatFile, ticked: bool, say: impl Fn(String, Option<(usize, usize)>)) -> Outcome {
     let mut out = Outcome::default();
     out.failed.extend(file.left_out.iter().cloned());
+    if !crate::common::flatpak_on::installed() {
+        out.failed.push(t!("store-flat-no-flatpak").to_string());
+        return out;
+    }
     let Ok(work) = crate::common::files::private_temp("trindle-flat") else {
         out.failed.push(t!("store-flat-nowhere").to_string());
         return out;
@@ -471,7 +465,6 @@ pub fn restore(file: &FlatFile, ticked: bool, say: impl Fn(String, Option<(usize
     for (i, app) in file.apps.iter().enumerate() {
         let at = i + 1;
         if installed(&app.id) {
-
             out.already += 1;
             continue;
         }
@@ -510,7 +503,6 @@ pub fn restore(file: &FlatFile, ticked: bool, say: impl Fn(String, Option<(usize
 }
 
 pub fn summary(out: &Outcome) -> String {
-
     let mut sentences = vec![t!("store-flat-summary-installed", n = out.installed)];
     if out.settings > 0 {
         sentences.push(t!("store-flat-summary-settings", n = out.settings));
@@ -518,13 +510,11 @@ pub fn summary(out: &Outcome) -> String {
     if out.already > 0 {
         sentences.push(t!("store-flat-summary-already", n = out.already));
     }
-    let mut line = sentences.join(" ");
     if !out.failed.is_empty() {
-        let list = out.failed.join(", ");
-        let list = if list.ends_with('.') { list } else { format!("{list}.") };
-        line.push(' ');
-        line.push_str(&t!("store-flat-summary-failed", list = list));
+        let list = crate::common::words_list::names(&out.failed);
+        sentences.push(t!("store-flat-summary-failed", list = list.trim_end_matches('.')));
     }
+    let line = crate::common::words_list::sentences(&sentences);
     super::refusal::with_behind(&line, &out.behind)
 }
 
@@ -537,6 +527,7 @@ mod tests {
         assert!(valid_id("com.brave.Browser"));
         assert!(!valid_id("-rf.brave.Browser"));
         assert!(!valid_id("brave.Browser"));
+        assert!(!valid_id("org.trindle.box.probe_0a1b"), "a box's name at the portals");
         assert!(!valid_remote("../x"));
         assert!(valid_branch("stable"));
         assert!(!valid_branch("a/b"));
@@ -560,7 +551,6 @@ mod tests {
             assert!(after_the_end(&args, word), "{word} in {args:?}");
         }
         assert!(!after_the_end(&args, "--gpg-import=/var/lib/flatpak/repo/example.trustedkeys.gpg"), "Trindle's own option is still one");
-
         for (file, text) in [("store/flat.rs", crate::common::source::code(include_str!("flat.rs"))), ("store/backup.rs", crate::common::source::code(include_str!("backup.rs")))] {
             let code = text.split_once("#[cfg(test)]").unwrap().0;
             for word in [["\"inst", "all\""].concat(), ["\"remote", "-add\""].concat()] {
@@ -580,14 +570,11 @@ mod tests {
         std::fs::write(top.join("stage/overrides/global"), "[Context]\nfilesystems=!home;\n").unwrap();
         let pack = top.join("backup.fmpack");
         assert!(Command::new(&tar).arg("-cf").arg(&pack).arg("-C").arg(top.join("stage")).arg("overrides").status().unwrap().success());
-
         let to = top.join("home/overrides/global");
         assert_eq!(overrides_back(&pack, "overrides/global", &to), Ok(false));
         assert_eq!(std::fs::read_to_string(&to).unwrap(), "[Context]\nfilesystems=!home;\n");
-
         assert!(overrides_back(&pack, "overrides/app/org.example.One", &top.join("home/overrides/org.example.One")).is_err());
         assert!(!top.join("home/overrides/org.example.One").exists());
-
         std::fs::write(top.join("blocked"), "").unwrap();
         assert!(overrides_back(&pack, "overrides/global", &top.join("blocked/overrides/global")).is_err());
         let _ = std::fs::remove_dir_all(&top);
@@ -617,7 +604,6 @@ mod tests {
         let nice = nice.to_string_lossy();
         assert_eq!(run(&[&nice]).unwrap().trim(), own, "a short question was started gentle");
         assert_eq!(run_gently(&[&nice]).unwrap().trim(), "19", "long disk work was not");
-
         let code = crate::common::source::code(include_str!("flat.rs")).split_once("#[cfg(test)]").unwrap().0;
         assert_eq!(code.matches("run_gently(&").count(), 2);
         assert!(code.contains("run_gently(&[\"sha256sum\","));
@@ -683,11 +669,9 @@ mod tests {
         let read = read(&f).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(read.apps.iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["com.brave.Browser"], "no app falls back to Flathub");
-
-        let two = ["Trindle skip", "ped 2 apps, because their names weren't valid."].concat();
-        assert_eq!(read.left_out, [two.as_str(), "Notes (because the name of its source is not valid)"]);
-        assert_eq!(names_not_valid(1), ["Trindle skip", "ped 1 app, because its name wasn't valid."].concat());
-
+        let two = ["Trindle skip", "ped 2 apps, because their names can't be used."].concat();
+        assert_eq!(read.left_out, [two.as_str(), "Notes (because the name of its source can't be used)"]);
+        assert_eq!(names_not_valid(1), ["Trindle skip", "ped 1 app, because its name can't be used."].concat());
         let source = crate::common::source::code(include_str!("flat.rs"));
         let restore = source.split_once("pub fn restore(").unwrap().1.split_once("\n}\n").unwrap().0;
         assert!(restore.contains("out.failed.extend(file.left_out.iter().cloned())"));
@@ -700,9 +684,10 @@ mod tests {
         let said = super::summary(&out);
         let parts = [
             t!("store-flat-summary-installed", n = 3), t!("store-flat-summary-settings", n = 2),
-            t!("store-flat-summary-already", n = 1), t!("store-flat-summary-failed", list = two.as_str()),
+            t!("store-flat-summary-already", n = 1), t!("store-flat-summary-failed", list = two.trim_end_matches('.')),
         ];
         assert_eq!(said, parts.join(" "), "each fact once, in order, as its own sentence");
+        assert!(!said.contains(".."), "the key owns the final stop");
         assert!(parts.iter().all(|p| p.ends_with('.')) && ["3", "2", "1"].iter().all(|n| said.contains(n)));
         assert!(!said.contains("; "));
     }
@@ -711,15 +696,12 @@ mod tests {
     fn an_http_remote_over_the_internet_is_added_only_after_the_tick() {
         let system = vec![("fromsystem".to_string(), "http://example.org/repo".to_string())];
         assert_eq!(address_for("example", Some("https://example.com/repo"), &system, false).as_deref(), Ok("https://example.com/repo"));
-
         for (name, recorded) in [("example", Some("http://example.com/repo")), ("fromsystem", None)] {
             assert_eq!(address_for(name, recorded, &system, false), Err(not_secure(name)), "{name}");
             assert!(address_for(name, recorded, &system, true).is_ok(), "{name} ticked");
         }
-
         assert_eq!(address_for("home", Some("http://192.168.1.4/repo"), &system, false).as_deref(), Ok("http://192.168.1.4/repo"));
         assert_eq!(not_secure("example"), "the example source isn't encrypted, so Trindle didn't use it");
-
         assert!(address_for("nowhere", None, &system, false).unwrap_err().contains("doesn't say where it is"));
         assert!(address_for("odd", Some("ftp://example.com/repo"), &system, false).unwrap_err().contains("doesn't say where it is"));
     }

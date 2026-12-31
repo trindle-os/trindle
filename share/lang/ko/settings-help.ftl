@@ -17,13 +17,11 @@ settings-help-area-screen = 화면과 모양
 # Heading of the card of Help topics about magnifying, screen reading and voice.
 settings-help-area-access = 보기와 듣기
 # Heading of the card of Help topics about networks, sound and connected devices.
-settings-help-area-devices = 네트워크, 소리, 기기
+settings-help-area-devices = 네트워크, 소리, 장치
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = 안전하게 지키기
+settings-help-area-safe = 안전
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = 이 컴퓨터
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Trindle이 처음이세요? 환영 페이지부터 보거나, 찾는 내용을 입력하세요.
+settings-help-area-computer = 컴퓨터
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = “{ $typed }”와(과) 맞는 것이 없어요. 더 짧은 단어로 해 보세요.
 # The sentence at the top of Help when a search finds topics; n is how many and typed is what was typed.
@@ -47,8 +45,10 @@ settings-help-search = 도움말 검색
 settings-help-back = { $title }(으)로 돌아가기
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = 도움말을 별도 창에서 보기
+settings-help-program = 도움말 창
 # The hint on that row's button.
 settings-help-program-open = 도움말 열기
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = 도움말을 열 수 없어요.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

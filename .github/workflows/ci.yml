@@ -23,3 +23,10 @@ jobs:
         run: cargo test --release --locked
       - name: Clippy
         run: cargo clippy --release --locked -- -D warnings
+      # A contributor's rustup follows rust-toolchain.toml, so its newer clippy is held to the same rule.
+      - name: Clippy with the pinned toolchain
+        run: |
+          apt-get install -y --no-install-recommends rustup
+          pinned=$(sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$pinned" --profile minimal --component clippy
+          rustup run "$pinned" cargo clippy --release --locked -- -D warnings

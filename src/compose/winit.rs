@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The trial mode that runs the compositor in a window.
 
 use std::{sync::atomic::Ordering, time::Duration};
 
@@ -197,7 +198,6 @@ pub fn run_winit() {
     let Some((mut backend, mut winit)) = open_window() else {
         return;
     };
-
     smithay::backend::renderer::utils::set_early_shm_release(true);
     let output = new_output(&display_handle, backend.window_size());
 
@@ -220,7 +220,6 @@ pub fn run_winit() {
     info!("Initialization completed, starting the main loop.");
 
     let mut pointer_element = PointerElement::default();
-
     let mut host_cursor = CursorIcon::Default;
 
     while state.running.load(Ordering::SeqCst) {
@@ -340,7 +339,6 @@ fn share_dmabuf(
 }
 
 fn start_session(state: &mut Compose<WinitData>, output: &Output, card: Option<DrmNode>) {
-
     if let Some(node) = card {
         let formats = state.backend_data.backend.renderer().egl_context().dmabuf_render_formats().clone();
         state
@@ -363,14 +361,12 @@ fn start_session(state: &mut Compose<WinitData>, output: &Output, card: Option<D
 }
 
 fn resized(state: &mut Compose<WinitData>, size: Size<i32, Physical>) {
-
     let Some(output) = state.space.outputs().next().cloned() else { return };
     state.space.map_output(&output, output.current_location());
     let mode = Mode {
         size,
         refresh: ASSUMED_REFRESH,
     };
-
     output.change_current_state(Some(mode), None, login_scale(size).map(OutputScale::Fractional), None);
     output.set_preferred(mode);
     crate::shell::fixup_positions(&mut state.space, state.pointer.current_location());
@@ -484,7 +480,6 @@ fn render_window(
 fn show_cursor(state: &mut Compose<WinitData>, cursor: &HostCursor, host_cursor: &mut CursorIcon) {
     let backend = &mut state.backend_data.backend;
     backend.window().set_cursor_visible(cursor.visible);
-
     if let Some(icon) = cursor.named.filter(|i| *i != *host_cursor) {
         backend.window().set_cursor(icon);
         *host_cursor = icon;
@@ -498,7 +493,6 @@ fn present(
     has_rendered: bool,
     states: &RenderElementStates,
 ) {
-
     update_primary_scanout_output(
         &state.space,
         output,
@@ -588,7 +582,6 @@ mod tests {
         assert_eq!(compose(Transform::_90, Transform::_90), Transform::_180);
         assert_eq!(compose(Transform::Flipped, Transform::Flipped), Transform::Normal);
         assert_eq!(compose(Transform::Normal, Transform::_270), Transform::_270);
-
         assert_eq!(
             compose(Transform::_90, Transform::Flipped),
             compose(Transform::Flipped, Transform::_270)

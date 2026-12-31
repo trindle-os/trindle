@@ -8,13 +8,13 @@ settings-common-saved = 已保存
 settings-common-done = 完成
 
 # Words that only say "that worked", in lower case and separated by bars. A line saying one of them under a control that has already moved is left out, as the glow says it. Translate each word, and keep the bars.
-settings-common-quiet-words = 已保存|已完成|现在使用中|已更改|已设置|已获取|已添加|已释放|已移除|已存储|已安装|已更新|已加入|已复制|现在是默认|已播放|已发送|已连接|正在连接|开|关|已忘记|在 80% 停止|充到满|登录时启动|已保留，但不启动|已是最新
+settings-common-quiet-words = 已保存|已完成|现在使用中|已更改|已设置|已获取|已添加|已释放|已移除|已存储|已安装|已更新|已加入|已复制|现在是默认|已播放|已发送|已连接|正在连接|开|关|在 80% 停止|充到满|登录时启动|已保留，但不启动|已是最新
 
 # Said beside a button that failed, when nothing more is known.
 settings-common-not-done = 未完成
 
 # Tip of the information button at the top of every Settings page.
-settings-common-about-page = 关于此页面
+settings-common-about-page = 关于页面
 
 # Tip of the information button on a card: { $name } is the card's heading as it is written.
 settings-common-about-card = 关于 { $name }
@@ -25,15 +25,14 @@ settings-common-already-there = { $name } 已存在
 # Under the question when more of the same kind wait: how many more.
 settings-common-same-for-rest-more =
     { $n ->
-       *[other] 对其余的也这样处理（还有 { $n } 个）
+       *[other] 应用到其余项（还有 { $n } 个）
     }
 
 # Label of the switch that answers the same way for all that wait.
-settings-common-same-for-rest = 对其余的也这样处理
+settings-common-same-for-rest = 应用到其余项
 
 # Tip of the button that keeps the one already there.
-# SAFETY: needs a human review before it ships
-settings-common-skip = 跳过并保留现有的
+settings-common-skip = 保留现有的
 
 # Button that replaces the one already there.
 # SAFETY: needs a human review before it ships
@@ -92,7 +91,7 @@ settings-common-not-saved = 无法保存。
 settings-common-no-system-bus = Trindle 无法完成此操作，因为系统的一部分没有响应。请重启电脑，然后重试。
 
 # Red words when an action needs this login's message bus and there is none.
-settings-common-no-session-bus = Trindle 无法完成此操作，因为你的登录会话的一部分没有响应。请注销后重新登录，然后重试。
+settings-common-no-session-bus = 无法完成操作，因为登录会话的一部分没有响应。请注销后重新登录，然后重试。
 
 # Red words when the window for choosing a file or folder could not be opened.
 settings-common-no-chooser = Trindle 无法打开选择文件或文件夹的窗口。请注销后重新登录，然后重试。
@@ -104,7 +103,7 @@ settings-common-why-full = 磁盘已满。
 settings-common-why-read-only = Trindle 现在无法写入磁盘。
 
 # Cause given in red words after an action failed: the part of the system that does it is not running.
-settings-common-why-not-running = 负责此操作的系统部分没有运行。
+settings-common-why-not-running = 负责该操作的服务没有运行。
 
 # Cause given in red words after an action failed: no answer in time.
 settings-common-why-slow = 响应时间过长。请重试。
@@ -114,11 +113,10 @@ settings-common-why-slow = 响应时间过长。请重试。
 settings-common-why-password = 没有输入密码。
 
 # Cause given in red words after an action failed: the account is not allowed.
-# SAFETY: needs a human review before it ships
-settings-common-why-not-allowed = 此账户无法执行该操作。
+settings-common-why-not-allowed = 该账户无权执行该操作。
 
 # Cause given in red words after an action failed: something needed is missing.
-settings-common-why-missing = 这台电脑缺少所需的东西。
+settings-common-why-missing = 电脑缺少所需的东西。
 
 # Red words after an action failed: { $could_not } is what could not be done and { $cause } why.
 settings-common-why-then = { $could_not }{ $cause }
@@ -126,11 +124,11 @@ settings-common-why-then = { $could_not }{ $cause }
 # A list of names ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-and = { $rest }和{ $last }
 
-# What goes between names in a list, before the last two.
-settings-common-list-comma = { "、" }
-
 # Word drawn in the middle of that picture.
 settings-common-ring-name = 圆环
+# Word drawn in the middle of that picture.
+# Shown instead of settings-common-ring-name when the desktop has the bar.
+settings-common-ring-name-bar = 任务栏
 
 # Red words under the charge limit switch when the laptop's firmware door could not be opened; { $error } is the system's reason.
 charge-no-firmware-door = Trindle 无法连接笔记本电脑的充电控制：{ $error }
@@ -139,19 +137,23 @@ charge-no-firmware-door = Trindle 无法连接笔记本电脑的充电控制：{
 charge-firmware-refused = 笔记本电脑不接受充电上限。
 
 # Red words under the charge limit switch on a computer that cannot stop charging early.
-charge-not-allowed = 这台电脑不允许提前停止充电。
+charge-not-allowed = 电脑不允许提前停止充电。
 
 # Red words under the charge limit switch when a battery setting file could not be written; { $path } is the file and { $error } the system's reason.
 charge-could-not-set = 无法设置 { $path }：{ $error }
 
 # Heading of the note, shown by the welcome window and the ring, to someone trying Trindle in a virtual machine.
-graphics-vm-title = 在虚拟机中试用 Trindle
+graphics-vm-title = 虚拟机
 
 # Note to someone in a virtual machine that has 3D graphics; { $machine } is the machine's name.
 graphics-vm-body-fast = Trindle 正在 { $machine } 中运行。它在那里运行良好，但虚拟机永远不如真实电脑那样快速流畅，所以请在真实硬件上评判它的速度。
 
 # Note to someone in a virtual machine without 3D graphics; { $machine } is the machine's name.
-graphics-vm-body-slow = Trindle 正在没有 3D 图形的 { $machine } 中运行。处理器必须绘制通常由图形芯片绘制的一切。窗口、视频和网页会比在真实电脑上慢，所以 Trindle 省去了动画。如果运行它的电脑支持，请在虚拟机的显示设置中开启 3D 加速，效果会明显改善。如果把 Trindle 安装在真实电脑上，则不存在这些问题。
+graphics-vm-body-slow = Trindle 正在没有 3D 图形的 { $machine } 中运行。通常由图形芯片绘制的一切都由处理器绘制，所以窗口、视频和网页会比在真实电脑上慢，Trindle 也省去了动画。如果主机支持，请在虚拟机的显示设置中开启 3D 加速，效果会明显改善。真实电脑不受影响。
+# Short note for the notification card, which cuts long words; { $machine } is the machine's name.
+graphics-vm-notice-fast = 正在 { $machine } 中运行。虚拟机比真实电脑慢，请在真实硬件上评判速度。
+graphics-vm-notice-slow = 正在没有 3D 图形的 { $machine } 中运行，所以较慢。请在虚拟机的显示设置中开启 3D 加速。
 
-
+# A list of choices ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-or = { $rest }或{ $last }
+settings-common-desktop-only = 从桌面打开后才能更改

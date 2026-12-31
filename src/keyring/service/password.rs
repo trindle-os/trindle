@@ -1,4 +1,4 @@
-//! Calls that carry a password or a secret to a program: the portal, a password change and an unlock.
+//! Calls that carry a password or a secret to a program.
 
 use std::io::Write;
 use std::collections::{BTreeMap, HashMap};
@@ -22,7 +22,6 @@ fn typed_password(bytes: &[u8]) -> Option<Zeroizing<String>> {
 }
 
 impl Keyring {
-
     pub(super) fn retrieve_secret(&self, msg: &Message, asked: &mut Option<Asked>) -> Result<(), Fault> {
         let (_, app_id, fd, _): (OwnedObjectPath, String, zbus::zvariant::OwnedFd, HashMap<String, OwnedValue>) =
             args(msg, "h")?;
@@ -105,7 +104,6 @@ impl Keyring {
         {
             let mut guard = self.store.borrow_mut();
             let s = guard.as_mut().ok_or_else(|| fault(NO_SUCH, "There is no keyring yet"))?;
-
             let opened = if s.is_locked() {
                 s.unlock_with_key(old_key)
             } else {
@@ -121,7 +119,6 @@ impl Keyring {
         if was_locked {
             self.lock_changed();
         } else {
-
             self.tell();
         }
         Ok(())
@@ -132,13 +129,11 @@ impl Keyring {
             asked.reply(&());
             return;
         }
-
         if self.working() {
             asked.fail(FAILED, "The keyring is busy with another password");
             return;
         }
         let Some(salt) = self.store.borrow().as_ref().map(Store::salt) else {
-
             let Some(typed) = typed_password(&password) else {
                 asked.fail(INVALID, crate::toolkit::t!("keyring-password-unreadable"));
                 return;
@@ -209,9 +204,8 @@ mod tests {
         // SAFETY: as above, on the descriptor just cloned.
         unsafe { libc::fcntl(std::os::fd::AsRawFd::as_raw_fd(&file), libc::F_SETFL, libc::O_NONBLOCK) };
         let _ = std::io::Write::write(&mut file, &fill);
-        let started = std::time::Instant::now();
-        assert!(!super::give_without_waiting(write, b"secret"));
-        assert!(started.elapsed().as_secs() < 2);
+        let given = crate::common::test_clock::prompt(2000, move || super::give_without_waiting(write, b"secret"));
+        assert_eq!(given, Some(false), "a full pipe was waited on");
         drop(read);
     }
 

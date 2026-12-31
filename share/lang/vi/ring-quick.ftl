@@ -7,12 +7,10 @@ ring-quick-pin = Ghim để giữ lại
 ring-quick-unpin = Bỏ ghim
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = Quên mục này
+ring-quick-forget-one = Gỡ mục
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = Xoá tất cả trừ các mục đã ghim
+ring-quick-forget-all = Gỡ tất cả trừ mục đã ghim
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Loa
@@ -66,7 +64,7 @@ ring-quick-mute = Tắt tiếng
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth đang tắt.
+ring-quick-bt-off = Bluetooth đang tắt
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Đang tìm… Hãy đưa thiết bị vào chế độ ghép nối.
@@ -93,56 +91,34 @@ ring-quick-bt-connecting = Đang kết nối { $name }…
 ring-quick-bt-disconnecting = Đang ngắt kết nối { $name }…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = Không được. Thiết bị đã bật và ở gần chưa?
+ring-quick-bt-failed = Không kết nối được. Kiểm tra thiết bị đã bật và ở gần.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = Không ghép đôi được. Mã không đúng.
+ring-quick-bt-codes = Không ghép đôi được. Các mã không khớp.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = Không ghép nối được. Thiết bị đã ở chế độ ghép nối và ở gần chưa?
+ring-quick-bt-not-paired = Không ghép nối được. Kiểm tra thiết bị đang ở chế độ ghép nối và ở gần.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = Đã ghép nối nhưng chưa kết nối được. Hãy thử lại sau giây lát.
+ring-quick-bt-paired-not-connected = Đã ghép nối nhưng không kết nối được. Thử lại sau giây lát.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = Nhập mã PIN của thiết bị này. Bạn thường tìm thấy mã trong hướng dẫn của thiết bị, hoặc thử 0000.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = Ghép nối
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = Hủy
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Hãy nhập mã này trên thiết bị, rồi nhấn Enter trên đó.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = Thiết bị cũng hiện số này phải không?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = Có, khớp
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = Không
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = Ghép nối với thiết bị này?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi đang tắt.
+ring-quick-wifi-off = Wi-Fi đang tắt
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Đang tìm mạng…
@@ -164,32 +140,33 @@ ring-quick-wifi-join = Tham gia
 ring-quick-wifi-joining = Đang tham gia { $ssid }…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = Mật khẩu đó không đúng.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = Không tham gia được.
+ring-quick-wifi-failed = Không tham gia được. Thử lại.
+ring-quick-wifi-timed-out = Hết thời gian.
+ring-quick-wifi-refused = Bị bộ định tuyến từ chối.
+ring-quick-wifi-weak = Tín hiệu quá yếu.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = Máy này không có pin.
+ring-quick-battery-none = Không có pin
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = Không thể đổi độ sáng của màn hình này từ đây
+ring-quick-brightness-fixed = Không thể đổi độ sáng từ vòng tròn
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Chưa sao chép gì.
+ring-quick-clip-empty = Chưa sao chép gì
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = Một bức ảnh
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Sao chép lại mục này
+ring-quick-clip-again = Sao chép lại
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Lọc
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = Chưa có thông báo nào.
+ring-quick-notes-empty = Không có thông báo
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Quay lại tất cả thông báo
@@ -198,7 +175,7 @@ ring-quick-notes-back = Quay lại tất cả thông báo
 ring-quick-copied = Đã sao chép
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Sao chép để gửi cho trợ lý của bạn
+ring-quick-copy-assistant = Sao chép cho trợ lý
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Đang sạc: đầy sau khoảng { $time }
@@ -262,4 +239,4 @@ ring-quick-title-tray = Biểu tượng khay
 ring-quick-title-shortcuts = Phím tắt
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = Không ngắt kết nối được.
+ring-quick-wifi-leave-failed = Không ngắt kết nối được. Thử lại.

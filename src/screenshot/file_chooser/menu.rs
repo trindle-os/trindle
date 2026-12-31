@@ -10,27 +10,25 @@ use crate::toolkit::ui::App;
 use super::{lent, Act, Chooser, Msg, On, Renaming, Verb};
 
 impl Act {
-
     const ITEM: [Act; 9] = [Act::Rename, Act::Copy, Act::CopyPath, Act::Cut, Act::Paste, Act::NewFolder, Act::Pin, Act::Trash, Act::Delete];
     const ROOM: [Act; 2] = [Act::Paste, Act::NewFolder];
 
     fn line(self, pinned: bool) -> popup::Row {
         match self {
-            Act::Rename => popup::row("document-edit-symbolic", t!("screenshot-chooser-rename")).keys("F2"),
-            Act::Copy => popup::row("edit-copy-symbolic", t!("screenshot-copy")),
+            Act::Rename => popup::row(crate::common::icons::EDIT_ICON, t!("screenshot-chooser-rename")).keys("F2"),
+            Act::Copy => popup::row(crate::common::icons::COPY_ICON, t!("screenshot-copy")),
             Act::Cut => popup::row("edit-cut-symbolic", t!("screenshot-chooser-cut")),
-            Act::Paste => popup::row("edit-paste-symbolic", t!("screenshot-chooser-paste")),
+            Act::Paste => popup::row(crate::common::icons::PASTE_ICON, t!("screenshot-chooser-paste")),
             Act::NewFolder => popup::row("folder-new-symbolic", t!("screenshot-chooser-new-folder")),
-            Act::Trash => popup::row("user-trash-symbolic", t!("screenshot-chooser-trash")),
+            Act::Trash => popup::row(crate::common::icons::UNINSTALL_ICON, t!("screenshot-chooser-trash")),
             Act::Delete => popup::row(lent::SHRED_ICON, t!("screenshot-chooser-delete")).keys("Shift+Delete"),
-            Act::CopyPath => popup::row("edit-copy-symbolic", t!("screenshot-chooser-copy-location")),
-            Act::Pin => popup::row("view-pin-symbolic", if pinned { t!("screenshot-chooser-unpin") } else { t!("screenshot-chooser-pin") }),
+            Act::CopyPath => popup::row(crate::common::icons::COPY_ICON, t!("screenshot-chooser-copy-location")),
+            Act::Pin => popup::row(crate::common::icons::PIN_ICON, if pinned { t!("screenshot-chooser-unpin") } else { t!("screenshot-chooser-pin") }),
         }
     }
 }
 
 impl Chooser {
-
     pub(super) fn acts(&self, on: Option<usize>) -> Vec<Act> {
         match (self.folder().is_some(), on) {
             (true, Some(i)) => Act::ITEM.iter().copied().filter(|a| *a != Act::Pin || self.entries.get(i).is_some_and(|e| e.folder)).collect(),
@@ -42,7 +40,6 @@ impl Chooser {
 
     pub(super) fn open_menu(&mut self, on: Option<usize>, at: (f32, f32), keys: bool) {
         if on.is_none() {
-
             self.chosen = None;
             self.picked.clear();
         }

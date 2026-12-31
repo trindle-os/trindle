@@ -2,13 +2,13 @@
 # machine translated (Simplified Chinese), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }。
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = 开发者：{ $by }。
+store-app-line-by = 开发者：{ $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }，开发者：{ $by }。
+store-app-line-both = { $said }，开发者：{ $by }
 
 # The state beside the dot while the app is being taken off.
 store-app-state-removing = 正在移除
@@ -58,7 +58,7 @@ store-app-stop = 停止
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = 移除
+store-app-remove = 卸载
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = 打开
@@ -79,10 +79,10 @@ store-app-install = 安装
 store-app-website = 网站
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = 此应用没有图片。
+store-app-no-pictures = 没有图片
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle 无法获取这张图片。
+store-app-picture-missed = Trindle 无法获取图片。
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = 正在获取图片…
@@ -132,25 +132,25 @@ store-app-rating-from = { $stars }  来自 { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = 还没有评分。
+store-app-rating-none = 还没有评分
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = 没有可显示的评分。
+store-app-rating-none-offline = 没有可显示的评分
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = 正在查找评分…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = 来自 GNOME 的开放评价服务。
+store-app-rating-source = 来自 GNOME 的开放评价服务
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = 这台电脑没有连接互联网。
+store-app-rating-offline = 电脑没有连接互联网
 
 # Name of the Rating card.
 store-app-rating = 评分
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = 此应用没有介绍。
+store-app-no-description = 没有介绍
 
 # Name of the About card.
 store-app-about = 关于
@@ -159,7 +159,7 @@ store-app-about = 关于
 store-app-review-no-title = 无标题
 
 # Under What people say when nobody has written.
-store-app-people-none = 还没有人评价过这个应用。
+store-app-people-none = 还没有评价
 
 # Under What people say when there is no internet.
 store-app-people-offline = 连接互联网后才能阅读评价。
@@ -169,6 +169,10 @@ store-app-people-looking = 正在加载评价…
 
 # Name of the card of reviews.
 store-app-people = 评价
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }，{ $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = 创建于

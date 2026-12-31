@@ -1,7 +1,4 @@
-//! The lists of advert and bad sites, from HaGeZi. Kept on disk as sorted
-//! 64-bit hashes of the names and mapped into memory, so nearly a million
-//! sites cost a few megabytes of disk cache rather than of the program's own
-//! memory. A site on the list is blocked with every name under it.
+//! The lists of advert and bad sites, from HaGeZi.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -10,11 +7,8 @@ macro_rules! hagezi {
     () => { "cdn.jsdelivr.net" };
     ($list:literal) => { concat!("https://", hagezi!(), "/gh/hagezi/dns-blocklists@latest/wildcard/", $list, "-onlydomains.txt") };
 }
-
 pub const HOST: &str = hagezi!();
-
 pub const THREATS: &str = hagezi!("tif.medium");
-
 pub const SOURCES: [&str; 2] = [hagezi!("multi"), THREATS];
 const MAGIC: &[u8; 8] = b"TRDNSL1\0";
 const HEAD: usize = 24;
@@ -41,7 +35,6 @@ pub fn names(text: &str) -> impl Iterator<Item = String> + '_ {
 
 pub const FLOOR: usize = 10_000;
 pub const CEILING: usize = 5_000_000;
-
 pub const LARGEST: &str = "100M";
 
 pub fn vet(text: &str) -> Result<usize, String> {
@@ -82,7 +75,8 @@ pub struct List {
 }
 
 // SAFETY: the mapping is read-only and never changes while it is held; the
-
+// file is only ever replaced by renaming a new one over it, which leaves
+// this mapping on the old one.
 unsafe impl Send for List {}
 // SAFETY: as above; reads alone are made, from any thread.
 unsafe impl Sync for List {}
@@ -96,7 +90,7 @@ impl List {
             return None;
         }
         // SAFETY: a fresh read-only private mapping of a file we opened; it is
-
+        // checked for failure and unmapped in Drop, and nothing writes to it.
         let at = unsafe { libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ, libc::MAP_PRIVATE, file.as_raw_fd(), 0) };
         if at == libc::MAP_FAILED {
             return None;
@@ -172,7 +166,6 @@ pub fn refresh(dir: &Path) -> Result<u64, String> {
     }
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let data = build(&texts, now);
-
     let tlds = super::resolved::ranked(&texts);
     drop(texts);
     let count = (data.len() - HEAD) as u64 / 8;
@@ -230,7 +223,6 @@ mod tests {
         assert!(!list.blocks("example.com"));
         assert!(!list.blocks("good.example.net"));
         assert!(!list.blocks("test"));
-
         std::fs::write(&path, b"TRDNSL1\0\x05\0\0\0\0\0\0\0").unwrap();
         assert!(List::open(&path).is_none());
         let _ = std::fs::remove_dir_all(&dir);

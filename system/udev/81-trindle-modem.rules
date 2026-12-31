@@ -1,0 +1,9 @@
+# Starts ModemManager once a mobile broadband modem shows up, at start-up or
+# when one is plugged in, so it never runs on a computer that has none (it
+# kept about 13 MB otherwise). After ModemManager's own 80-mm-candidate.rules.
+# A modem is: a device of the kernel's WWAN kind, a QMI or MBIM control port,
+# a WWAN network device, or a serial port made by a modem driver.
+ACTION!="remove", SUBSYSTEM=="wwan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ModemManager.service"
+ACTION!="remove", SUBSYSTEM=="usbmisc", KERNEL=="cdc-wdm*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ModemManager.service"
+ACTION!="remove", SUBSYSTEM=="net", ENV{DEVTYPE}=="wwan", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ModemManager.service"
+ACTION!="remove", SUBSYSTEM=="tty", KERNEL=="ttyUSB*|ttyACM*", ENV{ID_USB_DRIVER}=="option|qcserial|qcaux|sierra|hso|ipw|cdc_acm", TAG+="systemd", ENV{SYSTEMD_WANTS}+="ModemManager.service"

@@ -1,11 +1,4 @@
-//! Tailscale's split DNS: names set in the Tailscale admin console to be
-//! looked up by a server of the network's own ("corp.example to
-//! 10.0.0.53"). Where blocking holds /etc/resolv.conf, Tailscale is told to
-//! leave DNS alone (--accept-dns=false), and then its own server,
-//! 100.100.100.100, keeps only the tailnet's own names and forwards nothing
-//! (Tailscale's dnsConfigForNetmap drops the routes when accept-dns is off).
-//! So trindle-dns asks tailscaled for the routes through its local API and
-//! sends those names to the servers named itself.
+//! Tailscale's split DNS.
 
 use std::io::{Read, Write};
 use std::net::{IpAddr, SocketAddr};
@@ -17,9 +10,7 @@ use serde_json::Value;
 
 pub const SOCKETS: [&str; 2] = ["/run/tailscale/tailscaled.sock", "/var/run/tailscale/tailscaled.sock"];
 const WAIT: Duration = Duration::from_secs(1);
-
 const MOST: usize = 16 * 1024 * 1024;
-
 const WATCH: &str = "/localapi/v0/watch-ipn-bus?mask=24";
 const CONFIG: &str = "/localapi/v0/dns-config";
 
@@ -38,7 +29,6 @@ pub fn routes_at(socket: &Path) -> Option<Vec<Split>> {
     let dns = if status == 200 {
         serde_json::from_slice::<Value>(&body).ok()?
     } else if status == 404 {
-
         let (status, body) = get(socket, WATCH, true)?;
         if status != 200 {
             return None;
@@ -74,7 +64,6 @@ fn get(socket: &Path, path: &str, first_line: bool) -> Option<(u16, Vec<u8>)> {
     let mut s = UnixStream::connect(socket).ok()?;
     s.set_read_timeout(Some(WAIT)).ok()?;
     s.set_write_timeout(Some(WAIT)).ok()?;
-
     s.write_all(format!("GET {path} HTTP/1.0\r\nHost: local-tailscaled.sock\r\n\r\n").as_bytes()).ok()?;
     let end = Instant::now() + WAIT * 3;
     let mut got = Vec::new();
@@ -158,8 +147,8 @@ mod tests {
                     let _ = write!(c, "HTTP/1.0 200 OK\r\nContent-Type: application/json\r\n\r\n{routes}\n");
                 } else if req.starts_with(&format!("GET {WATCH} ")) && !newer {
                     let _ = write!(c, "HTTP/1.0 200 OK\r\n\r\n{{\"Version\":\"1.90.0\",\"NetMap\":{{\"DNS\":{routes}}}}}\n");
-
-                    std::thread::sleep(Duration::from_secs(5));
+                    static HELD: std::sync::OnceLock<crate::common::test_clock::Gate> = std::sync::OnceLock::new();
+                    HELD.get_or_init(Default::default).wait();
                 } else {
                     let _ = write!(c, "HTTP/1.0 404 Not Found\r\n\r\n404 page not found\n");
                 }
@@ -174,9 +163,8 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let want = vec![Split { suffix: "corp.example".into(), servers: vec![addr("10.0.0.53:53")] }];
         assert_eq!(routes_at(&fake_tailscaled(&dir, true)), Some(want.clone()));
-        let t = Instant::now();
-        assert_eq!(routes_at(&fake_tailscaled(&dir, false)), Some(want));
-        assert!(t.elapsed() < Duration::from_secs(2), "the watch is not waited out");
+        let watching = fake_tailscaled(&dir, false);
+        assert_eq!(crate::common::test_clock::prompt(2000, move || routes_at(&watching)), Some(Some(want)), "the watch is not waited out");
         assert_eq!(routes_at(&dir.join("missing.sock")), None);
         let _ = std::fs::remove_dir_all(&dir);
     }

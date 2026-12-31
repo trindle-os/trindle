@@ -7,11 +7,8 @@ settings-region-title = অঞ্চল ও ভাষা
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = ভাষা অঞ্চল দেশ ফরম্যাট তারিখ মুদ্রা language locale country formats date currency
 
-# Help line at the foot of the Region and language page.
-settings-region-help = ভাষা ও ফরম্যাট আপনি পরের বার লগ ইন করলে কার্যকর হয়।
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = দেখতে আবার লগ ইন করুন।
+settings-region-later = বদল দেখতে আবার লগ ইন করুন।
 
 # Shown while the page reads the computer.
 settings-region-looking = খোঁজা হচ্ছে…
@@ -54,12 +51,6 @@ settings-region-language = ভাষা
 # Name of the list of formats and heading of its line.
 settings-region-formats = ফরম্যাট
 
-# Help text of the Language card (the information button).
-settings-region-language-about = ভাষা মেনু ও বার্তার জন্য ব্যবহার হয়। ফরম্যাট ঠিক করে তারিখ, সময়, সংখ্যা, টাকা ও মাপ কীভাবে লেখা হবে, এবং কাগজের আকার। এগুলো অন্য দেশের রীতি মানতে পারে। দুটিই পরের বার লগ ইন করলে কার্যকর হয়।
-
-# Under the Language heading.
-settings-region-language-sub = মেনু ও বার্তা পরের লগইনে বদলায়।
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = একটি তারিখ ও একটি সংখ্যা
 
@@ -72,10 +63,6 @@ settings-region-in-use = এখন ব্যবহারে
 # Heading of the card for installing another language.
 settings-region-add = ভাষা যোগ করুন
 
-# Help text of the Add a language card (the information button).
-# SAFETY: needs a human review before it ships
-settings-region-add-about = আরেকটি ভাষা ইনস্টল করে, যাতে আপনি মেনু বা ফরম্যাটের জন্য তা বেছে নিতে পারেন। একটি ইনস্টল করতে একটু সময় লাগে এবং প্রশাসকের পাসওয়ার্ড লাগে।
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = প্রতিটি ভাষা আগে থেকেই ইনস্টল করা
 
@@ -85,16 +72,15 @@ settings-region-installed = ইনস্টল করা
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] { $n }টি ভাষা ইনস্টল করা আছে।
-       *[other] { $n }টি ভাষা ইনস্টল করা আছে।
+        [one] { $n }টি ভাষা ইনস্টল করা
+       *[other] { $n }টি ভাষা ইনস্টল করা
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = আরেকটি ইনস্টল করুন
+settings-region-install-another = ইনস্টল করার ভাষা
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = এই ভাষা ইনস্টল করুন
+settings-region-install-this = ভাষা ইনস্টল করুন
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = যোগ করার জন্য তৈরি
@@ -102,18 +88,16 @@ settings-region-ready = যোগ করার জন্য তৈরি
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] আপনি আরও { $n }টি ভাষা ইনস্টল করতে পারেন।
-       *[other] আপনি আরও { $n }টি ভাষা ইনস্টল করতে পারেন।
+        [one] আরও { $n }টি ভাষা ইনস্টল করা যায়।
+       *[other] আরও { $n }টি ভাষা ইনস্টল করা যায়।
     }
 
 settings-region-removing = সরানো হচ্ছে
 
 settings-region-removed-done = সরানো হয়েছে
 
-settings-region-remove-language = এই ভাষা সরান
+settings-region-remove-language = ভাষা সরান
 
-settings-region-kept = এই কম্পিউটারের ভাষা
-
-settings-region-kept-about = এই কম্পিউটারে ইনস্টল করা সব ভাষা। যেটি ব্যবহার করছেন সেটি ছাড়া যেগুলো ব্যবহার করেন না সেগুলো সরিয়ে ফেলুন। একটি সরাতে প্রশাসকের পাসওয়ার্ড লাগে।
+settings-region-kept = কম্পিউটারের ভাষা
 
 settings-region-in-use-stays = এটি ব্যবহার হচ্ছে।

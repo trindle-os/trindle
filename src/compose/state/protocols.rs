@@ -1,9 +1,11 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Handlers for the smaller Wayland protocols: activation, decoration, scale, security, screens and the like.
 
 use super::{Compose, Backend, ClientState};
 
 use std::sync::Arc;
 
+use smithay::utils::SERIAL_COUNTER;
 use tracing::warn;
 
 use smithay::{
@@ -59,10 +61,17 @@ impl<BackendData: Backend> XdgActivationHandler for Compose<BackendData> {
 
     fn token_created(&mut self, _token: XdgActivationToken, data: XdgActivationTokenData) -> bool {
         let last_enter = self.seat.get_keyboard().and_then(|k| k.last_enter());
-        match data.serial {
-            Some((serial, seat)) => Seat::from_resource(&seat) == Some(self.seat.clone()) && activation_allowed(true, Some(serial), last_enter),
-            None => false,
+        let Some((serial, seat)) = data.serial else { return false };
+        let given = Seat::from_resource(&seat) == Some(self.seat.clone())
+            && activation_allowed(true, Some(serial), last_enter, SERIAL_COUNTER.next_serial())
+            && seat.client().is_some_and(|c| self.person_is_at(&c));
+        if let Some(client) = seat.client().filter(|_| given) {
+            if crate::trusted::is_own_program(&client) && self.own_press_state.on_bar(serial.into()) {
+                data.user_data.insert_if_missing_threadsafe(|| ChosenPress(std::sync::atomic::AtomicBool::new(true)));
+            }
+            self.token_given(&client, serial.into());
         }
+        given
     }
 
     fn request_activation(
@@ -71,19 +80,51 @@ impl<BackendData: Backend> XdgActivationHandler for Compose<BackendData> {
         token_data: XdgActivationTokenData,
         surface: WlSurface,
     ) {
-
         let own = token_data.client_id.is_some() && token_data.client_id == self.display_handle.get_client(surface.id()).ok().map(|c| c.id());
         let last_enter = self.seat.get_keyboard().and_then(|k| k.last_enter());
-        let current = activation_allowed(own, token_data.serial.map(|(serial, _)| serial), last_enter);
-        if current && token_data.timestamp.elapsed().as_secs() < 10 {
-
-            crate::protocols::windows::WindowsHandler::raise_window(self, surface);
+        let current = activation_allowed(own, token_data.serial.as_ref().map(|(serial, _)| *serial), last_enter, SERIAL_COUNTER.next_serial());
+        let behind = self.find_window(&surface).is_some_and(|w| self.question_window_has_keys(&w));
+        let by_desktop = token_data.client_id.clone().is_none_or(|id| {
+            self.display_handle.backend_handle().get_client_data(id).is_ok_and(|d| d.downcast_ref::<ClientState>().is_some_and(crate::trusted::desktops))
+        });
+        let part = self.display_handle.get_client(surface.id()).is_ok_and(|c| crate::trusted::desktops_own(&c));
+        let showing = self.window_for_surface(&surface);
+        if current && !behind && part && !own && !by_desktop && token_data.timestamp.elapsed() < crate::wm::TOKEN_LIFE {
+            match showing {
+                Some(window) => self.forward_without_keys(&window),
+                None => self.ask_attention(&surface),
+            }
+        } else if current && !behind && token_data.timestamp.elapsed() < crate::wm::TOKEN_LIFE {
+            self.bring_forward(&surface, spend_chosen(&token_data));
+        } else {
+            self.ask_attention(&surface);
         }
     }
 }
 
-fn activation_allowed(own: bool, serial: Option<smithay::utils::Serial>, last_enter: Option<smithay::utils::Serial>) -> bool {
-    !own || serial.zip(last_enter).is_some_and(|(serial, enter)| serial.is_no_older_than(&enter))
+struct ChosenPress(std::sync::atomic::AtomicBool);
+
+pub(crate) fn spend_chosen(token: &XdgActivationTokenData) -> bool {
+    token.user_data.get::<ChosenPress>().is_some_and(|c| c.0.swap(false, std::sync::atomic::Ordering::Relaxed))
+}
+
+fn activation_allowed(own: bool, serial: Option<smithay::utils::Serial>, last_enter: Option<smithay::utils::Serial>, newest: smithay::utils::Serial) -> bool {
+    !own || serial.zip(last_enter).is_some_and(|(serial, enter)| serial.is_no_older_than(&enter) && newest.is_no_older_than(&serial))
+}
+
+impl<BackendData: Backend> Compose<BackendData> {
+    fn person_is_at(&self, client: &Client) -> bool {
+        use smithay::wayland::seat::WaylandFocus;
+        let keys = self.seat.get_keyboard().and_then(|k| k.current_focus()).and_then(|f| f.wl_surface().and_then(|s| s.client()));
+        let on_panel = match self.pointer.current_focus() {
+            Some(crate::focus::PointerFocusTarget::WlSurface(s)) => s.client().as_ref() == Some(client)
+                && self.own_press_state.last_by_hand.as_ref() == Some(&client.id()) && self.space.outputs().any(|o| {
+                smithay::desktop::layer_map_for_output(o).layer_for_surface(&s, smithay::desktop::WindowSurfaceType::ALL).is_some()
+            }),
+            _ => false,
+        };
+        keys.as_ref() == Some(client) || crate::trusted::is_own_program(client) || on_panel
+    }
 }
 
 #[cfg(test)]
@@ -94,10 +135,21 @@ mod activation_tests {
     #[test]
     fn a_program_cannot_bring_itself_back_with_a_token_made_before_the_keyboard_moved() {
         let (old, new) = (Serial::from(5), Serial::from(9));
-        assert!(!activation_allowed(true, Some(old), Some(new)), "a stale own token raised a window");
-        assert!(!activation_allowed(true, None, Some(new)));
-        assert!(activation_allowed(true, Some(new), Some(new)));
-        assert!(activation_allowed(false, Some(old), Some(new)), "a token from the ring or another program was refused");
+        assert!(!activation_allowed(true, Some(old), Some(new), new), "a stale own token raised a window");
+        assert!(!activation_allowed(true, None, Some(new), new));
+        assert!(activation_allowed(true, Some(new), Some(new), new));
+        assert!(activation_allowed(false, Some(old), Some(new), new), "a token from the ring or another program was refused");
+    }
+
+    #[test]
+    fn a_programs_own_token_names_a_press_that_has_been_given_out() {
+        let s = Serial::from;
+        assert!(!activation_allowed(true, Some(s(21)), Some(s(9)), s(20)), "a number not given out yet counted");
+        assert!(activation_allowed(true, Some(s(20)), Some(s(9)), s(20)));
+        assert!(activation_allowed(true, Some(s(3)), Some(s(u32::MAX - 4)), s(5)));
+        assert!(activation_allowed(true, Some(s(u32::MAX)), Some(s(u32::MAX - 4)), s(5)));
+        assert!(!activation_allowed(true, Some(s(6)), Some(s(u32::MAX - 4)), s(5)));
+        assert!(!activation_allowed(true, Some(s(u32::MAX - 5)), Some(s(u32::MAX - 4)), s(5)));
     }
 }
 
@@ -106,7 +158,6 @@ delegate_xdg_activation!(@<BackendData: Backend + 'static> Compose<BackendData>)
 impl<BackendData: Backend> XdgDecorationHandler for Compose<BackendData> {
     fn new_decoration(&mut self, toplevel: ToplevelSurface) {
         use xdg_decoration::zv1::server::zxdg_toplevel_decoration_v1::Mode;
-
         toplevel.with_pending_state(|state| {
             state.decoration_mode = Some(Mode::ServerSide);
         });
@@ -147,7 +198,6 @@ impl<BackendData: Backend> FractionalScaleHandler for Compose<BackendData> {
         &mut self,
         surface: smithay::reexports::wayland_server::protocol::wl_surface::WlSurface,
     ) {
-
         #[allow(clippy::redundant_clone)]
         let mut root = surface.clone();
         while let Some(parent) = get_parent(&root) {
@@ -181,8 +231,71 @@ impl<BackendData: Backend> FractionalScaleHandler for Compose<BackendData> {
 }
 delegate_fractional_scale!(@<BackendData: Backend + 'static> Compose<BackendData>);
 
+impl<BackendData: Backend + 'static> Compose<BackendData> {
+    pub(crate) fn named_by_its_maker(&self, mut context: SecurityContext) -> SecurityContext {
+        let trindles = |name: &Option<String>| name.as_deref().is_some_and(|n| n == TRINDLE || n.starts_with(&format!("{TRINDLE}.")));
+        // Only a box made on a connection of the desktop's own is named as Trindle's: never by a look at the process.
+        let maker = self.display_handle.backend_handle().get_client_data(context.creator_client_id.clone()).ok();
+        let maker = maker.as_ref().and_then(|data| data.downcast_ref::<ClientState>());
+        let desktops = maker.is_some_and(crate::trusted::desktops);
+        let steers = context.sandbox_engine.as_deref().is_some_and(|e| crate::sandbox::abilities(e) != (false, false) && !crate::sandbox::kept(e));
+        if desktops && steers && maker.is_some_and(|m| m.unasked || m.forward) {
+            warn!(plugin = ?context.app_id, "a plugin started at another program's asking has no control or capture");
+            context.sandbox_engine = Some(crate::sandbox::BOXED.into());
+        }
+        if (trindles(&context.sandbox_engine) || trindles(&context.app_id)) && !desktops {
+            if trindles(&context.app_id) || context.sandbox_engine.as_deref() != Some(crate::sandbox::BOXED) {
+                warn!(plugin = ?context.app_id, engine = ?context.sandbox_engine, "a box named as Trindle's by another program is a plain box");
+            }
+            for name in [&mut context.sandbox_engine, &mut context.app_id] {
+                if trindles(name) {
+                    *name = None;
+                }
+            }
+        }
+        say_withheld(&context);
+        context
+    }
+
+    pub(crate) fn grant_if_pressed(&mut self, context: &SecurityContext) {
+        let capture = context.sandbox_engine.as_deref().is_some_and(|e| crate::sandbox::abilities(e).1);
+        let Some(id) = context.app_id.as_deref().filter(|_| capture) else { return };
+        let now = crate::instant::now();
+        let Ok(data) = self.display_handle.backend_handle().get_client_data(context.creator_client_id.clone()) else { return };
+        let Some(press) = data.downcast_ref::<ClientState>().filter(|s| crate::trusted::desktops(s)).and_then(|s| s.pressed.as_ref()) else { return };
+        let fresh = now.checked_duration_since(press.at).is_some_and(|age| age <= crate::capture::GRANT_LIFE);
+        let new_press = self.own_press_state.leave_given_for.is_none_or(|given| press.at > given);
+        if fresh && new_press && press.spend() {
+            self.own_press_state.leave_given_for = Some(press.at);
+            self.capture.grant(id, now);
+        }
+    }
+
+    pub(crate) fn take_handed(&mut self, stream: std::os::unix::net::UnixStream, asker: crate::state::Asker, pressed: Option<std::time::Instant>) -> Option<Client> {
+        use crate::state::Asker;
+        let (unasked, forward) = (asker == Asker::Program, asker == Asker::ProgramAtPress);
+        let pressed = pressed.filter(|_| asker == Asker::Person).map(crate::state::Pressed::at);
+        let state = ClientState { handed: true, unasked, forward, pressed, ..ClientState::default() };
+        self.display_handle.insert_client(stream, Arc::new(state)).map_err(|err| warn!("a connection made for Trindle's own part could not be taken: {err}")).ok()
+    }
+}
+
+fn say_withheld(context: &SecurityContext) {
+    let (Some(engine), Some(id)) = (context.sandbox_engine.as_deref(), context.app_id.as_deref()) else { return };
+    let (control, capture) = crate::sandbox::abilities(engine);
+    let held = crate::hands_kept::steers(id);
+    let (control, capture) = (control && !held.0, capture && !held.1);
+    if control || capture {
+        warn!(plugin = ?id, control, capture, "a plugin goes without what root's record does not hold, until it is allowed again in Settings, Permissions");
+    }
+}
+
+const TRINDLE: &str = "org.trindle";
+
 impl<BackendData: Backend + 'static> SecurityContextHandler for Compose<BackendData> {
     fn context_created(&mut self, source: SecurityContextListenerSource, security_context: SecurityContext) {
+        let security_context = self.named_by_its_maker(security_context);
+        self.grant_if_pressed(&security_context);
         self.handle
             .insert_source(source, move |client_stream, _, data| {
                 let client_state = ClientState {
@@ -247,7 +360,6 @@ impl<BackendData: Backend> smithay::wayland::foreign_toplevel_list::ForeignTople
     }
 }
 smithay::delegate_foreign_toplevel_list!(@<BackendData: Backend + 'static> Compose<BackendData>);
-
 impl<BackendData: Backend + 'static> ScreensHandler for Compose<BackendData> {
     fn screens_state(&mut self) -> &mut ScreensState {
         &mut self.screens_state
@@ -256,7 +368,11 @@ impl<BackendData: Backend + 'static> ScreensHandler for Compose<BackendData> {
         BackendData::output_heads(self)
     }
     fn arrange(&mut self, plan: &[ScreenPlan], test_only: bool) -> Result<(), String> {
-        BackendData::apply_output_config(self, plan, test_only)
+        BackendData::apply_output_config(self, plan, test_only)?;
+        if !test_only {
+            self.fit_windows_to_room();
+        }
+        Ok(())
     }
 }
 crate::delegate_screens!(@<BackendData: Backend + 'static> Compose<BackendData>);

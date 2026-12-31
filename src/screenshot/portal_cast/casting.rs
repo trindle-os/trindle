@@ -1,4 +1,4 @@
-//! Sharing what was chosen: the PipeWire sources, the pictures from the compositor and the frames sent.
+//! Sharing what was chosen.
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -135,7 +135,6 @@ impl Casting {
             let Some(stream) = stream.as_ref() else { return };
             let Some(slot) = stream.slot(&buffer) else { return };
             if (slot.format.width, slot.format.height) != size {
-
                 None
             } else {
                 if slot.attached.borrow().is_none() {
@@ -201,7 +200,6 @@ impl Casting {
                     if wait.is_zero() {
                         self.send(cast, buffer, &damage, false);
                     } else {
-
                         *cast.held.borrow_mut() = Some((buffer, damage));
                         self.pace(cast, wait);
                         return;
@@ -317,7 +315,6 @@ impl Casting {
             None => cast.stream.borrow().as_ref().and_then(|s| s.dequeue()),
         };
         let Some(buffer) = buffer else {
-
             if let Some(p) = cast.parts.borrow_mut().first_mut() {
                 p.fresh.extend(fresh);
             }
@@ -327,7 +324,6 @@ impl Casting {
         let held = cast.stream.borrow();
         let Some(stream) = held.as_ref() else { return };
         let Some(slot) = stream.slot(&buffer) else {
-
             if let Some(p) = cast.parts.borrow_mut().first_mut() {
                 p.fresh.extend(fresh);
             }
@@ -336,10 +332,10 @@ impl Casting {
             return;
         };
         let (w, h, stride) = (slot.format.width, slot.format.height, slot.stride);
-
         let stream::Store::Shared(memory) = &slot.store else { return };
         // SAFETY: the slot's memory is PipeWire's buffer, ours to write
-
+        // while it is taken (dequeued) and not yet sent; it is written
+        // through its address only, as a consumer may map it too.
         let out = unsafe { Out::raw(memory.as_mut_ptr(), memory.len()) };
         out.zero();
         for part in cast.parts.borrow().iter() {
@@ -427,7 +423,6 @@ impl Casting {
             }
         }
         let casts = std::mem::take(&mut *session.casts.borrow_mut());
-
         let picker = session.picker.borrow_mut().take();
         let request = session.request.borrow_mut().take();
         let served = session.served.borrow_mut().take();
@@ -450,7 +445,6 @@ impl Casting {
                 cast.stream.borrow_mut().take();
             }
             drop((casts, picker, request, served));
-
             if let Some(me) = me.upgrade() {
                 if me.sessions.borrow().values().all(|s| s.casts.borrow().is_empty()) {
                     me.pw.borrow_mut().take();

@@ -2,13 +2,13 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = Của { $by }.
+store-app-line-by = Của { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, của { $by }.
+store-app-line-both = { $said }, của { $by }
 
 # The state beside the dot while the app is being taken off.
 # SAFETY: needs a human review before it ships
@@ -60,7 +60,7 @@ store-app-stop = Dừng
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = Gỡ
+store-app-remove = Gỡ cài đặt
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Mở
@@ -81,10 +81,10 @@ store-app-install = Cài đặt
 store-app-website = Trang web
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = Ứng dụng này không có ảnh.
+store-app-no-pictures = Không có ảnh
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle không tải được ảnh này.
+store-app-picture-missed = Trindle không tải được ảnh.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Đang tải ảnh…
@@ -134,25 +134,25 @@ store-app-rating-from = { $stars }  từ { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = Chưa có đánh giá.
+store-app-rating-none = Chưa có đánh giá
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = Không có đánh giá để hiển thị.
+store-app-rating-none-offline = Không có đánh giá để hiển thị
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Đang tìm đánh giá…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = Từ dịch vụ đánh giá mở của GNOME.
+store-app-rating-source = Từ dịch vụ đánh giá mở của GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = Máy tính này chưa kết nối internet.
+store-app-rating-offline = Máy tính chưa kết nối internet
 
 # Name of the Rating card.
 store-app-rating = Đánh giá
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = Ứng dụng này không có mô tả.
+store-app-no-description = Không có mô tả
 
 # Name of the About card.
 store-app-about = Giới thiệu
@@ -161,7 +161,7 @@ store-app-about = Giới thiệu
 store-app-review-no-title = Không có tiêu đề
 
 # Under What people say when nobody has written.
-store-app-people-none = Chưa ai viết về ứng dụng này.
+store-app-people-none = Chưa có nhận xét
 
 # Under What people say when there is no internet.
 store-app-people-offline = Hãy kết nối internet để đọc đánh giá.
@@ -171,6 +171,10 @@ store-app-people-looking = Đang tải đánh giá…
 
 # Name of the card of reviews.
 store-app-people = Đánh giá
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = Đã tạo

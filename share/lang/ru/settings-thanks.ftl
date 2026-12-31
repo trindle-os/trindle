@@ -1,7 +1,7 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = В основе всего
+settings-thanks-kind-underneath-it-all = Основа
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = Рабочий стол
@@ -145,13 +145,11 @@ settings-thanks-project-udisks = Диски и флешки USB
 settings-thanks-project-cups = Печать
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = Спрашивает ваш пароль перед изменениями системы
+settings-thanks-project-polkit = Запрашивает пароль перед изменениями системы
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Запускает старые программы X11
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = Экранная клавиатура для касаний
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = Снимки
@@ -162,8 +160,6 @@ settings-thanks-project-btrfs = Формат диска, благодаря ко
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Обновления прошивки
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Позволяет другим программам использовать сетевые папки и телефоны
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Форматирует и проверяет диски, которые могут читать Windows и камеры
@@ -178,7 +174,7 @@ settings-thanks-project-avahi = Находит принтеры в сети
 settings-thanks-project-hplip = Принтеры и сканеры HP
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = Голосовое управление на этом компьютере
+settings-thanks-project-whisper-cpp = Голосовое управление на компьютере
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Рисует буквы в заголовках окон и на экране запуска, а также форму каждой буквы, которую показывает Trindle
@@ -253,7 +249,7 @@ settings-thanks-included-voice-control-name = Голосовое управле�
 settings-thanks-included-voice-control = whisper.cpp (MIT) и модель Whisper.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = Оба загружаются на этот компьютер только при включении голосового управления. Их лицензии находятся в папке, куда они загружены.
+settings-thanks-included-voice-control-where = Оба загружаются только при включении голосового управления. Их лицензии находятся в папке загрузки.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Значки Papirus
@@ -281,15 +277,15 @@ settings-thanks-keywords = благодарности авторы проект�
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Спасибо всем, кто создаёт эти проекты. Если какой-то из них важен для вас, нажмите на сердечко, чтобы увидеть, куда можно отправить пожертвование.
+    Спасибо всем, кто создаёт проекты из списка.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle построен на { $n } свободном проекте, созданном добровольцами. Спасибо.
-        [few] Trindle построен на { $n } свободных проектах, большинство которых созданы добровольцами. Спасибо.
-        [many] Trindle построен на { $n } свободных проектах, большинство которых созданы добровольцами. Спасибо.
-       *[other] Trindle построен на { $n } свободных проектах, большинство которых созданы добровольцами. Спасибо.
+        [one] Trindle построен на { $n } свободном проекте, созданном добровольцами.
+        [few] Trindle построен на { $n } свободных проектах, большинство из них созданы добровольцами.
+        [many] Trindle построен на { $n } свободных проектах, большинство из них созданы добровольцами.
+       *[other] Trindle построен на { $n } свободных проектах, большинство из них созданы добровольцами.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -314,7 +310,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Библиотеки Rust
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Чтение списка.
+settings-thanks-rust-reading = Чтение списка
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -326,10 +322,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle не смог найти список на этом компьютере.
+settings-thanks-rust-missing = Не удалось найти список на компьютере.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Открыть полный список как текст
+settings-thanks-open-list = Открыть список как текст
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Не удалось открыть список.

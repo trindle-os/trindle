@@ -25,7 +25,10 @@ voice-keep-awake-on = 화면을 켜 둘게요
 # Said under the ring when the request is to look for updates.
 voice-updates = 업데이트를 확인하는 중
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle이 듣지 못했어요. 링 가운데를 누르고 말씀해 주세요.
+voice-nothing-heard = Trindle이 아무것도 듣지 못했어요. 링 가운데를 누르고 말하세요.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle이 아무것도 듣지 못했어요. 메뉴 버튼을 길게 누르고 말하세요.
 # Said under the ring when the volume goes up.
 voice-louder = 더 크게
 # Said under the ring when the volume goes down.
@@ -71,8 +74,14 @@ voice-heard-unknown = Trindle이 “{ $heard }” 명령을 알아듣지 못했�
 
 # Said in the ring when voice has not been added yet.
 voice-optional = 음성은 선택 기능이에요. 설정의 링 페이지에서 추가하세요.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = 음성은 선택 기능이에요. 설정의 바 페이지에서 추가하세요.
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = 음성이 꺼져 있어요. 설정의 링 페이지에서 켜세요.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = 음성이 꺼져 있어요. 설정의 바 페이지에서 켜세요.
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle이 마이크를 사용할 수 없었어요: { $why }
 # The reason after "Trindle couldn't access the microphone:" when the session has no private folder to keep a recording in.
@@ -80,9 +89,12 @@ voice-no-private-folder = 사용할 수 있는 비공개 폴더가 없어요.
 # Said in the ring when the microphone's recorder would not start.
 voice-mic-not-started = 녹음 프로그램이 시작되지 않아서 Trindle이 마이크를 사용할 수 없었어요
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = 녹음된 내용이 없어요.
+voice-nothing-recorded = 녹음된 내용 없음
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle이 듣지 못했어요. 링 가운데를 누르고 말씀해 주세요.
+voice-nothing-heard-after = Trindle이 아무것도 듣지 못했어요. 링 가운데를 누르고 말하세요.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle이 아무것도 듣지 못했어요. 메뉴 버튼을 길게 누르고 말하세요.
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper가 실패했어요
 
@@ -98,8 +110,11 @@ voice-fetching-model = 음성 모델 다운로드 중 (148 MB)
 voice-removing-tools = 빌드 도구를 지우는 중
 # Said once voice is added and ready to use.
 voice-ready = 음성 제어를 쓸 수 있어요. 링을 열고 가운데를 누른 뒤 말씀해 주세요.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = 음성 제어를 쓸 수 있어요. 메뉴 버튼을 길게 누르고 말씀해 주세요.
 # Said once voice is removed.
-voice-removed = 음성 제어를 제거했어요.
+voice-removed = 음성 제어를 제거했어요
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = 닫으려면 Enter를 누르세요.
 # Shown when the command is run with neither install nor remove.

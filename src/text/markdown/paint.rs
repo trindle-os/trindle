@@ -39,7 +39,6 @@ pub(super) fn finish_line(line: Vec<(Layout, f32, Fmt)>, size: f32, quoted: bool
                 None => Some((x, right)),
             };
         }
-
         if let Some((end, f)) = last {
             if f.link.is_some() && f.link == fmt.link && x > end {
                 words.push(Piece::Rect { x: end, y: base + size * 0.12, w: x - end, h: (size / 15.0).max(1.0), fill: Fill::Rule });
@@ -58,7 +57,6 @@ pub(super) fn finish_line(line: Vec<(Layout, f32, Fmt)>, size: f32, quoted: bool
     if let Some((start, end)) = code {
         pieces.push(code_rect(start, end, lead, up + down, size));
     }
-
     for w in &mut words {
         if let Piece::Rect { fill, .. } = w {
             *fill = Fill::Rule;

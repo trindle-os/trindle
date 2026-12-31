@@ -1,0 +1,14 @@
+# Auto update, the system's part.
+[Unit]
+Description=Auto update of Debian's packages, quietly
+ConditionACPower=true
+ConditionPathExists=!/etc/apt/apt.conf.d/55trindle-no-auto-update
+ConditionPathExists=!/etc/apt/apt.conf.d/53trindle-no-update-checks
+After=network-online.target apt-daily.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/trindle/libexec/trindle-admin auto-update-run
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=3h

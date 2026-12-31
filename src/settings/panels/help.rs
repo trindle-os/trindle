@@ -1,4 +1,4 @@
-//! Help: searchable topics from help_topics.rs, with pictures from share/help.
+//! Help.
 
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
@@ -24,7 +24,7 @@ fn areas() -> [(&'static str, &'static str, &'static [&'static str]); 7] {
         (t!("settings-help-area-access"), "audio-input-microphone-symbolic", &["magnifier", "screen-reader", "voice"]),
         (t!("settings-help-area-devices"), "audio-speakers-symbolic",
          &["wifi", "sound", "sounds", "bluetooth", "bluetooth-connect", "bluetooth-codec", "printers", "files", "disks", "hardware-no-driver"]),
-        (t!("settings-help-area-safe"), "document-revert-symbolic", &["updates", "snapshots", "moving", "trouble", "ai-programs"]),
+        (t!("settings-help-area-safe"), crate::common::icons::RESTORE_ICON, &["updates", "snapshots", "moving", "trouble", "ai-programs"]),
         (t!("settings-help-area-computer"), "computer-symbolic", &["users", "language", "power", "activity", "about", "virtual-machine"]),
     ]
 }
@@ -62,16 +62,15 @@ fn haystacks() -> &'static [String] {
     per_language(&ALL, || topics().iter().map(|t| format!("{} {} {}", t.title, t.keywords, text_of(t.blocks)).to_lowercase()).collect()).as_slice()
 }
 
-fn matches(topic: &Topic, words: &[&str]) -> bool {
+fn found(words: &[&str]) -> Vec<&'static Topic> {
     if words.is_empty() {
-        return true;
+        return topics().iter().collect();
     }
-    let Some(at) = topics().iter().position(|t| t.id == topic.id) else { return false };
-    words.iter().all(|w| haystacks()[at].contains(w))
-}
-
-fn start() -> &'static str {
-    t!("settings-help-start")
+    let typed = words.join(" ");
+    let hits = topics().iter().enumerate().filter_map(|(i, t)| {
+        crate::common::search_rank::grade(&typed, t.title, &[t.keywords], &haystacks()[i]).map(|g| (g, i, t))
+    }).collect();
+    crate::common::search_rank::rank(hits)
 }
 
 fn found_words(shown: usize, typed: &str) -> (String, Tone) {
@@ -98,16 +97,11 @@ fn picture_node(img: Rc<DynamicImage>, caption: &str) -> Node<Msg> {
 #[derive(Default)]
 pub struct Help {
     typed: String,
-
     open: HashSet<&'static str>,
-
     started: bool,
-
     back_to: Option<String>,
-
     wanted: Option<&'static str>,
     turn: u32,
-
     pictures: RefCell<HashMap<&'static str, Option<Rc<DynamicImage>>>>,
 }
 
@@ -123,18 +117,16 @@ impl Help {
         for block in blocks {
             match block {
                 Block::P(t) => b.push(label(*t).width(Length::Fill)),
-
                 Block::Tip(t) => b.push(card(row(vec![icon("dialog-information-symbolic", 16.0), label(*t).width(Length::Fill)])
                     .gap(12.0).width(Length::Fill)).width(Length::Fill)),
                 Block::Steps(steps) => {
                     let lines = steps.iter().enumerate().map(|(n, step)| {
-                        row(vec![label(format!("{}.", n + 1)), label(*step).width(Length::Fill)])
+                        row(vec![label(t!("settings-help-step-number", n = n + 1)), label(*step).width(Length::Fill)])
                             .gap(12.0).width(Length::Fill)
                     }).collect();
                     b.push(column(lines).gap(8.0).width(Length::Fill));
                 }
                 Block::Img(file, caption) => {
-
                     let Some(img) = self.picture(file) else { continue };
                     b.push(picture_node(img, caption));
                     b.push(column(vec![note(*caption)]).centred().width(Length::Fill));
@@ -148,7 +140,7 @@ impl Help {
         let mut rows = Vec::new();
         for topic in open {
             let id = topic.id;
-            let mut close = button("window-close-symbolic", t!("settings-help-close", title = topic.title))
+            let mut close = button(crate::common::icons::CLOSE_ICON, t!("settings-help-close", title = topic.title))
                 .on_press(on::<Help>(move |me, _| { me.open.remove(id); }));
             if self.wanted == Some(id) {
                 close = close.grab(self.turn);
@@ -174,7 +166,6 @@ impl Help {
                 }));
             line(t.title).control(read).node(kit)
         }).collect::<Vec<_>>();
-
         group(name).icon(icon).rows(banded_list(rows)).span(4, 5).node(kit)
     }
 
@@ -183,27 +174,25 @@ impl Help {
                                   t!("settings-help-search-placeholder"),
                                   |t| on::<Help>(move |me, _| {
                                       me.typed = t.clone();
-
                                       let text = t.to_lowercase();
                                       let words: Vec<&str> = text.split_whitespace().collect();
                                       if !words.is_empty() {
-                                          me.open = topics().iter().filter(|tp| matches(tp, &words)).map(|tp| tp.id).collect();
+                                          me.open = found(&words).iter().map(|tp| tp.id).collect();
                                       }
                                   }))
             .key("help-search").width(Length::Fill)];
         if let Some(title) = &self.back_to {
             rows.push(line(t!("settings-help-back", title = title))
-                .control(button("go-previous-symbolic", t!("settings-help-back", title = title)).on_press(on::<Help>(|_, k| k.go_back())))
+                .control(button(crate::common::icons::BACK_ICON, t!("settings-help-back", title = title)).on_press(on::<Help>(|_, k| k.go_back())))
                 .node(kit));
         }
-
         rows.push(line(t!("settings-help-program")).key("help-program")
             .control(button("help-browser-symbolic", t!("settings-help-program-open")).on_press(on::<Help>(|_, k| {
                 let opened = crate::common::run::spawn(&["trindle-help"]);
                 k.started("help-program", opened, t!("settings-help-program-not-opened"));
             })))
             .node(kit));
-        group(t!("settings-help-search")).icon("system-search-symbolic").rows(rows).span(3, 4).node(kit)
+        group(t!("settings-help-search")).icon(crate::common::icons::SEARCH_ICON).rows(rows).span(3, 4).node(kit)
     }
 }
 
@@ -226,7 +215,6 @@ impl Page for Help {
             self.started = true;
             self.open.insert("welcome");
         }
-
         self.back_to = kit.came_from().and_then(|id| {
             crate::settings::panels::all().iter().find(|p| p.id() == id).map(|p| p.title().to_string())
         });
@@ -245,12 +233,11 @@ impl Page for Help {
         let text = self.typed.to_lowercase();
         let typed = text.trim();
         let words: Vec<&str> = text.split_whitespace().collect();
-        let found: Vec<&'static Topic> = topics().iter().filter(|t| matches(t, &words)).collect();
-        let mut items = vec![match typed {
-            "" => headline(start()),
-            _ => headline(found_words(found.len(), typed).0),
-        }];
-
+        let found = found(&words);
+        let mut items = Vec::new();
+        if !typed.is_empty() {
+            items.push(headline(found_words(found.len(), typed).0));
+        }
         items.push(self.search(kit));
         let open: Vec<&'static Topic> = found.iter().copied().filter(|t| self.open.contains(t.id)).collect();
         items.push(self.reading(kit, &open));
@@ -267,7 +254,6 @@ impl Page for Help {
 
 #[cfg(test)]
 impl Help {
-
     pub(crate) fn flipped() -> Vec<Help> {
         let open = |ids: &[&'static str]| Help { open: ids.iter().copied().collect(), started: true, ..Help::default() };
         vec![open(&[]), open(&["welcome"]), open(&["welcome", "ring"]), open(&["ring"])]
@@ -287,17 +273,17 @@ mod tests {
         assert!(said.contains("Nothing open"), "{said}");
         assert!(!said.contains("Press the arrow beside a topic to read it here."));
     }
-    use super::{areas, haystacks, matches, topics};
+    use super::{areas, found, haystacks, topics};
 
     #[test]
     fn a_search_finds_what_the_words_hold_whatever_the_case_and_nothing_typed_finds_all() {
         let all = topics();
-        assert!(all.iter().all(|t| matches(t, &[])));
+        assert_eq!(found(&[]).len(), all.len());
         assert_eq!(haystacks().len(), all.len());
         let first = &all[0];
         let word = first.title.to_lowercase();
-        assert!(matches(first, &[word.as_str()]));
-        assert!(!matches(first, &["zzzqqqnotaword"]));
+        assert!(found(&[word.as_str()]).iter().any(|t| t.id == first.id));
+        assert!(found(&["zzzqqqnotaword"]).is_empty());
     }
 
     #[test]

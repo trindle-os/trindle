@@ -5,13 +5,130 @@
   <vendor>Trindle</vendor>
   <action id="org.trindle.admin">
     <description>Change system settings</description>
-    <message>Trindle needs an administrator's password to change this.</message>
+    <message>An administrator's password is needed to change system settings.</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
-      <allow_active>auth_admin_keep</allow_active>
+      <allow_active>auth_admin</allow_active>
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+  </action>
+  <action id="org.trindle.admin.smb-outside">
+    <description>Open a shared folder outside the local network</description>
+    <message>Folders needs an administrator's password to open a shared folder on a computer outside the local network.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="org.trindle.admin.smb-new">
+    <description>Open a shared folder on a new computer</description>
+    <message>Folders needs an administrator's password to open a shared folder on a computer not used before.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+  </action>
+  <action id="org.trindle.admin.add-person">
+    <description>Add a person</description>
+    <message>Trindle Settings needs an administrator's password to add a person who can log in.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">add</annotate>
+  </action>
+  <action id="org.trindle.admin.change-password">
+    <description>Change a person's password</description>
+    <message>Trindle Settings needs an administrator's password to change this person's password.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">password</annotate>
+  </action>
+  <action id="org.trindle.admin.administrator">
+    <description>Change who is an administrator</description>
+    <message>Trindle Settings needs an administrator's password to change who is an administrator.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">admin</annotate>
+  </action>
+  <action id="org.trindle.admin.sharing-password">
+    <description>Set the password for shared folders</description>
+    <message>Folders needs an administrator's password to set the password for shared folders.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">smb-password</annotate>
+  </action>
+  <action id="org.trindle.admin.chip-new-password">
+    <description>Set the disk password</description>
+    <message>Trindle Settings needs an administrator's password to set the password that unlocks the disk.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">chip-new-password</annotate>
+  </action>
+  <action id="org.trindle.admin.chip-move">
+    <description>Move disk unlock to the chip</description>
+    <message>Trindle Settings needs an administrator's password to unlock the disk with the computer's security chip.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">chip-move</annotate>
+  </action>
+  <action id="org.trindle.admin.chip-reseal">
+    <description>Renew disk unlock by chip</description>
+    <message>Trindle Settings needs an administrator's password to renew how the security chip unlocks the disk.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">chip-reseal</annotate>
+  </action>
+  <action id="org.trindle.admin.chip-code">
+    <description>Show the phone code</description>
+    <message>Trindle Settings needs an administrator's password to show the code that unlocks the disk from a phone.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">chip-code</annotate>
+  </action>
+  <action id="org.trindle.admin.sharing-setup">
+    <description>Set up folder sharing</description>
+    <message>Folders needs an administrator's password to let other computers on the network open shared folders.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">sharing-setup</annotate>
   </action>
   <action id="org.trindle.admin.delete-person">
     <description>Delete a person</description>
@@ -23,6 +140,28 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">delete</annotate>
+  </action>
+  <action id="org.trindle.admin.auto-login-on">
+    <description>Log in a person automatically</description>
+    <message>Trindle Settings needs an administrator's password to log this person in automatically at start-up.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">auto-login-on</annotate>
+  </action>
+  <action id="org.trindle.admin.hands-keep">
+    <description>Count a program as the person's own hands</description>
+    <message>Trindle Settings needs an administrator's password to keep this choice for the next login.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">hands-keep</annotate>
   </action>
   <action id="org.trindle.admin.snapshot-delete">
     <description>Delete a snapshot</description>
@@ -37,7 +176,7 @@
   </action>
   <action id="org.trindle.admin.snapshot-restore">
     <description>Restore a snapshot</description>
-    <message>Trindle Settings needs an administrator's password to put the system back to this snapshot.</message>
+    <message>Trindle Settings needs an administrator's password to restore the system to this snapshot.</message>
     <defaults>
       <allow_any>no</allow_any>
       <allow_inactive>no</allow_inactive>
@@ -67,5 +206,38 @@
     </defaults>
     <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
     <annotate key="org.freedesktop.policykit.exec.argv1">home-snapshots-clear</annotate>
+  </action>
+  <action id="org.trindle.admin.chip-repair">
+    <description>Repair start-up files</description>
+    <message>An administrator's password is needed to repair the start-up files.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">chip-repair</annotate>
+  </action>
+  <action id="org.trindle.admin.auto-update">
+    <description>Switch auto update on or off</description>
+    <message>An administrator's password is needed to switch auto update off.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">auto-update</annotate>
+  </action>
+  <action id="org.trindle.admin.ask">
+    <description>Allow a change in Trindle</description>
+    <message>An administrator's password is needed for this change.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/trindle/libexec/trindle-admin</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">ask</annotate>
   </action>
 </policyconfig>

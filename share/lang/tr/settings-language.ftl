@@ -2,25 +2,22 @@
 # machine translated (Turkish), not yet reviewed by a person.
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Trindle dili
-
-# Words under the heading of that card.
-settings-language-about = Trindle'ın kendi programları için dili seçin. Henüz çevrilmemiş her şey İngilizce görünür.
+settings-language-heading = Dil
 
 # Title of the line with the list of languages.
 settings-language-pick = Trindle dili
 
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Trindle programları için dili seçin
+settings-language-pick-tip = Trindle'ın dilini seçin
 
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Ayarlar bunu hemen kullanır, diğer programlar bir sonraki açılışta.
+settings-language-next-start = Ayarlar bunu hemen kullanır. Diğer programlar bir sonraki açılışta kullanır.
 
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = Sistem dili
 
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = Ne kadarı çevrildi
+settings-language-how-complete = Çevrilmiş
 
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =

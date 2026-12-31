@@ -2,37 +2,29 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = আপনার নিজের শব্দ
-
-# Under the heading.
-settings-words-about = Trindle যে শব্দ দেখায় তা যেকোনো ভাষায় বদলান, আর আপনার বদলগুলো শেয়ার করুন।
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = শুধু শেষ কলামটি বদলান। অন্য কিছু বদলালে, বা শিটটি Trindle-এর নিজের না হলে, Trindle সেটি নেবে না।
+settings-words-heading = নিজের শব্দ
 
 # The line that picks which language the boxes are for.
 settings-words-language = ভাষা
 
 # The name of the language list for the screen reader.
-settings-words-language-tip = তালিকার ভাষা
+settings-words-language-tip = শিটের ভাষা
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = শিট সংরক্ষণ করুন
-
-# Under the export line.
-settings-words-export-sub = বাঁয়ে ইংরেজি, পাশে আপনার ভাষা। ডান দিকটা বদলান।
+settings-words-export = শিট রপ্তানি করুন
 
 # Title of the window that asks where to save the sheet.
-settings-words-export-title = শব্দতালিকা সংরক্ষণ করুন
+settings-words-export-title = শব্দ-শিট সংরক্ষণ করুন
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = একটি শিট খুলুন
-
-# Under the import line.
-settings-words-import-sub = এতে কিছু ভুল থাকলে কিছুই ইনস্টল হয় না।
+settings-words-import = শিট খুলুন
 
 # Title of the window that asks which sheet to open.
-settings-words-import-title = শব্দতালিকা খুলুন
+settings-words-import-title = শব্দ-শিট খুলুন
 
 # Under the import button when a sheet was installed.
 settings-words-imported = ইনস্টল হয়েছে
@@ -92,29 +84,22 @@ settings-words-placeholders = { $key }-এর প্লেসহোল্ডা�
 settings-words-not-sheet = Trindle ফাইলটি পড়তে পারেনি।
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = সেটিংস আপনার শব্দ এখনই দেখায়, অন্য প্রোগ্রাম পরের বার চালু হলে।
+settings-words-next-start = সেটিংস শব্দগুলো সঙ্গে সঙ্গে দেখায়। অন্য প্রোগ্রাম পরের বার চালু হলে দেখায়।
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = যাচাইয়ের কোড মিলছে না।
 
-settings-words-reset = Trindle-এর শব্দে ফিরুন
-
-settings-words-reset-sub = Trindle-এর শব্দগুলো ফিরিয়ে আনে। আপনার শব্দ ব্যাকআপ হিসেবে রাখা হয়।
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = শব্দ ফিরিয়ে আনুন
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = আপনার শিট শেয়ার করুন
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = একটি পাতা খোলে যেখান থেকে আপনি নিজে এটি পাঠাতে পারেন। Trindle কখনো এটি পাঠায় না।
+settings-words-offer = শিট পাঠান
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = নিজের ভাষা শুরু করুন
-
-# Under the start line.
-settings-words-start-sub = যেকোনো নাম দিন। এটি ইংরেজির একটি কপি হিসেবে শুরু হয়।
+settings-words-start = নতুন ভাষা
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = আপনার ভাষার নাম
+settings-words-name-tip = ভাষার নাম
 
 # Beside the start line when the language was made.
 settings-words-started = শুরু হয়েছে
@@ -126,10 +111,7 @@ settings-words-name-length = ১ থেকে ৩০টি অক্ষর ব�
 settings-words-name-plain = শুধু অক্ষর ব্যবহার করুন, কোনো ফরম্যাটিং, পাথ বা লুকানো অক্ষর নয়।
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = এই নামে আপনার একটি ভাষা আগে থেকেই আছে।
+settings-words-name-taken = এই নামে একটি ভাষা আগে থেকেই আছে।
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (আপনার নিজের)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = আপনার ভাষাটি সরিয়ে দেয় এবং এর শব্দের একটি ব্যাকআপ রাখে।
+settings-words-own-label = { $name } (নিজের)

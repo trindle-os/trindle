@@ -1,4 +1,4 @@
-//! A tray icon's menu as a card: the entries the program lists, their lines and the Close that ends the program.
+//! A tray icon's menu as a card.
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -8,21 +8,18 @@ use zbus::zvariant::Value;
 
 use crate::ring::chosen;
 use crate::ring::ctx::{Msg, msg};
+use crate::toolkit::bus::Bus;
+use crate::toolkit::event::Loop;
 use crate::toolkit::t;
 use crate::toolkit::widget::{self, Length, Node};
 
 use super::{Entry, MENU, Target, WAIT};
 use super::look::GLYPH;
-
-const CARD_PADDING: f32 = 8.0;
-
-const CARD_WIDTH: f32 = 224.0;
+use crate::ring::menu_look;
 
 const LINE_GAP: f32 = 8.0;
 
 const SUB_INDENT: f32 = 16.0;
-
-const GROUP_GAP: f32 = 8.0;
 
 pub(super) fn kids(node: &Value) -> Vec<Entry> {
     let Some(Value::Array(children)) = part(node, 2) else { return Vec::new() };
@@ -32,8 +29,7 @@ pub(super) fn kids(node: &Value) -> Vec<Entry> {
         let Some(Value::Dict(d)) = part(child, 1) else { return None };
         let get = |k: &str| d.iter().find(|(n, _)| text(n).as_deref() == Some(k)).map(|(_, v)| unbox(v).clone());
         let words = |k: &str| get(k).and_then(|v| text(&v)).unwrap_or_default();
-
-        let label = words("label").replace("__", "\u{0}").replace('_', "").replace('\u{0}', "_");
+        let label = crate::common::mnemonic::plain(&words("label"));
         let on = get("toggle-state").and_then(|v| number(&v)).unwrap_or(0) == 1;
         let submenu = words("children-display") == "submenu";
         Some(Entry {
@@ -51,104 +47,90 @@ pub(super) fn kids(node: &Value) -> Vec<Entry> {
 
 pub(super) fn menu_card(entries: &[Entry], open: &Rc<RefCell<HashSet<i32>>>, to: &Rc<Target>, id: &str) -> Node<Msg> {
     let mut lines = entry_lines(entries, open, to, 0.0);
-    if !lines.is_empty() {
-        lines.push(Part::Gap);
-    }
-
     let room = !entries.is_empty();
     lines.push(chosen::menu_part(id, room));
-    let pid = to.pid.clone();
+    let process = to.process.clone();
     lines.push(menu_line_in(t!("ring-close").into(), room, msg(move |f| {
-        close_process(pid.get());
+        if let Some(held) = process.borrow().as_ref() {
+            held.end();
+        }
         f.close();
     })));
     menu_frame(lines)
 }
 
-pub(super) fn may_close(pid: u32) -> bool {
-    pid > 1 && pid != std::process::id()
+pub(in crate::ring) enum Part<M = Msg> {
+    Line { content: Node<M>, press: M, off: bool, indent: f32, turn: Option<u32> },
+    Words(Node<M>),
 }
 
-fn close_process(pid: u32) {
-    if may_close(pid) {
-        // SAFETY: kill only sends a signal.
-        unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+impl<M> Part<M> {
+    pub(in crate::ring) fn line(content: Node<M>, press: M) -> Part<M> {
+        Part::Line { content, press, off: false, indent: 0.0, turn: None }
     }
-}
 
-pub(in crate::ring) enum Part {
-
-    Line(Node<Msg>),
-
-    Words(Node<Msg>),
-
-    Gap,
-}
-
-impl Part {
-
-    pub(in crate::ring) fn grab(self, turn: u32) -> Part {
+    pub(in crate::ring) fn grab(self, turn: u32) -> Part<M> {
         match self {
-            Part::Line(n) => Part::Line(n.grab(turn)),
+            Part::Line { content, press, off, indent, .. } => Part::Line { content, press, off, indent, turn: Some(turn) },
             other => other,
         }
     }
 }
 
-pub(in crate::ring) fn menu_frame(parts: Vec<Part>) -> Node<Msg> {
-    let mut lines: Vec<Node<Msg>> = Vec::new();
+pub(in crate::ring) fn menu_frame<M>(parts: Vec<Part<M>>) -> Node<M> {
+    let mut lines: Vec<Node<M>> = Vec::new();
     let mut run = 0;
     for part in parts {
         match part {
-            Part::Gap => {
-                run = 0;
-                lines.push(widget::space().width(Length::Fixed(0.0)).height(Length::Fixed(GROUP_GAP)));
-            }
             Part::Words(n) => {
                 run = 0;
-                lines.push(widget::card(n).snug().flat());
+                lines.push(menu_look::words(n));
             }
-            Part::Line(n) => {
-                lines.push(if run % 2 == 1 { n.banded() } else { widget::card(n).snug().flat() });
+            Part::Line { content, press, off, indent, turn } => {
+                let mut line = menu_look::line(content, run % 2 == 1).on_press(press).off(off);
+                if let Some(turn) = turn {
+                    line = line.grab(turn);
+                }
+                lines.push(if indent > 0.0 { widget::row(vec![widget::space().width(Length::Fixed(indent)), line]).width(Length::Fill) } else { line });
                 run += 1;
             }
         }
     }
-    lines.push(widget::space().width(Length::Fixed(CARD_WIDTH)).height(Length::Fixed(0.0)));
-    widget::column(lines).padding(CARD_PADDING).gap(0.0).width(Length::Shrink)
+    menu_look::frame(lines)
 }
 
-pub(in crate::ring) fn menu_line(words: String, press: Msg) -> Part {
+pub(in crate::ring) fn menu_line<M>(words: String, press: M) -> Part<M> {
     menu_line_in(words, false, press)
 }
 
-pub(in crate::ring) fn menu_line_in(words: String, room: bool, press: Msg) -> Part {
+pub(in crate::ring) fn menu_line_in<M>(words: String, room: bool, press: M) -> Part<M> {
     let label = widget::label(words).width(Length::Fill);
     if !room {
-        return Part::Line(widget::card(label).flat().on_press(press));
+        return Part::line(label, press);
     }
-    let line = widget::row(vec![glyph(crate::common::no_tick::MARK_ICON, false), label]).gap(LINE_GAP).width(Length::Fill);
-    Part::Line(widget::card(line).flat().on_press(press))
+    Part::line(widget::row(vec![glyph(crate::common::no_tick::MARK_ICON, false), label]).gap(LINE_GAP).width(Length::Fill), press)
 }
 
-pub(in crate::ring) fn menu_words(words: String) -> Part {
-    Part::Words(widget::card(widget::note(words).width(Length::Fill)).flat())
+pub(in crate::ring) fn menu_words<M>(words: String) -> Part<M> {
+    Part::Words(widget::note(words))
 }
 
-pub(in crate::ring) fn menu_gap() -> Part {
-    Part::Gap
+pub(super) fn choose(bus: &Bus, lp: &Loop, service: &str, path: &str, id: i32) {
+    let (bus, lp, service, path) = (bus.clone(), lp.clone(), service.to_string(), path.to_string());
+    crate::common::run::vouched(move |_| {
+        let body = (id, "clicked", Value::from(0i32), 0u32);
+        bus.call(&service, &path, MENU).method("Event", &body, false, Some(WAIT), &lp, |_| {});
+    });
 }
 
 fn entry_lines(entries: &[Entry], open: &Rc<RefCell<HashSet<i32>>>, to: &Rc<Target>, indent: f32) -> Vec<Part> {
     let mut lines = Vec::new();
     for e in entries.iter().filter(|e| e.visible) {
         if e.separator {
-            lines.push(Part::Gap);
             continue;
         }
         let id = e.id;
         let press = if e.submenu {
-
             let open = open.clone();
             msg(move |_| {
                 let mut o = open.borrow_mut();
@@ -159,24 +141,16 @@ fn entry_lines(entries: &[Entry], open: &Rc<RefCell<HashSet<i32>>>, to: &Rc<Targ
         } else {
             let to = to.clone();
             msg(move |f| {
-                let body = (id, "clicked", Value::from(0i32), 0u32);
-                to.bus.call(&to.service, &to.path, MENU).method("Event", &body, false, Some(WAIT), &to.ctx.lp, |_| {});
+                choose(&to.bus, &to.ctx.lp, &to.service, &to.path, id);
                 f.close();
             })
         };
-
         let mut parts = vec![glyph(crate::common::no_tick::MARK_ICON, e.ticked), widget::label(e.label.clone()).width(Length::Fill)];
         if e.submenu {
             parts.push(glyph("pan-down-symbolic", true));
         }
         let line = widget::row(parts).gap(LINE_GAP).width(Length::Fill);
-        let line = widget::card(line).flat().on_press(press).off(!e.enabled);
-
-        lines.push(Part::Line(if indent > 0.0 {
-            widget::row(vec![widget::space().width(Length::Fixed(indent)), line]).width(Length::Fill)
-        } else {
-            line
-        }));
+        lines.push(Part::Line { content: line, press, off: !e.enabled, indent, turn: None });
         if e.submenu && open.borrow().contains(&id) {
             lines.extend(entry_lines(&e.kids, open, to, indent + SUB_INDENT));
         }
@@ -184,7 +158,7 @@ fn entry_lines(entries: &[Entry], open: &Rc<RefCell<HashSet<i32>>>, to: &Rc<Targ
     lines
 }
 
-fn glyph(name: &'static str, shown: bool) -> Node<Msg> {
+fn glyph<M>(name: &'static str, shown: bool) -> Node<M> {
     widget::drawing((GLYPH, GLYPH), "", move |canvas, pen| {
         if shown {
             let size = (GLYPH * pen.scale).round() as u32;

@@ -1,5 +1,4 @@
-//! Every curl that follows redirects (`-L`) is told to follow only https ones
-//! (`--proto-redir =https`), so a redirect cannot drop a download to plain http.
+//! Every curl that follows redirects (`-L`) is told to follow only https ones (`--proto-redir =https`), so a redirect cannot drop a download to plain http.
 
 fn follows_without_https_only(call: &str) -> bool {
     let follows = call.split('"').any(|t| t == "--location" || (t.starts_with('-') && !t.starts_with("--") && t.contains('L')));
@@ -35,7 +34,6 @@ fn every_curl_that_follows_redirects_follows_only_https() {
     assert!(follows_without_https_only(r#"capture(&["curl", "-fsSL", "--proto", "=https", url])"#));
     assert!(!follows_without_https_only(r#"capture(&["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", url])"#));
     assert!(!follows_without_https_only(r#"run(&["mkfs.ext4", "-F", "-L", "trindle-start", boot])"#));
-
     let split = "let out = Command::new(\"curl\")\n    .args([\"-fsSL\", \"--proto\", \"=https\", url])\n    .output();";
     assert!(calls(split).iter().any(|(_, c)| follows_without_https_only(c)));
     let mut found = Vec::new();

@@ -1,18 +1,11 @@
-//! Updates held back: the new version of an app may be reported as faulty, and
-//! the person may want to stay with the old one. A thing held back stays at the
-//! version it has: it is left out of every count of what waits and of every way
-//! of installing all of them, in Apps and from the ring, until the person
-//! releases it.
+//! Updates held back.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 const NAME: &str = "held-updates";
-
 const HEADER: &str = "# Updates held back in Apps, one to a line. Release them in Apps, on its Updates page.";
-
 const MOST_BYTES: u64 = 256 * 1024;
-
 const MOST: usize = 2000;
 const LONGEST: usize = 255;
 
@@ -43,7 +36,6 @@ impl Kind {
 pub struct Thing {
     kind: Kind,
     id: String,
-
     branch: String,
 }
 
@@ -116,7 +108,6 @@ pub struct Held {
 }
 
 impl Held {
-
     #[cfg(test)]
     pub fn of(things: &[Option<Thing>]) -> Held {
         Held { things: things.iter().flatten().cloned().collect() }
@@ -127,12 +118,10 @@ impl Held {
     }
 
     fn read_at(path: &Path) -> Held {
-
         let plain = std::fs::metadata(path).is_ok_and(|m| m.is_file() && m.len() <= MOST_BYTES);
         if !plain {
             return Held::default();
         }
-
         let bytes = std::fs::read(path).unwrap_or_default();
         Held::from_text(&String::from_utf8_lossy(&bytes))
     }
@@ -294,7 +283,6 @@ mod tests {
         held.hold(part.clone()).unwrap();
         held.hold(Thing::firmware("0a1b2c").unwrap()).unwrap();
         held.hold(Thing::plugin("org.example.Weather").unwrap()).unwrap();
-
         let again = Held::read();
         assert_eq!(again, held);
         assert!(again.app("org.example.Notes") && again.part("org.example.Platform", "25.08"));
@@ -308,14 +296,11 @@ mod tests {
         assert_eq!(again.len(), 4);
         let text = std::fs::read_to_string(&path).unwrap();
         assert_eq!(text, format!("{HEADER}\napp org.example.Notes\npart org.example.Platform 25.08\nfirmware 0a1b2c\nplugin org.example.Weather\n"));
-
         held.release(&notes).unwrap();
         assert!(!Held::read().app("org.example.Notes") && Held::read().part("org.example.Platform", "25.08"));
-
         held.hold(part.clone()).unwrap();
         held.release(&notes).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap().lines().count(), 4);
-
         let beside: Vec<_> = std::fs::read_dir(path.parent().unwrap()).unwrap().flatten().map(|e| e.file_name()).collect();
         assert_eq!(beside.len(), 1, "{beside:?}");
         pretend(None);
@@ -343,17 +328,34 @@ mod tests {
         let held = Held::read();
         assert!(held.app("org.example.Notes") && held.plugin("org.example.Weather"), "the good lines are kept");
         assert_eq!(held.things.len(), 2, "{held:?}");
-
         std::fs::remove_file(&path).unwrap();
         std::fs::create_dir(&path).unwrap();
         assert!(Held::read().is_empty());
         std::fs::remove_dir(&path).unwrap();
         std::fs::write(&path, "app org.example.Notes\n".repeat(20_000)).unwrap();
         assert!(Held::read().is_empty(), "a file too long to be a list is left unread");
-
         let mut held = Held::read();
         held.hold(Thing::app("org.example.Paint").unwrap()).unwrap();
         assert_eq!(std::fs::read_to_string(&path).unwrap(), format!("{HEADER}\napp org.example.Paint\n"));
+        pretend(None);
+    }
+
+    #[test]
+    fn a_list_that_cannot_be_written_is_never_half_written_and_stays_as_it_was() {
+        use std::os::unix::fs::PermissionsExt;
+        let path = temp("whole");
+        pretend(Some(path.clone()));
+        let mut held = Held::read();
+        held.hold(Thing::app("org.example.Notes").unwrap()).unwrap();
+        let was = std::fs::read(&path).unwrap();
+        let folder = path.parent().unwrap();
+        std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o500)).unwrap();
+        let refused = held.hold(Thing::app("org.example.Paint").unwrap());
+        std::fs::set_permissions(folder, std::fs::Permissions::from_mode(0o700)).unwrap();
+        assert!(refused.is_err(), "a folder that cannot be written to says so");
+        assert_eq!(std::fs::read(&path).unwrap(), was, "the old list is whole, not cut short");
+        assert!(!held.app("org.example.Paint"), "and nothing is held that was not kept");
+        assert_eq!(std::fs::read_dir(folder).unwrap().count(), 1, "no half-written file is left beside it");
         pretend(None);
     }
 
@@ -368,7 +370,6 @@ mod tests {
             assert_eq!(Thing::plugin(id), None, "{id:?}");
             assert!(!Held::default().app(id));
         }
-
         let held = Held::from_text("app *\napp org.example.*\npart org.example.Platform */*\napp --remove\npart --user 1\napp org.example.Notes extra\n");
         assert!(held.is_empty() && held.masks().is_empty(), "{held:?}");
         assert!(Thing::app("org.example.Notes_2-beta").is_some());
@@ -383,7 +384,6 @@ mod tests {
         let mut held = Held::default();
         assert_eq!(flatpaks_to_update(WAITING, &held), all, "a line that is no ref, or reads as an option, is left");
         assert_eq!(names_for_update(WAITING, &held), Some(Vec::new()), "nothing held: everything, as ever, with no name given");
-
         held.things.insert(Thing::firmware("abc").unwrap());
         held.things.insert(Thing::plugin("org.example.Notes").unwrap());
         assert_eq!(names_for_update(WAITING, &held), Some(Vec::new()));
@@ -391,7 +391,6 @@ mod tests {
         held.things.insert(Thing::part("org.example.Platform", "25.08").unwrap());
         assert_eq!(flatpaks_to_update(WAITING, &held), [all[1], all[3]]);
         assert_eq!(names_for_update(WAITING, &held).unwrap(), [all[1], all[3]], "each by name, the held ones not among them");
-
         held.things.insert(Thing::app("org.example.Paint").unwrap());
         held.things.insert(Thing::part("org.example.Platform", "26.08").unwrap());
         assert_eq!(names_for_update(WAITING, &held), None);

@@ -1,11 +1,11 @@
-//! The Move your apps page: making a backup and putting one back.
+//! The Move your apps page.
 
 use crate::store::{flat, refusal, go, Msg, Store};
 use crate::common::run;
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::t;
 use crate::toolkit::widget::{button, label, main_action, note, row, Node, Tone};
-use crate::store::screen::{list_card, screen, title_row};
+use crate::store::screen::{bare_screen, list_card, title_row};
 use std::cell::RefCell;
 use super::job_rows::{begin, job_button, settle, update_row, updating};
 use super::links::{more_about};
@@ -15,7 +15,6 @@ const HTTP_LINE: &str = "bk:http";
 
 pub fn backup(s: &Store) -> Node<Msg> {
     let b = &s.backup;
-
     let mut tiles = Vec::new();
     let apps = t!("store-bk-apps-list", n = s.installed.len());
 
@@ -28,14 +27,13 @@ pub fn backup(s: &Store) -> Node<Msg> {
         update_row(s, "", head.to_string(), sub, vec![switch])
     };
     let file = crate::store::backup::default_file();
-
     let making = s.dials.get("bk:make").filter(|d| d.running());
     let make = match making {
         Some(d) => vec![d.round(button(crate::settings::ui::SAVE_ICON, t!("store-bk-making-tip")).key("bk:make")),
                         main_action(crate::settings::ui::SAVE_ICON, t!("store-bk-make")).off(true)],
         None => vec![main_action(crate::settings::ui::SAVE_ICON, t!("store-bk-make")).on_press(go(make_backup)).off_because(crate::common::ui::wait_while(updating(s)))],
     };
-    let shown = button("folder-open-symbolic", t!("store-bk-show")).on_press(go(|_| {
+    let shown = button(crate::common::icons::OPEN_FOLDER_ICON, t!("store-bk-show")).on_press(go(|_| {
         run::spawn(&[crate::common::apps::own_key("files").map_or("trindle-folders", |o| o.start_with()), &crate::common::files::home().display().to_string()]);
     }));
     tiles.push(list_card("document-save-symbolic", t!("store-bk-card"), vec![
@@ -51,8 +49,8 @@ pub fn backup(s: &Store) -> Node<Msg> {
                    vec![shown]),
     ]));
 
-    let choose = job_button(s, "bk:back", "document-open-symbolic", t!("store-bk-choose"), choose_backup);
-    tiles.push(list_card("document-open-symbolic", t!("store-bk-back-card"), vec![
+    let choose = job_button(s, "bk:back", crate::common::icons::OPEN_ICON, t!("store-bk-choose"), choose_backup);
+    tiles.push(list_card(crate::common::icons::OPEN_ICON, t!("store-bk-back-card"), vec![
         update_row(s, "bk:back", t!("store-bk-choose").into(),
                    String::new(), vec![choose]),
         note(t!("store-bk-back-note")),
@@ -63,7 +61,7 @@ pub fn backup(s: &Store) -> Node<Msg> {
     if let Some(w) = &b.waiting {
         tiles.push(http_card(w));
     }
-    screen(title_row(crate::store::side::move_apps(), make), t!("store-bk-line"), tiles)
+    bare_screen(title_row(crate::store::side::move_apps(), make), tiles)
 }
 
 pub fn backup_opened(s: &mut Store) {
@@ -91,14 +89,13 @@ fn make_backup(s: &mut Store) {
 }
 
 pub(super) fn choose_backup(s: &mut Store) {
-
     if !crate::toolkit::window::persons_own(crate::common::person_only::APPS_BACKUP_BACK) {
         return;
     }
-    let Some(bus) = s.bus.clone() else {
+    if s.bus.is_none() {
         s.say("bk:back", t!("store-bk-no-bus"), Tone::Problem);
         return;
-    };
+    }
     let ask = Ask {
         title: t!("store-bk-choose-title").into(),
         folder: None,
@@ -111,11 +108,11 @@ pub(super) fn choose_backup(s: &mut Store) {
         s.chooser = None;
         match picked {
             Some(path) => ask_backup(s, path),
-            None if crate::toolkit::chooser::failed() => s.say("bk:back", crate::toolkit::chooser::did_not_answer(), Tone::Problem),
+            None if crate::common::file_ask::failed() => s.say("bk:back", crate::common::file_ask::did_not_answer(), Tone::Problem),
             None => {}
         }
     });
-    s.chooser = chooser::open(&bus, &s.events, ask, chosen);
+    s.chooser = chooser::open(&s.events, ask, chosen);
     if s.chooser.is_none() {
         s.say("bk:back", t!("store-bk-no-answer"), Tone::Problem);
     }
@@ -133,7 +130,7 @@ fn restoring(s: &mut Store, line: &str, step: Option<(usize, usize)>) {
 fn ask_backup(s: &mut Store, path: std::path::PathBuf) {
     use crate::store::link::Rule;
     s.backup.waiting = None;
-    s.say(HTTP_LINE, "", Tone::Plain);
+    s.hush(HTTP_LINE);
     let looked = path.clone();
     run::on_thread(move || crate::store::backup::rule_of(&looked), s.then(move |s: &mut Store, rule: Rule| match rule {
         Rule::Nothing => restore_flat(s, path, false),
@@ -167,11 +164,9 @@ fn http_card(w: &Waiting) -> Node<Msg> {
 }
 
 fn restore_flat(s: &mut Store, path: std::path::PathBuf, ticked: bool) {
-
     begin(s, "bk:back", |d| d.expect(60.0));
     s.working += 1;
     s.say("bk:back", t!("store-bk-reading"), Tone::Plain);
-
     let p = path.clone();
     let line = s.heard_step(|s, line, step| restoring(s, &line, step));
     let end = RefCell::new(Some(s.then(move |s: &mut Store, (last, trindle, good): (String, bool, bool)| {

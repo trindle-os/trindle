@@ -1,17 +1,14 @@
-//! Every PCI and USB device under /sys, grouped by kind, with its name from
-//! pci.ids and usb.ids and whether a driver works. Faults are the finds
-//! `scan_in` makes, so the words are the ones the other pages say.
+//! Every PCI and USB device under /sys, grouped by kind, with its name from pci.ids and usb.ids and whether a driver works.
 
 use std::collections::HashMap;
 use std::io::Read;
 use std::path::Path;
 
-use super::{bound, class_of_pci, hex, id_pair, id_text, kernel_log, known_usb, names_in, scan_in, words, Class};
+use super::{bound, class_of_pci, hex, id_pair, id_text, kernel_log, known_usb, names_in, scan_here, words, words_named, wl, Class, WL_READY};
 use crate::toolkit::t;
 
 const PCI_IDS: &str = "/usr/share/misc/pci.ids";
 const USB_IDS: &str = "/usr/share/misc/usb.ids";
-
 const IDS_MOST: u64 = 8 << 20;
 const LINE_MOST: usize = 300;
 const NAME_MOST: usize = 80;
@@ -36,31 +33,26 @@ pub enum State {
     Working,
     NoDriver,
     NoFirmware,
-
     Idle,
 }
 
 #[derive(Clone, PartialEq, Debug)]
 pub struct Device {
     pub kind: Kind,
-
     pub id: String,
-
     pub name: Option<String>,
     pub driver: Option<String>,
     pub state: State,
-
     pub problem: Option<String>,
 }
 
 pub struct Inventory {
     pub devices: Vec<Device>,
-
     pub loose: Vec<String>,
+    pub wl_ready: bool,
 }
 
 impl Inventory {
-
     pub fn problems(&self) -> Vec<String> {
         let mut v: Vec<String> = Vec::new();
         for l in self.devices.iter().filter_map(|d| d.problem.as_ref()).chain(self.loose.iter()) {
@@ -158,7 +150,6 @@ struct Raw {
     id: (u16, u16),
     driver: Option<String>,
     bound: bool,
-
     expected: bool,
     usb: bool,
 }
@@ -195,8 +186,14 @@ fn usb_devices(sys: &Path) -> Vec<Raw> {
     out
 }
 
+#[cfg(test)]
 pub fn inventory_in(sys: &Path, log: Option<&str>, pci_ids: &Path, usb_ids: &Path) -> Inventory {
-    let found = scan_in(sys, log);
+    inventory_here(sys, log, pci_ids, usb_ids, wl::Here::default())
+}
+
+pub fn inventory_here(sys: &Path, log: Option<&str>, pci_ids: &Path, usb_ids: &Path, here: wl::Here) -> Inventory {
+    let found = scan_here(sys, log, here);
+    let wl_ready = found.iter().any(|f| f.known == Some(&WL_READY));
     let (pci, usb) = (pci_devices(sys), usb_devices(sys));
     let pci_names = names_from(&ids_text(pci_ids), &pci.iter().map(|r| r.id).collect::<Vec<_>>());
     let usb_names = names_from(&ids_text(usb_ids), &usb.iter().map(|r| r.id).collect::<Vec<_>>());
@@ -205,10 +202,10 @@ pub fn inventory_in(sys: &Path, log: Option<&str>, pci_ids: &Path, usb_ids: &Pat
     for r in pci.into_iter().chain(usb) {
         let name = if r.usb { usb_names.get(&r.id) } else { pci_names.get(&r.id) }.cloned();
         let text = id_text(r.id);
-        let at = if r.bound { None } else { found.iter().position(|f| f.id == text) };
+        let at = found.iter().position(|f| f.id == text && (!r.bound || f.firmware.is_some()));
         let (state, problem) = if let Some(i) = at {
             used[i] = true;
-            (if found[i].firmware.is_some() { State::NoFirmware } else { State::NoDriver }, Some(words(&found[i])))
+            (if found[i].firmware.is_some() { State::NoFirmware } else { State::NoDriver }, Some(words_named(&found[i], name.as_deref())))
         } else if !r.bound && r.expected {
             (State::NoDriver, Some(t!("common-no-driver-device-none", name = name.as_deref().unwrap_or(&text))))
         } else if r.bound {
@@ -220,7 +217,6 @@ pub fn inventory_in(sys: &Path, log: Option<&str>, pci_ids: &Path, usb_ids: &Pat
     }
     let mut loose = Vec::new();
     for f in found.iter().enumerate().filter(|(i, _)| !used[*i]).map(|(_, f)| f) {
-
         let owner = devices.iter_mut().find(|d| d.kind == kind_of_class(f.class) && d.state == State::Working);
         match owner.filter(|_| f.id.is_empty()) {
             Some(d) => {
@@ -230,11 +226,11 @@ pub fn inventory_in(sys: &Path, log: Option<&str>, pci_ids: &Path, usb_ids: &Pat
             None => loose.push(words(f)),
         }
     }
-    Inventory { devices, loose }
+    Inventory { devices, loose, wl_ready }
 }
 
 pub fn inventory() -> Inventory {
-    inventory_in(Path::new("/sys"), kernel_log().as_deref(), Path::new(PCI_IDS), Path::new(USB_IDS))
+    inventory_here(Path::new("/sys"), kernel_log().as_deref(), Path::new(PCI_IDS), Path::new(USB_IDS), wl::Here::now())
 }
 
 #[cfg(test)]

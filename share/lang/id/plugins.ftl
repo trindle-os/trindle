@@ -7,7 +7,7 @@ plugins-check-no-manifest = Trindle tidak dapat membaca { $file } di tingkat ata
 plugins-check-no-plugin-part = { $file } tidak memiliki bagian [Plugin].
 
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = Versi Trindle ini mendukung Interface={ $known }, bukan Interface={ $n }.
+plugins-check-interface-other = Trindle mendukung Interface={ $known }, bukan Interface={ $n }.
 
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin] membutuhkan Interface={ $known }.
@@ -22,7 +22,7 @@ plugins-check-needs-name = [Plugin] membutuhkan Name.
 plugins-check-needs-version = [Plugin] membutuhkan Version.
 
 # Red words when plugin.ini has a Summary that runs over more than one line.
-plugins-check-summary-one-line = Summary di [Plugin] hanya satu baris.
+plugins-check-summary-one-line = Summary di [Plugin] harus satu baris.
 
 # Red words when a value of plugin.ini must be plain words on one line. { $group } is the part, { $key } the key and { $max } the most letters allowed.
 plugins-plain-line =
@@ -34,14 +34,24 @@ plugins-plain-line =
 # SAFETY: needs a human review before it ships
 plugins-check-permission-unknown = Izin { $name } tidak ada. Izin yang tersedia adalah { $list }.
 
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring] membutuhkan Icon: file SVG atau PNG di folder plugin.
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }] membutuhkan Icon: file SVG atau PNG di folder plugin.
 
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = Icon di [Ring] menyebut { $icon }, tetapi itu tidak ada di folder plugin.
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = Icon di [{ $part }] menyebut { $icon }, tetapi itu tidak ada di folder plugin.
 
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring] membutuhkan Label, yang ditampilkan saat penunjuk berada di atasnya.
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }] membutuhkan Label, yang ditampilkan saat penunjuk berada di atasnya.
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float] membutuhkan { $word } di [Plugin] Permissions.
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = { $word } di [Plugin] Permissions membutuhkan bagian [Float].
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = { $word } membutuhkan { $float } di [Plugin] Permissions, karena pengetikan dimulai dari tombol.
+plugins-selection-needs-float = { $word } memerlukan { $float } di [Plugin] Permissions, karena pembacaan dimulai dari tombol atau pintasan.
 
 # Red words when the [Ring] part has no Run.
 
@@ -79,7 +89,7 @@ plugins-note-needs-textfrom = [{ $group }] adalah catatan, jadi membutuhkan Text
 plugins-note-default = [{ $group }] adalah catatan, jadi tidak menyimpan pengaturan dan tidak boleh memiliki Default.
 
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = Kind di [{ $group }] adalah { $kind }, tetapi harus switch, text, choice, atau note.
+plugins-field-kind = Kind di [{ $group }] adalah { $kind }, tetapi harus switch, text, choice, note, button, atau list.
 
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] adalah sakelar, jadi Default-nya harus true atau false.
@@ -104,25 +114,43 @@ plugins-run-outside = Run di [{ $group }] harus menyebut program di dalam folder
 # Red words when a Run line names a program that is not there or cannot run. { $group } is the part; { $program } is the program named.
 plugins-run-missing = Run di [{ $group }] menyebut { $program }, tetapi plugin tidak berisi program itu (tidak ada, atau tidak dapat dijalankan).
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-       *[other] Menu di [Ring] memiliki { $n } item. Paling banyak { $max } yang diizinkan.
+       *[other] Menu di [{ $part }] memiliki { $n } item. Paling banyak { $max } yang diizinkan.
     }
 
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = Id menu { $id } hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.
 
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = Menu di [Ring] menyebut { $id } dua kali.
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = Menu di [{ $part }] menyebut { $id } dua kali.
 
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = Menu di [Ring] menyebut { $id }, yang tidak memiliki bagian [{ $group }].
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = Menu di [{ $part }] menyebut { $id }, yang tidak memiliki bagian [{ $group }].
 
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
        *[other] Label di [{ $group }] harus berupa satu baris pendek, paling banyak { $max } karakter.
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask dan AskLabels harus memiliki jumlah entri yang sama (Ask memiliki { $names }, AskLabels memiliki { $labels }).
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask memiliki { $n } nama. Paling banyak { $max } yang diizinkan.
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Nama Ask { $name } hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask menyebut { $name } dua kali.
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+       *[other] [{ $group }] Label AskLabels { $label } harus berupa satu baris pendek, paling banyak { $max } karakter.
     }
 
 # Red words when a menu item has no Run. { $group } is the part.
@@ -157,7 +185,7 @@ plugins-showwhen-value =
 plugins-showwhen-own = ShowWhen di [{ $group }] menyebut kolomnya sendiri. Harus menyebut kolom lain yang lebih awal.
 
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = ShowWhen di [{ $group }] menyebut kolom { $other }, yang tidak ada di Fields plugin ini.
+plugins-showwhen-unknown = ShowWhen di [{ $group }] menyebut kolom { $other }, yang tidak ada di Fields plugin.
 
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = ShowWhen di [{ $group }] menyebut kolom { $other }, yang berada setelahnya di Fields. Harus kolom yang lebih awal.
@@ -173,6 +201,8 @@ plugins-showwhen-not-choice = ShowWhen di [{ $group }] bernilai { $value }, yang
 
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = ShowWhen di [{ $group }] merujuk ke catatan { $other }, yang tidak menyimpan pengaturan. Gunakan sakelar, pilihan, atau kolom teks.
+plugins-showwhen-button = ShowWhen di [{ $group }] merujuk ke tombol { $other }, yang tidak menyimpan pengaturan. Gunakan sakelar, pilihan, atau bidang teks.
+plugins-showwhen-list = ShowWhen di [{ $group }] merujuk ke daftar { $other }, yang tidak menyimpan pengaturan. Gunakan sakelar, pilihan, atau bidang teks.
 
 # Red words when the ports a plugin asks to listen on are not good. { $why } says what is wrong with them.
 plugins-listen-fault = [Network] Listen: { $why }
@@ -190,7 +220,7 @@ plugins-listen-needs-listen = Listen di [Network] membutuhkan izin listen di Per
 plugins-listen-needs-ports = Izin listen membutuhkan Listen di [Network] untuk mendaftar port tempat plugin dapat menerima koneksi.
 
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = plugin.ini-nya memakai interface yang tidak didukung oleh versi Trindle ini.
+plugins-ports-interface = plugin.ini-nya memakai interface yang tidak didukung versi Trindle yang terpasang.
 
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = Tidak ada port yang terdaftar untuk didengarkan.
@@ -203,19 +233,16 @@ plugins-ports-unreadable = plugin.ini-nya tidak dapat dibaca.
 plugins-ports-not-allowed = Belum diizinkan untuk mendengarkan.
 
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-# SAFETY: needs a human review before it ships
-plugins-ports-changed = Port yang terdaftar telah berubah. Anda perlu mengizinkan koneksi pada port itu lagi.
+plugins-ports-changed = Port yang terdaftar telah berubah. Izinkan lagi koneksi pada port itu.
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
-# SAFETY: needs a human review before it ships
 plugins-needs-none =
     { $n ->
-       *[other] { $name } membutuhkan izin Anda sebelum dapat bekerja. Belum ada satu pun dari { $n } izin yang diminta yang Anda izinkan.
+       *[other] { $name } membutuhkan izin sebelum dapat bekerja. Belum ada satu pun dari { $n } izin yang diminta yang diizinkan.
     }
 
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-# SAFETY: needs a human review before it ships
-plugins-needs-some = Anda baru mengizinkan { $a } dari { $n } izin yang diminta { $name }.
+plugins-needs-some = Hanya { $a } dari { $n } izin yang diminta { $name } yang diizinkan.
 
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 # SAFETY: needs a human review before it ships
@@ -224,6 +251,14 @@ plugins-settled =
         [0] Tidak meminta apa pun.
        *[other] Semua { $n } izin yang diminta sudah diizinkan.
     }
+
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = { $name } tidak dapat mengendalikan komputer sampai katalog plugin diambil. Tekan “Periksa pembaruan” di Aplikasi.
+
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Katalog plugin Trindle tidak mengizinkan { $name } mengendalikan komputer.
 
 # Button that opens the window where a plugin's permissions are allowed.
 # SAFETY: needs a human review before it ships
@@ -270,7 +305,7 @@ plugins-bg-which-session = tidak dapat menentukan sesi desktop mana yang diikuti
 plugins-folder-in-the-way = ada folder di tempat file seharusnya berada
 
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = bukan ID yang valid
+plugins-not-an-id = bukan ID yang dapat dipakai
 
 # Red words when a plugin asks for more shortcuts than are allowed. { $n } is how many it asks for; { $max } is the most allowed.
 plugins-shortcut-too-many =
@@ -291,7 +326,7 @@ plugins-shortcut-no-part = Shortcuts di [Plugin] menyebut { $id }, yang tidak me
 plugins-shortcut-keys-trindle = Keys { $keys } di [{ $group }] sudah menjadi salah satu pintasan Trindle. Pilih tombol lain.
 
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = Keys { $keys } di [{ $group }] sudah dipakai pintasan lain di plugin ini.
+plugins-shortcut-keys-twice = Keys { $keys } di [{ $group }] sudah dipakai pintasan lain di plugin.
 
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }] membutuhkan Keys, seperti Ctrl+Alt+S. { $why }
@@ -299,13 +334,13 @@ plugins-shortcut-keys-needed = [{ $group }] membutuhkan Keys, seperti Ctrl+Alt+S
 # Red words when a shortcut has no Run. { $group } is the part.
 
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = Kombinasi tombol itu bukan pintasan yang valid. { $why }
+plugins-shortcut-typed-bad = Kombinasi tombol itu tidak dapat dipakai sebagai pintasan. { $why }
 
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } sudah menjadi salah satu pintasan Trindle.
 
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } sudah menjadi salah satu pintasan Anda sendiri.
+plugins-shortcut-yours = { $keys } sudah menjadi pintasan pribadi.
 
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } sudah dipakai oleh { $holder }.
@@ -329,7 +364,16 @@ plugins-ports-not-closed = Port-nya tidak dapat ditutup: { $why }.
 plugins-ports-not-opened = Trindle tidak dapat membuka port-nya, jadi mendengarkan dimatikan lagi: { $why }.
 
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = Port-nya tidak dibuka ({ $why }), dan mendengarkan juga tidak dapat dimatikan lagi ({ $kept }). Tidak ada yang terbuka. Matikan di Pengaturan, Izin.
+plugins-ports-not-opened-kept = Trindle tidak dapat membuka port-nya: { $why }. Trindle juga tidak dapat mematikan mendengarkan: { $kept }. Tidak ada yang terbuka. Matikan di Pengaturan, Izin.
+plugins-button-default = [{ $group }] Tombol tidak punya Default.
+plugins-list-needs-rowsfrom = [{ $group }] Daftar memerlukan RowsFrom, satu nama file biasa seperti history.txt.
+plugins-list-default = [{ $group }] Daftar tidak punya Default.
+plugins-list-ask-pairing = [{ $group }] Add dan Edit masing-masing memerlukan Ask dan AskLabels, dan Ask serta AskLabels memerlukan Add atau Edit.
+plugins-button-forgood = [{ $group }] ForGood bernilai true atau false.
+plugins-list-window = [{ $group }] Window bernilai true atau false.
+plugins-list-with-window = [{ $group }] With memerlukan Window=true.
+plugins-list-with-most = [{ $group }] Paling banyak { $most } kolom di With.
+plugins-list-with-field = [{ $group }] With menyebut sakelar dan tombol plugin ini, masing-masing sekali: { $name } bukan salah satunya.
 
 
 # Red words when a plugin other than Trindle's screen reader asks for the accessibility permission.

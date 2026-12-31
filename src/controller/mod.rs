@@ -1,4 +1,4 @@
-//! trindle-controller: the small root service that makes game controllers for the compositor alone.
+//! trindle-controller.
 
 pub mod uinput;
 #[cfg(test)]
@@ -20,16 +20,12 @@ use std::time::{Duration, Instant};
 pub const ALLOWED: &[&str] = &["/usr/lib/trindle/bin/trindle-compose"];
 pub const SEAT: &str = "/run/systemd/seats/seat0";
 pub const MOST_CLIENTS: usize = 4;
-
+pub const ACCEPTS_PER_TURN: usize = 8;
 pub const MOST_PADS: usize = 16;
-
 const MAKES: (f64, f64) = (8.0, 1.0);
-
 const EVENTS: (f64, f64) = (4000.0, 16000.0);
 const IDLE: Duration = Duration::from_secs(30);
-
 const OWED_EVERY: i32 = 20;
-
 const ALLOWED_ENV: &[&str] = &[
     "HOME", "USER", "LOGNAME", "SHELL", "PATH", "PWD", "SHLVL", "_", "TERM", "LANG", "LANGUAGE",
     "XDG_RUNTIME_DIR", "XDG_SESSION_ID", "XDG_SESSION_TYPE", "XDG_SESSION_CLASS", "XDG_SESSION_DESKTOP",
@@ -42,20 +38,16 @@ const ALLOWED_ENV: &[&str] = &[
     "GNOME_DESKTOP_SESSION_ID", "QT_QPA_PLATFORMTHEME", "KDE_SESSION_VERSION", "GSK_RENDERER",
     "GSETTINGS_BACKEND", "GIO_USE_VFS", "GTK_USE_PORTAL",
     "TRINDLE_DRAWING", "TRINDLE_DRAWN_BY_PROCESSOR", "TRINDLE_XWAYLAND_LATER", "TRINDLE_COMPOSE_PID",
-
     "MAIL", "MOTD_SHOWN", "TZ", "HOSTNAME", "EDITOR", "VISUAL", "PAGER", "COLORTERM", "OLDPWD", "LS_COLORS",
     "SSH_AUTH_SOCK", "SSH_AGENT_PID", "DESKTOP_SESSION", "XDG_SESSION_PATH", "XDG_SEAT_PATH", "XDG_GREETER_DATA_DIR",
     "INVOCATION_ID", "JOURNAL_STREAM", "MANAGERPID", "SYSTEMD_EXEC_PID", "NO_AT_BRIDGE", "DEBUGINFOD_URLS",
     "RUST_BACKTRACE", "RUST_LOG", "QT_SCALE_FACTOR", "QT_AUTO_SCREEN_SCALE_FACTOR", "GDK_SCALE", "GDK_DPI_SCALE",
     "TRINDLE_DISABLE_DIRECT_SCANOUT", "TRINDLE_DRM_DEVICE", "TRINDLE_DISABLE_10BIT", "TRINDLE_XWAYLAND_SCALE",
 ];
-
 const ALLOWED_ENV_PREFIX: &[&str] = &["LC_"];
 const MOST_ENVIRON: u64 = 1 << 20;
 const MOST_MAPS: u64 = 4 << 20;
-
 const SYSTEM_PLACES: [&str; 4] = ["/usr", "/opt", "/lib", "/lib64"];
-
 const SO_PEERPIDFD: libc::c_int = 77;
 
 pub trait Kernel {
@@ -91,13 +83,11 @@ struct Made<M> {
     dev: M,
     keys: Vec<u16>,
     axes: Vec<(u16, i32, i32)>,
-
     owed: Vec<Event>,
 }
 
 pub struct Conn<M> {
     pub fd: OwnedFd,
-
     sender: Option<i32>,
     pads: Vec<Option<Made<M>>>,
     makes: Bucket,
@@ -220,7 +210,6 @@ impl<K: Kernel> Service<K> {
         match self.kernel.emit(&mut made.dev, &all) {
             Ok(()) => Step::Quiet,
             Err(e) => {
-
                 eprintln!("trindle-controller: a controller would not take its events: {e}");
                 Step::Close
             }
@@ -277,7 +266,6 @@ impl<K: Kernel> Service<K> {
             }
             let keep = if re & libc::POLLIN != 0 {
                 match wire::recv_frame_from(self.conns[i].fd.as_raw_fd(), &mut buf) {
-
                     Ok(Some((_, from))) if from.is_none() || from != self.conns[i].sender => {
                         eprintln!("trindle-controller: a frame from a process that was not let in: connection closed");
                         false
@@ -298,8 +286,15 @@ impl<K: Kernel> Service<K> {
             }
         }
         if let Some(l) = listener.filter(|_| fds.last().is_some_and(|p| p.revents & libc::POLLIN != 0)) {
-            // SAFETY: no address is asked for; the result is checked before it is owned.
-            if let Ok(fd) = check(unsafe { libc::accept4(l.as_raw_fd(), std::ptr::null_mut(), std::ptr::null_mut(), libc::SOCK_CLOEXEC | libc::SOCK_NONBLOCK) }) {
+            for n in 0..ACCEPTS_PER_TURN {
+                let mut more = libc::pollfd { fd: l.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+                // SAFETY: one valid pollfd and the count says so; a zero wait only looks, so a knock gone meanwhile
+                // never holds the turn.
+                if n > 0 && unsafe { libc::poll(&mut more, 1, 0) } != 1 {
+                    break;
+                }
+                // SAFETY: no address is asked for; the result is checked before it is owned.
+                let Ok(fd) = check(unsafe { libc::accept4(l.as_raw_fd(), std::ptr::null_mut(), std::ptr::null_mut(), libc::SOCK_CLOEXEC | libc::SOCK_NONBLOCK) }) else { break };
                 // SAFETY: fd is fresh from accept4 and nothing else owns it.
                 let fd = unsafe { OwnedFd::from_raw_fd(fd) };
                 let judged = if self.conns.len() >= MOST_CLIENTS { Err(Refusal::TooMany) } else { gate(fd.as_raw_fd()) };
@@ -364,7 +359,6 @@ pub fn judge(peer: &Peer, f: &Facts, allowed: &[Allowed]) -> Result<(), Refusal>
     if exe.owner != 0 || exe.mode & 0o022 != 0 {
         return Err(Refusal::NotAllowed);
     }
-
     let ours = |a: &Allowed| (a.dev, a.ino) == (exe.dev, exe.ino) || (exe.links == 0 && exe.dev == a.dev && exe.link == format!("{} (deleted)", a.path));
     if allowed.iter().any(ours) { Ok(()) } else { Err(Refusal::NotAllowed) }
 }
@@ -409,7 +403,6 @@ pub fn maps_refused(maps: &str, stat: impl Fn(&Path) -> Option<Stat>) -> Option<
             return None;
         }
         let refused = Some(name.to_string());
-
         let (path, gone) = name.strip_suffix(" (deleted)").map_or((name, false), |p| (p, true));
         let path = Path::new(path);
         if !SYSTEM_PLACES.iter().any(|p| path.starts_with(p)) {
@@ -504,7 +497,6 @@ pub fn gather(peer: &Peer, pidfd: Option<&OwnedFd>, seat: &Path) -> Facts {
         }
         None => (None, false, false),
     };
-
     let alive = pidfd.is_some_and(|p| {
         let mut ask = libc::pollfd { fd: p.as_raw_fd(), events: libc::POLLIN, revents: 0 };
         // SAFETY: ask is one valid pollfd and the count says so; a zero wait only looks.
@@ -513,8 +505,13 @@ pub fn gather(peer: &Peer, pidfd: Option<&OwnedFd>, seat: &Path) -> Facts {
     Facts { at_seat, exe, env_clean, maps_clean, alive }
 }
 
+pub fn at_screen(peer: &Peer, seat: &Path) -> Result<(), Refusal> {
+    if crate::thunder::active_uid(seat) == Some(peer.uid) { Ok(()) } else { Err(Refusal::NotAllowed) }
+}
+
 pub fn gate(fd: RawFd, allowed: &[Allowed], seat: &Path) -> Result<(), Refusal> {
     let (peer, pidfd) = peer_of(fd).ok_or(Refusal::NotAllowed)?;
+    at_screen(&peer, seat)?;
     judge(&peer, &gather(&peer, pidfd.as_ref(), seat), allowed)
 }
 

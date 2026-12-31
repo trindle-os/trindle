@@ -54,7 +54,7 @@ ring-act-snooze = Báo lại sau
 
 # Tip of the button on the stack of notification circles that clears them all.
 # SAFETY: needs a human review before it ships
-ring-act-clear-all = Xóa tất cả
+ring-act-clear-all = Gỡ tất cả
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = Đã sao chép
@@ -63,7 +63,7 @@ ring-act-copied = Đã sao chép
 ring-act-copy = Sao chép tin nhắn
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = Nhấp để chuyển cho trợ lý của bạn.
+ring-crash-click = Nhấp để sao chép chi tiết cho trợ lý.
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -111,10 +111,7 @@ ring-lid-nothing = Không làm gì
 ring-lid-shut-down = Tắt máy
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = Bạn có thể chọn việc gì xảy ra khi đóng nắp trong Cài đặt, mục Nguồn.
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = Giữ ở bất kỳ đâu để phóng to
+ring-lid-reason = Chọn việc xảy ra khi đóng nắp trong Cài đặt, mục Nguồn.
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = Kính lúp
@@ -122,17 +119,14 @@ ring-magnify-name = Kính lúp
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = Dừng phóng to
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-# SAFETY: needs a human review before it ships
-ring-mic-off-tip = Tắt micrô cho mọi chương trình
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = Tắt tiếng
 
-# Tip of the switch in the ring that turns the microphone back on.
-# SAFETY: needs a human review before it ships
-ring-mic-on-tip = Bật micrô
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = Bật tiếng
 
 # Line in the ring when something other than the person pressed the microphone switch on.
-# SAFETY: needs a human review before it ships
-ring-mic-own-press = Chỉ bạn mới bật lại được micrô.
+ring-mic-own-press = Bật lại micrô bằng chuột hoặc bàn phím của chính máy tính.
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle không đổi được công tắc micrô: { $why }
@@ -147,7 +141,7 @@ ring-goes-other-program = Do một chương trình khác gửi
 ring-goes-not-started = Không thể khởi động
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = Đã sao chép cho trợ lý của bạn
+ring-notes-copied = Đã sao chép cho trợ lý
 
 # Screen reader name of a notification circle.
 ring-notes-name = Thông báo
@@ -159,10 +153,10 @@ ring-notes-moving = Đang di chuyển thông báo. Thả ra để đặt xuống
 ring-notes-moved = Đã di chuyển
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = Đã trả về chỗ cũ
+ring-notes-put-back = Đã hủy di chuyển
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = Hãy ghim để di chuyển
+ring-notes-pin-to-move = Ghim để di chuyển
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -171,7 +165,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = Đến khi bạn đóng
+ring-notify-until-closed = Đến khi đóng
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = Hôm qua { $clock }
@@ -189,27 +183,22 @@ ring-notify-top-left = Trên bên trái
 ring-notify-top-right = Trên bên phải
 
 # Title of the notice when a plugin that asks for permissions has been given none.
-# SAFETY: needs a human review before it ships
-ring-plugin-needs = { $name } cần quyền của bạn
+ring-plugin-needs = { $name } cần được cấp quyền
 
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
-# SAFETY: needs a human review before it ships
 ring-plugin-cannot-work =
     { $asks ->
-        [1] Chưa hoạt động được. Bạn chưa cho phép quyền duy nhất nó xin.
-       *[other] Chưa hoạt động được. Bạn chưa cho phép quyền nào trong { $asks } quyền nó xin.
+       *[other] Chưa hoạt động được. Chưa quyền nào trong { $asks } quyền được cho phép.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = Đã sao chép. { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = Đã kết nối mạng
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = Đang mở tệp của bạn
+ring-outside-files = Đang mở tệp
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -220,3 +209,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = Ảnh có kích thước sai.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = Cần khởi động lại
+
+# Line under that heading.
+ring-restart-line = Các bản cập nhật đã được cài tự động. Khởi động lại để hoàn tất.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = Bản cập nhật quan trọng
+
+# Line under the critical heading.
+ring-restart-critical-line = Các bản cập nhật đã được cài tự động. Hãy khởi động lại càng sớm càng tốt.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = OK
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = Lần khởi động tới sẽ hỏi mật khẩu ổ đĩa.
+ring-clicker-on = Hỗ trợ nhấp chuột đang bật
+ring-act-switch-off = Tắt
+ring-act-keep = Giữ

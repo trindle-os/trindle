@@ -5,7 +5,6 @@ const LONGEST: usize = 128;
 pub fn valid_name(name: &str) -> bool {
     (2..=LONGEST).contains(&name.len()) && name.starts_with(|c: char| c.is_ascii_lowercase() || c.is_ascii_digit())
         && name.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b"+-.".contains(&b))
-
         && !name.ends_with('-')
 }
 

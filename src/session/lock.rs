@@ -1,8 +1,7 @@
-//! trindle-lock: ext-session-lock-v1 lock screen; PIN for a limited time, else PAM password.
-//! The compositor holds the lock, so a crash leaves the screen locked. Returns once
-//! locked, so a suspend never happens first.
+//! trindle-lock.
 
 mod events;
+mod finger;
 mod input;
 mod keyboard;
 mod layout;
@@ -13,7 +12,7 @@ mod reader_events;
 mod reveal;
 pub(super) mod rest;
 pub(super) mod run;
-pub(super) mod tries;
+pub(super) use trindle_shared::lock_tries as tries;
 mod widgets;
 #[cfg(test)]
 mod tests;
@@ -30,7 +29,6 @@ use wayland_protocols::ext::session_lock::v1::client::{
     ext_session_lock_surface_v1::ExtSessionLockSurfaceV1,
     ext_session_lock_v1::ExtSessionLockV1,
 };
-use zeroize::{Zeroize, Zeroizing};
 
 use crate::common::shm;
 use crate::toolkit::t;
@@ -53,23 +51,18 @@ struct Screen {
     surface: Option<wl_surface::WlSurface>,
     lock_surface: Option<ExtSessionLockSurfaceV1>,
     size: (i32, i32),
-
     kept: Vec<Kept>,
 }
 
 struct Kept {
     memory: shm::Memory,
     buffer: wl_buffer::WlBuffer,
-
     size: (i32, i32),
-
     busy: Arc<AtomicBool>,
-
     clock: Option<[i32; 4]>,
 }
 
 const HINT: Duration = Duration::from_secs(3);
-
 const TURN: Duration = Duration::from_millis(30);
 
 struct State {
@@ -80,53 +73,41 @@ struct State {
     locked: bool,
     refused: bool,
     mode: Mode,
-    entered: Zeroizing<String>,
+    entered: crate::common::typed::Typed,
     reader: reader_events::Reader,
     eye: Eye,
     message: String,
     wrong: bool,
-
     tries: tries::Tries,
-
+    count: tries::Asker,
     pin_minutes: Option<u32>,
-
     user: String,
     checking: bool,
-
     check_since: Option<Instant>,
     check_turn: u8,
-
     outstanding: Option<(u8, Instant)>,
     done: bool,
     pointer_on: Option<wl_surface::WlSurface>,
     pointer_at: (f64, f64),
-
     flash: Option<(char, Instant)>,
     cursor: Option<(wl_surface::WlSurface, wl_buffer::WlBuffer)>,
     xkb_ctx: *mut c_void,
     xkb_state: *mut c_void,
     minute: i32,
-
     resting: Option<Instant>,
-
     rest_pointer: Option<(f64, f64)>,
-
     phone: bool,
-
     due: Option<u32>,
-
     phone_hint: Option<Instant>,
     fonts: Fonts,
-
+    icons: crate::toolkit::icon::Icons,
     moved: Instant,
-
     faces: Vec<Face>,
-
     old: Vec<Kept>,
+    finger: finger::Finger,
 }
 
 impl State {
-
     fn begin_check(&mut self) -> u8 {
         let now = Instant::now();
         self.checking = true;
@@ -149,11 +130,12 @@ impl State {
     }
 
     fn count_wrong(&mut self, pin: bool) -> u32 {
-        let left = self.tries.wrong(tries::boot_now(), pin);
-        if let Err(e) = self.tries.save(&tries::file()) {
-            eprintln!("trindle-lock: the count of wrong tries was not kept: {e}");
-        }
-        left
+        self.tries = self.count.wrong(pin, tries::boot_now().unwrap_or(0));
+        self.tries.pins_left()
+    }
+
+    fn count_again(&mut self) {
+        self.tries = self.count.count(tries::boot_now().unwrap_or(0));
     }
 
     fn abandon_check(&mut self) {
@@ -176,6 +158,10 @@ impl State {
         self.pin_minutes.is_some_and(|m| self.tries.pin_allowed(tries::boot_now(), m))
     }
 
+    fn middle(&self, size: (i32, i32)) -> (f64, f64) {
+        layout::middle((f64::from(size.0), f64::from(size.1)))
+    }
+
     fn hint_showing(&self) -> bool {
         self.phone && self.phone_hint.is_some_and(|at| at.elapsed() < HINT)
     }
@@ -193,14 +179,18 @@ fn check_may_start(running: Option<Instant>, now: Instant) -> bool {
     running.is_none_or(|at| now.saturating_duration_since(at) >= input::CHECK_LIMIT)
 }
 
-fn lock_ended() {
-    if let Err(e) = tries::Tries::clear(&tries::file()) {
-        eprintln!("trindle-lock: the count of wrong tries was not cleared: {e}");
-    }
+fn unlock(state: &mut State) {
+    end_lock(state, false);
 }
 
-fn unlock(state: &mut State) {
-    lock_ended();
+fn unlock_by_pin(state: &mut State) {
+    end_lock(state, true);
+}
+
+fn end_lock(state: &mut State, by_pin: bool) {
+    if by_pin {
+        state.count.by_pin(tries::boot_now().unwrap_or(0));
+    }
     if let Some(lock) = state.lock.take() {
         lock.unlock_and_destroy();
     }
@@ -209,7 +199,6 @@ fn unlock(state: &mut State) {
 }
 
 thread_local! {
-
     static CHECKED: RefCell<Option<(c_int, c_int)>> = const { RefCell::new(None) };
 }
 

@@ -1,4 +1,4 @@
-//! The service against a pretend kernel: hostile frames, refused keyboards and mice, limits, cleanup and the peer check.
+//! The service against a pretend kernel.
 
 use std::fmt::Write as _;
 use super::*;
@@ -58,7 +58,7 @@ fn send(slot: u8, events: &[(u16, u16, i32)]) -> Vec<u8> {
 fn service(conns: usize) -> (Service<Fake>, Fake, Vec<OwnedFd>, Instant) {
     let fake = Fake::default();
     let mut s = Service::new(fake.clone());
-    let now = Instant::now();
+    let now = crate::common::test_clock::origin();
     let mut theirs = Vec::new();
     for _ in 0..conns {
         let (a, b) = pair().unwrap();
@@ -153,11 +153,9 @@ fn every_kind_of_frame_reads_back_as_written() {
 fn keyboards_mice_tablets_and_touch_are_refused() {
     let with_key = |k: u16| Pad { keys: vec![0x130, k], ..pad() };
     let with_axis = |code: u16| Pad { axes: vec![Axis { code, min: 0, max: 255, fuzz: 0, flat: 0 }], ..pad() };
-
     for k in [1, 30, 28, 0x160, 0x110, 0x140, 0x14a, 0x100, 0x2e8, 0x13f, 0x11f, 0x224] {
         assert_eq!(with_key(k).check(), Err(Refusal::NotAPadButton), "key {k:#x}");
     }
-
     for a in [0x18, 0x19, 0x1a, 0x28, 0x2f, 0x35, 0x36, 0x0b, 0x0f, 0x3f] {
         assert_eq!(with_axis(a).check(), Err(Refusal::NotAPadAxis), "axis {a:#x}");
     }
@@ -233,7 +231,6 @@ fn makes_and_events_are_rate_limited() {
     assert_eq!(fake.sent.lock().unwrap().len(), fits * 64);
     assert_eq!(s.conns[0].dropped, 10 * 64);
     s.handle(0, &frame, later + Duration::from_millis(10));
-
     assert_eq!(fake.sent.lock().unwrap().len(), (fits + 1) * 64 + 2, "a hundredth of a second later more go out");
 }
 
@@ -280,7 +277,7 @@ fn a_controller_that_will_not_take_events_is_let_go() {
     }
     let mut s = Service::new(Deaf);
     let (a, _b) = pair().unwrap();
-    let now = Instant::now();
+    let now = crate::common::test_clock::origin();
     s.add(a, now);
     s.handle(0, &make(0, pad()), now);
     assert_eq!(s.handle(0, &send(0, &[(EV_KEY, 0x130, 1), (EV_SYN, 0, 0)]), now), Step::Close);
@@ -297,7 +294,6 @@ fn a_controller_goes_when_its_connection_does() {
     s.turn(None, &|_| Ok(()), 100).unwrap();
     assert_eq!(s.conns.len(), 1);
     assert_eq!(fake.live.load(Ordering::SeqCst), 1, "only the other connection's pad is left");
-
     send_frame(theirs[0].as_raw_fd(), &[b'Q', 0]).unwrap();
     s.turn(None, &|_| Ok(()), 100).unwrap();
     assert!(s.conns.is_empty());
@@ -311,7 +307,7 @@ fn the_compositors_client_works_against_the_service() {
     let seen = fake.clone();
     let server = std::thread::spawn(move || {
         let mut s = Service::new(fake);
-        s.add(theirs, Instant::now());
+        s.add(theirs, crate::common::test_clock::origin());
         while !s.conns.is_empty() {
             s.turn(None, &|_| Ok(()), 1000).unwrap();
         }
@@ -369,7 +365,6 @@ fn the_peer_is_read_from_the_kernel_and_proc() {
     assert_eq!(f.at_seat, Some(uid));
     // SAFETY: no pointers; asks only for the current file ids back.
     assert_eq!(unsafe { libc::setfsuid(u32::MAX) } as u32, uid, "the file identity is put back");
-
     assert_eq!(judge(&peer, &f, std::slice::from_ref(&mine)), Err(Refusal::NotAllowed));
     assert!(!f.maps_clean, "the test program's own code is not in a system place");
     let as_root = Facts { exe: Some(Exe { owner: 0, mode: 0o100755, ..exe.clone() }), env_clean: true, maps_clean: true, ..f.clone() };
@@ -434,7 +429,6 @@ fn a_peer_that_is_there_is_found_there_without_signalling_it() {
 #[test]
 fn only_the_sessions_own_start_up_variables_pass() {
     assert!(env_clean(b"HOME=/home/a\0WAYLAND_DISPLAY=wayland-0\0LANG=en_GB.UTF-8\0LC_TIME=en_GB.UTF-8\0"));
-
     assert!(env_clean(b"DBUS_SESSION_BUS_ADDRESS=x\0GNOME_DESKTOP_SESSION_ID=x\0GTK_USE_PORTAL=1\0HOME=x\0KDE_SESSION_VERSION=5\0LANG=x\0LOGNAME=x\0MAIL=x\0MOTD_SHOWN=pam\0PATH=x\0PWD=x\0QT_QPA_PLATFORMTHEME=x\0RUST_BACKTRACE=1\0SHELL=x\0TERM=x\0USER=x\0XDG_CONFIG_DIRS=x\0XDG_CURRENT_DESKTOP=x\0XDG_DATA_DIRS=x\0XDG_RUNTIME_DIR=x\0XDG_SEAT=x\0XDG_SESSION_DESKTOP=x\0XDG_SESSION_ID=x\0XDG_SESSION_TYPE=x\0XDG_VTNR=x\0XKB_DEFAULT_LAYOUT=gb\0"));
     assert_eq!(env_refused(b"HOME=x\0LD_PRELOAD=/tmp/x.so\0"), ["LD_PRELOAD"]);
     assert!(env_clean(b""));
@@ -455,7 +449,6 @@ fn only_the_sessions_own_start_up_variables_pass() {
 
 #[test]
 fn the_listener_asks_the_gate_and_refuses_extra_clients() {
-
     let dir = crate::common::files::private_temp("ctl").unwrap();
     let path = dir.join("c.sock");
     let listener = listen_at(&path);
@@ -478,6 +471,35 @@ fn the_listener_asks_the_gate_and_refuses_extra_clients() {
     assert_eq!(s.conns.len(), MOST_CLIENTS);
     let n = recv_frame(keep[MOST_CLIENTS].as_raw_fd(), &mut buf).unwrap().unwrap();
     assert_eq!(&buf[..n], answer(WHOLE, Err(Refusal::TooMany)).as_slice());
+}
+
+#[test]
+fn every_knock_waiting_is_answered_in_one_turn_and_one_not_at_the_screen_is_refused_at_once() {
+    let dir = crate::common::files::private_temp("ctl").unwrap();
+    let path = dir.join("c.sock");
+    let listener = listen_at(&path);
+    let (mut s, _fake, _t, _now) = service(0);
+    let knocks: Vec<_> = (0..ACCEPTS_PER_TURN).map(|_| connect_at(&path)).collect();
+    s.turn(Some(&listener), &|_| Err(Refusal::NotAllowed), 1000).unwrap();
+    let mut buf = [0u8; 8];
+    for c in &knocks {
+        let mut ready = libc::pollfd { fd: c.as_raw_fd(), events: libc::POLLIN, revents: 0 };
+        // SAFETY: one valid pollfd and the count says so; a zero wait only looks.
+        assert_eq!(unsafe { libc::poll(&mut ready, 1, 0) }, 1, "every knock is answered in the one turn");
+        let n = recv_frame(c.as_raw_fd(), &mut buf).unwrap().unwrap();
+        assert_eq!(&buf[..n], answer(WHOLE, Err(Refusal::NotAllowed)).as_slice());
+    }
+    // SAFETY: getuid cannot fail and touches no memory.
+    let me = unsafe { libc::getuid() };
+    let seat = dir.join("seat0");
+    std::fs::write(&seat, format!("ACTIVE_UID={}\n", me + 1)).unwrap();
+    let peer = Peer { pid: std::process::id() as i32, uid: me, gid: 0 };
+    assert_eq!(at_screen(&peer, &seat), Err(Refusal::NotAllowed));
+    std::fs::write(&seat, format!("ACTIVE_UID={me}\n")).unwrap();
+    assert_eq!(at_screen(&peer, &seat), Ok(()));
+    let gate = include_str!("mod.rs").split("pub fn gate(").nth(1).and_then(|g| g.split("\n}\n").next()).unwrap();
+    assert!(gate.find("at_screen(").is_some_and(|a| gate.find("gather(").is_some_and(|g| a < g)), "{gate}");
+    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 fn addr(path: &Path) -> (libc::sockaddr_un, libc::socklen_t) {
@@ -592,7 +614,6 @@ fn only_code_files_root_keeps_in_system_places_pass_the_maps_check() {
         (51, "/usr/lib/theirs.so"),
         (52, "/usr/lib/open.so"),
         (99, "/usr/lib/missing.so"),
-
         (99, "/usr/lib/good.so"),
     ] {
         let maps = maps_line("r-xp", 50, "/usr/lib/good.so") + &maps_line("r-xp", ino, path);
@@ -622,4 +643,15 @@ fn this_machines_real_system_libraries_pass_the_maps_check() {
     let system: String = maps.lines().filter(|l| !l.contains("/home/")).fold(String::new(), |mut s, l| { let _ = writeln!(s, "{l}"); s });
     assert!(system.contains("/usr/lib"), "{system}");
     assert_eq!(maps_refused(&system, stat_of), None);
+}
+
+#[test]
+fn the_door_needs_no_group_and_every_caller_is_judged() {
+    let unit = include_str!("../../system/systemd/trindle-controller.socket");
+    let set = |key: &str| unit.lines().find_map(|l| l.strip_prefix(key)?.strip_prefix('='));
+    assert_eq!(set("SocketGroup"), None, "{unit}");
+    assert_eq!(set("SocketMode"), Some("0666"));
+    assert_eq!(set("PassCredentials"), Some("yes"), "every frame names its sender");
+    let service = include_str!("mod.rs").split("pub fn main(").nth(1).unwrap();
+    assert!(service.contains("gate(fd, &allowed, Path::new(SEAT))"), "each connection goes through the gate");
 }

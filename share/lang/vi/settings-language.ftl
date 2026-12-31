@@ -1,25 +1,22 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Ngôn ngữ của Trindle
-
-# Words under the heading of that card.
-settings-language-about = Chọn ngôn ngữ dùng cho các chương trình của Trindle. Phần nào chưa dịch sẽ hiện bằng tiếng Anh.
+settings-language-heading = Ngôn ngữ
 
 # Title of the line with the list of languages.
 settings-language-pick = Ngôn ngữ của Trindle
 
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Chọn ngôn ngữ cho các chương trình của Trindle
+settings-language-pick-tip = Chọn ngôn ngữ của Trindle
 
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Cài đặt dùng ngay, các chương trình khác dùng từ lần khởi động sau.
+settings-language-next-start = Cài đặt dùng nó ngay. Các chương trình khác dùng nó từ lần khởi động sau.
 
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = Ngôn ngữ hệ thống
 
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = Mức độ đã dịch
+settings-language-how-complete = Đã dịch
 
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =

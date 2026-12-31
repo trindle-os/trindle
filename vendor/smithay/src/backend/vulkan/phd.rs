@@ -1,4 +1,4 @@
-//! Functions to get physical device information
+//! Functions to get physical device information.
 
 use std::ffi::{CStr, CString};
 
@@ -8,9 +8,6 @@ use tracing::info_span;
 use super::{version::Version, DriverInfo, PhdInfo, UnsupportedProperty};
 
 impl super::PhysicalDevice {
-    /// # Safety:
-    ///
-    /// The physical device must belong to the specified instance.
     pub(super) unsafe fn from_phd(
         instance: &super::Instance,
         phd: vk::PhysicalDevice,
@@ -44,16 +41,6 @@ impl super::PhysicalDevice {
 }
 
 impl super::PhdInfo {
-    /// Returns [`None`] if the physical device does not support Vulkan 1.1
-    ///
-    /// # Panics
-    ///
-    /// - If the instance version is not at least Vulkan 1.1
-    ///
-    /// # Safety
-    ///
-    /// - The instance version must be the same version the instance was created with.
-    /// - The physical device must belong to the specified instance.
     unsafe fn from_phd(
         instance: &ash::Instance,
         instance_version: Version,
@@ -64,12 +51,9 @@ impl super::PhdInfo {
 
         let properties = unsafe { instance.get_physical_device_properties(phd) };
 
-        // Pick the lower of the instance version and device version to get the actual version of Vulkan that
-        // can be used with the device.
         let api_version = Version::from_raw(u32::min(properties.api_version, instance_version.to_raw()));
 
         if api_version < Version::VERSION_1_1 {
-            // Device does not support Vulkan 1.1, so ignore it.
             return None;
         }
 
@@ -79,7 +63,6 @@ impl super::PhdInfo {
             .unwrap()
             .to_string();
 
-        // Initialize the type with the api_version.
         let mut info = PhdInfo {
             api_version,
             name,
@@ -88,14 +71,11 @@ impl super::PhdInfo {
 
         let mut properties = vk::PhysicalDeviceProperties2::default();
 
-        // Maintenance3 and IDProperties are both Core in Vulkan 1.1
-        //
         // SAFETY: Maintenance3 extension is supported since Vulkan 1.1
         properties = properties
             .push_next(&mut info.maintenance_3)
             .push_next(&mut info.id);
 
-        // VK_EXT_physical_device_drm
         if supported_extensions
             .iter()
             .any(|name| name.as_c_str() == ext::physical_device_drm::NAME)
@@ -107,7 +87,6 @@ impl super::PhdInfo {
             properties = properties.push_next(next);
         }
 
-        // VK_KHR_driver_properties or Vulkan 1.2
         if api_version >= Version::VERSION_1_2
             || supported_extensions
                 .iter()
@@ -123,7 +102,6 @@ impl super::PhdInfo {
         unsafe { instance.get_physical_device_properties2(phd, &mut properties) };
 
         info.properties = properties.properties;
-        // Initialize the driver info
         info.driver = info.properties_driver.map(DriverInfo::from_driver_properties);
 
         Some(info)

@@ -1,7 +1,4 @@
-//! The Permissions page's two cards for programs outside a box: the
-//! notices about the network and the person's files, the programs said to
-//! be fine (each can be forgotten), and downloaded files opened in a box,
-//! with the file types the person opens as normal.
+//! The Permissions page's two cards for programs outside a box.
 
 use std::path::PathBuf;
 
@@ -109,7 +106,7 @@ impl Outside {
             .iter()
             .map(|f| {
                 let (kind, key) = (f.kind, f.key.clone());
-                let forget = button("list-remove-symbolic", t!("settings-outside-forget", name = &f.name))
+                let forget = button(crate::common::icons::REMOVE_ICON, t!("settings-outside-forget", name = &f.name))
                     .on_press(on::<Permissions>(move |me, k| me.outside.forget(k, kind, &key)));
                 let what = match f.kind {
                     Kind::Network => t!("settings-outside-fine-network"),
@@ -123,7 +120,7 @@ impl Outside {
         } else {
             rows.extend(banded_list(fine));
         }
-        let outside_card = group(t!("settings-outside-heading")).icon("security-high-symbolic").about(format!("{} {}", t!("settings-outside-about"), t!("settings-outside-once"))).rows(rows).node(kit);
+        let outside_card = group(t!("settings-outside-heading")).icon("security-high-symbolic").about(t!("settings-outside-about")).rows(rows).node(kit);
 
         let boxed = switch(self.boxed, t!("settings-downloads-box"), |b| {
             on::<Permissions>(move |me, k| me.outside.switched(k, BOXED_KEY, downloaded::SETTING, b))
@@ -147,7 +144,7 @@ impl Outside {
         } else {
             rows.extend(banded_list(types));
         }
-        let downloads = group(t!("settings-downloads-heading")).icon("folder-download-symbolic").about(format!("{} {}", t!("settings-downloads-about"), t!("settings-downloads-normal-sub"))).rows(rows).node(kit);
+        let downloads = group(t!("settings-downloads-heading")).icon("folder-download-symbolic").about(t!("settings-downloads-about")).rows(rows).node(kit);
         vec![outside_card, downloads]
     }
 }
@@ -188,9 +185,9 @@ mod tests {
         downloaded::remember_in(&top.join("downloads-seen"), &["pdf".to_string(), "png".to_string()]).unwrap();
         let o = with(&top);
         let said: Vec<String> = o.cards(&kit()).into_iter().flat_map(|c| c.said()).collect();
-        assert!(said.contains(&"button: Stop ignoring vlc".to_string()), "{said:?}");
-        for want in ["switch: Tell me when programs use the network", "switch: Tell me when programs open my files",
-                     "switch: Open downloaded files in a box", "switch: Open pdf files as normal", "switch: Open png files as normal"] {
+        assert!(said.contains(&"button: Remove vlc".to_string()), "{said:?}");
+        for want in ["switch: Notify on network use", "switch: Notify on file access",
+                     "switch: Open in a box", "switch: Open pdf files as normal", "switch: Open png files as normal"] {
             assert!(said.contains(&want.to_string()), "{want}: {said:?}");
         }
         std::fs::remove_dir_all(&top).unwrap();

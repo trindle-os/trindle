@@ -14,7 +14,7 @@ ring-updates-none = すべて最新です
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-       *[other] 更新が { $n } 件あります。アプリの横にある更新ボタンでインストールできます。
+       *[other] 更新が { $n } 件あります。
     }
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
 ring-updates-spoken-look =
@@ -22,7 +22,6 @@ ring-updates-spoken-look =
        *[other] 更新が { $n } 件あります。{ $look }。
     }
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = 更新が { $n } 件あります。アプリの横にある更新ボタンで、そのうち { $put } 件をインストールできます。{ $look }。
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
     { $n ->
@@ -34,9 +33,9 @@ ring-updates-see-among =
        *[other] ファームウェアを含む更新 { $n } 件を見る
     }
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-       *[other] 更新 { $n } 件をインストール
+       *[other] 更新 { $n } 件を見る
     }
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
 ring-updates-see-plugin =
@@ -44,16 +43,16 @@ ring-updates-see-plugin =
        *[other] 以前より多くの権限を求めるプラグインの更新 { $n } 件を見る
     }
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-       *[other] 更新 { $put } 件をインストール、{ $look }
+ring-updates-see-and-look =
+    { $n ->
+       *[other] 更新 { $n } 件を見る、{ $look }
     }
 # Name of the updates button when nothing waits.
 ring-updates-up-to-date = 最新です
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = 確認はオフです
+ring-updates-off = 更新の確認はオフ
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = 再起動してインストールを完了
+ring-updates-restart = 再起動して完了
 
 ## Tray (src/ring/tray.rs)
 
@@ -102,12 +101,12 @@ ring-tray-bt-on = Bluetoothはオンです
 # Screen reader name of another program's tray icon that has no name of its own.
 ring-tray-icon = トレイアイコン
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = すべてのトレイアイコン
+ring-tray-all = 詳細
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = トレイアイコンはありません
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = リングに表示
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = リングから外す
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = リングにはすでにアイコンが4つあります。先に1つ外してください。
+ring-tray-full = トレイアイコンの上限（4 個）に達しました。
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = トレイアイコンの上限数に達しました。
+

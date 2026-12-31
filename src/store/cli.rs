@@ -30,6 +30,7 @@ pub(super) fn command_line_work(opts: &Opts, events: &Loop) -> Option<i32> {
 }
 
 fn without_window(events: &Loop, work: impl FnOnce(Done)) -> i32 {
+    crate::common::renewed::closed_now(super::launch::PART);
     run::hand_back_to(events);
     until_done(events, work)
 }
@@ -73,15 +74,12 @@ fn restore(path: PathBuf, done: Done) {
 
 #[cfg(test)]
 mod tests {
-
     #[test]
     fn command_line_work_ends_and_says_whether_it_was_done() {
         use crate::toolkit::event::Loop;
         use std::time::Duration;
         for (ok, code) in [(false, 1), (true, 0)] {
-
             assert_eq!(super::until_done(&Loop::new(), |done| done(ok)), code);
-
             let lp = Loop::new();
             let later = lp.clone();
             assert_eq!(super::until_done(&lp, move |done| later.after(Duration::from_millis(5), move || done(ok))), code);

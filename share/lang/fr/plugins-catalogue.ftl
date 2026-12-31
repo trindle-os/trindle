@@ -37,9 +37,8 @@ plugins-refused-not-signed = Le catalogue de modules de Trindle n'est pas signé
 # Red line under Trindle's own plugins when the catalogue does not say which number it is.
 plugins-refused-no-number = Le catalogue de modules de Trindle n'a pas de numéro de version, Trindle ne l'a donc pas utilisé.
 
-# SAFETY: needs a human review before it ships
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-plugins-refused-older = Trindle n'a pas utilisé ce catalogue de modules, car il est plus ancien que celui qu'il avait utilisé avant.
+plugins-refused-older = Trindle n'a pas utilisé le catalogue de modules, car il est plus ancien qu'un catalogue déjà utilisé.
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 plugins-refused-unreadable = Le catalogue de modules de Trindle est signé mais illisible, Trindle ne l'a donc pas utilisé : { $why }
@@ -57,7 +56,7 @@ plugins-catalogue-too-big = Le catalogue est trop volumineux.
 plugins-catalogue-not-one = Ce n'est pas un catalogue de modules, car { $file } n'a pas de section [Catalogue] avec un Format.
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = Ce catalogue utilise un format plus récent que celui que cette version de Trindle sait lire. Trindle prend en charge Format={ $format }.
+plugins-catalogue-newer = Le catalogue utilise un format plus récent que ce que le Trindle installé sait lire. Trindle prend en charge Format={ $format }.
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

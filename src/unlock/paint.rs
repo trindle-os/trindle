@@ -1,9 +1,8 @@
-//! What the unlock screen looks like: near black, the Trindle mark, and one
-//! round box with the dots of what has been typed.
+//! What the unlock screen looks like.
 
 use ab_glyph::{Font, FontRef, PxScale, ScaleFont};
 
-use super::fb::Screen;
+use super::fb::{Area, Screen};
 use super::logo::Logo;
 use trindle_toolkit::t;
 
@@ -39,17 +38,86 @@ const fn sheet(name: &[u8]) -> (u8, u8, u8) {
     panic!("the sheet has no such name")
 }
 
+const fn number(name: &[u8]) -> u32 {
+    let mut i = 0;
+    while i + name.len() < SHEET.len() {
+        let mut same = 0;
+        while same < name.len() && SHEET[i + same] == name[same] {
+            same += 1;
+        }
+        if same == name.len() {
+            let mut at = i + same;
+            while SHEET[at] == b' ' {
+                at += 1;
+            }
+            assert!(SHEET[at].is_ascii_digit(), "the sheet must give this as a whole number");
+            let mut n = 0;
+            while SHEET[at].is_ascii_digit() {
+                n = n * 10 + (SHEET[at] - b'0') as u32;
+                at += 1;
+            }
+            return n;
+        }
+        i += 1;
+    }
+    panic!("the sheet has no such name")
+}
+
+pub struct Pace {
+    pub time: std::time::Duration,
+    pub ease: trindle_toolkit::motion::Ease,
+    pub reduced: bool,
+}
+
+pub const PACE: Pace = Pace {
+    time: std::time::Duration::from_millis(if number(b"--trindle-motion-time:") > 1000 { 1000 } else { number(b"--trindle-motion-time:") } as u64),
+    ease: if number(b"--trindle-motion-ease:") >= 1 { trindle_toolkit::motion::Ease::Cubic } else { trindle_toolkit::motion::Ease::Out },
+    reduced: number(b"--trindle-reduce-motion:") >= 1,
+};
+
+impl Pace {
+    pub fn at(&self, gone: std::time::Duration) -> f32 {
+        let light = std::env::var("TRINDLE_DRAWING").is_ok_and(|d| d == "light");
+        if self.reduced || light || self.time.is_zero() {
+            return 1.0;
+        }
+        self.ease.at(gone.as_secs_f32() / self.time.as_secs_f32())
+    }
+}
+
+pub fn fade_from(screen: &mut Screen, before: &[u8], area: Area) {
+    let began = std::time::Instant::now();
+    let mut first = true;
+    loop {
+        let share = PACE.at(began.elapsed());
+        if share >= 1.0 {
+            break;
+        }
+        let pieces = screen.mixed_in(before, share, area);
+        if std::mem::take(&mut first) {
+            screen.show_outside(area);
+        }
+        screen.show_pieces(&pieces);
+        std::thread::sleep(FRAME);
+    }
+    screen.show();
+}
+
+pub fn card_area(screen: &Screen) -> Area {
+    let f = Frame { w: screen.width, h: screen.height, unit: unit(screen) };
+    let card_w = ((684.0 * f.unit) as usize).min(f.w.saturating_sub(40));
+    let card_top = f.offset_from_middle(-150.0);
+    (f.middle().saturating_sub(card_w / 2), card_top, card_w, f.offset_from_middle(136.0).saturating_sub(card_top))
+}
+
+const FRAME: std::time::Duration = std::time::Duration::from_millis(16);
+
 const BACK: (u8, u8, u8) = (0x09, 0x09, 0x0b);
-
 const CARD: (u8, u8, u8) = sheet(b"--trindle-card:");
-
 const BOX: (u8, u8, u8) = sheet(b"--trindle-typing-box:");
 const TEXT: (u8, u8, u8) = sheet(b"--trindle-text:");
-
 const WRONG: (u8, u8, u8) = sheet(b"--trindle-shade-red:");
-
 const ACCENT: (u8, u8, u8) = (0xfb, 0xc7, 0x11);
-
 const NAVY: (u8, u8, u8) = (0x11, 0x18, 0x27);
 
 const FONT: &[u8] = include_bytes!("../../share/fonts/trindle-sans/TrindleSans-Variable.ttf");
@@ -63,13 +131,15 @@ pub struct Spot {
 }
 
 impl Spot {
+    pub const NONE: Spot = Spot { x0: -1.0, y0: -1.0, x1: -1.0, y1: -1.0 };
+
     pub fn holds(&self, x: f32, y: f32) -> bool {
         (self.x0..=self.x1).contains(&x) && (self.y0..=self.y1).contains(&y)
     }
 }
 
 const LINE: f32 = 22.0;
-
+const CODE: f32 = 56.0;
 const FIX_GAP: f32 = 26.0;
 
 fn unit(screen: &Screen) -> f32 {
@@ -95,40 +165,58 @@ impl Frame {
 #[derive(Clone, Copy, Default)]
 pub struct Lines<'a> {
     pub why: Option<&'a str>,
-    pub empty: bool,
+    pub red: Option<&'a str>,
+    pub code: Option<&'a str>,
+    pub secret: bool,
 }
 
 pub fn draw(screen: &mut Screen, prompt: &str, typed: &str, show: bool, lines: Lines,
             pointer: Option<(f32, f32)>) -> Spot {
+    let eye = drawn(screen, prompt, typed, show, lines, pointer);
+    screen.show();
+    eye
+}
+
+pub fn draw_fading(screen: &mut Screen, before: &[u8], prompt: &str, typed: &str, show: bool, lines: Lines,
+                   pointer: Option<(f32, f32)>) -> Spot {
+    let eye = drawn(screen, prompt, typed, show, lines, pointer);
+    let area = card_area(screen);
+    fade_from(screen, before, area);
+    eye
+}
+
+fn drawn(screen: &mut Screen, prompt: &str, typed: &str, show: bool, lines: Lines,
+         pointer: Option<(f32, f32)>) -> Spot {
     let font = FontRef::try_from_slice(FONT).ok();
     screen.fill(BACK);
     let f = Frame { w: screen.width, h: screen.height, unit: unit(screen) };
-    mark(screen, f.middle() as f32, (f.h / 2) as f32 - 232.0 * f.unit, 44.0 * f.unit, 0.0);
+    match (lines.code, font.as_ref()) {
+        (Some(code), Some(font)) => write(screen, font, code, f.middle(), f.offset_from_middle(-214.0), CODE * f.unit, TEXT),
+        _ => mark(screen, f.middle() as f32, (f.h / 2) as f32 - 232.0 * f.unit, 44.0 * f.unit, 0.0),
+    }
+    let secret = lines.secret;
     let card_w = draw_card(screen, font.as_ref(), &f, prompt, show, lines);
-    let eye = draw_box(screen, font.as_ref(), &f, typed, show, card_w);
+    let eye = draw_box(screen, font.as_ref(), &f, typed, show && !secret, card_w, secret);
     screen.keep();
     if let Some((px, py)) = pointer {
         arrow(screen, px, py, f.unit);
     }
-    screen.show();
     eye
 }
 
 fn draw_card(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, prompt: &str, show: bool, lines: Lines) -> usize {
     let (middle, unit) = (f.middle(), f.unit);
-    let card_w = ((684.0 * unit) as usize).min(f.w.saturating_sub(40));
-    let card_top = f.offset_from_middle(-150.0);
-    rounded(screen, middle - card_w / 2, card_top, card_w, f.offset_from_middle(136.0) - card_top, (8.0 * unit) as usize, CARD);
+    let (left, card_top, card_w, card_h) = card_area(screen);
+    rounded(screen, left, card_top, card_w, card_h, (8.0 * unit) as usize, CARD);
     if let Some(font) = font {
         write(screen, font, prompt, middle, f.offset_from_middle(-92.0), 30.0 * unit, TEXT);
-
-        keys_line(screen, font, &[("Tab", if show { t!("unlock-hide") } else { t!("unlock-show") }), ("F1", t!("unlock-restart")), ("F2", t!("unlock-turn-off"))],
-                  middle, f.offset_from_middle(100.0), unit);
-
+        let tab = ("Tab", if show { t!("unlock-hide") } else { t!("unlock-show") });
+        let ways = [tab, ("F1", t!("unlock-restart")), ("F2", t!("unlock-turn-off"))];
+        keys_line(screen, font, &ways[usize::from(lines.secret)..], middle, f.offset_from_middle(100.0), unit);
         let mut why = lines.why.map(str::lines).into_iter().flatten();
         let first = why.next();
-        if lines.empty {
-            write(screen, font, t!("unlock-type-first"), middle, f.offset_from_middle(30.0), LINE * unit, WRONG);
+        if let Some(red) = lines.red {
+            write(screen, font, red, middle, f.offset_from_middle(30.0), LINE * unit, WRONG);
         } else if let Some(first) = first {
             write(screen, font, first, middle, f.offset_from_middle(30.0), LINE * unit, TEXT);
         }
@@ -139,9 +227,8 @@ fn draw_card(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, prompt: &st
     card_w
 }
 
-fn draw_box(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, typed: &str, show: bool, card_w: usize) -> Spot {
+fn draw_box(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, typed: &str, show: bool, card_w: usize, secret: bool) -> Spot {
     let (middle, unit) = (f.middle(), f.unit);
-
     let pad = (32.0 * unit) as usize;
     let box_w = card_w.saturating_sub(2 * pad);
     let box_h = (64.0 * unit) as usize;
@@ -153,8 +240,9 @@ fn draw_box(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, typed: &str,
 
     let eye_x = (x + box_w) as f32 - box_h as f32 * 0.62;
     let centre_y = (y + box_h / 2) as f32;
-    eye(screen, eye_x, centre_y, box_h as f32 * 0.24, show, unit);
-
+    if !secret {
+        eye(screen, eye_x, centre_y, box_h as f32 * 0.24, show, unit);
+    }
     let clear = box_h as f32 * 0.62;
     let middle_of_text = middle - (clear / 2.0) as usize;
     let room = box_w.saturating_sub(clear as usize + box_h / 2);
@@ -166,8 +254,10 @@ fn draw_box(screen: &mut Screen, font: Option<&FontRef>, f: &Frame, typed: &str,
     } else {
         dots(screen, middle_of_text, y + box_h / 2, typed.chars().count(), 7.0 * unit, 24.0 * unit, room);
     }
-
     let reach = box_h as f32 * 0.55;
+    if secret {
+        return Spot::NONE;
+    }
     Spot { x0: eye_x - reach, y0: y as f32, x1: (x + box_w) as f32 + reach * 0.3, y1: (y + box_h) as f32 }
 }
 
@@ -192,7 +282,6 @@ pub fn move_pointer(screen: &mut Screen, from: Option<(f32, f32)>, to: (f32, f32
 
 fn arrow(screen: &mut Screen, x: f32, y: f32, unit: f32) {
     let s = arrow_size(unit) / 20.0;
-
     let shape: [(f32, f32); 7] = [(0.0, 0.0), (0.0, 17.0), (4.2, 13.2), (7.2, 19.8), (10.0, 18.6),
                                   (7.1, 12.1), (12.3, 12.1)];
     let points: Vec<(f32, f32)> = shape.iter().map(|&(a, b)| (x + a * s, y + b * s)).collect();
@@ -262,7 +351,6 @@ fn keys_line(screen: &mut Screen, font: &FontRef, items: &[(&str, &str)], middle
 
 fn eye(screen: &mut Screen, cx: f32, cy: f32, size: f32, crossed: bool, unit: f32) {
     let thick = (2.2 * unit).max(1.5);
-
     let r = size * 1.55;
     let drop = r - size * 0.62;
     let (x0, x1) = ((cx - size * 1.3) as usize, (cx + size * 1.3) as usize + 1);
@@ -272,7 +360,6 @@ fn eye(screen: &mut Screen, cx: f32, cy: f32, size: f32, crossed: bool, unit: f3
             let (fx, fy) = (px as f32, py as f32);
             let upper = ((fx - cx).powi(2) + (fy - (cy + drop)).powi(2)).sqrt();
             let lower = ((fx - cx).powi(2) + (fy - (cy - drop)).powi(2)).sqrt();
-
             let on_upper = (thick / 2.0 - (upper - r).abs() + 0.5).clamp(0.0, 1.0) * (lower <= r + 0.5) as u8 as f32;
             let on_lower = (thick / 2.0 - (lower - r).abs() + 0.5).clamp(0.0, 1.0) * (upper <= r + 0.5) as u8 as f32;
             let on = on_upper.max(on_lower);
@@ -284,7 +371,6 @@ fn eye(screen: &mut Screen, cx: f32, cy: f32, size: f32, crossed: bool, unit: f3
     disc(screen, cx, cy, size * 0.40, TEXT, 1.0);
     disc(screen, cx, cy, size * 0.17, BOX, 1.0);
     if crossed {
-
         line(screen, cx - size * 1.05, cy - size * 0.85, cx + size * 1.05, cy + size * 0.85, thick * 3.2, BOX);
         line(screen, cx - size * 1.05, cy - size * 0.85, cx + size * 1.05, cy + size * 0.85, thick, TEXT);
     }
@@ -310,8 +396,10 @@ fn line(screen: &mut Screen, ax: f32, ay: f32, bx: f32, by: f32, thick: f32, col
 }
 
 pub fn goodbye(screen: &mut Screen) {
+    let before = screen.drawing();
+    let area = card_area(screen);
     screen.fill(BACK);
-    screen.show();
+    fade_from(screen, &before, area);
 }
 
 fn dots(screen: &mut Screen, middle: usize, y: usize, count: usize, r: f32, gap: f32, width: usize) {
@@ -343,12 +431,10 @@ pub fn turning(screen: &mut Screen, turn: f32, whole: bool, logo: Option<&Logo>)
     let r = 44.0 * unit;
     let placed = logo.and_then(|l| Some((l, l.place(screen.width, screen.height)?)));
     let (x, y) = match placed {
-
         Some(_) => (screen.width as f32 / 2.0, screen.height as f32 * 0.75),
         None => (screen.width as f32 / 2.0, screen.height as f32 / 2.0),
     };
     let back = if placed.is_some() { (0, 0, 0) } else { BACK };
-
     let (top, bottom) = ((y - r - 2.0).max(0.0) as usize, ((y + r + 2.0) as usize).min(screen.height));
     if whole {
         screen.fill(back);
@@ -502,17 +588,34 @@ mod tests {
     }
 
     #[test]
+    fn a_secret_box_has_no_eye_and_no_tab() {
+        let first_key = |secret: bool| {
+            let mut screen = Screen::in_memory(1280, 800);
+            let eye = draw(&mut screen, "New PIN", "1234", false, Lines { secret, ..Lines::default() }, None);
+            let rgb = screen.rgb();
+            let at = |x: usize, y: usize| { let i = (y * 1280 + x) * 3; (rgb[i], rgb[i + 1], rgb[i + 2]) };
+            let eye_drawn = (860..900).any(|x| (355..385).any(|y| at(x, y) != BOX));
+            let left = (340..940).find(|x| (470..505).any(|y| at(*x, y) != CARD));
+            (eye.holds(880.0, 370.0), eye_drawn, left)
+        };
+        let (held, drawn, plain) = first_key(false);
+        assert!(held && drawn);
+        let (held, drawn, secret) = first_key(true);
+        assert!(!held && !drawn, "an eye in a box that never shows");
+        assert!(secret > plain, "the Tab key is still there");
+    }
+
+    #[test]
     fn the_card_fits_big_and_small_screens() {
         for (w, h) in [(1920, 1080), (1024, 768), (800, 600)] {
             let mut screen = Screen::in_memory(w, h);
-            draw(&mut screen, "Enter encryption password", "secret", false, Lines { why: None, empty: true }, None);
+            draw(&mut screen, "Enter encryption password", "secret", false, Lines { red: Some(t!("unlock-type-first")), ..Lines::default() }, None);
             let rgb = screen.rgb();
             let at = |x: usize, y: usize| {
                 let i = (y * w + x) * 3;
                 (rgb[i], rgb[i + 1], rgb[i + 2])
             };
             assert_eq!(at(2, 2), BACK, "the screen behind at {w}x{h}");
-
             let unit = unit(&screen);
             let card_w = ((684.0 * unit) as usize).min(w - 40);
             assert_eq!(at(w / 2 - card_w / 2 + 3, h / 2 - (66.0 * unit) as usize), CARD, "the card at {w}x{h}");
@@ -547,17 +650,96 @@ mod tests {
             };
             draw(&mut screen, "Enter disk password", "", false, Lines::default(), None);
             let plain = row(&screen);
-            draw(&mut screen, "Enter disk password", "", false, Lines { why: Some(why), empty: false }, None);
+            draw(&mut screen, "Enter disk password", "", false, Lines { why: Some(why), ..Lines::default() }, None);
             assert_ne!(plain, row(&screen), "the line is not drawn");
             if let Some(dir) = std::env::var_os("UNLOCK_PREVIEW") {
                 let mut ppm = format!("P6 {w} {h} 255\n").into_bytes();
                 ppm.extend_from_slice(&screen.rgb());
                 std::fs::write(std::path::Path::new(&dir).join(format!("unlock-chip-{}.ppm", why.len())), ppm).unwrap();
             }
-            draw(&mut screen, "Enter disk password", "", false, Lines { why: None, empty: true }, None);
+            draw(&mut screen, "Enter disk password", "", false, Lines { red: Some(t!("unlock-type-first")), ..Lines::default() }, None);
             let red = row(&screen);
-            draw(&mut screen, "Enter disk password", "", false, Lines { why: Some(why), empty: true }, None);
+            draw(&mut screen, "Enter disk password", "", false, Lines { why: Some(why), red: Some(t!("unlock-type-first")), code: None, secret: false }, None);
             assert_eq!(red, row(&screen), "the chip's line is drawn under the red one");
         }
+    }
+
+    fn preview(screen: &Screen, name: &str) {
+        if let Some(dir) = std::env::var_os("UNLOCK_PREVIEW") {
+            let mut ppm = format!("P6 {} {} 255\n", screen.width, screen.height).into_bytes();
+            ppm.extend_from_slice(&screen.rgb());
+            std::fs::write(std::path::Path::new(&dir).join(format!("{name}.ppm")), ppm).unwrap();
+        }
+    }
+
+    #[test]
+    fn the_code_shows_in_the_marks_place_and_its_lines_fit() {
+        let (w, h) = (800, 600);
+        let mut screen = Screen::in_memory(w, h);
+        let u = unit(&screen);
+        let card_w = ((684.0 * u) as usize).min(w - 40) as f32;
+        let check = t!("unlock-code-check");
+        for line in [check.to_string(), crate::chip::changed(true), crate::chip::changed(false)].iter().flat_map(|l| l.lines().map(str::to_string).collect::<Vec<_>>()) {
+            assert!(width(&line, LINE * u) < card_w - 64.0 * u, "{line:?} is wider than the card");
+        }
+        assert!(width("000 000", CODE * u) < card_w);
+        let top = |screen: &Screen| {
+            let y = (h as f32 / 2.0 - 228.0 * u) as usize;
+            screen.rgb()[y * w * 3..(y + 1) * w * 3].to_vec()
+        };
+        let card = |screen: &Screen| {
+            let y = (h as f32 / 2.0 - 40.0 * u) as usize;
+            screen.rgb()[y * w * 3..(y + 1) * w * 3].to_vec()
+        };
+        draw(&mut screen, t!("unlock-title-pin"), "", false, Lines::default(), None);
+        let (marked, plain_card) = (top(&screen), card(&screen));
+        draw(&mut screen, t!("unlock-title-pin"), "", false, Lines { why: Some(check), code: Some("482 913"), ..Lines::default() }, None);
+        assert_ne!(marked, top(&screen), "the code is not drawn");
+        assert_eq!(plain_card, card(&screen), "the box stays where it was");
+        preview(&screen, "unlock-code");
+        let missing = crate::chip::changed(true);
+        draw(&mut screen, t!("unlock-title-encryption"), "", false, Lines { why: Some(&missing), ..Lines::default() }, None);
+        assert_eq!(marked, top(&screen), "no code: the mark");
+        preview(&screen, "unlock-no-code");
+    }
+
+    #[test]
+    fn the_box_moves_over_the_sheets_one_motion_time_and_easing() {
+        assert_eq!(PACE.time, std::time::Duration::from_millis(240));
+        assert_eq!(PACE.ease, trindle_toolkit::motion::Ease::Out);
+        let half = PACE.at(std::time::Duration::from_millis(120));
+        assert!(half > 0.5 && half < 1.0, "{half}: it starts quickly and settles");
+        assert_eq!(PACE.at(std::time::Duration::from_millis(240)), 1.0);
+        let reduced = Pace { reduced: true, ..PACE };
+        assert_eq!(reduced.at(std::time::Duration::ZERO), 1.0, "reduce motion ends it at once");
+    }
+
+    #[test]
+    fn a_fade_shows_the_screen_before_and_the_drawing_mixed() {
+        let mut screen = Screen::in_memory(4, 2);
+        screen.fill((0, 0, 0));
+        let before = screen.drawing();
+        screen.fill((200, 100, 40));
+        let whole = (0, 0, 4, 2);
+        let mixed = screen.mixed_in(&before, 0.5, whole);
+        assert_eq!(&mixed[0].1[..4], &[20, 50, 100, 0], "halfway between, as the screen keeps a pixel");
+        let end: Vec<u8> = screen.mixed_in(&before, 1.0, whole).into_iter().flat_map(|(_, row)| row).collect();
+        assert_eq!(end, screen.drawing(), "and the drawing at the end");
+    }
+
+    #[test]
+    fn a_step_of_the_fade_works_on_the_card_never_the_whole_screen() {
+        for (w, h) in [(1280, 800), (1920, 1080), (3840, 2160)] {
+            let screen = Screen::in_memory(w, h);
+            let before = screen.drawing();
+            let area = card_area(&screen);
+            let worked: usize = screen.mixed_in(&before, 0.5, area).iter().map(|(_, row)| row.len()).sum();
+            assert_eq!(worked, area.2 * area.3 * 4, "{w}x{h}: only the card");
+            assert!(worked * 4 < w * h * 4, "{w}x{h}: {worked} bytes a step is a large share of the screen");
+        }
+        let fade = include_str!("paint.rs");
+        let fade = &fade[fade.find("pub fn fade_from(").unwrap()..];
+        let fade = &fade[..fade.find("\n}\n").unwrap()];
+        assert!(!fade.contains("show_mixed") && fade.contains("mixed_in(before, share, area)"), "every step is the card's");
     }
 }

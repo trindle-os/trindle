@@ -11,6 +11,9 @@ compose-capture-unknown-program = एक प्रोग्राम
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = रिंग रुक गई। इसे फिर चालू करने के लिए Super दबाएँ।
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = बार रुक गया। इसे फिर चालू करने के लिए Super दबाएँ।
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = स्क्रीनशॉट रुक गया और बंद कर दिया गया।
@@ -25,7 +28,7 @@ compose-flow-not-locked = स्क्रीन लॉक नहीं है।
 compose-flow-no-pin = कोई PIN सेट नहीं है।
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = PIN का समय खत्म हो गया।
+compose-flow-late = PIN का समय समाप्त हो गया।
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = बहुत ज़्यादा कोशिशें हो गईं।
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
         [one] PIN गलत है। 1 कोशिश बाकी है।
        *[other] PIN गलत है। { $left } कोशिशें बाकी हैं।
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = टचपैड चालू
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = टचपैड बंद

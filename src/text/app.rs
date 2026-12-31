@@ -1,4 +1,4 @@
-//! Text as a Toolkit app: its messages, its drawing and its keys.
+//! Text as a Toolkit app.
 
 use super::enc::Form;
 use crate::toolkit::dnd::Given;
@@ -46,6 +46,7 @@ impl App for Text {
         }
         parts.push(main);
         parts.push(self.status_row());
+        parts.push(crate::toolkit::corner::room());
         column(parts).gap(8.0).padding(12.0).height(Length::Fill)
     }
 
@@ -86,7 +87,6 @@ impl App for Text {
 }
 
 impl Text {
-
     fn finished_look_input(&mut self, msg: Msg) {
         match msg {
             Msg::Key(Input::Key { sym, .. }) => {
@@ -170,7 +170,6 @@ impl Text {
                 let did = self.pane().borrow_mut().pointer(p);
                 self.edited(did);
             }
-
             Msg::Dropped(_, _, Given::Files(files)) => {
                 for file in files {
                     self.open_path(&file);

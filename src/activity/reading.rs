@@ -1,4 +1,4 @@
-//! What one look at the programs makes of them: the bubbles, the notes beside the room and the figures and words for each program.
+//! What one look at the programs makes of them.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -132,11 +132,7 @@ pub(super) fn icon_picture(names: Vec<String>, size: f32) -> Node<Msg> {
         let side = canvas.width().min(canvas.height());
         let whole = pen.scale.round().max(1.0) as u32;
         let px = (side as f32 / whole as f32).round() as u32;
-        for n in &names {
-            if pen.icons.draw(canvas, n, 0, 0, px, whole, pen.theme.fg).is_some() {
-                break;
-            }
-        }
+        crate::common::apps::draw_first(pen.icons, canvas, &names, 0, 0, px, whole, pen.theme.fg);
     })
 }
 
@@ -162,7 +158,6 @@ struct Bubbles {
 }
 
 impl Reading {
-
     fn share(&self, ticks: u64) -> f64 {
         if self.all > 0 { (ticks as f64 / self.all as f64).clamp(0.0, 1.0) } else { 0.0 }
     }
@@ -214,7 +209,6 @@ impl Reading {
                 members.insert(g.owner.key.clone(), g.members.clone());
             }
         }
-
         let (desk, other): (Vec<&Group>, Vec<&Group>) = rest.iter().partition(|g| g.owner.kind == Kind::Trindle);
         for (key, title, icon, part) in [
             (DESKTOP, t!("activity-trindle-desktop"), "trindle", desk),

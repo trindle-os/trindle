@@ -1,18 +1,27 @@
-//! The Wi-Fi panel: power, the networks in range and joining one.
+//! The Wi-Fi panel.
 
 use std::time::Duration;
 
 use zeroize::Zeroizing;
 
-use trindle_common::wifi::{self, Joined, Seen};
+use trindle_common::wifi::{self, Joined, Seen, Why};
 
 use crate::common::run::{capture, on_thread};
 use crate::ring::{ctx::Msg, plain};
 use crate::settings::ui::{icon, icon_in};
 use crate::toolkit::t;
-use crate::toolkit::widget::{button, card, column, entry, label, Length, Node, row, space, spinner, switch, Tone};
+use crate::toolkit::widget::{button, card, column, label, Length, Node, row, secret_entry, space, spinner, switch, Tone};
 
 use super::{banded, Body, line_of, m, Quick, ROW_GAP, ROW_ICON, Well};
+
+pub(super) fn failed_words(err: &str) -> &'static str {
+    match wifi::why(err) {
+        Why::Time => t!("ring-quick-wifi-timed-out"),
+        Why::Refused => t!("ring-quick-wifi-refused"),
+        Why::Weak => t!("ring-quick-wifi-weak"),
+        Why::Other => t!("ring-quick-wifi-failed"),
+    }
+}
 
 const WIFI_EVERY: Duration = Duration::from_secs(4);
 
@@ -32,7 +41,7 @@ impl Quick {
             space(),
             switch(on != Some(false), t!("ring-quick-wifi-switch"), |on| m(move |q| q.wifi_power(on))).hushed(),
         ]).gap(ROW_GAP)).snug().flat();
-        let rows: Vec<Node<Msg>> = match on {
+        let rows = || -> Vec<Node<Msg>> { match on {
             Some(false) => vec![label(t!("ring-quick-wifi-off"))],
             _ if seen.near.is_empty() => vec![label(t!("ring-quick-wifi-looking"))],
             _ => seen.near.iter().map(|n| {
@@ -40,7 +49,7 @@ impl Quick {
                 let name = if joining { label(t!("ring-quick-wifi-joining", ssid = &n.ssid)) } else { line_of(n.ssid.clone(), false, 400) };
                 let mut line = vec![icon(format!("network-wireless-signal-{}-symbolic", wifi::signal_level(n.signal)), ROW_ICON), name];
                 if n.secured {
-                    line.push(icon_in("changes-prevent-symbolic", ROW_ICON, |t| t.muted));
+                    line.push(icon_in("network-wireless-encrypted-symbolic", ROW_ICON, |t| t.muted));
                 }
                 let ssid = n.ssid.clone();
                 if joining {
@@ -51,7 +60,6 @@ impl Quick {
                     return self.password_under(row(line).gap(ROW_GAP), text, problem);
                 }
                 if n.inuse {
-
                     line.push(button("network-offline-symbolic", t!("ring-quick-wifi-disconnect")).on(true).on_press(m(move |q| q.wifi_down())).well());
                 } else {
                     let ask = seen.asks(n);
@@ -60,13 +68,13 @@ impl Quick {
                 }
                 row(line).gap(ROW_GAP)
             }).collect(),
-        };
-        vec![top, self.scrolling(banded(rows))]
+        } };
+        vec![top, self.scrolling(&|| banded(rows()))]
     }
 
     fn password_under(&self, line: Node<Msg>, text: &Zeroizing<String>, problem: &'static str) -> Node<Msg> {
-        let typed = entry(text.as_str(), t!("ring-quick-wifi-password-box"), |t| m(move |q| q.password_typed(t.clone())))
-            .key("ring:wifi-password").secret().grab(self.turn).width(Length::Fill)
+        let typed = secret_entry(text.as_str(), t!("ring-quick-wifi-password-box"), |t| m(move |q| q.password_typed(&t)))
+            .key("ring:wifi-password").grab(self.turn).width(Length::Fill)
             .on_submit(m(|q| q.password_done(true)));
         let mut items = vec![line, row(vec![
             typed,
@@ -79,9 +87,9 @@ impl Quick {
         column(items).gap(ROW_GAP).on_escape(m(|q| q.password_done(false)))
     }
 
-    pub(super) fn password_typed(&mut self, text: String) {
+    pub(super) fn password_typed(&mut self, text: &str) {
         if let Some((_, typed, _)) = &mut self.wifi_typing {
-            *typed = Zeroizing::new(text);
+            *typed = Zeroizing::new(text.to_string());
         }
     }
 
@@ -101,7 +109,6 @@ impl Quick {
                 None, move |_, out, _| b.then(move |q| {
             if !q.wifi_busy() {
                 let mut seen = wifi::parse(&out);
-
                 q.order.keep(&mut seen.near, |n| n.ssid.clone());
                 q.body = Body::Wifi(Some(seen.on), seen);
             }
@@ -140,7 +147,7 @@ impl Quick {
     }
 
     fn ask_password(&mut self, ssid: &str, problem: &'static str) {
-        self.turn += 1;
+        self.turn = crate::ring::next_turn();
         self.wifi_typing = Some((ssid.to_string(), Zeroizing::new(String::new()), problem));
     }
 
@@ -153,12 +160,17 @@ impl Quick {
             q.wifi_joining = None;
             match joined {
                 Joined::Yes => q.refresh_now(),
-                Joined::WrongPassword => q.ask_password(&name, t!("ring-quick-wifi-wrong-password")),
-                Joined::Failed(why) => {
-                    eprintln!("trindle-ring: could not join a network: {why}");
-                    q.say(t!("ring-quick-wifi-failed"));
-                }
+                Joined::WrongPassword => q.ask_password(&name, t!("common-wifi-wrong-password")),
+                Joined::Failed(why) => q.say(failed_words(&why)),
             }
         }));
+    }
+}
+
+#[cfg(test)]
+impl Quick {
+    pub(in crate::ring) fn made_up_networks(&mut self) {
+        let near = vec![wifi::Net { ssid: "John Smith's network".into(), signal: 80, inuse: false, secured: true }];
+        self.body = Body::Wifi(Some(true), Seen { near, ..Seen::default() });
     }
 }

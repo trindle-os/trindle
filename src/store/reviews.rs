@@ -1,5 +1,4 @@
-//! Read-only ratings and reviews from ODRS (odrs.gnome.org); Flathub keeps none.
-//! Requests carry a blank reviewer id, so nothing identifies the user.
+//! Read-only ratings and reviews from ODRS (odrs.gnome.org).
 
 use crate::toolkit::t;
 use serde_json::{json, Value};
@@ -10,7 +9,6 @@ const SERVICE: &str = "https://odrs.gnome.org/1.0/reviews/api";
 
 #[derive(Clone, Debug, Default)]
 pub struct Ratings {
-
     pub stars: [u64; 5],
     pub total: u64,
 }
@@ -75,7 +73,6 @@ pub fn reviews(app_id: &str, done: impl FnOnce(Vec<Review>) + 'static) {
         .filter(|l| !l.is_empty() && l != "C").unwrap_or_else(|| "en_GB".into());
     let body = json!({
         "app_id": app_id, "locale": locale, "distro": "Debian", "version": "unknown", "limit": 10,
-
         "user_hash": "0000000000000000000000000000000000000000",
     }).to_string();
     let url = format!("{SERVICE}/fetch");

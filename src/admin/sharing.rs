@@ -1,4 +1,4 @@
-//! Sharing the person's own folders on the local network: root's part.
+//! Sharing the person's own folders on the local network.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -16,7 +16,7 @@ fn group_id() -> Result<u32, String> {
     let find = || {
         let name = std::ffi::CString::new(sharing::GROUP).ok()?;
         // SAFETY: getgrnam's entry is read at once, before anything else
-
+        // touches the group database, and only when it is not null.
         unsafe {
             let g = libc::getgrnam(name.as_ptr());
             (!g.is_null()).then(|| (*g).gr_gid)
@@ -44,13 +44,10 @@ pub fn setup(args: &[String]) -> Outcome {
         super::packages::apt_install(sharing::PACKAGES)?;
         println!("{}", crate::common::filling::step_line(2, 2, t!("admin-step-setting-up-sharing")));
     }
-
     for unit in ["nmbd.service", "samba-ad-dc.service"] {
-
         // one that is and stays on is still behind the firewall.
         let _ = run(&["systemctl", "disable", "--now", unit], None);
     }
-
     // nothing is shared (`apply`).
     let _ = run(&["systemctl", "disable", sharing::SERVICE], None);
     let gid = group_id()?;
@@ -96,7 +93,6 @@ pub fn apply(args: &[String]) -> Outcome {
         gone(&at(sharing::OPEN))
             .map_err(|e| t!("admin-sharing-still-shown", why = e))?;
     }
-
     if sharing::installed() && at(sharing::SET_UP).exists() {
         let how = if shared { "start" } else { "stop" };
         run(&["systemctl", "--no-block", how, sharing::SERVICE], None)?;
@@ -115,7 +111,6 @@ mod tests {
     #[test]
     fn nothing_but_the_verb_is_taken() {
         assert!(nothing_more("smb-password", &[]).is_ok());
-
         assert!(nothing_more("smb-password", &strings(&["root"])).is_err());
         assert!(nothing_more("smb-password", &strings(&["john", "secret123"])).is_err());
         assert!(nothing_more("sharing-setup", &strings(&["--now"])).is_err());
@@ -123,8 +118,23 @@ mod tests {
     }
 
     #[test]
-    fn each_verb_checks_its_arguments_before_anything_else() {
+    fn the_password_reaches_smbpasswd_on_its_input_only() {
+        let code = crate::common::source::code(include_str!("sharing.rs"));
+        let body = code.split_once("pub fn password(").unwrap().1.split_once("\n}\n").unwrap().0;
+        let commands: Vec<&str> = body.lines().filter(|l| l.contains("run(&[")).collect();
+        assert_eq!(commands.len(), 2, "{body}");
+        for line in commands {
+            let argv = line.split_once("run(&[").unwrap().1.split_once(']').unwrap().0;
+            assert!(!argv.contains("pw") && !argv.contains("twice") && !argv.contains("args"), "a secret in the arguments: {argv}");
+        }
+        assert!(body.contains("Some(twice.as_str())"), "it is handed over as input");
+        for to_disk in ["write(", "replace(", "File::", "create("] {
+            assert!(!body.contains(to_disk), "the password is put on disk: {to_disk}");
+        }
+    }
 
+    #[test]
+    fn each_verb_checks_its_arguments_before_anything_else() {
         assert!(setup(&strings(&["extra"])).unwrap_err().starts_with("usage:"));
         assert!(password(&strings(&["john"])).unwrap_err().starts_with("usage:"));
         assert!(apply(&strings(&["on"])).unwrap_err().starts_with("usage:"));
@@ -136,7 +146,6 @@ mod tests {
         let made = usershare_folder(0);
         let dir = s.path(sharing::USERSHARES);
         assert!(dir.is_dir(), "the folder was made somewhere else: {made:?}");
-
         if let Err(why) = made {
             assert!(why.starts_with(&dir.display().to_string()), "{why}");
         }
@@ -150,7 +159,6 @@ mod tests {
         let file = s.path(sharing::SMB_CONF);
         assert!(conf_made_ready(&file).unwrap_err().starts_with("Nothing was changed, because"));
         assert_eq!(std::fs::read(&file).unwrap(), was);
-
         s.write(sharing::SMB_CONF, b"[global]\n   workgroup = HOME\n");
         assert!(conf_made_ready(&file).is_ok());
         assert!(std::fs::read_to_string(&file).unwrap().contains("workgroup = HOME"));
@@ -160,7 +168,6 @@ mod tests {
     fn a_computer_still_shown_on_the_network_is_said() {
         let s = crate::admin::stand_in::StandIn::all_well("sharing-open");
         s.stuck(sharing::OPEN);
-
         assert!(apply(&[]).is_err());
     }
 }

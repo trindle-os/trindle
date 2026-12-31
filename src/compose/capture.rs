@@ -1,4 +1,13 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Sharing this computer's mouse and keyboard with another. A plugin allowed it names the
+//! side of the screens the other computer is on (protocols::input_capture).
+//! When the pointer is pushed hard against that side, and never by a click,
+//! the pointer is hidden where it left, the windows are told the pointer and keyboard have gone, and every
+//! movement, button, scroll and key goes to the program until it lets go.
+//!
+//! The mouse and keyboard always come back: when the program lets go, when
+//! it or its box ends, when the screen locks, and when Ctrl, Alt and Shift
+//! are held together for a second, whatever the program does.
 
 use std::collections::HashSet;
 use std::time::{Duration, Instant};
@@ -25,7 +34,6 @@ use crate::screen_edge::{self, EdgePush, CORNER_GUARD, CROSS_PUSH};
 use crate::state::{Compose, Backend};
 
 pub const SAFETY_HOLD: Duration = Duration::from_secs(1);
-
 const BACK_PAST_RING: f64 = 2.0;
 
 const CTRL: [u32; 2] = [29, 97];
@@ -35,7 +43,6 @@ const SHIFT: [u32; 2] = [42, 54];
 #[derive(Debug)]
 pub struct Slots<C> {
     armed: Vec<(C, Side)>,
-
     replaced: Vec<C>,
 }
 
@@ -48,7 +55,6 @@ impl<C> Default for Slots<C> {
 pub const MOST_HELD: usize = 8;
 
 impl<C: PartialEq + Clone> Slots<C> {
-
     pub fn ask(&mut self, capture: C, side: Side) -> Option<C> {
         let old = self.armed.iter().position(|(_, s)| *s == side).map(|i| self.armed.remove(i).0);
         if let Some(old) = &old {
@@ -96,13 +102,18 @@ pub fn pushed(sides: &[Side], here: &[Side], tried: Point<f64, Logical>, now: Po
 #[derive(Debug, PartialEq)]
 pub enum Permit {
     Yes,
-
     TooOften,
-
     NotAsked,
 }
 
-pub fn permit(takes: &mut Rate, app_id: Option<&str>, grant: &dyn Fn(&str) -> bool) -> Permit {
+fn take_grant(grants: &mut Vec<(String, std::time::Instant)>, id: &str, now: std::time::Instant) -> bool {
+    let fresh = |at: &std::time::Instant| now.checked_duration_since(*at).is_some_and(|age| age <= GRANT_LIFE);
+    let had = grants.iter().any(|(g, at)| g == id && fresh(at));
+    grants.retain(|(g, at)| g != id && fresh(at));
+    had
+}
+
+pub fn permit(takes: &mut Rate, app_id: Option<&str>, grant: &mut dyn FnMut(&str) -> bool) -> Permit {
     if !takes.allow() {
         return Permit::TooOften;
     }
@@ -113,19 +124,19 @@ pub fn permit(takes: &mut Rate, app_id: Option<&str>, grant: &dyn Fn(&str) -> bo
 }
 
 pub struct Capture {
-
     takes: Rate,
     slots: Slots<TrindleInputCaptureV1>,
     active: Option<Active>,
     push: EdgePush,
-
     manual: HashSet<ClientId>,
-
     swallow_keys: Vec<u32>,
     swallow_buttons: Vec<u32>,
-
     pub from_box: bool,
+    grants: Vec<(String, std::time::Instant)>,
 }
+
+pub const GRANT_LIFE: Duration = Duration::from_secs(5);
+const MOST_GRANTS: usize = 32;
 
 impl Default for Capture {
     fn default() -> Capture {
@@ -138,6 +149,7 @@ impl Default for Capture {
             swallow_keys: Vec::new(),
             swallow_buttons: Vec::new(),
             from_box: false,
+            grants: Vec::new(),
         }
     }
 }
@@ -152,6 +164,19 @@ impl std::fmt::Debug for Capture {
 }
 
 impl Capture {
+    pub fn grant(&mut self, id: &str, now: std::time::Instant) {
+        self.grants.retain(|(g, at)| g != id && now.saturating_duration_since(*at) <= GRANT_LIFE);
+        if self.grants.len() >= MOST_GRANTS {
+            self.grants.remove(0);
+        }
+        self.grants.push((id.to_string(), now));
+    }
+
+    #[cfg(test)]
+    pub fn granted(&self, id: &str) -> bool {
+        let now = crate::instant::now();
+        self.grants.iter().any(|(g, at)| g == id && now.checked_duration_since(*at).is_some_and(|age| age <= GRANT_LIFE))
+    }
 
     pub fn is_active(&self) -> bool {
         self.active.is_some()
@@ -184,17 +209,12 @@ fn same_program(a: &TrindleInputCaptureV1, b: &TrindleInputCaptureV1) -> bool {
 struct Active {
     capture: TrindleInputCaptureV1,
     side: Side,
-
     left_at: Point<f64, Logical>,
     screen: Rectangle<i32, Logical>,
-
     focus: Option<KeyboardFocusTarget>,
-
     keys: Vec<u32>,
     buttons: Vec<u32>,
-
     safety_since: Option<Instant>,
-
     pre_held: Vec<u32>,
 }
 
@@ -234,19 +254,15 @@ pub enum Taken {
     Key { time: u32, code: u32, pressed: bool },
     Motion { time: u32, dx: f64, dy: f64 },
     Button { time: u32, button: u32, pressed: bool },
-
     Scroll { time: u32, amount: [Option<f64>; 2], v120: [Option<f64>; 2] },
-
     Other,
 }
 
 impl Taken {
-
     pub fn from_event<B: InputBackend>(event: &InputEvent<B>) -> Option<Taken> {
         Some(match event {
             InputEvent::Keyboard { event } => Taken::Key {
                 time: event.time_msec(),
-
                 code: event.key_code().raw().saturating_sub(8),
                 pressed: event.state() == KeyState::Pressed,
             },
@@ -271,12 +287,10 @@ impl Taken {
 }
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn cross_push(&mut self, tried: Point<f64, Logical>, now: Point<f64, Logical>, time_ms: u32) {
         if self.capture.from_box || self.capture.active.is_some() {
             return;
         }
-
         let sides = self.capture.slots.sides(|c| !self.capture.is_manual(c));
         if sides.is_empty() {
             return;
@@ -289,7 +303,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if !here.contains(&side) || self.is_locked() || self.pointer.is_grabbed() || self.only_the_person_answers() {
             return;
         }
-
         if screen_edge::near_corner(&screens, now, CORNER_GUARD) {
             return;
         }
@@ -316,7 +329,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         let serial = SERIAL_COUNTER.next_serial();
         let keyboard: KeyboardHandle<Self> = self.seat.get_keyboard().unwrap();
         let focus = keyboard.current_focus();
-
         self.give_keyboard(None, serial);
         self.release_all_keys();
         let pointer = self.pointer.clone();
@@ -325,7 +337,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         self.cursor_status = CursorImageStatus::Hidden;
         capture.activated(along_of(screen, at, side));
         info!(?side, had_keyboard = %kind_of(focus.as_ref()), "the mouse and keyboard are lent to another computer");
-
         let who = capture.client().and_then(|c| crate::virtual_input::app_id_of(&c)).unwrap_or_else(|| trindle_toolkit::t!("compose-capture-unknown-program").into());
         crate::indicators::capture_changed(Some(who));
         self.capture.active = Some(Active {
@@ -351,7 +362,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         }
         let keyboard: KeyboardHandle<Self> = self.seat.get_keyboard().unwrap();
         let down: Vec<u32> = keyboard.pressed_keys().into_iter().map(|k| k.raw().saturating_sub(8)).collect();
-
         let on = self.capture.slots.at(side).filter(|c| same_program(c, capture)).unwrap_or(capture).clone();
         self.begin_capture(on, side, at, down);
         true
@@ -366,8 +376,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         self.capture.swallow_keys.extend(active.keys);
         self.capture.swallow_buttons.extend(active.buttons);
         self.capture.push = EdgePush::needing(CROSS_PUSH);
-
-        let inside = f64::from(self.config.gap.max(1)) + BACK_PAST_RING;
+        let inside = f64::from(self.config.edge) + BACK_PAST_RING;
         let along = along.unwrap_or_else(|| along_of(active.screen, active.left_at, active.side));
         let place = back_at(active.screen, active.side, along, inside);
         let place = self.clamp_coords(place);
@@ -380,10 +389,9 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if self.is_locked() {
             return;
         }
-
         let question = self.question_window_in_front();
         let back = active.focus.filter(|f| match f {
-            KeyboardFocusTarget::Window(w) => !question && f.alive() && self.space.elements().any(|e| e.0 == *w),
+            KeyboardFocusTarget::Window(w) => !question && f.alive() && crate::panel::may_have_keys(f) && self.space.elements().any(|e| e.0 == *w),
             _ => false,
         });
         info!(?reason, keyboard_to = back.as_ref().map_or("the window on top", |_| "the window that had it"), keys_still_held = self.capture.swallow_keys.len(),
@@ -401,7 +409,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if self.capture.active.is_some() && self.is_locked() {
             self.end_capture(Some(capture::DeactivatedReason::Locked), None);
         }
-
         if self.capture.active.is_some() && self.only_the_person_answers() {
             self.end_capture(Some(capture::DeactivatedReason::Question), None);
         }
@@ -450,7 +457,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 }
 
 impl Capture {
-
     fn keep_back_letting_go(&mut self, did: Taken) -> bool {
         match did {
             Taken::Key { code, pressed: false, .. } if self.swallow_keys.contains(&code) => {
@@ -462,7 +468,6 @@ impl Capture {
                 self.swallow_buttons.retain(|b| *b != button);
                 true
             }
-
             Taken::Key { code, pressed: true, .. } => {
                 self.swallow_keys.retain(|c| *c != code);
                 false
@@ -508,7 +513,6 @@ impl<BackendData: Backend + 'static> InputCaptureHandler for Compose<BackendData
             return;
         }
         if let Some(old) = self.capture.slots.ask(capture.clone(), side) {
-
             if self.capture.active.as_ref().is_some_and(|a| a.capture == old) {
                 self.end_capture(Some(capture::DeactivatedReason::Released), None);
             }
@@ -521,13 +525,14 @@ impl<BackendData: Backend + 'static> InputCaptureHandler for Compose<BackendData
     }
 
     fn capture_take(&mut self, capture: &TrindleInputCaptureV1, side: Side) {
-
         if self.capture.slots.is_replaced(capture) {
             capture.unavailable(capture::UnavailableReason::Taken);
             return;
         }
         let app = capture.client().and_then(|c| crate::virtual_input::app_id_of(&c));
-        match permit(&mut self.capture.takes, app.as_deref(), &crate::grants::take) {
+        let now = crate::instant::now();
+        let Capture { takes, grants, .. } = &mut self.capture;
+        match permit(takes, app.as_deref(), &mut |id| take_grant(grants, id, now)) {
             Permit::Yes => {}
             Permit::TooOften => return capture.unavailable(capture::UnavailableReason::NotNow),
             Permit::NotAsked => return capture.unavailable(capture::UnavailableReason::NotAsked),
@@ -557,7 +562,6 @@ impl<BackendData: Backend + 'static> InputCaptureHandler for Compose<BackendData
             self.end_capture(None, None);
         }
         self.capture.slots.forget(capture);
-
         #[allow(clippy::mutable_key_type)]
         let live: HashSet<ClientId> = self.capture.slots.all().filter_map(client_of).collect();
         self.capture.manual.retain(|id| live.contains(id));
@@ -592,12 +596,10 @@ mod tests {
         assert_eq!(along_of(s, (3199.4, 1079.0).into(), Side::Right), 1.0);
         assert!((along_of(s, (1280.0, 539.5).into(), Side::Left) - 0.5).abs() < 1e-9);
         assert!((along_of(s, (2239.5, 0.0).into(), Side::Top) - 0.5).abs() < 1e-9);
-
         assert_eq!(back_at(s, Side::Right, 0.5, 8.0), Point::from((3191.0, 539.5)));
         assert_eq!(back_at(s, Side::Left, 0.0, 8.0), Point::from((1288.0, 0.0)));
         assert_eq!(back_at(s, Side::Top, 1.0, 8.0), Point::from((3199.0, 8.0)));
         assert_eq!(back_at(s, Side::Bottom, 2.0, 8.0), Point::from((3199.0, 1071.0)));
-
         let at: Point<f64, Logical> = (3199.4, 300.0).into();
         let back = back_at(s, Side::Right, along_of(s, at, Side::Right), 8.0);
         assert!((back.y - at.y).abs() < 1e-9);
@@ -627,26 +629,40 @@ mod tests {
     fn a_plugin_in_a_box_may_take_only_when_the_person_just_ran_it() {
         let mut takes = Rate::new(2, Duration::from_secs(1));
         let marked = std::cell::RefCell::new(vec!["org.a.Alpha".to_string()]);
-        let grant = |id: &str| {
+        let mut grant = |id: &str| {
             let mut m = marked.borrow_mut();
             let had = m.iter().any(|x| x == id);
             m.retain(|x| x != id);
             had
         };
-
-        assert_eq!(permit(&mut takes, Some("org.b.Beta"), &grant), Permit::NotAsked);
-
-        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &grant), Permit::Yes);
-
+        assert_eq!(permit(&mut takes, Some("org.b.Beta"), &mut grant), Permit::NotAsked);
+        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &mut grant), Permit::Yes);
         let mut takes = Rate::new(2, Duration::from_secs(1));
         marked.borrow_mut().extend(["org.a.Alpha".to_string(), "org.a.Alpha".to_string()]);
-        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &grant), Permit::Yes);
-        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &grant), Permit::NotAsked);
-        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &grant), Permit::TooOften);
-        assert_eq!(permit(&mut takes, None, &grant), Permit::TooOften);
-
+        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &mut grant), Permit::Yes);
+        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &mut grant), Permit::NotAsked);
+        assert_eq!(permit(&mut takes, Some("org.a.Alpha"), &mut grant), Permit::TooOften);
+        assert_eq!(permit(&mut takes, None, &mut grant), Permit::TooOften);
         let mut takes = Rate::new(2, Duration::from_secs(1));
-        assert_eq!(permit(&mut takes, None, &|_| false), Permit::Yes);
+        assert_eq!(permit(&mut takes, None, &mut |_| false), Permit::Yes);
+    }
+
+    #[test]
+    fn a_leave_to_take_is_good_once_for_its_plugin_and_its_life() {
+        let mut c = Capture::default();
+        let at = crate::instant::now();
+        c.grant("org.a.Alpha", at);
+        assert!(!take_grant(&mut c.grants, "org.b.Beta", at));
+        assert!(take_grant(&mut c.grants, "org.a.Alpha", at + GRANT_LIFE));
+        assert!(!take_grant(&mut c.grants, "org.a.Alpha", at), "used twice");
+        c.grant("org.a.Alpha", at);
+        assert!(!take_grant(&mut c.grants, "org.a.Alpha", at + GRANT_LIFE + Duration::from_millis(1)), "taken late");
+        c.grant("org.a.Alpha", at + Duration::from_secs(60));
+        assert!(!take_grant(&mut c.grants, "org.a.Alpha", at), "a leave from later was taken earlier");
+        for n in 0..MOST_GRANTS + 3 {
+            c.grant(&format!("org.n.N{n}"), at);
+        }
+        assert_eq!(c.grants.len(), MOST_GRANTS);
     }
 
     #[test]
@@ -656,17 +672,14 @@ mod tests {
         assert_eq!(slots.ask(2, Side::Right), None);
         assert_eq!((slots.at(Side::Left), slots.at(Side::Right)), (Some(&1), Some(&2)));
         assert_eq!(slots.at(Side::Bottom), None);
-
         assert_eq!(slots.ask(3, Side::Left), Some(1));
         assert_eq!((slots.at(Side::Left), slots.at(Side::Right)), (Some(&3), Some(&2)));
         assert!(slots.is_replaced(&1) && !slots.is_replaced(&2) && !slots.is_replaced(&3));
-
         assert_eq!(slots.ask(4, Side::Top), None);
         assert_eq!(slots.ask(5, Side::Bottom), None);
         let mut sides = slots.sides(|_| true);
         sides.sort_by_key(|s| *s as u8);
         assert_eq!(sides, [Side::Left, Side::Right, Side::Top, Side::Bottom]);
-
         slots.forget(&1);
         slots.forget(&3);
         assert_eq!(slots.at(Side::Left), None);
@@ -676,12 +689,10 @@ mod tests {
     #[test]
     fn what_is_kept_for_a_program_asking_again_and_again_is_counted() {
         let mut slots: Slots<u32> = Slots::default();
-
         for n in 0..20u32 {
             slots.ask(n, if n % 2 == 0 { Side::Left } else { Side::Top });
         }
         assert_eq!(slots.held(|_| true), 20);
-
         for n in 0..20u32 {
             slots.forget(&n);
         }
@@ -698,20 +709,28 @@ mod tests {
     }
 
     #[test]
-    fn the_side_pushed_hardest_is_the_one_that_crosses() {
+    fn a_take_is_refused_while_a_question_or_the_lock_is_showing() {
+        let code = crate::source::code(include_str!("capture.rs"));
+        let take = code.split_once("fn take_now(").expect("take_now").1.split("\n    }\n").next().unwrap();
+        let refusal = take.lines().find(|l| l.contains("return false") || l.contains("if ")).expect("the first refusal");
+        for held in ["self.is_locked()", "self.only_the_person_answers()", "self.pointer.is_grabbed()", "self.capture.active.is_some()"] {
+            assert!(refusal.contains(held), "a take is not refused for {held}");
+        }
+        let push = code.split_once("pub fn cross_push(").expect("cross_push").1.split("\n    }\n").next().unwrap();
+        assert!(push.contains("self.is_locked()") && push.contains("self.only_the_person_answers()") && push.contains("near_corner(&screens, now, CORNER_GUARD)"));
+    }
 
+    #[test]
+    fn the_side_pushed_hardest_is_the_one_that_crosses() {
         let sides = [Side::Left, Side::Right];
         let (beyond, along) = pushed(&sides, &[Side::Right], at(1310.0, 301.0), at(1279.0, 300.0));
         assert_eq!(beyond, Some((Side::Right, 31.0)));
         assert_eq!(along, 1.0);
-
         let (beyond, along) = pushed(&sides, &[Side::Left], at(0.0, 340.0), at(0.0, 300.0));
         assert_eq!((beyond, along), (None, 40.0));
-
         let corner = [Side::Left, Side::Top];
         let (beyond, _) = pushed(&corner, &[Side::Left, Side::Top], at(-10.0, -30.0), at(0.0, 0.0));
         assert_eq!(beyond, Some((Side::Top, 30.0)));
-
         let (beyond, _) = pushed(&[Side::Right], &[Side::Left], at(-50.0, 300.0), at(0.0, 300.0));
         assert_eq!(beyond, None);
     }
@@ -723,17 +742,14 @@ mod tests {
         slots.ask(2, Side::Right);
         let sides = slots.sides(|_| true);
         let mut push = EdgePush::needing(CROSS_PUSH);
-
         let mut crossed = None;
-
         for (i, t) in [990u32, 1000, 1010].into_iter().enumerate() {
-            let (beyond, along) = pushed(&sides, &[Side::Left], at(-30.0, 300.0), at(0.0, 300.0));
+            let (beyond, along) = pushed(&sides, &[Side::Left], at(-12.0, 300.0), at(0.0, 300.0));
             let got = push.feed(beyond, along, true, t);
             assert_eq!(got.is_some(), i == 2, "push {i}");
             crossed = got.or(crossed);
         }
         assert_eq!(crossed.and_then(|s| slots.at(s)), Some(&1));
-
         let mut push = EdgePush::needing(CROSS_PUSH);
         let mut crossed = None;
         for t in [1990u32, 2000, 2010] {
@@ -741,6 +757,19 @@ mod tests {
             crossed = push.feed(beyond, along, true, t).or(crossed);
         }
         assert_eq!(crossed.and_then(|s| slots.at(s)), Some(&2));
+    }
+
+    #[test]
+    fn super_or_a_button_let_go_after_coming_back_is_kept_back_once() {
+        const SUPER: u32 = 125;
+        const LEFT: u32 = 272;
+        let mut capture = Capture::default();
+        capture.swallow_keys.push(SUPER);
+        capture.swallow_buttons.push(LEFT);
+        assert!(capture.keep_back_letting_go(Taken::Key { time: 1, code: SUPER, pressed: false }), "Super's letting go reached this computer");
+        assert!(capture.keep_back_letting_go(Taken::Button { time: 1, button: LEFT, pressed: false }), "the button's letting go reached this computer");
+        assert!(!capture.keep_back_letting_go(Taken::Key { time: 2, code: SUPER, pressed: false }), "a second letting go was kept back too");
+        assert!(!capture.keep_back_letting_go(Taken::Button { time: 2, button: LEFT, pressed: false }));
     }
 
     #[test]

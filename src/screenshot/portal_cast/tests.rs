@@ -3,7 +3,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use cast_capture::{Screen, Window};
 use zbus::zvariant::{OwnedObjectPath, OwnedValue};
@@ -22,10 +22,9 @@ fn screen(name: &str, place: [i32; 4], pixels: (i32, i32)) -> Screen {
 
 #[test]
 fn restore_data_given_out_reads_back_through_the_bus() {
-
     let screens = vec![screen("eDP-1", [0, 0, 10, 10], (10, 10))];
     let s = Session {
-        path: String::new(), app_name: String::new(), app_pid: Cell::new(None),
+        path: String::new(), app_name: String::new(), app: RefCell::new(None),
         wants: RefCell::new(Wants { persist: 2, ..Wants::default() }), casts: RefCell::new(Vec::new()),
         served: RefCell::new(None), picker: RefCell::new(None), request: RefCell::new(None),
         started: Cell::new(false), closed: Cell::new(false),
@@ -46,7 +45,7 @@ fn restore_data_given_out_reads_back_through_the_bus() {
 #[test]
 fn pictures_wait_their_turn_and_no_longer() {
     let gap = Duration::from_millis(16);
-    let now = Instant::now();
+    let now = crate::common::test_clock::origin();
     assert_eq!(wait_for(None, gap, now), Duration::ZERO, "the first goes at once");
     assert_eq!(wait_for(Some(now), gap, now), gap);
     assert_eq!(wait_for(Some(now), gap, now + Duration::from_millis(10)), Duration::from_millis(6));
@@ -65,7 +64,6 @@ fn the_sender_is_read_from_the_handle() {
 
 #[test]
 fn the_desktop_is_every_screen_at_the_sharpest_scale() {
-
     let screens = [screen("A", [0, 100, 1920, 1080], (1920, 1080)), screen("B", [1920, 0, 1920, 1080], (3840, 2160))];
     let (size, at) = desktop_layout(&screens);
     assert_eq!(size, (7680, 2360));
@@ -81,7 +79,6 @@ fn screens_are_placed_and_the_rest_is_black() {
     assert_eq!(&out[0..4], &[0, 0, 0, 0]);
     assert_eq!(&out[4..12], &[9; 8]);
     assert_eq!(&out[12..16], &[0, 0, 0, 0]);
-
     let mut out = vec![0u8; (stride * h) as usize];
     place(&Out::of(&mut out), stride, (w, h), &src, (2, 2), (2, 0, 4, 4));
     assert_eq!(&out[8..16], &[9; 8]);
@@ -99,10 +96,8 @@ fn a_kept_choice_comes_back_only_while_its_things_are_there() {
     let back = recall(&keep, &screens, &windows).expect("all there");
     assert_eq!(back.len(), 3);
     assert!(matches!(&back[1], Choice::Window(w, _) if w.id == "a"));
-
     let renamed = vec![Window { id: "c".into(), title: "Notes - draft".into(), app_id: "org.example.Notes".into() }];
     assert!(recall(&keep[1..2], &screens, &renamed).is_some());
-
     assert!(recall(&keep[0..1], &screens[..1], &windows).is_none());
     assert!(recall(&keep[2..3], &screens[..1], &windows).is_none());
     assert!(recall(&[], &screens, &windows).is_none());
@@ -125,11 +120,9 @@ fn the_interface_answers_and_a_session_opens_and_closes() {
     options.insert("persist_mode".into(), OwnedValue::from(2u32));
     let got: Option<Reply> = call(&rig, INTERFACE, "SelectSources", &(handle.clone(), session.clone(), "", options));
     assert_eq!(got.map(|r| r.0), Some(DONE));
-
     let got: Option<Reply> = call(&rig, INTERFACE, "Start", &(handle.clone(), session.clone(), "", "", Options::new()));
     assert_eq!(got.map(|r| r.0), Some(FAILED));
     assert_eq!(rig.stay.busy.get(), 1, "an open session keeps the portal");
-
     let done = std::rc::Rc::new(std::cell::Cell::new(false));
     let d = done.clone();
     rig.b.call(&rig.a.unique_name(), session.as_str(), SESSION).method("Close", &(), false, None, &rig.lp, move |_| d.set(true));

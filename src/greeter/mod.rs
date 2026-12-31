@@ -1,11 +1,10 @@
-//! trindle-greeter: the greetd login screen, shown by trindle-compose --greeter.
+//! trindle-greeter.
 
 mod words;
 mod account;
 mod face;
 #[cfg(test)]
 mod tests;
-
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
 use std::time::Duration;
@@ -26,7 +25,7 @@ use crate::toolkit::event::{Flow, Loop, Post};
 use crate::toolkit::icon::Icons;
 use crate::toolkit::text::Style;
 use crate::toolkit::ui::{App, Shown};
-use crate::toolkit::widget::{button, card, column, drawing, entry, heading, label, lead, Length, Node, note, row, space, switch, Tone};
+use crate::toolkit::widget::{button, card, column, drawing, entry, heading, label, lead, Length, Node, note, row, secret_entry, space, switch, SecretText, Tone};
 use crate::toolkit::window::{Display, Kind};
 
 pub mod greetd;
@@ -39,17 +38,14 @@ const PROBLEM_ROOM: f32 = 22.0;
 
 const FOOT_BUTTON: f32 = 112.0;
 
-const KEYBOARD: &str = "wvkbd-mobintl";
+const KEYBOARD: &str = "trindle-keyboard";
+const KEYBOARD_ARGS: &[&str] = &["--greeter"];
 
 #[derive(Debug, PartialEq)]
 enum Answer {
-
     Send(Option<String>),
-
     Password,
-
     Ask,
-
     PhoneFailed,
 }
 
@@ -68,7 +64,6 @@ fn answer(what: &str, text: &str, by_phone: bool, has_secret: bool) -> Answer {
 fn phone_for(name: &str) -> (bool, Option<u32>) {
     match pocketkey::on_for(name) {
         Some(true) => (true, None),
-
         Some(false) => (false, pocketkey::due_for(name)),
         None => (false, None),
     }
@@ -87,23 +82,17 @@ fn plain_error(reply: &Value) -> String {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Step {
-
     Reply,
-
     Retry,
-
     Started,
-
     Cancelled,
 }
 
 #[derive(Clone)]
 enum Msg {
     Name(String),
-    Pass(String),
-
+    Pass(SecretText),
     NameDone,
-
     Submit,
     Phone,
     Back(Step, Option<Value>, Option<String>),
@@ -113,10 +102,16 @@ enum Msg {
     Power(&'static str),
     Disarm,
     Said(String),
-
     Keyboard,
-
     Reader,
+    Seen(Part, f32),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Part {
+    Page,
+    Clock,
+    Under,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -142,11 +137,10 @@ impl Helpers {
 
     fn end(child: &mut Option<std::process::Child>) {
         if let Some(mut c) = child.take() {
-
             let ended = !matches!(c.try_wait(), Ok(None));
             if let (false, Ok(pid)) = (ended, libc::pid_t::try_from(c.id())) {
                 // SAFETY: kill only sends a signal, to a child this program
-
+                // started and try_wait has just found not yet collected.
                 unsafe { libc::kill(pid, libc::SIGTERM) };
             }
             std::thread::spawn(move || c.wait());
@@ -170,53 +164,37 @@ struct Greeter {
     backend: Box<dyn Backend>,
     events: Loop,
     me: Post<Msg>,
-
     bus: Option<Bus>,
     icons: Rc<Icons>,
     user: String,
-
     known: bool,
     password: Zeroizing<String>,
-
     placeholder: String,
-
     headline: String,
-
     problem: Option<(String, Under)>,
     busy: bool,
-
     phone: bool,
-
     due: Option<u32>,
-
     phone_off: bool,
-
     hint: bool,
-
     hint_shown: u64,
-
     by_phone: bool,
     pending_question: bool,
     retried: bool,
     started: bool,
     secret: Option<Zeroizing<String>>,
-
     light: Option<bool>,
     face: Option<Rc<DynamicImage>>,
-
     now: (String, String),
-
     turn: u32,
     grab_name: u32,
     grab_pass: u32,
-
     armed: Option<&'static str>,
-
     keyboard: bool,
     keyboard_out: bool,
-
     reader_on: bool,
     helpers: Helpers,
+    seen: [f32; 3],
 }
 
 impl Greeter {
@@ -236,11 +214,12 @@ impl Greeter {
             keyboard: crate::common::run::have(KEYBOARD), keyboard_out: false,
             reader_on: false,
             helpers: Helpers::default(),
+            seen: [1.0; 3],
         };
         g.say("");
         g.show_face();
         g.tick();
-        if g.user.trim().is_empty() { g.focus_name() } else { g.focus_pass() }
+        g.give_keys_back();
         if g.phone {
             g.show_hint();
         }
@@ -248,6 +227,10 @@ impl Greeter {
             g.set_reader(true);
         }
         g
+    }
+
+    fn give_keys_back(&mut self) {
+        if self.user.trim().is_empty() { self.focus_name() } else { self.focus_pass() }
     }
 
     fn focus_name(&mut self) {
@@ -293,16 +276,6 @@ impl Greeter {
         self.problem = None;
     }
 
-    fn ready(&self) -> &'static str {
-        if self.user.trim().is_empty() {
-            t!("greeter-ready-name")
-        } else if self.phone {
-            t!("greeter-ready-phone")
-        } else {
-            t!("greeter-ready")
-        }
-    }
-
     fn send(&self, request: Value, step: Step) {
         let me = self.me.clone();
         self.backend.send(request, Box::new(move |reply, err| {
@@ -345,6 +318,11 @@ impl Greeter {
             self.focus_name();
             return;
         }
+        if !by_phone && self.password.is_empty() {
+            self.problem = Some((t!("common-password-first").into(), Under::Password));
+            self.focus_pass();
+            return;
+        }
         self.news(if by_phone { t!("greeter-asking-phone") } else { t!("greeter-logging-in") });
         self.busy = true;
         self.retried = false;
@@ -366,7 +344,6 @@ impl Greeter {
             "auth_message" => self.auth_message(&reply),
             "success" => self.session_made(),
             "error" => self.session_refused(&reply),
-
             _ => self.fail(t!("greeter-login-failed")),
         }
     }
@@ -392,7 +369,6 @@ impl Greeter {
             }
             Answer::PhoneFailed => self.fail(t!("greeter-phone-failed")),
             Answer::Ask => {
-
                 self.busy = false;
                 self.password.zeroize();
                 let hint = text.trim();
@@ -411,7 +387,6 @@ impl Greeter {
         }
         self.started = true;
         remember(self.user.trim());
-
         let env: Vec<String> = std::iter::once("XDG_SESSION_TYPE=wayland".to_owned())
             .chain(self.light.iter()
                 .map(|on| format!("{}={}", crate::common::graphics::DRAWING,
@@ -422,7 +397,6 @@ impl Greeter {
 
     fn session_refused(&mut self, reply: &Value) {
         if reply["description"].as_str().unwrap_or("").contains("already") && !self.retried {
-
             self.retried = true;
             self.send(json!({"type": "cancel_session"}), Step::Retry);
             return;
@@ -444,10 +418,10 @@ impl Greeter {
                 self.fail(&p);
             }
             None => {
-
                 Helpers::end(&mut self.helpers.keyboard);
                 self.end_reader();
-                self.events.quit();
+                let ev = self.events.clone();
+                self.fade(Part::Page, 0.0, move || ev.quit());
             }
         }
     }
@@ -456,7 +430,6 @@ impl Greeter {
         self.pending_question = false;
         self.by_phone = false;
         self.secret = None;
-
         self.send(json!({"type": "cancel_session"}), Step::Cancelled);
         self.busy = false;
         self.phone_off = false;
@@ -495,14 +468,13 @@ impl Greeter {
 
     fn keyboard(&mut self) {
         if !Helpers::running(&mut self.helpers.keyboard) {
-            let font = format!("{} 14", crate::toolkit::text::FAMILY);
-            self.helpers.keyboard = Helpers::start(KEYBOARD, &["-L", "260", "--fn", &font]);
+            self.helpers.keyboard = Helpers::start(KEYBOARD, KEYBOARD_ARGS);
             self.keyboard_out = self.helpers.keyboard.is_some();
             return;
         }
         if let Some(pid) = self.helpers.keyboard.as_ref().and_then(|c| libc::pid_t::try_from(c.id()).ok()) {
             // SAFETY: kill only sends a signal, to a child this program
-
+            // started and has not collected; SIGRTMIN shows or hides the keyboard.
             unsafe { libc::kill(pid, libc::SIGRTMIN()) };
             self.keyboard_out = !self.keyboard_out;
         }
@@ -535,7 +507,53 @@ impl App for Greeter {
     type Msg = Msg;
 
     fn update(&mut self, msg: Msg) {
+        let (under, out) = (self.under_words(), self.keyboard_out);
+        let foot = matches!(msg, Msg::Keyboard | Msg::Reader | Msg::Power(_) | Msg::Light(_));
+        self.handle(msg);
+        if foot {
+            self.give_keys_back();
+        }
+        if self.under_words() != under {
+            self.seen[Part::Under as usize] = 0.0;
+            self.fade(Part::Under, 1.0, || {});
+        }
+        if self.keyboard_out != out {
+            self.fade(Part::Clock, if self.keyboard_out { 0.0 } else { 1.0 }, || {});
+        }
+    }
+
+    fn view(&self) -> Node<Msg> {
+        let (time, date) = self.now.clone();
+        let mut items = vec![space().height(Length::Fill)];
+        let clock = self.seen[Part::Clock as usize];
+        if clock_shown(self.keyboard_out, clock) {
+            items.extend([self.clock(time).opacity(clock), middle(heading(date)).opacity(clock), space().height(Length::Fixed(8.0))]);
+        }
+        items.extend([self.panel(), space().height(Length::Fill), self.foot()]);
+        column(items).centred().gap(8.0).padding(crate::toolkit::theme::sheet().page_padding).opacity(self.seen[Part::Page as usize])
+    }
+}
+
+impl Greeter {
+    fn fade(&mut self, part: Part, to: f32, done: impl FnOnce() + 'static) {
+        let (from, me) = (self.seen[part as usize], self.me.clone());
+        crate::toolkit::motion::fade(&self.events, move |k| {
+            me.send(Msg::Seen(part, from + (to - from) * k));
+        }, done);
+    }
+
+    fn under_words(&self) -> String {
+        match (&self.problem, self.due) {
+            (Some((text, _)), _) => text.clone(),
+            (_, Some(secs)) => pocketkey::due_words(secs),
+            _ if self.hint => t!("greeter-phone-hint").into(),
+            _ => String::new(),
+        }
+    }
+
+    fn handle(&mut self, msg: Msg) {
         match msg {
+            Msg::Seen(part, k) => self.seen[part as usize] = k,
             Msg::Name(t) => {
                 if !self.busy {
                     self.user = t;
@@ -546,8 +564,7 @@ impl App for Greeter {
                 }
             }
             Msg::Pass(t) => {
-
-                let t = Zeroizing::new(t);
+                let t = Zeroizing::new(t.to_string());
                 if !self.busy {
                     self.password = t;
                 }
@@ -591,18 +608,10 @@ impl App for Greeter {
         }
     }
 
-    fn view(&self) -> Node<Msg> {
-        let (time, date) = self.now.clone();
-        column(vec![
-            space().height(Length::Fill),
-            self.clock(time),
-            middle(heading(date)),
-            space().height(Length::Fixed(8.0)),
-            self.panel(),
-            space().height(Length::Fill),
-            self.foot(),
-        ]).centred().gap(8.0).padding(crate::toolkit::theme::sheet().page_padding)
-    }
+}
+
+fn clock_shown(keyboard_out: bool, seen: f32) -> bool {
+    !keyboard_out || seen > 0.0
 }
 
 impl Greeter {
@@ -625,11 +634,11 @@ impl Greeter {
         items.push(entry(self.user.clone(), t!("greeter-name-box"), Msg::Name).key("name")
             .grab(self.grab_name).on_submit(Msg::NameDone).width(Length::Fill));
         if let Some((text, Under::Name)) = &self.problem {
-            items.push(label(text.clone()).tone(Tone::Problem).width(Length::Fill));
+            items.push(label(text.clone()).tone(Tone::Problem).width(Length::Fill).opacity(self.seen[Part::Under as usize]));
         }
 
-        let mut pass_row = vec![entry(self.password.to_string(), self.placeholder.clone(), Msg::Pass).key("pass")
-            .secret().guarded().grab(self.grab_pass).on_submit(Msg::Submit).width(Length::Fill)];
+        let mut pass_row = vec![secret_entry(&self.password, self.placeholder.clone(), Msg::Pass).key("pass")
+            .guarded().grab(self.grab_pass).on_submit(Msg::Submit).width(Length::Fill)];
         if self.phone {
             let phone = button("phone-symbolic", t!("greeter-use-phone"));
             pass_row.push(if self.busy || self.phone_off { phone } else { phone.on_press(Msg::Phone) });
@@ -641,16 +650,15 @@ impl Greeter {
             (Some((text, Under::Password)), _) => label(text.clone()).tone(Tone::Problem).width(Length::Fill),
             (_, Some(secs)) => note(pocketkey::due_words(secs)).width(Length::Fill),
             _ if self.hint => note(t!("greeter-phone-hint")).width(Length::Fill),
-            _ => note(self.ready()).width(Length::Fill),
+            _ => note("\u{a0}").width(Length::Fill),
         };
-        items.push(column(vec![under]).height(Length::Fixed(PROBLEM_ROOM)));
+        items.push(column(vec![under.opacity(self.seen[Part::Under as usize])]).height(Length::Fixed(PROBLEM_ROOM)));
 
         card(column(items).gap(12.0)).width(Length::Fixed(PANEL))
     }
 
     fn foot(&self) -> Node<Msg> {
         let mut buttons = Vec::new();
-
         if let Some(on) = self.light {
             buttons.push(labelled(switch(on, t!("greeter-light-drawing"), Msg::Light), t!("greeter-light-drawing")));
         }
@@ -660,14 +668,13 @@ impl Greeter {
         }
         buttons.push(labelled(button("preferences-desktop-accessibility-symbolic", t!("greeter-screen-reader")).on(self.reader_on)
             .on_press(Msg::Reader), t!("greeter-screen-reader")));
-
         let power = |icon: &str, tip: &str, sure: &str, method: &'static str| {
             let armed = self.armed == Some(method);
             let b = button(icon, if armed { sure } else { tip }).on_press(Msg::Power(method));
-            labelled(if armed { b.filled() } else { b }, if armed { t!("greeter-press-again") } else { tip })
+            labelled(crate::common::no_tick::confirm_look(b, armed), if armed { t!("greeter-press-again") } else { tip })
         };
-        buttons.push(power("system-reboot-symbolic", t!("greeter-restart"), t!("greeter-restart-sure"), "Reboot"));
-        buttons.push(power("system-shutdown-symbolic", t!("greeter-shut-down"), t!("greeter-shut-down-sure"), "PowerOff"));
+        buttons.push(power(crate::common::icons::RESTART_ICON, t!("greeter-restart"), t!("greeter-restart-sure"), "Reboot"));
+        buttons.push(power(crate::common::icons::POWER_ICON, t!("greeter-shut-down"), t!("greeter-shut-down-sure"), "PowerOff"));
         let mut said = vec![note(t!("greeter-trouble"))];
         if self.light.is_some() {
             said.push(note(t!("greeter-no-chip")));
@@ -678,7 +685,7 @@ impl Greeter {
     }
 
     fn sign_in(&self) -> Node<Msg> {
-        crate::toolkit::widget::main_action("go-next-symbolic", t!("greeter-sign-in")).on_press(Msg::Submit).off(self.busy)
+        crate::toolkit::widget::main_action(crate::common::icons::NEXT_ICON, t!("greeter-sign-in")).on_press(Msg::Submit).off(self.busy)
     }
 }
 
@@ -687,7 +694,6 @@ fn middle(item: Node<Msg>) -> Node<Msg> {
 }
 
 fn labelled(button: Node<Msg>, words: &str) -> Node<Msg> {
-
     let held = row(vec![space(), button, space()]).height(Length::Fixed(crate::toolkit::theme::icon_button()));
     column(vec![held, note(words)]).centred().gap(4.0).width(Length::Fixed(FOOT_BUTTON))
 }
@@ -697,7 +703,6 @@ pub fn main(_args: Vec<String>) -> i32 {
         eprintln!("trindle-greeter: GREETD_SOCK is not set. It is started by greetd.");
         return 1;
     }
-
     crate::common::sheet::no_themes();
     let events = Loop::new();
     let gone = events.clone();
@@ -707,7 +712,6 @@ pub fn main(_args: Vec<String>) -> i32 {
     let s = slot.clone();
     let me = events.post(move |m: Msg| {
         let Some(shown) = s.borrow().upgrade() else { return };
-
         if matches!(m, Msg::Tick) {
             return shown.change_if(|g| {
                 let was = g.now.clone();
@@ -718,11 +722,13 @@ pub fn main(_args: Vec<String>) -> i32 {
         shown.change(|g| g.update(m));
     });
     let app = Greeter::new(Box::new(Greetd::new(&events)), events.clone(), me.clone(), remembered_user());
-
     let kind = Kind::Window { title: t!("greeter-window-title").into(), app_id: "org.trindle.Greeter".into() };
     let Some(shown) = Shown::open(&events, &display, kind, (1024, 700), app) else { return 1 };
     let shown = Rc::new(shown);
     *slot.borrow_mut() = Rc::downgrade(&shown);
+    shown.set_shown(0.0);
+    let fading = Rc::downgrade(&shown);
+    crate::toolkit::motion::fade(&events, move |k| if let Some(s) = fading.upgrade() { s.set_shown(k) }, || {});
     let ev = events.clone();
     shown.window.on_close(move || ev.quit());
     events.every(Duration::from_secs(1), move || {

@@ -9,14 +9,11 @@ pub(super) struct Out {
 }
 
 impl Out {
-
     #[cfg(test)]
     pub(super) fn of(slice: &mut [u8]) -> Out {
         Out { ptr: slice.as_mut_ptr(), len: slice.len() }
     }
 
-    /// # Safety
-    /// `ptr` must be valid for writes of `len` bytes for as long as this is used.
     pub(super) unsafe fn raw(ptr: *mut u8, len: usize) -> Out {
         Out { ptr, len }
     }
@@ -29,7 +26,7 @@ impl Out {
     fn put(&self, at: usize, bytes: &[u8]) {
         if at.checked_add(bytes.len()).is_some_and(|end| end <= self.len) {
             // SAFETY: the range is inside the `len` bytes valid for writes, and `bytes` is
-
+            // a separate slice of this program's own memory.
             unsafe { std::ptr::copy_nonoverlapping(bytes.as_ptr(), self.ptr.add(at), bytes.len()) };
         }
     }

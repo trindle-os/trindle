@@ -1,8 +1,4 @@
-//! Where Apps keeps the key a person gives it for GitHub: in their
-//! keyring, the Secret Service, which is locked with their login password
-//! and holds nothing in plain words on the disk. It is asked over D-Bus as
-//! any program asks it, with a plain session, as the keyring lives on this
-//! computer's own bus.
+//! Where Apps keeps the key a person gives it for GitHub.
 
 use crate::toolkit::t;
 use std::collections::HashMap;
@@ -19,10 +15,8 @@ const COLLECTION: &str = "org.freedesktop.Secret.Collection";
 const ITEM: &str = "org.freedesktop.Secret.Item";
 const SESSION: &str = "org.freedesktop.Secret.Session";
 const DEFAULT: &str = "/org/freedesktop/secrets/aliases/default";
-
 const KIND: [(&str, &str); 2] = [("application", "trindle-apps"), ("service", "github")];
 const LABEL: &str = "GitHub key for Apps";
-
 pub use crate::common::keyring_said::{within, within_late, Waited, locked_words, missing_words};
 #[cfg(test)]
 pub use crate::common::keyring_said::silent_words;
@@ -37,7 +31,6 @@ thread_local! {
 
 #[derive(Clone, Debug)]
 pub struct Ring {
-
     #[cfg(test)]
     address: Option<String>,
 }
@@ -50,7 +43,6 @@ pub fn ring() -> Ring {
 }
 
 impl Ring {
-
     #[cfg(not(test))]
     pub fn bus(&self) -> Result<Connection, String> {
         zbus::blocking::connection::Builder::session().and_then(|b| b.method_timeout(WAIT).build()).map_err(|e| unreached(&e))
@@ -85,7 +77,7 @@ fn open(c: &Connection) -> Result<OwnedObjectPath, String> {
 }
 
 fn close(c: &Connection, s: &OwnedObjectPath) {
-
+    // The session ends with the connection whatever this answers.
     let _ = call(c, s.as_str(), SESSION, "Close", &());
 }
 
@@ -118,7 +110,6 @@ pub fn keep(c: &Connection, key: &str) -> Result<(), String> {
     let made = call(c, DEFAULT, COLLECTION, "CreateItem", &(props, secret, true));
     close(c, &s);
     let (_, prompt): (OwnedObjectPath, OwnedObjectPath) = made?.body().deserialize().map_err(|e| e.to_string())?;
-
     if prompt.as_str() != "/" {
         return Err(locked_words().into());
     }
@@ -140,7 +131,6 @@ pub fn forget(c: &Connection) -> Result<(), String> {
 }
 
 pub fn move_old(c: Result<&Connection, &String>, old: &Path, copies: &[std::path::PathBuf]) -> Result<(), String> {
-
     for copy in copies {
         match std::fs::remove_file(copy) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(t!("store-key-not-removed", path = copy.display().to_string(), why = e.to_string())),
@@ -154,7 +144,6 @@ pub fn move_old(c: Result<&Connection, &String>, old: &Path, copies: &[std::path
     };
     if !text.trim().is_empty() {
         let c = c.map_err(String::clone)?;
-
         if read(c)?.is_none() {
             keep(c, text.trim())?;
         }
@@ -176,7 +165,6 @@ pub mod tests {
 
     pub fn with_keyring(name: &str, unlocked: bool, client: impl FnOnce(String, std::path::PathBuf) + Send + 'static) {
         let d = own_daemon();
-
         assert!(d.1.starts_with("unix:") && d.1.contains("dbus-"), "{}", d.1);
         assert_ne!(Some(d.1.clone()), std::env::var("DBUS_SESSION_BUS_ADDRESS").ok(), "never the real bus");
         let dir = std::env::temp_dir().join(format!("trindle-apps-key-{name}-{}", std::process::id()));
@@ -185,7 +173,7 @@ pub mod tests {
         Store::create(&dir.join("keyring"), b"test").unwrap();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let _ring = Keyring::start(&bus, &lp, dir.join("keyring")).unwrap();
+        let _ring = Keyring::start_on(&bus, &lp, dir.join("keyring"), || None, crate::keyring::service::Outside::quiet()).unwrap();
         let owned = std::rc::Rc::new(std::cell::Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -234,7 +222,6 @@ pub mod tests {
             assert_eq!(forget(&c), Ok(()), "removing none is no failure");
             keep(&c, " example-key-one \n").unwrap();
             assert_eq!(read(&c).unwrap().as_deref().map(String::as_str), Some("example-key-one"));
-
             let s = open(&c).unwrap();
             let other: HashMap<String, Value> = HashMap::from([
                 ("org.freedesktop.Secret.Item.Label".to_string(), Value::from("Example")),
@@ -264,20 +251,16 @@ pub mod tests {
             assert_eq!(move_old(Ok(&c), &old, &[copy.clone(), dir.join("never-there")]), Ok(()));
             assert!(!old.exists() && !copy.exists(), "neither plain file is left");
             assert_eq!(read(&c).unwrap().as_deref().map(String::as_str), Some("example-key-old"));
-
             assert_eq!(move_old(Ok(&c), &old, std::slice::from_ref(&copy)), Ok(()));
             assert_eq!(read(&c).unwrap().as_deref().map(String::as_str), Some("example-key-old"));
-
             keep(&c, "example-key-new").unwrap();
             std::fs::write(&old, "example-key-old\n").unwrap();
             assert_eq!(move_old(Ok(&c), &old, &[]), Ok(()));
             assert!(!old.exists());
             assert_eq!(read(&c).unwrap().as_deref().map(String::as_str), Some("example-key-new"));
-
             std::fs::write(&old, "\n").unwrap();
             assert_eq!(move_old(Err(&"no keyring".to_string()), &old, &[]), Ok(()));
             assert!(!old.exists());
-
             std::fs::write(&old, "example-key-old\n").unwrap();
             std::fs::write(&copy, "Authorization: Bearer example-key-old\n").unwrap();
             assert_eq!(move_old(Err(&"no keyring".to_string()), &old, std::slice::from_ref(&copy)), Err("no keyring".to_string()));
@@ -295,7 +278,6 @@ pub mod tests {
             assert_eq!(move_old(Ok(&c), &old, &[]), Err(locked_words().to_string()));
             assert_eq!(std::fs::read_to_string(&old).unwrap(), "example-key-old\n", "still there to move another time");
         });
-
         assert!(ring().bus().is_err());
     }
 }

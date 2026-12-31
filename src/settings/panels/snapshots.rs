@@ -1,4 +1,4 @@
-//! Snapshots: list, restore and delete. Mechanics are in common/snapshots.rs.
+//! Snapshots.
 
 use std::time::Duration;
 
@@ -13,7 +13,6 @@ use crate::toolkit::widget::{button, switch, Node};
 const EARLIER: &str = "earlier";
 const KEEP: &str = "earlier-keep";
 const CLEAR: &str = "earlier-clear";
-
 const LOCKED: &str = "system-locked";
 
 fn nearly_full() -> &'static str {
@@ -51,13 +50,12 @@ fn keep_choice(days: u32) -> String {
 const RING_STAYS: Duration = Duration::from_millis(1500);
 
 fn restart(kit: &mut Kit, key: &str) {
-
     if !crate::toolkit::window::persons_own(crate::common::person_only::SNAPSHOT_RESTART) {
         return;
     }
     let Some(bus) = kit.system_for(key) else { return };
     let back = kit.settles_quietly::<Snapshots, zbus::Message, crate::toolkit::bus::Failed>(
-        key, t!("settings-snap-not-restart"), no_more);
+        key, crate::common::t_ring_or_bar!(t!("settings-snap-not-restart"), t!("settings-snap-not-restart-bar")), no_more);
     bus.call("org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager")
         .method("Reboot", &(true,), true, None, &kit.events, back);
 }
@@ -76,21 +74,15 @@ fn locked_now() -> bool {
 
 #[derive(Default)]
 pub struct Snapshots {
-
     available: bool,
     fs: String,
     home_separate: bool,
     booted: Option<u32>,
     aside: Vec<String>,
-
     list: Option<Result<Vec<Snapshot>, String>>,
-
     restored: Option<u32>,
-
     day: String,
-
     earlier: Standing,
-
     locked: bool,
 }
 
@@ -107,7 +99,6 @@ impl Snapshots {
         let back = kit.then::<Snapshots, Result<(), String>>(|me, k, done| {
             k.finish("take", done.is_ok(), "");
             match done {
-
                 Ok(()) => me.read(k),
                 Err(why) => k.say("take", &why, false, false),
             }
@@ -246,13 +237,12 @@ impl Snapshots {
                 let measured = when_unix(at);
                 t!("settings-snap-they-take", size = crate::common::volumes::size_words(bytes), when = measured)
             }
-            (_, None) => t!("settings-snap-measured-daily").to_string(),
+            (_, None) => String::new(),
         };
         let clear = if n == 0 {
-
-            button("user-trash-symbolic", t!("settings-snap-clear-all"))
+            button(crate::common::icons::DELETE_ICON, t!("settings-snap-clear-all"))
         } else {
-            confirm_job(kit, CLEAR, "user-trash-symbolic", t!("settings-snap-clear-all"), |me, k| me.earlier_clear(k))
+            confirm_job(kit, CLEAR, crate::common::icons::DELETE_ICON, t!("settings-snap-clear-all"), |me, k| me.earlier_clear(k))
         };
         let chosen = KEEP_CHOICES.iter().position(|d| *d == e.setting.days);
         group(t!("settings-snap-earlier")).icon("document-open-recent-symbolic")
@@ -298,19 +288,18 @@ impl Snapshots {
         }
         let n = s.number;
         let mut controls = vec![
-            confirm_job(kit, &format!("restore:{n}"), "document-revert-symbolic", t!("settings-snap-restore-this"),
+            confirm_job(kit, &format!("restore:{n}"), crate::common::icons::RESTORE_ICON, t!("settings-snap-restore-this"),
                         move |me, k| me.restore(k, n)),
-            confirm_job(kit, &format!("delete:{n}"), "user-trash-symbolic", t!("settings-snap-delete-this"),
+            confirm_job(kit, &format!("delete:{n}"), crate::common::icons::DELETE_ICON, t!("settings-snap-delete-this"),
                         move |me, k| me.delete(k, n)),
         ];
         if self.restored == Some(n) {
-            controls.push(button("system-reboot-symbolic", t!("settings-snap-restart-now"))
+            controls.push(button(crate::common::icons::RESTART_ICON, t!("settings-snap-restart-now"))
                 .on_press(on::<Snapshots>(move |_, k| restart(k, &format!("snap:{n}")))));
         }
-        line(format!("{}  {}", n, snapshot_title::local_words(&s.date).unwrap_or_default())).sub(what).controls(controls)
+        line(t!("settings-snapshots-row", n = n, when = snapshot_title::local_words(&s.date).unwrap_or_default())).sub(what).controls(controls)
             .key(format!("snap:{n}")).node(kit)
     }
-
     fn unavailable(&self, kit: &Kit) -> Node<Msg> {
         let (sub, why) = if self.fs == "btrfs" {
             (t!("settings-snap-not-set-up-sub").to_string(), t!("settings-snap-not-set-up-about").to_string())
@@ -334,8 +323,7 @@ impl Snapshots {
             Some(Ok(all)) if all.is_empty() => vec![line(t!("settings-snap-none-line")).node(kit)],
             Some(Ok(all)) => crate::toolkit::widget::banded_list(all.iter().map(|s| self.row(kit, s)).collect()),
         };
-        group(t!("settings-snap-title")).icon("document-revert-symbolic")
-            .about(t!("settings-snap-list-about"))
+        group(t!("settings-snap-title")).icon(crate::common::icons::RESTORE_ICON)
             .span(5, 8)
             .rows(rows)
             .node(kit)
@@ -343,7 +331,6 @@ impl Snapshots {
 
     fn take_card(&self, kit: &Kit) -> Node<Msg> {
         let take = match self.booted {
-
             Some(_) => button("camera-photo-symbolic", t!("settings-snap-take-now")),
             None => job(kit, "take", "camera-photo-symbolic", t!("settings-snap-take-now"), on::<Snapshots>(|me, k| me.take(k))),
         };
@@ -352,14 +339,12 @@ impl Snapshots {
             take_line = take_line.sub(t!("settings-snap-not-while"));
         }
         let mut now = vec![take_line.node(kit), self.locked_line(kit)];
-
         if !self.aside.is_empty() {
             now.push(line(t!("settings-snap-set-aside", n = self.aside.len()))
-                .control(confirm::<Snapshots>("aside", "user-trash-symbolic", t!("settings-snap-free-them"), |me, k| me.free(k)))
+                .control(confirm::<Snapshots>("aside", crate::common::icons::DELETE_ICON, t!("settings-snap-free-them"), |me, k| me.free(k)))
                 .key("aside").node(kit));
         }
         group(t!("settings-snap-take-one")).icon("camera-photo-symbolic")
-            .about([t!("settings-snap-take-about"), t!("settings-snap-locked-sub")].join(" "))
             .rows(now)
             .node(kit)
     }
@@ -370,7 +355,7 @@ impl Snapshots {
             care.push(line(t!("settings-snap-started-line", n = n)).sub(t!("settings-snap-nothing-kept")).node(kit));
         }
         if !self.home_separate {
-            care.push(line(t!("settings-snap-files-too")).sub(t!("settings-snap-files-back")).node(kit));
+            care.push(line(t!("settings-snap-files-too")).node(kit));
         }
         if care.is_empty() {
             return None;
@@ -390,20 +375,16 @@ impl Page for Snapshots {
         t!("settings-snap-title")
     }
     fn icon(&self) -> &'static str {
-        "document-revert-symbolic"
+        crate::common::icons::RESTORE_ICON
     }
     fn keywords(&self) -> &'static str {
         t!("settings-snap-keywords")
-    }
-    fn help(&self) -> &'static str {
-        t!("settings-snap-help")
     }
 
     fn shown(&mut self, kit: &mut Kit) {
         self.look_at_earlier(kit);
         self.available = snapshots::available();
         self.locked = locked_now();
-
         let found = kit.then::<Snapshots, (String, bool)>(|me, _, (fs, home)| (me.fs, me.home_separate) = (fs, home));
         run::on_thread(|| (snapshots::root_fs(), snapshots::home_separate()), found);
         if !self.available {
@@ -425,12 +406,10 @@ impl Page for Snapshots {
         if !self.available {
             return self.unavailable(kit);
         }
-
         let mut items = vec![self.head()];
         items.push(self.list_card(kit));
         items.push(self.take_card(kit));
         items.push(self.earlier_card(kit));
-
         items.extend(self.care_card(kit));
         page(kit, self.title(), self.help(), items)
     }
@@ -438,7 +417,6 @@ impl Page for Snapshots {
 
 #[cfg(test)]
 impl Snapshots {
-
     pub(crate) fn made_up() -> Snapshots {
         let snap = |number: u32, kind: &str, date: &str, description: &str, important: bool| Snapshot {
             number, kind: kind.into(), date: date.into(), description: description.into(), important,
@@ -471,6 +449,15 @@ fn made_up_earlier() -> Standing {
 #[cfg(test)]
 mod tests {
     use super::when;
+    use crate::toolkit::t;
+
+    #[test]
+    fn the_headline_never_says_from_on() {
+        for n in [1usize, 3] {
+            let line = t!("settings-snap-go-back", n = n, when = when("not-a-snapshot-date"));
+            assert!(!line.contains("from on"), "{line}");
+        }
+    }
 
     #[test]
     fn showing_the_page_asks_findmnt_off_the_drawing_thread() {
@@ -508,24 +495,23 @@ mod tests {
 
     fn lines_stay(said: &[String]) {
         let at = |w: &str| said.iter().position(|s| s == w).unwrap_or_else(|| panic!("{w} is missing from {said:?}"));
-        let (switch, keep) = (at("switch: Keep earlier versions of your files"), at("Keep each day's copy for"));
-        assert!(at("Earlier versions") < switch && switch < keep, "{said:?}");
-        assert!(said[keep..].iter().any(|s| s.contains("Clear them all now") || s == "Clearing"), "{said:?}");
+        let (switch, keep) = (at("switch: Daily snapshot of home folder"), at("Keep snapshots for"));
+        assert!(at("Home folder snapshots") < switch && switch < keep, "{said:?}");
+        assert!(said[keep..].iter().any(|s| s == "button: Delete all" || s == "Deleting"), "{said:?}");
     }
 
     #[test]
     fn earlier_versions_switched_on_says_what_it_costs_and_what_it_holds() {
         let (said, stand) = said_with(made_up_earlier(), |me, k| me.say_if_full(k));
         lines_stay(&said);
-        assert!(holds(&said, "Deleted files are kept for a week, then freed."), "{said:?}");
-        assert!(holds(&said, "7 copies"), "{said:?}");
+        assert!(holds(&said, "Every home folder in full, hidden folders too, once a day. Kept for a week."), "{said:?}");
+        assert!(holds(&said, "7 snapshots"), "{said:?}");
         assert!(said.iter().any(|s| s.starts_with("They take 3.2 GB, measured on 9 Oct")), "{said:?}");
-        assert!(holds(&said, "button: Clear them all now"));
+        assert!(holds(&said, "button: Delete all"));
         assert_eq!(stand.red(EARLIER), None);
-
         let month = Standing { setting: Setting { on: true, days: 30 }, ..made_up_earlier() };
         let (said, _) = said_with(month, |_, _| {});
-        assert!(holds(&said, "Deleted files are kept for a month, then freed."), "{said:?}");
+        assert!(holds(&said, "Every home folder in full, hidden folders too, once a day. Kept for a month."), "{said:?}");
     }
 
     #[test]
@@ -533,10 +519,9 @@ mod tests {
         let off = Standing { setting: Setting { on: false, days: 7 }, kept: Vec::new(), state: State::default(), possible: Ok(()) };
         let (said, stand) = said_with(off, |me, k| me.say_if_full(k));
         lines_stay(&said);
-        assert!(holds(&said, "No copies yet"), "{said:?}");
+        assert!(holds(&said, "No snapshots yet"), "{said:?}");
         assert!(holds(&said, "The first is taken within a day."), "{said:?}");
         assert_eq!(stand.red(EARLIER), None);
-
         let (said, _) = said_with(Standing::default(), |_, _| {});
         lines_stay(&said);
     }
@@ -550,7 +535,6 @@ mod tests {
             assert_eq!(said.iter().filter(|s| **s == why.words()).count(), 1, "{said:?}");
             assert_eq!(stand.red(EARLIER), None);
         }
-
         let stale = Standing { possible: Err(NotHere::ReadOnly), setting: Setting { on: true, days: 7 },
                                state: State { skipped_full: Some(1), room: None }, kept: Vec::new() };
         let (_, stand) = said_with(stale, |me, k| me.say_if_full(k));
@@ -564,8 +548,6 @@ mod tests {
         lines_stay(&said);
         assert_eq!(stand.red(EARLIER).as_deref(), Some(nearly_full()));
         assert!(holds(&said, nearly_full()), "{said:?}");
-        assert!(holds(&said, "Their space is measured daily."), "{said:?}");
-
         let off = Standing { setting: Setting { on: false, days: 7 },
                              state: State { skipped_full: Some(1), room: None }, ..made_up_earlier() };
         let (_, stand) = said_with(off, |me, k| me.say_if_full(k));
@@ -575,15 +557,14 @@ mod tests {
     #[test]
     fn clearing_shows_its_ring_in_the_buttons_place() {
         let (said, _) = said_with(made_up_earlier(), |_, k| {
-            k.start(CLEAR, "Clearing");
+            k.start(CLEAR, "Deleting");
         });
         lines_stay(&said);
-        assert!(holds(&said, "Clearing"), "{said:?}");
-        assert!(!holds(&said, "button: Clear them all now"), "{said:?}");
-
+        assert!(holds(&said, "Deleting"), "{said:?}");
+        assert!(!holds(&said, "button: Delete all"), "{said:?}");
         let none = Standing { kept: Vec::new(), ..made_up_earlier() };
         let (said, _) = said_with(none, |_, _| {});
-        assert!(holds(&said, "button: Clear them all now"), "{said:?}");
+        assert!(holds(&said, "button: Delete all"), "{said:?}");
     }
 
     #[test]
@@ -597,6 +578,26 @@ mod tests {
     }
 
     #[test]
+    fn the_daily_snapshot_switch_has_the_agreed_label_and_info() {
+        assert_eq!(t!("settings-snap-keep-earlier"), "Daily snapshot of home folder");
+        assert_eq!(t!("settings-snap-earlier"), "Home folder snapshots");
+        let about = t!("settings-snap-earlier-about");
+        for part in ["one snapshot a day", "whole home folder", "everyone on the computer", "hidden folders",
+                     "days chosen", "Folders can restore an older version"] {
+            assert!(about.contains(part), "the i is missing {part:?}: {about}");
+        }
+        assert!(!t!("settings-snap-keep-earlier").to_lowercase().contains("earlier versions"));
+        let (said, _) = said_with(made_up_earlier(), |_, _| {});
+        assert!(holds(&said, "Every home folder in full, hidden folders too, once a day. Kept for a week."), "{said:?}");
+    }
+
+    #[test]
+    #[ignore = "writes pictures to TRINDLE_SHOTS and asserts nothing; run it by hand with --ignored"]
+    fn shoot_the_snapshots_page() {
+        crate::settings::ui::stand::shoot_both(Box::new(Snapshots::made_up()), "snapshots-daily", (1280.0, 900.0));
+    }
+
+    #[test]
     fn the_keep_times_read_as_choices() {
         assert_eq!(super::KEEP_CHOICES.map(super::keep_choice), ["3 days", "A week", "Two weeks", "A month"]);
     }
@@ -607,7 +608,6 @@ mod tests {
         let asks = events.post(|_: crate::settings::ui::Do| {});
         let mut kit = crate::settings::ui::Kit::new(events.clone(), asks, None, None);
         use crate::toolkit::window::{with_named, with_press};
-
         with_named(true, Some(7), || with_press(Some(8), || super::restart(&mut kit, "snap:3")));
         with_named(true, None, || with_press(Some(7), || super::restart(&mut kit, "snap:3")));
         assert_eq!(kit.said("snap:3"), None, "Restart now was run for a press that was not the person's own");

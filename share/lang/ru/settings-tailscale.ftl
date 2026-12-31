@@ -13,12 +13,10 @@ settings-tailscale-not-seen = ещё не появлялось
 settings-tailscale-last-online = последний раз в сети: { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = Ожидание вашего пароля…
+settings-tailscale-waiting = Ожидание пароля…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = Ожидание вашего пароля перед установкой Tailscale…
+settings-tailscale-waiting-install = Ожидание пароля перед установкой Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale включён
@@ -27,13 +25,13 @@ settings-tailscale-done-on = Tailscale включён
 settings-tailscale-done-off = Tailscale выключен
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = Страница входа открывается в браузере...
+settings-tailscale-opening = Открывается страница входа…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = Не удалось запустить Tailscale.
+settings-tailscale-not-started = Не удалось запустить Tailscale. Повторите попытку.
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = Не удалось выйти из Tailscale.
+settings-tailscale-sign-out-failed = Не удалось выйти из Tailscale. Повторите попытку.
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = Запрос к Tailscale…
@@ -54,7 +52,7 @@ settings-tailscale-top-connected = Подключено к сети { $network }
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale включён. Войдите ниже, чтобы присоединиться к своей частной сети.
+settings-tailscale-top-sign-in = Tailscale включён. Для входа в частную сеть войдите ниже.
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Состояние Tailscale: { $state }.
@@ -65,45 +63,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn частная сеть устройства удалённый доступ tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale объединяет ваши компьютеры и телефоны в одну частную сеть, где бы они ни находились. Пока вы его не включите, ничего не устанавливается, а пока он выключен, он не занимает память.
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = Использовать Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-plain = При первом включении Trindle устанавливает Tailscale из собственного источника программ Tailscale и запускает его. Фоновая служба Tailscale занимает память, пока работает, поэтому она запускается только при включённом переключателе. Пока он выключен, Tailscale остановлен и не запускается вместе с компьютером. Брандмауэр пропускает ваши собственные устройства Tailscale и, как и раньше, не пускает всех остальных.
+settings-tailscale-about-plain = При первом включении Trindle устанавливает Tailscale из собственного источника программ Tailscale и запускает его. Фоновая служба Tailscale занимает память, поэтому работает только при включённом переключателе. Когда он выключен, Tailscale остановлен и не запускается вместе с компьютером. Брандмауэр пропускает собственные устройства Tailscale владельца и, как и раньше, не пускает всё остальное.
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } При входе в браузере откроется страница входа Tailscale. Используйте одну и ту же учётную запись на всех своих устройствах.
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Вход открывает страницу входа Tailscale в браузере. На всех устройствах нужна одна и та же учётная запись.
 
 # Help text (i button) of the Tailscale card when connected.
-settings-tailscale-about-connected = { settings-tailscale-about-plain } После выхода этот компьютер покинет вашу частную сеть, пока вы не войдёте снова.
+settings-tailscale-about-connected = { settings-tailscale-about-plain } После выхода компьютер покидает частную сеть до следующего входа.
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = Других устройств пока нет
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = Включите Tailscale, чтобы увидеть свои устройства.
+settings-tailscale-waits-off = Включите Tailscale, чтобы увидеть устройства.
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = Поиск ваших устройств…
+settings-tailscale-waits-looking = Поиск устройств…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = Войдите, чтобы увидеть свои устройства.
+settings-tailscale-waits-sign-in = Войдите, чтобы увидеть устройства.
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = Подключитесь, чтобы увидеть свои устройства.
+settings-tailscale-waits-connect = Подключитесь, чтобы увидеть устройства.
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = Адреса пока нет.
+settings-tailscale-no-address = Адреса пока нет
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = { $address } в вашей частной сети.
+settings-tailscale-address = { $address } в частной сети
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = Этот компьютер
+settings-tailscale-this-computer = Свой компьютер
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = Войти
@@ -112,12 +106,7 @@ settings-tailscale-sign-in = Войти
 settings-tailscale-connect = Подключиться
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = Ваши устройства могут подключаться
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = Брандмауэр по-прежнему блокирует остальных.
+settings-tailscale-firewall = Пускать свои устройства
 
 # Heading of the line that signs out, and tip of its button.
 settings-tailscale-sign-out = Выйти
@@ -126,7 +115,4 @@ settings-tailscale-sign-out = Выйти
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = Ваши устройства
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = Все устройства, вошедшие в вашу частную сеть, с их адресами в ней, системами и временем последнего появления в сети. Чтобы добавить устройство, установите Tailscale на телефон или другой компьютер и войдите с той же учётной записью.
+settings-tailscale-devices = Устройства

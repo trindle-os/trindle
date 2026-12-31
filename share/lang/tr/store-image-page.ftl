@@ -14,7 +14,7 @@ store-image-files = Dosyalar
 store-image-files-looking = Dosyaları aranıyor…
 
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = Bu bilgisayar için listelenmiş dosya yok.
+store-image-files-none = Bilgisayar için listelenmiş dosya yok
 
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = Dosyaları web sitesinde.

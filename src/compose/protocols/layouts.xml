@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="trindle_layouts_v1">
+  <copyright>
+    Copyright 2026 the Trindle authors. GNU General Public License version 3
+    or later.
+  </copyright>
+
+  <description summary="the keyboard's layouts, and which one is typing">
+    The keyboard can hold more than one layout, such as English and Russian,
+    and one of them types at a time. This tells a program the layouts and
+    which one is typing, and lets it ask for the next. Offered only to
+    programs the compositor trusts with the window list.
+  </description>
+
+  <interface name="trindle_layouts_manager_v1" version="1">
+    <description summary="the keyboard's layouts">
+      The layouts are announced when this is bound, and again whenever they
+      or the one typing change.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="no more news of the layouts is wanted"/>
+    </request>
+
+    <request name="next">
+      <description summary="type with the next layout">
+        After the last comes the first again. Does nothing with one layout.
+        The compositor answers with a new "layouts" once it has changed.
+      </description>
+    </request>
+
+    <event name="layouts">
+      <description summary="the layouts as they stand">
+        Always sent whole, so a program never has to put pieces together.
+      </description>
+      <arg name="names" type="string" summary="each layout's name, as the keymap gives it, one to a line"/>
+      <arg name="typing" type="uint" summary="the index of the layout typing, counting from 0"/>
+    </event>
+  </interface>
+</protocol>

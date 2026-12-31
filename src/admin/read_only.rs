@@ -1,6 +1,4 @@
-//! A read-only system: /usr and /opt are each a
-//! read-only bind mount of themselves, opened by this helper alone for the
-//! length of one software change and closed again however the change ends.
+//! A read-only system.
 
 use std::cell::Cell;
 use std::fs::File;
@@ -12,30 +10,24 @@ use super::{at, gone, replace, run, Outcome};
 use crate::toolkit::t;
 
 pub const MARKER: &str = crate::common::snapshots::READ_ONLY_MARKER;
-
 pub const STATE: &str = "/run/trindle-system-open";
-
 pub const PLACES: [&str; 2] = ["/usr", "/opt"];
-
 const LOCAL: &str = "/usr/local";
-
 const SERVICE: &str = "trindle-read-only.service";
 const TIMER: &str = "trindle-read-only.timer";
 const MOUNTS: &str = "/proc/self/mountinfo";
-
 const DPKG_LOCK: &str = "/var/lib/dpkg/lock";
 
-pub const CHANGES: [&str; 14] = ["apt-upgrade", "apt-upgrade-debian", "apt-upgrade-trindle", "source-add", "source-custom",
-                                 "source-remove", "app-remove", "tailscale-on", "sharing-setup", "voice-install",
-                                 "voice-remove", "voice-tools-remove", "locale", "locale-remove"];
+pub const CHANGES: [&str; 23] = ["apt-upgrade", "apt-upgrade-debian", "apt-upgrade-trindle", "auto-update-run", "auto-update-end", "source-add", "source-custom",
+                                 "source-remove", "app-remove", "extra-install", "extra-remove", "flatpak-on", "flatpak-off", "tailscale-on", "sharing-setup", "voice-install",
+                                 "voice-remove", "voice-tools-remove", "locale", "locale-remove", "wifi-driver-install",
+                                 "driver-install", "driver-remove"];
 
 thread_local! {
-
     static DEPTH: Cell<usize> = const { Cell::new(0) };
 }
 
 pub struct Open {
-
     held: Option<File>,
     counted: bool,
 }
@@ -71,7 +63,6 @@ pub fn open() -> Result<Open, String> {
         Err(Taken::Busy) => return Err(t!("admin-system-busy").into()),
         Err(Taken::Unusable(why)) => return Err(t!("admin-system-not-opened", why = why)),
     };
-
     note(&mut state, &std::process::id().to_string()).map_err(|e| t!("admin-system-not-opened", why = e))?;
     DEPTH.set(1);
     let open = Open { held: Some(state), counted: true };
@@ -82,7 +73,6 @@ pub fn open() -> Result<Open, String> {
 fn unlock() -> Outcome {
     let mounts = mounts().map_err(|e| t!("admin-system-not-opened", why = e))?;
     for place in places() {
-
         if bound(&mounts, place).is_some() {
             run(&["mount", "-o", "remount,bind,rw", place], None).map_err(|e| t!("admin-system-not-opened", why = e))?;
         }
@@ -91,7 +81,6 @@ fn unlock() -> Outcome {
 }
 
 impl Open {
-
     pub fn close(mut self) -> Outcome {
         self.end()
     }
@@ -101,7 +90,6 @@ impl Open {
             DEPTH.set(DEPTH.get().saturating_sub(1));
         }
         let Some(mut state) = self.held.take() else { return Ok(()) };
-
         let local = relock()?;
         note(&mut state, "").map_err(|e| t!("admin-system-left-open", why = e))?;
         local
@@ -121,7 +109,6 @@ impl Open {
 impl Drop for Open {
     fn drop(&mut self) {
         if let Err(e) = self.end() {
-
             eprintln!("{e}");
         }
     }
@@ -139,6 +126,7 @@ pub fn dpkg_post_invoke(args: &[String]) -> Outcome {
     if !args.is_empty() {
         return Err("usage: trindle-admin dpkg-post-invoke".into());
     }
+    super::install_gap::ended();
     close_unless_held(false)
 }
 
@@ -154,9 +142,7 @@ fn before_dpkg() -> Outcome {
     if !set_up() {
         return Ok(());
     }
-
     let _held = match take() {
-
         Err(Taken::Busy) => return Ok(()),
         held => held.ok(),
     };
@@ -210,7 +196,6 @@ fn switch_on() -> Outcome {
     if !root_is_btrfs(&mounts) {
         return Err(t!("admin-system-needs-btrfs").into());
     }
-
     run(&["systemctl", "enable", SERVICE], None)?;
     run(&["systemctl", "enable", "--now", TIMER], None)?;
     std::fs::create_dir_all(at("/etc/trindle")).map_err(|e| e.to_string())?;
@@ -220,7 +205,6 @@ fn switch_on() -> Outcome {
 
 fn switch_off() -> Outcome {
     let open = open()?;
-
     run(&["systemctl", "disable", "--now", TIMER, SERVICE], None)?;
     gone(&at(MARKER))?;
     open.leave_open();
@@ -239,9 +223,7 @@ fn close_unless_held(wait_for_dpkg: bool) -> Outcome {
     }
     let state = match take() {
         Ok(f) => Some(f),
-
         Err(Taken::Busy) => return Ok(()),
-
         Err(Taken::Unusable(_)) => None,
     };
     if wait_for_dpkg && dpkg_at_work() {
@@ -289,7 +271,6 @@ fn bound(mounts: &str, place: &str) -> Option<bool> {
 }
 
 fn relock() -> Result<Outcome, String> {
-
     if !set_up() {
         return Ok(Ok(()));
     }
@@ -297,7 +278,6 @@ fn relock() -> Result<Outcome, String> {
     let mut left = Vec::new();
     let mut local = Ok(());
     for place in places() {
-
         let unbound = mounts.as_ref().is_ok_and(|m| bound(m, place).is_none());
         let bind = if unbound { run(&["mount", "--bind", place, place], None) } else { Ok(()) };
         let mut closed = bind.and_then(|()| run(&["mount", "-o", "remount,bind,ro", place], None));
@@ -305,7 +285,6 @@ fn relock() -> Result<Outcome, String> {
             if closed.is_ok() {
                 break;
             }
-
             #[cfg(not(test))]
             std::thread::sleep(std::time::Duration::from_millis(250));
             closed = run(&["mount", "-o", "remount,bind,ro", place], None);
@@ -323,7 +302,6 @@ fn relock() -> Result<Outcome, String> {
 }
 
 fn local_writable(usr_bound_afresh: bool, mounts: &Result<String, String>) -> Outcome {
-
     let Ok(mounts) = mounts else { return Ok(()) };
     if !folder(LOCAL) {
         return Ok(());
@@ -346,7 +324,6 @@ fn take() -> Result<File, Taken> {
     let file = std::fs::OpenOptions::new().read(true).write(true).create(true).truncate(false)
         .mode(0o600).custom_flags(libc::O_NOFOLLOW).open(at(STATE))
         .map_err(|e| Taken::Unusable(e.to_string()))?;
-
     for tries_left in (0..5).rev() {
         // SAFETY: the descriptor is open for as long as `file` lives.
         if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
@@ -369,7 +346,6 @@ fn note(file: &mut File, text: &str) -> Result<(), String> {
 }
 
 fn dpkg_at_work() -> bool {
-
     let Ok(file) = File::open(at(DPKG_LOCK)) else { return false };
     // SAFETY: flock is plain numbers, for which all zeros is a valid value.
     let mut ask: libc::flock = unsafe { std::mem::zeroed() };
@@ -506,7 +482,7 @@ mod tests {
         set_up(&s);
         let other = take().ok().expect("the first hold");
         let letting_go = std::thread::spawn(move || {
-            std::thread::sleep(std::time::Duration::from_millis(10));
+            crate::common::test_clock::let_pass(10);
             drop(other);
         });
         assert!(take().is_ok(), "a hold gone within the wait is no helper at work");
@@ -517,7 +493,6 @@ mod tests {
     fn a_second_helper_is_refused_while_one_has_the_system_open() {
         let s = StandIn::all_well("ro-second");
         set_up(&s);
-
         let other = take().ok().expect("the first hold");
         assert_eq!(around(|| Ok(())).err().as_deref(), Some(t!("admin-system-busy")));
         assert_eq!(lock(&[]), Ok(()), "the watchdog leaves a change at work alone");
@@ -542,16 +517,13 @@ mod tests {
         let s = StandIn::all_well("ro-local");
         set_up(&s);
         std::fs::create_dir_all(s.path(LOCAL)).unwrap();
-
         assert_eq!(around(|| Ok(())), Ok(()));
         assert_eq!(s.ran(), [RW_USR, RW_OPT, RO_USR, BIND_LOCAL, RW_LOCAL, RO_OPT]);
-
         let mut table = std::fs::read_to_string(s.path(MOUNTS)).unwrap();
         table.push_str("62 60 0:26 /@rootfs/usr/local /usr/local rw,noatime shared:1 - btrfs /dev/vda3 rw\n");
         s.write(MOUNTS, table.as_bytes());
         assert_eq!(lock(&[]), Ok(()));
         assert_eq!(s.ran()[6..], [RO_USR, RO_OPT]);
-
         s.write(MOUNTS, table.replace("/usr/local rw,", "/usr/local ro,").as_bytes());
         assert_eq!(lock(&[]), Ok(()));
         assert_eq!(s.ran()[8..], [RO_USR, RW_LOCAL, RO_OPT]);
@@ -562,7 +534,6 @@ mod tests {
         let s = StandIn::all_well("ro-local-fresh");
         set_up(&s);
         std::fs::create_dir_all(s.path(LOCAL)).unwrap();
-
         s.write(MOUNTS, format!("{ROOT_BTRFS}62 30 0:26 /@rootfs/usr/local /usr/local rw - btrfs /dev/vda3 rw\n").as_bytes());
         assert_eq!(lock(&[]), Ok(()));
         assert_eq!(s.ran(), ["mount --bind /usr /usr", RO_USR, BIND_LOCAL, RW_LOCAL, "mount --bind /opt /opt", RO_OPT]);
@@ -577,6 +548,70 @@ mod tests {
         assert!(said.contains("no room") && said.contains("/usr/local"), "{said}");
         assert!(s.ran().contains(&RO_OPT.to_string()));
         assert_eq!(state(&s), "", "the system itself is locked");
+    }
+
+    fn dpkg_working(lock: &std::path::Path) -> libc::pid_t {
+        use std::os::unix::ffi::OsStrExt;
+        let path = std::ffi::CString::new(lock.as_os_str().as_bytes()).unwrap();
+        let mut pipe = [0 as libc::c_int; 2];
+        // SAFETY: pipe fills the two descriptors it is given.
+        assert_eq!(unsafe { libc::pipe(pipe.as_mut_ptr()) }, 0);
+        // SAFETY: the child does only plain system calls on what was made before the fork, then ends.
+        let pid = unsafe { libc::fork() };
+        if pid == 0 {
+            // SAFETY: as above; `ask` is plain numbers, for which all zeros is valid.
+            unsafe {
+                let fd = libc::open(path.as_ptr(), libc::O_RDWR);
+                let mut ask: libc::flock = std::mem::zeroed();
+                ask.l_type = libc::F_WRLCK as libc::c_short;
+                ask.l_whence = libc::SEEK_SET as libc::c_short;
+                libc::fcntl(fd, libc::F_SETLK, &ask);
+                libc::write(pipe[1], b"x".as_ptr().cast(), 1);
+                libc::pause();
+                libc::_exit(0);
+            }
+        }
+        let mut told = [0u8; 1];
+        // SAFETY: reads one byte into a buffer of one, from a descriptor this function made.
+        assert_eq!(unsafe { libc::read(pipe[0], told.as_mut_ptr().cast(), 1) }, 1);
+        // SAFETY: closes the two descriptors this function made.
+        unsafe {
+            libc::close(pipe[0]);
+            libc::close(pipe[1]);
+        }
+        pid
+    }
+
+    #[test]
+    fn the_watchdog_never_locks_under_a_dpkg_left_working_but_dpkgs_own_hook_does() {
+        let s = StandIn::all_well("ro-dpkg-busy");
+        set_up(&s);
+        s.write(DPKG_LOCK, b"");
+        let working = dpkg_working(&s.path(DPKG_LOCK));
+        assert!(dpkg_at_work(), "dpkg's lock is seen to be held");
+        assert_eq!(lock(&[]), Ok(()));
+        assert!(s.ran().is_empty(), "the watchdog locked under a dpkg at work: {:?}", s.ran());
+        assert_eq!(close_unless_held(false), Ok(()));
+        assert_eq!(s.ran(), [RO_USR, RO_OPT]);
+        // SAFETY: ends the child made above and waits for it.
+        unsafe {
+            libc::kill(working, libc::SIGKILL);
+            libc::waitpid(working, std::ptr::null_mut(), 0);
+        }
+        assert!(!dpkg_at_work(), "dpkg's lock is let go");
+        assert_eq!(lock(&[]), Ok(()));
+        assert_eq!(s.ran().len(), 4, "with dpkg gone the watchdog locks: {:?}", s.ran());
+    }
+
+    #[test]
+    fn taking_the_package_away_switches_the_read_only_system_off_first() {
+        let prerm = include_str!("../../tools/deb/prerm");
+        let remove = prerm.split("if [ \"$1\" = remove ]; then").skip(1)
+            .find(|block| block.split("\nfi\n").next().is_some_and(|b| b.contains("system-read-only off"))).expect("a removal step switches it off");
+        let block = remove.split("\nfi\n").next().unwrap();
+        assert!(block.contains("trindle-admin system-read-only off"), "{block}");
+        assert!(block.contains("rm -f /etc/trindle/read-only-system"), "the mark goes even if a helper refused the line above: {block}");
+        assert!(!prerm.contains("system-read-only on"), "removing the package never switches the lock on");
     }
 
     #[test]
@@ -594,7 +629,6 @@ mod tests {
     fn dpkgs_hooks_leave_a_helpers_opening_to_the_helper() {
         let s = StandIn::all_well("ro-dpkg-helper");
         set_up(&s);
-
         let helper = take().ok().expect("the helper's hold");
         assert_eq!(before_dpkg(), Ok(()));
         assert_eq!(close_unless_held(false), Ok(()));
@@ -671,7 +705,6 @@ mod tests {
         assert_eq!(DEPTH.get(), 0);
         assert!(take().is_ok(), "nothing held after");
         drop(s);
-
         let f = StandIn::failing("ro-off-fail", "systemctl", "Failed to disable");
         set_up(&f);
         assert!(switch(&["off".into()]).is_err());
@@ -712,11 +745,11 @@ mod tests {
         assert!(found.is_empty(), "the system is opened from {found:?}");
         let admin = std::fs::read_to_string(src.join("admin/mod.rs")).unwrap();
         assert!(admin.contains("\nmod read_only;"), "the module is the helper's alone");
-        assert!(!admin.contains("\"system-unlock\"") && !admin.contains("\"system-open\""));
+        let steps: Vec<&str> = crate::admin::HANDLERS.iter().map(|h| h.0).collect();
+        assert!(!steps.contains(&"system-unlock") && !steps.contains(&"system-open"));
         for verb in CHANGES {
-            assert!(admin.contains(&format!("\"{verb}\" =>")), "{verb} is one of the helper's commands");
+            assert!(steps.contains(&verb), "{verb} is one of the helper's commands");
         }
-
         let here = std::fs::read_to_string(src.join("admin/read_only.rs")).unwrap();
         for opener in ["pub fn dpkg_pre_invoke", "pub fn system_run"] {
             let body = here.split(opener).nth(1).unwrap_or_else(|| panic!("{opener} is gone"));

@@ -1,19 +1,19 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = Ripoti tatizo
+report-title-note = Ripoti tatizo au toa maoni
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = Kuna kitu kimeharibika. Tuma ripoti?
+report-title-crash = Ripoti ya hitilafu
 
 # Under the title: what a report holds, and what it never holds.
-report-summary = Hii hutuma maneno yako, maelezo ya kompyuta, makosa ya kuwasha huku na kumbukumbu ya Trindle. Majina na anwani (barua pepe, mtandao, Wi-Fi) huondolewa kwenye kile Trindle inachokusanya. Majina ya faili na anwani za wavuti bado zinaweza kuonekana kwenye mistari ya kumbukumbu. Haitumi faili zako wala nywila zako.
+report-summary = Hutuma maneno yaliyoandikwa, maelezo ya kompyuta, makosa ya kuwasha kwa sasa na kumbukumbu ya Trindle. Majina na anwani (barua pepe, mtandao, Wi-Fi) huondolewa kwenye kile Trindle inachokusanya. Majina ya faili na anwani za wavuti bado zinaweza kuonekana kwenye mistari ya kumbukumbu. Faili na nywila hazitumwi.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = Nini kilitokea?
+report-what-doing = Maelezo
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = Programu gani?
+report-app-box = Programu
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = Sina uhakika
@@ -49,28 +49,28 @@ report-save = Hifadhi
 report-not-taken = Ripoti bado haziwezi kutumwa.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = Inakagua.
+report-checking = Inakagua…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = Ripoti nyingi mno kwa wakati mmoja.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = Inasubiri muunganisho.
+report-waiting = Inasubiri muunganisho
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = Inasubiri muunganisho. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = Imetumwa. Asante.
+report-sent = Imetumwa
 
 # Under the typing box while the report is being posted.
-report-sending = Inatuma.
+report-sending = Inatuma…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Imehifadhiwa kama Downloads/{ $name }.
+report-saved-as = Imehifadhiwa kama Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = Andika jina lako la mtumiaji la Buildmorphic, si anwani ya barua pepe. Usitumie @.
+report-no-at = Andika jina la mtumiaji la Buildmorphic, si anwani ya barua pepe (bila @).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = Jina la mtumiaji lazima liwe na urefu wa herufi 2 hadi 31, zikiwa herufi ndogo, nambari au vistari.
@@ -112,16 +112,16 @@ report-answered = Seva ilijibu { $code }.
 report-say-more = Andika maneno machache zaidi kueleza kilichotokea.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = Inasoma kumbukumbu.
+report-reading-log = Inasoma kumbukumbu…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = Hakuna kumbukumbu ya kutuma nayo, kwa hiyo haiwezi kutumwa. Ihifadhi badala yake.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = Picha ni hiari. Ni mmiliki wa mradi tu anayeiona.
+report-picture-line = Ongeza picha, ukipenda. Ni mmiliki wa mradi tu anayeiona.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = Chagua picha ya PNG
+report-picture-choose = Chagua PNG
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = Piga picha ya skrini
@@ -130,15 +130,15 @@ report-picture-shot = Piga picha ya skrini
 report-picture-remove = Ondoa picha
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = Picha yako, { $width } kwa { $height }
+report-picture-name = Picha, { $width } kwa { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = Chagua picha ya PNG
+report-picture-choose-title = Chagua PNG
 
 report-picture-filter = Picha za PNG
 
 # Under the picture while it is being read.
-report-picture-reading = Inasomwa.
+report-picture-reading = Inasoma picha…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = Imeshindwa kupiga picha ya skrini.
@@ -154,12 +154,9 @@ report-picture-too-large = Picha ni kubwa mno. Inaweza kuwa hadi pikseli { $side
 
 report-picture-damaged = Picha imeharibika.
 
-report-picture-unreadable = Imeshindwa kuisoma.
+report-picture-unreadable = Trindle haikuweza kusoma picha.
 
-report-sent-as-bug = Imetumwa. Nambari ya ripoti yako ya hitilafu ni { $number }. Asante.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle iko katika hatua ya beta. Ripoti hazitambulishi mtu: majina, anwani za barua pepe na folda za nyumbani huondolewa. Jina la mtumiaji ni la hiari.
+report-sent-as-bug = Imetumwa kama ripoti ya hitilafu { $number }
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Jina la mtumiaji la Buildmorphic (la hiari)

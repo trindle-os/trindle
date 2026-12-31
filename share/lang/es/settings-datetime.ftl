@@ -7,11 +7,8 @@ settings-datetime-title = Fecha y hora
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = time zone clock date zona horaria reloj fecha hora
 
-# Help line at the foot of the Date and time page.
-settings-datetime-help = Cambiar la zona horaria o la hora automática necesita la contraseña de un administrador.
-
 # Spoken name of the picture of the clock at the top of the page.
-settings-datetime-time-now = La hora ahora
+settings-datetime-time-now = Hora actual
 
 # Name of a way to write the ring's clock: hours 00 to 23.
 settings-datetime-24 = 24 horas
@@ -65,13 +62,13 @@ settings-datetime-not-real = Esa fecha no existe.
 settings-datetime-it-is = Son las { $time } del { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = El servicio de hora no responde, así que no puedes cambiar la hora aquí.
+settings-datetime-service-down = El servicio de hora no responde. La hora no se puede cambiar en Ajustes.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Son las { $time } del { $date }. El reloj se ajusta automáticamente.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Son las { $time } del { $date }. El reloj se ajustará cuando el equipo se conecte a internet.
+settings-datetime-it-is-checks = Son las { $time } del { $date }. El reloj se ajusta solo cuando el equipo se conecta a internet.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Son las { $time } del { $date }. El reloj está puesto a mano.
@@ -85,11 +82,8 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Son las { $time } del { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = El reloj del centro del anillo puede mostrar 24 o 12 horas, con o sin segundos. Esto solo cambia el reloj del anillo. Las fechas y horas de los programas siguen los formatos que elijas en Región e idioma.
-
 # Heading of the card with the clock settings.
-settings-datetime-the-clock = El reloj
+settings-datetime-the-clock = Reloj
 
 # Heading of the line shown when the time service is not answering.
 settings-datetime-service-down-line = El servicio de hora no responde
@@ -98,28 +92,25 @@ settings-datetime-service-down-line = El servicio de hora no responde
 settings-datetime-needs-timesyncd = Instala primero systemd-timesyncd.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Ajustar la hora automáticamente
+settings-datetime-set-auto = Hora automática
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Zona horaria
 
 # Tip of the button that sets the date and time typed by hand.
-settings-datetime-set-date-time = Establecer la fecha y la hora
+settings-datetime-set-date-time = Establecer fecha y hora
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Poner la hora a mano
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = Con la hora automática activada, el reloj se comprueba con servidores de hora de internet siempre que el equipo está conectado. Si está desactivada, escribes la fecha y la hora a mano. La zona horaria también le indica a la luz nocturna cuándo se pone el sol. Ambas cosas necesitan la contraseña de un administrador. El reloj del centro del anillo puede mostrar 24 o 12 horas, con o sin segundos. Esto solo cambia el reloj del anillo. Las fechas y horas de los programas siguen los formatos que elijas en Región e idioma.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = Con la hora automática activada, el reloj se comprueba con servidores de hora de internet siempre que el equipo está conectado. Si está desactivada, escribes la fecha y la hora a mano. La zona horaria también le indica a la luz nocturna cuándo se pone el sol. Ambas cosas necesitan la contraseña de un administrador. Para ajustar la hora desde internet, necesitas systemd-timesyncd: sudo apt install systemd-timesyncd. El reloj del centro del anillo puede mostrar 24 o 12 horas, con o sin segundos. Esto solo cambia el reloj del anillo. Las fechas y horas de los programas siguen los formatos que elijas en Región e idioma.
+settings-datetime-by-hand = Ajuste manual
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Mostrar como
+settings-datetime-show-as = Formato del reloj
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = El reloj del anillo
+settings-datetime-rings-clock = Reloj del anillo
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Reloj de la barra

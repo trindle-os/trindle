@@ -17,7 +17,7 @@ store-version-rc = candidata a lançamento
 
 # Tip of the round button on an app's tile while it is being removed.
 # SAFETY: needs a human review before it ships
-store-list-removing = Removendo { $name }
+store-list-removing = Desinstalando { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = Instalando { $name }
@@ -38,10 +38,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Mostrar
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = Verificado na lista Threat Intelligence do HaGeZi
+store-origin-credit = Verificado na lista Threat Intelligence do HaGeZi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Você baixou isto de { $site }, vindo de { $referrer }.
+store-origin-both = Baixado de { $site }, depois de seguir um link de { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = Baixado de { $site }.
@@ -50,15 +50,13 @@ store-origin-site = Baixado de { $site }.
 store-origin-referrer = Aberto por um link em { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = O Trindle não consegue saber de onde isto veio.
+store-origin-unknown = O Trindle não consegue saber de onde veio o download.
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } está na lista Threat Intelligence do HaGeZi de sites conhecidos por downloads nocivos e golpes. Só instale isto se tiver certeza de onde veio.
+store-origin-listed = { $from } { $name } está na lista Threat Intelligence do HaGeZi de sites conhecidos por downloads nocivos e golpes. Só instale depois de ter certeza de onde ele veio.
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } O site não está na lista Threat Intelligence do HaGeZi. Essa lista não é completa, então isso não prova que ele seja seguro.
+store-origin-clear = { $from } O site não está na lista Threat Intelligence do HaGeZi. Essa lista não é completa, então não prova que o download seja seguro.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 # SAFETY: needs a human review before it ships

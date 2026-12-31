@@ -6,6 +6,29 @@ store-title = অ্যাপ
 # Typing box at the top of Apps, shown quietly while empty.
 store-search-placeholder = Flathub-এ খুঁজুন
 
+# Typing box at the top of Apps while GitHub is the place to look: GitHub is asked at Enter.
+store-search-placeholder-github = GitHub-এ খুঁজুন, তারপর Enter
+
+# Typing box at the top of Apps while GitHub is one of several places to look: an example search, and that GitHub waits for Enter.
+store-search-placeholder-more = ফটো এডিটর, GitHub-এর জন্য Enter
+# Tooltip of the round button beside Apps' search box: searches, as Enter does.
+store-search-button = খুঁজুন
+
+# A place the search can look in: Flatpaks (only offered while Flatpak is on the computer).
+store-in-flatpak = Flatpak
+
+# A place the search can look in: AppImageHub's AppImages.
+store-in-appimage = AppImage
+
+# A place the search can look in: projects on GitHub; Enter asks it.
+store-in-github = GitHub
+
+# A place the search can look in: the desktop apps Debian itself offers.
+store-in-debian = Debian
+
+# A place the search can look in: every place on offer at once.
+store-in-all = সব
+
 # Side bar place: the front page of apps to try.
 store-nav-discover = খুঁজে দেখুন
 
@@ -21,14 +44,11 @@ store-nav-updates-waiting = আপডেট ({ $n })
 # Side bar place: plugins.
 store-nav-plugins = প্লাগইন
 
-# Side bar place: apps from GitHub.
-store-nav-github = খুঁজুন
-
 # Side bar place: where software comes from.
 store-nav-sources = সফটওয়্যারের উৎস
 
 # Side bar place, title of the page and its way back: moving apps and settings to another computer.
-store-move = আপনার অ্যাপ সরান
+store-move = অ্যাপ সরান
 
 # Small heading over the side bar's first group.
 store-group-apps = অ্যাপ
@@ -86,12 +106,16 @@ store-cat-system = সিস্টেম
 
 # Red words when the list of apps could not be read.
 store-catalogue-unreadable = Trindle তালিকা পড়তে পারেনি: { $why }
+# Reason the catalogue could not be read: its file is over the size limit.
+store-catalogue-too-big = ক্যাটালগটি খুব বড়।
+# Reason the catalogue could not be read: it lists more apps than the limit.
+store-catalogue-too-many = ক্যাটালগে খুব বেশি অ্যাপ আছে।
 
 # Red words when Flathub's list of apps could not be fetched. { $why } is what Flatpak said.
-store-catalogue-not-fetched = Trindle Flathub থেকে অ্যাপের তালিকা আনতে পারেনি। আপনার ইন্টারনেট সংযোগ দেখে নিন। { $why }
+store-catalogue-not-fetched = Trindle Flathub থেকে অ্যাপের তালিকা আনতে পারেনি। ইন্টারনেট সংযোগ দেখে নিন। { $why }
 
 # Red words under the search box when nothing that was dropped on the window is a kind Apps takes.
-store-dropped-only = এখানে শুধু .deb, .AppImage ও .flatpakref ফাইল ফেলা যায়।
+store-dropped-only = জানালায় শুধু .deb, .AppImage ও .flatpakref ফাইল ফেলা যায়।
 
 # Red words under an app that Flatpak did not update; what Flatpak said follows.
 store-not-updated-said = Flatpak এটি আপডেট করেনি: { $why }
@@ -101,8 +125,3 @@ store-not-updated-none = এটি আপডেট হয়নি। কোন�
 
 # Side bar place and title: the AppImages AppImageHub lists.
 store-nav-browse = AppImage ব্রাউজ করুন
-
-
-
-# Heading of the Flatpaks a detailed search found on Flathub.
-store-gh-flathub = Flathub-এ Flatpak ({ $n })

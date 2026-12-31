@@ -12,7 +12,7 @@ ring-updates-none = 一切都是最新的
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-       *[other] 有 { $n } 个更新在等待。使用“应用”旁边的更新按钮即可全部安装。
+       *[other] 有 { $n } 个更新在等待。
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -22,7 +22,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = 有 { $n } 个更新在等待。使用“应用”旁边的更新按钮可以安装其中的 { $put } 个。{ $look }。
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -38,9 +37,9 @@ ring-updates-see-among =
 
 # SAFETY: needs a human review before it ships
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-       *[other] 安装 { $n } 个更新
+       *[other] 查看 { $n } 个更新
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -51,9 +50,9 @@ ring-updates-see-plugin =
 
 # SAFETY: needs a human review before it ships
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-       *[other] 安装 { $put } 个更新；{ $look }
+ring-updates-see-and-look =
+    { $n ->
+       *[other] 查看 { $n } 个更新；{ $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -118,22 +117,21 @@ ring-tray-bt-on = 蓝牙已开启
 ring-tray-icon = 托盘图标
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = 所有托盘图标
+ring-tray-all = 更多
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = 没有托盘图标
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = 显示在环中
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = 从环中移除
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = 环里已经有四个图标。请先取出一个。
-
+ring-tray-full = 已达到托盘图标上限（4 个）。
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = 已达到托盘图标数量上限。
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = 检查已关闭
+ring-updates-off = 更新检查已关闭
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = 重启以完成安装
+ring-updates-restart = 重启以完成
+

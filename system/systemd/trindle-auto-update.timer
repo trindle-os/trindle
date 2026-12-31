@@ -1,0 +1,11 @@
+[Unit]
+Description=Auto update of Debian's packages, once a day
+
+[Timer]
+OnBootSec=10min
+OnCalendar=*-*-* 4:00
+RandomizedDelaySec=60m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

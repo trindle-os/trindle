@@ -2,13 +2,7 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = كلماتك الخاصة
-
-# Under the heading.
-settings-words-about = غيّر أي كلمة يعرضها Trindle بأي لغة، وشارك تغييراتك.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = غيّر العمود الأخير فقط. إذا غيّرت أي شيء آخر، أو لم تكن الورقة من Trindle، فلن يقبلها Trindle.
+settings-words-heading = كلمات خاصة
 
 # The line that picks which language the boxes are for.
 settings-words-language = اللغة
@@ -16,20 +10,18 @@ settings-words-language = اللغة
 # The name of the language list for the screen reader.
 settings-words-language-tip = لغة الجدول
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = احفظ الورقة
-
-# Under the export line.
-settings-words-export-sub = الإنجليزية على اليسار ولغتك بجانبها. غيّر الجانب الأيمن.
+settings-words-export = تصدير الجدول
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = حفظ جدول الكلمات
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = افتح ورقة
-
-# Under the import line.
-settings-words-import-sub = إذا كان فيها أي خطأ، فلن يُثبَّت شيء.
+settings-words-import = افتح جدولًا
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = فتح جدول كلمات
@@ -92,29 +84,22 @@ settings-words-placeholders = العناصر النائبة في { $key } لا �
 settings-words-not-sheet = تعذّر على Trindle قراءة الملف.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = تعرض الإعدادات كلماتك فورًا، وتعرضها باقي البرامج في المرة القادمة التي تبدأ فيها.
+settings-words-next-start = تعرض الإعدادات الكلمات فورًا. وتعرضها البرامج الأخرى عند بدء تشغيلها التالي.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = رمز التحقق غير مطابق.
 
-settings-words-reset = العودة إلى كلمات Trindle
-
-settings-words-reset-sub = يعيد كلمات Trindle. وتُحفظ كلماتك كنسخة احتياطية.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = استعد الكلمات
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = شارك ورقتك
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = يفتح صفحة لترسلها بنفسك. لا يرسلها Trindle أبدًا.
+settings-words-offer = إرسال الجدول
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = ابدأ لغتك الخاصة
-
-# Under the start line.
-settings-words-start-sub = اختر لها أي اسم. تبدأ كنسخة من الإنجليزية.
+settings-words-start = لغة جديدة
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = اسم لغتك
+settings-words-name-tip = اسم اللغة
 
 # Beside the start line when the language was made.
 settings-words-started = بدأت
@@ -126,10 +111,7 @@ settings-words-name-length = استخدم من 1 إلى 30 حرفاً
 settings-words-name-plain = استخدم أحرفًا فقط، دون تنسيق أو مسارات أو محارف مخفية.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = لديك لغة بهذا الاسم بالفعل.
+settings-words-name-taken = توجد لغة بهذا الاسم بالفعل.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (خاصة بك)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = يزيل لغتك ويحتفظ بنسخة احتياطية من كلماتها.
+settings-words-own-label = { $name } (خاصة)

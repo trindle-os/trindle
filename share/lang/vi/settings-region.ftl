@@ -7,11 +7,8 @@ settings-region-title = Vùng và ngôn ngữ
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = ngôn ngữ vùng quốc gia định dạng ngày tiền tệ
 
-# Help line at the foot of the Region and language page.
-settings-region-help = Ngôn ngữ và định dạng có hiệu lực ở lần đăng nhập tiếp theo.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Đăng nhập lại để thấy.
+settings-region-later = Đăng nhập lại để thấy thay đổi.
 
 # Shown while the page reads the computer.
 settings-region-looking = Đang xem…
@@ -54,12 +51,6 @@ settings-region-language = Ngôn ngữ
 # Name of the list of formats and heading of its line.
 settings-region-formats = Định dạng
 
-# Help text of the Language card (the information button).
-settings-region-language-about = Ngôn ngữ dùng cho menu và thông báo. Định dạng quy định cách viết ngày, giờ, số, tiền và đơn vị đo, cùng khổ giấy. Chúng có thể theo kiểu của một nước khác. Cả hai có hiệu lực ở lần đăng nhập tiếp theo.
-
-# Under the Language heading.
-settings-region-language-sub = Menu và thông báo đổi ở lần đăng nhập sau.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Một ngày và một số
 
@@ -72,9 +63,6 @@ settings-region-in-use = Đang dùng
 # Heading of the card for installing another language.
 settings-region-add = Thêm ngôn ngữ
 
-# Help text of the Add a language card (the information button).
-settings-region-add-about = Cài thêm một ngôn ngữ để bạn có thể chọn cho menu hoặc định dạng. Việc cài mất một lúc và cần mật khẩu quản trị viên.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Mọi ngôn ngữ đều đã được cài
 
@@ -84,15 +72,14 @@ settings-region-installed = Đã cài
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-       *[other] Đã cài { $n } ngôn ngữ.
+       *[other] Đã cài { $n } ngôn ngữ
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Cài thêm
+settings-region-install-another = Ngôn ngữ cần cài
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = Cài ngôn ngữ này
+settings-region-install-this = Cài ngôn ngữ
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Sẵn sàng để thêm
@@ -100,17 +87,15 @@ settings-region-ready = Sẵn sàng để thêm
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-       *[other] Bạn có thể cài thêm { $n } ngôn ngữ nữa.
+       *[other] Có thể cài thêm { $n } ngôn ngữ.
     }
 
 settings-region-removing = Đang gỡ
 
 settings-region-removed-done = Đã gỡ
 
-settings-region-remove-language = Gỡ ngôn ngữ này
+settings-region-remove-language = Gỡ ngôn ngữ
 
-settings-region-kept = Ngôn ngữ trên máy tính này
-
-settings-region-kept-about = Mọi ngôn ngữ đã cài trên máy tính này. Hãy gỡ những ngôn ngữ bạn không dùng, trừ ngôn ngữ bạn đang dùng. Việc gỡ cần mật khẩu quản trị viên.
+settings-region-kept = Ngôn ngữ trên máy tính
 
 settings-region-in-use-stays = Đang được dùng.

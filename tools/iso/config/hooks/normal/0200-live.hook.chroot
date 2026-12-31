@@ -1,5 +1,5 @@
 #!/bin/sh
-# The parts that belong to the stick only; the installer takes them out again.
+# The parts that belong to the stick only.
 set -e
 user=trindle
 
@@ -12,6 +12,7 @@ vt = 7
 command = "/usr/bin/trindle-greeter-session"
 user = "_greetd"
 
+# Running from the stick: straight to the desktop, no password.
 [initial_session]
 command = "/usr/bin/trindle-session"
 user = "trindle"
@@ -30,6 +31,7 @@ Exec=trindle-installer
 Icon=trindle
 Terminal=false
 Categories=System;
+StartupWMClass=org.trindle.Installer
 DESK
 
 mkdir -p /etc/skel/.config/autostart
@@ -50,7 +52,7 @@ printf 'clipboard_forget=reboot\nlock=off\ntheme=dark\n' >> /etc/skel/.config/tr
 
 if ! id "$user" >/dev/null 2>&1; then
     useradd -m -s /bin/bash -c "Trindle" \
-        -G sudo,audio,video,input,netdev,plugdev,cdrom,dialout,lpadmin "$user"
+        -G sudo,audio,netdev,plugdev,cdrom,dialout,lpadmin "$user"
 fi
 passwd -l "$user"
 

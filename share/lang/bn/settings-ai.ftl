@@ -6,88 +6,66 @@ settings-ai-title = AI প্রোগ্রাম
 # Words people may search for to find the AI programs page, separated by spaces.
 settings-ai-keywords = এআই প্রোগ্রাম বেড়া নিরাপত্তা ব্যক্তিগত ফোল্ডার শেয়ার কী টোকেন ai programs claude codex cursor gemini aider agent fence sandbox private folders share ssh keys token sudo
 
-# Help line at the foot of the AI programs page.
-# SAFETY: needs a human review before it ships
-settings-ai-help = AI কোডিং প্রোগ্রাম এমন একটি বেড়ার ভিতরে চলে যা আপনার ব্যক্তিগত ফাইল লুকিয়ে রাখে। শুধু যে ফোল্ডারগুলো তাদের দরকার সেগুলোই শেয়ার করুন।
-
 # Headline of the AI programs page.
-# SAFETY: needs a human review before it ships
-settings-ai-note = প্রতিদিনের ব্যবহারে এটি AI প্রোগ্রামকে আপনার ব্যক্তিগত ফাইল থেকে দূরে রাখে। যেমন, ভুলিয়ে ফেলা কোনো প্রোগ্রাম আপনার ব্যাংক স্টেটমেন্ট জড়ো করে বাইরে পাঠাতে পারে না। এই সুরক্ষার সীমা আছে, এটি গ্যারান্টি নয়। কোনো প্রোগ্রাম জোর করে চেষ্টা করলে, কম্পিউটারের সফটওয়্যারে ত্রুটি থাকলে, বা আপনি কোনো অনুরোধ অনুমোদন করলে বা ফোল্ডার শেয়ার করলে তবুও কিছু বেরিয়ে যেতে পারে।
-
-# Note under the headline of the AI programs page.
-settings-ai-inside = AI প্রোগ্রাম যা কিছু চালু করে, যেমন ইনস্টল করা প্রোগ্রাম ও স্ক্রিপ্ট, সবই তার সাথে বেড়ার ভিতরে থাকে।
+settings-ai-note = বেড়া AI প্রোগ্রামকে ব্যক্তিগত ফাইল থেকে দূরে রাখে। যেমন, ভুলিয়ে ফেলা কোনো প্রোগ্রামকে ব্যাংক স্টেটমেন্ট জড়ো করে বাইরে পাঠাতে দেয় না। এই সুরক্ষার সীমা আছে, এটি গ্যারান্টি নয়। কোনো প্রোগ্রাম জোর করে চেষ্টা করলে, কম্পিউটারের সফটওয়্যারে ত্রুটি থাকলে, বা কোনো অনুরোধ অনুমোদন করা হলে বা ফোল্ডার শেয়ার করা হলে তবুও কিছু বেরিয়ে যেতে পারে।
 
 # Red words when a change to the fence could not be made.
-settings-ai-not-changed = বদলানো যায়নি।
+settings-ai-not-changed = সেটিং বদলানো যায়নি। আবার চেষ্টা করুন।
 
 # Said beside a setting on the AI programs page once it is saved.
 settings-ai-saved = সংরক্ষিত
 
 # Title of the window for choosing a folder to share with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-choose-folder = AI প্রোগ্রামের সাথে শেয়ার করতে একটি ফোল্ডার বেছে নিন
+settings-ai-choose-folder = শেয়ার করতে একটি ফোল্ডার বেছে নিন
 
 # Red words when the key for AI programs to reach computers by ssh could not be made.
-settings-ai-key-not-made = কী তৈরি করা যায়নি।
+settings-ai-key-not-made = কী তৈরি করা যায়নি। আবার চেষ্টা করুন।
 
 # Label of the switch that limits the network of AI programs, and heading of its line.
-# SAFETY: needs a human review before it ships
-settings-ai-limit-net = শুধু নিচের সাইটগুলোর অনুমতি দিন
+settings-ai-limit-net = শুধু তালিকার সাইট
 
 # Tip of the button that removes a site from the list AI programs may reach.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-site = AI প্রোগ্রামকে এই সাইটে পৌঁছানো বন্ধ করুন
+settings-ai-stop-site = সাইট সরান
 
 # Example in the box for typing a site AI programs may reach.
 settings-ai-eg-site = api.anthropic.com
 
 # Tip of the button that adds a site AI programs may reach.
-# SAFETY: needs a human review before it ships
-settings-ai-let-site = AI প্রোগ্রামকে এই সাইটে পৌঁছাতে দিন
+settings-ai-let-site = সাইট যোগ করুন
 
 # Heading of the line for adding a site.
 settings-ai-add-site = একটি সাইট যোগ করুন
-
-# Under the Add a site heading.
-settings-ai-add-site-sub = এর নাম লিখুন, অথবা এর নিচের সব সাইটের জন্য *.example.com লিখুন।
 
 # Heading of the card that limits the network of AI programs.
 settings-ai-network = নেটওয়ার্ক
 
 # Help text of the Network card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-network-about = এটি বন্ধ থাকলে AI প্রোগ্রাম আপনার মতোই নেটওয়ার্ক ব্যবহার করে। চালু থাকলে তারা শুধু নিচের সাইটগুলোয় নিরাপদ (https) সংযোগে পৌঁছাতে পারে, আর বেড়ার নিজের কোনো নেটওয়ার্ক থাকে না। প্রোগ্রামের টুলকে তাদের দেওয়া প্রক্সি সেটিংস ব্যবহার করতে হবে। AI সেবার সাইট এবং ইনস্টলের জন্য দরকারি যেকোনো প্যাকেজ উৎসের সাইট যোগ করুন।
+settings-ai-network-about = বন্ধ থাকলে AI প্রোগ্রাম স্বাভাবিকভাবে নেটওয়ার্ক ব্যবহার করে। চালু থাকলে তারা শুধু নিচের সাইটগুলোয় https দিয়ে পৌঁছায়, আর বেড়ার নিজের কোনো নেটওয়ার্ক থাকে না। প্রোগ্রামের টুলকে তাদের দেওয়া প্রক্সি সেটিংস ব্যবহার করতে হবে। AI সেবার সাইট এবং ইনস্টলের জন্য দরকারি যেকোনো প্যাকেজ উৎস যোগ করুন।
 
 # Label of the switch that keeps AI programs inside the fence, and heading of its line.
-# SAFETY: needs a human review before it ships
-settings-ai-keep-inside = AI প্রোগ্রামকে বেড়ার ভিতরে রাখুন
+settings-ai-keep-inside = বেড়ার ভিতরে রাখুন
 
 # Under the fence switch when it is off.
-# SAFETY: needs a human review before it ships
-settings-ai-fence-off = বেড়া বন্ধ আছে। AI প্রোগ্রাম এখন আপনি যা দেখতে পান সবই দেখতে পায়।
+settings-ai-fence-off = বেড়া বন্ধ আছে। ব্যবহারকারী যা দেখতে পান, AI প্রোগ্রাম এখন সবই দেখতে পায়।
 
 # Heading of the card with the fence switch.
 settings-ai-the-fence = বেড়া
 
 # Help text of The fence card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-fence-about = AI প্রোগ্রাম তবুও সিস্টেম দেখতে ও ব্যবহার করতে পারে। আপনার হোম ফোল্ডারের বদলে তারা একটি ব্যক্তিগত ফোল্ডার পায়, যা খালি অবস্থায় শুরু হয় এবং এক চালানো থেকে আরেকটিতে থেকে যায়। তাতে শুধু আপনার শেয়ার করা ফোল্ডারগুলো দেখা যায়। তারা আপনার অন্য প্রোগ্রাম, সেশন, কী বা পাসওয়ার্ড দেখতে পায় না। এই তালিকার কোনো নামে নয়, অন্যভাবে আপনি যে প্রোগ্রাম চালু করেন তা বেড়ার ভিতরে থাকে না।
+settings-ai-fence-about = AI প্রোগ্রাম তবুও সিস্টেম ব্যবহার করতে পারে। হোম ফোল্ডারের বদলে তারা একটি খালি ব্যক্তিগত ফোল্ডার পায়, যা এক চালানো থেকে আরেকটিতে থেকে যায়। তাতে শুধু শেয়ার করা ফোল্ডারগুলো দেখা যায়। তারা অন্য প্রোগ্রাম, সেশন, কী বা পাসওয়ার্ড দেখতে পায় না। তালিকার কোনো নামে নয়, অন্যভাবে চালু করা প্রোগ্রাম বেড়ার ভিতরে থাকে না।
 
 # Label of the switch that fences one AI program: its name is { $name }.
 # SAFETY: needs a human review before it ships
 settings-ai-fence-name = { $name } বেড়ায় রাখুন
 
 # Tip of the button that takes one program off the list: its name is { $name }.
-settings-ai-take-off = তালিকা থেকে { $name } সরান
+settings-ai-take-off = { $name } সরান
 
 # Label of the switch for using a program's existing settings folder: its name is { $name }.
-settings-ai-own-for = { $name }-এর জন্য আমার আগের সেটিংস ফোল্ডার ব্যবহার করুন
+settings-ai-own-for = { $name }-এর জন্য আগের ফোল্ডার ব্যবহার করুন
 
 # Heading of the line with the switch for using a program's existing settings folder.
-settings-ai-own = আমার আগের সেটিংস ফোল্ডার ব্যবহার করুন
-
-# Under the existing settings folder heading.
-settings-ai-own-sub = এই ফোল্ডারে প্রোগ্রামটির আগের কথোপকথন আছে।
+settings-ai-own = আগের ফোল্ডার ব্যবহার করুন
 
 # Example in the box for typing the name of an AI program.
 settings-ai-eg-program = claude
@@ -96,94 +74,124 @@ settings-ai-eg-program = claude
 settings-ai-add-program = একটি প্রোগ্রাম যোগ করুন
 
 # Help text of the AI programs card (the information button).
-settings-ai-programs-about = এই প্রোগ্রামগুলো বেড়ার ভিতরে চালু হয়। “আমার আগের সেটিংস ফোল্ডার ব্যবহার করুন” বন্ধ থাকলে প্রোগ্রাম নতুন ব্যক্তিগত ফোল্ডার নিয়ে শুরু করে। প্রতিটি প্রোগ্রাম বেড়ার ভিতরে নিজে লগইন করে। আপনার নিজের লগইন শেয়ার করা হয় না।
+settings-ai-programs-about = প্রোগ্রামগুলো বেড়ার ভিতরে চালু হয়। "আগের ফোল্ডার ব্যবহার করুন" বন্ধ থাকলে প্রোগ্রাম নতুন ব্যক্তিগত ফোল্ডার নিয়ে শুরু করে। প্রতিটি প্রোগ্রাম বেড়ার ভিতরে নিজে লগইন করে।
 
 # Heading of the line shown when no folder is shared with AI programs.
 settings-ai-nothing-shared = কিছুই শেয়ার করা নেই
 
 # Label of the switch that lets AI programs only read a shared folder.
-# SAFETY: needs a human review before it ships
-settings-ai-only-read = শুধু এই ফোল্ডার পড়তে দিন
+settings-ai-only-read = শুধু পড়া
 
 # Tip of the button that stops sharing a folder with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-make-private = এই ফোল্ডার আবার ব্যক্তিগত করুন
+settings-ai-make-private = ফোল্ডার সরান
 
 # Under a shared folder's path, beside the switch that makes it read only.
-# SAFETY: needs a human review before it ships
-settings-ai-only-read-short = শুধু পড়তে দিন
+settings-ai-only-read-short = শুধু পড়া
 
 # Tip of the button that shares a folder, and heading of its line.
 # SAFETY: needs a human review before it ships
-settings-ai-share-folder = একটি ফোল্ডার শেয়ার করুন
-
-# Under the Share a folder heading.
-settings-ai-share-folder-sub = একই জায়গায় দেখা যায়। AI প্রোগ্রাম এটি পড়তে ও লিখতে পারে।
+settings-ai-share-folder = ফোল্ডার যোগ করুন
 
 # Heading of the card listing folders shared with AI programs.
-settings-ai-shared = AI প্রোগ্রামের সাথে শেয়ার করা
+settings-ai-shared = শেয়ার করা ফোল্ডার
 
 # Help text of the shared folders card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-shared-about = আপনার হোম ফোল্ডারের বাকি সব ফোল্ডার AI প্রোগ্রাম থেকে ব্যক্তিগত থাকে। লুকানো ফোল্ডার এবং যে ফোল্ডারে কী, পাসওয়ার্ড বা মেইল থাকে তা কখনও শেয়ার করা যায় না। এখানে শেয়ার করা ফোল্ডার প্রোগ্রাম পরের বার চালু হলে পাওয়া যাবে।
+settings-ai-shared-about = হোম ফোল্ডারের বাকি ফোল্ডার ব্যক্তিগত থাকে। লুকানো ফোল্ডার এবং যে ফোল্ডারে কী, পাসওয়ার্ড বা মেইল থাকে তা কখনও শেয়ার করা যায় না। শেয়ার করা ফোল্ডার প্রোগ্রাম পরের বার চালু হলে পাওয়া যায়।
 
 # Tip of the button that removes a computer from the list AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-computer = AI প্রোগ্রামকে এই কম্পিউটারে পৌঁছানো বন্ধ করুন
+settings-ai-stop-computer = কম্পিউটার সরান
 
 # Example in the box for typing a computer AI programs may reach by ssh.
 settings-ai-eg-computer = nas.local
 
 # Tip of the button that adds a computer AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-let-computer = AI প্রোগ্রামকে এই কম্পিউটারে পৌঁছাতে দিন
+settings-ai-let-computer = কম্পিউটার যোগ করুন
 
 # Heading of the line for adding a computer.
 settings-ai-add-computer = একটি কম্পিউটার যোগ করুন
 
 # Note showing the public key to put on each computer: the key is { $key }.
-settings-ai-put-key = এই কী প্রতিটি কম্পিউটারে রাখুন: { $key }
+settings-ai-put-key = কীটি প্রতিটি কম্পিউটারে রাখুন: { $key }
 
 # Tip of the button that makes a key for AI programs.
 # SAFETY: needs a human review before it ships
 settings-ai-make-key = কী তৈরি করুন
 
 # Heading of the line for making a key for AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-make-key-for = AI প্রোগ্রামের জন্য একটি কী তৈরি করুন
-
-# Under the Make a key heading.
-settings-ai-make-key-sub = একটি আলাদা কী, যা AI প্রোগ্রামের দেখতে পাওয়া ফোল্ডারের বাইরে রাখা হয়।
+settings-ai-make-key-for = একটি কী তৈরি করুন
 
 # Heading of the card listing computers AI programs may reach by ssh.
-settings-ai-ssh = যেসব কম্পিউটারে তারা ssh দিয়ে পৌঁছাতে পারে
+settings-ai-ssh = কম্পিউটার (ssh)
 
 # Help text of the ssh card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-ssh-about = বেড়ার ভিতরে ssh Trindle-এর মাধ্যমে যুক্ত হয়। Trindle নিজের একটি কী ব্যবহার করে, এবং শুধু এখানে তালিকাভুক্ত কম্পিউটারের জন্য। AI প্রোগ্রাম আপনার নিজের কী কখনও দেখতে পায় না।
+settings-ai-ssh-about = বেড়ার ভিতরে ssh Trindle-এর মাধ্যমে যুক্ত হয়, Trindle-এর নিজের একটি কী দিয়ে এবং শুধু তালিকার কম্পিউটারের জন্য। AI প্রোগ্রাম ব্যক্তিগত কী কখনও দেখতে পায় না।
 
 # Tip of the button that stops giving AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-key = AI প্রোগ্রামকে এই কী দেওয়া বন্ধ করুন
+settings-ai-stop-key = কী সরান
 
 # Example in the box for typing a key to give AI programs: a name, an equals sign and the value.
 settings-ai-eg-key = NAME=value
 
 # Tip of the button that gives AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-give-key = AI প্রোগ্রামকে এই কী দিন
+settings-ai-give-key = কী যোগ করুন
 
 # Heading of the line for adding a key.
 settings-ai-add-key = একটি কী যোগ করুন
 
 # Heading of the card listing keys given to AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-keys = AI প্রোগ্রামকে দেওয়া কী
+settings-ai-keys = কী
 
 # Help text of the keys card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-keys-about = আপনার সেশনের কী ও টোকেন AI প্রোগ্রাম কখনও পায় না। তারা শুধু সেই কী পায় যা আপনি এখানে লেখেন।
+settings-ai-keys-about = AI প্রোগ্রাম সেশনের কী ও টোকেন কখনও পায় না, শুধু তালিকায় যোগ করা কী পায়।
 # Under the AI programs card, greyed, when none of the listed AI programs is on this computer.
-settings-ai-none-installed = এই কম্পিউটারে কোনো AI প্রোগ্রাম নেই।
+settings-ai-none-installed = কোনো AI প্রোগ্রাম ইনস্টল করা নেই
 # Under the box, when the program typed in to add is not on this computer.
-settings-ai-not-installed = সেই প্রোগ্রামটি এই কম্পিউটারে নেই।
+settings-ai-not-installed = প্রোগ্রামটি ইনস্টল করা নেই। নামটি দেখে নিন।
+
+# Heading of the card that saves and puts back Claude's files.
+settings-ai-copy-title = Claude-এর কপি
+
+# Help text of the Copy of Claude card (the information button).
+settings-ai-copy-about = Claude-এর ফোল্ডার ও সেটিংস, আর যোগ করা যেকোনো প্রজেক্ট ফোল্ডার, Claude ব্যাকআপ ফোল্ডারে তারিখ দেওয়া একটি ফাইলে সংরক্ষণ করে। লগইনের তথ্য বাদ থাকে। Claude চালু থাকা চলবে না। যে ফাইল বদলে যেত সেগুলো নতুনগুলোর পাশে রাখা থাকে।
+
+# Tip of the button that saves a copy of Claude, and heading of its line.
+settings-ai-copy-save = একটি কপি সংরক্ষণ করুন
+
+# Tip of the button that puts the newest copy of Claude back, and heading of its line.
+settings-ai-copy-back = সবচেয়ে নতুন কপি ফিরিয়ে আনুন
+
+# Tip of the button that adds a project folder to the copy, and heading of its line.
+settings-ai-copy-add = প্রজেক্ট ফোল্ডার যোগ করুন
+
+# Tip of the button that takes a project folder out of the copy.
+settings-ai-copy-forget = সরান
+
+# Title of the window for choosing a project folder for the copy.
+settings-ai-copy-choose = একটি প্রজেক্ট ফোল্ডার বেছে নিন
+
+# Said beside the button while the copy is saved or put back.
+settings-ai-copy-working = কাজ চলছে
+
+# Red words when the copy could not be saved or put back and no cause is known.
+settings-ai-copy-not-done = শেষ করা যায়নি। আবার চেষ্টা করুন।
+
+# Under the button when some files were left out: { $count } is how many.
+settings-ai-copy-left-out = হয়ে গেছে। { $count }টি ফাইল নেওয়া হয়নি।
+
+# Red words when Claude is running.
+settings-ai-backup-running = Claude চলছে। এটি বন্ধ করে আবার চেষ্টা করুন।
+
+# Red words when another copy of Trindle is saving or putting back.
+settings-ai-backup-busy = অন্য একটি কপি সংরক্ষণ বা ফিরিয়ে আনা হচ্ছে। পরে আবার চেষ্টা করুন।
+
+# Red words when there is nothing to save, or no saved copy to put back.
+settings-ai-backup-nothing = সংরক্ষণ বা ফিরিয়ে আনার মতো কিছু নেই
+
+# Red words when a saved copy can't be trusted and nothing was put back.
+settings-ai-backup-bad = এই কপিটি ব্যবহার করা যাবে না। কিছুই বদলানো হয়নি।
+
+# Red words when there is too much to save.
+settings-ai-backup-too-much = সংরক্ষণ করার জন্য অনেক বেশি। কিছু প্রজেক্ট ফোল্ডার সরিয়ে আবার চেষ্টা করুন।
+
+# Red words when the folder chosen can't be used as a project folder.
+settings-ai-backup-folder = ফোল্ডারটি যোগ করা যায়নি। অন্য একটি বেছে নিন।

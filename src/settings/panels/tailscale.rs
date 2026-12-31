@@ -1,6 +1,4 @@
-//! Tailscale: a private network between your own devices. Nothing of it is on
-//! the computer until it is switched on here; see common/tailscale.rs. The
-//! page asks Tailscale how it is while on screen, and not at all otherwise.
+//! Tailscale.
 
 use crate::common::run::{capture, spawn};
 use crate::common::tailscale::{self, Device, Status};
@@ -12,21 +10,17 @@ use crate::toolkit::widget::{main_action, switch, Node};
 const SWITCH: &str = "tailscale:switch";
 const SIGN_IN: &str = "tailscale:sign-in";
 const SIGN_OUT: &str = "tailscale:sign-out";
-
 const LOOK_EVERY: u32 = 5;
 const LOOK_SIGNING: u32 = 1;
 
 #[derive(Default)]
 pub struct Tailscale {
     on: bool,
-
     busy: bool,
     asked: bool,
     status: Option<Status>,
     looks: u32,
-
     looking: bool,
-
     signing: bool,
     opened: String,
 }
@@ -64,8 +58,8 @@ fn about_device(d: &Device) -> String {
         t!("settings-tailscale-last-online", day = day(&d.seen))
     };
     let os = system(&d.system);
-    [d.address.as_str(), os.as_str(), when.as_str()].iter().filter(|w| !w.is_empty())
-        .copied().collect::<Vec<_>>().join(", ")
+    crate::common::words_list::names(&[d.address.as_str(), os.as_str(), when.as_str()].iter().filter(|w| !w.is_empty())
+        .copied().collect::<Vec<_>>())
 }
 
 struct Cards {
@@ -76,7 +70,6 @@ struct Cards {
 }
 
 impl Tailscale {
-
     fn start_look(&mut self) -> bool {
         !std::mem::replace(&mut self.looking, true)
     }
@@ -139,7 +132,6 @@ impl Tailscale {
     }
 
     fn sign_out(&mut self, kit: &mut Kit) {
-
         let back = kit.settles::<Tailscale, (), Raw>(SIGN_OUT, t!("settings-tailscale-sign-out-failed"), |me, k, _| me.look(k));
         capture(&["tailscale", "logout"], None, move |ok, _, err| back(ran(ok, &err)));
     }
@@ -183,7 +175,6 @@ impl Tailscale {
         } else {
             t!("settings-tailscale-connect")
         };
-
         let press = main_action("network-transmit-receive-symbolic", heading)
             .on_press(on::<Tailscale>(|me, k| me.sign_in(k))).off_because(crate::common::ui::wait_while(self.signing && s.sign_in.is_empty()));
         cards.rows.push(line(heading).key(SIGN_IN).control(press).node(kit));
@@ -204,9 +195,6 @@ impl Page for Tailscale {
     fn keywords(&self) -> &'static str {
         t!("settings-tailscale-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-tailscale-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         self.looks = 0;
         self.look(kit);
@@ -224,11 +212,9 @@ impl Page for Tailscale {
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let mut items = vec![self.top()];
         let toggle = switch(self.on, t!("settings-tailscale-switch"), |v| on::<Tailscale>(move |me, k| me.set(k, v))).off_because(crate::common::ui::wait_while(self.busy));
-
         let mut cards = Cards {
             rows: vec![line(t!("settings-tailscale-switch")).key(SWITCH).control(toggle).node(kit)],
             about: t!("settings-tailscale-about-plain"),
-
             list: vec![line(t!("settings-tailscale-no-devices")).node(kit)],
             waits: Some(match (self.on, &self.status) {
                 (false, _) => t!("settings-tailscale-waits-off"),
@@ -244,8 +230,7 @@ impl Page for Tailscale {
                 self.not_connected(kit, s, &mut cards);
             }
         }
-        cards.rows.push(line(t!("settings-tailscale-firewall")).sub(t!("settings-tailscale-firewall-sub")).node(kit));
-
+        cards.rows.push(line(t!("settings-tailscale-firewall")).node(kit));
         if self.on && self.status.as_ref().is_some_and(Status::connected) {
             let out = confirm::<Tailscale>(SIGN_OUT, "system-log-out-symbolic", t!("settings-tailscale-sign-out"), |me, k| me.sign_out(k));
             cards.rows.push(line(t!("settings-tailscale-sign-out")).key(SIGN_OUT).control(out).node(kit));
@@ -253,7 +238,6 @@ impl Page for Tailscale {
         }
         items.push(group(t!("settings-tailscale-card")).icon("network-vpn-symbolic").about(cards.about).rows(cards.rows).node(kit));
         items.push(group(t!("settings-tailscale-devices")).icon("network-workgroup-symbolic")
-            .about(t!("settings-tailscale-devices-about"))
             .span(5, 8)
             .waits_for(cards.waits)
             .rows(cards.list)
@@ -271,7 +255,6 @@ fn device_icon(os: &str) -> &'static str {
 
 #[cfg(test)]
 impl Tailscale {
-
     pub(crate) fn flipped() -> Vec<Tailscale> {
         let off = Tailscale { on: false, ..Tailscale::made_up() };
         let mut signing = Tailscale::made_up();
@@ -327,7 +310,7 @@ mod tests {
         let [connected, off, signing, looking] = <[super::Tailscale; 4]>::try_from(super::Tailscale::flipped()).ok().unwrap();
         assert_eq!(off.top_words(false), "Tailscale isn't installed. Switch it on below to install it.");
         assert_eq!(off.top_words(true), "Tailscale is off, so it uses no memory.");
-        assert_eq!(signing.top_words(true), "Tailscale is on. Log in below to join your private network.");
+        assert_eq!(signing.top_words(true), "Tailscale is on. Log in below to join the private network.");
         assert_eq!(looking.top_words(true), "Tailscale isn't responding. It may still be starting.");
         assert_eq!(connected.top_words(true), "Connected to example.ts.net as johns-laptop.");
         assert_eq!(super::Tailscale::default().top_words(true), "Asking Tailscale\u{2026}");

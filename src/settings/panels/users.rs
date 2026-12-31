@@ -1,4 +1,4 @@
-//! Users: accounts, administrators, passwords. Changes run trindle-admin via pkexec.
+//! Users.
 
 use std::collections::HashMap;
 use std::ffi::CStr;
@@ -12,22 +12,21 @@ use image::imageops::FilterType;
 use image::DynamicImage;
 use tiny_skia::{FillRule, FilterQuality, Paint, Pattern, Pixmap, SpreadMode, Transform};
 use zbus::zvariant::{ObjectPath, OwnedObjectPath, OwnedValue, Value};
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::common::faces::path_for;
 use crate::common::files::home;
 use crate::common::run;
+use crate::common::sharing::ADMIN_GROUP;
 use crate::keyring::migrate as keyring;
 use crate::settings::ui::{admin_step, admin_step_secret, confirm, group, headline, icon, line, on, page, why, Kit, Msg, Page, no_chooser};
-use crate::toolkit::bus::Listen;
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::Asking;
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::picture;
 use crate::toolkit::t;
-use crate::toolkit::widget::{button, column, drawing, grid, row, switch, entry, word_button, Length, Node, Tone};
-
-const ADMIN_GROUP: &CStr = c"sudo";
+use crate::toolkit::widget::{button, column, drawing, grid, row, switch, entry, secret_entry, word_button, Length, Node, Tone};
 
 const FACE_SIZE: u32 = 256;
-
 const FACE: f32 = 56.0;
 
 fn waiting() -> &'static str {
@@ -70,7 +69,7 @@ fn login_defs() -> (u32, u32) {
 fn admins() -> Vec<String> {
     let mut out = Vec::new();
     // SAFETY: getgrnam returns null or an entry whose gr_mem is a null-terminated
-
+    // array; it is read at once, before anything else can reuse the buffer.
     unsafe {
         let g = libc::getgrnam(ADMIN_GROUP.as_ptr());
         if g.is_null() {
@@ -177,7 +176,7 @@ fn face(img: Option<Rc<DynamicImage>>) -> Node<Msg> {
 
 fn pipe_face(name: &str, data: &[u8]) -> Result<(bool, String), String> {
     let helper = run::admin_helper();
-    let mut child = Command::new("pkexec").args([helper.as_str(), "face", name])
+    let mut child = Command::new(crate::common::system_programs::PKEXEC).args([helper.as_str(), "face", name])
         .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped())
         .spawn().map_err(|e| e.to_string())?;
     if let Some(mut input) = child.stdin.take() {
@@ -185,6 +184,10 @@ fn pipe_face(name: &str, data: &[u8]) -> Result<(bool, String), String> {
     }
     let out = child.wait_with_output().map_err(|e| e.to_string())?;
     Ok((out.status.success(), String::from_utf8_lossy(&out.stderr).trim().to_string()))
+}
+
+fn auto_login_step(name: &str, on: bool) -> Vec<&str> {
+    if on { vec!["auto-login-on", name] } else { vec!["auto-login", name, "no"] }
 }
 
 fn admin(kit: &mut Kit, key: &str, args: &[&str], success: &'static str, secret: Option<zeroize::Zeroizing<String>>,
@@ -200,9 +203,8 @@ const SECRETS: &str = "org.freedesktop.secrets";
 const SECRETS_PATH: &str = "/org/freedesktop/secrets";
 const LOGIN_KEYRING: &str = "/org/freedesktop/secrets/collection/login";
 
-fn rekey(kit: &mut Kit, key: String, old: String, new: String) {
+fn rekey(kit: &mut Kit, key: String, old: Zeroizing<String>, new: Zeroizing<String>) {
     let Some(bus) = kit.session.clone() else {
-
         kit.say(&key, not_rekeyed(), false, false);
         return;
     };
@@ -213,7 +215,6 @@ fn rekey(kit: &mut Kit, key: String, old: String, new: String) {
         "OpenSession", &("plain", Value::from("")), false, Some(Duration::from_secs(5)), &kit.events, move |res| {
             let opened = match res {
                 Ok(m) => m.body().deserialize::<(OwnedValue, OwnedObjectPath)>().ok().map(|(_, s)| s),
-
                 Err(e) if no_keyring(&e) => return,
                 Err(_) => None,
             };
@@ -221,12 +222,10 @@ fn rekey(kit: &mut Kit, key: String, old: String, new: String) {
                 failed(());
                 return;
             };
-            let secret = |p: &str| (session.clone(), Vec::<u8>::new(), p.as_bytes().to_vec(), "text/plain");
-            let body = (login, secret(&old), secret(&new));
+            let body = (login, secret_for(&session, &old), secret_for(&session, &new));
             b.call(SECRETS, SECRETS_PATH, "org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface").method(
                 "ChangeWithMasterPassword", &body, false, Some(Duration::from_secs(10)), &events, move |res| {
                     if let Err(e) = res {
-
                         let missing = |s: &str| s.contains("NoSuchObject") || s.contains("No such");
                         if !missing(&e.name) && !missing(&e.text) {
                             failed(());
@@ -234,6 +233,10 @@ fn rekey(kit: &mut Kit, key: String, old: String, new: String) {
                     }
                 });
         });
+}
+
+fn secret_for<'a>(session: &OwnedObjectPath, password: &'a str) -> (OwnedObjectPath, Vec<u8>, &'a [u8], &'static str) {
+    (session.clone(), Vec::new(), password.as_bytes(), "text/plain")
 }
 
 fn not_rekeyed() -> &'static str {
@@ -253,28 +256,25 @@ pub struct Users {
     everyone: Vec<Person>,
     faces: HashMap<String, Rc<DynamicImage>>,
     me: String,
-
     full: String,
     name: String,
-    pw: String,
+    pw: Zeroizing<String>,
     admin: bool,
     auto: bool,
-
+    starts_for: Option<String>,
     changing: Option<String>,
-    now: String,
-    one: String,
-    two: String,
-
+    now: Zeroizing<String>,
+    one: Zeroizing<String>,
+    two: Zeroizing<String>,
     switched: bool,
     asking: bool,
-    login: String,
-
+    login: Zeroizing<String>,
     shut: Vec<String>,
-    extra: Vec<String>,
+    extra: Vec<Zeroizing<String>>,
     moving: bool,
-    chooser: Option<Listen>,
-
+    chooser: Option<Asking>,
     turn: u32,
+    pub(super) fingers: super::fingers::Fingers,
 }
 
 impl Users {
@@ -285,6 +285,7 @@ impl Users {
             .filter_map(|u| path_for(&u.name).and_then(|p| picture::load(&p)).map(|i| (u.name.clone(), Rc::new(i))))
             .collect();
         self.switched = keyring::switched();
+        self.starts_for = crate::admin::auto_login::auto_login_user();
     }
 
     fn person(&self, kit: &Kit, u: &Person) -> Node<Msg> {
@@ -299,14 +300,14 @@ impl Users {
         let n = u.name.clone();
         controls.push(button("dialog-password-symbolic", t!("settings-users-change-password")).on_press(on::<Users>(move |me, _| {
             me.changing = Some(n.clone());
-            me.now.clear();
-            me.one.clear();
-            me.two.clear();
+            me.now.zeroize();
+            me.one.zeroize();
+            me.two.zeroize();
             me.turn += 1;
         })));
         if !mine {
             let (n, k) = (u.name.clone(), key.clone());
-            controls.push(confirm::<Users>(&format!("users:delete:{}", u.name), "user-trash-symbolic",
+            controls.push(confirm::<Users>(&format!("users:delete:{}", u.name), crate::common::icons::DELETE_ICON,
                                            t!("settings-users-delete"), move |_, kit| {
                 admin(kit, &k, &["delete", n.as_str()], t!("settings-users-deleted"), None, |me, _| me.read());
             }));
@@ -335,41 +336,54 @@ impl Users {
         let adm_line = line(t!("settings-users-administrator"))
             .control(adm).key(akey).node(kit);
         group(title).known_as(person_key(&u.name)).icon("avatar-default-symbolic")
-            .about(t!("settings-users-person-about"))
-            .rows(vec![top, adm_line])
+            .rows(vec![top, adm_line, self.auto_line(kit, &u.name)])
             .node(kit)
     }
 
-    fn password_form(&self, name: &str, mine: bool) -> Node<Msg> {
+    fn starts_now(&self, name: &str) -> bool {
+        self.starts_for.as_deref() == Some(name)
+    }
 
+    fn auto_line(&self, kit: &Kit, name: &str) -> Node<Msg> {
+        let key = format!("users:auto:{name}");
+        let (n, k) = (name.to_string(), key.clone());
+        let sw = switch(self.starts_now(name), t!("settings-users-auto-login"), move |on_now| {
+            let (n, k) = (n.clone(), k.clone());
+            on::<Users>(move |_, kit| {
+                let success = if on_now { t!("settings-users-auto-now") } else { t!("settings-users-auto-no-longer") };
+                admin(kit, &k, &auto_login_step(&n, on_now), success, None, |me, _| me.read());
+            })
+        });
+        line(t!("settings-users-auto-login")).sub(t!("settings-users-keyring-locked")).control(sw).key(key).node(kit)
+    }
+
+    fn password_form(&self, name: &str, mine: bool) -> Node<Msg> {
         let save = || on::<Users>(|me, k| me.save_password(k));
         let mut boxes = Vec::new();
         if mine {
-            boxes.push(entry(self.now.clone(), t!("settings-users-current-password"), |t| on::<Users>(move |me, _| me.now = t.clone()))
-                .secret().key(format!("users:now:{name}")).grab(self.turn));
+            boxes.push(secret_entry(&self.now, t!("settings-users-current-password"), |t| on::<Users>(move |me, _| me.now = Zeroizing::new(t.to_string())))
+                .key(format!("users:now:{name}")).grab(self.turn));
         }
-        let mut one = entry(self.one.clone(), t!("settings-users-new-password"), |t| on::<Users>(move |me, _| me.one = t.clone()))
-            .secret().key(format!("users:one:{name}"));
+        let mut one = secret_entry(&self.one, t!("settings-users-new-password"), |t| on::<Users>(move |me, _| me.one = Zeroizing::new(t.to_string())))
+            .key(format!("users:one:{name}"));
         if !mine {
             one = one.grab(self.turn);
         }
         boxes.push(one);
-        boxes.push(entry(self.two.clone(), t!("settings-users-again"), |t| on::<Users>(move |me, _| me.two = t.clone()))
-            .secret().key(format!("users:two:{name}")).on_submit(save()));
+        boxes.push(secret_entry(&self.two, t!("settings-users-again"), |t| on::<Users>(move |me, _| me.two = Zeroizing::new(t.to_string())))
+            .key(format!("users:two:{name}")).on_submit(save()));
         let buttons = row(vec![
-
             word_button(t!("settings-users-save")).spoken(t!("settings-users-save-new")).on_press(save()),
-            button("window-close-symbolic", t!("settings-users-cancel")).on_press(on::<Users>(|me, _| me.close_password())),
+            button(crate::common::icons::CLOSE_ICON, t!("settings-users-cancel")).on_press(on::<Users>(|me, _| me.close_password())),
         ]).gap(8.0);
-
         column(vec![grid(160.0, boxes).gap(8.0), buttons]).gap(8.0).width(Length::Fill)
     }
 
     fn close_password(&mut self) {
         self.changing = None;
-        self.now.clear();
-        self.one.clear();
-        self.two.clear();
+        self.now.zeroize();
+        self.one.zeroize();
+        self.two.zeroize();
     }
 
     fn save_password(&mut self, kit: &mut Kit) {
@@ -391,7 +405,7 @@ impl Users {
         }
         self.close_password();
         let (k, new) = (key.clone(), a.clone());
-        admin(kit, &key, &["password", name.as_str()], t!("settings-users-password-changed"), Some(zeroize::Zeroizing::new(a.clone())), move |_, kit| {
+        admin(kit, &key, &["password", name.as_str()], t!("settings-users-password-changed"), Some(a.clone()), move |_, kit| {
             if mine {
                 rekey(kit, k, old, new);
             }
@@ -400,7 +414,9 @@ impl Users {
 
     fn picture(&mut self, kit: &mut Kit, name: String) {
         let key = person_key(&name);
-        let Some(bus) = kit.session_for(&key) else { return };
+        if kit.session_for(&key).is_none() {
+            return;
+        }
         let globs = ["*.png", "*.PNG", "*.jpg", "*.JPG", "*.jpeg", "*.JPEG", "*.webp", "*.WEBP"];
         let ask = Ask {
             title: t!("settings-users-choose-picture").into(),
@@ -418,7 +434,7 @@ impl Users {
             });
             run::on_thread(move || fresh_png(&path), made);
         });
-        self.chooser = chooser::open(&bus, &kit.events, ask, chosen);
+        self.chooser = chooser::open(&kit.events, ask, chosen);
         kit.started(&key, self.chooser.is_some(), no_chooser());
     }
 
@@ -429,9 +445,8 @@ impl Users {
         let sent = kit.then::<Users, (Vec<u8>, Result<(bool, String), String>)>(move |me, kit, (data, res)| match res {
             Err(e) => kit.say(&key, &why(&e, t!("settings-users-picture-not-changed")), false, false),
             Ok((true, _)) => {
-                kit.say(&key, t!("settings-users-saved"), true, false);
+                kit.lit(&key);
                 if name == me.me {
-
                     kit.settle_quietly(&key, crate::common::files::write_whole(&home().join(".face"), &data),
                                        t!("settings-users-picture-not-shared"));
                 }
@@ -448,7 +463,6 @@ impl Users {
     fn add_form(&self, kit: &Kit) -> Node<Msg> {
         let full = entry(self.full.clone(), t!("settings-users-full-name"), |t| on::<Users>(move |me, _| {
             me.full = t.clone();
-
             if me.name.is_empty() || me.auto {
                 let first = t.split(' ').next().unwrap_or("").to_lowercase();
                 me.name = first.chars().filter(|c| c.is_ascii_lowercase() || c.is_ascii_digit()).take(32).collect();
@@ -459,13 +473,12 @@ impl Users {
             me.auto = t.is_empty();
             me.name = t.clone();
         })).key("users:name");
-        let pw = entry(self.pw.clone(), t!("settings-users-password"), |t| on::<Users>(move |me, _| me.pw = t.clone()))
-            .secret().key("users:pw");
+        let pw = secret_entry(&self.pw, t!("settings-users-password"), |t| on::<Users>(move |me, _| me.pw = Zeroizing::new(t.to_string())))
+            .key("users:pw");
         let adm = switch(self.admin, t!("settings-users-administrator"), |v| on::<Users>(move |me, _| me.admin = v));
-        let add = button("list-add-symbolic", t!("settings-users-add-this")).on_press(on::<Users>(|me, k| me.add(k)));
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-users-add-this")).on_press(on::<Users>(|me, k| me.add(k)));
         let form = grid(220.0, vec![full, name, pw]).gap(8.0);
-        group(t!("settings-users-add-someone")).icon("list-add-symbolic")
-            .about(t!("settings-users-add-about"))
+        group(t!("settings-users-add-someone")).icon(crate::common::icons::ADD_ICON)
             .rows(vec![line(t!("settings-users-new-account"))
                 .control(add).below(form).key(ADD_KEY).node(kit),
                 line(t!("settings-users-administrator")).control(adm).node(kit)])
@@ -490,10 +503,10 @@ impl Users {
         let f = self.full.trim().to_string();
         let f = if f.is_empty() { n.clone() } else { f };
         let yes = if self.admin { "yes" } else { "no" };
-        admin(kit, ADD_KEY, &["add", n.as_str(), f.as_str(), yes], t!("settings-users-added"), Some(zeroize::Zeroizing::new(p.clone())), |me, _| {
+        admin(kit, ADD_KEY, &["add", n.as_str(), f.as_str(), yes], "", Some(p.clone()), |me, _| {
             me.full.clear();
             me.name.clear();
-            me.pw.clear();
+            me.pw.zeroize();
             me.admin = false;
             me.auto = false;
             me.read();
@@ -508,57 +521,55 @@ impl Users {
             l = l.sub(t!("settings-users-could-not-move"));
         }
         if !on_now && !self.moving {
-            l = l.control(button("document-send-symbolic", t!("settings-users-move-keyring")).on_press(on::<Users>(|me, _| {
-                me.open_keyring(String::new(), Vec::new());
+            l = l.control(button(crate::common::icons::MOVE_ICON, t!("settings-users-move-keyring")).on_press(on::<Users>(|me, _| {
+                me.open_keyring(Zeroizing::default(), Vec::new());
             })));
         }
         if self.asking {
             l = l.below(self.keyring_form());
         }
         group(t!("settings-users-saved-logins")).icon("dialog-password-symbolic")
-            .about(t!("settings-users-keyring-about"))
             .rows(vec![l.node(kit)])
             .grows()
             .node(kit)
     }
 
-    fn open_keyring(&mut self, login: String, shut: Vec<String>) {
+    fn open_keyring(&mut self, login: Zeroizing<String>, shut: Vec<String>) {
         self.asking = true;
         self.login = login;
-        self.extra = vec![String::new(); shut.len()];
+        self.extra = vec![Zeroizing::default(); shut.len()];
         self.shut = shut;
         self.turn += 1;
     }
 
     fn close_keyring(&mut self) {
         self.asking = false;
-        self.login.clear();
+        self.login.zeroize();
         self.shut.clear();
         self.extra.clear();
     }
 
     fn keyring_form(&self) -> Node<Msg> {
         let go = || on::<Users>(|me, k| me.go_ahead(k));
-        let mut pw = entry(self.login.clone(), t!("settings-users-your-password"), |t| on::<Users>(move |me, _| me.login = t.clone()))
-            .secret().key("users:login").on_submit(go());
+        let mut pw = secret_entry(&self.login, t!("settings-users-your-password"), |t| on::<Users>(move |me, _| me.login = Zeroizing::new(t.to_string())))
+            .key("users:login").on_submit(go());
         if self.shut.is_empty() {
             pw = pw.grab(self.turn);
         }
         let top = row(vec![
             pw,
             word_button(t!("settings-users-go-ahead")).on_press(go()),
-            button("window-close-symbolic", t!("settings-users-cancel")).on_press(on::<Users>(|me, _| me.close_keyring())),
+            button(crate::common::icons::CLOSE_ICON, t!("settings-users-cancel")).on_press(on::<Users>(|me, _| me.close_keyring())),
         ]).gap(8.0);
-
         let mut stack = vec![top];
         for (i, label) in self.shut.iter().enumerate() {
-            let mut e = entry(self.extra.get(i).cloned().unwrap_or_default(), t!("settings-users-password-for", name = label),
+            let mut e = secret_entry(self.extra.get(i).map_or("", |x| x.as_str()), t!("settings-users-password-for", name = label),
                               move |t| on::<Users>(move |me, _| {
                                   if let Some(x) = me.extra.get_mut(i) {
-                                      *x = t.clone();
+                                      *x = Zeroizing::new(t.to_string());
                                   }
                               }))
-                .secret().key(format!("users:shut:{i}")).on_submit(go());
+                .key(format!("users:shut:{i}")).on_submit(go());
             if i == 0 {
                 e = e.grab(self.turn);
             }
@@ -573,7 +584,7 @@ impl Users {
             kit.say(KEYRING_KEY, t!("settings-users-your-password-please"), false, false);
             return;
         }
-        let extra: Vec<String> = self.extra.iter().filter(|t| !t.is_empty()).cloned().collect();
+        let extra: Vec<Zeroizing<String>> = self.extra.iter().filter(|t| !t.is_empty()).cloned().collect();
         self.close_keyring();
         self.moving = true;
         kit.say(KEYRING_KEY, t!("settings-users-copying"), true, true);
@@ -585,7 +596,7 @@ impl Users {
             match done {
                 Ok(copied) => kit.say(KEYRING_KEY, &t!("settings-users-copied", n = copied), true, false),
                 Err(keyring::Stopped::Shut(left)) => {
-                    kit.say(KEYRING_KEY, &t!("settings-users-nothing-moved", n = left.len(), names = left.join(", ")), false, false);
+                    kit.say(KEYRING_KEY, &t!("settings-users-nothing-moved", n = left.len(), names = crate::common::words_list::names(&left)), false, false);
                     page.open_keyring(login, left);
                 }
                 Err(keyring::Stopped::Failed(e)) => kit.say(KEYRING_KEY, &e, false, false),
@@ -611,39 +622,36 @@ impl Page for Users {
     fn keywords(&self) -> &'static str {
         t!("settings-users-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-users-help")
-    }
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let (words, _) = sum_up(&self.everyone, &self.me);
         let mut items = vec![headline(words)];
-
         let mut people: Vec<&Person> = self.everyone.iter().collect();
         people.sort_by_key(|u| u.name != self.me);
         items.extend(people.into_iter().map(|u| self.person(kit, u)));
-
         if self.everyone.is_empty() {
             let top = row(vec![face(None), line(t!("settings-users-looking-accounts")).node(kit).width(Length::Fill)]).gap(12.0);
             items.push(group(t!("settings-users-people")).icon("avatar-default-symbolic")
                 .rows(vec![top, line(t!("settings-users-administrator")).sub(t!("settings-users-looking")).node(kit)]).node(kit));
         }
+        items.extend(self.fingers.card(kit));
         items.push(self.add_form(kit));
         items.push(self.keyring_card(kit));
         page(kit, self.title(), self.help(), items)
     }
-    fn shown(&mut self, _kit: &mut Kit) {
+    fn shown(&mut self, kit: &mut Kit) {
         self.read();
+        self.fingers.look(kit);
     }
-    fn hidden(&mut self, _kit: &mut Kit) {
+    fn hidden(&mut self, kit: &mut Kit) {
+        self.fingers.leave(kit);
         self.close_password();
         self.close_keyring();
-        self.pw.clear();
+        self.pw.zeroize();
     }
 }
 
 #[cfg(test)]
 impl Users {
-
     pub(crate) fn made_up() -> Users {
         let person = |name: &str, full: &str, uid: u32, admin: bool| Person { name: name.into(), full: full.into(), uid, admin };
         Users { everyone: vec![person("john", "John Smith", 1000, true), person("jane", "Jane Smith", 1001, false)],
@@ -654,7 +662,47 @@ impl Users {
 #[cfg(test)]
 mod tests {
     use super::*;
+
     use crate::toolkit::theme::Theme;
+
+    fn left_in(typed: &Zeroizing<String>) -> (*const u8, usize) {
+        (typed.as_ptr(), typed.len())
+    }
+
+    fn all_zero((at, len): (*const u8, usize)) -> bool {
+        // SAFETY: the buffer is still owned by the page's string, which only emptied it.
+        unsafe { std::slice::from_raw_parts(at, len) }.iter().all(|b| *b == 0)
+    }
+
+    #[test]
+    fn every_password_typed_here_is_wiped_when_it_goes() {
+        let mut users = Users::made_up();
+        users.now = Zeroizing::new("old-pass-john".into());
+        users.one = Zeroizing::new("new-pass-john".into());
+        users.two = Zeroizing::new("new-pass-john".into());
+        users.login = Zeroizing::new("login-pass-john".into());
+        let seen = [left_in(&users.now), left_in(&users.one), left_in(&users.two), left_in(&users.login)];
+        users.close_password();
+        users.close_keyring();
+        assert!(seen[..3].iter().all(|s| all_zero(*s)), "the password form left its bytes in memory");
+        assert!(all_zero(seen[3]), "the keyring form left its bytes in memory");
+    }
+
+    #[test]
+    fn the_keyring_secret_lends_the_password_bytes() {
+        let password = Zeroizing::new("login-pass-john".to_string());
+        let session = OwnedObjectPath::try_from("/org/freedesktop/secrets/session/s1").unwrap();
+        let (_, _, bytes, _) = secret_for(&session, &password);
+        assert_eq!(bytes.as_ptr(), password.as_ptr());
+    }
+
+    #[test]
+    fn the_boxes_hand_over_secret_text() {
+        let src = include_str!("users.rs");
+        let code = src.split("\n#[cfg(test)]").next().unwrap();
+        assert!(!code.contains(".secret()"), "a plain entry made secret");
+        assert_eq!(code.matches("secret_entry(").count(), 6, "the six boxes");
+    }
 
     #[test]
     fn the_pictures_folder_is_named_and_never_looked_for() {
@@ -665,8 +713,24 @@ mod tests {
     use crate::toolkit::ui::Ui;
     use crate::toolkit::widget::card;
 
+    #[test]
+    fn automatic_login_shows_on_for_that_person_alone() {
+        let users = Users { starts_for: Some("jane".into()), ..Users::made_up() };
+        assert!(users.starts_now("jane") && !users.starts_now("john"));
+        assert!(!Users::made_up().starts_now("john"));
+    }
+
+    #[test]
+    fn the_automatic_login_switch_sends_on_and_off_to_the_helper() {
+        assert_eq!(auto_login_step("jane", true), ["auto-login-on", "jane"]);
+        assert_eq!(auto_login_step("jane", false), ["auto-login", "jane", "no"]);
+        let shipped = crate::common::shipped_policy::actions(crate::common::shipped_policy::POLICY);
+        let action = shipped.iter().find(|a| a.step.as_deref() == Some("auto-login-on")).expect("its own action");
+        assert_eq!((action.id.as_str(), action.allow_active.as_str()), ("org.trindle.admin.auto-login-on", "auth_admin"));
+    }
+
     fn form() -> Ui<Msg> {
-        let users = Users { now: "old-password".into(), one: "john-smith-17".into(), two: "john-smith-17".into(), ..Users::made_up() };
+        let users = Users { now: Zeroizing::new("old-password".into()), one: Zeroizing::new("john-smith-17".into()), two: Zeroizing::new("john-smith-17".into()), ..Users::made_up() };
         let mut ui = Ui::new(column(vec![card(users.password_form("john", true))]).padding(24.0), Theme::new(false, "#fbc711"));
         ui.lay_at(760, 180);
         ui

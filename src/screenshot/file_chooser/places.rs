@@ -1,4 +1,4 @@
-//! The places down the left of the chooser: the usual folders, bookmarks and drives.
+//! The places down the left of the chooser.
 
 use std::path::{Path, PathBuf};
 

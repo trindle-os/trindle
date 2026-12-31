@@ -1,7 +1,4 @@
-//! Games: what helps Steam games run well that Steam itself does not set.
-//! A larger sound buffer, a second drive for games, and the kernel's
-//! slowing of split-lock programs (common/games.rs), and the game controllers
-//! (pads.rs), which share the page.
+//! Games.
 
 mod steam;
 
@@ -15,19 +12,16 @@ use crate::toolkit::widget::{button, remove, switch, Node};
 const SOUND: &str = "games:sound";
 const SPLIT: &str = "games:split-lock";
 const DRIVE: &str = "games:drive";
-
 const STEAM_LOOK_EVERY: u32 = 3;
 
 #[derive(Default)]
 pub struct Games {
     pub(super) pads: Pads,
     sound: bool,
-
     split: Option<bool>,
     drives: Vec<Drive>,
     busy: bool,
     steam: steam::Steam,
-
     looks: u32,
 }
 
@@ -43,6 +37,7 @@ impl Games {
     fn look(&mut self) {
         self.sound = games::sound_fix_on();
         self.split = games::split_lock_off();
+        self.steam.flatpak = crate::common::flatpak_on::installed();
         self.look_steam();
     }
 
@@ -94,8 +89,10 @@ impl Games {
     }
 
     fn use_drive(&mut self, kit: &mut Kit, uuid: String) {
-        self.admin(kit, DRIVE, &["games-drive", &uuid], t!("settings-games-drive-done"), |_, k| {
-
+        self.admin(kit, DRIVE, &["games-drive", &uuid], t!("settings-games-drive-done"), |me, k| {
+            if !me.steam.flatpak {
+                return;
+            }
             let back = k.settles_quietly::<Games, String, Raw>(DRIVE, t!("settings-games-drive-steam-failed"), |_, _, _: Option<String>| {});
             let argv = games::steam_reach();
             let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
@@ -113,7 +110,7 @@ impl Games {
         let title = t!("settings-games-drive-name", name = name, size = size(d.bytes), fs = d.fs.as_str());
         let wait = crate::common::ui::wait_while(self.busy);
         if d.games {
-            let stop = remove("list-remove-symbolic", t!("settings-games-drive-stop")).key(format!("games-stop:{}", d.uuid))
+            let stop = remove(crate::common::icons::REMOVE_ICON, t!("settings-games-drive-stop")).key(format!("games-stop:{}", d.uuid))
                 .off_because(wait).on_press(on::<Games>(|me, kit| me.forget_drive(kit)));
             return line(title).key(key).sub(t!("settings-games-drive-in-use", place = games::DRIVE_DIR)).control(stop).node(kit);
         }
@@ -138,7 +135,6 @@ impl Games {
             rows.push(line(t!("settings-games-split")).key(SPLIT).control(split).node(kit));
         }
         group(t!("settings-games-smooth")).icon("input-gaming-symbolic")
-            .about(format!("{} {} {}", t!("settings-games-smooth-about"), t!("settings-games-sound-sub"), t!("settings-games-split-sub")))
             .span(5, 7)
             .rows(rows)
             .node(kit)
@@ -150,7 +146,6 @@ impl Games {
             rows.push(line(t!("settings-games-drive-none")).key(DRIVE).node(kit));
         }
         group(t!("settings-games-drive-title")).icon("drive-harddisk-symbolic")
-            .about(format!("{} {} {}", t!("settings-games-drive-about"), t!("settings-games-drive-steam"), t!("settings-games-drive-steam-sub")))
             .span(5, 7)
             .rows(rows)
             .grows()
@@ -159,9 +154,8 @@ impl Games {
 }
 
 impl Games {
-
     fn steam_look_due(&self) -> bool {
-        self.looks % STEAM_LOOK_EVERY == 0 && self.pads.has_steam_games()
+        self.looks % STEAM_LOOK_EVERY == 0 && self.steam.flatpak && self.pads.has_steam_games()
     }
 }
 
@@ -177,9 +171,6 @@ impl Page for Games {
     }
     fn keywords(&self) -> &'static str {
         t!("settings-games-keywords")
-    }
-    fn help(&self) -> &'static str {
-        t!("settings-games-help")
     }
     fn shown(&mut self, kit: &mut Kit) {
         self.look();
@@ -204,24 +195,23 @@ impl Page for Games {
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
         if self.pads.current().is_none() {
-            let items = vec![headline(t!("settings-games-top").to_string()), self.pads.none_card(kit), self.smooth_card(kit), self.drive_card(kit), self.steam_card(kit)];
+            let items = vec![self.pads.none_card(kit), self.smooth_card(kit), self.drive_card(kit), self.steam_card(kit)];
             return page(kit, self.title(), self.help(), items);
         }
         let mut right = vec![self.pads.profiles_card(kit), self.pads.picture_card(kit), self.pads.quick_card(kit)];
         right.extend(self.pads.other_card(kit));
         right.extend([self.smooth_card(kit), self.drive_card(kit), self.steam_card(kit)]);
-        page_split(kit, self.title(), self.help(), vec![headline(self.pads.tell())], vec![self.pads.buttons_card(kit)], right)
+        page_split(kit, self.title(), self.help(), self.pads.tell().map(headline).into_iter().collect(), vec![self.pads.buttons_card(kit)], right)
     }
 }
 
 #[cfg(test)]
 impl Games {
-
     pub(crate) fn made_up() -> Games {
         let drive = |uuid: &str, fs: &str, label: &str, games| Drive { uuid: uuid.into(), fs: fs.into(), label: label.into(), bytes: 1_000_204_886_016, games };
         Games { pads: Pads::made_up(), sound: false, split: Some(false), busy: false,
                 drives: vec![drive("2222-aaaa", "ext4", "Games", true), drive("3333-bbbb", "ntfs", "Windows", false)],
-                steam: steam::Steam::default(), looks: 0 }
+                steam: steam::Steam { flatpak: true, ..Default::default() }, looks: 0 }
     }
 }
 
@@ -245,10 +235,11 @@ mod idle {
 
 #[cfg(test)]
 mod show_the_minimum {
-    const KEPT: [&str; 12] = [
-        "settings-ai-only-read-short", "settings-audio-bt-silent-about", "settings-audio-failed-about", "settings-bluetooth-hard-line-sub",
-        "settings-default-apps-none-installed", "settings-display-nvidia-about", "settings-display-relative", "settings-games-drive-in-use",
-        "settings-games-steam-open-sub", "settings-games-game-sub", "settings-network-not-reachable-sub", "settings-network-shared-sub",
+    const KEPT: [&str; 10] = [
+        "settings-ai-only-read-short", "settings-audio-bt-silent-about", "settings-audio-failed-about",
+        "settings-default-apps-none-installed", "settings-display-relative", "settings-games-drive-in-use",
+        "settings-games-steam-open-sub", "settings-games-game-sub", "settings-network-shared-sub",
+        "settings-display-refused-change",
     ];
 
     #[test]

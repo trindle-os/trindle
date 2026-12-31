@@ -8,9 +8,6 @@
 settings-default-apps-title = 既定のアプリ
 # Words a person might type into the Settings search to find the default apps page; separate them with spaces.
 settings-default-apps-keywords = ブラウザ メール 電子メール ファイル 写真 画像 音楽 動画 pdf カレンダー 開く ターミナル browser mail email files pictures music video calendar terminal
-# Introduction under the heading of the default apps page, and the words behind the page i.
-settings-default-apps-help = Webリンク、メール、写真、カレンダーなどを開くプログラムを選びます。ターミナルは ~/.config/xdg-terminals.list で選びます。選んでいないときは、インストール済みの最初のものを使います。
-
 ## Kinds of file
 
 # Name of a kind of thing to open, as the heading of a line and the name of its list on the default apps page.
@@ -54,17 +51,10 @@ settings-default-apps-kind-calendar-in-sentence = カレンダー
 
 # Title of a card on the default apps page.
 settings-default-apps-card-internet = インターネット
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-internet-about = Webリンク、メールアドレス、カレンダーの招待を開くプログラムを選びます。
 # Title of a card on the default apps page.
 settings-default-apps-card-files = ファイルとドキュメント
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-files-about = フォルダ、テキストファイル、PDFドキュメントを開くプログラムを選びます。
 # Title of a card on the default apps page.
 settings-default-apps-card-media = 写真とサウンド
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-media-about = 写真、音楽、動画を開くプログラムを選びます。
-
 ## Page
 
 # Sentence at the top of the page when every kind has a program; { $web } is the program that opens web links.
@@ -74,10 +64,10 @@ settings-default-apps-all-set = すべてに開くプログラムがあります
 # Sentence at the top of the page when one kind has no program chosen; { $kind } is its name in lower case.
 settings-default-apps-one-missing = { $kind }を開くプログラムを選んでください。
 # Sentence at the top of the page when several kinds have no program chosen; { $kinds } is their names as a list joined with "or".
-settings-default-apps-many-missing = { $kinds }を開くプログラムがまだ選ばれていません。
+settings-default-apps-many-missing = { $kinds }を開くプログラムが選ばれていません。
 # Small words under a kind that no installed program can open.
-settings-default-apps-none-installed = これを開けるプログラムは、まだインストールされていません。
+settings-default-apps-none-installed = 開けるプログラムがインストールされていません
 # First choice in a list when no program is chosen for that kind yet.
-settings-default-apps-not-chosen = まだ選んでいません
-# Said in green under a kind's list after the choice was kept.
+settings-default-apps-not-chosen = 未選択
+# Said under a kind's list after the choice was kept.
 settings-default-apps-saved = 保存しました

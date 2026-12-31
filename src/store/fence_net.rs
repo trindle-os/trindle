@@ -1,15 +1,7 @@
-//! The optional limit on the network for AI programs (an advanced switch on
-//! Settings, AI programs, off by default). With it on, the fence has no
-//! network of its own. Its only way out is a small proxy that runs outside,
-//! in the process that started the fence, on a socket bound into it; a
-//! stand-in inside the fence listens on 127.0.0.1:3128 and hands each
-//! connection to that socket. The proxy makes a connection only for a
-//! `CONNECT host:443` to a host on the person's list, looks the name up
-//! itself (so the program makes no name lookups of its own that could carry
-//! data out) and refuses any answer that points into this computer or its
-//! network. Nothing else gets out: no other port, no address numbers, no
-//! plain http.
+//! The optional limit on the network for AI programs (an advanced switch on Settings, AI programs, off by default).
 
+use crate::common::within::Until;
+use crate::toolkit::t;
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream, ToSocketAddrs};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -19,7 +11,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub const PROXY_PORT: u16 = 3128;
-
 const MOST: usize = 64;
 const HEAD_MAX: usize = 8192;
 
@@ -27,7 +18,6 @@ const HEAD_MAX: usize = 8192;
 pub struct Policy {
     pub hosts: Vec<String>,
     pub ports: Vec<u16>,
-
     #[cfg(test)]
     pub allow_local: bool,
 }
@@ -69,6 +59,8 @@ pub fn is_local(ip: &IpAddr) -> bool {
     }
 }
 
+const HEAD_WITHIN: Duration = Duration::from_secs(15);
+
 pub type Resolver = Arc<dyn Fn(&str, u16) -> Vec<SocketAddr> + Send + Sync>;
 
 pub fn serve(listener: UnixListener, policy: Policy, resolver: Option<Resolver>) {
@@ -93,11 +85,10 @@ fn refuse(conn: &mut UnixStream, code: &str, why: &str) {
 }
 
 fn one(mut conn: UnixStream, policy: &Policy, resolve: &Resolver) -> std::io::Result<()> {
-    conn.set_read_timeout(Some(Duration::from_secs(15)))?;
-    let mut reader = BufReader::new(conn.try_clone()?);
+    let line = conn.try_clone()?;
+    let mut reader = BufReader::new(Until::new(&line, HEAD_WITHIN));
     let mut first = String::new();
     reader.by_ref().take(HEAD_MAX as u64).read_line(&mut first)?;
-
     let mut seen = first.len();
     let mut ended = false;
     while seen <= HEAD_MAX && !ended {
@@ -107,30 +98,29 @@ fn one(mut conn: UnixStream, policy: &Policy, resolve: &Resolver) -> std::io::Re
         ended = n == 0 || l == "\r\n" || l == "\n";
     }
     if !ended {
-        refuse(&mut conn, "431 Request Header Fields Too Large", "That request head is too long.");
+        refuse(&mut conn, "431 Request Header Fields Too Large", t!("store-fence-head-long"));
         return Ok(());
     }
     let mut words = first.split_whitespace();
     let (Some("CONNECT"), Some(target), Some(version)) = (words.next(), words.next(), words.next()) else {
-        refuse(&mut conn, "405 Method Not Allowed", "This computer's fence lets AI programs use secure (https) connections to listed hosts only.");
+        refuse(&mut conn, "405 Method Not Allowed", t!("store-fence-https-only"));
         return Ok(());
     };
     let Some((host, port)) = target.rsplit_once(':').and_then(|(h, p)| Some((h, p.parse::<u16>().ok()?))) else {
-        refuse(&mut conn, "400 Bad Request", "That is not a host and port.");
+        refuse(&mut conn, "400 Bad Request", t!("store-fence-bad-target"));
         return Ok(());
     };
     if !version.starts_with("HTTP/1.") || !host_allowed(&policy.hosts, host) || !policy.ports.contains(&port) {
-        refuse(&mut conn, "403 Forbidden", &format!("{host} is not on the list of hosts AI programs may reach. Add it in Settings, AI programs."));
+        refuse(&mut conn, "403 Forbidden", &t!("store-fence-host-refused", host = host));
         return Ok(());
     }
     let addrs: Vec<SocketAddr> = resolve(host, port).into_iter().filter(|a| policy.local_ok() || !is_local(&a.ip())).collect();
     let Some(out) = addrs.iter().find_map(|a| TcpStream::connect_timeout(a, Duration::from_secs(10)).ok()) else {
-        refuse(&mut conn, "502 Bad Gateway", &format!("{host} could not be reached."));
+        refuse(&mut conn, "502 Bad Gateway", &t!("store-fence-host-unreachable", host = host));
         return Ok(());
     };
     conn.set_read_timeout(None)?;
     conn.write_all(b"HTTP/1.1 200 Connection established\r\n\r\n")?;
-
     let buffered = reader.buffer().to_vec();
     let mut out_w = out.try_clone()?;
     out_w.write_all(&buffered)?;
@@ -220,6 +210,20 @@ mod tests {
         one(theirs, &policy, &resolver).unwrap();
         let got = writer.join().unwrap();
         assert!(got.starts_with("HTTP/1.1 431"), "{got}");
+        assert!(got.ends_with(&format!("{}\n", t!("store-fence-head-long"))), "{got}");
+    }
+
+    #[test]
+    fn refusals_say_the_words_from_the_language_files() {
+        let (mut ours, theirs) = UnixStream::pair().unwrap();
+        let policy = Policy { hosts: vec![], ports: vec![443], allow_local: false };
+        let resolver: Resolver = Arc::new(|_, _| vec![]);
+        ours.write_all(b"CONNECT other.example.com:443 HTTP/1.1\r\n\r\n").unwrap();
+        one(theirs, &policy, &resolver).unwrap();
+        let mut got = String::new();
+        ours.read_to_string(&mut got).unwrap();
+        assert!(got.ends_with(&format!("{}\n", t!("store-fence-host-refused", host = "other.example.com"))), "{got}");
+        assert!(!got.contains("this") && !got.contains("your"), "{got}");
     }
 
     fn ask(socket: &Path, request: &str) -> String {
@@ -267,7 +271,6 @@ mod tests {
             let got = ask(&a, &req);
             assert!(got.starts_with("HTTP/1.1 4") || got.starts_with("HTTP/1.1 5"), "{what}: {got}");
         }
-
         policy.allow_local = false;
         std::thread::spawn({ let (l, p, r) = (UnixListener::bind(&b).unwrap(), policy, resolver); move || serve(l, p, Some(r)) });
         let got = ask(&b, &connect("listed.example.com", port));

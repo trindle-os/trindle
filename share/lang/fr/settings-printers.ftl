@@ -1,10 +1,10 @@
 # machine translated (French), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = Aucune imprimante pour le moment. Celles que Trindle trouve sur votre réseau sont listées ci-dessous.
+settings-printers-sum-none = Aucune imprimante pour l'instant. Les imprimantes trouvées sur le réseau sont listées ci-dessous.
 
 # Sentence at the top of the page when the printer used first is paused.
-settings-printers-sum-paused = { $name } est en pause, rien n'y sera donc imprimé pour le moment.
+settings-printers-sum-paused = { $name } est en pause, rien n'y est donc imprimé pour l'instant.
 
 # Sentence at the top of the page when the printer used first is printing.
 settings-printers-sum-printing = { $name } imprime.
@@ -16,10 +16,10 @@ settings-printers-sum-ready = Prêt à imprimer sur { $name }.
 settings-printers-sum-state = { $name } est { $state }.
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } est configurée, mais vous n'avez pas choisi d'imprimante par défaut.
+settings-printers-sum-one-unchosen = { $name } est configurée, mais aucune imprimante par défaut n'est choisie.
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = { $n } imprimantes sont configurées, mais vous n'avez pas choisi d'imprimante par défaut.
+settings-printers-sum-many-unchosen = { $n } imprimantes sont configurées, mais aucune imprimante par défaut n'est choisie.
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = Ce travail n'existe plus.
@@ -28,7 +28,7 @@ settings-printers-bad-job = Ce travail n'existe plus.
 settings-printers-cancelled = Annulé
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = La vérification a échoué.
+settings-printers-lpstat-failed = Impossible de vérifier les imprimantes. Réessayer.
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = Le service d'impression ne fonctionne pas ou est inaccessible.
@@ -67,15 +67,10 @@ settings-printers-job = Travail { $number } sur { $printer }
 settings-printers-job-sub = { $user }, { $size }, { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = Annuler ce travail
+settings-printers-cancel-job = Arrêter l'impression
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = Travaux d'impression
-
-# Help text (i button) of the Print jobs card.
-# SAFETY: needs a human review before it ships
-settings-printers-jobs-about = Tous les travaux en attente d'impression, sur n'importe quelle imprimante. Trindle met la liste à jour toutes les quelques secondes tant que cette page est ouverte. Les pages déjà imprimées ne peuvent pas être annulées.
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS ne répond pas
@@ -102,14 +97,13 @@ settings-printers-state-printing = Impression
 settings-printers-default-state = Par défaut, { $state }
 
 # Tip of the star button that makes a printer the one used first.
-settings-printers-make-default = Définir comme imprimante par défaut
+settings-printers-make-default = Définir par défaut
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = Imprimer une page de test
+settings-printers-test-page = Page de test
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = Retirer cette imprimante
+settings-printers-remove = Retirer l'imprimante
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = La recherche demande cups-filters
@@ -118,7 +112,7 @@ settings-printers-needs-filters = La recherche demande cups-filters
 settings-printers-install-filters = Pour l'installer, exécutez : sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = Ajouter cette imprimante
+settings-printers-add-found = Ajouter l'imprimante
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = Rien de nouveau trouvé
@@ -127,7 +121,7 @@ settings-printers-nothing-new = Rien de nouveau trouvé
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = L'ajouter
+settings-printers-add-it = Ajouter l'imprimante
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = Ajouter par adresse
@@ -135,20 +129,14 @@ settings-printers-by-address = Ajouter par adresse
 # Heading of the card for adding printers.
 settings-printers-add-card = Ajouter une imprimante
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle cherche d'abord les imprimantes qui s'annoncent d'elles-mêmes, puis interroge chaque appareil du réseau tour à tour. L'imprimante doit être allumée et sur le même réseau. Certaines imprimantes ne s'annoncent pas, et certains réseaux ne transmettent pas l'annonce. Dans ce cas, ajoutez l'imprimante par son adresse, par exemple 192.168.1.50. Vous trouverez l'adresse sur l'écran de l'imprimante elle-même, dans les réglages réseau.
-
 # Name of the page in the list of settings pages.
 settings-printers-title = Imprimantes
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = imprimante imprimer scanner numériseur
 
-# Help text at the top of the page.
-settings-printers-help = Trindle trouve tout seul les imprimantes de votre réseau. Pour en utiliser une, appuyez sur Ajouter cette imprimante à côté d'elle.
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = L'impression n'est pas installée sur cet ordinateur.
+settings-printers-top-not-installed = L'impression n'est pas installée.
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = Recherche…
@@ -160,7 +148,7 @@ settings-printers-top-silent = Trindle ne peut pas joindre le service d'impressi
 settings-printers-printing = Impression
 
 # Help text (i button) of that card.
-settings-printers-printing-about = L'impression demande CUPS, qui n'est pas sur cet ordinateur. Une fois installé, Trindle trouve tout seul les imprimantes de votre réseau.
+settings-printers-printing-about = L'impression demande CUPS, qui n'est pas installé. Une fois installé, Trindle trouve tout seul les imprimantes du réseau.
 
 # Line in that card.
 settings-printers-unavailable = L'impression n'est pas disponible
@@ -180,15 +168,11 @@ settings-printers-none = Aucune imprimante pour le moment
 # Heading of the card that lists the printers.
 settings-printers-card = Imprimantes
 
-# Help text (i button) of the Printers card.
-# SAFETY: needs a human review before it ships
-settings-printers-card-about = Toutes les imprimantes configurées sur cet ordinateur. Votre compte doit être dans le groupe lpadmin pour faire des changements.
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = Par exemple : 1-3, 5
+printers-bad-range = Utiliser des numéros de page, par exemple 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = De 1 à 99 copies.
+printers-bad-copies = Utiliser de 1 à 99 copies
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = Un côté
@@ -221,17 +205,16 @@ printers-orientation-portrait = Portrait
 printers-orientation-landscape = Paysage
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = Action non autorisée. Votre compte doit être dans le groupe lpadmin. Ensuite, déconnectez-vous puis reconnectez-vous.
+printers-not-allowed = Non autorisé. Le compte doit faire partie du groupe lpadmin. L'y ajouter, puis se déconnecter et se reconnecter.
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS a refusé.
+printers-refused = CUPS n'a pas accepté la demande.
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = Ce nom d'imprimante n'est pas autorisé.
+printers-bad-name = Ce nom d'imprimante n'est pas autorisé. En choisir un autre.
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = L'impression n'est pas installée sur cet ordinateur.
+printers-not-installed = L'impression n'est pas installée.
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } n'est plus configurée.
@@ -240,22 +223,28 @@ printers-gone = { $name } n'est plus configurée.
 printers-paused = { $name } est en pause.
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = L'envoi du document a pris trop de temps.
+printers-too-slow = L'envoi du document a pris trop de temps. Réessayer.
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle n'a pas pu annuler le travail.
+settings-printers-not-cancelled = Impossible d'annuler le travail. Réessayer.
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle n'a pas pu en faire l'imprimante par défaut.
+settings-printers-not-default = Impossible d'en faire l'imprimante par défaut. Réessayer.
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle n'a pas pu envoyer la page de test.
+settings-printers-not-sent = Impossible d'envoyer la page de test. Vérifier que l'imprimante est allumée, puis réessayer.
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle n'a pas pu supprimer l'imprimante.
+settings-printers-not-removed = Impossible de retirer l'imprimante. Réessayer.
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle n'a pas pu ajouter l'imprimante.
+settings-printers-not-added = Impossible d'ajouter l'imprimante. Vérifier qu'elle est allumée, puis réessayer.
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle n'a pas pu lire la liste des imprimantes.
+settings-printers-not-read = Impossible de lire la liste des imprimantes. Réessayer.
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = Document sans titre
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = Imprimante
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = Impossible d'imprimer. { $why }

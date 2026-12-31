@@ -1,4 +1,4 @@
-//! How a folder or a file is drawn outside Folders, as the ring shows what is pinned to it: read from what Folders keeps.
+//! How a folder or a file is drawn outside Folders, as the ring shows what is pinned to it.
 
 use std::ffi::OsString;
 use std::os::unix::ffi::{OsStrExt, OsStringExt};
@@ -13,9 +13,7 @@ use super::kinds::{icon_for, shown_name, Mime};
 const COLOURS: &str = "files-colours";
 
 pub struct Looks {
-
     pub icon: String,
-
     pub tint: Option<crate::toolkit::colour::Colour>,
     pub folder: bool,
 }
@@ -81,7 +79,6 @@ fn fits(thumb: &Path, path: &Path) -> bool {
     let Ok(png) = read_file(thumb) else { return false };
     let texts = texts(&png);
     let get = |key: &str| texts.iter().find(|(k, _)| k == key).map(|(_, v)| v.as_str());
-
     let mtime = get("Thumb::MTime").and_then(|t| t.split('.').next()).and_then(|t| t.parse::<i64>().ok());
     let size_ok = get("Thumb::Size").is_none_or(|s| s.parse::<u64>().ok() == Some(meta.len()));
     get("Thumb::URI") == Some(uri(path).as_str()) && mtime == Some(meta.mtime()) && size_ok
@@ -102,7 +99,6 @@ fn texts(png: &[u8]) -> Vec<(String, String)> {
         }
         if kind == b"tEXt" {
             if let Some(nul) = data.iter().position(|&b| b == 0) {
-
                 let latin = |b: &[u8]| b.iter().map(|&c| c as char).collect::<String>();
                 out.push((latin(&data[..nul]), latin(&data[nul + 1..])));
             }

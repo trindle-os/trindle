@@ -5,13 +5,13 @@
 # Window title, and the heading at the top of the Activity window.
 activity-title = Activity
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = About this page
+activity-about-page = About Activity
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Try again
 # Red words in place of the room when the computer could not be read at the first look.
 activity-cannot-read = Trindle couldn't check the computer's activity.
 # In place of the room when no program is running.
-activity-no-programs = No programs are running yet.
+activity-no-programs = No programs running
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Trindle can't show any programs until it can check the computer's activity.
 # Heading of the card that lists the programs.
@@ -28,11 +28,14 @@ activity-room-spoken = Program bubbles sized by memory use
 ## The longer words behind the i, one paragraph at a time (src/activity/mod.rs)
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = This shows what your computer is doing right now. Each program appears as a bubble inside the circle. Bigger bubbles mean more memory use. The fuller the circle, the more memory is in use.
+activity-help-1 = Activity shows what the computer is doing now. Each program appears as a bubble inside the circle. Bigger bubbles mean more memory use. The fuller the circle, the more memory is in use.
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = A program's bubble glows and pulses while it is working. Faster, brighter pulses mean more work. Cool colours mean little work, orange means heavy use, and red means full use. Each bar around the edge shows one thread, a part of the processor that handles work. Longer bars and warmer colours mean more work. When all the bars are long and red, the computer is working as hard as it can. The brightest bubble shows which program is doing the most work.
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-activity-help-3 = Click a bubble, or a program in the list, to see what it is doing in plain figures. You can also stop a program that has stopped responding. Press the stop button twice and Trindle asks the program to close. Anything you haven't saved in it may be lost. The two grey bubbles show everything else. Trindle desktop is the part that draws the screen, the ring, the tab and the wallpaper. Linux and other programs is Linux itself and the programs that look after the computer.
+activity-help-3 = Click a bubble, or a program in the list, to see what it is doing in plain figures. To stop a program that has stopped responding, press the stop button twice. Trindle then asks the program to close, and anything not saved in it may be lost. The two grey bubbles show everything else. Trindle desktop is the part that draws the screen, the ring, the tab and the wallpaper. Linux and other programs is Linux itself and the programs that look after the computer.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Click a bubble, or a program in the list, to see what it is doing in plain figures. To stop a program that has stopped responding, press the stop button twice. Trindle then asks the program to close, and anything not saved in it may be lost. The two grey bubbles show everything else. Trindle desktop is the part that draws the screen, the bar, the tab and the wallpaper. Linux and other programs is Linux itself and the programs that look after the computer.
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle counts memory carefully, the same way tools like smem do. Memory that two programs share is split between them, and memory moved out to the swap file is included, so nothing is counted twice or left out. The cards beside the picture show how full the memory, the processor, the disk and the swap file are. A ring only turns orange, then red, when it is nearly full.
 
@@ -45,13 +48,13 @@ activity-looking = Looking…
 # The sentence at the top when the computer could not be read at all.
 activity-unread = Trindle couldn't check the computer.
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = Your computer is working as hard as it can: { $a } is using { $threads }.
+activity-flat-out-one = The computer is working as hard as it can: { $a } is using { $threads }.
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = Your computer is working as hard as it can: { $a } and { $b } are using { $threads }.
+activity-flat-out-two = The computer is working as hard as it can: { $a } and { $b } are using { $threads }.
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Your computer is working as hard as it can on { $threads }. { $a } is the busiest.
+activity-flat-out-busiest = The computer is working as hard as it can on { $threads }. { $a } is the busiest.
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = Your computer is working as hard as it can on { $threads }.
+activity-flat-out = The computer is working as hard as it can on { $threads }.
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = Memory is nearly full. { $b } is using the most.
 # The sentence at the top when memory is nearly full, and no program is named.
@@ -67,9 +70,9 @@ activity-doing-most = { $a } is doing most of the work right now.
 # The sentence at the top when two programs are keeping the computer busy. $a and $b are their names.
 activity-two-keeping-busy = { $a } and { $b } are keeping the computer busy.
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } is working hard, but the computer has plenty to spare.
+activity-plenty-to-spare = { $a } is using the most processor time.
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
-activity-calm-memory-filling = The computer isn't doing much work, but memory use is rising. { $b } is using the most.
+activity-calm-memory-filling = The computer is idle, but memory use is rising. { $b } is using the most.
 # The sentence at the top when all is calm and nothing is working hard.
 activity-all-calm = No programs are working hard.
 # How many threads, as a phrase inside a sentence: all of them. $n is the number of threads.
@@ -110,7 +113,7 @@ activity-effort-resting = Idle
 # How hard a program is working, when it is working a little.
 activity-effort-little = Working a little
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = Working flat out
+activity-effort-flat-out = Working at full capacity
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Working hard
 # How long something has been running, when it is under a minute.
@@ -177,10 +180,12 @@ activity-stop-again = Click again to stop { $title }
 activity-stop = Stop { $title }
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } didn't respond, so Trindle forced it to quit
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 part
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } separate parts
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [one] { $n } part
+       *[other] { $n } separate parts
+    }
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = Running for
 # A card's fact: the name of the facts' heading for what a program is made of.
@@ -189,13 +194,11 @@ activity-made-of = Parts
 ## The four figure cards (src/activity/rings.rs)
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Can't read this yet.
+activity-ring-not-read = Can't be read yet
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } in use. Trindle itself uses { $ours }.
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = How busy { $threads } were in the last two minutes.
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } used and { $free } free.
+activity-disk-sentence = { $used } used and { $free } free
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = of { $amount }
 # Name of the disk card.
@@ -203,12 +206,10 @@ activity-disk = Disk
 # Name of the swap file card.
 activity-swap-file = Swap file
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } in use.
+activity-swap-sentence = { $used } in use
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Temperature
-# Sentence under the temperature figure.
-activity-temperature-sentence = Processor temperature
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = of 100°C
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = This computer has no swap file, so nothing is moved out of memory.
+activity-no-swap = The computer has no swap file, so nothing is moved out of memory.

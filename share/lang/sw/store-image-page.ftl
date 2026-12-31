@@ -15,7 +15,7 @@ store-image-files = Faili
 store-image-files-looking = Inatafuta faili zake…
 
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = Hakuna faili za kompyuta hii zilizoorodheshwa.
+store-image-files-none = Hakuna faili zilizoorodheshwa kwa kompyuta
 
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = Faili zake ziko kwenye tovuti yake.

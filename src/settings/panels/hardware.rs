@@ -1,14 +1,15 @@
-//! Hardware: the computer's devices by kind, and which of them lack a driver or firmware.
+//! Hardware.
 
 use crate::common::no_driver::{self, Device, Inventory, Kind, State};
 use crate::common::run::on_thread;
-use crate::settings::ui::{admin_step_secret, card, group, headline, help_link, line, loading, on, page, Kit, Msg, Page};
+use crate::settings::ui::{card, group, headline, help_link, line, loading, page, Kit, Msg, Page};
 use crate::toolkit::t;
-use crate::toolkit::widget::{banded_list, button, entry, row, word_button, Node};
-use trindle_shared::luks_chip::{refused_disk, REFUSED};
 use zeroize::Zeroizing;
+use crate::toolkit::widget::{banded_list, Node};
 
-const CHIP_KEY: &str = "hardware:chip";
+mod chip;
+mod qr;
+mod wifi_driver;
 
 fn kind_name(k: Kind) -> &'static str {
     match k {
@@ -54,56 +55,19 @@ fn device_line(kit: &Kit, d: &Device) -> Node<Msg> {
 #[derive(Default)]
 pub struct Hardware {
     inventory: Option<Inventory>,
-
-    chip: Option<String>,
-
-    asking: bool,
-    password: Zeroizing<String>,
+    chip: chip::Card,
+    secure: bool,
+    stick: bool,
+    wl_password: Zeroizing<String>,
+    wl_waiting: bool,
 }
 
 impl Hardware {
     fn read(&mut self, kit: &mut Kit) {
-        self.chip = refused_disk(std::path::Path::new(REFUSED), 0);
+        self.chip.read();
+        self.secure = crate::common::key_enrolment::secure_boot();
+        self.stick = crate::common::boot::from_stick();
         on_thread(no_driver::inventory, kit.then::<Hardware, _>(|me, _, inv: Inventory| me.inventory = Some(inv)));
-    }
-
-    fn close_chip(&mut self) {
-        self.asking = false;
-        self.password = Zeroizing::default();
-    }
-
-    fn use_chip(&mut self, kit: &mut Kit) {
-        let Some(uuid) = self.chip.clone() else { return };
-        if self.password.is_empty() {
-            kit.say(CHIP_KEY, t!("settings-hardware-chip-type"), false, false);
-            return;
-        }
-        let password = std::mem::take(&mut self.password);
-        self.close_chip();
-        admin_step_secret::<Hardware>(kit, CHIP_KEY, &["chip-reseal", &uuid], password, t!("settings-hardware-chip-waiting"),
-                                      t!("settings-hardware-chip-done"), |me, _, worked| {
-            if worked {
-                me.chip = None;
-            }
-        });
-    }
-
-    fn chip_card(&self, kit: &Kit) -> Option<Node<Msg>> {
-        self.chip.as_ref()?;
-        let mut chip = line(t!("settings-hardware-chip-refused")).key(CHIP_KEY);
-        if self.asking {
-            let go = || on::<Hardware>(|me, k| me.use_chip(k));
-            chip = chip.below(row(vec![
-                entry(self.password.to_string(), t!("settings-hardware-chip-password"),
-                      |t| on::<Hardware>(move |me, _| me.password = Zeroizing::new(t.clone())))
-                    .secret().key("hardware:chip:password").on_submit(go()),
-                word_button(t!("settings-hardware-chip-again")).on_press(go()),
-                button("window-close-symbolic", t!("settings-hardware-chip-cancel")).on_press(on::<Hardware>(|me, _| me.close_chip())),
-            ]).gap(8.0));
-        } else {
-            chip = chip.control(word_button(t!("settings-hardware-chip-again")).on_press(on::<Hardware>(|me, _| me.asking = true)));
-        }
-        Some(group(t!("settings-hardware-chip")).icon("security-high-symbolic").rows(vec![chip.node(kit)]).node(kit))
     }
 
     #[cfg(test)]
@@ -118,19 +82,7 @@ impl Hardware {
                    Some("MediaTek MT7902 Wi-Fi doesn't have a driver here yet. Linux 7.1 is the first version to include one.")),
             device(Kind::Camera, "0c45:6a10", None, Some("uvcvideo"), State::Working, None),
         ];
-        Hardware::with(Inventory { devices, loose: Vec::new() })
-    }
-
-    #[cfg(test)]
-    pub(crate) fn chip_refused(mut self, uuid: &str) -> Hardware {
-        self.chip = Some(uuid.into());
-        self
-    }
-
-    #[cfg(test)]
-    pub(crate) fn chip_asking(mut self) -> Hardware {
-        self.asking = true;
-        self
+        Hardware::with(Inventory { devices, loose: Vec::new(), wl_ready: false })
     }
 
     #[cfg(test)]
@@ -148,6 +100,10 @@ impl Page for Hardware {
         self.read(kit);
     }
 
+    fn hidden(&mut self, _kit: &mut Kit) {
+        self.chip.wipe();
+    }
+
     fn id(&self) -> &'static str {
         "hardware"
     }
@@ -159,9 +115,6 @@ impl Page for Hardware {
     }
     fn keywords(&self) -> &'static str {
         t!("settings-hardware-keywords")
-    }
-    fn help(&self) -> &'static str {
-        t!("settings-hardware-help")
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let Some(inv) = &self.inventory else { return page(kit, self.title(), self.help(), vec![loading()]) };
@@ -176,9 +129,9 @@ impl Page for Hardware {
                 .map(|l| line(l).control(help_link(t!("common-no-driver-more"), no_driver::HELP)).node(kit)).collect();
             items.push(card(None, rows));
         }
+        items.extend(self.wl_card(kit));
         for kind in no_driver::KINDS {
             let mut devices = inv.of_kind(kind);
-
             devices.sort_by_key(|d| d.state == State::Working);
             if devices.is_empty() {
                 continue;

@@ -1,0 +1,7 @@
+Name: Trindle home cache (a subvolume of its own, so home snapshots leave it out)
+Default: yes
+Priority: 1024
+Session-Type: Additional
+Session-Interactive-Only: yes
+Session:
+	optional	pam_exec.so quiet /usr/bin/trindle-keyring --pam-session

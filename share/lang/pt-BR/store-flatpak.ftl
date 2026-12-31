@@ -8,10 +8,10 @@ store-fp-headline-from = Instalar { $name } de { $host }?
 store-fp-headline = Instalar { $name }?
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = O que ele poderá acessar
+store-fp-card = Acesso
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = Não instalar
+store-fp-cancel = Cancelar
 
 # The main button.
 store-fp-install = Instalar
@@ -32,32 +32,32 @@ store-fp-have = { $name } já está instalado.
 store-fp-none = Nada fora da sua própria caixa.
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = A internet e a sua rede local
+store-fp-network = Internet e rede local
 
-store-fp-x11 = Janelas de outros aplicativos e o que você digita nelas
+store-fp-x11 = Janelas de outros aplicativos e o que é digitado nelas
 
-store-fp-sound = O som e o seu microfone
+store-fp-sound = Som e microfone
 
-store-fp-devices = Sua câmera e todos os outros dispositivos conectados
+store-fp-devices = Câmera e todos os dispositivos conectados
 
 store-fp-input = Controles de jogos e outros dispositivos de entrada
 
 store-fp-kvm = Máquinas virtuais rápidas
 
-store-fp-shm = Memória compartilhada com outros aplicativos
+store-fp-shm = Memória compartilhada
 
 store-fp-usb = Dispositivos USB
 
 store-fp-canbus = Dispositivos CAN bus
 
-store-fp-cups = Suas impressoras
+store-fp-cups = Impressoras
 
 store-fp-multiarch = Executar programas de 32 bits
 
-store-fp-escape = Executar qualquer programa neste computador
+store-fp-escape = Executar qualquer programa no computador
 
 # A reference that also adds a second place to get apps from, named by its address.
-store-fp-adds-source = Adicionar { $host } às suas fontes de aplicativos
+store-fp-adds-source = Adicionar { $host } às fontes de aplicativos
 
 # Last line, when the program asks for more than the lines above say.
 store-fp-other = Mais outras configurações
@@ -66,15 +66,15 @@ store-fp-bluetooth = Dispositivos Bluetooth
 
 store-fp-smartcard = Cartões inteligentes
 
-store-fp-ssh = Suas chaves SSH
+store-fp-ssh = Chaves SSH
 
-store-fp-gpg = Suas chaves GPG
+store-fp-gpg = Chaves GPG
 
 store-fp-devel = Ferramentas de depuração, que permitem observar e controlar os programas que ele inicia
 
-store-fp-session-bus = Todos os programas em execução na sua sessão
+store-fp-session-bus = Todos os programas em execução na sessão
 
-store-fp-system-bus = Todos os serviços deste computador
+store-fp-system-bus = Todos os serviços do computador
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = Abrir e alterar { $what }
@@ -82,11 +82,11 @@ store-fp-files = Abrir e alterar { $what }
 # The same for a place it can only look at.
 store-fp-files-read = Ver { $what }
 
-store-fp-where-host = todos os arquivos deste computador
+store-fp-where-host = todos os arquivos do computador
 
-store-fp-where-system = os arquivos de sistema deste computador
+store-fp-where-system = os arquivos de sistema do computador
 
-store-fp-where-home = toda a sua pasta pessoal, com os arquivos ocultos
+store-fp-where-home = toda a pasta pessoal, incluindo os arquivos ocultos
 
 store-fp-where-path = a pasta { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = Executar o serviço do sistema { $name }
 store-fp-undo-failed = Ele pode ter ficado instalado pela metade.
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = Não foi possível copiar o arquivo para lê-lo com segurança.
+store-fp-copy-failed = O Trindle não conseguiu copiar o arquivo para lê-lo com segurança.
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = { $name } precisa do Flatpak
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = O Flatpak não está instalado, então nada no arquivo pode ser lido ou instalado.
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = Abrir chave do Flatpak
+

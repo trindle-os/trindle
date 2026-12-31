@@ -1,7 +1,4 @@
-//! A Markdown file's finished look as a PDF: laid out on A4 pages in print
-//! colours, each page painted as a picture and the pictures wrapped in the
-//! smallest PDF that every reader opens. The words cannot be selected; the
-//! web page export keeps them as text.
+//! A Markdown file's finished look as a PDF.
 
 use std::io::Write;
 
@@ -15,11 +12,8 @@ use super::markdown::Block;
 use crate::toolkit::text::Fonts;
 
 const PAGE: (u32, u32) = (1240, 1754);
-
 const MARGIN: f32 = 118.0;
-
 const BODY: f32 = 23.0;
-
 const POINTS: (f32, f32) = (595.28, 841.89);
 
 fn pages(rows: &[Row], room: f32) -> Vec<Vec<&Row>> {
@@ -62,7 +56,6 @@ fn page_pictures(fonts: &Fonts, blocks: &[Block]) -> Vec<Vec<u8>> {
             paint_row(&mut pixmap.as_mut(), fonts, row, MARGIN, y, &ink, None);
             y += row.height;
         }
-
         let rgb: Vec<u8> = pixmap.data().chunks_exact(4).flat_map(|p| [p[0], p[1], p[2]]).collect();
         pictures.push(squeeze(&rgb));
     }
@@ -71,7 +64,7 @@ fn page_pictures(fonts: &Fonts, blocks: &[Block]) -> Vec<Vec<u8>> {
 
 fn squeeze(bytes: &[u8]) -> Vec<u8> {
     let mut z = ZlibEncoder::new(Vec::new(), Compression::default());
-
+    // Writing to a Vec cannot fail.
     let _ = z.write_all(bytes);
     z.finish().unwrap_or_default()
 }
@@ -107,7 +100,6 @@ fn write(pictures: &[Vec<u8>], title: &str) -> Vec<u8> {
     let mut out: Vec<u8> = b"%PDF-1.4\n%\xE2\xE3\xCF\xD3\n".to_vec();
     let mut offsets: Vec<usize> = Vec::new();
     let count = pictures.len();
-
     let page_obj = |i: usize| 4 + i * 3;
     let object = |out: &mut Vec<u8>, offsets: &mut Vec<usize>, body: &[u8]| {
         offsets.push(out.len());
@@ -187,7 +179,6 @@ mod tests {
         assert!(count >= 2, "a long text runs onto more pages: {count}");
         assert_eq!(s.matches("/Type /Page ").count(), count);
         assert!(s.contains("/Title (Long \\(notes\\))"));
-
         let xref: usize = s.rsplit("startxref\n").next().and_then(|r| r.lines().next()).and_then(|n| n.parse().ok()).unwrap();
         assert!(pdf[xref..].starts_with(b"xref"));
         let table = String::from_utf8_lossy(&pdf[xref..]);

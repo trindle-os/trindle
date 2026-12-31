@@ -1,7 +1,4 @@
-//! Tailscale: a private network between the person's own devices. Nothing of
-//! it is on the computer until it is switched on in Settings, Tailscale, which
-//! adds Tailscale's own source and program the first time. Switched off, its
-//! service is stopped and not started again, so it uses no memory.
+//! Tailscale.
 
 use std::path::Path;
 
@@ -36,19 +33,15 @@ pub struct Device {
     pub address: String,
     pub system: String,
     pub online: bool,
-
     pub seen: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Status {
-
     pub state: String,
-
     pub sign_in: String,
     pub network: String,
     pub me: Device,
-
     pub devices: Vec<Device>,
 }
 
@@ -73,7 +66,6 @@ fn device(v: &Value) -> Device {
         address,
         system: text("OS"),
         online: v.get("Online").and_then(Value::as_bool).unwrap_or(false),
-
         seen: if seen.starts_with("0001") { String::new() } else { seen.chars().take(10).collect() },
     }
 }

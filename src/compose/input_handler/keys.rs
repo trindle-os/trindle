@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Keyboard keys: which shortcut, reader key or short code a key press is, and where the rest goes.
 
 use super::KeyAction;
 
@@ -11,7 +12,7 @@ use smithay::{
         keysyms as xkb, FilterResult, KeyboardHandle, Keycode, Keysym, ModifiersState,
     },
     utils::{Serial, SERIAL_COUNTER as SCOUNTER},
-    wayland::{keyboard_shortcuts_inhibit::KeyboardShortcutsInhibitorSeat, seat::WaylandFocus},
+    wayland::seat::WaylandFocus,
 };
 use tracing::info;
 
@@ -44,9 +45,7 @@ impl<BackendData: Backend> Compose<BackendData> {
     fn locked_key(&mut self, keyboard: &KeyboardHandle<Self>, press: Press, mut suppressed_keys: Vec<Keysym>) -> KeyAction {
         let Press { keycode, state, serial, time } = press;
         self.expander.clear();
-
         self.reader_keys.release();
-
         if keyboard.is_grabbed() {
             keyboard.unset_grab(self);
         }
@@ -62,7 +61,6 @@ impl<BackendData: Backend> Compose<BackendData> {
                         return FilterResult::Intercept(vt_switch(keysym));
                     }
                 } else if suppressed_keys.contains(&keysym) {
-
                     suppressed_keys.retain(|k| *k != keysym);
                     return FilterResult::Intercept(KeyAction::None);
                 }
@@ -76,9 +74,7 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     fn key_to_a_panel(&mut self, keyboard: &KeyboardHandle<Self>, press: Press, suppressed_keys: &mut Vec<Keysym>) -> Option<KeyAction> {
-
         let judged = self.ring.by_hand || !self.question_on_a_panel();
-
         if let Some(KeyboardFocusTarget::LayerSurface(held)) = keyboard.current_focus() {
             if self.whole_keyboard_panel(held.wl_surface()).is_none() && self.question_window_in_front() {
                 self.focus_topmost();
@@ -117,15 +113,12 @@ impl<BackendData: Backend> Compose<BackendData> {
         self.expander.clear();
         self.drop_window_grabs();
         self.drop_keyboard_grab_for(surface.wl_surface());
-
-        self.own_press(serial.into(), Some(surface.wl_surface()), true);
+        self.own_press(serial.into(), Some(surface.wl_surface()), true, false);
         keyboard.set_focus(self, Some(surface.into()), serial);
-
         let action = keyboard
             .input(self, keycode, state, serial, time, |st, modifiers, handle| {
                 let keysym = handle.modified_sym();
                 if state == KeyState::Pressed {
-
                     if crate::lock::works_while_locked(keysym) {
                         suppressed_keys.push(keysym);
                         return FilterResult::Intercept(vt_switch(keysym));
@@ -163,16 +156,10 @@ impl<BackendData: Backend> Compose<BackendData> {
             info!(target: crate::capture::LOG, "keys go to the window with the keyboard again");
         }
         self.say_keys_go_nowhere(keyboard, state);
-
-        let inhibited = keyboard
-            .current_focus()
-            .and_then(|f| f.wl_surface().map(|s| s.into_owned()))
-            .and_then(|surface| self.seat.keyboard_shortcuts_inhibitor_for_surface(&surface))
-            .is_some_and(|inhibitor| inhibitor.is_active());
+        let inhibited = self.shortcuts_kept();
 
         let to = keyboard.current_focus().and_then(|f| f.wl_surface().map(|s| s.into_owned()));
-        self.own_press(serial.into(), to.as_ref(), true);
-
+        self.own_press(serial.into(), to.as_ref(), true, false);
         let watch = self.ring.by_hand && self.may_watch_typing();
         if watch {
             self.expander.refresh(&crate::files::data_home().join("trindle/plugins"));
@@ -200,7 +187,7 @@ impl<BackendData: Backend> Compose<BackendData> {
             }
             o.user_data().get::<FullscreenSurface>().and_then(|f| f.get())
         });
-        if let Some(window) = window {
+        if let Some(window) = window.filter(crate::panel::chosen) {
             keyboard.set_focus(self, Some(window.into()), serial);
         }
     }
@@ -231,6 +218,16 @@ impl<BackendData: Backend> Compose<BackendData> {
         for (map, keys) in crate::expander::keymaps(&swap) {
             smithay::wayland::virtual_keyboard::type_with_keymap(&seat, self, &map, &keys, time);
         }
+    }
+
+    pub(crate) fn type_for_plugin(&mut self, words: &str) -> bool {
+        let kept = self.shortcuts_kept();
+        if kept || !crate::expand::good_words(words) || !self.may_watch_typing() {
+            return false;
+        }
+        let time = std::time::Duration::from(self.clock.now()).as_millis() as u32;
+        self.type_swap(crate::expander::Swap { remove: 0, words: words.to_string() }, time);
+        true
     }
 
     pub(crate) fn reader_listen(&mut self) {
@@ -276,7 +273,6 @@ impl<BackendData: Backend> Compose<BackendData> {
         mods.caps_lock = !mods.caps_lock;
         if keyboard.set_modifier_state(mods) != 0 {
             self.backend_data.update_led_state(keyboard.led_state());
-
             if let Some(focus) = keyboard.current_focus() {
                 let seat = self.seat.clone();
                 smithay::input::keyboard::KeyboardTarget::modifiers(&focus, &seat, self, keyboard.modifier_state(), smithay::utils::SERIAL_COUNTER.next_serial());
@@ -292,7 +288,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             xkb.raw_syms_for_key_in_layout(code, layout).first().copied()
         });
         let Some(sym) = sym else { return false };
-
         if !self.reader_keys.wants(crate::reader_keys::is_reader_key(sym), sym == smithay::input::keyboard::Keysym::Escape) {
             return false;
         }
@@ -344,14 +339,11 @@ struct Press {
 struct WindowKeys {
     state: KeyState,
     time: u32,
-
     inhibited: bool,
-
     watch: bool,
 }
 
 impl WindowKeys {
-
     fn filter<BackendData: Backend>(
         &self,
         st: &mut Compose<BackendData>,
@@ -359,7 +351,6 @@ impl WindowKeys {
         keysym: Keysym,
         suppressed_keys: &mut Vec<Keysym>,
     ) -> FilterResult<KeyAction> {
-
         let mods = own_modifier_released(crate::config::Mods::held(modifiers), keysym);
         if let KeyState::Pressed = self.state {
             self.pressed(st, modifiers, mods, keysym, suppressed_keys)
@@ -376,20 +367,17 @@ impl WindowKeys {
         keysym: Keysym,
         suppressed_keys: &mut Vec<Keysym>,
     ) -> FilterResult<KeyAction> {
-
         if crate::lock::works_while_locked(keysym) {
             suppressed_keys.push(keysym);
             return FilterResult::Intercept(vt_switch(keysym));
         }
         let bind = st.config.keybind(mods, keysym).cloned();
-
         let ring_key = bind.as_ref().is_some_and(|b| matches!(&b.action, crate::config::Action::Execute(c) if crate::own_ring::opens_ring(c)));
         if self.inhibited && !ring_key {
             st.expander.clear();
             return FilterResult::Forward;
         }
         match bind {
-
             Some(b) if b.on_release => {
                 st.expander.clear();
                 st.release_key = Some(keysym);
@@ -421,7 +409,6 @@ impl WindowKeys {
         }
         let held = modifiers.ctrl || modifiers.alt || modifiers.logo;
         match st.expander.key(crate::expander::typed(keysym, held)) {
-
             Some(swap) => {
                 suppressed_keys.push(keysym);
                 FilterResult::Intercept(KeyAction::Expand(swap, self.time))
@@ -440,7 +427,6 @@ impl WindowKeys {
             suppressed_keys.retain(|k| *k != keysym);
             FilterResult::Intercept(KeyAction::None)
         } else if st.release_key.take() == Some(keysym) {
-
             st.released_bind = st.config.keybind(mods, keysym)
                 .filter(|b| b.on_release).map(|b| b.action.clone());
             FilterResult::Forward
@@ -459,6 +445,8 @@ pub(crate) fn is_media_key(key: Keysym) -> bool {
         xkb::KEY_XF86AudioRaiseVolume, xkb::KEY_XF86AudioLowerVolume, xkb::KEY_XF86AudioMute, xkb::KEY_XF86AudioMicMute,
         xkb::KEY_XF86MonBrightnessUp, xkb::KEY_XF86MonBrightnessDown, xkb::KEY_XF86AudioPlay, xkb::KEY_XF86AudioPause,
         xkb::KEY_XF86AudioStop, xkb::KEY_XF86AudioNext, xkb::KEY_XF86AudioPrev,
+        xkb::KEY_XF86KbdBrightnessUp, xkb::KEY_XF86KbdBrightnessDown, xkb::KEY_XF86KbdLightOnOff, xkb::KEY_XF86Display,
+        xkb::KEY_XF86TouchpadToggle, xkb::KEY_XF86TouchpadOn, xkb::KEY_XF86TouchpadOff,
     ]
     .contains(&key.raw())
 }
@@ -474,3 +462,24 @@ fn own_modifier_released(mut mods: crate::config::Mods, key: Keysym) -> crate::c
     mods
 }
 
+#[cfg(test)]
+mod media_key_tests {
+    use super::*;
+
+    #[test]
+    fn the_keyboard_light_and_screen_switch_keys_act_at_once_like_the_other_media_keys() {
+        for key in [xkb::KEY_XF86KbdBrightnessUp, xkb::KEY_XF86KbdBrightnessDown, xkb::KEY_XF86KbdLightOnOff, xkb::KEY_XF86Display, xkb::KEY_XF86MonBrightnessUp,
+                    xkb::KEY_XF86TouchpadToggle, xkb::KEY_XF86TouchpadOn, xkb::KEY_XF86TouchpadOff] {
+            assert!(is_media_key(Keysym::from(key)), "{key:#x} waits for a window");
+        }
+        assert!(!is_media_key(Keysym::from(xkb::KEY_a)));
+    }
+}
+
+impl<BackendData: Backend + 'static> crate::protocols::typing::TypingHandler for Compose<BackendData> {
+    fn type_words(&mut self, client: &smithay::reexports::wayland_server::Client, words: &str) -> bool {
+        crate::trusted::is_own_program(client) && self.type_for_plugin(words)
+    }
+}
+
+crate::delegate_typing!(@<BackendData: Backend + 'static> Compose<BackendData>);

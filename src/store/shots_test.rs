@@ -1,9 +1,4 @@
-//! Pictures of every page of Apps in every state, drawn from made-up data,
-//! for looking at the layout: run with `-- --ignored shoot_every_apps_page`.
-//! TRINDLE_SHOTS is the folder and TRINDLE_SHOTS_NAME
-//! what each file's name starts with ("apps"). Each is the whole window,
-//! as tall as the page is long, at a usual width and at a narrow one.
-//! Nothing here asks the network, a command or the session for anything.
+//! Pictures of every page of Apps in every state, drawn from made-up data, for looking at the layout.
 
 use std::path::PathBuf;
 
@@ -40,7 +35,6 @@ const COLOURS: [[u8; 3]; 6] = [[0x22, 0x95, 0xf1], [0xfe, 0x97, 0x00], [0x9b, 0x
 
 fn folder() -> PathBuf {
     let dir = PathBuf::from(std::env::var("TRINDLE_SHOTS").unwrap_or_else(|_| "target/style-check".into()));
-
     if dir.is_absolute() { dir } else { std::env::current_dir().unwrap().join(dir) }
 }
 
@@ -69,7 +63,6 @@ fn app(n: usize) -> App {
         developer: if n % 3 == 0 { String::new() } else { "John Smith".into() },
         licence: "GPL-3.0-or-later".into(),
         categories: vec![categories()[n % 3].0.to_string()],
-
         icon: (n % 7 != 6).then(|| icon(n)),
         homepage: "https://example.com".into(),
         keywords: String::new(),
@@ -91,6 +84,8 @@ fn store() -> Store {
     let asks = events.post(|_: Do| {});
     let mut s = Store::new(&events, asks, None);
     s.online = true;
+    s.flatpak = true;
+    s.prefs.search_in = vec![crate::store::formats::SearchIn::Flatpak];
     s
 }
 
@@ -155,7 +150,7 @@ fn going(share: f64) -> Dial {
 fn plugin(n: usize, version: &str, asks: &[&str]) -> Plugin {
     Plugin { id: format!("org.example.Plugin{n}"), name: ["Weather", "Timer", "Tides", "Lamp"][n % 4].into(), version: version.into(),
              summary: ["The weather where you are and for the days ahead, in the ring and in a notification each morning.", "A kitchen timer in the ring.", "", "Turns a lamp on and off."][n % 4].into(),
-             asks: asks.iter().map(|a| a.to_string()).collect(), ring: None, fields: Vec::new(), background: None, listen: Vec::new(),
+             asks: asks.iter().map(|a| a.to_string()).collect(), ring: None, float: None, fields: Vec::new(), background: None, listen: Vec::new(),
              shortcuts: Vec::new() }
 }
 
@@ -168,7 +163,20 @@ fn offer(n: usize, version: &str, asks: &[&str]) -> Offer {
     }
 }
 
+thread_local! {
+    static WALKING: std::cell::RefCell<Option<crate::common::version_tests::Walk>> = const { std::cell::RefCell::new(None) };
+}
+
+pub(crate) fn corner_walk(walk: &mut crate::common::version_tests::Walk) {
+    WALKING.set(Some(std::mem::take(walk)));
+    every_apps_page();
+    *walk = WALKING.take().unwrap_or_default();
+}
+
 fn paint<M: Clone + 'static>(name: &str, tree: impl Fn() -> crate::toolkit::widget::Node<M>, width: u32, least: u32) {
+    if WALKING.with_borrow_mut(|w| w.as_mut().map(|w| w.lay(&format!("Apps {name}"), (width, least), &tree)).is_some()) {
+        return;
+    }
     let start = std::env::var("TRINDLE_SHOTS_NAME").unwrap_or_else(|_| "apps".into());
     let mut ui = Ui::new(tree(), Theme::new(false, "#fbc711"));
     let h = (ui.natural_height(width as f32).ceil() as u32).clamp(least, 4000);
@@ -180,8 +188,8 @@ fn paint<M: Clone + 'static>(name: &str, tree: impl Fn() -> crate::toolkit::widg
     }
 }
 
-const LIMIT_SAID: &str = "GitHub has stopped answering for now, because it allows 60 requests an hour from one address without a key. \
-                          It will answer again in about 23 minutes. A GitHub key raises that to 5,000. Press the key button at the top right of Search.";
+const LIMIT_SAID: &str = "GitHub is not accepting requests for now, because it allows 60 requests an hour from one address without a key. \
+                          It will answer again in about 23 minutes. A GitHub key raises that to 5,000. Press the key button at the top right of Search GitHub.";
 
 fn key_button_at(s: &mut Store, w: u32, h: u32) -> crate::toolkit::widget::Rect {
     let mut ui = Ui::new(s.whole(settings()), Theme::new(false, "#fbc711"));
@@ -189,12 +197,12 @@ fn key_button_at(s: &mut Store, w: u32, h: u32) -> crate::toolkit::widget::Rect 
 }
 
 fn settings() -> Vec<Place> {
-    ["Default apps", "Startup apps", "More settings", "Permissions", "Your plugins", "Reporting"].iter().enumerate()
-        .map(|(i, name)| (format!("set:made-up-{i}"), name.to_string(), "preferences-system-symbolic")).collect()
+    [("default-apps", "Default apps", crate::common::icons::DEFAULT_ICON), ("startup", "Start at login", "system-run-symbolic"),
+     ("permissions", "Permissions", "security-high-symbolic")].iter()
+        .map(|(id, name, icon)| (format!("set:{id}"), name.to_string(), *icon)).collect()
 }
 
 fn shoot(name: &str, s: &mut Store) {
-
     let sizes = if crate::toolkit::theme::drawn::noting() { &SIZES[..1] } else { &SIZES[..] };
     for (end, w, h) in sizes.iter().copied() {
         s.size.across = w as f32;
@@ -225,7 +233,6 @@ fn every_apps_page() {
 }
 
 fn offline_before_the_catalogue() {
-
     let mut s = store();
     s.loading = true;
     shoot("loading", &mut s);
@@ -242,7 +249,6 @@ fn offline_before_the_catalogue() {
 }
 
 fn offline_pages_without_catalogue() {
-
     let mut s = without_catalogue(false);
     s.view = View::Installed;
     shoot("offline-installed", &mut s);
@@ -255,7 +261,7 @@ fn offline_pages_without_catalogue() {
     (s.failed, s.online, s.view) = (Some("Flathub did not answer.".into()), false, View::Updates);
     s.upd = update_page::made_up(&[], 0, false, &[], &[], &[]);
     shoot("offline-updates-nothing-known", &mut s);
-    for (name, view) in [("offline-plugins", View::Plugins), ("offline-github", View::GitHub), ("offline-sources", View::Sources),
+    for (name, view) in [("offline-plugins", View::Plugins), ("offline-sources", View::Sources),
                          ("offline-move-your-apps", View::Backup)] {
         let mut s = without_catalogue(false);
         s.plugins = plugin_page::made_up(true, vec![plugin(0, "1.0", &["network"])], Vec::new(), &[], None, &[]);
@@ -264,10 +270,12 @@ fn offline_pages_without_catalogue() {
         s.view = view;
         shoot(name, &mut s);
     }
+    let mut s = without_catalogue(false);
+    pages::shots_support::searching_github(&mut s, "photos");
+    shoot("offline-github", &mut s);
 }
 
 fn no_flathub_pages() {
-
     let mut s = without_catalogue(true);
     s.view = View::Installed;
     shoot("no-flathub-installed", &mut s);
@@ -277,7 +285,6 @@ fn no_flathub_pages() {
 }
 
 fn discover_pages() {
-
     let mut s = with_updates(stocked());
     shoot("discover", &mut s);
     let mut s = stocked();
@@ -296,7 +303,6 @@ fn discover_pages() {
 }
 
 fn installed_pages() -> Store {
-
     let mut s = with_updates(stocked());
     s.view = View::Installed;
     s.owned = pages::made_up::installed(None, 0, "");
@@ -317,7 +323,6 @@ fn installed_pages() -> Store {
 }
 
 fn installed_every_kind() {
-
     let mut all = with_every_kind(with_updates(stocked()));
     shoot("installed-every-kind", &mut all);
     for (tab, name) in [(4, "installed-deb-files"), (5, "installed-plugins")] {
@@ -362,7 +367,6 @@ fn installed_update_states(s: &mut Store) {
 }
 
 fn updates_nothing_found() {
-
     let mut s = stocked();
     s.view = View::Updates;
     s.upd = update_page::made_up(&[], 0, false, &[], &[], &[]);
@@ -382,10 +386,8 @@ fn updates_found_and_held() -> Store {
     s.other = Some(crate::common::updating::Who::Ring);
     shoot("updates-held-by-the-ring", &mut s);
     s.other = None;
-
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS).with_part_name("org.example.Platform", "Example Platform");
     shoot("updates-shared-part-named", &mut s);
-
     s.held = held_one_of_each();
     s.upd = std::mem::take(&mut s.upd).opened_with(&s.held);
     shoot("updates-held-back", &mut s);
@@ -393,7 +395,6 @@ fn updates_found_and_held() -> Store {
 }
 
 fn updates_held_with_nothing_newer(s: &mut Store) {
-
         use crate::common::held::{Held, Thing};
         let before = s.held.clone();
         let quiet = [Thing::app("org.example.App9"), Thing::part("org.example.Sdk", "24.08"), Thing::firmware("0a1b2c"), Thing::plugin("org.example.Plugin0")];
@@ -409,7 +410,6 @@ fn updates_held_with_nothing_newer(s: &mut Store) {
 }
 
 fn updates_only_held_back(s: &mut Store) {
-
         let (debian, trindle) = (std::mem::take(&mut s.debian), s.trindle_waiting.take());
         s.held = crate::common::held::Held::of(&[crate::common::held::Thing::app("org.example.App1"), crate::common::held::Thing::app("org.example.App4"),
                                                  crate::common::held::Thing::part("org.example.Platform", "25.08"),
@@ -422,7 +422,6 @@ fn updates_only_held_back(s: &mut Store) {
 fn updates_going_in(s: &mut Store) {
     s.held = Default::default();
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS);
-
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS).with_one("Notes");
     s.dials.insert(update_page::app_key("org.example.App1"), going(0.42));
     shoot("updates-one-app-going-in", s);
@@ -435,7 +434,6 @@ fn updates_going_in(s: &mut Store) {
     s.dials.insert(DEVICE.into(), going(0.42));
     shoot("updates-firmware-going-in", s);
     s.dials.clear();
-
     s.updatable.remove(0);
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS[1..]);
     s.words.said.insert(update_page::app_key("org.example.App4"), ("Not updated. Flatpak said: error: the remote could not be reached".into(), Tone::Problem));
@@ -465,7 +463,6 @@ fn updates_installing_and_restart() {
 }
 
 fn plugin_pages() {
-
     let mut s = stocked();
     s.view = View::Plugins;
     shoot("plugins-looking", &mut s);
@@ -474,7 +471,6 @@ fn plugin_pages() {
     s.plugins = plugin_page::made_up(true, Vec::new(), vec![offer(0, "1.2", &["network", "notifications"]), offer(1, "2.0", &[]), offer(2, "0.4", &["network"])],
                                      &[], None, &[]);
     shoot("plugins-on-offer", &mut s);
-
     let refused = Refused::NoSignature.words();
     s.plugins = plugin_page::made_up(
         true,
@@ -495,7 +491,6 @@ fn plugin_pages() {
 }
 
 fn app_detail_pages() {
-
     let mut s = with_updates(stocked());
     let a = app(1);
     s.detail = Some(a.clone());
@@ -535,14 +530,12 @@ fn app_detail_pages() {
 }
 
 fn other_ways_to_get_apps() {
-
     let mut s = stocked();
-    s.view = View::GitHub;
+    pages::shots_support::searching_github(&mut s, "photos");
     shoot("github-empty", &mut s);
     let found = |n: usize| github::Found { repo: format!("john-smith/example-{n}"), name: NAMES[n].into(), summary: LINES[n % LINES.len()].into(), stars: Some(120 * n as u64), ..Default::default() };
-    s.github = pages::made_up::github("photos", (1..4).map(found).collect(), (4..7).map(found).collect(), true);
+    s.github = pages::made_up::github("photos", (1..7).map(found).collect(), true);
     shoot("github-results", &mut s);
-
     for (end, w, h) in SIZES {
         s.size.across = w as f32;
         s.size.tall = h as f32;
@@ -567,7 +560,6 @@ fn other_ways_to_get_apps() {
 }
 
 fn package_windows() {
-
     let events = Loop::new();
     let d = deb::Deb { name: "example".into(), version: "1.2".into(), summary: "An example program".into(),
                        about: "It shows how a package looks before it is installed. ".repeat(4), installed_kib: Some(48_000), maker: "John Smith".into(),
@@ -615,7 +607,7 @@ fn words(s: &mut Store) -> Vec<String> {
 }
 
 fn every_view() -> Vec<View> {
-    vec![View::Home, View::Installed, View::Updates, View::Plugins, View::Browse, View::GitHub, View::Sources, View::Backup,
+    vec![View::Home, View::Installed, View::Updates, View::Plugins, View::Browse, View::Sources, View::Backup,
          View::Category(categories()[0].0.to_string()), View::Search("photos".into())]
 }
 
@@ -685,10 +677,9 @@ fn rows_shown(s: &mut Store, across: u32) -> Vec<String> {
             super::pages::remove_ask::ask_removing(&mut s, None, Some(item.clone()));
             s.owned.ask.as_mut().unwrap().bytes = bytes;
             let card = super::pages::remove_ask::remove_card(s.owned.ask.as_ref().unwrap());
-            assert_eq!(card.for_good(), ["Remove and delete its data", "Delete its data only"]);
+            assert_eq!(card.for_good(), ["Uninstall with data", "Delete data only"]);
             assert!(words(&mut s).iter().any(|w| w.starts_with(want)), "{bytes:?}: {want}");
         }
-
         let mut apps: Vec<_> = s.apps.values().cloned().collect();
         apps.sort_by(|a, b| a.id.cmp(&b.id));
         let app = apps[0].clone();

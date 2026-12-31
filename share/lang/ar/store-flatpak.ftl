@@ -8,10 +8,10 @@ store-fp-headline-from = تثبيت { $name } من { $host }؟
 store-fp-headline = تثبيت { $name }؟
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = ما سيستطيع الوصول إليه
+store-fp-card = الوصول
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = لا تثبّت
+store-fp-cancel = إلغاء
 
 # The main button.
 store-fp-install = تثبيت
@@ -32,32 +32,32 @@ store-fp-have = { $name } مثبّت بالفعل.
 store-fp-none = لا شيء خارج صندوقه الخاص.
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = الإنترنت وشبكتك المحلية
+store-fp-network = الإنترنت والشبكة المحلية
 
-store-fp-x11 = نوافذ التطبيقات الأخرى، وما تكتبه فيها
+store-fp-x11 = نوافذ التطبيقات الأخرى، وما يُكتب فيها
 
 store-fp-sound = الصوت والميكروفون
 
-store-fp-devices = الكاميرا وكل جهاز آخر موصول
+store-fp-devices = الكاميرا وكل الأجهزة الموصولة
 
 store-fp-input = أجهزة التحكم في الألعاب وأجهزة الإدخال الأخرى
 
 store-fp-kvm = الأجهزة الافتراضية السريعة
 
-store-fp-shm = ذاكرة مشتركة مع التطبيقات الأخرى
+store-fp-shm = ذاكرة مشتركة
 
 store-fp-usb = أجهزة USB
 
 store-fp-canbus = أجهزة CAN bus
 
-store-fp-cups = طابعاتك
+store-fp-cups = الطابعات
 
 store-fp-multiarch = تشغيل برامج 32 بت
 
-store-fp-escape = تشغيل أي برنامج على هذا الحاسوب
+store-fp-escape = تشغيل أي برنامج على الحاسوب
 
 # A reference that also adds a second place to get apps from, named by its address.
-store-fp-adds-source = إضافة { $host } إلى مصادر تطبيقاتك
+store-fp-adds-source = إضافة { $host } إلى مصادر التطبيقات
 
 # Last line, when the program asks for more than the lines above say.
 store-fp-other = بالإضافة إلى إعدادات أخرى
@@ -66,15 +66,15 @@ store-fp-bluetooth = أجهزة Bluetooth
 
 store-fp-smartcard = البطاقات الذكية
 
-store-fp-ssh = مفاتيح SSH الخاصة بك
+store-fp-ssh = مفاتيح SSH
 
-store-fp-gpg = مفاتيح GPG الخاصة بك
+store-fp-gpg = مفاتيح GPG
 
 store-fp-devel = أدوات تصحيح الأخطاء، وتتيح له مراقبة البرامج التي يشغّلها والتحكم فيها
 
-store-fp-session-bus = كل برنامج يعمل في جلستك
+store-fp-session-bus = كل برنامج يعمل في الجلسة
 
-store-fp-system-bus = كل خدمة على هذا الحاسوب
+store-fp-system-bus = كل خدمة على الحاسوب
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = فتح { $what } وتعديله
@@ -82,11 +82,11 @@ store-fp-files = فتح { $what } وتعديله
 # The same for a place it can only look at.
 store-fp-files-read = الاطلاع على { $what }
 
-store-fp-where-host = كل ملف على هذا الحاسوب
+store-fp-where-host = كل ملف على الحاسوب
 
-store-fp-where-system = ملفات النظام في هذا الحاسوب
+store-fp-where-system = ملفات نظام الحاسوب
 
-store-fp-where-home = مجلدك الشخصي كله، بما فيه الملفات المخفية
+store-fp-where-home = المجلد الشخصي كله، بما فيه الملفات المخفية
 
 store-fp-where-path = المجلد { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = تشغيل خدمة النظام { $name }
 store-fp-undo-failed = قد يكون مثبّتًا جزئيًا.
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = تعذّر نسخ الملف لقراءته بأمان.
+store-fp-copy-failed = تعذّر على Trindle نسخ الملف لقراءته بأمان.
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = { $name } يحتاج إلى Flatpak
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = Flatpak غير مثبّت، لذا لا يمكن قراءة أي شيء في الملف أو تثبيته.
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = افتح مفتاح Flatpak
+

@@ -1,7 +1,6 @@
-//! What every program on the computer is doing, read straight from /proc
-//! and added up by program: all of Firefox's parts are one Firefox, however
-//! many windows and tabs it has.
+//! What every program on the computer is doing, read straight from /proc and added up by program.
 
+use std::path::Path;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -18,9 +17,7 @@ pub use crate::common::files::read_text as read;
 pub struct Stat {
     pub comm: String,
     pub kernel: bool,
-
     pub ticks: u64,
-
     pub start: u64,
 }
 
@@ -29,7 +26,6 @@ pub fn parse_stat(line: &str) -> Option<Stat> {
     let close = line.rfind(')')?;
     let comm = line.get(open + 1..close)?.to_string();
     let rest: Vec<&str> = line.get(close + 1..)?.split_whitespace().collect();
-
     let field = |n: usize| rest.get(n - 3).and_then(|v| v.parse::<u64>().ok());
     let flags = field(9)?;
     Some(Stat { comm, kernel: flags & KERNEL_THREAD != 0, ticks: field(14)? + field(15)?, start: field(22)? })
@@ -49,7 +45,6 @@ pub struct Cpu {
 }
 
 pub fn parse_cpu(text: &str) -> Cpu {
-
     let figures = |parts: std::str::SplitWhitespace| {
         let n: Vec<u64> = parts.filter_map(|v| v.parse().ok()).collect();
         let all: u64 = n.iter().sum();
@@ -98,9 +93,24 @@ impl Clock {
 pub fn flatpak_id(cgroup: &str) -> Option<String> {
     let last = cgroup.lines().last()?.rsplit('/').next()?;
     let id = last.strip_prefix("app-flatpak-")?.strip_suffix(".scope")?;
-
     let (id, n) = id.rsplit_once('-')?;
     (n.chars().all(|c| c.is_ascii_digit()) && !id.is_empty()).then(|| id.to_string())
+}
+
+pub fn flatpak_apps_running(proc: &Path, only: Option<u32>) -> Vec<String> {
+    use std::os::unix::fs::MetadataExt;
+    let mut found = std::collections::BTreeSet::new();
+    let Ok(all) = std::fs::read_dir(proc) else { return Vec::new() };
+    for entry in all.flatten() {
+        if !entry.file_name().to_string_lossy().bytes().all(|b| b.is_ascii_digit()) {
+            continue;
+        }
+        let mine = only.is_none_or(|uid| entry.metadata().is_ok_and(|m| m.uid() == uid));
+        if let (true, Ok(cgroup)) = (mine, std::fs::read_to_string(entry.path().join("cgroup"))) {
+            found.extend(flatpak_id(&cgroup));
+        }
+    }
+    found.into_iter().collect()
 }
 
 fn base(path: &str) -> &str {
@@ -133,7 +143,6 @@ pub fn program_name(exe: Option<&str>, args: &[&str], comm: &str) -> String {
     let first = args.first().copied().unwrap_or("");
     let mut name = match exe {
         Some(e) if !e.is_empty() => base(e).to_string(),
-
         _ if !first.is_empty() && !first.contains([':', ' ']) => base(first).to_string(),
         _ => comm.to_string(),
     };
@@ -152,7 +161,6 @@ pub fn program_name(exe: Option<&str>, args: &[&str], comm: &str) -> String {
 }
 
 pub fn exec_program(commandline: &str) -> Option<String> {
-
     let mut owned: Vec<String> = vec![String::new()];
     let mut quoted = false;
     for c in commandline.chars() {
@@ -168,7 +176,6 @@ pub fn exec_program(commandline: &str) -> Option<String> {
     }
     let words: Vec<&str> = owned.iter().map(String::as_str).filter(|w| !w.is_empty()).collect();
     let mut i = 0;
-
     while let Some(w) = words.get(i) {
         if base(w) == "env" || w.contains('=') || (i > 0 && w.starts_with('-') && base(words[0]) == "env") {
             i += 1;
@@ -202,7 +209,6 @@ pub struct Names {
 }
 
 impl Names {
-
     pub fn new(apps: &[AppNames]) -> Names {
         let mut n = Names::default();
         let mut claim = |name: String, i: usize| {
@@ -210,7 +216,6 @@ impl Names {
                 n.by_name.entry(name).or_insert(i);
             }
         };
-
         for (i, a) in apps.iter().enumerate() {
             claim(a.key.to_lowercase(), i);
         }
@@ -234,7 +239,6 @@ impl Names {
 
     pub fn app(&self, name: &str) -> Option<usize> {
         let name = name.to_lowercase();
-
         let bare = ["-bin", ".bin", "-wrapped", "-real"].iter().find_map(|x| name.strip_suffix(x));
         self.by_name.get(&name).or_else(|| bare.and_then(|b| self.by_name.get(b))).copied()
     }
@@ -254,13 +258,9 @@ pub struct Ident {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Kind {
-
     Linux,
-
     Trindle,
-
     App,
-
     Other,
 }
 
@@ -268,9 +268,7 @@ pub enum Kind {
 pub struct Owner {
     pub key: String,
     pub kind: Kind,
-
     pub app: Option<usize>,
-
     pub name: String,
 }
 
@@ -318,9 +316,7 @@ pub struct Member {
 #[derive(Debug, Clone)]
 pub struct Group {
     pub owner: Owner,
-
     pub ticks: u64,
-
     pub kb: u64,
     pub members: Vec<Member>,
 }
@@ -362,10 +358,8 @@ const FAIR_EVERY: u64 = 15;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 struct Kept {
-
     plain: u64,
     fair: u64,
-
     at: u64,
 }
 
@@ -377,11 +371,9 @@ fn fair_due(kept: Option<&Kept>, plain: u64, looks: u64) -> bool {
 }
 
 pub struct Look {
-
     pub busy: u64,
     pub all: u64,
     pub threads: usize,
-
     pub each: Vec<f64>,
     pub groups: Vec<Group>,
 }
@@ -396,21 +388,16 @@ pub struct Reader {
 }
 
 fn memory_kb(pid: u32, mine: bool, kept: Option<&Kept>, looks: u64) -> Kept {
-
     let s = read(format!("/proc/{pid}/status"));
     let plain = field_kb(&s, "VmRSS:") + field_kb(&s, "VmSwap:");
-
     if !mine {
         return Kept { plain, fair: plain, at: looks };
     }
     match kept {
         Some(k) if !fair_due(Some(k), plain, looks) => *k,
         _ => {
-
             let r = read(format!("/proc/{pid}/smaps_rollup"));
-
             let at = if kept.is_none() { looks.saturating_sub(pid as u64 % FAIR_EVERY) } else { looks };
-
             let fair = if r.is_empty() { plain } else { field_kb(&r, "Pss:") + field_kb(&r, "SwapPss:") };
             Kept { plain, fair, at }
         }
@@ -443,7 +430,6 @@ impl Reader {
         for e in dir.into_iter().flatten().flatten() {
             let Ok(pid) = e.file_name().to_string_lossy().parse::<u32>() else { continue };
             let Some(stat) = parse_stat(&read(format!("/proc/{pid}/stat"))) else { continue };
-
             let ident = match self.known.remove(&(pid, stat.start)) {
                 Some((comm, id)) if comm == stat.comm => id,
                 _ => self.ident(pid, &stat, me),
@@ -504,14 +490,12 @@ pub fn force(members: &[Member]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::time::Duration;
 
     #[test]
     fn whose_a_process_is_comes_from_its_status_not_its_folder() {
         assert_eq!(owner_in("Name:\ttrindle-ring\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\n"), Some(1000));
         assert_eq!(owner_in("Name:\tsystemd\nUid:\t0\t0\t0\t0\n"), Some(0));
         assert_eq!(owner_in(""), None);
-
         assert_eq!(owner_of(std::process::id()), Some(me()));
     }
 
@@ -564,20 +548,18 @@ mod tests {
     fn a_program_that_ignores_stop_is_ended_by_force_and_only_the_one_seen() {
         let mut child = std::process::Command::new("sh").args(["-c", "trap '' TERM; while :; do sleep 0.2; done"]).spawn().unwrap();
         let pid = child.id();
-        std::thread::sleep(Duration::from_millis(300));
+        assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || crate::common::test_clock::ignores_term(pid)));
         let start = parse_stat(&read(format!("/proc/{pid}/stat"))).unwrap().start;
         let seen = Member { pid, start, mine: true };
         assert_eq!(stop(std::slice::from_ref(&seen)), 1);
-        std::thread::sleep(Duration::from_millis(300));
+        crate::common::test_clock::let_pass(300);
         assert!(child.try_wait().unwrap().is_none(), "it ignored the request");
-
         assert_eq!(force(&[Member { pid, start: start + 1, mine: true }]), 0);
         assert_eq!(force(&[Member { pid, start, mine: false }]), 0);
         assert!(child.try_wait().unwrap().is_none());
         assert_eq!(force(&[seen]), 1);
         let status = child.wait().unwrap();
         assert_eq!(std::os::unix::process::ExitStatusExt::signal(&status), Some(libc::SIGKILL));
-
         assert_eq!(force(&[Member { pid, start, mine: true }]), 0);
     }
 
@@ -586,9 +568,7 @@ mod tests {
         let mut child = std::process::Command::new("sleep").arg("30").spawn().unwrap();
         let pid = child.id();
         let start = parse_stat(&read(format!("/proc/{pid}/stat"))).unwrap().start;
-
         assert_eq!(stop(&[Member { pid, start: start + 1, mine: true }]), 0);
-
         assert_eq!(stop(&[Member { pid, start, mine: false }]), 0);
         assert_eq!(stop(&[Member { pid, start, mine: true }]), 1);
         let status = child.wait().unwrap();
@@ -600,19 +580,39 @@ mod tests {
         let text = "cpu  100 0 50 800 50 0 0 0 0 0\ncpu0 50 0 25 400 25 0 0 0 0 0\ncpu1 50 0 25 400 25 0 0 0 0 0\nintr 1\n";
         let was = parse_cpu(text);
         assert_eq!(was, Cpu { busy: 150, all: 1000, threads: 2, each: vec![(75, 500), (75, 500)] });
-
         let now = "cpu  200 0 50 900 50 0 0 0 0 0\ncpu0 150 0 25 400 25 0 0 0 0 0\ncpu1 50 0 25 500 25 0 0 0 0 0\n";
         assert_eq!(each_busy(&was, &parse_cpu(now)), vec![1.0, 0.0]);
     }
 
     #[test]
     fn how_long_a_process_has_run() {
-
         let clock = Clock { up: 5400, hz: 100 };
         assert_eq!(clock.running(180_000), 3600);
-
         assert_eq!(clock.running(900_000), 0);
         assert!(Clock::now().up > 0);
+    }
+
+    #[test]
+    fn the_running_flatpak_apps_are_found_by_their_box_and_nothing_else() {
+        // SAFETY: asks the kernel for this process's own real user id. It reads nothing and cannot fail.
+        let me = unsafe { libc::getuid() };
+        let proc = std::env::temp_dir().join(format!("trindle-proc-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&proc);
+        let boxed = |pid: &str, cgroup: &str| {
+            std::fs::create_dir_all(proc.join(pid)).unwrap();
+            std::fs::write(proc.join(pid).join("cgroup"), cgroup).unwrap();
+        };
+        boxed("100", "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-flatpak-org.signal.Signal-206368514.scope\n");
+        boxed("101", "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-flatpak-org.signal.Signal-206368999.scope\n");
+        boxed("102", "0::/user.slice/user-1000.slice/session-2.scope\n");
+        boxed("103", "0::/user.slice/user-1000.slice/user@1000.service/app.slice/app-trindle-boxed-gimp-1234.scope\n");
+        std::fs::create_dir_all(proc.join("104")).unwrap();
+        boxed("self", "0::/app-flatpak-org.x.Y-1.scope\n");
+        assert_eq!(flatpak_apps_running(&proc, None), ["org.signal.Signal"]);
+        assert_eq!(flatpak_apps_running(&proc, Some(me)), ["org.signal.Signal"], "these folders are this account's");
+        assert!(flatpak_apps_running(&proc, Some(me + 1)).is_empty(), "another account's are not read");
+        assert!(flatpak_apps_running(&proc.join("absent"), None).is_empty());
+        let _ = std::fs::remove_dir_all(&proc);
     }
 
     #[test]
@@ -624,18 +624,14 @@ mod tests {
 
     #[test]
     fn processes_go_by_the_program_they_run() {
-
         assert_eq!(program_name(Some("/usr/lib/firefox-esr/firefox-esr"), &["/usr/lib/firefox-esr/firefox-esr", "-contentproc"], "Web Content"), "firefox-esr");
         assert_eq!(program_name(Some("/usr/lib/firefox-esr/firefox-esr (deleted)"), &[], "Isolated Web Co"), "firefox-esr");
-
         assert_eq!(program_name(Some("/usr/lib/trindle/bin/trindle"), &["trindle-ring"], "trindle-ring"), "trindle-ring");
         assert_eq!(program_name(Some("/usr/bin/trindle"), &["/usr/bin/trindle-settings", "--panel", "about"], "trindle-setting"), "trindle-settings");
         assert_eq!(program_name(Some("/x/trindle"), &["trindle", "activity"], "trindle"), "trindle-activity");
-
         assert_eq!(program_name(Some("/usr/bin/python3.13"), &["/usr/bin/python3", "/usr/bin/unattended-upgrade"], "unattended-upgr"), "unattended-upgrade");
         assert_eq!(program_name(Some("/usr/bin/python3.13"), &["python3", "-u", "-m", "http.server"], "python3"), "http.server");
         assert_eq!(program_name(Some("/usr/bin/bash"), &["-bash"], "bash"), "bash");
-
         assert_eq!(program_name(None, &["/usr/sbin/NetworkManager", "--no-daemon"], "NetworkManager"), "NetworkManager");
         assert_eq!(program_name(None, &["sshd: john [priv]"], "sshd"), "sshd");
         assert_eq!(program_name(None, &[], "kworker/0:1"), "kworker/0:1");
@@ -670,14 +666,11 @@ mod tests {
     fn processes_are_matched_to_apps() {
         let n = names();
         let id = |name: &str, mine| Ident { name: name.into(), kernel: false, mine, flatpak: None };
-
         assert_eq!(owner(&id("trindle-settings", true), &n).app, Some(3));
         assert_eq!(owner(&id("examplefiles", true), &n).app, Some(4));
-
         assert_eq!(owner(&id("firefox-esr-bin", true), &n).app, Some(1));
         assert_eq!(owner(&id("trindle-ring", true), &n).kind, Kind::Trindle);
         assert_eq!(owner(&id("Xwayland", true), &n).kind, Kind::Trindle);
-
         assert_eq!(owner(&id("trindle-ring", false), &n).kind, Kind::Other);
         assert_eq!(owner(&id("rustc", true), &n).key, "program:rustc");
         let fp = Ident { name: "signal-desktop".into(), kernel: false, mine: true, flatpak: Some("org.signal.Signal".into()) };
@@ -700,7 +693,6 @@ mod tests {
             sample(31, "trindle-compose", 30, 60_000, true, None),
             sample(40, "rustc", 1000, 500_000, true, None),
         ];
-
         let first = gather(&samples, None, &n);
         assert_eq!(first.len(), 4);
         assert!(first.iter().all(|g| g.ticks == 0));
@@ -726,12 +718,8 @@ mod tests {
     fn this_computer_can_be_read() {
         let mut r = Reader::default();
         let n = Names::default();
-        let first = std::time::Instant::now();
         r.look(&n);
-        let first = first.elapsed();
-        let later = std::time::Instant::now();
         let look = r.look(&n);
-        eprintln!("A first look took {first:?}, the next {:?}", later.elapsed());
         assert!(look.threads >= 1);
         let here = std::process::id();
         assert!(look.groups.iter().any(|g| g.members.iter().any(|m| m.pid == here && m.mine)));

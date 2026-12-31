@@ -1,122 +1,112 @@
 # machine translated (Japanese), not yet reviewed by a person.
 
-## What an app can be allowed to do, and what goes wrong without it. Each
-## permission has a name (said after "asks for", as in "Weather asks for
-## the internet and sound"), the line under its switch, and for some a warning.
+## What an app can be allowed to do. Each permission has a name (said after
+## "asks for", as in "Weather asks for the internet and sound"), a title, and
+## for some a warning.
 
 access-network-name = インターネット
-access-network-without = インターネットや近くの他のコンピューターにつながりません。
 access-sound-name = サウンド
-access-sound-without = 音が出ません。
 access-microphone-name = マイク
-access-microphone-without = あなたの声を聞けません。
+access-camera-name = カメラ
 access-sound-and-microphone-name = サウンドとマイク
-access-sound-and-microphone-without = 音が出ず、あなたの声も聞けません。
 access-files-name = ドキュメント、ダウンロード、ピクチャ、ミュージック、ビデオ、デスクトップの各フォルダー
-access-files-without = ファイルを開いたり、フォルダーに保存したりできません。
-access-home-name = ホームフォルダー内のすべて(隠し設定ファイルを含む)
-access-home-without = ファイルを開いたり、フォルダーに保存したりできません。
-access-devices-name = カメラと、つないだその他の機器
-access-devices-without = あなたを映したり、つないだ機器を使ったりできません。
-access-bluetooth-name = ヘッドホンなどの Bluetooth 機器
-access-bluetooth-without = Bluetooth でどの機器とも通信できません。
-access-notifications-name = 通知
-access-notifications-without = 何かあっても知らせられません。
-access-background-name = ログイン時の自動起動
-access-background-without = 開いている間だけ動きます。
-access-screen-name = 画面の画像、コピーした内容、あなたのキーボードのような入力
-access-screen-without = 他のウィンドウを見たり、コピーした内容を好きなときに読んだりできません。
-access-x11-name = 古い方式でのウィンドウ表示(他の古いアプリや、その中の入力を見られるようになります)
-access-x11-without = ウィンドウが開きません。
-access-computer-name = 枠の外での動作(あなたが使えるものすべてに触れられます)
-access-computer-without = 入力した内容は枠の中に閉じ込められるため、sudo やあなたのファイルは使えません。
-access-control-name = キーボード、マウス、クリップボードの操作
-access-control-without = ポインターを動かしたり、入力したり、コピーした内容を共有したりできません。
-access-capture-name = マウスとキーボードを別のコンピューターと共有すること
-access-capture-without = ポインターを別のコンピューターに移せません。
-access-copied-name = コピーしたファイル
-access-copied-without = コピーしたファイルを読めないため、別のコンピューターに運べません。
-access-summon-name = キーを押したときのように、全画面ウィンドウの上にリングを開くこと
-access-summon-without = キーやクリックでリングを開けるのはデスクトップ上だけで、全画面ウィンドウの上には開けません。
-access-listen-name = ローカルネットワーク上の他のコンピューターからのアクセス
-access-listen-without = ローカルネットワーク上の他のコンピューターから見つけたり接続したりできません。
-access-home-network-name = ローカルネットワーク上の機器だけ
-access-home-network-without = ローカルネットワーク上のプリンター、スキャナーなどの機器を見つけたり通信したりできません。
-access-usb-devices-name = スキャナーと USB 機器
-access-usb-devices-without = このコンピューターにつないだスキャナーを使えません。
-access-expand-name = 入力中の短縮コードの展開
-access-expand-without = 短縮コードは入力中に展開されません。
-access-accessibility-name = すべてのウィンドウの読み上げ
-access-accessibility-without = ウィンドウを読み上げられません。
-access-unnamed-name = 名前を示さなかったもの
 
-access-control-warning = あなたになりすまして、入力、クリック、コピーした内容の読み取りができます。信頼できるプラグインにだけ許可してください。
-access-capture-warning = ポインターが別のコンピューターにある間、入力やクリックはすべてこのプラグインに送られます。信頼できるプラグインにだけ許可してください。
-access-copied-warning = 許可している間にコピーしたファイルだけを読めます。それ以外は読めません。信頼できるプラグインにだけ許可してください。
-access-summon-warning = ゲームや映画の上に、入力をすべて受け取るリングを、キー操作なしで重ねられます。信頼できるプラグインにだけ許可してください。
-access-home-network-warning = ルーターを含め、ローカルネットワーク上のすべての機器と通信できますが、インターネットとは通信できません。信頼できるプラグインにだけ許可してください。
-access-usb-devices-warning = 起動時につながっているスキャナーと画像機器は使えますが、他の USB 機器は使えません。信頼できるプラグインにだけ許可してください。
-access-expand-warning = Trindle が入力を見て短縮コードを探し、その言葉を入力します。プラグインに入力内容は見えません。信頼できるプラグインにだけ許可してください。
-access-accessibility-warning = 画面にあるものをすべて読めます。他のスクリーンリーダーと同じく、自分のキーボードやマウスはなくても、他のウィンドウのボタンを押したり文字を入力したりできます。信頼できるプラグインにだけ許可してください。
+access-home-name = ホームフォルダー内のすべて(隠し設定ファイルを含む)
+access-devices-name = カメラと、つないだその他の機器
+access-bluetooth-name = ヘッドホンなどの Bluetooth 機器
+access-notifications-name = 通知
+access-background-name = ログイン時の自動起動
+access-screen-name = 画面の画像、コピーした内容、キーボードとしての入力
+access-x11-name = 古い方式でのウィンドウ表示(他の古いアプリや、その中の入力を見られるようになります)
+access-computer-name = 枠の外での動作(アカウントが使えるものすべてに触れられます)
+access-control-name = キーボード、マウス、クリップボードの操作
+access-capture-name = マウスとキーボードを別のコンピューターと共有すること
+access-copied-name = コピーしたファイル
+access-summon-name = キーを押したときのように、全画面ウィンドウの上にリングを開くこと
+# Shown instead of access-summon-name when the desktop has the bar.
+access-summon-name-bar = キーを押したときのように、全画面ウィンドウの上にバーのメニューを開くこと
+access-listen-name = ローカルネットワーク上の他のコンピューターからのアクセス
+access-home-network-name = ローカルネットワーク上の機器だけ
+access-usb-devices-name = スキャナーと USB 機器
+access-expand-name = 入力中の短縮コードの展開
+access-accessibility-name = すべてのウィンドウの読み上げ
+access-float-name = 画面上でウィンドウより手前にボタンを表示し続けること
+access-type-name = ボタンかショートカットが押された後、使用中のウィンドウへの言葉の入力とコピー
+access-selection-name = ショートカットかボタンが押された直後に、一度だけ行う選択中の文字の読み取り
+access-unnamed-name = 名前のないもの
+access-flathub-everything-name = Flatpak が許可できるすべて
+access-flathub-everything-warning = Flatpak が許可できるすべてを与えると、このアカウント内のすべてを読み取り、変更、削除でき、ほかのアプリに許可されている内容も変更できます。サンドボックスなしと同じではありません。
+access-sandbox-off-name = サンドボックスをオフにして開くこと
+access-sandbox-off-warning = サンドボックスをオフにすると、このアカウント内のすべてを読み取り、変更、削除でき、ほかのアプリに許可されている内容も変更できます。その場合、設定はサンドボックスではなくホームフォルダーに保存されます。
+
+access-control-warning = キーボードの前にいる人と同じように、入力、クリック、コピーした内容の読み取りを行います。信頼できるプラグインにだけ許可してください。
+# Said under control in the permission window for a plugin with a part that runs from login.
+# SAFETY: needs a human review before it ships
+access-control-background = バックグラウンドで動く部分は、いつでもマウスを動かして入力できます。
+access-capture-warning = ポインターが別のコンピューターにある間、入力やクリックはすべてプラグインに送られます。信頼できるプラグインにだけ許可してください。
+access-copied-warning = 許可されている間、コピーされたファイルだけを読み取り、ほかは読み取りません。信頼できるプラグインにだけ許可してください。
+access-summon-warning = 入力をすべて受け取るリングを、キー操作なしでゲームや映画の上に重ねます。信頼できるプラグインにだけ許可してください。
+# Shown instead of access-summon-warning when the desktop has the bar.
+access-summon-warning-bar = 入力をすべて受け取るバーのメニューを、キー操作なしでゲームや映画の上に重ねます。信頼できるプラグインにだけ許可してください。
+access-home-network-warning = ルーターを含め、ローカルネットワーク上のすべての機器と通信しますが、インターネットとは通信しません。信頼できるプラグインにだけ許可してください。
+access-usb-devices-warning = 起動時につながっているスキャナーと画像機器を使い、他の USB 機器は使いません。信頼できるプラグインにだけ許可してください。
+access-expand-warning = Trindle が入力を見てプラグインの短縮コードを探し、その言葉を入力します。プラグインに入力内容は見えません。信頼できるプラグインにだけ許可してください。
+access-accessibility-warning = 画面にあるものをすべて読み取ります。他のスクリーンリーダーと同じく、他のウィンドウのボタンを押したり文字を入力したりもしますが、専用のキーボードやマウスはありません。信頼できるプラグインにだけ許可してください。
+# SAFETY: needs a human review before it ships
+access-type-warning = ボタンまたはショートカットを押してから十分間、使用中のウィンドウに入力し、コピーした内容を置き換えます。入力やコピーの内容は一切見ません。信頼できるプラグインにだけ許可してください。
+# SAFETY: needs a human review before it ships
+access-selection-warning = ボタンまたはショートカットを押すたびに、五秒以内に一度だけ、あらゆるウィンドウの選択中の文字を読み取ります。内容は非公開の場合があります。変更はできません。信頼できるプラグインにだけ許可してください。
 
 ## Titles (for a tooltip) and the line under a switch, which says what switching it off means.
 access-network-title = インターネット
-access-network-off = オフにすると、インターネットや近くの他のコンピューターにつながりません。
 access-sound-title = サウンドを再生
-access-sound-off = オフにすると、音が出ません。
 access-microphone-title = マイク
-access-microphone-off = オフにすると、あなたの声を聞けません。
+access-camera-title = カメラ
 access-sound-and-microphone-title = サウンドを再生し、マイクを使う
-access-sound-and-microphone-off = オフにすると、音が出ず、あなたの声も聞けません。
 access-files-title = ドキュメント、ダウンロード、ピクチャ、ミュージック、ビデオ、デスクトップの各フォルダー
-access-files-off = オフにすると、ファイルを開いたり、フォルダーに保存したりできません。
 access-home-title = ホームフォルダー内のすべて(隠し設定ファイルを含む)
-access-home-off = オフにすると、ファイルを開いたり、フォルダーに保存したりできません。
-access-devices-title = カメラと、つないだその他の機器
-access-devices-off = オフにすると、カメラやつないだ機器を使えません。
-access-bluetooth-title = ヘッドホンや近くの機器のための Bluetooth
-access-bluetooth-off = オフにすると、Bluetooth でどの機器にもつながりません。
+access-devices-title = カメラとその他の機器
+access-bluetooth-title = Bluetooth 機器
 access-notifications-title = 通知を表示
-access-notifications-off = オフにすると、何かあっても知らせられません。
-access-background-title = ログイン時に自動で起動
-access-background-off = オフにすると、開いている間だけ動きます。
-access-screen-title = 画面の画像を撮り、コピーした内容を読み、あなたのキーボードのように入力する
-access-screen-off = オフにすると、他のウィンドウを見たり、コピーした内容を好きなときに読んだりできません。
+access-background-title = ログイン時に起動
+access-screen-title = 画面の画像を撮り、コピーした内容を読み、キーボードとして入力する
 access-x11-title = 古い方式でウィンドウを表示する(他の古いアプリや、その中の入力を見られるようになります)
-access-x11-off = オフにすると、ウィンドウが開きません。
-access-computer-title = 枠の外で動作する(あなたが使えるものすべてに触れられます)
-access-computer-off = オフにすると、入力した内容は枠の中に閉じ込められるため、sudo やあなたのファイルは使えません。
+access-computer-title = 枠の外で動作する(アカウントが使えるものすべてに触れられます)
+access-sandbox-off-title = サンドボックスをオフにして開く
+access-flathub-everything-title = Flatpak が許可できるすべて
 access-control-title = キーボード、マウス、クリップボードを操作する
-access-control-off = オフにすると、ポインターを動かしたり、入力したり、コピーした内容を共有したりできません。
-access-capture-title = マウスとキーボードを別のコンピューターと共有する
-access-capture-off = オフにすると、ポインターを別のコンピューターに移せません。
+access-capture-title = マウスとキーボードを共有
 access-copied-title = コピーしたファイルを読む
-access-copied-off = オフにすると、コピーしたファイルを読めず、別のコンピューターに送れません。
 access-summon-title = キーを押したときのように、全画面ウィンドウの上にリングを開く
-access-summon-off = オフにすると、キーやクリックでリングを開けるのはデスクトップ上だけで、全画面ウィンドウの上には開けません。
-access-listen-title = ローカルネットワーク上の他のコンピューターからのアクセスを許す
-access-listen-off = オフにすると、ローカルネットワーク上の他のコンピューターから見つけたり接続したりできません。
-access-home-network-title = ローカルネットワーク上の機器だけにつなぐ
-access-home-network-off = オフにすると、ローカルネットワーク上のプリンター、スキャナーなどの機器を見つけたり接続したりできません。
+# Shown instead of access-summon-title when the desktop has the bar.
+access-summon-title-bar = キーを押したときのように、全画面ウィンドウの上にバーのメニューを開く
+access-listen-title = ローカルネットワークから到達可能
+access-home-network-title = ローカルネットワークへのアクセス
 access-usb-devices-title = スキャナーと USB 機器を使う
-access-usb-devices-off = オフにすると、このコンピューターにつないだスキャナーを使えません。
-access-expand-title = 入力中に短縮コードを展開する
-access-expand-off = オフにすると、Trindle は入力中に短縮コードを展開しません。
-access-accessibility-title = すべてのウィンドウの内容を読み取り、読み上げる
-access-accessibility-off = オフにすると、ウィンドウを読み上げられません。
-access-unnamed-title = 名前を示さなかったもの
+access-expand-title = 短縮コードを展開
+access-accessibility-title = ウィンドウを読み上げる
+# SAFETY: needs a human review before it ships
+access-float-title = 画面にボタンを表示し続ける
+# SAFETY: needs a human review before it ships
+access-type-title = 使用中のウィンドウに言葉を入力してコピー
+# SAFETY: needs a human review before it ships
+access-selection-title = 選択中の文字を読み取る
+access-unnamed-title = 名前のないアクセス
 
 ## The few words on a plugin's row of the Permissions page.
-access-note-acts-as-you = あなたとして操作できます
-access-note-home-network = ローカルネットワーク上のすべての機器につなげます
-access-note-usb-devices = スキャナーと画像機器を使えます
-access-note-expand = ウィンドウに入力できます
-access-note-accessibility = 画面にあるものをすべて読めます
+access-note-acts-as-you = キーボードの前にいる人として操作
+access-note-home-network = ローカルネットワーク上のすべての機器に接続
+access-note-usb-devices = スキャナーと画像機器を使用
+access-note-expand = ウィンドウに入力
+access-note-sandbox-off = サンドボックスはオフ
+access-note-flathub-everything = Flatpak が許可できるすべて
+access-note-selection = 選択中の文字を読み取り
+access-note-accessibility = 画面にあるものをすべて読み取り
 
-access-listen-detail = { $ports }。ローカルネットワーク上のコンピューターからだけです。インターネットの許可も必要です。
+access-listen-detail = { $ports }。ローカルネットワーク上のコンピューターからのみ。インターネットの許可も必要です。
 
 ## A request that is unusual for the kind of app that makes it.
-access-unusual = { $kind }としては珍しい要求です。このアプリの入手元を信頼できる場合だけ許可してください。
+access-unusual = { $kind }としては珍しい要求です。アプリの入手元を信頼できる場合だけ許可してください。
 access-kind-terminal = ターミナル
 access-kind-calculator = 電卓
 access-kind-photo = 写真アプリ
@@ -128,4 +118,4 @@ access-kind-game = ゲーム
 access-kind-sound-video = サウンドとビデオのアプリ
 access-kind-programming = プログラミングツール
 access-kind-utility = ユーティリティ
-access-kind-other = このようなアプリ
+access-kind-other = そのようなアプリ

@@ -1,4 +1,4 @@
-//! What the Store reads and when: the catalogue, what is installed, the updates, and the pages read ahead.
+//! What the Store reads and when.
 
 use std::rc::Rc;
 
@@ -6,10 +6,8 @@ use super::catalogue::{self, Catalogue};
 use super::{firmware, plugin_page, update_page, updates, Store, View};
 
 impl Store {
-
     pub(super) fn second(&mut self) -> bool {
         let mut found = self.notice_updating();
-
         if self.view == View::Plugins {
             found |= plugin_page::second(self);
         }
@@ -33,17 +31,18 @@ impl Store {
     fn back_online(&mut self) {
         update_page::refresh_off(self);
         if self.failed.is_some() && !self.loading {
-
             self.load_catalogue();
         } else if !update_page::own_busy(self) {
             update_page::read::read_flatpaks(self, self.upd.off, |_| {});
         }
         (self.lists_fetched, self.firmware_fetched) = (false, false);
+        super::debian::fill_empty_lists(self);
         self.check_system();
     }
 
     pub(super) fn read_what_is_known(&mut self) {
         update_page::read::read_flatpaks(self, true, |_| {});
+        super::debian::fill_empty_lists(self);
         self.check_system();
     }
 
@@ -55,6 +54,13 @@ impl Store {
             s.loaded(apps, &err);
         });
         catalogue::load(move |a, e| f((a, e)));
+    }
+
+    pub(super) fn flatpak_changed(&mut self) {
+        self.flatpak = crate::common::flatpak_on::installed();
+        self.sources.asking = false;
+        self.load_catalogue();
+        self.refresh_installed(|_| {});
     }
 
     fn loaded(&mut self, apps: Option<Catalogue>, err: &str) {
@@ -78,7 +84,7 @@ impl Store {
 
     pub(super) fn refresh_installed(&mut self, then: impl FnOnce(&mut Store) + 'static) {
         catalogue::installed(self.then(move |s: &mut Store, result| {
-
+            crate::common::run::on_thread(super::boxed::flathub::forget_gone, |()| {});
             let changed = s.installed != result;
             s.installed = result;
             then(s);
@@ -128,21 +134,25 @@ impl Store {
         self.read_ahead(false);
     }
 
-    pub(super) fn back_in_sight(&mut self) {
+    pub(super) fn back_in_sight(&mut self) -> bool {
+        let was_hidden = self.hidden;
         self.hidden = false;
+        super::debian::look_again(self);
+        if self.view == View::Plugins {
+            plugin_page::opened(self);
+        }
         if self.ahead.stale {
             self.read_ahead(false);
         }
+        was_hidden
     }
 
     pub(super) fn check_system(&mut self) {
         update_page::refresh_off(self);
         updates::trindle_waiting(self.then(|s: &mut Store, v| s.trindle_waiting = v));
         updates::debian_upgradable(self.then(|s: &mut Store, list| s.debian = list));
-
         if !self.lists_fetched && self.online && !self.upd.off {
             self.lists_fetched = true;
-
             let f = self.then(|s: &mut Store, res: Result<(), String>| {
                 if update_page::check::lists_fetched(s, res, false) {
                     s.check_system();

@@ -1,4 +1,4 @@
-//! A change on trial: in use at once, and gone back by itself unless it is kept in time.
+//! A change on trial.
 
 use std::time::Duration;
 
@@ -18,14 +18,11 @@ pub struct FootLook<'a> {
 #[derive(Default)]
 pub struct Trial {
     left: Option<i32>,
-
     whole: i32,
-
     round: u32,
 }
 
 impl Trial {
-
     #[cfg(test)]
     pub(crate) fn at(left: i32) -> Trial {
         Trial { left: Some(left), whole: left * 2, round: 0 }
@@ -60,7 +57,6 @@ impl Trial {
         let (tall, room) = (sizes.trial_foot, sizes.trial_foot_padding);
         let part = (tall - 2.0 * room).max(TRIAL_PART_LEAST);
         let under = if more.is_empty() { t!("settings-common-goes-back", left = left) } else { t!("settings-common-goes-back-more", left = left, more = more) };
-
         let look = move |t: &Theme| own.clone().unwrap_or_else(|| t.clone());
         let surface = {
             let look = look.clone();
@@ -130,12 +126,10 @@ impl Trial {
 pub const TRIAL_FOOT: &str = "trial:foot";
 pub const TRIAL_BACK: &str = "trial:go-back";
 pub const TRIAL_KEEP: &str = "trial:keep";
-
 const TRIAL_WORDS_LEAST: f32 = 240.0;
 const TRIAL_BACK_WIDTH: f32 = 148.0;
 const TRIAL_KEEP_WIDTH: f32 = 96.0;
 const TRIAL_PART_LEAST: f32 = 32.0;
-
 const TRIAL_PIE: f32 = 36.0;
 
 fn trial_part(size: (f32, f32), tip: String, words: String, under: String, centred: bool, bold: bool,

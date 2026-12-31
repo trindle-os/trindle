@@ -7,9 +7,6 @@ settings-wallpaper-title = वॉलपेपर
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = पृष्ठभूमि तस्वीर स्लाइडशो फ़ोटो background picture slideshow photo
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = एक सादा रंग, एक तस्वीर, या तस्वीरों का फ़ोल्डर इस्तेमाल करें, जिनकी तस्वीरें आपके चुने अंतराल पर बदलती हैं।
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 सेकंड
 
@@ -92,20 +89,25 @@ settings-wallpaper-plain-below = एक सादा रंग, नीचे स
 settings-wallpaper-gone-below = तस्वीर या फ़ोल्डर अब वहाँ नहीं है। कोई और चुनें।
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = बस एक सादा रंग।
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] हर { $every } में नई तस्वीर, Trindle के साथ आने वाली { $all } तस्वीर में से { $used } में से।{ $extra }
-       *[other] हर { $every } में नई तस्वीर, Trindle के साथ आने वाली { $all } तस्वीरों में से { $used } में से।{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] हर { $every } में नई तस्वीर, { $folder } की { $all } तस्वीर में से { $used } में से।{ $extra }
-       *[other] हर { $every } में नई तस्वीर, { $folder } की { $all } तस्वीरों में से { $used } में से।{ $extra }
+settings-wallpaper-plain = सादा रंग
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] हर { $every } में नई तस्वीर, Trindle के साथ आने वाली { $all } तस्वीर में से { $used }।
+               *[other] हर { $every } में नई तस्वीर, Trindle के साथ आने वाली { $all } तस्वीरों में से { $used }।
+            }
+       *[folder]
+            { $all ->
+                [one] हर { $every } में नई तस्वीर, { $folder } की { $all } तस्वीर में से { $used }।
+               *[other] हर { $every } में नई तस्वीर, { $folder } की { $all } तस्वीरों में से { $used }।
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -117,7 +119,7 @@ settings-wallpaper-more-than-looked-at = फ़ोल्डर में उस�
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, Trindle के साथ आने वाली तस्वीरों में से एक।
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } हमेशा दिखती है।
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -125,12 +127,6 @@ settings-wallpaper-file-refused = Trindle उस तस्वीर को इ�
 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = तस्वीर अब वहाँ नहीं है। तस्वीर या फ़ोल्डर चुनें।
-
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = सहेजा गया
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = बदल गई
 
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = एनिमेटेड
@@ -172,7 +168,7 @@ settings-wallpaper-own-pictures = Trindle की अपनी तस्वीर
 settings-wallpaper-fit = बैठाना
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = यह स्क्रीन पर कैसे बैठती है
+settings-wallpaper-fit-name = फ़िट
 
 # Heading of the colour line.
 settings-wallpaper-colour = रंग
@@ -183,14 +179,11 @@ settings-wallpaper-colour-hidden = तस्वीर से छिपा है
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = एक हेक्स कोड, जैसे #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = एक सादा रंग, एक तस्वीर, या तस्वीरों का फ़ोल्डर इस्तेमाल करें, जिनकी तस्वीरें आपके चुने अंतराल पर बदलती हैं। रंग अकेला तब दिखता है जब कोई तस्वीर न हो, और उस तस्वीर के चारों ओर जो स्क्रीन को नहीं ढकती। इसे हेक्स कोड के रूप में लिखें, जैसे #09090b।
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = इन्हें इस्तेमाल करने के लिए वॉलपेपर चालू करें।
+settings-wallpaper-waits = इस्तेमाल के लिए वॉलपेपर चालू करें।
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = समय-समय पर तस्वीर बदलें
+settings-wallpaper-rotate = तस्वीरें बदलें
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = हर इतने में बदलें
@@ -204,20 +197,11 @@ settings-wallpaper-next = अगली तस्वीर
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = बदलती तस्वीरें
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = फ़ोल्डर की हर तस्वीर एक के बाद एक दिखाता है, जितनी बार आप यहाँ चुनें, बेतरतीब या फ़ाइल के नाम के क्रम में।
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle हर उस तस्वीर को इस्तेमाल करता है जो धुँधली नहीं है। किसी तस्वीर को छोड़ने के लिए उसे दबाएँ, और वापस लाने के लिए फिर दबाएँ। कुछ भी मिटाया नहीं जाता। बड़ी तस्वीर वही है जो अभी स्क्रीन पर है।
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = किसी तस्वीर को इस्तेमाल करने के लिए उसे दबाएँ।
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = तस्वीरें
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = अभी कोई तस्वीर नहीं
+settings-wallpaper-no-pictures-name = कोई तस्वीर नहीं
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = चुनने के लिए कोई तस्वीर नहीं

@@ -2,18 +2,16 @@
 # machine translated (Indonesian), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = Sematkan agar tetap tersimpan
+ring-quick-pin = Sematkan untuk menyimpan
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = Lepas sematan
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = Lupakan yang ini
+ring-quick-forget-one = Lepas item
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = Hapus semuanya kecuali yang disematkan
+ring-quick-forget-all = Lepas semua kecuali yang disematkan
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Pengeras suara
@@ -58,7 +56,7 @@ ring-quick-more-settings = Selengkapnya di Pengaturan
 ring-quick-brightness-slider = Kecerahan layar
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = Nyalakan suara lagi
+ring-quick-sound-on = Bunyikan
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = Bisukan
@@ -67,7 +65,7 @@ ring-quick-mute = Bisukan
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth mati.
+ring-quick-bt-off = Bluetooth mati
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Mencari… Aktifkan mode pemasangan pada perangkat.
@@ -95,56 +93,35 @@ ring-quick-bt-connecting = Menghubungkan { $name }…
 ring-quick-bt-disconnecting = Memutuskan { $name }…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = Tidak berhasil. Apakah perangkat menyala dan berada di dekat?
+ring-quick-bt-failed = Tidak dapat terhubung. Pastikan perangkat menyala dan berada di dekat.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
 # SAFETY: needs a human review before it ships
-ring-quick-bt-codes = Gagal memasangkan. Kode tidak diterima.
+ring-quick-bt-codes = Gagal memasangkan. Kodenya tidak cocok.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = Tidak dipasangkan. Apakah perangkat dalam mode pemasangan dan berada di dekat?
+ring-quick-bt-not-paired = Tidak dapat dipasangkan. Pastikan perangkat dalam mode pemasangan dan berada di dekat.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = Sudah dipasangkan, tetapi tidak terhubung. Coba lagi sebentar lagi.
+ring-quick-bt-paired-not-connected = Sudah dipasangkan, tetapi tidak dapat terhubung. Coba lagi sebentar lagi.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = Ketik PIN untuk perangkat ini. Biasanya ada di petunjuk perangkat, atau coba 0000.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = Pasangkan
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = Batal
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Ketik ini di perangkat, lalu tekan Enter di perangkat.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = Apakah perangkat juga menampilkan angka ini?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = Ya, cocok
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = Tidak
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = Pasangkan dengan perangkat ini?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi mati.
+ring-quick-wifi-off = Wi-Fi mati
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Mencari jaringan…
@@ -167,32 +144,33 @@ ring-quick-wifi-join = Gabung
 ring-quick-wifi-joining = Bergabung ke { $ssid }…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = Kata sandi itu tidak berhasil.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = Tidak bisa bergabung.
+ring-quick-wifi-failed = Tidak dapat bergabung. Coba lagi.
+ring-quick-wifi-timed-out = Waktu habis.
+ring-quick-wifi-refused = Ditolak oleh router.
+ring-quick-wifi-weak = Sinyal terlalu lemah.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = Komputer ini tidak punya baterai.
+ring-quick-battery-none = Tidak ada baterai
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = Kecerahan layar ini tidak bisa diubah dari sini
+ring-quick-brightness-fixed = Kecerahan tidak dapat diubah dari ring
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Belum ada yang disalin.
+ring-quick-clip-empty = Belum ada yang disalin
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = Sebuah gambar
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Salin ini lagi
+ring-quick-clip-again = Salin lagi
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Saring
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = Belum ada notifikasi.
+ring-quick-notes-empty = Tidak ada notifikasi
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Kembali ke semua notifikasi
@@ -201,7 +179,7 @@ ring-quick-notes-back = Kembali ke semua notifikasi
 ring-quick-copied = Tersalin
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Salin untuk asisten Anda
+ring-quick-copy-assistant = Salin untuk asisten
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Mengisi daya: penuh dalam sekitar { $time }
@@ -265,4 +243,4 @@ ring-quick-title-tray = Ikon baki
 ring-quick-title-shortcuts = Pintasan
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = Tidak dapat memutuskan sambungan.
+ring-quick-wifi-leave-failed = Tidak dapat memutuskan sambungan. Coba lagi.

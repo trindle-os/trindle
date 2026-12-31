@@ -18,7 +18,7 @@ store-version-rc = bản ứng viên phát hành
 
 # Tip of the round button on an app's tile while it is being removed.
 # SAFETY: needs a human review before it ships
-store-list-removing = Đang gỡ { $name }
+store-list-removing = Đang gỡ cài đặt { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = Đang cài { $name }
@@ -39,10 +39,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Hiển thị
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = Đã đối chiếu với danh sách Threat Intelligence của HaGeZi
+store-origin-credit = Đã đối chiếu với danh sách Threat Intelligence của HaGeZi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Bạn đã tải thứ này từ { $site }, sau khi đến từ { $referrer }.
+store-origin-both = Tải về từ { $site }, sau khi theo liên kết từ { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = Tải từ { $site }.
@@ -51,15 +51,13 @@ store-origin-site = Tải từ { $site }.
 store-origin-referrer = Có liên kết từ { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle không biết thứ này đến từ đâu.
+store-origin-unknown = Trindle không xác định được nguồn tải về.
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } nằm trong danh sách Threat Intelligence của HaGeZi về các trang có tệp tải độc hại và lừa đảo. Chỉ cài đặt nếu bạn chắc chắn về nguồn gốc của nó.
+store-origin-listed = { $from } { $name } nằm trong danh sách Threat Intelligence của HaGeZi về các trang có tệp tải độc hại và lừa đảo. Chỉ cài sau khi đã chắc chắn về nguồn gốc.
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } Trang này không nằm trong danh sách Threat Intelligence của HaGeZi. Danh sách đó chưa đầy đủ, nên điều này không chứng minh là an toàn.
+store-origin-clear = { $from } Trang không nằm trong danh sách Threat Intelligence của HaGeZi. Danh sách đó chưa đầy đủ, nên không chứng minh được tệp tải về là an toàn.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 # SAFETY: needs a human review before it ships

@@ -2,42 +2,38 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # Window title of the window opened for a .deb file.
-store-deb-title = একটি প্যাকেজ ইনস্টল করুন
+store-deb-title = প্যাকেজ ইনস্টল করুন
 
 # Words at the top of the window while the package is read.
 store-deb-reading = প্যাকেজটি পড়া হচ্ছে…
 
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = এই ফাইলটি ইনস্টল করার মতো Debian প্যাকেজ নয়। এটি হয়তো ডাউনলোড শেষ হয়নি।
+store-deb-not-finished = ফাইলটি ইনস্টল করার মতো Debian প্যাকেজ নয়। হয়তো ডাউনলোড শেষ হয়নি।
 
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } নিজের ফোল্ডারে ইনস্টল করার জন্য তৈরি।
 
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = এই প্যাকেজটি { $arch } কম্পিউটারের জন্য, তাই এটি এই কম্পিউটারে ইনস্টল করা যাবে না।
+store-deb-elsewhere = প্যাকেজটি { $arch } কম্পিউটারের জন্য, তাই ইনস্টল করা যাবে না।
 
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = এটি Trindle নিজেই। ফাইল থেকে নয়, অ্যাপের আপডেট পাতা থেকে এটি আপডেট করুন।
+store-deb-trindle = প্যাকেজটি Trindle নিজেই। ফাইল থেকে নয়, অ্যাপসের আপডেট থেকে আপডেট করুন।
 
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } একটি ড্রাইভার বা ব্যাকগ্রাউন্ড সেবা। এটি নিজের ফোল্ডার থেকে চলতে পারে না, তাই এখানে ইনস্টল করা যাবে না।
 
 # Words on the caution card above every package.
-# SAFETY: needs a human review before it ships
-store-deb-caution = Debian ও Trindle-এর বাইরের কোনো প্যাকেজ নিজের ফোল্ডারে বসে, যেখানে সেটি সীমিত কিন্তু পুরোপুরি আটকানো নয়। শুধু আপনার বিশ্বাসযোগ্য প্রস্তুতকারকের প্যাকেজ ইনস্টল করুন।
+store-deb-caution = Debian ও Trindle-এর বাইরের প্যাকেজ নিজের ফোল্ডারে ইনস্টল হয়। সেখানে সেটি সীমিত, কিন্তু পুরোপুরি আটকানো নয়। শুধু বিশ্বাসযোগ্য নির্মাতার প্যাকেজ ইনস্টল করুন।
 
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } নিজের ফোল্ডারে ইনস্টল করা আছে।
 
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = এটি কোথা থেকে এসেছে তা দেখা হচ্ছে…
+store-deb-checking-origin = ডাউনলোড কোথা থেকে এসেছে তা দেখা হচ্ছে…
 
 # Heading in the card that says where the file came from.
-store-deb-where = কোথা থেকে এসেছে
+store-deb-where = উৎস
 
 # Tip and spoken name of the round button that removes the package and what it saved.
-# SAFETY: needs a human review before it ships
-store-deb-remove = এটি ও এর ডেটা সরিয়ে দিন
+store-deb-remove = ডেটাসহ আনইনস্টল করুন
 
 # Word beside the ring while the package goes in.
 store-deb-installing = ইনস্টল হচ্ছে
@@ -52,21 +48,13 @@ store-deb-reinstall = আবার ইনস্টল করুন
 store-deb-update = আপডেট করুন
 
 # Heading of the card for a package not installed yet.
-# SAFETY: needs a human review before it ships
-store-deb-goes-in = এটি নিজের সীমিত ফোল্ডারে ইনস্টল হয়
-
-# Under that heading.
-# SAFETY: needs a human review before it ships
-store-deb-goes-in-note = পাসওয়ার্ড লাগে না। আপনি অনুমতি না দেওয়া পর্যন্ত এটি ইন্টারনেট বা শব্দ ব্যবহার করতে, বা আপনার ফাইল দেখতে পারে না।
+store-deb-goes-in = নিজের সীমিত ফোল্ডারে ইনস্টল হয়
 
 # Heading of the card for a package installed at this version.
 store-deb-same-version = সংস্করণ { $version } নিজের ফোল্ডারে ইনস্টল করা আছে
 
 # Heading of the card for a package installed at another version.
 store-deb-other-version = সংস্করণ { $version } নিজের ফোল্ডারে ইনস্টল করা আছে
-
-# Under that heading: the version this brings.
-store-deb-other-version-note = এতে এটি সংস্করণ { $version }-এ আপডেট হবে, আর যা রাখা আছে তা থেকে যাবে।
 
 # Facts line: how big the package is once installed.
 store-deb-fact-size = ইনস্টলের পর আকার
@@ -75,23 +63,21 @@ store-deb-fact-size = ইনস্টলের পর আকার
 store-deb-fact-arch = যার জন্য বানানো
 
 # Text of the About card when the package has no description.
-store-deb-no-description = এই প্যাকেজের কোনো বিবরণ নেই।
+store-deb-no-description = কোনো বিবরণ নেই
 
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = নিজের ফোল্ডারে ইনস্টল হচ্ছে। যে অংশগুলো লাগে তা ডাউনলোড করতে কয়েক মিনিট লাগতে পারে।
 
-# Words at the top of the window once the package is installed.
-store-deb-done = নিজের ফোল্ডারে ইনস্টল হয়েছে। এটি রিংয়ে পাবেন।
 
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = এটি নিজের ফোল্ডারে ইনস্টল হয়েছে, কিন্তু এই অংশগুলো নেই, তাই এটি হয়তো চালু হবে না: { $parts }।
+store-deb-missing = নিজের ফোল্ডারে ইনস্টল হয়েছে, কিন্তু কিছু অংশ নেই, তাই হয়তো চালু হবে না: { $parts }।
 
 # Words at the top of the window once the package is removed.
 # SAFETY: needs a human review before it ships
 store-deb-removed = এটি নিজের ফোল্ডার থেকে সরানো হয়েছে, এর রাখা সবকিছু সহ।
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = এই ফাইলটি ইনস্টল করার মতো Debian প্যাকেজ নয়।
+store-boxed-not-deb = ফাইলটি ইনস্টল করার মতো Debian প্যাকেজ নয়।
 
 # Step shown while a package is unpacked.
 store-boxed-unpacking = { $name } খোলা হচ্ছে
@@ -127,8 +113,7 @@ store-boxed-x-many-close = একটি বন্ধ করে আবার চ�
 store-boxed-x-could-not-open = { $app } খোলা যায়নি
 
 # Body of the notice the first time a terminal opens outside its box.
-# SAFETY: needs a human review before it ships
-store-boxed-terminal-told = টার্মিনাল আপনার কম্পিউটারের অন্য অ্যাপের চেয়ে বেশি অংশ ছুঁতে পারে। শুধু সেই কমান্ডই লিখুন যা আপনি বোঝেন এবং যা বিশ্বাসযোগ্য মানুষদের কাছ থেকে পাওয়া।
+store-boxed-terminal-told = টার্মিনাল অন্য অ্যাপের চেয়ে কম্পিউটারের বেশি অংশে পৌঁছাতে পারে। শুধু বিশ্বাসযোগ্য মানুষের কমান্ড লিখুন, আর বুঝে নেওয়ার পরেই।
 
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = স্থানীয় নেটওয়ার্ক নেই
@@ -136,7 +121,7 @@ store-boxed-home-off = স্থানীয় নেটওয়ার্ক �
 # Body of that notice: the plugin's name and why.
 store-boxed-home-off-why = { $app }-এর কোনো নেটওয়ার্ক নেই: { $why }
 
-# Why a plugin allowed the home network has none: Trindle could not find its own program.
+# Why a plugin allowed the local network has none: Trindle could not find its own program.
 store-boxed-home-why-self = Trindle-এর প্রোগ্রাম পাওয়া যাচ্ছে না
 
 # The same: the unshare program is missing.
@@ -161,7 +146,7 @@ store-boxed-home-why-rules = এর নেটওয়ার্কের নি�
 store-boxed-home-why-would-not-start = { $program } চালু হতে পারেনি: { $why }
 
 # The same: pasta refused, with what it said.
-store-boxed-home-why-pasta-said = pasta বলেছে: { $why }
+store-boxed-home-why-pasta-said = pasta জানিয়েছে: { $why }
 
 # The same: pasta could not join the room and said nothing.
 store-boxed-home-why-pasta-no-join = pasta এটিকে যুক্ত করতে পারেনি
@@ -171,7 +156,15 @@ store-parts-link = ওপরের ফোল্ডার { $name } একটি 
 
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } একটি ড্রাইভার বা ব্যাকগ্রাউন্ড সেবা। এগুলো নিজের ফোল্ডার থেকে চলতে পারে না, তাই ইনস্টল করা হয়নি।
-
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = ফায়ারওয়াল টুল nft ইনস্টল করা নেই।
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = ফায়ারওয়াল টুল nft নিয়মগুলো নেয়নি।
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = ফায়ারওয়াল টুল nft চালু হয়নি: { $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = ফায়ারওয়াল টুল nft নিয়মগুলো প্রত্যাখ্যান করেছে।
+store-deb-devices = কন্ট্রোলার ও অন্য ডিভাইস এতে কাজ নাও করতে পারে।
 
 # Title of the notice when a program was given a downloaded file and run in a box with no internet.
 store-downloaded-opened = ইন্টারনেট ছাড়া খোলা হয়েছে
@@ -179,9 +172,8 @@ store-downloaded-opened = ইন্টারনেট ছাড়া খোল�
 # Body of that notice: why, and what the program was given.
 store-downloaded-why = এটি ডাউনলোড করা, তাই প্রোগ্রামটি শুধু সেই একটি ফাইল পড়তে পারে।
 
-
 # Title of the notice when the desktop could not be asked for a display for an older program.
-store-boxed-x-unasked = পুরনো প্রোগ্রাম খোলা যাচ্ছে না
+store-boxed-x-unasked = পুরনো প্রোগ্রাম উইন্ডো খুলতে পারছে না
 
 # Body of that notice: what to do.
-store-boxed-x-unasked-why = লগ আউট করে আবার ঢুকুন, তারপর আবার চেষ্টা করুন
+store-boxed-x-unasked-why = লগ আউট করে আবার লগ ইন করুন, তারপর আবার চেষ্টা করুন।

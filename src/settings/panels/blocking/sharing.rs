@@ -1,4 +1,4 @@
-//! Firewall and blocking: letting other computers connect for shared folders and printers, and the folders shared.
+//! Firewall and blocking.
 
 use super::Blocking;
 use crate::toolkit::widget::banded_list;
@@ -8,7 +8,6 @@ use crate::toolkit::t;
 use crate::toolkit::widget::{button, switch, Node};
 
 impl Blocking {
-
     pub(super) fn sharing_card(&self, kit: &Kit) -> Node<Msg> {
         let share = line(t!("settings-network-share-switch"))
             .key(SHARING)
@@ -21,14 +20,12 @@ impl Blocking {
             Some(Ok(list)) if !list.is_empty() => {
                 rows.extend(banded_list(list.iter().map(|s| shared_line(kit, s)).collect()));
                 if !self.sharing {
-                    rows.push(line(t!("settings-network-not-reachable"))
-                        .sub(t!("settings-network-not-reachable-sub")).node(kit));
+                    rows.push(line(t!("settings-network-not-reachable")).node(kit));
                 }
             }
             _ => rows.push(line(t!("settings-network-no-shared")).node(kit)),
         }
         group(t!("settings-network-sharing")).icon("folder-publicshare-symbolic")
-            .about(t!("settings-network-sharing-about"))
             .rows(rows)
             .node(kit)
     }
@@ -87,7 +84,7 @@ fn shared_line(kit: &Kit, s: &Shared) -> Node<Msg> {
         .icon("folder-publicshare-symbolic")
         .sub(t!("settings-network-shared-sub", place = &place, access = access_words(s)))
         .key(shared_key(&s.name))
-        .control(button("media-playback-stop-symbolic", t!("settings-network-stop-sharing", name = &s.name))
+        .control(button(crate::common::icons::STOP_ICON, t!("settings-network-stop-sharing", name = &s.name))
             .on_press(on::<Blocking>(move |me, k| me.stop_share(k, name.clone()))))
         .node(kit)
 }

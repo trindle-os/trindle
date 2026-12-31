@@ -1,4 +1,4 @@
-//! Writing the PODs PipeWire reads: formats, buffers and metadata, and the pointer sent beside a frame.
+//! Writing the PODs PipeWire reads.
 
 use super::format::VideoFormat;
 
@@ -44,12 +44,9 @@ const META_SIZE: u32 = 2;
 pub const VIDEO_BGRX: u32 = 8;
 
 pub(super) const DATA_MEMFD: u32 = 2;
-
 pub const MOD_LINEAR: u64 = 0;
-
 pub(super) const RATE: (u32, u32) = (60, 1);
 pub(super) const DATA_DMABUF: u32 = 3;
-
 pub(super) const PROP_MANDATORY: u32 = 1 << 3;
 pub(super) const PROP_DONT_FIXATE: u32 = 1 << 4;
 pub(super) const DATA_FLAG_READWRITE: u32 = 0b11;
@@ -58,17 +55,12 @@ pub(super) const DATA_FLAG_MAPPABLE: u32 = 1 << 3;
 pub(super) const META_HEADER: u32 = 1;
 pub(super) const META_VIDEO_DAMAGE: u32 = 3;
 pub(super) const META_CURSOR: u32 = 5;
-
 pub(super) const CURSOR_SIZE: usize = 28;
 pub(super) const BITMAP_SIZE: usize = 20;
-
 pub const POINTER_PIXELS: u32 = 128;
 pub(super) const VIDEO_BGRA: u32 = 12;
-
 const DAMAGE_RECTS: usize = 16;
-
 pub(super) const REGION_SIZE: usize = 16;
-
 pub(super) const HEADER_SIZE: usize = 32;
 
 #[derive(Default)]
@@ -272,8 +264,6 @@ pub(super) struct MetaBitmap {
     offset: u32,
 }
 
-/// # Safety
-/// `data` must point to `room` writable bytes, aligned for four-byte words.
 pub(super) unsafe fn write_pointer(data: *mut u8, room: usize, pointer: &PointerMeta) {
     let (w, h) = pointer.size;
     let fits = pointer.over && w > 0 && h > 0 && pointer.picture.len() >= (w * h * 4) as usize
@@ -283,7 +273,7 @@ pub(super) unsafe fn write_pointer(data: *mut u8, room: usize, pointer: &Pointer
         return;
     }
     // SAFETY: as the caller promises; each write lies inside `room`, which
-
+    // was checked to hold the header, the bitmap's and its pixels.
     unsafe {
         std::ptr::write_unaligned(data as *mut MetaCursor, MetaCursor {
             id: 1,

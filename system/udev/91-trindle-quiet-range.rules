@@ -1,0 +1,7 @@
+# Some USB microphones report a capture range of a fraction of a decibel, and record silence once PipeWire
+# believes it. The program ends well only for such a card, having held its capture levels at full; the mark
+# gives it a profile set whose inputs PipeWire sets in software. Only a new card (77-trindle-card-seen.rules):
+# one seen before keeps the mark it has and nothing is written. After 90-pipewire-alsa.rules, so a card that
+# file gives a profile set of its own is left as it is.
+ENV{.TRINDLE_CARD_SEEN}=="1", IMPORT{db}="ACP_PROFILE_SET"
+ENV{.TRINDLE_CARD_SEEN}!="1", ACTION=="change", SUBSYSTEM=="sound", KERNEL=="card*", SUBSYSTEMS=="usb", ENV{ACP_PROFILE_SET}=="", PROGRAM="/usr/lib/trindle/libexec/trindle-mic-range %n", ENV{ACP_PROFILE_SET}="trindle-quiet-range.conf"

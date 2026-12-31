@@ -8,12 +8,10 @@ settings-display-title = 显示器
 settings-display-keywords = 屏幕 显示器 分辨率 大小 缩放 放大 缩小 旋转 刷新率 夜间模式 暖色 蓝光 晚上 眼睛 screen monitor resolution size scale zoom bigger smaller rotate refresh night light warm blue light evening eyes
 
 # Introduction under the heading of the display page, and the words behind the page i.
-# SAFETY: needs a human review before it ships
-settings-display-help = 更改会立即生效。如果屏幕显示异常，请不要操作。15 秒后会自动恢复，除非你点击“保留”。夜间模式会在晚上让屏幕颜色变暖。
+settings-display-help = 更改会立即生效。如果屏幕显示异常，无需操作：15 秒后会自动恢复，除非按下“保留”。
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-# SAFETY: needs a human review before it ships
-settings-display-foot-keep = 保留此布局吗？
+settings-display-foot-keep = 保留该布局？
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = 正在检查显示器…
@@ -103,20 +101,16 @@ settings-display-size = 大小
 settings-display-rotation = 旋转
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = 使用此显示器
+settings-display-use = 使用显示器
 
 # Small words under that line for the only display in use.
-settings-display-use-only = 不能关闭正在使用的唯一一台显示器。
-
-# Words behind the i of a display's card.
-# SAFETY: needs a human review before it ships
-settings-display-card-about = 更改会立即生效。如果屏幕显示异常，请不要操作。15 秒后会自动恢复，除非你点击“保留”。推荐的分辨率是这块屏幕最适合的分辨率。标准大小是 Trindle 为此屏幕选择的大小。
+settings-display-use-only = 唯一在用的显示器无法关闭。
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = 放置{ $display }
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = 放置位置
+settings-display-place-it = 位置
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display }相对于{ $other }
@@ -124,42 +118,32 @@ settings-display-relative = { $display }相对于{ $other }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = 排列
 
-# Words behind the i of that card.
-settings-display-arrangement-about = 设置显示器彼此相邻的位置，这样指针就能越过它们共用的边缘移动。
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = 需要两台显示器，才能把一台放在另一台旁边。
+settings-display-arrangement-waits = 放置显示器需要两台显示器。
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = 无法更改。
+settings-display-refused = 无法更改显示器。请重试。
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
-# SAFETY: needs a human review before it ships
 settings-display-aloud-changed =
     { $seconds ->
-       *[other] 显示器已更改。除非你点击“保留”，否则将在 { $seconds } 秒后恢复。
+       *[other] 显示器已更改。除非按下“保留”，否则将在 { $seconds } 秒后恢复。
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = 无法撤销更改。{ $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = 此排列现已生效，但 Trindle 无法保存到下次登录。
+settings-display-not-kept = 该布局已生效，但无法保存到下次登录。请重试。
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = 未做任何更改
 
 # Small words under that line.
-settings-display-refused-change = 无法进行此更改。
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = 更改会立即生效
+settings-display-refused-change = 无法更改显示器。请重试。
 
 # Title of the night light card.
 settings-display-night-title = 夜间模式
-
-# Words behind the i of that card.
-settings-display-night-about = 屏幕在晚上变暖，对眼睛更友好。它根据你的时区推算日落和日出时间，也可以使用你自己设定的时间。如果 Trindle 无法根据时区判断你在哪里，就会使用你设定的时间。
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = 夜间模式
@@ -177,7 +161,7 @@ settings-display-when-sun = 日落到日出
 settings-display-when-times = 设定时间
 
 # Heading of the When line, and name of its list.
-settings-display-when = 何时
+settings-display-when = 时间安排
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = 从
@@ -213,7 +197,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = 无显示器
 
 # Name of the large picture of the displays.
-settings-display-your-displays = 你的显示器
+settings-display-your-displays = 显示器
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle 没有找到任何显示器。
@@ -228,13 +212,37 @@ settings-display-none-heading = 没有找到显示器
 settings-display-graphics-title = 显卡
 
 # Words behind the i of that card.
-settings-display-graphics-about = 这台电脑有一块 NVIDIA 显卡，使用开源驱动。它能正常工作，但 2022 年及以后的显卡会感觉较慢，因为开源驱动无法提高显卡的速度。你可以改为安装 NVIDIA 自己的驱动。
+settings-display-graphics-about = NVIDIA 显卡使用开源驱动。它能正常工作，但大约 2022 年及以后的显卡会感觉较慢，因为开源驱动无法提高显卡的速度。可以改为安装 NVIDIA 自己的驱动。
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = NVIDIA 显卡，使用开源驱动
-
-# Small words under that line.
-settings-display-nvidia-about = 2022 年及以后的显卡可能运行较慢。
+settings-display-nvidia = NVIDIA 开源驱动
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = 应该怎么做
+settings-display-nvidia-help = 驱动帮助
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = 两块屏幕显示相同内容
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = 主屏幕
+
+# Name of the list of screens apps open on.
+settings-display-main = 应用所在屏幕
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = 指针所在的屏幕
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = 触摸和手写笔
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = 自动
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = 自动旋转
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = 亮度键
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = 外接屏幕

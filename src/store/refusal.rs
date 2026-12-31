@@ -1,6 +1,4 @@
-//! Why a backup was refused, in plain words. The paths behind the words ride
-//! in front of them between control characters no sentence holds, and are
-//! taken apart where the words are shown (`apart`).
+//! Why a backup was refused, in plain words.
 
 use crate::toolkit::t;
 
@@ -32,7 +30,6 @@ fn said_already(words: &str) -> bool {
 }
 
 const BEHIND: char = '\u{1f}';
-
 const WORDS: char = '\u{1e}';
 
 pub fn with_behind(words: &str, behind: &[String]) -> String {
@@ -86,7 +83,6 @@ fn known(reason: &str) -> bool {
 pub fn because(reason: &str) -> String {
     let (reason, _) = apart(reason);
     let whole = reason.trim().trim_end_matches('.').split(" (os error").next().unwrap_or("").trim();
-
     let r = whole.rsplit_once(": ").map(|(_, end)| end).filter(|end| known(end)).unwrap_or(whole);
     match r {
         "" => t!("store-because-none").into(),
@@ -119,8 +115,8 @@ mod tests {
 
     #[test]
     fn the_exact_words_are_kept() {
-        assert_eq!(in_the_way_words(), "Nothing was put back, because something on this computer is already where part of the backup needs to go.");
-        assert_eq!(in_the_way_words(), format!("Nothing was put back, because {}.", in_the_way_because()));
+        assert_eq!(in_the_way_words(), "Nothing was restored, because something on the computer is already where part of the backup needs to go.");
+        assert_eq!(in_the_way_words(), format!("Nothing was restored, because {}.", in_the_way_because()));
     }
 
     #[test]
@@ -129,7 +125,6 @@ mod tests {
         let text = in_the_way(&paths);
         let in_way = in_the_way_words();
         assert_eq!(apart(&text), (in_way.clone(), paths));
-
         let longer = format!("{text} Your account picture was not put back either.");
         let (w, b) = apart(&longer);
         assert_eq!(w, format!("{in_way} Your account picture was not put back either."));
@@ -144,10 +139,10 @@ mod tests {
     fn a_bare_reason_is_made_into_words_that_say_why() {
         let e = explained("tar: a/b: Cannot open: Permission denied".into());
         let (w, b) = apart(&e);
-        assert_eq!(w, "Trindle put back only part of the backup, because Trindle isn't allowed to write there.");
+        assert_eq!(w, "Trindle restored only part of the backup, because Trindle isn't allowed to write there.");
         assert_eq!(b, vec!["tar: a/b: Cannot open: Permission denied".to_string()]);
         let (w, _) = apart(&explained("No space left on device".into()));
-        assert_eq!(w, "Trindle put back only part of the backup, because this computer has no room left.");
+        assert_eq!(w, "Trindle restored only part of the backup, because the computer has no disk space left.");
         let kept = in_the_way(&["/x".into()]);
         assert_eq!(explained(kept.clone()), kept);
         assert_eq!(last_said("tar: x: Cannot open: File exists\ntar: Exiting with failure status due to previous errors"),
@@ -159,7 +154,7 @@ mod tests {
         let a = in_the_way(&["/a".into()]);
         let b = in_the_way(&["/b".into()]);
         let (w, behind) = apart(&after(&a, &b));
-        assert!(w.starts_with("Nothing was put back") && !w.contains('\u{1f}') && !w.contains('\u{1e}'));
+        assert!(w.starts_with("Nothing was restored") && !w.contains('\u{1f}') && !w.contains('\u{1e}'));
         assert_eq!(behind, vec!["/a".to_string(), "/b".to_string()]);
         assert_eq!(plain(&a), format!("{}\n  /a", in_the_way_words()));
     }
@@ -167,7 +162,7 @@ mod tests {
     #[test]
     fn a_reason_follows_because_in_plain_words() {
         assert_eq!(because("Permission denied"), "Trindle isn't allowed to write there");
-        assert_eq!(because("No space left on device (os error 28)"), "this computer has no room left");
+        assert_eq!(because("No space left on device (os error 28)"), "the computer has no disk space left");
         assert_eq!(because("Unexpected EOF in archive."), "unexpected EOF in archive");
         assert_eq!(because(""), t!("store-because-none"));
         assert_eq!(because(&in_the_way(&["/x".into()])), in_the_way_because());

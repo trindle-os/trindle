@@ -1,9 +1,15 @@
-//! Tests of what the broker runs outside the fence: ssh, and commands as the administrator.
+//! Tests of what the broker runs outside the fence.
 
 use super::*;
 
 thread_local! {
     pub static ADMIN: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+}
+
+static WINDOWS: Mutex<()> = Mutex::new(());
+
+pub fn turn() -> std::sync::MutexGuard<'static, ()> {
+    WINDOWS.lock().unwrap_or_else(|p| p.into_inner())
 }
 
 fn v(s: &[&str]) -> Vec<String> {
@@ -38,7 +44,6 @@ fn the_real_ssh_reaches_a_listed_computer_with_the_programs_own_key_only() {
     crate::store::fence::set_ssh_hosts(&root, &["localhost".to_string()]).unwrap();
     let host = dir.join("host");
     assert!(std::process::Command::new("ssh-keygen").args(["-q", "-t", "ed25519", "-N", "", "-f"]).arg(&host).status().unwrap().success());
-
     let other = dir.join("other");
     assert!(std::process::Command::new("ssh-keygen").args(["-q", "-t", "ed25519", "-N", "", "-f"]).arg(&other).status().unwrap().success());
     std::fs::copy(root.join("ssh/id_ed25519.pub"), dir.join("auth")).unwrap();
@@ -48,12 +53,7 @@ fn the_real_ssh_reaches_a_listed_computer_with_the_programs_own_key_only() {
         host.display(), dir.join("auth").display(), dir.join("pid").display())).unwrap();
     let mut server = std::process::Command::new(sshd).arg("-D").arg("-f").arg(dir.join("sshd_config")).arg("-E").arg(dir.join("log"))
         .stdin(Stdio::null()).spawn().unwrap();
-    for _ in 0..100 {
-        if std::net::TcpStream::connect(("127.0.0.1", port)).is_ok() {
-            break;
-        }
-        std::thread::sleep(std::time::Duration::from_millis(50));
-    }
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || std::net::TcpStream::connect(("127.0.0.1", port)).is_ok());
     let asked = Arc::new(Mutex::new(0));
     let counted = asked.clone();
     let approver: Approver = Arc::new(move |_, _| { *counted.lock().unwrap() += 1; Answer::No });
@@ -74,25 +74,24 @@ fn the_real_ssh_reaches_a_listed_computer_with_the_programs_own_key_only() {
 
 #[test]
 fn a_command_as_the_administrator_runs_only_after_the_person_allows_it_and_one_window_at_a_time() {
+    let _turn = turn();
     let dir = scratch("admin");
     let root = dir.join("root");
     let fake = dir.join("pkexec");
-    std::fs::write(&fake, "#!/bin/sh\necho \"$@\" > \"$0.ran\"\npwd >> \"$0.ran\"\nexit 7\n").unwrap();
-    std::fs::set_permissions(&fake, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    crate::common::test_tmp::write_program(&fake, "#!/bin/sh\necho \"$@\" > \"$0.ran\"\npwd >> \"$0.ran\"\nexit 7\n");
     ADMIN.with(|a| *a.borrow_mut() = Some(fake.clone()));
     let shown = Arc::new(Mutex::new(Vec::new()));
     let seen = shown.clone();
     let no: Approver = Arc::new(move |kind, text| { seen.lock().unwrap().push((kind.to_string(), text.to_string())); Answer::No });
     let (code, _, err) = request("sudo", &["apt", "install", "a b"], &root, &no, &dir);
     assert_eq!(code, 1);
-    assert!(err.contains("You did not allow this."));
+    assert!(err.contains("The request wasn't allowed."));
     assert!(!dir.join("pkexec.ran").exists(), "nothing ran before the person allowed it");
-    assert_eq!(*shown.lock().unwrap(), [("sudo".to_string(), "apt install 'a b'".to_string())], "the window shows the command exactly as it runs");
+    assert_eq!(*shown.lock().unwrap(), [("sudo".to_string(), "/usr/bin/apt install 'a b'".to_string())], "the window shows the command exactly as it runs");
     let yes: Approver = Arc::new(|_, _| Answer::Once(false));
     let (code, _, _) = request("pkexec", &["apt", "install", "a b"], &root, &yes, &dir);
     assert_eq!(code, 7, "the command's own exit code comes back");
-    assert_eq!(std::fs::read_to_string(dir.join("pkexec.ran")).unwrap(), "apt install a b\n/\n");
-
+    assert_eq!(std::fs::read_to_string(dir.join("pkexec.ran")).unwrap(), "/usr/bin/apt install a b\n/\n");
     let (opened_tx, opened_rx) = std::sync::mpsc::channel();
     let (answer_tx, answer_rx) = std::sync::mpsc::channel::<()>();
     let slow: Approver = Arc::new({
@@ -108,7 +107,7 @@ fn a_command_as_the_administrator_runs_only_after_the_person_allows_it_and_one_w
     std::fs::create_dir_all(&second_dir).unwrap();
     let (code, _, err) = request("sudo", &["id"], &root, &slow, &second_dir);
     assert_eq!(code, 1);
-    assert!(err.contains("Another request is waiting for you"), "{err}");
+    assert!(err.contains("Another request is waiting for a response"), "{err}");
     answer_tx.send(()).unwrap();
     assert_eq!(first.join().unwrap(), 1);
     ADMIN.with(|a| *a.borrow_mut() = None);
@@ -130,7 +129,6 @@ fn ssh_goes_only_to_listed_computers_with_plain_options() {
     ] {
         assert!(parse_ssh(&bad, &hosts).is_err(), "{bad:?}");
     }
-
     let cmd = parse_ssh(&v(&["nas.local", "-oProxyCommand=id"]), &hosts).unwrap();
     assert_eq!(cmd, v(&["--", "nas.local", "-oProxyCommand=id"]));
 }
@@ -153,9 +151,88 @@ fn the_approval_text_writes_out_what_would_hide_or_move_words() {
 
 #[test]
 fn the_administrator_command_line_is_exactly_the_approved_words() {
-    let c = admin_command(v(&["apt", "install", "a b", "--", "-y"]));
-    assert_eq!(c.get_program(), "pkexec");
-    assert_eq!(c.get_args().collect::<Vec<_>>(), ["apt", "install", "a b", "--", "-y"]);
+    let c = admin_command(v(&["/usr/bin/apt", "install", "a b", "--", "-y"]));
+    assert_eq!(c.get_program(), "/usr/bin/pkexec");
+    assert_eq!(c.get_args().collect::<Vec<_>>(), ["/usr/bin/apt", "install", "a b", "--", "-y"]);
     assert_eq!(c.get_current_dir(), Some(Path::new("/")));
-    assert_eq!(c.get_envs().count(), 0);
+    assert!(c.get_envs().all(|(k, v)| k == "TERM" || k == "LANG" || (k == "PATH" && v == Some(PATH.as_ref()))));
+    ADMIN.with(|a| *a.borrow_mut() = Some("/usr/bin/env".into()));
+    let out = admin_command(Vec::new()).output().unwrap();
+    ADMIN.with(|a| *a.borrow_mut() = None);
+    let env = String::from_utf8(out.stdout).unwrap();
+    assert!(env.lines().all(|l| ["PATH=", "TERM=", "LANG="].iter().any(|k| l.starts_with(k))), "{env}");
+}
+
+#[test]
+fn an_administrators_command_is_a_program_of_the_systems_own() {
+    assert_eq!(system_command("env").as_deref(), Some("/usr/bin/env"));
+    assert_eq!(system_command("/usr/bin/env").as_deref(), Some("/usr/bin/env"));
+    assert_eq!(system_command("/bin/env").as_deref(), Some("/bin/env"), "through the system's own link");
+    let dir = scratch("system");
+    let own = dir.join("env");
+    crate::common::test_tmp::write_program(&own, "#!/bin/sh\n");
+    let link = dir.join("link");
+    std::os::unix::fs::symlink("/usr/bin/env", &link).unwrap();
+    for no in [own.to_str().unwrap(), link.to_str().unwrap(), "./env", "bin/env", "/usr/bin", "/etc/passwd", "no-such-program", "", "..", "/tmp/../usr/bin/env"] {
+        assert_eq!(system_command(no), None, "{no}");
+    }
+    let root = dir.join("root");
+    let never: Approver = Arc::new(|_, _| panic!("the person was asked"));
+    let (code, _, err) = request("sudo", &[own.to_str().unwrap()], &root, &never, &dir);
+    assert_eq!((code, err.trim()), (127, t!("store-fence-stand-in-outside", name = own.to_str().unwrap()).as_str()));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_connection_that_sends_nothing_is_closed_and_the_next_request_is_answered() {
+    use std::io::Read;
+    let dir = scratch("quiet");
+    let never: Approver = Arc::new(|_, _| Answer::No);
+    let socket = start(&dir, &dir.join("root"), &dir, Some(never)).unwrap();
+    let mut quiet: Vec<UnixStream> = (0..MOST + 1).map(|_| UnixStream::connect(&socket).unwrap()).collect();
+    let mut past = quiet.pop().unwrap();
+    let (last, first) = crate::common::test_clock::prompt(60_000, move || {
+        let last = past.read(&mut [0u8; 8]).unwrap_or(1);
+        (last, quiet.iter_mut().map(|c| c.read(&mut [0u8; 8]).unwrap_or(1)).sum::<usize>())
+    }).expect("a connection that sent nothing was kept open");
+    assert_eq!((last, first), (0, 0));
+    let code = crate::common::test_clock::prompt(60_000, move || ask(&socket, "share", &[]));
+    assert!(code.is_some(), "the next request was not answered");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_folder_that_can_never_be_shared_never_opens_the_window() {
+    let _turn = turn();
+    let dir = scratch("never-asked");
+    let root = dir.join("root");
+    let private = [".ssh", ".gnupg", ".local/share/keyrings"];
+    for p in private {
+        std::fs::create_dir_all(dir.join(p)).unwrap();
+    }
+    std::fs::create_dir_all(dir.join("Projects")).unwrap();
+    let asked = Arc::new(Mutex::new(0));
+    let counted = asked.clone();
+    let yes: Approver = Arc::new(move |_, _| {
+        *counted.lock().unwrap() += 1;
+        Answer::Always(false)
+    });
+    let at = |p: &Path| p.to_string_lossy().into_owned();
+    for p in private.iter().map(|p| dir.join(p)).chain([dir.clone()]) {
+        let (code, _, _) = request("share", &[&at(&p)], &root, &yes, &dir);
+        assert_eq!(code, 1, "{} was shared", p.display());
+    }
+    assert_eq!(*asked.lock().unwrap(), 0, "the person was asked about a folder that can never be shared");
+    let (code, _, _) = request("share", &[&at(&dir.join("Projects"))], &root, &yes, &dir);
+    assert_eq!((code, *asked.lock().unwrap()), (0, 1), "an ordinary folder asks once");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn refusals_to_the_program_come_from_the_language_files() {
+    let hosts = vec!["nas.local".to_string()];
+    let args = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(parse_ssh(&args(&["-X", "nas.local"]), &hosts).unwrap_err(), t!("store-fence-ssh-flag", flag = "X").to_string());
+    assert_eq!(parse_ssh(&args(&["other.example.com"]), &hosts).unwrap_err(), t!("store-fence-ssh-host-refused", host = "other.example.com").to_string());
+    assert_eq!(parse_sudo("sudo", &args(&["-Z", "ls"])).unwrap_err(), t!("store-fence-sudo-option", kind = "sudo", option = "-Z").to_string());
 }

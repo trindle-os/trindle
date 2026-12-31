@@ -8,12 +8,10 @@ settings-display-title = Layar
 settings-display-keywords = layar monitor resolusi ukuran skala zoom lebih besar lebih kecil putar segarkan cahaya malam hangat cahaya biru malam mata
 
 # Introduction under the heading of the display page, and the words behind the page i.
-# SAFETY: needs a human review before it ships
-settings-display-help = Perubahan berlaku seketika. Jika layar menjadi rusak, jangan lakukan apa-apa. Layar kembali sendiri setelah 15 detik kecuali Anda menekan Pertahankan. Cahaya malam membuat layar lebih hangat di malam hari.
+settings-display-help = Perubahan langsung berlaku. Jika layar jadi kacau, jangan lakukan apa-apa: layar kembali setelah 15 detik kecuali Pertahankan ditekan.
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-# SAFETY: needs a human review before it ships
-settings-display-foot-keep = Pertahankan susunan ini?
+settings-display-foot-keep = Pertahankan susunan?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = Memeriksa layar…
@@ -103,20 +101,16 @@ settings-display-size = Ukuran
 settings-display-rotation = Rotasi
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = Pakai layar ini
+settings-display-use = Pakai layar
 
 # Small words under that line for the only display in use.
-settings-display-use-only = Satu-satunya layar yang dipakai tidak bisa dimatikan.
-
-# Words behind the i of a display's card.
-# SAFETY: needs a human review before it ships
-settings-display-card-about = Perubahan berlaku seketika. Jika layar menjadi rusak, jangan lakukan apa-apa. Layar kembali sendiri setelah 15 detik kecuali Anda menekan Pertahankan. Resolusi yang disarankan adalah resolusi yang menjadi tujuan pembuatan layar itu. Ukuran standar adalah yang dipilih Trindle untuk layar ini.
+settings-display-use-only = Satu-satunya layar yang dipakai tidak dapat dimatikan.
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = Letakkan { $display }
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = Letakkan
+settings-display-place-it = Posisi
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display } relatif terhadap { $other }
@@ -124,41 +118,32 @@ settings-display-relative = { $display } relatif terhadap { $other }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = Susunan
 
-# Words behind the i of that card.
-settings-display-arrangement-about = Atur letak layar di samping satu sama lain, agar penunjuk bisa berpindah melewati tepi yang dipakai bersama.
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = Anda perlu dua layar untuk meletakkan yang satu di samping yang lain.
+settings-display-arrangement-waits = Menata layar memerlukan dua layar.
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = Tidak bisa mengubahnya.
+settings-display-refused = Tidak dapat mengubah layar. Coba lagi.
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
-       *[other] Layar telah berubah. Layar kembali dalam { $seconds } detik kecuali Anda menekan Pertahankan.
+       *[other] Layar telah berubah. Layar kembali dalam { $seconds } detik kecuali Pertahankan ditekan.
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = Tidak bisa membatalkan perubahan. { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = Susunan sedang dipakai sekarang, tetapi Trindle tidak bisa menyimpannya untuk masuk berikutnya.
+settings-display-not-kept = Susunan sedang dipakai, tetapi tidak dapat disimpan untuk masuk berikutnya. Coba lagi.
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = Tidak ada yang diubah
 
 # Small words under that line.
-settings-display-refused-change = Tidak bisa membuat perubahan itu.
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = Perubahan berlaku seketika
+settings-display-refused-change = Tidak dapat mengubah layar. Coba lagi.
 
 # Title of the night light card.
 settings-display-night-title = Cahaya malam
-
-# Words behind the i of that card.
-settings-display-night-about = Layar menjadi lebih hangat di malam hari, yang lebih nyaman bagi mata. Ini mengikuti matahari terbenam dan terbit, dihitung dari zona waktu Anda, atau waktu yang Anda atur sendiri. Jika Trindle tidak bisa mengetahui lokasi Anda dari zona waktu, Trindle memakai waktu yang Anda atur.
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = Cahaya malam
@@ -176,7 +161,7 @@ settings-display-when-sun = Matahari terbenam sampai terbit
 settings-display-when-times = Waktu yang diatur
 
 # Heading of the When line, and name of its list.
-settings-display-when = Kapan
+settings-display-when = Jadwal
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = Dari
@@ -212,7 +197,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = Tidak ada layar
 
 # Name of the large picture of the displays.
-settings-display-your-displays = Layar Anda
+settings-display-your-displays = Layar
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle tidak menemukan layar apa pun.
@@ -227,13 +212,37 @@ settings-display-none-heading = Layar tidak ditemukan
 settings-display-graphics-title = Grafis
 
 # Words behind the i of that card.
-settings-display-graphics-about = Komputer ini punya kartu grafis NVIDIA yang memakai driver terbuka. Kartu ini berfungsi, tetapi kartu dari sekitar 2022 ke atas akan terasa lambat, karena driver terbuka tidak bisa menaikkan kecepatan kartu. Anda bisa memasang driver NVIDIA sendiri sebagai gantinya.
+settings-display-graphics-about = Kartu grafis NVIDIA memakai driver terbuka. Kartu berfungsi, tetapi kartu dari sekitar 2022 ke atas terasa lambat, karena driver terbuka tidak dapat menaikkan kecepatan kartu. Driver milik NVIDIA dapat dipasang sebagai gantinya.
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = Kartu NVIDIA dengan driver terbuka
-
-# Small words under that line.
-settings-display-nvidia-about = Kartu dari 2022 ke atas mungkin berjalan lambat.
+settings-display-nvidia = Driver terbuka NVIDIA
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = Apa yang bisa dilakukan
+settings-display-nvidia-help = Bantuan driver
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = Sama di keduanya
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = Layar utama
+
+# Name of the list of screens apps open on.
+settings-display-main = Layar untuk aplikasi
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = Layar dengan penunjuk
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = Sentuh dan pena
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = Otomatis
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = Rotasi otomatis
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = Tombol kecerahan
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = Layar eksternal

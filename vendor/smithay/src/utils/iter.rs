@@ -1,9 +1,7 @@
-/// Common iterator types
 use wayland_server::{backend::ClientId, Resource, Weak};
 
 use std::{fmt, sync::MutexGuard};
 
-/// Iterator helper over a mutex of client objects
 pub struct LockedClientObjsIter<'a, T: 'static, G, F> {
     pub iterator: std::iter::FilterMap<std::slice::Iter<'static, Weak<T>>, F>,
     pub guard: MutexGuard<'a, G>,

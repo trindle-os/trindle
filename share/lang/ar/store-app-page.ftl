@@ -2,13 +2,13 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = من { $by }.
+store-app-line-by = من { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }، من { $by }.
+store-app-line-both = { $said }، من { $by }
 
 # The state beside the dot while the app is being taken off.
 store-app-state-removing = جارٍ الإزالة
@@ -57,7 +57,7 @@ store-app-stop = إيقاف
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = إزالة
+store-app-remove = إلغاء التثبيت
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = فتح
@@ -78,10 +78,10 @@ store-app-install = تثبيت
 store-app-website = الموقع
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = لا توجد صور لهذا التطبيق.
+store-app-no-pictures = لا صور
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = تعذّر على Trindle جلب هذه الصورة.
+store-app-picture-missed = تعذّر على Trindle جلب الصورة.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = جارٍ جلب الصورة…
@@ -136,25 +136,25 @@ store-app-rating-from = { $stars }  من { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = لا تقييمات بعد.
+store-app-rating-none = لا تقييمات بعد
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = لا تقييمات للعرض.
+store-app-rating-none-offline = لا تقييمات للعرض
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = جارٍ البحث عن التقييمات…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = من خدمة المراجعات المفتوحة لدى GNOME.
+store-app-rating-source = من خدمة المراجعات المفتوحة لدى GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = هذا الحاسوب غير متصل بالإنترنت.
+store-app-rating-offline = الحاسوب غير متصل بالإنترنت
 
 # Name of the Rating card.
 store-app-rating = التقييم
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = ليس لهذا التطبيق وصف.
+store-app-no-description = لا وصف
 
 # Name of the About card.
 store-app-about = حول
@@ -163,7 +163,7 @@ store-app-about = حول
 store-app-review-no-title = بلا عنوان
 
 # Under What people say when nobody has written.
-store-app-people-none = لم يكتب أحد عن هذا التطبيق بعد.
+store-app-people-none = لا مراجعات بعد
 
 # Under What people say when there is no internet.
 store-app-people-offline = اتصل بالإنترنت لقراءة المراجعات.
@@ -173,6 +173,10 @@ store-app-people-looking = جارٍ تحميل المراجعات…
 
 # Name of the card of reviews.
 store-app-people = المراجعات
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }، { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = أُنشئ

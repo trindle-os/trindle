@@ -63,8 +63,10 @@ where
                     .set_clipboard_selection::<D>(dh, source.map(OfferReplySource::Client));
             }
             zwlr_data_control_device_v1::Request::SetPrimarySelection { source, .. } => {
-                // When the primary selection is disabled, we should simply ignore the requests.
                 if !(*data.primary_selection_filter)(client) {
+                    if let Some(source) = source {
+                        source.cancelled();
+                    }
                     return;
                 }
 

@@ -8,8 +8,6 @@
 settings-datetime-title = 日付と時刻
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = 時刻 タイムゾーン 時計 日付 時間 日時
-# Help line at the foot of the Date and time page.
-settings-datetime-help = タイムゾーンや自動時刻の変更には、管理者のパスワードが必要です。
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = 現在の時刻
 # Name of a way to write the ring's clock: hours 00 to 23.
@@ -47,7 +45,7 @@ settings-datetime-not-real = 実在しない日付です。
 # Headline of the page before the time service has answered: { $time } is the time and { $date } the date.
 settings-datetime-it-is = { $date }、{ $time }です。
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = 時刻サービスが応答していないため、ここでは時刻を変更できません。
+settings-datetime-service-down = 時刻サービスが応答していません。設定で時刻を変更できません。
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = { $date }、{ $time }です。時計は自動で合っています。
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
@@ -60,8 +58,6 @@ settings-datetime-city-offset = { $city }、{ $offset }
 settings-datetime-city-region-offset = { $city }、{ $region }、{ $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = { $date }、{ $time }、{ $zone }です。
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = リングの中央の時計は、24時間または12時間で、秒の有無も選べます。変わるのはリングの時計だけです。プログラム内の日付と時刻は、地域と言語で選んだ形式になります。
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = 時計
 # Heading of the line shown when the time service is not answering.
@@ -69,20 +65,19 @@ settings-datetime-service-down-line = 時刻サービスが応答していませ
 # Under Set the time automatically when the time service is not installed.
 settings-datetime-needs-timesyncd = 先にsystemd-timesyncdをインストールしてください。
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = 時刻を自動で設定
+settings-datetime-set-auto = 自動時刻設定
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = タイムゾーン
 # Tip of the button that sets the date and time typed by hand.
 settings-datetime-set-date-time = 日付と時刻を設定
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = 時刻を手動で設定
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = 自動時刻がオンのときは、コンピューターがつながっている間、時計がインターネットの時刻サーバーに合わせます。オフのときは、日付と時刻を手で入力します。タイムゾーンは、夜間モードが日没を知るためにも使われます。どちらも管理者のパスワードが必要です。リングの中央の時計は、24時間または12時間で、秒の有無も選べます。変わるのはリングの時計だけです。プログラム内の日付と時刻は、地域と言語で選んだ形式になります。
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = 自動時刻がオンのときは、コンピューターがつながっている間、時計がインターネットの時刻サーバーに合わせます。オフのときは、日付と時刻を手で入力します。タイムゾーンは、夜間モードが日没を知るためにも使われます。どちらも管理者のパスワードが必要です。インターネットから時刻を合わせるには、systemd-timesyncdが必要です: sudo apt install systemd-timesyncd。リングの中央の時計は、24時間または12時間で、秒の有無も選べます。変わるのはリングの時計だけです。プログラム内の日付と時刻は、地域と言語で選んだ形式になります。
+settings-datetime-by-hand = 手動で設定
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = 表示形式
+settings-datetime-show-as = 時計の表示形式
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = リングの時計
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = バーの時計

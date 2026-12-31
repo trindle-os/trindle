@@ -5,7 +5,7 @@
 activity-title = Activité
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = À propos de cette page
+activity-about-page = À propos d'Activité
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Réessayer
@@ -14,7 +14,7 @@ activity-try-again = Réessayer
 activity-cannot-read = Trindle n'a pas pu vérifier l'activité de l'ordinateur.
 
 # In place of the room when no program is running.
-activity-no-programs = Aucun programme n'est encore en cours d'exécution.
+activity-no-programs = Aucun programme en cours
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Trindle ne peut afficher aucun programme tant qu'il ne peut pas vérifier l'activité de l'ordinateur.
@@ -35,14 +35,16 @@ activity-processor = Processeur
 activity-room-spoken = Bulles des programmes, dimensionnées selon la mémoire utilisée
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = Cette page montre ce que fait votre ordinateur en ce moment. Chaque programme apparaît sous la forme d'une bulle dans le cercle. Plus une bulle est grosse, plus le programme utilise de mémoire. Plus le cercle est plein, plus la mémoire est utilisée.
+activity-help-1 = Activité montre ce que fait l'ordinateur en ce moment. Chaque programme apparaît sous la forme d'une bulle dans le cercle. Plus une bulle est grosse, plus le programme utilise de mémoire. Plus le cercle est plein, plus la mémoire est utilisée.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = La bulle d'un programme brille et pulse pendant qu'il travaille. Plus les pulsations sont rapides et vives, plus il travaille. Les couleurs froides indiquent peu de travail, l'orange une forte utilisation et le rouge une utilisation maximale. Chaque barre autour du bord représente un fil, une partie du processeur qui prend en charge le travail. Plus les barres sont longues et les couleurs chaudes, plus il y a de travail. Quand toutes les barres sont longues et rouges, l'ordinateur travaille à plein régime. La bulle la plus vive montre quel programme travaille le plus.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-# SAFETY: needs a human review before it ships
-activity-help-3 = Cliquez sur une bulle, ou sur un programme de la liste, pour voir ce qu'il fait en chiffres simples. Vous pouvez aussi arrêter un programme qui ne répond plus. Appuyez deux fois sur le bouton d'arrêt et Trindle demande au programme de se fermer. Tout ce que vous n'y avez pas enregistré peut être perdu. Les deux bulles grises représentent tout le reste. Le bureau Trindle est la partie qui dessine l'écran, l'anneau, l'onglet et le fond d'écran. Linux et autres programmes désigne Linux lui-même et les programmes qui s'occupent de l'ordinateur.
+activity-help-3 = Cliquer sur une bulle, ou sur un programme de la liste, pour voir ce qu'il fait en chiffres simples. Pour arrêter un programme qui ne répond plus, appuyer deux fois sur le bouton d'arrêt. Trindle demande alors au programme de se fermer, et tout ce qui n'y est pas enregistré peut être perdu. Les deux bulles grises représentent tout le reste. Le bureau Trindle est la partie qui dessine l'écran, l'anneau, l'onglet et le fond d'écran. Linux et autres programmes désigne Linux lui-même et les programmes qui s'occupent de l'ordinateur.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Cliquer sur une bulle, ou sur un programme de la liste, pour voir ce qu'il fait en chiffres simples. Pour arrêter un programme qui ne répond plus, appuyer deux fois sur le bouton d'arrêt. Trindle demande alors au programme de se fermer, et tout ce qui n'y est pas enregistré peut être perdu. Les deux bulles grises représentent tout le reste. Le bureau Trindle est la partie qui dessine l'écran, la barre, l'onglet et le fond d'écran. Linux et autres programmes désigne Linux lui-même et les programmes qui s'occupent de l'ordinateur.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle compte la mémoire avec soin, de la même façon que des outils comme smem. La mémoire que deux programmes partagent est répartie entre eux, et la mémoire déplacée vers le fichier d'échange est incluse, si bien que rien n'est compté deux fois ni oublié. Les cartes à côté de l'image montrent le remplissage de la mémoire, du processeur, du disque et du fichier d'échange. Un anneau ne devient orange, puis rouge, que lorsqu'il est presque plein.
@@ -57,16 +59,16 @@ activity-looking = Observation…
 activity-unread = Trindle n'a pas pu vérifier l'ordinateur.
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = Votre ordinateur tourne à plein régime : { $a } utilise { $threads }.
+activity-flat-out-one = L'ordinateur tourne à plein régime : { $a } utilise { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = Votre ordinateur tourne à plein régime : { $a } et { $b } utilisent { $threads }.
+activity-flat-out-two = L'ordinateur tourne à plein régime : { $a } et { $b } utilisent { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Votre ordinateur tourne à plein régime sur { $threads }. { $a } est le plus actif.
+activity-flat-out-busiest = L'ordinateur tourne à plein régime sur { $threads }. { $a } est le plus actif.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = Votre ordinateur tourne à plein régime sur { $threads }.
+activity-flat-out = L'ordinateur tourne à plein régime sur { $threads }.
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = La mémoire est presque pleine. { $b } en utilise le plus.
@@ -90,7 +92,7 @@ activity-doing-most = { $a } fait l'essentiel du travail en ce moment.
 activity-two-keeping-busy = { $a } et { $b } occupent l'ordinateur.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } travaille dur, mais l'ordinateur a de la marge.
+activity-plenty-to-spare = { $a } utilise le plus de temps processeur.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = L'ordinateur ne travaille pas beaucoup, mais l'utilisation de la mémoire augmente. { $b } en utilise le plus.
@@ -144,7 +146,7 @@ activity-effort-resting = Inactif
 activity-effort-little = Travaille un peu
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = À fond
+activity-effort-flat-out = À pleine capacité
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Travaille dur
@@ -203,7 +205,7 @@ activity-linux-itself = Linux lui-même
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Trindle lui-même
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Bureau Trindle
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -235,12 +237,6 @@ activity-stop-again = Cliquez de nouveau pour arrêter { $title }
 # SAFETY: needs a human review before it ships
 activity-stop = Arrêter { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 partie
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } parties distinctes
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = En cours depuis
 
@@ -248,16 +244,13 @@ activity-running-for = En cours depuis
 activity-made-of = Composants
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Impossible à lire pour l'instant.
+activity-ring-not-read = Pas encore lisible
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } utilisés. Trindle lui-même en utilise { $ours }.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = Occupation de { $threads } pendant les deux dernières minutes.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } utilisés et { $free } libres.
+activity-disk-sentence = { $used } utilisés et { $free } libres
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = sur { $amount }
@@ -269,21 +262,22 @@ activity-disk = Disque
 activity-swap-file = Fichier d'échange
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } utilisés.
+activity-swap-sentence = { $used } utilisés
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Température
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = Température du processeur
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = sur 100 °C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = Cet ordinateur n'a pas de fichier d'échange, donc rien n'est déplacé hors de la mémoire.
-
-
+activity-no-swap = L'ordinateur n'a pas de fichier d'échange, donc rien n'est déplacé hors de la mémoire.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } ne répondait pas, donc Trindle a forcé sa fermeture
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [one] { $n } partie
+       *[other] { $n } parties distinctes
+    }

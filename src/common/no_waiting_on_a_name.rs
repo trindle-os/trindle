@@ -1,19 +1,4 @@
-//! Nothing in the file chooser's acts, Text or the plugins' code waits on a name. A pipe can be given any
-//! name (`x.jpg`, `notes.txt`, `backup.zip`), and a file opened to be
-//! read by its name the plain way waits for a writer that never comes:
-//! the thread that opened it stops for good. So a file a person, a folder
-//! or another program named is opened there in one way,
-//! `common::files::open_file` (and `read_file` and `read_string`, which
-//! read all of what it opens), which refuses what is no ordinary file
-//! before a byte of it is asked for. Every place in the file chooser's acts
-//! and the toolkit's file work they use, src/text and src/plugins, and in Apps' page of plugins, that opens
-//! something to be read some other way is counted here, file by file, and
-//! each file that has any is listed with how many and why they may stay.
-//! A new one fails this test until it uses the shared opener or is added
-//! to the list with its reason. The plugins' code is held to it too: a pipe
-//! put where a plugin's archive was kept an install waiting for good, with
-//! every update of the computer held
-//! meanwhile.
+//! Nothing in the file chooser's acts, Text or the plugins' code waits on a name.
 
 use std::collections::BTreeMap;
 
@@ -21,7 +6,8 @@ use super::no_writing_in_place::{all_code, code};
 
 const WHERE: [&str; 5] = ["screenshot/file_chooser/lent.rs", "toolkit/common/file_work/", "text/", "plugins/", "store/plugin_page.rs"];
 
-const LEFT: [(&str, usize, &str); 2] = [
+const LEFT: [(&str, usize, &str); 3] = [
+    ("toolkit/common/file_work/trash.rs", 1, "the home Trash's files and info folders, opened with O_DIRECTORY so anything but a folder is refused at once and a pipe never holds the open"),
     ("toolkit/common/file_work/gentle/mod.rs", 1, "a folder opened only to ask its drive to keep what it was given, which cannot be a pipe: the opening refuses anything but a folder"),
     ("plugins/launcher.rs", 2, "the ring's own launcher files in the applications folder, read to tell its own from another program's; plain text files Trindle wrote, never a pipe the person named"),
 ];

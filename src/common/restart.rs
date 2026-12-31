@@ -1,4 +1,4 @@
-//! Restarting the desktop from the keyboard: the parts that are ended and started again, the two keys, and the flag a full restart leaves for the session.
+//! Restarting the desktop from the keyboard.
 
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::os::unix::fs::MetadataExt;
@@ -9,7 +9,6 @@ use std::time::{Duration, Instant};
 
 pub const PARTS_KEYS: &str = "restart-parts-keys";
 pub const ALL_KEYS: &str = "restart-all-keys";
-
 pub const PARTS_DEFAULT: &str = "Ctrl+Alt+Escape";
 pub const ALL_DEFAULT: &str = "Ctrl+Alt+Shift+Escape";
 
@@ -17,7 +16,6 @@ pub const ASK_COMMAND: &str = "trindle-boxed --restart-ask";
 
 pub struct Part {
     pub name: &'static str,
-
     pub start: Option<&'static [&'static str]>,
 }
 
@@ -32,7 +30,6 @@ pub const PARTS: &[Part] = &[
 ];
 
 const LEAVE_WAIT: Duration = Duration::from_secs(4);
-
 const FLAG_FRESH: Duration = Duration::from_secs(60);
 
 static UNDER_WAY: AtomicBool = AtomicBool::new(false);
@@ -45,6 +42,10 @@ fn running(part: &Part) -> Vec<OwnedFd> {
     for p in dir.flatten() {
         let Some(pid) = p.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else { continue };
         if pid == std::process::id() {
+            continue;
+        }
+        #[cfg(test)]
+        if !crate::common::test_tmp::ours(pid as i32) {
             continue;
         }
         // SAFETY: pidfd_open takes two numbers and gives back a descriptor or -1, checked here.
@@ -104,7 +105,6 @@ pub fn restart_with(parts: &[Part], launch: impl Fn(&Part)) {
     while ended.iter().any(|(_, held)| held.iter().any(alive)) && Instant::now() < by {
         std::thread::sleep(Duration::from_millis(50));
     }
-
     for fd in ended.iter().flat_map(|(_, held)| held).filter(|fd| alive(fd)) {
         signal(fd, libc::SIGKILL);
     }
@@ -128,34 +128,24 @@ fn start(part: &Part, env: &[(String, String)]) {
     }
 }
 
-pub fn parts(env: Vec<(String, String)>) {
+pub fn parts(env: Vec<(String, String)>, by: &'static str) {
     if UNDER_WAY.swap(true, Ordering::SeqCst) {
         return;
     }
     std::thread::spawn(move || {
-        parts_with(&env);
+        parts_with(&env, by);
         UNDER_WAY.store(false, Ordering::SeqCst);
     });
 }
 
-pub fn parts_now() {
+pub fn parts_now(by: &'static str) {
     let env: Vec<(String, String)> = ["WAYLAND_DISPLAY", "DISPLAY"].iter().filter_map(|k| std::env::var(k).ok().map(|v| (k.to_string(), v))).collect();
-    parts_with(&env);
+    parts_with(&env, by);
 }
 
-fn parts_with(env: &[(String, String)]) {
-    if let Some(flag) = restarted_flag() {
-        let _ = std::fs::write(flag, "");
-    }
+fn parts_with(env: &[(String, String)], by: &str) {
+    eprintln!("trindle: the ring and its helper parts are being restarted, asked by {by}");
     restart_with(PARTS, |part| start(part, env));
-}
-
-fn restarted_flag() -> Option<PathBuf> {
-    flag().map(|f| f.with_extension("parts"))
-}
-
-pub fn restarted_just_now() -> bool {
-    restarted_flag().is_some_and(|f| taken(&f))
 }
 
 pub fn flag() -> Option<PathBuf> {
@@ -184,13 +174,18 @@ mod tests {
         let at = dir.join(name);
         if !at.exists() {
             std::fs::copy("/bin/sleep", &at).unwrap();
+            crate::common::test_tmp::ready(&at);
         }
         Command::new(&at).arg0(name).arg("60").spawn().unwrap()
     }
 
     fn gone(child: &mut Child) -> bool {
-        std::thread::sleep(Duration::from_millis(200));
-        child.try_wait().unwrap().is_some()
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || child.try_wait().unwrap().is_some())
+    }
+
+    fn kept(child: &mut Child) -> bool {
+        crate::common::test_clock::let_pass(200);
+        child.try_wait().unwrap().is_none()
     }
 
     #[test]
@@ -207,10 +202,10 @@ mod tests {
         let started: Mutex<Vec<Child>> = Mutex::new(Vec::new());
         restart_with(parts, |p| started.lock().unwrap().push(fake(&dir, p.name)));
         assert!(gone(&mut part), "the part was not ended");
-        assert!(!gone(&mut window), "an open window's program was ended");
+        assert!(kept(&mut window), "an open window's program was ended");
         let mut again = started.into_inner().unwrap();
         assert_eq!(again.len(), 1, "the part was not started afresh exactly once");
-        assert!(!gone(&mut again[0]));
+        assert!(kept(&mut again[0]));
         let _ = window.kill();
         let _ = again[0].kill();
         let _ = std::fs::remove_dir_all(&dir);
@@ -234,7 +229,6 @@ mod tests {
     fn the_flag_counts_once_and_only_when_fresh() {
         let dir = std::env::temp_dir().join(format!("trindle-flag-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-
         let flag = dir.join("trindle-restart-all");
         assert!(!taken(&flag));
         std::fs::write(&flag, "").unwrap();

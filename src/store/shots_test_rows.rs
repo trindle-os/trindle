@@ -1,4 +1,4 @@
-//! Tests: rows.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -17,7 +17,6 @@ fn every_tile_is_one_size_with_its_action_in_the_same_place() {
             let first = tiles[0].1;
             let action_in = |id: &str, tile: &Spot| {
                 let key = format!("{}:{}", listing::TILE_ACTION, id.split_once(':').unwrap().1);
-
                 let a = all.iter().find(|(id, r)| *id == key && r.y >= tile.y && r.y < tile.y + tile.h && r.x >= tile.x && r.x < tile.x + tile.w)
                     .unwrap_or_else(|| panic!("{key} is in its tile")).1;
                 (a.x - tile.x, a.y - tile.y, a.w, a.h)
@@ -35,7 +34,6 @@ fn every_tile_is_one_size_with_its_action_in_the_same_place() {
                     tops.push(tile.y);
                 }
             }
-
             assert_eq!(tops.len(), tiles.len().div_ceil(lefts.len()), "{across}: {} tiles in {} columns", tiles.len(), lefts.len());
         }
     }
@@ -55,16 +53,13 @@ fn every_installed_row_has_its_buttons_in_the_same_places() {
             assert_eq!((r.x, r.w, r.h), (removes[0].x, removes[0].w, removes[0].h), "{across}: row {i}");
             assert!((r.y - (removes[0].y + step * i as f32)).abs() < 0.01, "{across}: row {i} is as tall as the others");
         }
-
         let update = named(&all, &["up:app:"]);
         assert_eq!(update.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(), ["up:app:org.example.App1"], "{across}");
         let button = update[0].1;
         let gap = crate::toolkit::theme::sheet().gap;
-
         let own = all.iter().find(|(id, _)| id == "remove:org.example.App1").expect("its row").1;
         assert_eq!((button.y, button.w, button.h), (own.y, removes[0].w, removes[0].h), "{across}: on its own row, a round button like the others");
         assert_eq!(button.x, removes[0].x + 3.0 * (removes[0].w + gap), "{across}: the fourth place, at the edge");
-
         s.dials.insert(update_page::app_key("org.example.App1"), going(0.42));
         let during = places(&mut s, across);
         assert_eq!(named(&during, &["up:app:"])[0].1, button, "{across}: the line runs round the button where it stood");
@@ -102,12 +97,12 @@ fn every_update_row_has_its_own_button_in_the_same_place() {
 }
 
 fn beside_each_update_is_a_hold_back(all: &[(String, Spot)], across: u32) {
-
     let gap = crate::toolkit::theme::sheet().gap;
     let holds = named(all, &["hold:"]);
-    assert_eq!(holds.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(),
-               ["hold:up:app:org.example.App1", "hold:up:app:org.example.App4", "hold:up:part:org.example.Platform:25.08", "hold:fw:abc",
-                "hold:pl:org.example.Plugin0"], "{across}: Trindle's row and Debian's have none");
+    let mut ids: Vec<&str> = holds.iter().map(|(id, _)| id.as_str()).collect();
+    ids.sort_unstable();
+    assert_eq!(ids, ["hold:fw:abc", "hold:pl:org.example.Plugin0", "hold:up:app:org.example.App1", "hold:up:app:org.example.App4", "hold:up:part:org.example.Platform:25.08"],
+               "{across}: Trindle's row and Debian's have none");
     for (id, hold) in &holds {
         let own = all.iter().find(|(key, _)| Some(key.as_str()) == id.strip_prefix("hold:")).unwrap_or_else(|| panic!("{id} has its Update")).1;
         assert_eq!((hold.x + hold.w + gap, hold.y, hold.w, hold.h), (own.x, own.y, own.w, own.h), "{across}: {id} is beside its Update, the same size");
@@ -115,7 +110,6 @@ fn beside_each_update_is_a_hold_back(all: &[(String, Spot)], across: u32) {
 }
 
 fn holding_back_moves_nothing(s: &mut Store, all: &[(String, Spot)], across: u32) {
-
     let free = named(all, &["up:", "fw:", "pl:", "hold:", screen::HEADLINE]);
     s.held = held_one_of_each();
     let kept = places(s, across);
@@ -147,7 +141,6 @@ fn the_held_back_card_is_steady(s: &mut Store, across: u32) {
         assert_eq!((r.x, r.w, r.h), (card[0].1.x, card[0].1.w, card[0].1.h), "{across}: {id} is where the first is, the same round button");
         assert!((r.y - (card[0].1.y + step * i as f32)).abs() < 0.01, "{across}: {id}'s row is as tall as the others");
     }
-
     let own = named(&opened, &["up:app:"]);
     assert!((own[1].1.y - own[0].1.y - step).abs() < 0.01, "{across}: a row is one height in every card");
     let still = |all: &[(String, Spot)]| named(all, &["up:", "fw:", "pl:", "hold:", screen::HEADLINE]);
@@ -160,12 +153,11 @@ fn the_held_back_card_is_steady(s: &mut Store, across: u32) {
     }
     s.held = Held::default();
     let said = s.whole(settings()).said();
-    assert!(said.iter().any(|w| w == "Held back") && said.iter().any(|w| w == "Nothing is held back."), "{across}: the card stays and says so: {said:?}");
+    assert!(said.iter().any(|w| w == "Held back") && said.iter().any(|w| w == "Nothing held back"), "{across}: the card stays and says so: {said:?}");
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS);
 }
 
 fn every_update_button_is_the_one_design(all: &[(String, Spot)], found: &[(String, Spot)], across: u32) -> Vec<(String, Spot)> {
-
     let mut names: Vec<&str> = found.iter().map(|(id, _)| id.as_str()).collect();
     names.sort_unstable();
     let mut want = ["up:app:org.example.App1", "up:app:org.example.App4", "up:part:org.example.Platform:25.08", "up:trindle", "up:debian", DEVICE];
@@ -178,7 +170,6 @@ fn every_update_button_is_the_one_design(all: &[(String, Spot)], found: &[(Strin
     for (id, r) in found.iter().chain(&plugins) {
         assert_eq!((r.w, r.h), (first.w, first.h), "{across}: {id} is the one round button");
     }
-
     for card in [&found[..3]] {
         for (id, r) in card {
             assert_eq!(r.x, card[0].1.x, "{across}: {id}");
@@ -190,7 +181,6 @@ fn every_update_button_is_the_one_design(all: &[(String, Spot)], found: &[(Strin
 }
 
 fn one_going_in_moves_nothing(s: &mut Store, found: &[(String, Spot)], plugins: &[(String, Spot)], first: Spot, across: u32) {
-
     for (key, name) in [(found[0].0.clone(), "Notes"), ("up:debian".to_string(), "Debian packages"), (DEVICE.to_string(), "Example keyboard")] {
         s.dials.insert(key.clone(), going(0.42));
         s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS).with_one(name);
@@ -201,7 +191,6 @@ fn one_going_in_moves_nothing(s: &mut Store, found: &[(String, Spot)], plugins: 
         assert_eq!(named(&during, &["pl:"]), lowered(plugins, by), "{across}: {key} going in");
         s.dials.clear();
     }
-
     s.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS);
     s.other = Some(crate::common::updating::Who::Ring);
     let held = named(&places(s, across), &OWN);
@@ -212,7 +201,6 @@ fn one_going_in_moves_nothing(s: &mut Store, found: &[(String, Spot)], plugins: 
 }
 
 fn the_first_app_leaves(s: &mut Store, found: &[(String, Spot)], first: Spot, across: u32) {
-
     let mut ui = Ui::new(s.whole(settings()), Theme::new(false, "#fbc711"));
     assert_eq!(named(&ui.places_at((across, 4000)), &OWN), found, "{across}: the open window is laid out as a new one is");
     s.updatable.remove(0);
@@ -235,26 +223,23 @@ fn the_github_key_is_a_button_whose_box_floats_over_the_page() {
     let found = |n: usize| github::Found { repo: format!("john-smith/example-{n}"), name: NAMES[n].into(), summary: LINES[n % LINES.len()].into(), stars: Some(120 * n as u64), ..Default::default() };
     for across in [820u32, 1278] {
         let mut s = stocked();
-        s.view = View::GitHub;
-        s.github = pages::made_up::github("photos", (1..4).map(found).collect(), (4..7).map(found).collect(), true);
+        pages::shots_support::searching_github(&mut s, "photos");
+        s.github = pages::made_up::github("photos", (1..7).map(found).collect(), true);
         s.size.tall = 692.0;
         let closed = places(&mut s, across);
         let said = words(&mut s);
-
         assert!(said.contains(&"button: GitHub key".to_string()), "{across}: {said:?}");
-        for gone in ["GitHub key", "A key is stored", "No key is stored", "Only if GitHub stops answering", "button: Save the key"] {
+        for gone in ["GitHub key", "A key is stored", "No key is stored", "Only if GitHub stops answering", "button: Save key"] {
             assert!(!said.iter().any(|w| w == gone), "{across}: {gone:?} is on the page with the box shut");
         }
-        assert!(!said.iter().any(|w| w.starts_with("You almost certainly")), "{across}");
+        assert!(!said.iter().any(|w| w.starts_with("A key is almost certainly")), "{across}");
         let key = closed.iter().find(|(id, _)| id == "gh:key-open").expect("the key button").1;
         let sheet = crate::toolkit::theme::sheet();
         let edge = across as f32 - (key.x + key.w);
         assert!(edge > 0.0 && edge <= 2.0 * sheet.page_padding + sheet.card_padding + 24.0, "{across}: the key button is at the far end, {edge} from the edge");
-
         let rows = |all: &[(String, Spot)]| -> Vec<(String, Spot)> { all.iter().filter(|(id, _)| id.starts_with("gh:john")).cloned().collect() };
         assert_eq!(rows(&closed).len(), 6, "{across}: {:?}", rows(&closed));
         assert!(rows(&closed).iter().all(|(_, r)| key.y + key.h < r.y), "{across}: the button is above the rows, in the heading of the first card");
-
         s.github = pages::made_up::github_key(std::mem::take(&mut s.github), Some(key), false, None);
         assert!(pages::github_key::key_box_open(&s));
         let open = places(&mut s, across);
@@ -264,24 +249,21 @@ fn the_github_key_is_a_button_whose_box_floats_over_the_page() {
         let typed = open.iter().find(|(id, _)| id == "gh:key-box").expect("the box to paste the key in").1;
         assert!(typed.y > key.y + key.h && typed.x >= 8.0 && typed.x + typed.w <= across as f32 - 8.0, "{across}: {typed:?} under {key:?}");
         let said = words(&mut s);
-        for there in ["GitHub key", "No key is stored", "button: Save the key", "button: Make a key on GitHub", "secret: Paste the key"] {
+        for there in ["GitHub key", "button: Save key", "button: Make key on GitHub", "secret: Paste key"] {
             assert!(said.iter().any(|w| w == there), "{across}: {there:?} is in the box: {said:?}");
         }
-        assert!(said.iter().any(|w| w.starts_with("You almost certainly don't need one.") && w.contains("stored on this computer")), "{across}");
-        assert!(!said.iter().any(|w| w == "button: Remove the key"), "{across}: there is none to remove");
-
+        assert!(said.iter().any(|w| w.starts_with("A key is not normally needed.") && w.contains("stored in the keyring")), "{across}");
+        assert!(!said.iter().any(|w| w == "button: Remove key"), "{across}: there is none to remove");
         s.github = pages::made_up::github_key(std::mem::take(&mut s.github), Some(key), true, None);
         let said = words(&mut s);
-        for there in ["A key is stored", "button: Remove the key", "button: A GitHub key is saved"] {
+        for there in ["button: Remove key", "button: A GitHub key is saved"] {
             assert!(said.iter().any(|w| w == there), "{across}: {there:?}: {said:?}");
         }
-
         let escape = Input::Key { sym: Keysym::Escape, text: None, mods: Mods::default(), repeat: false };
         let shut = Shows::intercept(&s, &escape, false).expect("Escape shuts the box");
         Shows::update(&mut s, shut);
         assert!(!pages::github_key::key_box_open(&s) && Shows::intercept(&s, &escape, false).is_none(), "{across}");
         assert_eq!(rows(&places(&mut s, across)), rows(&closed), "{across}: shutting it moved the page");
-
         s.github = pages::made_up::github_key(std::mem::take(&mut s.github), Some(key), true, None);
         pages::github_key::close_key_box(&mut s);
         assert!(!pages::github_key::key_box_open(&s));
@@ -289,7 +271,6 @@ fn the_github_key_is_a_button_whose_box_floats_over_the_page() {
         s.view = View::Sources;
         assert!(!pages::github_key::key_box_open(&s) && pages::github_key::key_box(&s).is_none(), "{across}: the box belongs to its page");
     }
-
     let source = crate::common::source::code(include_str!("github/tests.rs"));
-    assert!(source.contains("Press the key button at the top right of Search") && !source.contains(&["GitHub key ", "below"].concat()));
+    assert!(source.contains("Press the key button at the top right of Search GitHub") && !source.contains(&["GitHub key ", "below"].concat()));
 }

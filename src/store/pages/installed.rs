@@ -1,4 +1,4 @@
-//! The Installed page: its tabs, sentence and list, and reading and removing what is installed.
+//! The Installed page.
 
 use crate::store::came_from::{self};
 use crate::store::{go, listing, plugin_page, update_page, updates, Msg, Store};
@@ -14,7 +14,7 @@ use super::add_file::{add_appimage, replace_card};
 use super::appimage_warning::before;
 use super::installed_row::{installed_row};
 use super::links::{red_about};
-use super::remove_ask::{remove_card};
+use super::remove_ask::{remove_card, RemoveAsk};
 
 pub(super) fn tabs() -> [&'static str; updates::KINDS + 1] {
     [t!("store-tab-all"), "Flathub", t!("store-tab-flatpak-files"), t!("store-tab-appimages"), t!("store-tab-deb-files"), t!("store-tab-plugins")]
@@ -52,7 +52,6 @@ pub(super) fn installed_sentence(total: usize, [flathub, files, appimages, debs,
             }
             t!("store-installed-mixed-list", start = start, parts = crate::settings::ui::in_words(&parts))
         } else {
-
             let mut parts = Vec::new();
             if flathub + files + appimages > 0 {
                 parts.push(t!("store-installed-part-apps", n = flathub + files + appimages));
@@ -82,6 +81,7 @@ fn everything(s: &Store) -> Option<Vec<updates::Installed>> {
     let p = &s.owned;
     let mut all = p.list.clone()?;
     all.extend(p.debs.as_ref()?.iter().map(updates::Installed::of_deb));
+    all.extend(p.drivers.iter().map(updates::Installed::of_driver));
     all.extend(s.plugins.installed.iter().map(|i| {
         updates::Installed::of_plugin(i, plugin_page::picture_of(&s.plugins, &i.id), p.plugin_sizes.get(&i.id).copied().unwrap_or(0))
     }));
@@ -93,7 +93,7 @@ fn update_waits(s: &Store, item: &updates::Installed) -> bool {
     match &item.source {
         updates::Source::Flatpak { .. } | updates::Source::AppImage(_) => s.updatable.contains(&item.id) && !s.held.app(&item.id),
         updates::Source::Plugin { .. } => plugin_offer(s, &item.id).is_some() && !s.held.plugin(&item.id),
-        updates::Source::Deb { .. } => false,
+        updates::Source::Deb { .. } | updates::Source::Driver(_) => false,
     }
 }
 
@@ -124,7 +124,7 @@ pub fn installed(s: &Store) -> Node<Msg> {
     let list = all.as_deref().unwrap_or_default();
     let counts = updates::installed_counts(list);
     let waiting = list.iter().filter(|i| update_waits(s, i)).count();
-    let add = main_action("list-add-symbolic", t!("store-installed-add-appimage")).on_press(go(|s| before(s, add_appimage)));
+    let add = main_action(crate::common::icons::ADD_ICON, t!("store-installed-add-appimage")).on_press(go(|s| before(s, add_appimage)));
     let named = tab_counts(list);
     let tab = if named[p.tab.min(updates::KINDS)].1 == 0 { 0 } else { p.tab.min(updates::KINDS) };
     let words_in = super::mixed::words_of(&p.find);
@@ -133,7 +133,7 @@ pub fn installed(s: &Store) -> Node<Msg> {
         .collect();
     let words = headline(s, all.as_deref(), &shown, !words_in.is_empty(), counts, waiting);
     let mut rows = vec![tabs_and_search(s, &named, tab)];
-    rows.extend(cards_above(s));
+    rows.extend(cards_above(s, &shown));
     rows.extend(list_rows(s, all.as_deref(), &shown));
     screen(title_row(t!("store-nav-installed"), vec![add]), words, vec![card(column(rows).gap(theme::sheet().gap))])
 }
@@ -149,7 +149,6 @@ fn headline(s: &Store, all: Option<&[updates::Installed]>, shown: &[&updates::In
     match (&p.adding, all) {
         (Some((_, Tone::Problem)), _) => t!("store-installed-appimage-failed").to_string(),
         (Some((w, _)), _) => w.clone(),
-
         (None, _) if waiting > 0 && s.other.is_some() =>
             t!("store-installed-other-busy", who = s.other.map_or("", |who| who.sentence()), back = crate::store::plugin_page::come_back()),
         (None, Some(l)) if narrowed && !shown.is_empty() =>
@@ -163,29 +162,64 @@ fn headline(s: &Store, all: Option<&[updates::Installed]>, shown: &[&updates::In
     }
 }
 
-fn cards_above(s: &Store) -> Vec<Node<Msg>> {
+fn cards_above(s: &Store, shown: &[&updates::Installed]) -> Vec<Node<Msg>> {
     let p = &s.owned;
     let mut rows = Vec::new();
     if let Some((t, _)) = &p.appimage_taken {
         rows.push(replace_card(t));
     }
-    if let Some(ask) = &p.ask {
+    if let Some(ask) = p.ask.as_ref().filter(|a| !shown_here(a, shown)) {
         rows.push(remove_card(ask));
     }
+    rows.extend(p.after.clone().map(note));
     if let Some((w, Tone::Problem)) = &p.adding {
         rows.push(red_about(w.clone(), crate::store::help::INSTALL));
     }
     rows
 }
 
+fn shown_here(ask: &RemoveAsk, shown: &[&updates::Installed]) -> bool {
+    ask.item.as_ref().is_some_and(|i| shown.iter().any(|r| r.key() == i.key()))
+}
+
+fn row_and_card(s: &Store, item: &updates::Installed) -> Node<Msg> {
+    let flatpak = s.owned.ask.as_ref().filter(|a| a.item.as_ref().is_some_and(|i| i.key() == item.key())).map(remove_card);
+    let card = flatpak.or_else(|| driver_card(s, item));
+    match card {
+        Some(card) => column(vec![installed_row(s, item), card]).gap(theme::sheet().gap),
+        None => installed_row(s, item),
+    }
+}
+
+pub(crate) fn ask_uninstalling(s: &mut Store, item: &updates::Installed) {
+    let updates::Source::Driver(entry) = &item.source else { return };
+    let (entry, key) = (entry.clone(), item.key());
+    let back = s.then(move |s: &mut Store, leaving| uninstall_leaving(s, key, leaving));
+    run::on_thread(move || crate::store::driver::leaving(&entry), back);
+}
+
+pub(super) fn uninstall_leaving(s: &mut Store, key: String, leaving: crate::common::driver::plan::Leaving) {
+    s.owned.uninstall = Some((key, leaving, look::next_turn()));
+}
+
+fn driver_card(s: &Store, item: &updates::Installed) -> Option<Node<Msg>> {
+    let updates::Source::Driver(entry) = &item.source else { return None };
+    let (_, leaving, turn) = s.owned.uninstall.as_ref().filter(|(key, ..)| *key == item.key())?;
+    let gone = item.clone();
+    Some(crate::store::driver::uninstall_card(entry, leaving, *turn, go(|s| s.owned.uninstall = None), go(move |s| {
+        s.owned.uninstall = None;
+        remove_installed(s, &gone, false);
+    })))
+}
+
 fn list_rows(s: &Store, all: Option<&[updates::Installed]>, shown: &[&updates::Installed]) -> Vec<Node<Msg>> {
     let mut rows = Vec::new();
     match all {
         None => rows.push(crate::settings::ui::loading()),
-        Some([]) => rows.push(empty_state(t!("store-installed-empty"), None)),
+        Some([]) => {}
         Some(_) if shown.is_empty() => rows.push(empty_state(t!("store-installed-no-match", find = s.owned.find.trim()), None)),
         Some(_) => {
-            rows.extend(listing::rows(shown.iter().map(|item| installed_row(s, item)).collect()));
+            rows.extend(listing::rows(shown.iter().map(|item| row_and_card(s, item)).collect()));
             if shown.iter().any(|i| matches!(i.source, updates::Source::AppImage(_))) {
                 rows.push(note(t!("store-from-hint")));
             }
@@ -202,10 +236,9 @@ pub(crate) fn remove_installed(s: &mut Store, item: &updates::Installed, wipe: b
     if matches!(item.source, updates::Source::Plugin { .. }) && !plugin_page::may_remove() {
         return;
     }
-    if matches!(item.source, updates::Source::Deb { .. } | updates::Source::AppImage(_)) && !may_remove_program() {
+    if matches!(item.source, updates::Source::Deb { .. } | updates::Source::AppImage(_) | updates::Source::Driver(_)) && !may_remove_program() {
         return;
     }
-
     #[cfg(test)]
     if let Some(noted) = s.owned.removals.clone() {
         noted.borrow_mut().push((item.removal(), item.id.clone(), wipe));
@@ -228,6 +261,11 @@ fn removal_done(s: &mut Store, item: &updates::Installed, res: Result<(), String
             if let Some(debs) = s.owned.debs.as_mut() {
                 debs.retain(|d| d.package != item.id);
             }
+        }
+        (Ok(()), updates::Source::Driver(entry)) => {
+            s.owned.said.remove(&key);
+            s.owned.drivers.retain(|d| d.package != item.id);
+            s.owned.after = crate::store::driver::after_removal(entry);
         }
         (Ok(()), _) => {
             s.owned.said.remove(&key);
@@ -263,13 +301,15 @@ pub fn installed_opened(s: &mut Store) {
             (f, from)
         }).collect(), s.then(|s: &mut Store, origins| s.owned.origins = origins));
     }));
-    let back = s.then(|s: &mut Store, (debs, sizes): (Vec<crate::store::boxed::added::Program>, HashMap<String, u64>)| {
+    type Read = (Vec<crate::store::boxed::added::Program>, HashMap<String, u64>, Vec<crate::common::driver::record::Installed>);
+    let back = s.then(|s: &mut Store, (debs, sizes, drivers): Read| {
+        s.owned.drivers = drivers;
         s.owned.debs = Some(debs);
         s.owned.plugin_sizes = sizes;
     });
     run::on_thread(|| {
         let sizes = std::fs::read_dir(crate::plugins::folders()).into_iter().flatten().flatten()
             .map(|e| (e.file_name().to_string_lossy().into_owned(), crate::store::boxed::added::size_of_tree(&e.path()))).collect();
-        (crate::store::boxed::added::added(), sizes)
+        (crate::store::boxed::added::added(), sizes, crate::store::driver::listed())
     }, back);
 }

@@ -6,26 +6,18 @@ settings-startup-title = Mulai saat masuk
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot automatically launch delay mulai masuk otomatis jeda tunda
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = Aplikasi yang terbuka sendiri saat Anda masuk. Anda bisa menambahkan jeda agar aplikasi menunggu jaringan atau aplikasi lain lebih dulu.
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = Tidak ada aplikasi yang mulai sendiri saat Anda masuk.
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = { $name } mulai sendiri saat Anda masuk.
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-       *[other] { $n } aplikasi mulai sendiri saat Anda masuk.
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-       *[other] { $n } lagi dimatikan.
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] Tidak ada aplikasi yang dimulai saat masuk.
+        [one] { $name } dimulai saat masuk.
+       *[many]
+            { $count ->
+               *[other] { $count } aplikasi dimulai saat masuk.
+            }
+    }{ $off ->
+        [0] { "" }
+       *[other] { " " }{ $off } lainnya dimatikan.
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -50,13 +42,22 @@ settings-startup-delay-for = Jeda untuk { $name }
 settings-startup-switch = Mulai saat masuk
 
 # Name of the bin button on an app's line that stops it starting at login.
-settings-startup-stop = Jangan mulai saat masuk
+settings-startup-stop = Lepas
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle tidak bisa menghapusnya, jadi aplikasi ini masih mulai saat masuk.
 
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = Bawaan sistem: { $command }
+
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = Tidak berjalan saat masuk terakhir: langsung berakhir dengan galat { $code }.
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = Tidak berjalan saat masuk terakhir: langsung dihentikan.
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = Tidak berjalan saat masuk terakhir: programnya tidak ditemukan.
 
 # Red words under the add card when something could not be added.
 settings-startup-not-added = Tidak bisa menambahkannya.
@@ -65,7 +66,7 @@ settings-startup-not-added = Tidak bisa menambahkannya.
 settings-startup-find = Cari aplikasi
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = Mulai ini saat masuk
+settings-startup-add-this = Tambahkan ke mulai otomatis
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Trindle tidak bisa menambahkannya, karena aplikasi tidak lagi terpasang.
@@ -83,22 +84,19 @@ settings-startup-command = Perintah
 settings-startup-command-empty = Ketik perintah, atau pilih program.
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = Pilih program untuk dimulai saat masuk
+settings-startup-chooser-title = Pilih program
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = Tidak ada yang mulai sendiri
+settings-startup-none-title = Tidak ada yang dimulai
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = Mulai saat masuk
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = Setiap aplikasi dapat menunggu sebentar setelah Anda masuk, agar jaringan atau aplikasi lain siap lebih dulu.
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } menjalankan: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = Pilih dari aplikasi terpasang
+settings-startup-open-apps = Pilih aplikasi terpasang
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = Ketik perintah, atau pilih program
@@ -108,9 +106,6 @@ settings-startup-app-heading = Aplikasi terpasang
 
 # Heading of the line for adding a command or a program.
 settings-startup-cmd-heading = Perintah atau program
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = Pilih salah satu aplikasi Anda yang terpasang, atau ketik perintah untuk dijalankan, seperti di Terminal. Anda juga bisa memilih program di disk. Aplikasi mulai saat Anda masuk berikutnya. Setelah ada di daftar, Anda bisa memilih jeda untuknya.
 
 # Title of the card for adding an app.
 settings-startup-add-title = Tambah aplikasi

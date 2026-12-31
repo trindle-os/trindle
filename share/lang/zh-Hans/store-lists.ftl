@@ -17,7 +17,7 @@ store-version-pre = { $main } { $kind } { $number }
 store-version-rc = 候选发布版
 
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = 正在移除 { $name }
+store-list-removing = 正在卸载 { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = 正在安装 { $name }
@@ -38,10 +38,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = 显示
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = 已对照 HaGeZi 的威胁情报列表检查
+store-origin-credit = 已对照 HaGeZi 的威胁情报列表检查。
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = 你是从 { $site } 下载的，之前是从 { $referrer } 跳转过来的。
+store-origin-both = 从 { $site } 下载，此前从 { $referrer } 的链接跳转而来。
 
 # Where a download came from: the site.
 store-origin-site = 下载自 { $site }。
@@ -50,15 +50,13 @@ store-origin-site = 下载自 { $site }。
 store-origin-referrer = 经由 { $referrer } 到达。
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle 无法判断它来自何处。
+store-origin-unknown = Trindle 无法判断下载来自何处。
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } 在 HaGeZi 的威胁情报列表上，该列表收录以有害下载和诈骗著称的网站。只有在确定它的来源可靠时才安装。
+store-origin-listed = { $from } { $name } 在 HaGeZi 的威胁情报列表上，该列表收录以有害下载和诈骗著称的网站。只有在确认其来源后才安装。
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } 该网站不在 HaGeZi 的威胁情报列表上，但该列表并不完整，所以这并不能证明它是安全的。
+store-origin-clear = { $from } 该网站不在 HaGeZi 的威胁情报列表上。该列表并不完整，所以不能证明下载是安全的。
 
 # Said when the list could not be fetched; the first part says where the download came from.
 # SAFETY: needs a human review before it ships

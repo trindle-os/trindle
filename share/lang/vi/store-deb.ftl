@@ -2,42 +2,38 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Window title of the window opened for a .deb file.
-store-deb-title = Cài một gói
+store-deb-title = Cài gói
 
 # Words at the top of the window while the package is read.
 store-deb-reading = Đang đọc gói…
 
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = Tệp này không phải là gói Debian có thể cài. Có thể nó chưa tải xong.
+store-deb-not-finished = Tệp không phải là gói Debian có thể cài. Có thể tệp chưa tải xong.
 
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } sẵn sàng để cài trong thư mục riêng của nó.
 
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = Gói này dành cho máy tính { $arch }, nên không cài được lên máy này.
+store-deb-elsewhere = Gói dành cho máy tính { $arch }, nên không cài được.
 
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = Đây chính là Trindle. Hãy cập nhật từ trang Cập nhật trong Ứng dụng, không phải từ một tệp.
+store-deb-trindle = Gói chính là Trindle. Cập nhật từ mục Cập nhật trong Ứng dụng, không phải từ tệp.
 
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } là trình điều khiển hoặc dịch vụ chạy nền. Nó không chạy được từ thư mục riêng của nó, nên không thể cài ở đây.
 
 # Words on the caution card above every package.
-# SAFETY: needs a human review before it ships
-store-deb-caution = Gói từ bên ngoài Debian và Trindle được cài trong thư mục riêng của nó. Nó bị hạn chế ở đó, nhưng chưa bị cách ly hoàn toàn. Chỉ cài gói của những nhà phát hành bạn tin tưởng.
+store-deb-caution = Gói từ bên ngoài Debian và Trindle được cài trong thư mục riêng. Gói bị hạn chế ở đó, nhưng chưa bị cách ly hoàn toàn. Chỉ cài gói của những nhà phát hành đáng tin cậy.
 
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } đã được cài trong thư mục riêng của nó.
 
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = Đang kiểm tra nguồn gốc…
+store-deb-checking-origin = Đang kiểm tra nguồn tải về…
 
 # Heading in the card that says where the file came from.
-store-deb-where = Nguồn gốc
+store-deb-where = Nguồn
 
 # Tip and spoken name of the round button that removes the package and what it saved.
-# SAFETY: needs a human review before it ships
-store-deb-remove = Gỡ nó và dữ liệu của nó
+store-deb-remove = Gỡ cài đặt cùng dữ liệu
 
 # Word beside the ring while the package goes in.
 store-deb-installing = Đang cài
@@ -52,46 +48,36 @@ store-deb-reinstall = Cài lại
 store-deb-update = Cập nhật
 
 # Heading of the card for a package not installed yet.
-# SAFETY: needs a human review before it ships
-store-deb-goes-in = Nó được cài trong một thư mục riêng, bị hạn chế
-
-# Under that heading.
-# SAFETY: needs a human review before it ships
-store-deb-goes-in-note = Không cần mật khẩu. Nó không thể dùng internet hay âm thanh, hoặc xem tệp của bạn, cho đến khi bạn cho phép.
+store-deb-goes-in = Cài trong thư mục riêng bị hạn chế
 
 # Heading of the card for a package installed at this version.
-store-deb-same-version = Phiên bản { $version } đã được cài trong thư mục riêng của nó
+store-deb-same-version = Đã cài phiên bản { $version } trong thư mục riêng
 
 # Heading of the card for a package installed at another version.
-store-deb-other-version = Phiên bản { $version } đã được cài trong thư mục riêng của nó
-
-# Under that heading: the version this brings.
-store-deb-other-version-note = Việc này cập nhật nó lên phiên bản { $version } và giữ nguyên những gì nó đã lưu.
+store-deb-other-version = Đã cài phiên bản { $version } trong thư mục riêng
 
 # Facts line: how big the package is once installed.
-store-deb-fact-size = Cỡ sau khi cài
+store-deb-fact-size = Dung lượng sau khi cài
 
 # Facts line: the computer kind it is made for.
 store-deb-fact-arch = Dành cho
 
 # Text of the About card when the package has no description.
-store-deb-no-description = Gói này không có mô tả.
+store-deb-no-description = Không có mô tả
 
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = Đang cài trong thư mục riêng của nó. Tải các phần nó cần có thể mất vài phút.
 
-# Words at the top of the window once the package is installed.
-store-deb-done = Đã cài trong thư mục riêng của nó. Bạn sẽ thấy nó trong vòng tròn Trindle.
 
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = Đã cài trong thư mục riêng của nó, nhưng thiếu các phần sau, nên nó có thể không khởi động: { $parts }.
+store-deb-missing = Đã cài trong thư mục riêng, nhưng thiếu một số phần, nên có thể không khởi động: { $parts }.
 
 # Words at the top of the window once the package is removed.
 # SAFETY: needs a human review before it ships
 store-deb-removed = Đã gỡ khỏi thư mục riêng của nó, cùng mọi thứ nó đã lưu.
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = Tệp này không phải là gói Debian có thể cài.
+store-boxed-not-deb = Tệp không phải là gói Debian có thể cài.
 
 # Step shown while a package is unpacked.
 store-boxed-unpacking = Đang giải nén { $name }
@@ -127,8 +113,7 @@ store-boxed-x-many-close = Hãy đóng một cái rồi thử lại
 store-boxed-x-could-not-open = { $app } không mở được
 
 # Body of the notice the first time a terminal opens outside its box.
-# SAFETY: needs a human review before it ships
-store-boxed-terminal-told = Terminal có thể truy cập nhiều phần của máy tính hơn các ứng dụng khác. Chỉ gõ những lệnh bạn hiểu, từ những người bạn tin tưởng.
+store-boxed-terminal-told = Terminal truy cập được nhiều phần của máy tính hơn các ứng dụng khác. Chỉ gõ lệnh từ người đáng tin cậy, và chỉ sau khi đã hiểu lệnh.
 
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = Không có mạng cục bộ
@@ -136,7 +121,7 @@ store-boxed-home-off = Không có mạng cục bộ
 # Body of that notice: the plugin's name and why.
 store-boxed-home-off-why = { $app } không có mạng: { $why }
 
-# Why a plugin allowed the home network has none: Trindle could not find its own program.
+# Why a plugin allowed the local network has none: Trindle could not find its own program.
 store-boxed-home-why-self = thiếu chương trình của Trindle
 
 # The same: the unshare program is missing.
@@ -171,7 +156,15 @@ store-parts-link = Thư mục trên cùng { $name } là một liên kết, nên 
 
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } là trình điều khiển hoặc dịch vụ chạy nền. Loại này không chạy được từ thư mục riêng của nó, nên chưa được cài.
-
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = Công cụ tường lửa nft chưa được cài.
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = Công cụ tường lửa nft không nhận các quy tắc.
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = Công cụ tường lửa nft không khởi động: { $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = Công cụ tường lửa nft đã từ chối các quy tắc.
+store-deb-devices = Tay cầm và các thiết bị khác có thể không hoạt động trong đó.
 
 # Title of the notice when a program was given a downloaded file and run in a box with no internet.
 store-downloaded-opened = Đã mở mà không có internet
@@ -180,7 +173,7 @@ store-downloaded-opened = Đã mở mà không có internet
 store-downloaded-why = Vì nó được tải về, chương trình chỉ đọc được đúng tệp đó.
 
 # Title of the notice when the desktop could not be asked for a display for an older program.
-store-boxed-x-unasked = Chương trình cũ không mở được
+store-boxed-x-unasked = Chương trình cũ không mở được cửa sổ
 
 # Body of that notice: what to do.
-store-boxed-x-unasked-why = Hãy đăng xuất rồi đăng nhập lại, sau đó thử lại
+store-boxed-x-unasked-why = Hãy đăng xuất rồi đăng nhập lại, sau đó thử lại.

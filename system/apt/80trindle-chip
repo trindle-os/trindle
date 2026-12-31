@@ -1,0 +1,3 @@
+// Before an update.
+DPkg::Pre-Invoke { "if [ -x /usr/lib/trindle/bin/trindle-unlock ]; then /usr/lib/trindle/bin/trindle-unlock --chip-before-update || true; fi"; };
+DPkg::Post-Invoke { "if [ -x /usr/lib/trindle/bin/trindle-unlock ]; then /usr/lib/trindle/bin/trindle-unlock --chip-after-update || true; fi"; };

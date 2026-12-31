@@ -12,6 +12,9 @@ compose-capture-unknown-program = Sebuah program
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = Ring berhenti. Tekan Super untuk memulainya lagi.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = Bilah berhenti. Tekan Super untuk memulainya lagi.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = Tangkapan layar berhenti dan ditutup.
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
     { $left ->
        *[other] PIN salah. Sisa { $left } percobaan.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Touchpad aktif
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Touchpad mati

@@ -110,16 +110,12 @@ settings-thanks-project-cups = 印刷
 settings-thanks-project-polkit = システムを変える前にパスワードを求めます
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = 古い X11 プログラムを動かします
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = タッチ用の画面キーボード
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = スナップショット
 # What the project "Btrfs" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-btrfs = スナップショットを可能にするディスク形式です
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = ファームウェアの更新
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = ほかのプログラムがネットワーク共有やスマートフォンを使えるようにします
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Windows やカメラで読めるドライブをフォーマットし、チェックします
 # What the project "ModemManager" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -129,7 +125,7 @@ settings-thanks-project-avahi = ネットワーク上のプリンターを見つ
 # What the project "HPLIP" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-hplip = HP のプリンターとスキャナー
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = このコンピューターでの音声操作
+settings-thanks-project-whisper-cpp = コンピューター上での音声操作
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = タイトルバーと起動画面の文字を描き、Trindle が表示するすべての文字の形を描きます
 # What the project "serde, quick-xml, flate2" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -182,7 +178,7 @@ settings-thanks-included-voice-control-name = 音声操作
 # What the included work "Voice control" is in Trindle and its licence, the line under its name in the Licences card.
 settings-thanks-included-voice-control = whisper.cpp (MIT) と Whisper モデルです。
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = どちらも、音声操作をオンにしたときだけこのコンピューターにダウンロードされます。ライセンスはダウンロード先のフォルダにあります。
+settings-thanks-included-voice-control-where = どちらも、音声操作をオンにしたときだけダウンロードされます。ライセンスはダウンロード先のフォルダにあります。
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus icons
 # What the included work "Papirus icons" is in Trindle and its licence, the line under its name in the Licences card.
@@ -204,11 +200,11 @@ settings-thanks-title = 感謝
 settings-thanks-keywords = 感謝 謝辞 クレジット プロジェクト オープンソース フリーソフトウェア 寄付 貢献者 thanks credits projects open source free software donate donation contributors
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    これらのプロジェクトを作っているすべての人に感謝します。気になるプロジェクトがあれば、ハートをクリックすると寄付の方法が見られます。
+    一覧のプロジェクトを作っているすべての人に感謝します。
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-       *[other] Trindle は { $n } 個のフリープロジェクトの上に作られています。多くはボランティアによるものです。ありがとうございます。
+       *[other] Trindle は { $n } 個のフリープロジェクトの上に作られています。多くはボランティアによるものです。
     }
 # Tip of the heart button beside a project that takes donations; name is the project.
 settings-thanks-donate = { $name } に寄付する
@@ -225,15 +221,15 @@ settings-thanks-where = { $name }: { $where_read }
 # Name of the line in the Licences card that counts the Rust libraries.
 settings-thanks-rust = Rust ライブラリ
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = リストを読み込み中です。
+settings-thanks-rust-reading = リストを読み込み中
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
     { $total ->
        *[other] Rust ライブラリ { $total } 個、うち { $n } 個が { $licence }
     }
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = このコンピューターでリストが見つかりませんでした。
+settings-thanks-rust-missing = コンピューター上にリストが見つかりませんでした。
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = 全リストをテキストで開く
+settings-thanks-open-list = リストをテキストで開く
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = リストを開けませんでした。

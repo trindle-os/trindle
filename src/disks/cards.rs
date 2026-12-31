@@ -11,7 +11,6 @@ use super::map::bands;
 use super::map::hidden_share;
 
 impl Drives {
-
     pub(super) fn drive_cards(&self) -> Vec<Node<Msg>> {
         if self.drives.is_empty() {
             return Vec::new();
@@ -39,7 +38,6 @@ impl Drives {
             size = t!("disks-no-answer").into();
             trouble = Some(t!("disks-no-answer-help"));
         }
-
         let dim = |n: Node<Msg>, yes: bool| if yes { n.opacity(hidden_share()) } else { n };
         let icon = if d.optical {
             "media-optical-symbolic"
@@ -67,14 +65,13 @@ impl Drives {
                 .on_press(Msg::Act(Act::Off { drive: d.path.clone(), method: "Eject" })));
         }
         if d.can_power_off && !d.system {
-            controls.push(button("system-shutdown-symbolic", t!("disks-power-off-tip"))
+            controls.push(button(crate::common::icons::DRIVE_OFF_ICON, t!("disks-power-off-tip"))
                 .on_press(Msg::Act(Act::Off { drive: d.path.clone(), method: "PowerOff" })));
         }
         let wipe = (!d.system && !d.optical && d.size > 0 && !kinds.is_empty()).then_some(d.whole.as_ref()).flatten();
         if wipe.is_some() {
-            controls.push(self.toggle("edit-clear-symbolic", t!("disks-erase-whole"), format!("{}:wipe", d.path)));
+            controls.push(self.toggle(crate::common::icons::DELETE_ICON, t!("disks-erase-whole"), format!("{}:wipe", d.path)));
         }
-
         if !d.system && !d.key.is_empty() {
             controls.push(self.eye(&d.path, "", &d.key, hidden, "drive"));
         }
@@ -90,7 +87,6 @@ impl Drives {
             });
         }
         if let Some(h) = &d.health {
-
             let (line, ok) = plan::health_line(h);
             let tone = if ok { Tone::Plain } else { Tone::Problem };
             let said = |words: String| if ok { note(words).tone(tone) } else { red(words, help::HEALTH) };
@@ -102,7 +98,6 @@ impl Drives {
                 items.push(note(facts));
             }
         }
-
         if d.vols.is_empty() && d.gaps.is_empty() && d.size > 0 && !d.optical {
             items.push(note(t!("disks-no-table")));
         }
@@ -152,24 +147,22 @@ impl Drives {
         let (dp, vp) = (d.path.clone(), v.path.clone());
         let mut controls = Vec::new();
         if let Some(m) = v.mounts.first() {
-            controls.push(button("folder-open-symbolic", t!("disks-open")).on_press(Msg::Act(Act::Open(m.clone()))));
+            controls.push(button(crate::common::icons::OPEN_FOLDER_ICON, t!("disks-open")).on_press(Msg::Act(Act::Open(m.clone()))));
         }
         if v.has_fs && !v.system {
             let on = v.mounts.is_empty();
-            let (icon, tip) = if on { ("media-playback-start-symbolic", t!("disks-mount")) } else { ("media-playback-stop-symbolic", t!("disks-unmount")) };
+            let (icon, tip) = (crate::common::icons::MOUNT_ICON, if on { t!("disks-mount") } else { t!("disks-unmount") });
             controls.push(button(icon, tip).on_press(Msg::Act(Act::Mount { drive: dp, vol: vp, on })));
         }
         if !self.part_extras(d, v, kinds).is_empty() {
-            controls.push(self.toggle("document-edit-symbolic", t!("disks-change-it"), v.path.clone()));
+            controls.push(self.toggle(crate::common::icons::EDIT_ICON, t!("disks-change-it"), v.path.clone()));
         }
-
         if !d.system && !v.key.is_empty() && !self.drive_hidden(d) {
             controls.push(self.eye(&d.path, &v.path, &v.key, self.part_hidden(d, v), "part"));
         }
-
         let name = label(v.name());
         let name = if self.part_hidden(d, v) { name.opacity(hidden_share()) } else { name };
-        self.line(&d.path, &v.path, name, &sub.join(", "), controls, None)
+        self.line(&d.path, &v.path, name, &crate::common::words_list::names(&sub), controls, None)
     }
 
     pub(super) fn part_extras(&self, d: &Drive, v: &Vol, kinds: &[(&'static str, String)]) -> Vec<Node<Msg>> {

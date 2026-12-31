@@ -1,4 +1,4 @@
-//! Reading what waits: Flatpak's list and apt's, and parsing them.
+//! Reading what waits.
 
 use crate::store::{updates, Store};
 use crate::common::held::{self};
@@ -20,7 +20,10 @@ pub(crate) fn read_flatpaks(s: &mut Store, cached: bool, then: impl FnOnce(&mut 
     asked_in_both(cached, move |ok, out| back((ok, out)));
 }
 
-fn asked_in_both(cached: bool, done: impl FnOnce(bool, String) + 'static) {
+pub(in crate::store) fn asked_in_both(cached: bool, done: impl FnOnce(bool, String) + 'static) {
+    if !crate::common::flatpak_on::installed() {
+        return done(true, String::new());
+    }
     run::capture(&crate::store::progress::english(&remote_ls_argv("--user", cached)), None, move |ok, mut out, _| {
         run::capture(&crate::store::progress::english(&remote_ls_argv("--system", cached)), None, move |ok_system, more, _| {
             out.push_str(&more);
@@ -29,7 +32,7 @@ fn asked_in_both(cached: bool, done: impl FnOnce(bool, String) + 'static) {
     });
 }
 
-pub(super) fn remote_ls_argv(installation: &'static str, cached: bool) -> Vec<&'static str> {
+pub(in crate::store) fn remote_ls_argv(installation: &'static str, cached: bool) -> Vec<&'static str> {
     let mut argv = vec!["flatpak", "remote-ls", installation, "--updates", "--columns=ref,origin,version,download-size,name"];
     if cached {
         argv.push("--cached");

@@ -3,6 +3,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = 打开圆环
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = 打开任务栏菜单
 
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = 打开终端
@@ -24,6 +27,9 @@ ring-shortcuts-activity = 打开“活动”
 
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = 键盘切换到通知
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = 键盘切换到悬浮按钮
 
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = 开启或关闭屏幕阅读器
@@ -49,6 +55,18 @@ ring-shortcuts-snap-left = 窗口靠左半屏
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = 窗口靠右半屏
 
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = 上一个桌面
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = 下一个桌面
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = 窗口移到上一个桌面
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = 窗口移到下一个桌面
+ring-shortcuts-desktop-wheel = 上一个或下一个桌面
+ring-shortcuts-desktop-wheel-keys = Super+滚轮
+ring-shortcuts-window-desktop-wheel = 窗口移到上一个或下一个桌面
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+滚轮
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = 截图
 
@@ -75,6 +93,9 @@ ring-shortcuts-brightness-down = 屏幕调暗
 
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = 重启圆环和辅助部分
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = 重启任务栏和辅助部分
 
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = 全部重启
@@ -95,7 +116,7 @@ ring-shortcuts-reader-keys = 屏幕阅读器开启时使用的按键
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = 你自己的快捷键
+ring-shortcuts-other = 自定义快捷键
 
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = 运行 { $command }
@@ -131,9 +152,38 @@ ring-shortcuts-key-brightness-down = 亮度减键
 ring-shortcuts-heading-plugins = 插件
 
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = 你的
+ring-shortcuts-heading-yours = 自定义
 
 
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = 报告问题
+ring-shortcuts-report = 报告问题或提供反馈
 
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = 键盘切换到任务栏
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = 键盘灯调亮
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = 键盘灯调暗
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = 开启或关闭键盘灯
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = 切换屏幕
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = 开启或关闭触摸板
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = 开启触摸板
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = 关闭触摸板
+
+ring-shortcuts-move = 移动窗口
+ring-shortcuts-resize = 调整窗口大小
+ring-shortcuts-key-drag = 拖动
+ring-shortcuts-key-right-drag = 右键拖动
+ring-shortcuts-key-middle-drag = 中键拖动

@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Asking for the ring: a key, a click or a command that brings it out, and the wait for it to answer.
 
 use std::time::Instant;
 
@@ -7,11 +8,12 @@ use smithay::reexports::wayland_server::protocol::wl_surface::WlSurface;
 use smithay::utils::{Logical, Point};
 
 use super::steps::{step, Step};
-use super::{opens, ring_words, start_of, Told, SHOT, UNANSWERED};
+use super::{opens, ring_words, start_of, Told, NAME, SHOT, UNANSWERED};
+
+const PLUGIN: &str = "trindle-plugin";
 use crate::state::{Compose, Backend};
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn try_again_at(&mut self, at: Point<f64, Logical>) -> bool {
         let on = self.space.outputs().any(|o| self.space.output_geometry(o).is_some_and(|place| crate::stopped::on_button(place, at)));
         if !on {
@@ -36,10 +38,11 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if self.ring.told.is_none() {
             return false;
         }
+        tracing::info!(target: crate::capture::LOG, "the ring was asked for ({command}); the person's own press: {}", self.ring.by_hand);
+        self.ring.worded &= !self.ring.by_hand;
         if opens(&words) && (self.ring.by_hand || self.summoned()) {
             let running = self.ring.running.as_ref().map(|r| r.0);
             let kept = |surface: &WlSurface| running.is_some() && start_of(surface) == running;
-
             let mut brought = false;
             for o in self.space.outputs() {
                 brought |= crate::trusted::bring_out_unseen(o, kept);
@@ -56,6 +59,8 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if step(Told::Wished, running, self.ring.asked, &self.ring.starts, now) != Step::Fresh {
             return false;
         }
+        let desktops = |w: &String| w == "--listen" || w.starts_with("--say");
+        let words: Vec<String> = if self.ring.by_hand || !words.iter().any(desktops) { words } else { Vec::new() };
         if self.ring.by_hand {
             tracing::info!("the ring was asked for by the person while it was held back: started now, the count begun again");
             self.ring.starts.clear();
@@ -67,6 +72,32 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         }
         self.start_ring(now, Some(&words));
         true
+    }
+
+    pub fn word_to_ring(&mut self, command: &str) -> bool {
+        use crate::desktop_word::{tell, words_of, Word};
+        let Some(words) = words_of(command) else { return false };
+        let own = self.ring.by_hand;
+        let Some(pipe) = self.ring.word.as_mut() else { return false };
+        match words.first().map(String::as_str) {
+            Some(NAME) => {
+                self.ring.worded &= !own;
+                let told = tell(pipe, &Word::Ring { words: words[1..].to_vec(), own });
+                if !told {
+                    tracing::warn!("the ring could not be told its own command ({command}): it is run instead");
+                }
+                told
+            }
+            Some(PLUGIN) if own && words.get(1).is_some_and(|w| w == "run") && words.get(3).is_some_and(|w| w == "shortcut") => {
+                if let Some(id) = words.get(2) {
+                    if !tell(pipe, &Word::Turn(id.clone())) {
+                        tracing::warn!("the ring could not be told a plugin's shortcut was the person's own: no turn begins");
+                    }
+                }
+                false
+            }
+            _ => false,
+        }
     }
 
     fn expect_ring(&mut self, words: &[String]) {
@@ -111,4 +142,40 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     fn summoned(&self) -> bool {
         self.ring.maker.as_deref().is_some_and(crate::summon::allowed)
     }
+
+    pub(crate) fn command_for(&mut self, command: &str, pressed: bool) -> (std::process::Command, Vec<std::os::fd::OwnedFd>) {
+        let words = crate::desktop_word::words_of(command).filter(|w| !w.is_empty() && !w[0].contains('/'));
+        let own = words.and_then(|w| Some((crate::desktop_word::handed_to(&w[0], w.get(1).map(String::as_str))?, own_file(&w[0])?, w)));
+        let Some((window, file, words)) = own else {
+            let mut cmd = std::process::Command::new("/bin/sh");
+            cmd.arg("-c").arg(command);
+            return (cmd, Vec::new());
+        };
+        let mut cmd = std::process::Command::new(file);
+        cmd.args(&words[1..]);
+        let names: &[&str] = if window { &[crate::desktop_word::HANDED, "WAYLAND_SOCKET"] } else { &[crate::desktop_word::HANDED] };
+        let mut kept = Vec::new();
+        for name in names {
+            let Ok((ours, theirs)) = std::os::unix::net::UnixStream::pair() else { break };
+            self.hand_for_key(ours, pressed);
+            cmd.env(name, std::os::fd::AsRawFd::as_raw_fd(&theirs).to_string());
+            super::launch::hand_over(&mut cmd, std::os::fd::AsRawFd::as_raw_fd(&theirs));
+            kept.push(std::os::fd::OwnedFd::from(theirs));
+        }
+        (cmd, kept)
+    }
+
+    pub(crate) fn hand_for_key(&mut self, ours: std::os::unix::net::UnixStream, pressed: bool) -> Option<smithay::reexports::wayland_server::Client> {
+        let client = self.take_handed(ours, crate::state::Asker::Person, pressed.then(crate::instant::now))?;
+        if let Some(state) = client.get_data::<crate::state::ClientState>() {
+            state.chooses.store(pressed, std::sync::atomic::Ordering::Relaxed);
+        }
+        Some(client)
+    }
+}
+
+fn own_file(name: &str) -> Option<std::path::PathBuf> {
+    let own = std::fs::canonicalize(crate::session::launch().ring.or_else(super::program)?).ok()?;
+    let found = std::env::split_paths(&std::env::var_os("PATH")?).map(|d| d.join(name)).find(|p| p.is_file())?;
+    (std::fs::canonicalize(&found).ok()? == own).then_some(found)
 }

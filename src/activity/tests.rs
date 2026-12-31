@@ -38,23 +38,19 @@ fn stop_is_armed_and_sent_only_by_the_persons_own_press() {
     assert_eq!(stop_step(true, true), Stop::Send);
     assert_eq!(stop_step(false, false), Stop::Refuse, "a made-up press armed Stop");
     assert_eq!(stop_step(true, false), Stop::Refuse, "a made-up press sent an armed Stop");
-
     let mut a = looked_at();
     with_named(true, Some(7), || with_press(Some(8), || a.stop()));
     assert!(!a.armed, "a press the compositor never named armed Stop");
     with_named(true, None, || with_press(Some(7), || a.stop()));
     assert!(!a.armed, "a press the compositor offered to name, and did not, armed Stop");
-
     with_named(false, None, || with_press(Some(7), || a.stop()));
     assert!(a.armed, "under a compositor that names no presses, the person's own press did not arm Stop");
     with_named(false, None, || with_press(Some(7), || a.stop()));
     assert!(!a.armed);
     with_named(true, Some(7), || with_press(Some(7), || a.stop()));
     assert!(a.armed, "the person's own press did not arm Stop");
-
     with_named(true, Some(7), || with_press(Some(9), || a.stop()));
     assert!(!a.armed, "a made-up press left Stop armed, or sent it");
-
     with_named(true, Some(7), || with_press(Some(7), || a.stop()));
     with_named(true, Some(7), || with_press(Some(7), || a.stop()));
     assert!(!a.armed);
@@ -64,7 +60,7 @@ fn stop_is_armed_and_sent_only_by_the_persons_own_press() {
 fn a_program_that_did_not_answer_is_ended_and_the_line_says_so() {
     let mut child = std::process::Command::new("sh").args(["-c", "trap '' TERM; while :; do sleep 0.2; done"]).spawn().unwrap();
     let pid = child.id();
-    std::thread::sleep(Duration::from_millis(300));
+    assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || crate::common::test_clock::ignores_term(pid)));
     let start = procs::parse_stat(&std::fs::read_to_string(format!("/proc/{pid}/stat")).unwrap()).unwrap().start;
     let mut a = looked_at();
     a.handle(Do::Force(vec![Member { pid, start: start + 1, mine: true }], "Notes".into()));
@@ -79,6 +75,16 @@ fn a_program_that_did_not_answer_is_ended_and_the_line_says_so() {
     assert!(a.forced.is_empty());
     a.handle(Do::Force(vec![Member { pid, start, mine: true }], "Notes".into()));
     assert!(a.forced.is_empty(), "something already gone was said to be forced");
+}
+
+pub(crate) fn corner_walk(walk: &mut crate::common::version_tests::Walk) {
+    let events = Loop::new();
+    let waiting = Activity::new(&events, events.post(|_: Do| {}));
+    walk.lay("Activity waiting", SIZE, || waiting.view());
+    let mut a = looked_at();
+    walk.lay("Activity", SIZE, || a.view());
+    (a.help, a.help_at) = (true, THE_I);
+    walk.lay("Activity with the i open", SIZE, || a.view());
 }
 
 fn looked_at() -> Activity {
@@ -171,7 +177,6 @@ fn shoot_the_window() {
         let mut ui = Ui::new(a.view(), Theme::chosen());
         let mut pix = tiny_skia::Pixmap::new(w, h).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
-
         a.orbit.finish();
         ui = Ui::new(a.view(), Theme::chosen());
         ui.paint(&mut pix.as_mut(), 1.0);
@@ -200,7 +205,6 @@ fn activity_draws_only_pairs_the_table_holds() {
     let events = Loop::new();
     drawn::none(drawn::in_every_look("Activity", 20, || {
         let shoot = |state: &str, a: &Activity| {
-
             drawn::window(state, a.view(), Theme::for_page("activity"), (1280, 800), false);
             a.orbit.finish();
             drawn::window(state, a.view(), Theme::for_page("activity"), (1280, 800), false);
@@ -254,7 +258,6 @@ fn work_and_time_in_words() {
 
 #[test]
 fn heat_warms_with_work() {
-
     assert!(heat(1.0, 0.06) < 0.5);
     assert!((heat(2.0, 0.12) - 0.75).abs() < 1e-9);
     assert_eq!(heat(16.0, 1.0), 1.0);
@@ -272,24 +275,21 @@ fn the_moment_in_one_sentence() {
     assert_eq!(say(0.6, 0.4, &[("Firefox", 0.25), ("Steam", 0.2)], None).1,
                "Firefox and Steam are keeping the computer busy.");
     assert_eq!(say(0.97, 0.4, &[("Steam", 0.5), ("Firefox", 0.4)], None),
-               (Mood::FlatOut, "Your computer is working as hard as it can: Steam and Firefox are using all 16 threads.".into()));
-    assert_eq!(say(0.99, 0.4, &[("Rustc", 0.95)], None).1, "Your computer is working as hard as it can: Rustc is using all 16 threads.");
+               (Mood::FlatOut, "The computer is working as hard as it can: Steam and Firefox are using all 16 threads.".into()));
+    assert_eq!(say(0.99, 0.4, &[("Rustc", 0.95)], None).1, "The computer is working as hard as it can: Rustc is using all 16 threads.");
     assert_eq!(say(0.2, 0.95, &[("Firefox", 0.1)], Some("Chrome")),
                (Mood::MemoryFull, "Memory is nearly full. Chrome is using the most.".into()));
-
     assert_eq!(say(0.07, 0.4, &[("Rustc", 0.0625)], None).1,
-               "Rustc is working hard, but the computer has plenty to spare.");
+               "Rustc is using the most processor time.");
 }
 
 #[test]
 fn the_sentence_holds_still() {
     let mut h = Headline::default();
     assert!(h.offer(Mood::Calm, "All calm.".into()));
-
     assert!(!h.offer(Mood::TickingOver, "Ticking over.".into()));
     assert!(!h.offer(Mood::TickingOver, "Ticking over.".into()));
     assert!(h.offer(Mood::TickingOver, "Ticking over.".into()));
-
     assert!(h.offer(Mood::FlatOut, "Flat out.".into()));
     assert!(h.offer(Mood::MemoryFull, "Memory is nearly full.".into()));
 }
@@ -340,7 +340,6 @@ fn who_has_a_bubble() {
     assert!(!own_bubble(&group(Kind::Trindle, true), 0.3, 4.0));
     assert!(!own_bubble(&group(Kind::Linux, false), 0.0, 0.1));
     assert!(own_bubble(&group(Kind::Linux, false), 0.0, 2.0));
-
     assert!(!own_bubble(&group(Kind::Other, false), 0.02, 0.0));
     assert!(own_bubble(&group(Kind::Other, false), 0.0, 0.9));
     assert!(own_bubble(&group(Kind::Other, true), 0.02, 0.0));
@@ -352,4 +351,10 @@ fn no_card_of_activity_explains_itself() {
     for key in ["activity-caption", "activity-list-caption"] {
         assert!(!words.lines().any(|l| l.starts_with(&format!("{key} ="))), "{key} is back");
     }
+}
+
+#[test]
+fn the_parts_of_a_program_are_one_key_with_a_plural() {
+    assert_eq!(t!("activity-parts", n = 1), "1 part");
+    assert_eq!(t!("activity-parts", n = 3), "3 separate parts");
 }

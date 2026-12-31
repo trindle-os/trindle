@@ -6,11 +6,11 @@ use std::path::PathBuf;
 use crate::common::files::cache_home;
 
 pub(super) fn session_cmd() -> String {
-    std::env::var("TRINDLE_SESSION_CMD").unwrap_or_else(|_| "/usr/bin/trindle-session".into())
+    std::env::var("TRINDLE_SESSION_CMD").unwrap_or_else(|_| crate::common::SESSION_CMD.into())
 }
 
 fn last_user_file() -> PathBuf {
-    cache_home().join("trindle-greeter-last-user")
+    cache_home().join(crate::common::screen_scale::LAST_PERSON)
 }
 
 pub(super) fn drawing_file() -> PathBuf {
@@ -22,18 +22,18 @@ pub(super) fn reader_file() -> PathBuf {
 }
 
 fn accounts() -> Vec<(String, u32, String)> {
-
     fn text(p: *const c_char) -> String {
         if p.is_null() {
             return String::new();
         }
         // SAFETY: not null, and libc owns a NUL-terminated string at it until
-
+        // the next call into the passwd database, which is after this returns.
         unsafe { CStr::from_ptr(p).to_string_lossy().to_string() }
     }
     let mut out = Vec::new();
     // SAFETY: the walk between setpwent and endpwent is the documented way to
-
+    // read the database. Each entry libc hands back is read before the next
+    // call, which is what invalidates it, and the loop ends at the first null.
     unsafe {
         libc::setpwent();
         loop {
@@ -60,7 +60,6 @@ pub(super) fn remembered_user() -> String {
             return name.to_string();
         }
     }
-
     let ordinary: Vec<&String> = people.iter()
         .filter(|(_, uid, shell)| crate::common::ORDINARY_UIDS.contains(uid) && !shell.ends_with("nologin") && !shell.ends_with("false"))
         .map(|(n, _, _)| n).collect();
@@ -68,7 +67,6 @@ pub(super) fn remembered_user() -> String {
 }
 
 pub(super) fn remember(name: &str) {
-
     let f = last_user_file();
     if let Some(d) = f.parent() {
         let _ = std::fs::create_dir_all(d);

@@ -5,10 +5,7 @@
 settings-audio-title = Audio
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = ton lautstärke lautsprecher kopfhörer mikrofon mikro stumm test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Wähle, welche Lautsprecher oder Kopfhörer den Ton abspielen und welches Mikrofon verwendet wird.
+settings-audio-keywords = ton lautstärke lautsprecher kopfhörer mikrofon mikro stumm test hdmi displayport tv fernseher fernsehen ausgabe ausgang
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Es gibt keinen Ton, weil PipeWire nicht installiert ist.
@@ -53,7 +50,7 @@ settings-audio-in-plug = Schließe ein Mikrofon oder Headset an.
 settings-audio-device = Gerät
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Wo der Ton abgespielt wird
+settings-audio-out-device-name = Ausgabegerät
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Mikrofon
@@ -71,10 +68,10 @@ settings-audio-in-volume-name = Mikrofonlautstärke
 settings-audio-mute = Stummschalten
 
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = Den Ton stummschalten
+settings-audio-out-mute-name = Ton stummschalten
 
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = Das Mikrofon stummschalten
+settings-audio-in-mute-name = Mikrofon stummschalten
 
 # Heading of the line that plays a test sound.
 settings-audio-test = Test
@@ -82,14 +79,8 @@ settings-audio-test = Test
 # Name of the button that plays a test sound.
 settings-audio-test-button = Testton abspielen
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Wähle, welche Lautsprecher oder Kopfhörer den Ton abspielen. Lautstärke und Stummschaltung hier funktionieren genauso wie die Tasten auf deiner Tastatur und der Tonkreis im Ring.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Pegel
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Wähle, welches Mikrofon verwendet wird. Solange diese Seite offen ist, zeigt der Balken den Ton, den es erfasst. Trindle nimmt nichts auf und speichert nichts.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Ton
@@ -113,9 +104,7 @@ settings-audio-no-unmute = Trindle konnte den Ton nicht wieder einschalten. Der 
 settings-audio-not-chosen = Der Wechsel zu diesem Gerät hat nicht geklappt.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Der Testton wurde über dieses Gerät nicht abgespielt.
-
-
+settings-audio-test-failed = Der Testton wurde nicht abgespielt.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -149,3 +138,9 @@ settings-audio-bt-silent-about = Der Ton ist vielleicht nicht eingerichtet. Tren
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle hat die Audiogeräte nicht gefunden.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Ton über HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Ton über HDMI wiedergeben

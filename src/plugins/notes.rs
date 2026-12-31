@@ -1,4 +1,4 @@
-//! What a plugin writes in its home for the ring and the settings page: notes, values and the ring menu file.
+//! What a plugin writes in its home for the ring and the settings page.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -10,17 +10,11 @@ use super::manifest::{good_computer, home_of, Plugin};
 use super::menu::MENU_LABEL_MAX;
 
 pub const NOTES: &str = "notify.jsonl";
-
 const VALUES: &str = "settings.ini";
-
 pub const RING_NOTE: &str = "ring.json";
-
 const RING_NOTE_MAX: u64 = 4096;
-
 pub const HEADLINE_MAX: usize = 60;
-
 const HIDDEN_MAX: usize = 32;
-
 pub const ITEMS_MAX: usize = 8;
 pub const ARGS_MAX: usize = 4;
 pub const ARG_MAX: usize = 64;
@@ -97,7 +91,6 @@ pub fn set_value(id: &str, name: &str, value: &str) -> std::io::Result<()> {
 pub struct RingNote {
     pub headline: String,
     pub hidden: Vec<String>,
-
     pub items: Vec<DynItem>,
 }
 
@@ -105,7 +98,6 @@ pub struct RingNote {
 pub struct DynItem {
     pub label: String,
     pub args: Vec<String>,
-
     pub unlock: Option<String>,
 }
 
@@ -115,6 +107,10 @@ pub fn good_args(args: &[String]) -> bool {
 }
 
 pub fn read_plain(path: &Path, most: u64) -> Option<Vec<u8>> {
+    read_head(path, most.saturating_add(1)).filter(|b| b.len() as u64 <= most)
+}
+
+pub fn read_head(path: &Path, most: u64) -> Option<Vec<u8>> {
     use std::io::Read;
     use std::os::unix::fs::OpenOptionsExt;
     let file = std::fs::OpenOptions::new().read(true)
@@ -123,8 +119,8 @@ pub fn read_plain(path: &Path, most: u64) -> Option<Vec<u8>> {
         return None;
     }
     let mut bytes = Vec::new();
-    file.take(most + 1).read_to_end(&mut bytes).ok()?;
-    (bytes.len() as u64 <= most).then_some(bytes)
+    file.take(most).read_to_end(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 pub fn ring_note(id: &str) -> RingNote {
@@ -132,7 +128,6 @@ pub fn ring_note(id: &str) -> RingNote {
 }
 
 pub fn ring_note_at(home: &Path) -> RingNote {
-
     match read_plain(&home.join(RING_NOTE), RING_NOTE_MAX) {
         Some(bytes) => parse_ring_note(&bytes),
         None => RingNote::default(),
@@ -148,11 +143,9 @@ pub fn parse_ring_note(bytes: &[u8]) -> RingNote {
         Some(serde_json::Value::Array(a)) => a.iter().filter_map(|v| v.as_str()).take(HIDDEN_MAX).map(String::from).collect(),
         _ => Vec::new(),
     };
-
     let items = match o.get("items") {
         Some(serde_json::Value::Array(a)) => a.iter().take(ITEMS_MAX).filter_map(|v| {
             let label = plain_words(v.get("label")?.as_str()?, MENU_LABEL_MAX);
-
             if let Some(computer) = v.get("unlock") {
                 let computer = computer.as_str().filter(|c| good_computer(c) && v.get("args").is_none())?;
                 return (!label.is_empty()).then(|| DynItem { label, args: Vec::new(), unlock: Some(computer.to_string()) });

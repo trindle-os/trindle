@@ -1,0 +1,10 @@
+# /dev/rfkill blocks and unblocks every radio. systemd lets the person at
+# the screen write it (70-uaccess.rules), so any program of theirs could
+# keep Bluetooth off, and systemd-rfkill would bring the block back at
+# every start, the login screen included. Here only root writes it:
+# Trindle's own switches go through root's steps (radio-unblock, bt-power),
+# and NetworkManager, systemd-rfkill and bluetoothd run as root. Anyone may
+# still read which radios are blocked. Read after 70-uaccess.rules gives
+# the tag and before 73-seat-late.rules acts on it; the owner, group and
+# mode are final, so 80-ifupdown.rules' netdev group adds no writer.
+KERNEL=="rfkill", SUBSYSTEM=="misc", TAG-="uaccess", OWNER:="root", GROUP:="root", MODE:="0644"

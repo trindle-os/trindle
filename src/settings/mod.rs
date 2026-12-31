@@ -1,6 +1,4 @@
-//! trindle-settings: a sidebar of pages with search, drawn by the Trindle
-//! Toolkit. `--panel <name>` opens at one page; a second call reuses the
-//! open window.
+//! trindle-settings.
 
 mod command_line;
 #[cfg(test)]
@@ -28,23 +26,14 @@ use ui::{Do, Kit, Msg, Page};
 
 const NAME: &str = "org.trindle.Settings";
 const PATH: &str = "/org/trindle/Settings";
-const XML: &str = r#"<interface name="org.trindle.Settings"><method name="Show"/><method name="Open"><arg type="as" direction="in"/></method></interface>"#;
 const SIZE: (u32, u32) = (1180, 800);
-
 const LEAST: (u32, u32) = (560, 480);
-
 const SIDE_ROW: f32 = 18.0;
-
 const SIDE_ROW_MOST: f32 = 40.0;
-
 const SIDE_SLACK: f32 = 4.0;
-
 const SIDE_WIDTH: f32 = 270.0;
-
 const SIDE_GAP: f32 = 12.0;
-
 const SIDE_HALF_GAP: f32 = 6.0;
-
 const SIDE_HEAD: f32 = 18.0;
 const SIDE_HEAD_GAP: f32 = 4.0;
 const SIDE_HEAD_INDENT: f32 = 12.0;
@@ -73,20 +62,23 @@ fn page_groups() -> [(&'static str, &'static [&'static str]); 5] {
 pub const IN_APPS: &[&str] = &["default-apps", "startup", "permissions", "plugins"];
 
 fn own_pages() -> Vec<Box<dyn Page>> {
-    let mut pages = panels::all();
-    pages.retain(|p| !IN_APPS.contains(&p.id()));
-    pages
+    panels::made(|id| !IN_APPS.contains(&id))
 }
 
-fn apps_pages() -> &'static [(&'static str, &'static str, &'static str, String)] {
+type AppsPage = (&'static str, &'static str, &'static str, String, String);
+
+fn apps_pages() -> &'static [AppsPage] {
     use crate::common::live_language::{per_language, Kept};
-    static ALL: Kept<Vec<(&'static str, &'static str, &'static str, String)>> = std::sync::Mutex::new(Vec::new());
-    per_language(&ALL, || panels::all().into_iter().filter(|p| IN_APPS.contains(&p.id()))
-        .map(|p| (p.id(), p.title(), p.icon(), format!("{} {} {}", p.title(), p.keywords(), p.help()).to_lowercase())).collect()).as_slice()
+    static ALL: Kept<Vec<AppsPage>> = std::sync::Mutex::new(Vec::new());
+    per_language(&ALL, || panels::made(|id| IN_APPS.contains(&id)).into_iter()
+        .map(|p| (p.id(), p.title(), p.icon(), p.keywords().to_lowercase(), p.help().to_lowercase()))
+        .chain(std::iter::once(("sources", t!("settings-window-flatpak-name"), "view-app-grid-symbolic",
+                                t!("settings-window-flatpak-keywords").to_lowercase(), String::new())))
+        .collect()).as_slice()
 }
 
 pub(crate) fn apps_titles() -> Vec<&'static str> {
-    panels::all().into_iter().filter(|p| IN_APPS.contains(&p.id())).map(|p| p.title()).collect()
+    panels::made(|id| IN_APPS.contains(&id)).into_iter().map(|p| p.title()).collect()
 }
 
 fn in_folders() -> (&'static str, &'static str, &'static str) {
@@ -97,10 +89,17 @@ fn open_in_folders() {
     crate::common::run::spawn(&["trindle-folders", "--settings"]);
 }
 
-pub fn open_in_apps(id: &str) {
+fn in_apps_as(id: &str) -> &str {
+    if id == "plugins" { "your-plugins" } else { id }
+}
 
-    let page = if id == "plugins" { "your-plugins" } else { id };
-    crate::common::run::spawn(&["trindle-apps", "--page", page]);
+pub fn apps_page(id: &str) -> Option<&str> {
+    let id = alias(id);
+    IN_APPS.contains(&id).then(|| in_apps_as(id))
+}
+
+pub fn open_in_apps(id: &str) {
+    crate::common::run::spawn(&["trindle-apps", "--page", in_apps_as(id)]);
 }
 
 pub struct Settings {
@@ -108,12 +107,11 @@ pub struct Settings {
     pages: Vec<Box<dyn Page>>,
     current: usize,
     search: String,
-
+    wide: f32,
     tall: f32,
 }
 
 impl Settings {
-
     pub(crate) fn with<P: Page + 'static>(&mut self, f: impl FnOnce(&mut P, &mut Kit)) {
         for page in &mut self.pages {
             if let Some(p) = page.as_any_mut().downcast_mut::<P>() {
@@ -196,15 +194,21 @@ impl Settings {
                     p.conf_changed(&mut self.kit);
                 }
             }
+            Do::Screens => {
+                let at = self.current;
+                self.pages[at].screens_changed(&mut self.kit);
+            }
             Do::Tick | Do::Show | Do::Say(_) => {}
         }
         self.follow();
     }
 
     pub(crate) fn relanguage(&mut self) {
-        let mut fresh = panels::all();
-        for (at, page) in self.pages.iter_mut().enumerate() {
-            if at == self.current || self.kit.awaited((*page.as_any_mut()).type_id()) {
+        let kept: Vec<bool> = self.pages.iter_mut().enumerate().map(|(at, p)| at == self.current || self.kit.awaited((*p.as_any_mut()).type_id())).collect();
+        let replaced: Vec<&str> = self.pages.iter().zip(&kept).filter(|(_, keep)| !**keep).map(|(p, _)| p.id()).collect();
+        let mut fresh = panels::made(|id| replaced.contains(&id));
+        for (page, keep) in self.pages.iter_mut().zip(kept) {
+            if keep {
                 continue;
             }
             if let Some(i) = fresh.iter().position(|p| p.id() == page.id()) {
@@ -236,33 +240,38 @@ impl Settings {
         self.kit.turn() | self.pages[self.current].moving()
     }
 
-    fn matches(&self, page: &dyn Page) -> bool {
-        let search = self.search.to_lowercase();
-        let mut words = search.split_whitespace().peekable();
-        if words.peek().is_none() {
-            return true;
+    fn found(&self) -> Found {
+        use crate::common::search_rank::{grade, keep};
+        if self.search.trim().is_empty() {
+            return Found { pages: self.pages.iter().map(|p| p.id()).collect(), ..Found::default() };
         }
-        haystack(page, |text| words.all(|w| text.contains(w)))
+        let mut hits = Vec::new();
+        for id in page_groups().iter().flat_map(|(_, ids)| ids.iter()) {
+            if let Some(i) = self.find(id) {
+                let page = &*self.pages[i];
+                if let Some(g) = haystack(page, |title, keywords, help| grade(&self.search, title, &[keywords], &format!("{} {} {}", title, keywords, help))) {
+                    hits.push((g, Hit::Page(page.id())));
+                }
+            }
+        }
+        for &(id, title, icon, ref keywords, ref help) in apps_pages() {
+            hits.extend(grade(&self.search, title, &[keywords.as_str()], &format!("{} {} {}", title, keywords, help)).map(|g| (g, Hit::Apps(id, title, icon))));
+        }
+        let (name, _, keywords) = in_folders();
+        hits.extend(grade(&self.search, name, &[keywords], &format!("{} {}", name, keywords)).map(|g| (g, Hit::Folders)));
+        let mut found = Found::default();
+        for hit in keep(hits) {
+            match hit {
+                Hit::Page(id) => found.pages.push(id),
+                Hit::Apps(id, title, icon) => found.apps.push((id, title, icon)),
+                Hit::Folders => found.folders = true,
+            }
+        }
+        found
     }
 
     fn first_found(&self) -> Option<&'static str> {
-        page_groups().iter().flat_map(|(_, ids)| ids.iter())
-            .find(|id| self.find(id).is_some_and(|i| self.matches(&*self.pages[i])))
-            .copied()
-    }
-
-    fn found_in_apps(&self) -> Vec<(&'static str, &'static str, &'static str)> {
-        if self.search.trim().is_empty() {
-            return Vec::new();
-        }
-        apps_pages().iter().filter(|(_, _, _, text)| self.search.to_lowercase().split_whitespace().all(|w| text.contains(w)))
-            .map(|&(id, title, icon, _)| (id, title, icon)).collect()
-    }
-
-    fn found_in_folders(&self) -> bool {
-        let words = self.search.to_lowercase();
-        let known = format!("{} {}", in_folders().0, in_folders().2).to_lowercase();
-        !words.trim().is_empty() && words.split_whitespace().all(|w| known.contains(w))
+        self.found().pages.first().copied()
     }
 
     fn typed(&mut self, text: String) {
@@ -280,35 +289,37 @@ impl Settings {
 
     fn side_list(&self) -> Node<Msg> {
         let search = entry(self.search.clone(), t!("settings-window-search"), |t| go(move |s| s.typed(t.clone())))
-            .on_submit(go(|s| match s.first_found() {
-                Some(id) => s.show(id),
-                None => {
-                    if let Some(id) = s.found_in_apps().first() {
-                        open_in_apps(id.0);
-                    } else if s.found_in_folders() {
-                        open_in_folders();
+            .on_submit(go(|s| {
+                let found = s.found();
+                match found.pages.first() {
+                    Some(&id) => s.show(id),
+                    None => {
+                        if let Some(id) = found.apps.first() {
+                            open_in_apps(id.0);
+                        } else if found.folders {
+                            open_in_folders();
+                        }
                     }
                 }
             }));
-
         let mut groups = Vec::new();
-        let row = self.side_row();
+        let found = self.found();
+        let row = self.side_row(&found);
         for (name, ids) in page_groups() {
-            let found: Vec<usize> = ids.iter().filter_map(|id| self.find(id)).filter(|&i| self.matches(&*self.pages[i])).collect();
-            if found.is_empty() {
+            let shown: Vec<usize> = ids.iter().filter(|id| found.pages.contains(id)).filter_map(|id| self.find(id)).collect();
+            if shown.is_empty() {
                 continue;
             }
-            let rows = found.iter().map(|&i| item(self.pages[i].title()).icon(self.pages[i].icon())).collect();
-            let chosen = found.iter().position(|&i| i == self.current);
-            let ids: Rc<Vec<&'static str>> = Rc::new(found.iter().map(|&i| self.pages[i].id()).collect());
+            let rows = shown.iter().map(|&i| item(self.pages[i].title()).icon(self.pages[i].icon())).collect();
+            let chosen = shown.iter().position(|&i| i == self.current);
+            let ids: Rc<Vec<&'static str>> = Rc::new(shown.iter().map(|&i| self.pages[i].id()).collect());
             let pick = list(rows, chosen, move |n| {
                 let id = ids[n];
                 go(move |s| s.show(id))
             }).called(name).here().row_height(row);
             groups.push(column(vec![crate::toolkit::widget::row(vec![space().width(Length::Fixed(SIDE_HEAD_INDENT)), side_heading(name)]), pick]).gap(SIDE_HEAD_GAP));
         }
-
-        let elsewhere = self.found_in_apps();
+        let elsewhere = &found.apps;
         if !elsewhere.is_empty() {
             let rows = elsewhere.iter().map(|(_, title, icon)| item(*title).icon(*icon)).collect();
             let ids: Rc<Vec<&'static str>> = Rc::new(elsewhere.iter().map(|(id, _, _)| *id).collect());
@@ -318,8 +329,7 @@ impl Settings {
             }).called(t!("settings-window-in-apps")).here().row_height(row);
             groups.push(column(vec![crate::toolkit::widget::row(vec![space().width(Length::Fixed(SIDE_HEAD_INDENT)), side_heading(t!("settings-window-in-apps"))]), pick]).gap(SIDE_HEAD_GAP));
         }
-
-        if self.found_in_folders() {
+        if found.folders {
             let pick = list(vec![item(in_folders().0).icon(in_folders().1)], None, |_| go(|_| open_in_folders())).called(t!("settings-window-in-folders")).here().row_height(row);
             groups.push(column(vec![crate::toolkit::widget::row(vec![space().width(Length::Fixed(SIDE_HEAD_INDENT)), side_heading(t!("settings-window-in-folders"))]), pick]).gap(SIDE_HEAD_GAP));
         }
@@ -331,9 +341,9 @@ impl Settings {
         column(vec![search, pages]).gap(SIDE_GAP).padding(theme::sheet().sidebar_room)
     }
 
-    fn side_row(&self) -> f32 {
+    fn side_row(&self, found: &Found) -> f32 {
         let groups: Vec<usize> = page_groups().iter()
-            .map(|(_, ids)| ids.iter().filter_map(|id| self.find(id)).filter(|&i| self.matches(&*self.pages[i])).count())
+            .map(|(_, ids)| ids.iter().filter(|id| found.pages.contains(id) && self.find(id).is_some()).count())
             .filter(|&n| n > 0)
             .collect();
         let rows: usize = groups.iter().sum();
@@ -342,7 +352,6 @@ impl Settings {
         }
         let s = theme::sheet();
         let heads = groups.len() as f32;
-
         let fixed = 2.0 * s.snug_padding + 2.0 * s.sidebar_room + s.entry_height + SIDE_GAP + (heads - 1.0).max(0.0) * (2.0 * SIDE_HALF_GAP + s.section_line_width) + heads * (SIDE_HEAD + SIDE_HEAD_GAP) + SIDE_SLACK;
         ((self.tall - fixed) / rows as f32).floor().clamp(SIDE_ROW, SIDE_ROW_MOST)
     }
@@ -353,10 +362,8 @@ pub struct Hosted {
 }
 
 impl Hosted {
-
     pub(crate) fn new(events: &Loop, asks: Post<Do>, session: Option<Bus>, system: Option<Bus>) -> Hosted {
-        let mut pages = panels::all();
-        pages.retain(|p| IN_APPS.contains(&p.id()));
+        let mut pages = panels::made(|id| IN_APPS.contains(&id));
         pages.sort_by_key(|p| IN_APPS.iter().position(|i| *i == p.id()));
         let mut kit = Kit::new(events.clone(), asks, session, system);
         kit.hosted = true;
@@ -364,7 +371,13 @@ impl Hosted {
             kit.current = p.id().to_string();
             kit.icon = p.icon();
         }
-        Hosted { s: Settings { kit, pages, current: 0, search: String::new(), tall: 0.0 } }
+        Hosted { s: Settings { kit, pages, current: 0, search: String::new(), wide: 0.0, tall: 0.0 } }
+    }
+
+    pub fn plugins_too(&mut self) {
+        if self.s.pages.iter().all(|p| p.id() != "plugins") {
+            self.s.pages.extend(panels::made(|id| id == "plugins"));
+        }
     }
 
     pub fn pages(&self) -> Vec<(&'static str, &'static str, &'static str)> {
@@ -456,9 +469,9 @@ impl Shows for Settings {
         self.follow();
     }
 
-    fn resized(&mut self, _w: f32, h: f32) -> bool {
-        let changed = (h - self.tall).abs() >= 1.0;
-        self.tall = h;
+    fn resized(&mut self, w: f32, h: f32) -> bool {
+        let changed = (h - self.tall).abs() >= 1.0 || (w - self.wide).abs() >= 1.0;
+        (self.wide, self.tall) = (w, h);
         changed
     }
 
@@ -466,13 +479,13 @@ impl Shows for Settings {
         self.kit.pulse.set(false);
         ui::new_page(self.pages[self.current].icon());
         let page = self.pages[self.current].view(&self.kit).width(Length::Fill).height(Length::Fill);
-
-        let page = match self.pages[self.current].foot(&self.kit) {
-            Some(foot) => column(vec![page, foot]).gap(0.0).width(Length::Fill).height(Length::Fill),
-            None => page,
-        };
-        let window = row(vec![self.side(), page]).gap(0.0);
-
+        let page = column([Some(page), self.pages[self.current].foot(&self.kit), Some(crate::toolkit::corner::room())].into_iter().flatten().collect())
+            .gap(0.0).width(Length::Fill).height(Length::Fill);
+        let mut window = row(vec![self.side(), page]).gap(0.0);
+        if let Some((over, close)) = self.pages[self.current].over(&self.kit, (self.wide, self.tall)) {
+            let centred = crate::toolkit::widget::placed(over, |(w, h), (rw, rh)| (((rw - w) / 2.0).max(0.0), ((rh - h) / 2.0).max(0.0)));
+            window = crate::toolkit::popup::dismissing(window, centred, close.clone(), close);
+        }
         ui::with_info(&self.kit, window)
     }
 
@@ -498,24 +511,37 @@ impl Shows for Settings {
 
 #[cfg(test)]
 thread_local! {
-
     static LOWERED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-fn haystack<T>(page: &dyn Page, f: impl FnOnce(&str) -> T) -> T {
+fn haystack<T>(page: &dyn Page, f: impl FnOnce(&str, &str, &str) -> T) -> T {
+    type Words = (String, String, String);
     thread_local! {
-        static KEPT: RefCell<HashMap<(&'static str, usize), String>> = RefCell::new(HashMap::new());
+        static KEPT: RefCell<HashMap<(&'static str, usize, usize), Words>> = RefCell::new(HashMap::new());
     }
-    let key = (page.id(), page.help().as_ptr() as usize);
+    let key = (page.id(), page.help().as_ptr() as usize, page.title().as_ptr() as usize);
     KEPT.with(|kept| {
         let mut kept = kept.borrow_mut();
-        let text = kept.entry(key).or_insert_with(|| {
+        let (title, keywords, help) = kept.entry(key).or_insert_with(|| {
             #[cfg(test)]
             LOWERED.with(|n| n.set(n.get() + 1));
-            format!("{} {} {}", page.title(), page.keywords(), page.help()).to_lowercase()
+            (page.title().to_lowercase(), page.keywords().to_lowercase(), page.help().to_lowercase())
         });
-        f(text)
+        f(title, keywords, help)
     })
+}
+
+#[derive(Default)]
+struct Found {
+    pages: Vec<&'static str>,
+    apps: Vec<(&'static str, &'static str, &'static str)>,
+    folders: bool,
+}
+
+enum Hit {
+    Page(&'static str),
+    Apps(&'static str, &'static str, &'static str),
+    Folders,
 }
 
 fn panel_of(args: &[String]) -> Option<String> {
@@ -530,32 +556,40 @@ fn own_key_taken() -> bool {
     said
 }
 
-pub fn main(mut args: Vec<String>) -> i32 {
+pub(crate) const PART: &str = "trindle-settings";
+
+pub fn main(args: Vec<String>) -> i32 {
     let own_key = own_key_taken();
     crate::common::no_driver::start();
+    let alone = || crate::common::renewed::closed_now(PART);
     if args.get(1).map(String::as_str) == Some("--screen-reader") {
-        if let Some(code) = command_line::screen_reader(&mut args, own_key) {
-            return code;
-        }
+        alone();
+        return command_line::screen_reader(own_key);
     }
     if let Some(code) = command_line::way_back(&args) {
+        alone();
         return code;
     }
     if let Some(code) = handed_on(&args) {
+        alone();
         return code;
     }
+    if crate::common::handed::reopened(PART, &args) {
+        return 0;
+    }
     let events = Loop::new();
-    let Some(bus) = Bus::session(&events).ok() else { return window::open(&events, args) };
+    let Some(bus) = Bus::session(&events).ok() else {
+        alone();
+        return window::open(&events, args);
+    };
     window::share(&events, &bus, args)
 }
 
 fn handed_on(args: &[String]) -> Option<i32> {
-
     if panel_of(args).as_deref() == Some("disks") {
         crate::common::run::spawn(&["trindle-drives"]);
         return Some(0);
     }
-
     let page = panel_of(args).filter(|p| IN_APPS.contains(&alias(p)))?;
     open_in_apps(alias(&page));
     Some(0)
@@ -563,3 +597,5 @@ fn handed_on(args: &[String]) -> Option<i32> {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use tests::{corner_walk, said_from_notes};

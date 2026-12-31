@@ -1,15 +1,11 @@
-//! Reading a file's bytes as text and writing text back as bytes, in the
-//! encoding the file came in: UTF-8 unless a byte order mark or the bytes
-//! themselves say otherwise, and the same line endings it had.
+//! Reading a file's bytes as text and writing text back as bytes, in the encoding the file came in.
 
 use encoding_rs::{Encoding, UTF_16BE, UTF_16LE, UTF_8, WINDOWS_1252};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Form {
     pub enc: &'static Encoding,
-
     pub bom: bool,
-
     pub crlf: bool,
 }
 
@@ -79,7 +75,6 @@ fn utf16_guess(bytes: &[u8]) -> Option<&'static Encoding> {
 pub fn write(text: &str, form: &Form) -> Result<Vec<u8>, char> {
     let text = if form.crlf { std::borrow::Cow::Owned(text.replace('\n', "\r\n")) } else { std::borrow::Cow::Borrowed(text) };
     let mut out = Vec::with_capacity(text.len() + 3);
-
     if form.enc == UTF_16LE || form.enc == UTF_16BE {
         let le = form.enc == UTF_16LE;
         if form.bom {

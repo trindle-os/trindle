@@ -7,18 +7,13 @@ use std::time::SystemTime;
 use crate::common::dns as shared;
 
 const NETWORKD_LINKS: &str = "/run/systemd/netif/links";
-
 const MOST_WRITTEN: usize = 3;
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Network {
-
     pub servers: Vec<SocketAddr>,
-
     pub written: Vec<String>,
-
     pub search: Vec<String>,
-
     pub routes: Vec<String>,
 }
 
@@ -35,7 +30,7 @@ fn interface_index(name: &str) -> Option<u32> {
     }
     let c = std::ffi::CString::new(name).ok()?;
     // SAFETY: if_nametoindex only reads the NUL-terminated name given, which
-
+    // lives until the call returns.
     let n = unsafe { libc::if_nametoindex(c.as_ptr()) };
     (n > 0).then_some(n)
 }
@@ -68,7 +63,6 @@ fn server(word: &str, link: Option<u32>) -> Option<SocketAddr> {
 
 fn add_names(to: &mut Vec<String>, words: &[&str]) {
     for w in words {
-
         if let Some(d) = shared::site(w.trim_start_matches('~')) {
             if !to.contains(&d) {
                 to.push(d);
@@ -158,7 +152,6 @@ pub fn find(root: &Path, through: Option<&(SystemTime, Network)>) -> Network {
     let mut best: Option<(SystemTime, Network)> = None;
     let mut offer = |t: Option<SystemTime>, n: Network| {
         let Some(t) = t else { return };
-
         if !n.servers.is_empty() && best.as_ref().is_none_or(|(bt, _)| t > *bt) {
             best = Some((t, n));
         }
@@ -196,7 +189,7 @@ pub fn fallback_text(n: &Network) -> String {
 pub fn interfaces() -> Vec<(String, IpAddr)> {
     let mut found = Vec::new();
     // SAFETY: getifaddrs gives a list we only read, freed once with
-
+    // freeifaddrs; each address is read only after its family is checked.
     unsafe {
         let mut head: *mut libc::ifaddrs = std::ptr::null_mut();
         if libc::getifaddrs(&mut head) != 0 {
@@ -262,7 +255,6 @@ mod tests {
         let n = parse_resolv("# NM\nsearch Home.lan corp.example\nnameserver 192.168.1.1\nnameserver 127.0.0.53\n\
                               nameserver 127.0.2.53\nnameserver fe80::1%lo\nnameserver fe80::2\nnameserver 127.0.0.1\n\
                               nameserver 2001:db8::53\nnameserver 192.168.1.1\n");
-
         assert_eq!(n.servers[0], ip("192.168.1.1"));
         assert!(matches!(n.servers[1], SocketAddr::V6(v6) if v6.scope_id() == 1 && v6.port() == 53));
         assert_eq!(&n.servers[2..], [ip("127.0.0.1"), ip("2001:db8::53")]);
@@ -295,43 +287,34 @@ mod tests {
         let p = under(root, path);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(&p, text).unwrap();
-        let t = SystemTime::now() - Duration::from_secs(age);
+        let t = crate::common::test_clock::wall() - Duration::from_secs(age);
         std::fs::File::options().write(true).open(&p).unwrap().set_modified(t).unwrap();
     }
 
     #[test]
     fn every_kind_of_computer() {
-
         let r = root("none");
         assert_eq!(find(&r, None), Network::default());
-
         put(&r, "/etc/static-resolv.conf", "nameserver 192.0.2.1\n", 100);
         std::fs::create_dir_all(under(&r, "/etc/trindle")).unwrap();
         std::os::unix::fs::symlink("static-resolv.conf", under(&r, shared::RESOLV_BEFORE)).unwrap();
         assert_eq!(find(&r, None).servers, [ip("192.0.2.1")]);
-
         put(&r, "/run/NetworkManager/resolv.conf", "nameserver 127.0.0.53\nsearch lan\n", 50);
         put(&r, "/run/NetworkManager/no-stub-resolv.conf", "nameserver 192.168.1.1\nsearch lan\n", 50);
         assert_eq!(find(&r, None).servers, [ip("192.168.1.1")]);
-
         put(&r, "/run/systemd/resolve/resolv.conf", "nameserver 127.0.2.53\nnameserver 192.168.1.2\n", 40);
         assert_eq!(find(&r, None).servers, [ip("192.168.1.2")]);
-
         put(&r, "/run/resolvconf/resolv.conf", "nameserver 10.64.0.1\n", 30);
         assert_eq!(find(&r, None).servers, [ip("10.64.0.1")]);
-
         put(&r, "/run/connman/resolv.conf", "nameserver 127.0.0.1\n", 20);
         assert_eq!(find(&r, None).servers, [ip("127.0.0.1")]);
-
         put(&r, "/run/systemd/netif/links/3", "DNS=192.0.2.9\nROUTE_DOMAINS=~corp.example\n", 10);
         let n = find(&r, None);
         assert_eq!((n.servers.as_slice(), n.routes.as_slice()), (&[ip("192.0.2.9")][..], &["corp.example".to_string()][..]));
-
-        let vpn = (SystemTime::now(), parse_resolv("nameserver 10.8.0.1\nsearch corp.example\n"));
+        let vpn = (crate::common::test_clock::wall(), parse_resolv("nameserver 10.8.0.1\nsearch corp.example\n"));
         assert_eq!(find(&r, Some(&vpn)).servers, [ip("10.8.0.1")]);
-
         put(&r, "/run/NetworkManager/resolv.conf", "nameserver 172.16.0.1\n", 0);
-        let later = (SystemTime::now() - Duration::from_secs(5), vpn.1);
+        let later = (crate::common::test_clock::wall() - Duration::from_secs(5), vpn.1);
         assert_eq!(find(&r, Some(&later)).servers, [ip("172.16.0.1")]);
         let _ = std::fs::remove_dir_all(&r);
     }
@@ -343,7 +326,6 @@ mod tests {
         assert!(t.starts_with("# Written by trindle-dns"));
         assert!(t.contains("nameserver 192.168.1.1\nnameserver fe80::1%lo\nnameserver 10.0.0.1\nsearch lan\n"));
         assert!(!t.contains("10.0.0.2"));
-
         n = Network::default();
         assert!(fallback_text(&n).contains("nameserver 127.0.2.53\n"));
     }
@@ -361,7 +343,6 @@ mod tests {
         let vpn: Vec<&str> = ["wg0", "tun0", "tap0", "wlan0", "ppp0", "tailscale0", "missing"].into_iter()
             .filter(|n| is_vpn(n, &r)).collect();
         assert_eq!(vpn, ["wg0", "tun0", "tap0"]);
-
         assert_eq!(interface_for(ip("127.0.0.1"), &interfaces()).as_deref(), Some("lo"));
         assert!(through_vpn(&[ip("127.0.0.1")], &interfaces(), &r).is_empty());
         let _ = std::fs::remove_dir_all(&r);

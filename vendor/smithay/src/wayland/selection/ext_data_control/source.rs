@@ -25,10 +25,8 @@ impl ExtDataControlSourceUserData {
     }
 }
 
-/// The metadata describing a data source
 #[derive(Debug, Default, Clone)]
 pub struct SourceMetadata {
-    /// The MIME types supported by this source
     pub mime_types: Vec<String>,
 }
 

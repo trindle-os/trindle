@@ -11,7 +11,7 @@ store-refusal-part = لم يسترجع Trindle إلا جزءًا من النسخ
 store-because-outside = النسخة الاحتياطية تحتوي على رابط أو شيء آخر يصل إلى خارج المجلد الذي توضع فيه
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = يوجد على هذا الحاسوب شيء في المكان الذي يجب أن يوضع فيه جزء من النسخة الاحتياطية
+store-because-in-the-way = يوجد على الحاسوب شيء في المكان الذي يجب أن يوضع فيه جزء من النسخة الاحتياطية
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = لا يوجد مكان لفك ضغط النسخة الاحتياطية
@@ -44,13 +44,13 @@ store-because-none = لم يُذكر سبب
 store-because-permission = لا يُسمح لـ Trindle بالكتابة هناك
 
 # The reason when the disk is full.
-store-because-space = لم تعد هناك مساحة على هذا الحاسوب
+store-because-space = لم تعد هناك مساحة على الحاسوب
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = ذلك الجزء من هذا الحاسوب للقراءة فقط
+store-because-read-only = ذلك الجزء من الحاسوب للقراءة فقط
 
 # The reason when the person's disk quota is used up.
-store-because-quota = المساحة المسموح بها لهذا الحساب قد نفدت
+store-because-quota = المساحة المسموح بها للحساب قد نفدت
 
 # The reason when a file or program is missing.
 store-because-missing = ملف أو برنامج يحتاجه غير موجود
@@ -71,10 +71,10 @@ store-because-too-big = هو أكبر من أن يُقرأ
 store-because-checksum = إعداداته في النسخة الاحتياطية تالفة أو تغيّرت
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = استُرجع كل شيء عدا صورة حسابك. { $why }
+store-refusal-picture-only = استُرجع كل شيء عدا صورة الحساب. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } ولم يسترجع Trindle صورة حسابك أيضًا. { $why }
+store-refusal-picture-too = { $words } ولم تُسترجع صورة الحساب أيضًا. { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = تعذّر طلب كلمة المرور: { $why }
@@ -95,33 +95,33 @@ store-backup-about = نحو { $size }
 store-backup-step-trindle = جارٍ استرجاع إعدادات Trindle وملفات AppImage…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = استرجع Trindle إعداداتك وبياناتك، لكن Flatpak رفض تثبيت هذه التطبيقات: { $failed }.
+store-not-installed-failed = استُرجعت الإعدادات والبيانات، لكن تعذّر على Flatpak تثبيت التطبيقات: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = استرجع Trindle إعداداتك وبياناتك، لكنه لم يثبّت هذه التطبيقات: { $refused }.
+store-not-installed-refused = استُرجعت الإعدادات والبيانات، لكن لم تُثبَّت التطبيقات: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [zero] لم يتخطَّ Trindle أي تطبيق.
-        [one] تخطّى Trindle تطبيقًا واحدًا، لأن اسمه غير صالح.
-        [two] تخطّى Trindle تطبيقين، لأن اسميهما غير صالحين.
-        [few] تخطّى Trindle { $n } تطبيقات، لأن أسماءها غير صالحة.
-        [many] تخطّى Trindle { $n } تطبيقًا، لأن أسماءها غير صالحة.
-       *[other] تخطّى Trindle { $n } تطبيق، لأن أسماءها غير صالحة.
+        [zero] تخطّى Trindle { $n } تطبيق، لأنه لا يمكن استخدام أسمائها.
+        [one] تخطّى Trindle تطبيقًا واحدًا، لأنه لا يمكن استخدام اسمه.
+        [two] تخطّى Trindle تطبيقين، لأنه لا يمكن استخدام اسميهما.
+        [few] تخطّى Trindle { $n } تطبيقات، لأنه لا يمكن استخدام أسمائها.
+        [many] تخطّى Trindle { $n } تطبيقًا، لأنه لا يمكن استخدام أسمائها.
+       *[other] تخطّى Trindle { $n } تطبيق، لأنه لا يمكن استخدام أسمائها.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = المصدر { $name } غير مشفّر، لذلك لم يستخدمه Trindle
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = المصدر { $name } غير موجود على هذا الحاسوب والنسخة الاحتياطية لا تذكر مكانه
+store-flat-no-address = المصدر { $name } غير موجود على الحاسوب، والنسخة الاحتياطية لا تذكر مكانه
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = إعدادات { $name } (لأن نسختها في النسخة الاحتياطية لم تجتز فحوصها)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (لأن اسم مصدره غير صالح)
+store-flat-source-name = { $name } (لأنه لا يمكن استخدام اسم مصدره)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (لأن { $why })
@@ -131,6 +131,9 @@ store-flat-flatpak-refused = { $name } (تعذّر على Flatpak تثبيته: 
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = كل شيء (لأنه لا يوجد مكان لفك ضغط النسخة الاحتياطية)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = كل تطبيقات Flatpak (لأن Flatpak غير مثبّت)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = أذونات كل تطبيق
@@ -162,11 +165,11 @@ store-flat-summary-installed =
 store-flat-summary-settings =
     { $n ->
         [zero] لم تُسترجع إعدادات أي تطبيق.
-        [one] استُرجعت إعدادات تطبيق واحد.
-        [two] استُرجعت إعدادات تطبيقين.
-        [few] استُرجعت إعدادات { $n } تطبيقات.
-        [many] استُرجعت إعدادات { $n } تطبيقًا.
-       *[other] استُرجعت إعدادات { $n } تطبيق.
+        [one] أُعيدت إعدادات تطبيق واحد.
+        [two] أُعيدت إعدادات تطبيقين.
+        [few] أُعيدت إعدادات { $n } تطبيقات.
+        [many] أُعيدت إعدادات { $n } تطبيقًا.
+       *[other] أُعيدت إعدادات { $n } تطبيق.
     }
 
 # Summary of a restore: how many apps were already installed and left alone.
@@ -181,7 +184,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = تُركت: { $list }
-
+store-flat-summary-failed = لم يُسترجع: { $list }.
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: أعاد Trindle فقط الأذونات التي تسحب الوصول.

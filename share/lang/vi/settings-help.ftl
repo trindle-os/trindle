@@ -23,13 +23,10 @@ settings-help-area-access = Nhìn và nghe
 settings-help-area-devices = Mạng, âm thanh và thiết bị
 
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = Giữ an toàn
+settings-help-area-safe = An toàn
 
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = Máy tính này
-
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Mới dùng Trindle? Hãy bắt đầu với Chào mừng, hoặc gõ điều bạn đang tìm.
+settings-help-area-computer = Máy tính
 
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = Không có gì khớp với “{ $typed }”. Hãy thử từ ngắn hơn.
@@ -62,10 +59,12 @@ settings-help-search = Tìm trong Trợ giúp
 settings-help-back = Quay lại { $title }
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = Trợ giúp trong cửa sổ riêng
+settings-help-program = Cửa sổ Trợ giúp
 
 # The hint on that row's button.
 settings-help-program-open = Mở Trợ giúp
 
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = Không thể mở Trợ giúp.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

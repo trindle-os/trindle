@@ -16,9 +16,9 @@ mcp-title-ask = 어시스턴트 요청
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Trindle에 연결된 어시스턴트가 다음을 하려고 해요:
 # Button that refuses the change the assistant asked for.
-mcp-no = 아니요
+mcp-no = 허용 안 함
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = 예, 진행해요
+mcp-yes = 허용
 
 ## What the question says, one line for each kind of change (src/mcp/tools.rs)
 
@@ -59,4 +59,4 @@ mcp-ask-app-setting = { $id }의 { $file }에서 { $key }을(를) { $from }에�
 # The same question when the setting is not in the file yet and is added.
 mcp-ask-app-setting-new = { $id }의 { $file }에 { $key }을(를) { $to }(으)로 추가하기. { $id }이(가) 열려 있으면 먼저 닫아요
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = { $id }의 캐시 지우기. { $id }이(가) 열려 있으면 먼저 닫고, 되돌릴 수 있도록 캐시 사본을 남겨요
+mcp-ask-cache = { $id }의 캐시 비우기. { $id }이(가) 열려 있으면 먼저 닫고, 되돌릴 수 있도록 캐시 사본을 남겨요

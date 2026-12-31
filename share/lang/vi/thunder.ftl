@@ -2,12 +2,10 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Why it asks, in one plain sentence, under the device's name.
-# SAFETY: needs a human review before it ships
-thunder-why = Thiết bị Thunderbolt và USB4 có thể truy cập trực tiếp vào bộ nhớ của máy tính này, nên chỉ cho phép thiết bị bạn biết và tin cậy.
+thunder-why = Thiết bị Thunderbolt và USB4 có thể truy cập trực tiếp vào bộ nhớ của máy tính. Chỉ cho phép thiết bị đáng tin cậy.
 
 # Title of the question. $name is the device's name.
-# SAFETY: needs a human review before it ships
-thunder-let-connect = Cho phép { $name } kết nối?
+thunder-let-connect = Cho phép { $name }?
 
 # The device's name when it has none.
 thunder-no-name = Một thiết bị Thunderbolt
@@ -17,19 +15,17 @@ thunder-no-name = Một thiết bị Thunderbolt
 thunder-no-maker = Không rõ nhà sản xuất.
 
 # Under the device's name: who made it. $maker is the maker's name.
-thunder-made-by = Do { $maker } sản xuất.
+thunder-made-by = Do { $maker } sản xuất
 
 # Warning under the question when the device gives the name of one allowed before, but cannot be proved to be it.
-# SAFETY: needs a human review before it ships
-thunder-doubt = Thiết bị này có cùng tên với một thiết bị bạn đã cho phép trước đây, nhưng Trindle không kiểm tra được đó đúng là thiết bị ấy.
+thunder-doubt = Thiết bị có cùng tên với một thiết bị đã được cho phép, nhưng Trindle không xác nhận được đó đúng là thiết bị ấy.
 
 # Button that refuses the device.
 # SAFETY: needs a human review before it ships
 thunder-never = Không cho phép
 
 # Button that lets the device in this time only.
-# SAFETY: needs a human review before it ships
-thunder-once = Cho phép lần này
+thunder-once = Cho phép một lần
 
 # Button that lets the device in every time.
 # SAFETY: needs a human review before it ships

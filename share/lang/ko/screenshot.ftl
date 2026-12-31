@@ -6,8 +6,6 @@
 
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = 스크린샷
-# Note on the overlay before any part is chosen.
-screenshot-drag = 담을 부분을 드래그하세요
 # Name of the round button that keeps the whole screen.
 screenshot-whole = 전체 화면
 # Name of the round button that closes the overlay or a pinned picture.
@@ -77,7 +75,7 @@ screenshot-not-saved = 스크린샷을 저장하지 못했어요
 # Title of the notice that says the screenshot could not be copied.
 screenshot-not-copied = 스크린샷을 복사하지 못했어요
 # Words of that notice.
-screenshot-clipboard-refused = Trindle이 복사할 수 없었어요.
+screenshot-clipboard-refused = Trindle이 스크린샷을 복사할 수 없었어요.
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = 스크린샷을 찍지 못했어요.
 # Words of the notice that the screenshot could not be saved: no bus to ask on.
@@ -85,7 +83,7 @@ screenshot-no-bus = Trindle이 저장 위치를 물어볼 수 없어요.
 # Words of the notice that the screenshot could not be saved: the file chooser could not be asked.
 screenshot-no-chooser = 파일 선택 창을 열 수 없었어요.
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = 쓸 수 있는 이름이 없어요
+screenshot-no-free-name = 쓸 수 있는 파일 이름을 찾지 못했어요.
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
 
@@ -94,30 +92,28 @@ screenshot-write-failed = { $path }: { $why }
 # Name of the eye dropper's window, and its title.
 screenshot-eye-title = 스포이트
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = 스포이트를 누른 다음 화면의 아무 곳이나 클릭하면 포인터 아래의 색을 가져와요. 취소하려면 Esc 키를 누르세요. 가져온 색은 바로 16진수 코드로 복사되고 아래 목록에 최신순으로 추가되어, 나중에 다시 복사할 수 있어요.
+screenshot-eye-help = 스포이트를 누른 다음 화면을 클릭하면 포인터 아래의 색을 가져와요. 취소하려면 Escape를 누르세요. 각 색은 16진수 코드로 복사되고 아래 목록에 최신순으로 추가돼요.
 # Name of the i button beside the title.
 screenshot-eye-about = 스포이트 정보
 # Name of the main button that takes a colour.
 screenshot-eye-take = 색 고르기
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = 화면에서 색을 고르세요.
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-       *[other] 색 { $n }개를 골랐어요. 가장 최근 색은 { $newest }이에요.
+       *[other] 색 { $n }개 고름, 최신 { $newest }
     }
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = 아직 고른 색이 없어요.
+screenshot-eye-latest-empty = 아직 고른 색 없음
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = 최근 색
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = 목록 지우기
+screenshot-eye-clear = 모두 빼기
 # Head of the card with the list of colours taken.
-screenshot-eye-list = 내 색
+screenshot-eye-list = 색
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = 아직 고른 색이 없어요.
+screenshot-eye-list-empty = 아직 고른 색 없음
 # Name of the round button that takes a colour out of the list.
-screenshot-eye-remove = 제거
+screenshot-eye-remove = 빼기
 # What the saved list of colours is called when it is found damaged and set aside.
 screenshot-eye-damaged = 스포이트 색
 
@@ -126,15 +122,15 @@ screenshot-eye-damaged = 스포이트 색
 # Title of the window that asks what an app may share.
 screenshot-pick-title = { $app }와(과) 화면을 공유할까요?
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = 하나 이상 고르세요. 앱이 공유를 멈추거나 닫힐 때까지 고른 것만 공유돼요.
+screenshot-pick-many = 하나 이상 고르세요. 앱이 공유를 멈추거나 닫힐 때까지 고른 항목만 공유돼요.
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = 하나만 고르세요. 앱이 공유를 멈추거나 닫힐 때까지 고른 것만 공유돼요.
+screenshot-pick-one = 하나를 고르세요. 앱이 공유를 멈추거나 닫힐 때까지 고른 항목만 공유돼요.
 # Heading over the screens that can be shared.
 screenshot-pick-screens = 화면
 # Heading over the windows that can be shared.
 screenshot-pick-windows = 창
 # Shown when there is nothing to share.
-screenshot-pick-nothing = 공유할 것이 없어요.
+screenshot-pick-nothing = 공유할 것 없음
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = 데스크톱 전체
 # Words under that choice.
@@ -144,7 +140,7 @@ screenshot-pick-size = { $width } x { $height }
 # What the screen reader says for a choice that is picked.
 screenshot-pick-chosen = { $name }, 선택함
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = 공유 안 함
+screenshot-pick-refuse = 허용 안 함
 # Name of the main button that shares what is picked.
 screenshot-pick-share = 공유
 
@@ -163,11 +159,11 @@ screenshot-portal-save = 저장
 # Name of the box where a name is typed.
 screenshot-portal-name = 이름
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = 어떤 프로그램이 내 정보를 요청해요
+screenshot-account-asks-unknown = 프로그램이 계정 정보를 요청해요
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who }이(가) 내 정보를 요청해요
+screenshot-account-asks = { $who }이(가) 계정 정보를 요청해요
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = 내 사진
+screenshot-account-picture = 계정 사진
 # Words under the person's name.
 screenshot-account-signed-in = { $id }(으)로 로그인함
 # Name of the search box in the window that asks which app should open a file.
@@ -175,7 +171,7 @@ screenshot-apps-search = 앱 검색
 # Shown when no app can open the file.
 screenshot-apps-none = 열 수 있는 앱이 없어요
 # Name of the switch that remembers the choice.
-screenshot-apps-always = 이 종류의 파일은 항상 이 앱으로 열기
+screenshot-apps-always = 파일 형식에 항상 사용
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } 열기에 사용할 앱
 # Title of that window when the file's name is not known.
@@ -195,9 +191,9 @@ screenshot-files-folder = 폴더 고르기
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = 프로그램
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = 내 앱에 추가할까요?
+screenshot-launcher-ask = 앱을 추가할까요?
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who }이(가) 내 앱에 추가하려고 해요
+screenshot-launcher-asks = { $who }이(가) 앱을 추가하려고 해요
 # Name the screen reader gives to the app's icon.
 screenshot-launcher-icon = 앱 아이콘
 # Words under the name, when the app opens a web address.
@@ -207,7 +203,7 @@ screenshot-launcher-title = 앱 추가
 # Name of the main button that adds the app.
 screenshot-launcher-add = 추가
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = 이 사진을 배경화면으로 설정할까요?
+screenshot-wallpaper-ask = 배경화면으로 설정할까요?
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who }이(가) 배경화면을 설정하려고 해요
 # Name the screen reader gives to the picture offered.
@@ -222,7 +218,7 @@ screenshot-print-no-printer = 설정된 프린터가 없어요. 설정의 프린
 # Red line under the printer box when the printing system does not answer.
 screenshot-print-not-answering = 인쇄 기능이 응답하지 않아요.
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = 이 컴퓨터에는 인쇄 기능이 설치되어 있지 않아요.
+screenshot-print-not-installed = 컴퓨터에 인쇄 기능이 설치되어 있지 않아요.
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name }이(가) 일시 중지되었어요.
 # Label and name of the box where the printer is chosen.
@@ -266,7 +262,7 @@ screenshot-chooser-cut = 잘라내기
 screenshot-chooser-paste = 붙여넣기
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = 새 폴더
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 screenshot-chooser-trash = 휴지통으로 이동
 # Line in the menu on a file or folder: delete it for good, after asking.
 screenshot-chooser-delete = 영구 삭제
@@ -310,7 +306,7 @@ screenshot-chooser-replace-ask = { $name }이(가) 이미 있어요. 바꾸려�
 # Words under the box when a key is pressed on Recent, which is not a folder.
 screenshot-chooser-recent-not-folder = 최근은 폴더가 아니에요. 먼저 폴더를 여세요.
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = 고른 것이 없어요.
+screenshot-chooser-nothing-picked = 고른 것 없음
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name }이(가) 이미 있어요.
 # Name of the round button that hides the hidden files.
@@ -334,17 +330,17 @@ screenshot-chooser-replace-spoken = 바꾸기. 기존 폴더는 휴지통으로 
 # Name of the main button that merges two folders.
 screenshot-chooser-merge = 병합
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = 이미 있는 모든 폴더에 이렇게 하기.
+screenshot-chooser-rest-folders = 이미 있는 모든 폴더에 똑같이 하기.
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = 이미 있는 모든 파일에 이렇게 하기.
+screenshot-chooser-rest-files = 이미 있는 모든 파일에 똑같이 하기.
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = 나머지도 똑같이 하기
+screenshot-chooser-same = 나머지에 적용
 # Words under the box after Cut.
 screenshot-chooser-was-cut = 이동 준비됨: { $what }
 # Words under the box after Copy.
 screenshot-chooser-was-copied = 복사 준비됨: { $what }
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = 잘라내거나 복사한 것이 없어요.
+screenshot-chooser-nothing-cut = 잘라내거나 복사한 것 없음
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle이 아직 붙여넣는 중이에요.
 # Red line after some items could not be moved.
@@ -357,7 +353,7 @@ screenshot-chooser-not-copied =
     { $n ->
        *[other] Trindle이 항목 { $n }개를 복사하지 못했어요: { $names }.
     }
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
        *[other] Trindle이 항목 { $n }개를 휴지통으로 옮기지 못했어요: { $names }.
@@ -383,11 +379,11 @@ screenshot-mail-too-big = 파일이 너무 커서 첨부할 수 없어요.
 # Why: a file could not be read as a plain file.
 screenshot-mail-bad-file = 파일을 첨부하지 못했어요.
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = 올바르지 않은 주소가 있어요.
+screenshot-mail-bad-address = 이메일 주소가 올바르게 쓰이지 않았어요.
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = 제목이 올바르지 않아요.
+screenshot-mail-bad-subject = 제목이 너무 길거나 특이한 문자가 있어요.
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = 내용이 올바르지 않아요.
+screenshot-mail-bad-words = 내용이 너무 길거나 특이한 문자가 있어요.
 # Why: no private place to keep the files.
 screenshot-mail-no-place = 파일을 안전하게 보관하지 못했어요.
 # Why: the mail program did not start.

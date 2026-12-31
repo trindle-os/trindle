@@ -17,25 +17,17 @@ store-grid-updates-waiting =
 store-grid-home-line = { $apps } để chọn trên Flathub; { $more }.
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = mọi thứ của bạn đều đã mới nhất
+store-grid-home-uptodate = mọi thứ đều đã mới nhất
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = Không có ứng dụng nào khớp “{ $text }”.
+store-grid-none-found = Không có ứng dụng nào khớp “{ $text }”
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = Chưa có ứng dụng nào ở đây.
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = Hãy thử từ ngắn hơn, hoặc chọn một danh mục ở bên trái.
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = Tìm theo tên ở trên, hoặc chọn danh mục khác ở bên trái.
+store-grid-none-here = Chưa có ứng dụng nào trong danh sách
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = Đang hiện { $shown } trên { $apps }.
+store-grid-showing = Đang hiện { $shown } trên { $apps }
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = Hiện thêm { $next }
@@ -47,19 +39,7 @@ store-wait-fetching = Đang tải danh sách ứng dụng từ Flathub. Lần đ
 store-wait-no-reach = Ứng dụng không kết nối được với Flathub.
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = Máy tính này chưa kết nối internet. Ứng dụng sẽ thử lại khi có kết nối.
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = Các ứng dụng để chọn đến từ Flathub, qua internet.
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } và phần cài đặt cho ứng dụng, ở bên trái, vẫn dùng được khi không có nó.
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } và phần cài đặt cho ứng dụng, ở bên trái, vẫn dùng được khi không có Flathub.
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } và phần cài đặt cho ứng dụng, ở bên trái, vẫn dùng được khi không có internet.
+store-wait-offline = Chưa kết nối internet. Danh sách sẽ được tải lại khi có kết nối.
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = Thử lại
@@ -72,9 +52,6 @@ store-no-browser = Không có trình duyệt web nào để mở { $url }. Hãy 
 
 # Said in the card or under the title while the lists are being read.
 store-looking = Đang tìm…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = Giờ nó đã nằm trong mục Đã cài, và trong vòng tròn
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = Đã gỡ
@@ -104,7 +81,7 @@ store-tab-deb-files = Tệp deb
 store-tab-plugins = Plugin
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = Chưa cài gì cả. Bạn sẽ tìm thấy ứng dụng để thử trong mục Khám phá.
+store-installed-nothing = Chưa cài gì. Tìm ứng dụng trong Khám phá.
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -224,13 +201,10 @@ store-installed-other-busy = { $who } { $back }
 store-installed-add-appimage = Thêm AppImage
 
 # Placeholder of the typing box on the Installed page.
-store-installed-search = Tìm trong những gì đã cài
+store-installed-search = Tìm trong mục đã cài
 
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = Không thể thêm AppImage.
-
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = Mọi thứ bạn cài đều hiện ở đây: ứng dụng từ Khám phá hoặc GitHub, AppImage, chương trình từ tệp .deb và plugin.
 
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = Không có mục nào đã cài khớp “{ $find }”.
@@ -261,7 +235,7 @@ store-installed-removing = Đang gỡ…
 store-add-no-bus = Trindle không mở được trình chọn tệp lúc này.
 
 # Title of the window that asks which AppImage to add.
-store-add-choose-title = Chọn một AppImage
+store-add-choose-title = Chọn AppImage
 
 # Name of the filter in the window that asks which AppImage to add.
 store-add-filter = AppImage
@@ -273,16 +247,16 @@ store-add-no-chooser = Trindle không mở được trình chọn tệp.
 store-add-adding = Đang thêm…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } đã được cài. Bạn sẽ thấy nó trong mục Đã cài.
+store-add-already = { $name } đã được cài. Xem trong mục Đã cài.
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = Đã thêm. Giờ nó đã có trong danh sách của bạn.
+store-add-in-ring = Đã thêm vào danh sách.
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = Đây không phải tham chiếu Flatpak mà máy tính này dùng được.
+store-add-bad-ref = Đó không phải tham chiếu Flatpak mà máy tính dùng được.
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = Đã cài { $name }.
+store-add-installed-ref = Đã cài { $name }
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak không cài được.
@@ -293,6 +267,18 @@ store-add-ref-failed = Trindle không cài được { $name }. { $why }
 # Words in the Installed card while an AppImage replaces another.
 # SAFETY: needs a human review before it ships
 store-add-replacing = Đang thay thế…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Được tạo cho máy Intel hoặc AMD, không phải máy này.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = Được tạo cho máy ARM, không phải máy này.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = Được tạo cho máy 32 bit, không phải máy này.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = Được tạo cho loại máy khác.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = Không phải AppImage.
+store-add-link = Liên kết không được mở. Chọn chính tệp AppImage.
+store-add-unreadable = Không đọc được tệp.
 
 # Heading of the question when an AppImage has the name of one already there.
 # SAFETY: needs a human review before it ships
@@ -302,11 +288,10 @@ store-replace-head = { $name } đã có sẵn
 store-replace-new = Bản mới
 
 # Small heading over the AppImage already there.
-store-replace-old = Bản đã có sẵn
+store-replace-old = Bản hiện có
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = Bỏ qua và giữ bản cũ
+store-replace-skip = Giữ bản cũ
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -314,7 +299,7 @@ store-replace-do = Thay thế
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = Gỡ { $name }?
+store-flatpak-ask-head = Gỡ cài đặt { $name }?
 
 # Under that heading: how much saved data the app has.
 # SAFETY: needs a human review before it ships
@@ -332,15 +317,13 @@ store-flatpak-ask-undone = Dữ liệu đã xóa không thể khôi phục.
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = Gỡ nhưng giữ dữ liệu
+store-flatpak-keep = Gỡ cài đặt nhưng giữ dữ liệu
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = Gỡ và xóa dữ liệu của nó
+store-flatpak-wipe = Gỡ cài đặt cùng dữ liệu
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = Chỉ xóa dữ liệu của nó
+store-flatpak-data-only = Chỉ xóa dữ liệu
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = Nó không có dữ liệu đã lưu để xóa.
@@ -350,8 +333,7 @@ store-flatpak-data-only-none = Nó không có dữ liệu đã lưu để xóa.
 store-flatpak-cancel = Hủy
 
 # Said under the card or the row once only the data has been deleted.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-gone = Dữ liệu đã lưu của nó không còn nữa.
+store-flatpak-data-gone = Đã xóa dữ liệu đã lưu
 
 # Words while only the data is being deleted.
 # SAFETY: needs a human review before it ships
@@ -361,32 +343,26 @@ store-flatpak-data-going = Đang xóa dữ liệu đã lưu của nó…
 store-job-no-reason = Việc này chưa hoàn tất. Không có lý do nào được nêu.
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = Cho xem vấn đề nằm ở đâu
+store-show-behind = Xem vấn đề
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = Tìm ứng dụng (nhấn Enter để tìm cả trên GitHub)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle không tìm được trên GitHub khi chưa kết nối internet.
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = Trên AppImageHub ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle không tìm được trên GitHub, vì máy tính này chưa kết nối internet.
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = Đang kiểm tra GitHub…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = GitHub không còn gì thêm.
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [1] Đang tìm tệp AppImage và Flatpak trong 1 dự án…
        *[other] Đang tìm tệp AppImage và Flatpak trong { $n } dự án…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = Không kết quả nào trên GitHub có tệp AppImage hoặc Flatpak cho máy tính này.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = Không kết quả nào trên GitHub có tệp AppImage hoặc Flatpak cho máy tính.
 
 # Heading of the card of matches from GitHub.
 store-gh-on = Trên GitHub
@@ -394,18 +370,15 @@ store-gh-on = Trên GitHub
 # Heading of the card that holds the search box.
 store-gh-search-card = Tìm trên GitHub
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = Ứng dụng trên GitHub, dưới dạng tệp AppImage hoặc Flatpak. Không ai kiểm tra các tệp này, nên chỉ cài từ những người bạn tin tưởng.
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = Không thể tìm trên GitHub khi máy tính này chưa kết nối internet.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = Không thể tìm trên GitHub khi chưa kết nối internet.
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak và AppImage
 
 # Tip of the round button that shows or hides a project's files.
-store-gh-see-files = Xem các tệp
+store-gh-see-files = Xem tệp
 
 # Button that installs a GitHub project or file.
 # SAFETY: needs a human review before it ships
@@ -426,12 +399,7 @@ store-gh-key = Khóa GitHub
 store-gh-key-stored = Đã lưu một khóa GitHub
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = Gần như chắc chắn bạn không cần khóa này. Khi không có khóa, GitHub cho phép 60 yêu cầu mỗi giờ từ máy tính này. Khi có khóa, là 5.000. Khóa chỉ nâng giới hạn đó. Nó chỉ dùng để xem các tệp công khai và không làm gì khác. Nó không cho Trindle đường vào tài khoản của bạn, và bạn không đánh dấu quyền nào khi tạo nó. Khóa được lưu trên máy tính này, trong chùm khóa của bạn, và chỉ gửi cho GitHub.
-
-# In the GitHub key's box: how to make a key.
-# SAFETY: needs a human review before it ships
-store-gh-key-how = Hãy tạo khóa trên GitHub, đặt tên bất kỳ và để nguyên mọi quyền. Bấm Generate token, rồi dán những gì nó hiện ra vào đây.
+store-gh-key-words = Gần như chắc chắn không cần khóa. Khi không có khóa, GitHub cho phép 60 yêu cầu mỗi giờ từ máy tính. Khi có khóa, là 5.000. Khóa chỉ dùng để xem các tệp công khai, không làm gì khác, và không cho Trindle đường vào tài khoản GitHub. Khóa được lưu trong chùm khóa và chỉ gửi cho GitHub.
 
 # Red words under the GitHub key's box when the key could not be removed.
 # SAFETY: needs a human review before it ships
@@ -446,29 +414,22 @@ store-gh-key-not-kept = Khóa chưa được lưu: { $why }
 store-gh-key-keep-empty = Để trống để giữ khóa hiện có
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
-store-gh-key-paste = Dán khóa vào
+store-gh-key-paste = Dán khóa
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = Xóa khóa
 
 # Link in the GitHub key's box to the page where a key is made.
-# SAFETY: needs a human review before it ships
 store-gh-key-make = Tạo khóa trên GitHub
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = Lưu khóa
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = Không có gì trong bản phát hành mới nhất của nó cài được trên máy tính này.
+store-gh-nothing-installs = Không có gì trong bản phát hành mới nhất cài được trên máy tính.
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = Đã thêm
-
-# Line under the title of the Move your apps page.
-store-bk-line = Ứng dụng và cài đặt của bạn, trong một tệp để mang đi bất cứ đâu.
 
 # Heading of the card that makes a backup.
 store-bk-card = Sao lưu
@@ -480,7 +441,7 @@ store-bk-making-tip = Đang tạo bản sao lưu
 store-bk-make = Tạo bản sao lưu
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Hiện nó trong Folders
+store-bk-show = Mở thư mục
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = Ứng dụng
@@ -488,8 +449,7 @@ store-bk-apps = Ứng dụng
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [1] Danh sách 1 ứng dụng Flatpak của bạn.
-       *[other] Danh sách { $n } ứng dụng Flatpak của bạn.
+       *[other] Danh sách { $n } ứng dụng Flatpak.
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -508,10 +468,10 @@ store-bk-settings = Cài đặt Trindle
 store-bk-now = { $sub } Hiện là { $size }.
 
 # Name of the row that says where the backup goes.
-store-bk-where = Nơi lưu
+store-bk-where = Nơi lưu bản sao lưu
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = Thư mục chính của bạn, với tên { $name }
+store-bk-where-sub = Thư mục chính, với tên { $name }
 
 # Heading of the card that puts a backup back.
 store-bk-back-card = Khôi phục bản sao lưu
@@ -520,19 +480,19 @@ store-bk-back-card = Khôi phục bản sao lưu
 store-bk-choose = Chọn tệp sao lưu
 
 # Note in the card that puts a backup back.
-store-bk-back-note = Khôi phục sẽ cài các ứng dụng của nó và đặt lại dữ liệu và cài đặt. Tài liệu và ảnh của bạn không có trong bản sao lưu, nên hãy tự sao chép chúng sang.
+store-bk-back-note = Khôi phục sẽ cài các ứng dụng và đặt lại dữ liệu và cài đặt của chúng. Tài liệu và ảnh không có trong bản sao lưu, nên cần sao chép riêng.
 
 # Said while a backup is being made.
-store-bk-making = Đang sao lưu. Việc này có thể mất vài phút.
+store-bk-making = Đang sao lưu. Có thể mất vài phút.
 
 # Said when a backup is made: the file and its size.
-store-bk-made = Bản sao lưu là { $path } ({ $size }). Hãy sao chép nó vào USB hoặc kho lưu trữ đám mây để mang theo.
+store-bk-made = Bản sao lưu là { $path } ({ $size }). Sao chép vào USB hoặc kho lưu trữ đám mây để mang sang nơi khác.
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = Chưa chọn bản sao lưu nào, vì Trindle không kết nối được với trình chọn tệp.
 
 # Title of the window that asks which backup to use.
-store-bk-choose-title = Chọn một bản sao lưu
+store-bk-choose-title = Chọn bản sao lưu
 
 # Name of the filter in the window that asks which backup to use.
 store-bk-filter = Bản sao lưu của Trindle và Flat
@@ -571,8 +531,7 @@ store-src-no-program = { $what }. Nguồn đã được thêm, nhưng chương t
 store-src-other-way = { $what }. Cài bằng cách khác.
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = Gỡ nó và nguồn của nó
+store-src-remove-both = Gỡ cùng nguồn
 
 # Link to a maker's page, naming the program.
 store-src-open = Mở { $name }
@@ -604,25 +563,22 @@ store-src-key = Khóa ký
 store-src-program = Chương trình cần cài
 
 # Placeholder of the program field.
-store-src-program-hint = không bắt buộc
+store-src-program-hint = Không bắt buộc
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = Thêm nguồn này
+store-src-add-this = Thêm nguồn
 
 # Heading of the card that adds another source.
 store-src-another = Thêm một nguồn khác
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = Một nguồn có thể cài bản cập nhật cho cả máy tính, nên chỉ thêm những nhà sản xuất bạn tin tưởng. Mỗi nguồn sẽ yêu cầu mật khẩu quản trị viên.
+store-src-another-note = Một nguồn có thể cài bản cập nhật cho cả máy tính, nên chỉ thêm nhà sản xuất đáng tin cậy. Mỗi nguồn đều yêu cầu mật khẩu quản trị viên.
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = Gỡ nguồn này
+store-src-remove-this = Gỡ nguồn
 
 # Heading of the card of sources already on the computer.
-store-src-already = Đã có trên máy tính này
+store-src-already = Đã có trên máy tính
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = Cả hai địa chỉ phải bắt đầu bằng https://
@@ -639,13 +595,10 @@ store-src-starting = Đang bắt đầu
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Đang mở trang đăng nhập của Tailscale…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = Hãy đăng nhập trên trang vừa mở. Trindle sẽ tự tiếp tục khi bạn đăng nhập xong.
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = Đã kết nối
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = Liên kết tới các ứng dụng không được mã hóa.
 
@@ -654,12 +607,10 @@ store-bk-http-line = Liên kết tới các ứng dụng không được mã hó
 store-bk-http-title = Không được mã hóa
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = Kết nối này không được mã hóa. Người khác có thể thấy những gì được gửi trên đường truyền, hoặc đánh tráo bản sao lưu bằng một bản khác.
+store-bk-http-card = Kết nối không được mã hóa. Người khác có thể thấy những gì được gửi trên đường truyền, hoặc đánh tráo bản sao lưu bằng một bản khác.
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = Tôi hiểu và chấp nhận rủi ro này
+store-bk-http-tick = Chấp nhận rủi ro
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -673,7 +624,8 @@ store-bk-http-cancel = Hủy
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = Không thể đo được dữ liệu đã lưu của ứng dụng.
 
-store-hub-warning = AppImageHub chỉ liệt kê các dự án. Không ai xem xét hay quét chúng, và chúng không nhất thiết được ký. Trindle chạy mỗi AppImage trong một hộp có thư mục chính riêng. Lúc đầu nó có thể dùng internet và âm thanh, nhưng không thấy tệp nào của bạn.
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub chỉ liệt kê các dự án. Không ai xem xét hay quét chúng, và chúng không bắt buộc phải được ký. Trindle chạy mỗi AppImage trong một hộp có thư mục chính riêng. Lúc đầu nó có thể dùng internet, âm thanh và các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền. Có thể tắt từng mục trong Quyền.
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = Nguồn gốc mà một AppImage tự nhận chỉ là gợi ý. Trindle không kiểm tra điều đó.
@@ -682,7 +634,10 @@ store-from-hint = Nguồn gốc mà một AppImage tự nhận chỉ là gợi �
 store-from-github = Trên GitHub: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = Trên GitHub: { $repo }, { $stars } sao
+store-from-github-stars =
+    { $n ->
+       *[other] Trên GitHub: { $repo }, { $stars } sao
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = Không ở GitHub. Nó đến từ { $site }
@@ -691,7 +646,7 @@ store-from-site = Không ở GitHub. Nó đến từ { $site }
 store-from-unknown = Không rõ nguồn
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = Mở trang web của nó
+store-from-site-open = Mở trang web
 
 # When an app was last updated.
 store-age-updated = Cập nhật lần cuối: { $date }
@@ -712,15 +667,10 @@ store-age-created-unknown = Ngày tạo: không rõ
 store-age-not-known = Không rõ
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = Trước khi thêm một cái
+store-browse-about = Trước khi thêm
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-       *[other] AppImageHub liệt kê { $count } AppImage.
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = Đang lấy danh sách của AppImageHub…
@@ -729,38 +679,31 @@ store-browse-fetching = Đang lấy danh sách của AppImageHub…
 store-browse-failed = Trindle không lấy được danh sách của AppImageHub.
 
 # The same with no internet and no copy kept.
-store-browse-offline = Không thể lấy danh sách của AppImageHub khi máy tính này chưa kết nối internet.
+store-browse-offline = Không thể lấy danh sách của AppImageHub khi chưa kết nối internet.
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub không có cái nào trong số này.
+store-browse-none = Không có AppImage nào trong danh sách
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = Đang hiện { $shown } trên { $n }.
+store-browse-showing = Đang hiện { $shown } trên { $n }
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Thêm vào ứng dụng của Trindle
+store-browse-add = Thêm vào ứng dụng
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = Xem chi tiết và tệp
-
-
+store-browse-details = Chi tiết và tệp
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = việc kiểm tra cập nhật đang tắt
 
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = ChatGPT sẽ trở lại khi OpenAI ký bản tải về của nó.
-
-
+store-chatgpt-returns = ChatGPT sẽ trở lại khi OpenAI ký bản tải về.
 
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = Có { $apps } để chọn trên Flathub và AppImageHub; { $more }.
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = Có { $apps } để chọn trên AppImageHub.
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = Cả hai
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -778,13 +721,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage không được kiểm tra. Không ai xem xét hay quét chúng.
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle chạy mỗi AppImage trong một hộp có thư mục chính riêng. Lúc đầu nó có thể dùng internet và âm thanh, nhưng không thấy tệp nào của bạn.
+store-appimage-warn-box = Trindle chạy mỗi AppImage trong một hộp có thư mục chính riêng. Lúc đầu nó có thể dùng internet, âm thanh và các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền. Có thể tắt từng mục trong Quyền.
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = Không hiện lại
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = OK
+store-appimage-warn-ok = Tiếp tục
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = Hủy
@@ -795,12 +738,85 @@ store-cli-backed-up = đã sao lưu ({ $size })
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = Đã khôi phục cài đặt của Trindle
 
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak)
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Gỡ cài đặt Flatpak
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage)
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Xóa Flatpak, mọi ứng dụng cài bằng nó và dữ liệu của các ứng dụng đó, cho mọi tài khoản. Không thể khôi phục.
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = Không có kết nối internet. Flatpak được cài từ internet.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Các ứng dụng Flatpak đang mở. Hãy đóng chúng trước.
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = Có { $apps } để chọn trên Flathub và trong Debian; { $more }.
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = Có { $apps } để chọn trên AppImageHub và trong Debian; { $more }.
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = Có { $apps } để chọn trên Flathub, AppImageHub và trong Debian; { $more }.
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = Có { $apps } để chọn trong Debian.
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Danh sách ứng dụng của Debian chưa có trên máy tính. Danh sách sẽ đến cùng lần kiểm tra cập nhật tới.
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = Tất cả
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } không phản hồi
+store-source-fetching = Đang lấy kết quả
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = Cài { $name }
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = Gỡ cài đặt { $name }
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = Gỡ cài đặt { $name } cho mọi người
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = Ứng dụng đó không có trong danh sách ứng dụng của Debian.
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Máy tính này chưa có danh sách ứng dụng của Debian. Hãy kiểm tra bản cập nhật rồi thử lại.
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Không kết nối được với máy chủ của Debian. Hãy kiểm tra kết nối internet rồi thử lại.
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Không tải được { $name } từ Debian. Hãy thử lại sau vài phút.
+store-debian-large = { $name } là bản tải lớn: { $size }. Cài đặt lần nữa để tải về.
+
+
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = Việc tải { $name } bị dừng giữa chừng. Hãy thử lại.
+
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = Tệp nhận được cho { $name } không đúng nên chưa có gì được cài.
+
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = Ổ đĩa không đủ chỗ cho { $name }. Hãy giải phóng bớt dung lượng rồi thử lại.
+store-too-many-installs = Mỗi lúc chỉ có { $most } tệp được chờ cài đặt.

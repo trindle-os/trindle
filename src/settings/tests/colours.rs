@@ -1,4 +1,4 @@
-//! Tests: colours.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -36,7 +36,7 @@ fn no_page_uses_more_than_two_colours() {
     pages.extend([
         Box::new(panels::plugins::Plugins::default()) as Box<dyn Page>,
     ]);
-    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 800.0 };
+    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 800.0 };
     let accent = Colour::parse("#fbc711").unwrap();
     let status = [theme::good(), theme::problem()];
     let offered: Vec<Colour> = panels::appearance::colours::highlights().iter().filter_map(|(hex, _)| Colour::parse(hex)).collect();
@@ -83,16 +83,16 @@ fn shoot_every_page() {
     let prefix = std::env::var("TRINDLE_SHOT_PREFIX").unwrap_or_default();
     std::fs::create_dir_all(&out).unwrap();
     let events = Loop::new();
-
     let heard: Rc<RefCell<Vec<Do>>> = Rc::default();
     let h2 = heard.clone();
     let asks = events.post(move |d: Do| h2.borrow_mut().push(d));
     let system = std::env::var_os("TRINDLE_SHOT_SYSTEM").and_then(|_| crate::toolkit::bus::Bus::system(&events).ok());
-    let mut pages = panels::all();
+    let made_up = std::env::var_os("TRINDLE_SHOT_MADE_UP").is_some();
+    let mut pages = if made_up { super::made_up_pages() } else { panels::all() };
     pages.extend([
         Box::new(panels::plugins::Plugins::default()) as Box<dyn Page>,
     ]);
-    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, system), pages, current: 0, search: String::new(), tall: h };
+    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, system), pages, current: 0, search: String::new(), wide: 1180.0, tall: h };
     for i in 0..s.pages.len() {
         let id = s.pages[i].id();
         if !only.is_empty() && !only.split(',').any(|o| o == id) {
@@ -101,8 +101,10 @@ fn shoot_every_page() {
         s.current = i;
         s.kit.current = id.to_string();
         s.kit.icon = s.pages[i].icon();
-        s.pages[i].shown(&mut s.kit);
-        for _ in 0..12 {
+        if !made_up {
+            s.pages[i].shown(&mut s.kit);
+        }
+        for _ in 0..if made_up { 0 } else { 12 } {
             let quit = events.clone();
             events.after(Duration::from_millis(300), move || quit.quit());
             events.run();

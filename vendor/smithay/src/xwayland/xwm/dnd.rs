@@ -1,22 +1,4 @@
-//! Trindle: drag and drop between X11 programs and Wayland ones (XDND, version
-//! 5), the X11 side. The compositor joins this to the Wayland data device
-//! (`src/compose/xdnd.rs`); the way the two meet is written in the spec,
-//! "Older programs", "Dragging between older programs and Trindle's".
-//!
-//! Two directions are spoken here:
-//!
-//! - An X11 program is the source of a drag. It takes the XDND selection
-//!   and sends its messages to the window under the pointer. The compositor
-//!   shows it one window of ours that is marked as taking drops ([`X11Wm::dnd_proxy`]),
-//!   only while the pointer is over something that is not an X11 window,
-//!   and hears of what the source says ([`XdndEvent`]).
-//! - The compositor is the source of a drag, for a Wayland program, towards a
-//!   window of an X11 program: it takes the XDND selection itself and sends
-//!   the messages ([`X11Wm::dnd_offer`] and the functions after it).
-//!
-//! The data is read through the selection transfers the clipboard uses, with
-//! the same limits, and given out only as the spec says: never before the
-//! drop, and only to the program it was dropped on ([`DndState::may_ask`]).
+//! Trindle.
 
 #![allow(missing_docs)]
 
@@ -38,58 +20,37 @@ use x11rb::{
 
 use super::{Atoms, SelectionError, Slot, X11Window, X11Wm, XwmHandler};
 
-/// The most kinds a drag lists, and the longest name of one.
 pub const MAX_KINDS: usize = 64;
 pub const MAX_KIND_NAME: usize = 255;
 
-/// The XDND version spoken: 5, and 3 or 4 with a program that speaks them.
 const VERSION: u32 = 5;
 const OLDEST: u32 = 3;
 
-/// What happened in a drag involving an X11 program.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum XdndEvent {
-    /// An X11 program took the drag selection: it may be about to drag.
     SourceTook(X11Window),
-    /// The drag selection has no owner.
     SourceGone,
-    /// The source says what it holds, to the window shown to it.
     Enter {
-        /// The kinds, named as Wayland programs name them.
         kinds: Vec<String>,
-        /// What it allows to be done; empty until it says (with a position).
         actions: DndAction,
     },
-    /// The source says where it is, and the way it would like it taken.
     Position { action: DndAction },
-    /// The source went away from the window shown to it.
     Leave,
-    /// The source let go on the window shown to it.
     Drop,
-    /// The program the compositor offered to has answered a position.
     TargetStatus { accepted: bool, action: DndAction },
-    /// The program the compositor offered to says it has finished.
     TargetFinished { accepted: bool, action: DndAction },
-    /// A read of the X11 source's data to a Wayland program ended: every
-    /// byte was passed, or not.
     ReadDone { complete: bool },
 }
 
-/// What an X11 source has said.
 #[derive(Debug)]
 struct FromX {
     source: X11Window,
-    /// Each kind with the atom it is asked for by.
     kinds: Vec<(String, Atom)>,
-    /// When it let go (the time it said), once it has.
     dropped: Option<u32>,
 }
 
-/// What the compositor has offered to an X11 program's window.
 #[derive(Debug)]
 struct ToX {
-    /// The window of the program the drag is over, and where messages go
-    /// (the same, or the proxy it names).
     window: X11Window,
     send_to: X11Window,
     version: u32,
@@ -98,8 +59,6 @@ struct ToX {
 
 #[derive(Debug)]
 pub(crate) struct DndState {
-    /// The window shown to an X11 source: marked as taking drops, across the
-    /// screen, never mapped except while it is wanted.
     proxy: X11Window,
     proxy_mapped: bool,
     from_x: Option<FromX>,
@@ -127,8 +86,6 @@ impl DndState {
             &CreateWindowAux::new().override_redirect(1),
         )?;
         conn.change_property32(PropMode::REPLACE, proxy, atoms.XdndAware, AtomEnum::ATOM, &[VERSION])?;
-        // Toolkits that look for the window an older program's drag is over
-        // pass over one that does not look like a program's.
         conn.change_property32(PropMode::REPLACE, proxy, atoms.WM_STATE, atoms.WM_STATE, &[1, 0])?;
         conn.flush()?;
         Ok(DndState { proxy, proxy_mapped: false, from_x: None, to_x: None })
@@ -150,9 +107,6 @@ impl DndState {
         .contains(&type_)
     }
 
-    /// Whether the program that sent this request may be given what the drag
-    /// holds as `target`: only a program of the same X client as the window
-    /// the drag is over, and the data only once it is let go.
     pub(crate) fn may_ask(&self, conn: &RustConnection, requestor: X11Window, target: Atom, atoms: &Atoms) -> bool {
         let Some(to) = &self.to_x else { return false };
         let mask = conn.setup().resource_id_mask;
@@ -166,7 +120,6 @@ impl DndState {
     }
 }
 
-/// A drag action as the compositor's data device names it.
 fn action_of(atoms: &Atoms, atom: Atom) -> DndAction {
     if atom == atoms.XdndActionCopy {
         DndAction::Copy
@@ -191,8 +144,6 @@ fn atom_of(atoms: &Atoms, action: DndAction) -> Atom {
     }
 }
 
-/// How an X11 name for a kind of data is said to Wayland programs, or None
-/// for one that is no kind of data (or too long, or not text).
 pub fn kind_named(atoms: &Atoms, atom: Atom, name: Option<&str>) -> Option<String> {
     if atom == atoms.UTF8_STRING {
         return Some("text/plain;charset=utf-8".into());
@@ -201,8 +152,6 @@ pub fn kind_named(atoms: &Atoms, atom: Atom, name: Option<&str>) -> Option<Strin
         return Some("text/plain".into());
     }
     let name = name?;
-    // Names like STRING, TARGETS or COMPOUND_TEXT are not kinds a Wayland
-    // program asks for.
     if !name.contains('/') || name.len() > MAX_KIND_NAME || name.chars().any(|c| c.is_control()) {
         return None;
     }
@@ -231,8 +180,6 @@ impl X11Wm {
         Ok(())
     }
 
-    /// Reads what an X11 program in a drag says (messages to the window shown
-    /// to it, or answers to the compositor's offer).
     pub(crate) fn handle_dnd_message(&mut self, msg: &ClientMessageEvent) -> Vec<XdndEvent> {
         let a = self.atoms;
         let d = msg.data.as_data32();
@@ -241,7 +188,6 @@ impl X11Wm {
         if msg.type_ == a.XdndEnter && msg.window == proxy {
             let (source, flags) = (d[0], d[1]);
             let version = flags >> 24;
-            // Only the program that took the drag selection can be dragging.
             if source != self.xdnd.owner || source == self.xdnd.window || !(OLDEST..=VERSION).contains(&version) {
                 debug!(source, version, "ignored a drag that is not the selection's owner's");
                 return out;
@@ -295,10 +241,6 @@ impl X11Wm {
         out
     }
 
-    // ---- An X11 program drags to the compositor's side.
-
-    /// Shows the window that takes an X11 source's drag (above every other
-    /// window, across the screen), or takes it away.
     pub fn dnd_proxy(&mut self, show: bool) -> Result<(), ReplyOrIdError> {
         if show == self.dnd.proxy_mapped {
             return Ok(());
@@ -324,18 +266,14 @@ impl X11Wm {
         Ok(())
     }
 
-    /// How many pixels an X11 coordinate is for one of the compositor's.
     pub fn client_scale(&self) -> f64 {
         self.client_scale.load(std::sync::atomic::Ordering::Acquire)
     }
 
-    /// Whether the X11 source's drag is being shown to us now.
     pub fn dnd_from_x(&self) -> bool {
         self.dnd.from_x.is_some()
     }
 
-    /// Tells the X11 source whether the drag would be taken where it is and
-    /// the way it would be taken.
     pub fn dnd_answer_source(&mut self, accepted: bool, action: DndAction) -> Result<(), ReplyOrIdError> {
         let Some(from) = &self.dnd.from_x else { return Ok(()) };
         let a = self.atoms;
@@ -344,7 +282,6 @@ impl X11Wm {
         self.dnd_send(from.source, from.source, a.XdndStatus, [self.dnd.proxy, u32::from(accepted), 0, 0, action])
     }
 
-    /// Tells the X11 source its drop is finished with, and ends the drag.
     pub fn dnd_finish_source(&mut self, accepted: bool, action: DndAction) -> Result<(), ReplyOrIdError> {
         let Some(from) = self.dnd.from_x.take() else { return Ok(()) };
         let a = self.atoms;
@@ -357,16 +294,12 @@ impl X11Wm {
         )
     }
 
-    /// The X11 source's drag is over (given up, or ended some other way)
-    /// without a word to it.
     pub fn dnd_forget_source(&mut self) {
         self.dnd.from_x = None;
         let slot = self.slot_mut(Slot::Xdnd);
         slot.incoming.clear();
     }
 
-    /// Asks the X11 source for what it holds as `kind` and writes it to
-    /// `fd`. Only after it let go; false if that has not happened.
     pub fn dnd_read_source<D>(
         &mut self,
         kind: &str,
@@ -383,10 +316,6 @@ impl X11Wm {
         Ok(true)
     }
 
-    // ---- The compositor drags to an X11 program's window.
-
-    /// Whether this window can take a drop, and from which window to ask it
-    /// (itself, or the proxy it names), and in which version.
     fn dnd_target_of(&self, window: X11Window) -> Option<(X11Window, u32)> {
         let a = self.atoms;
         let read = |w: X11Window, property: Atom, type_: AtomEnum| -> Option<Vec<u32>> {
@@ -400,7 +329,6 @@ impl X11Wm {
         };
         let mut send_to = window;
         if let Some(p) = read(window, a.XdndProxy, AtomEnum::WINDOW).and_then(|v| v.first().copied()) {
-            // A proxy counts only if it names itself as its own.
             if read(p, a.XdndProxy, AtomEnum::WINDOW).and_then(|v| v.first().copied()) == Some(p) {
                 send_to = p;
             }
@@ -412,9 +340,6 @@ impl X11Wm {
         Some((send_to, aware.min(VERSION)))
     }
 
-    /// Offers what a Wayland program drags to `window`: takes the drag
-    /// selection and tells the window. False if it is not a window that takes
-    /// drops.
     pub fn dnd_offer(
         &mut self,
         window: X11Window,
@@ -464,8 +389,6 @@ impl X11Wm {
         Ok(true)
     }
 
-    /// The drag is at `x`, `y` on the screen, over the offered window, and
-    /// would be taken as `action`.
     pub fn dnd_offer_position(&mut self, x: i32, y: i32, action: DndAction) -> Result<(), ReplyOrIdError> {
         let Some(to) = &self.dnd.to_x else { return Ok(()) };
         let a = self.atoms;
@@ -473,7 +396,6 @@ impl X11Wm {
         self.dnd_send(to.send_to, to.window, a.XdndPosition, [self.xdnd.window, 0, packed, 0, atom_of(&a, action)])
     }
 
-    /// The drag left the offered window.
     pub fn dnd_offer_leave(&mut self) -> Result<(), ReplyOrIdError> {
         let Some(to) = &self.dnd.to_x else { return Ok(()) };
         if !to.dropped {
@@ -483,7 +405,6 @@ impl X11Wm {
         self.dnd_offer_end()
     }
 
-    /// The drag was let go over the offered window.
     pub fn dnd_offer_drop(&mut self) -> Result<(), ReplyOrIdError> {
         let a = self.atoms;
         let source = self.xdnd.window;
@@ -496,8 +417,6 @@ impl X11Wm {
         self.dnd_send(send_to, window, a.XdndDrop, [source, 0, 0, 0, 0])
     }
 
-    /// Nothing is offered any more: the selection is let go of, and what was
-    /// still being passed to the window is dropped.
     pub fn dnd_offer_end(&mut self) -> Result<(), ReplyOrIdError> {
         if self.dnd.to_x.take().is_none() {
             return Ok(());
@@ -514,22 +433,18 @@ impl X11Wm {
         Ok(())
     }
 
-    /// Whether a drag is offered to an X11 program's window now.
     pub fn dnd_offered(&self) -> bool {
         self.dnd.to_x.is_some()
     }
 
-    /// The version of the program's XDND the offer is made in.
     pub fn dnd_offer_version(&self) -> Option<u32> {
         self.dnd.to_x.as_ref().map(|t| t.version)
     }
 
-    /// The window the drag is offered to, if it is.
     pub fn dnd_offer_window(&self) -> Option<X11Window> {
         self.dnd.to_x.as_ref().map(|t| t.window)
     }
 
-    /// Whether the window the drag is offered to has been let go on.
     pub fn dnd_offer_dropped(&self) -> bool {
         self.dnd.to_x.as_ref().is_some_and(|t| t.dropped)
     }

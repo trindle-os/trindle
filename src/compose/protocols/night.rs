@@ -1,7 +1,4 @@
-//! trindle_night_v1 (night.xml): trindle-nightlight tints a screen for the
-//! evening by saying how much of its full brightness red, green and blue
-//! keep. This part turns that into the screen's colour tables and keeps to
-//! the rule that one program at a time holds a screen.
+//! trindle_night_v1 (night.xml).
 
 use smithay::output::Output;
 use super::Filtered;
@@ -35,9 +32,7 @@ const LEAST_SHARE: u16 = u16::MAX / 10;
 
 pub trait NightHandler {
     fn night_state(&mut self) -> &mut NightState;
-
     fn colour_table_size(&mut self, output: &Output) -> Option<u32>;
-
     fn set_colour_table(&mut self, output: &Output, table: Option<Vec<u16>>) -> bool;
 }
 
@@ -56,12 +51,10 @@ pub struct TintData;
 
 #[derive(Debug, Default)]
 pub struct NightState {
-
     held: Vec<(Output, TrindleNightV1)>,
 }
 
 impl NightState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> NightState
     where
         D: GlobalDispatch<TrindleNightManagerV1, Filtered>
@@ -172,7 +165,6 @@ where
         let st = state.night_state();
         let held = st.holder_of(object).cloned();
         st.held.retain(|(_, t)| t != object);
-
         if let Some(output) = held {
             state.set_colour_table(&output, None);
         }

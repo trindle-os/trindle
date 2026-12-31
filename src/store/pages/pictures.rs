@@ -1,4 +1,4 @@
-//! Pictures in Apps: icons drawn from names and files, and screenshots fetched to the cache.
+//! Pictures in Apps.
 
 use crate::store::catalogue::App;
 use crate::store::{Msg, Store};
@@ -10,9 +10,8 @@ use std::rc::Rc;
 use super::Pipe3;
 
 pub fn app_icon(a: &App, size: f32) -> Node<Msg> {
-    let name = a.icon.as_ref().map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_else(|| generic_icon_for(&a.id, &a.name));
-    icon(name, size)
+    let name = a.icon.as_ref().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+    icon_or(name, generic_icon_for(&a.id, &a.name), size)
 }
 
 pub fn own_icon<M>(id: String, size: f32) -> Node<M> {
@@ -24,7 +23,7 @@ pub fn icon_or<M>(name: String, plain: impl Into<String>, size: f32) -> Node<M> 
     let plain = plain.into();
     drawing((size, size), "", move |canvas, pen| {
         let (side, scale) = crate::settings::ui::icon_px(size, pen.scale);
-        if name.is_empty() || pen.icons.draw(canvas, &name, 0, 0, side, scale, pen.theme.fg).is_none() {
+        if !crate::common::apps::draw_first(pen.icons, canvas, std::slice::from_ref(&name), 0, 0, side, scale, pen.theme.fg) {
             pen.icons.draw(canvas, &plain, 0, 0, side, scale, pen.theme.fg);
         }
     })
@@ -38,13 +37,10 @@ pub fn icon<M>(name: String, size: f32) -> Node<M> {
 }
 
 thread_local! {
-
-    static FILES: std::cell::RefCell<std::collections::HashMap<std::path::PathBuf, Option<Rc<image::DynamicImage>>>> = std::cell::RefCell::new(Default::default());
     static NAMED: std::cell::RefCell<std::collections::HashMap<std::path::PathBuf, Option<std::path::PathBuf>>> = std::cell::RefCell::new(Default::default());
 }
 
 pub(super) fn forget_files() {
-    FILES.with(|f| f.borrow_mut().clear());
     NAMED.with(|f| f.borrow_mut().clear());
 }
 
@@ -54,16 +50,6 @@ pub(super) fn appimage_icon(file: &std::path::Path) -> Option<std::path::PathBuf
         let named = std::path::PathBuf::from(crate::icons::read_entry(&launcher).get("Icon").cloned().unwrap_or_default());
         named.is_file().then_some(named)
     }).clone())
-}
-
-pub(super) fn file_icon(path: std::path::PathBuf, size: f32) -> Node<Msg> {
-    let img = FILES.with(|f| f.borrow_mut().entry(path.clone()).or_insert_with(|| picture::load(&path).map(Rc::new)).clone());
-    drawing((size, size), "", move |canvas, _pen| {
-        if let Some(img) = &img {
-            let side = canvas.width().min(canvas.height());
-            picture::draw(canvas, img, 0, 0, side, side);
-        }
-    })
 }
 
 const KEPT_DAYS: u64 = 30;
@@ -146,22 +132,6 @@ mod tests {
     use super::*;
 
     #[test]
-    fn a_picture_from_a_file_is_decoded_once_until_forgotten() {
-        let dir = std::env::temp_dir().join(format!("trindle-row-picture-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&dir);
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("icon.png");
-        image::RgbaImage::new(2, 2).save(&file).unwrap();
-        let _ = file_icon(file.clone(), 16.0);
-        std::fs::remove_file(&file).unwrap();
-        let _ = file_icon(file.clone(), 16.0);
-        assert!(FILES.with(|f| f.borrow().get(&file).is_some_and(|i| i.is_some())), "the second draw read the file again");
-        forget_files();
-        assert!(FILES.with(|f| f.borrow().is_empty()));
-        let _ = std::fs::remove_dir_all(&dir);
-    }
-
-    #[test]
     fn pictures_are_named_by_their_whole_address_and_old_ones_go() {
         let tail = "a".repeat(200);
         let (one, two) = (format!("https://example.org/one/{tail}.png"), format!("https://example.org/two/{tail}.png"));
@@ -174,7 +144,7 @@ mod tests {
         let (old, new) = (dir.join("old"), dir.join("new"));
         std::fs::write(&old, "x").unwrap();
         std::fs::write(&new, "x").unwrap();
-        let aged = std::time::SystemTime::now() - std::time::Duration::from_secs((KEPT_DAYS + 1) * 86_400);
+        let aged = crate::common::test_clock::wall() - std::time::Duration::from_secs((KEPT_DAYS + 1) * 86_400);
         std::fs::File::options().write(true).open(&old).unwrap().set_modified(aged).unwrap();
         trim(&dir);
         assert!(!old.exists() && new.exists());

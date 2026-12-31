@@ -1,4 +1,4 @@
-//! The window's page: the overview, the map and the places, and the help beside the title.
+//! The window's page.
 
 use super::plan::size_text;
 use crate::toolkit::tiles::{empty_state, error_state, loading_state, tile_head};
@@ -13,33 +13,26 @@ use super::map::MapRow;
 use super::map::map_picture;
 
 fn help() -> Vec<String> {
-    let plain = [t!("disks-help-1"), t!("disks-help-2"), t!("disks-help-3"), t!("disks-name-note"), t!("disks-folder-note"),
-                 t!("disks-startup-note"), t!("disks-room-note")];
+    let plain = [t!("disks-help-1"), t!("disks-help-2"), crate::common::t_ring_or_bar!(t!("disks-help-3"), t!("disks-help-3-bar"))];
     let mut all: Vec<String> = plain.iter().map(|p| p.to_string()).collect();
-    all.push(t!("disks-hidden-note", lock = crate::common::hidden_drives::not_a_lock()).to_string());
+    all.push(crate::common::t_ring_or_bar!(t!("disks-hidden-note", lock = crate::common::hidden_drives::not_a_lock()), t!("disks-hidden-note-bar", lock = crate::common::hidden_drives::not_a_lock())).to_string());
     all
 }
-
 pub(super) const SHORT_LINE: usize = 56;
 
 const HELP_WIDE: f32 = 460.0;
 const SHEET_WIDE: f32 = 600.0;
-
 const CARD_LEAST: f32 = 300.0;
-
 const HEADLINE_ROOM: f32 = 12.0;
-
 pub(super) const RING: f32 = 60.0;
 const PLACE_WORDS: f32 = 240.0;
 
 impl Drives {
-
     pub(super) fn line(&self, drive: &str, at: &str, head: Node<Msg>, sub: &str, controls: Vec<Node<Msg>>, arm: Option<(String, String)>) -> Node<Msg> {
         let mut words = vec![head];
         if !sub.is_empty() {
             words.push(note(sub));
         }
-
         let mut top = vec![column(words).gap(4.0).width(Length::Fill)];
         if !controls.is_empty() {
             top.push(row(controls).gap(8.0).width(Length::Shrink).wraps());
@@ -57,6 +50,10 @@ impl Drives {
             });
         }
         column(out).gap(4.0)
+    }
+
+    pub(super) fn sure(&self, key: &str, button: Node<Msg>) -> Node<Msg> {
+        crate::common::no_tick::confirm_look(button, self.armed.as_deref() == Some(key))
     }
 
     pub(super) fn change_going(&self) -> bool {
@@ -86,8 +83,7 @@ impl Drives {
     pub(super) fn page(&self) -> Node<Msg> {
         let info = button("dialog-information-symbolic", t!("disks-about-tip")).size(theme::sheet().info).hushed()
             .on(self.help).on_press(Msg::Help);
-        let head = row(vec![page_title(t!("disks-title")), info, space()]).gap(12.0).centred();
-
+        let head = row(vec![page_title(t!("disks-title")), space(), info]).gap(12.0).centred();
         let (words, tone) = if self.missing.is_some() {
             (t!("disks-cannot-read").to_string(), Tone::Problem)
         } else if self.headline.1 == Tone::Problem {
@@ -106,14 +102,15 @@ impl Drives {
             };
             shown = row(vec![shown, crate::common::more::button(Msg::More(page))]).gap(8.0).centred();
         }
-        let said = column(vec![
-            shown,
-            space().height(Length::Fixed(HEADLINE_ROOM)),
-        ]).gap(0.0);
+        let said = if self.headline.0.is_empty() && self.missing.is_none() {
+            column(vec![])
+        } else {
+            column(vec![shown, space().height(Length::Fixed(HEADLINE_ROOM))]).gap(0.0)
+        };
         let mut all = vec![head, said];
         if let Some((what, package)) = self.missing {
             let b = theme::bento();
-            let retry = button("view-refresh-symbolic", t!("disks-try-again")).on_press(Msg::Retry);
+            let retry = button(crate::common::icons::REFRESH_ICON, t!("disks-try-again")).on_press(Msg::Retry);
             let words = t!("disks-missing", what = what, package = package);
             all.push(card(column(vec![
                 tile_head("drive-harddisk-symbolic", t!("disks-title"), Vec::new()),
@@ -127,7 +124,8 @@ impl Drives {
             }
         }
         let b = theme::bento();
-        scroll("drives", bento(CARD_LEAST, b.page_gap, all).padding(theme::sheet().page_padding)).height(Length::Fill)
+        let page = scroll("drives", bento(CARD_LEAST, b.page_gap, all).padding(theme::sheet().page_padding)).height(Length::Fill);
+        column(vec![page, crate::toolkit::corner::room()]).gap(0.0).height(Length::Fill)
     }
 
     fn overview(&self) -> Node<Msg> {
@@ -136,7 +134,7 @@ impl Drives {
         if !self.loaded {
             all.push(loading_state(MAP_LEAST));
         } else if self.drives.is_empty() {
-            let again = button("view-refresh-symbolic", t!("disks-look-again")).on_press(Msg::Retry);
+            let again = button(crate::common::icons::REFRESH_ICON, t!("disks-look-again")).on_press(Msg::Retry);
             all.push(empty_state(t!("disks-no-drives"), Some(again)));
         } else {
             let rows = self.map_rows();
@@ -222,9 +220,8 @@ impl Drives {
             }
         }
         let (name, words, rows) = found?;
-        let close = button("window-close-symbolic", t!("disks-close")).on_press(Msg::Toggle(key));
+        let close = button(crate::common::icons::CLOSE_ICON, t!("disks-close")).on_press(Msg::Toggle(key));
         let head = row(vec![heading(name), space(), close]).gap(12.0).centred();
-
         let body = scroll("sheet rows", column(rows).gap(16.0).width(Length::Fill));
         let panel = card(column(vec![head, note(words), body]).gap(16.0)).floats().width(Length::Fixed(SHEET_WIDE));
         let at = self.sheet_at;

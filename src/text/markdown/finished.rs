@@ -1,4 +1,4 @@
-//! The finished look in the window: laid out once per version and width, scrolled and clicked.
+//! The finished look in the window.
 
 use tiny_skia::PixmapMut;
 use crate::toolkit::editing::editor::{Look, rect};
@@ -19,11 +19,8 @@ const WHEEL_LINES: f32 = 3.0;
 
 pub struct Finished {
     laid: Option<Laid>,
-
     parsed: Option<(u64, Vec<Block>)>,
-
     key: (u64, u32, u32, u32),
-
     scroll: f32,
     pending: f32,
     scale: f32,

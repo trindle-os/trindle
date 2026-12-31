@@ -1,0 +1,4 @@
+# What an upgrade from the release before may take from a computer, one package to a line, each with why.
+# release-check.sh upgrade fails for anything else that went.
+wvkbd  # the on-screen keyboard of beta 4 and before; Trindle's own keyboard replaced it
+xdg-terminal-exec  # Trindle has the command itself since beta 5 (Provides and Replaces it); the tidy-up takes the old package away

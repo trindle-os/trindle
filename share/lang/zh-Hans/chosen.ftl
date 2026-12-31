@@ -24,8 +24,8 @@ chosen-inplace-not-renamed = Trindle 无法重命名 { $name }：{ $why }。
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] 这里已有名为 { $name } 的文件夹。
-       *[other] 这里已有名为 { $name } 的文件。
+        [folder] 已存在名为 { $name } 的文件夹。
+       *[other] 已存在名为 { $name } 的文件。
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

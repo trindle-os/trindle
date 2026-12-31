@@ -51,7 +51,6 @@ impl SelectionDevice {
         }
     }
 
-    /// [`WlSeat`] associated with this device.
     pub fn seat(&self) -> WlSeat {
         match self {
             SelectionDevice::DataDevice(device) => {
@@ -73,7 +72,6 @@ impl SelectionDevice {
         }
     }
 
-    /// Send regular selection.
     pub fn selection(&self, offer: &SelectionOffer) {
         match (self, offer) {
             (Self::DataDevice(device), SelectionOffer::DataDevice(offer)) => {

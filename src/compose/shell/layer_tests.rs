@@ -31,7 +31,6 @@ struct Server {
     output: Output,
     space: Space<WindowElement>,
     popups: PopupManager,
-
     surfaces: Vec<WlSurface>,
 }
 
@@ -55,7 +54,6 @@ impl CompositorHandler for Server {
     fn new_surface(&mut self, surface: &WlSurface) {
         self.surfaces.push(surface.clone());
     }
-
     fn commit(&mut self, surface: &WlSurface) {
         smithay::backend::renderer::utils::on_commit_buffer_handler::<Self>(surface);
         super::compositor::ensure_initial_configure(surface, &self.space, &mut self.popups);
@@ -97,7 +95,6 @@ struct Panels {
     compositor: Option<wl_compositor::WlCompositor>,
     shm: Option<wl_shm::WlShm>,
     shell: Option<ZwlrLayerShellV1>,
-
     configures: Vec<(ZwlrLayerSurfaceV1, Option<u32>)>,
 }
 
@@ -141,7 +138,6 @@ struct Shape {
     anchor: Anchor,
     size: (i32, i32),
     margin_top: i32,
-
     keep: i32,
 }
 
@@ -151,7 +147,6 @@ struct Harness {
     conn: Connection,
     queue: EventQueue<Panels>,
     panels: Panels,
-
     made: Vec<(wl_surface::WlSurface, ZwlrLayerSurfaceV1, WlSurface, (i32, i32))>,
 }
 
@@ -289,13 +284,11 @@ fn whole(layer: L) -> Shape {
 fn a_panel_letting_the_pointer_through_gives_it_to_the_one_under() {
     let mut h = Harness::new();
     let list = h.open(list(), "trindle-notice");
-
     let note = h.open(Shape { layer: L::Overlay, anchor: Anchor::Left | Anchor::Top, size: (300, 200), margin_top: 200, keep: 0 },
                       "trindle-notes");
     assert_eq!(h.under((50.0, 250.0)), Some(note));
     h.see_through(note);
     assert_eq!(h.under((50.0, 250.0)), Some(list));
-
     assert_eq!(h.under((700.0, 50.0)), None);
 }
 
@@ -303,16 +296,13 @@ fn a_panel_letting_the_pointer_through_gives_it_to_the_one_under() {
 fn a_panel_shown_again_comes_to_the_top() {
     let mut h = Harness::new();
     let list = h.open(list(), "trindle-notice");
-
     let ring = h.open(whole(L::Overlay), "trindle-ring");
     assert_eq!(h.under((50.0, 250.0)), Some(ring));
-
     h.hide(list);
     assert_eq!(h.under((50.0, 250.0)), Some(ring));
     h.bring_back(list);
     assert_eq!(h.under((50.0, 250.0)), Some(list));
     assert_eq!(h.under((500.0, 250.0)), Some(ring));
-
     h.hide(ring);
     h.bring_back(ring);
     assert_eq!(h.under((50.0, 250.0)), Some(ring));
@@ -322,14 +312,12 @@ fn a_panel_shown_again_comes_to_the_top() {
 fn the_overlay_comes_before_the_top_layer_whatever_the_order() {
     let mut h = Harness::new();
     let list = h.open(list(), "trindle-notice");
-
     let catcher = h.open(whole(L::Top), "trindle-battery");
     assert_eq!(h.under((50.0, 250.0)), Some(list));
     assert_eq!(h.under((500.0, 250.0)), Some(catcher));
     h.hide(list);
     h.bring_back(list);
     assert_eq!(h.under((50.0, 250.0)), Some(list));
-
     let wall = h.open(whole(L::Background), "wallpaper");
     h.see_through(catcher);
     assert_eq!(h.under((500.0, 250.0)), Some(wall));
@@ -341,7 +329,6 @@ fn keyboard() -> Shape {
 }
 
 impl Harness {
-
     fn place(&self, n: usize) -> smithay::utils::Rectangle<i32, Logical> {
         let map = layer_map_for_output(&self.server.output);
         let layer = map.layers().find(|l| l.wl_surface() == &self.made[n].2).expect("the panel is mapped");
@@ -370,7 +357,6 @@ fn the_ring_takes_the_whole_screen_back_when_the_keyboard_goes() {
     h.bring_back(keys);
     assert_eq!(h.room().size, (800, 360).into(), "back out, it keeps its room again");
     assert_eq!(h.place(ring).size, (800, 360).into());
-
     h.made[keys].1.destroy();
     h.made[keys].0.destroy();
     h.pump();

@@ -14,19 +14,12 @@ use crate::toolkit::widget::{button, card, drawing, entry, label, note, row, Len
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Dot {
-
     UpToDate,
-
     Waiting,
-
     Filling(f32),
-
     Ready,
-
     Checking,
-
     Failed,
-
     Quiet,
 }
 
@@ -39,11 +32,8 @@ impl Dot {
 pub fn dot_size() -> f32 {
     theme::sheet().state_dot
 }
-
 const PULSE_MS: u128 = 1000;
-
 const PULSE_LOW: f32 = 0.35;
-
 pub const PULSE_FRAME: std::time::Duration = std::time::Duration::from_millis(60);
 
 fn born() -> Instant {
@@ -127,7 +117,6 @@ fn made(pulsing: &std::cell::Cell<bool>, d: Dot, says: &str) -> Node<Msg> {
             }
         }
     });
-
     if d.pulses() { dot.alive() } else { dot }
 }
 
@@ -168,23 +157,31 @@ pub fn search(text: &str, tip: &str, change: impl Fn(String) -> Msg + 'static) -
 
 pub fn back(to: &str, press: Msg) -> Node<Msg> {
     let words = to.to_string();
-    card(row(vec![super::pages::pictures::icon("go-previous-symbolic".into(), 18.0), label(words)]).gap(8.0).centred())
+    card(row(vec![super::pages::pictures::icon(crate::common::icons::BACK_ICON.into(), 18.0), label(words)]).gap(8.0).centred())
         .flat().width(Length::Shrink).on_press(press)
 }
 
 pub fn ring_with_figure(share: &RingShare, size: f32) -> Node<Msg> {
     let percent = crate::common::filling::percent(share.get().unwrap_or(0.0));
-    row(vec![crate::common::filling::following_ring(share, size, Tone::Accent), note(format!("{percent}%")).width(Length::Fixed(FIGURE_ROOM))])
+    row(vec![crate::common::filling::following_ring(share, size, Tone::Accent), note(crate::common::words_list::percent(percent)).width(Length::Fixed(FIGURE_ROOM))])
         .gap(8.0).centred().width(Length::Shrink)
 }
 
 const FIGURE_ROOM: f32 = 40.0;
 
 pub fn remove(_s: &Store, key: &str, name: &str, then: impl Fn(&mut Store) + 'static) -> Node<Msg> {
-    crate::toolkit::widget::remove(REMOVE_ICON, name).key(key.to_string()).spoken(name.to_string()).on_press(go(move |s| then(s)))
+    crate::toolkit::widget::remove(crate::common::icons::UNINSTALL_ICON, name).key(key.to_string()).spoken(name.to_string()).on_press(go(move |s| then(s)))
 }
 
-pub const REMOVE_ICON: &str = "user-trash-symbolic";
+pub(crate) fn next_turn() -> u32 {
+    static TURN: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    TURN.fetch_add(1, std::sync::atomic::Ordering::Relaxed) + 1
+}
+
+pub(crate) fn brought_into_view<M>(last: Node<M>, turn: u32) -> Node<M> {
+    let k = theme::sheet();
+    last.seek(turn, 0.0, k.action_height + k.card_padding)
+}
 
 pub fn link(words: &str, press: Msg) -> Node<Msg> {
     card(note(words.to_string())).flat().width(Length::Shrink).on_press(press)
@@ -206,7 +203,7 @@ pub fn about_button(tip: &str) -> Node<Msg> {
 }
 
 pub fn open_button(tip: &str) -> Node<Msg> {
-    button("media-playback-start-symbolic", tip).face(|canvas, r, ink, _pen| {
+    button(crate::common::icons::OPEN_APP_ICON, tip).face(|canvas, r, ink, _pen| {
         let w = r.w;
         let line = (w * 0.1).max(1.5);
         let mut pb = PathBuilder::new();
@@ -271,11 +268,10 @@ mod tests {
                 let room = action_room();
                 for key in ["store-app-release", "store-deb-reinstall", "store-app-install", "store-app-update"] {
                     let words = crate::toolkit::lang::t(key);
-                    let wide = crate::common::widest::laid::<Msg>(vec![main_action("view-pin-symbolic", words)]);
+                    let wide = crate::common::widest::laid::<Msg>(vec![main_action(crate::common::icons::PIN_ICON, words)]);
                     assert!(wide <= room + 0.5, "{tag}: {words:?} needs {wide} of {room}");
                 }
             });
         }
     }
 }
-

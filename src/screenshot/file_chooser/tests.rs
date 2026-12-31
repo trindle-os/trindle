@@ -19,7 +19,6 @@ fn main_button(c: &Chooser) -> (String, bool) {
     let words: Vec<String> = view.worded().into_iter().filter_map(|(_, words)| words).collect();
     assert_eq!(words.len(), 1, "one main action: {words:?}");
     let ready = view.buttons().into_iter().any(|(tip, ready)| tip == words[0] && ready);
-
     if matches!(c.ask.mode, Mode::Save) {
         let icons: Vec<_> = view.iconed().into_iter().filter(|(tip, _)| *tip == words[0]).collect();
         assert!(icons.is_empty(), "{} has an icon beside its word: {icons:?}", words[0]);
@@ -79,10 +78,8 @@ fn new_folders_are_named_in_the_list(c: &mut Chooser, dir: &Path) {
     assert_eq!(c.chosen.and_then(|i| c.entries.get(i)).map(|e| e.path.clone()), Some(first.clone()), "the new folder is not chosen");
     assert!(c.rename_box(26.0).is_some(), "the new folder's typing box is not over its row");
     assert!(!c.view().said().iter().any(|w| w == "entry: Folder name"), "a box of its own came with New folder");
-
     c.update(Msg::RenameStop);
     assert!(c.renaming.is_none() && first.is_dir() && c.at == Where::Folder(dir.to_path_buf()));
-
     c.update(Msg::NewFolder);
     let second = dir.join("New folder (2)");
     assert!(second.is_dir() && c.renaming.as_ref().is_some_and(|r| r.path == second));
@@ -90,7 +87,6 @@ fn new_folders_are_named_in_the_list(c: &mut Chooser, dir: &Path) {
     c.update(Msg::RenameDone);
     assert!(c.renaming.as_ref().is_some_and(|r| r.why.is_some()), "a name with a slash was let through");
     assert!(c.view().said().iter().any(|w| w.contains("slash")), "{:?}", c.view().said());
-
     c.update(Msg::RenameText("Bills".into()));
     c.update(Msg::RenameDone);
     assert!(dir.join("Bills").is_dir() && !second.exists());
@@ -99,7 +95,6 @@ fn new_folders_are_named_in_the_list(c: &mut Chooser, dir: &Path) {
 }
 
 impl Chooser {
-
     fn looked(ask: Ask, done: impl FnOnce(Outcome) + 'static) -> Chooser {
         let mut c = Chooser::new(ask, done);
         c.begin();

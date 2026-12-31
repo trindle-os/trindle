@@ -1,4 +1,4 @@
-//! Wallpaper: everything that looks at pictures on the disk, always off the page's own thread, and the previews and small pictures made from them.
+//! Wallpaper.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -122,7 +122,6 @@ impl Wallpaper {
             Err(_) => false,
         }));
         let film = path.to_path_buf();
-
         let say = move |r| answer(id, Box::new(r));
         std::thread::spawn(move || { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_film(&film, step, &asked, say))); say(Reel::Over) });
         *self.slot(which) = Some(Play { gen, path: path.to_path_buf(), ask, asked: std::time::Instant::now(), left: 0,
@@ -145,7 +144,6 @@ impl Wallpaper {
                 if let Some(px) = px {
                     p.frame = Some(Rc::new(Cover::new(px)));
                 }
-
                 p.gap.saturating_sub(p.asked.elapsed())
             }
         };
@@ -237,7 +235,6 @@ fn open_film(path: &Path, step: usize) -> Option<(Film, usize, Duration)> {
 fn next_frame(film: &mut Film, step: usize) -> Option<Pixmap> {
     let (fw, fh) = film.player.next_small(&mut film.buf, film.stride, step)?;
     let mut px = Pixmap::new(fw, fh)?;
-
     let row = fw as usize * 4;
     for (y, out) in px.data_mut().chunks_exact_mut(row).enumerate() {
         let src = film.buf.get(y * film.stride..y * film.stride + row)?;
@@ -266,18 +263,15 @@ fn look(raw: &str, every: u64, skip: &HashSet<String>, counted: bool) -> Seen {
     let is_dir = src.is_dir();
     let rotating = named.is_dir();
     let is_used = |p: &PathBuf| !skip.contains(&p.file_name().unwrap_or_default().to_string_lossy().to_string());
-
     let found = is_dir.then(|| looked_in(&src));
     let used = found.as_ref().map_or(0, |f| f.pictures.iter().filter(|p| is_used(p)).count());
     let is_file = !is_dir && src.is_file();
-
     let refused = if is_file { limits::refusal(limits::over(&src)) } else { None };
     let named_now = Named { raw, plain, src: &src, found: found.as_ref(), is_file, refused: refused.as_ref(), used };
     let (showing, showing_words) = showing_words(&named_now, counted);
     let said = said_words(&named_now, every);
     let showing_there = showing.is_file();
     let memory = if showing_there { limits::memory_notes(&showing, screen_size()) } else { Vec::new() };
-
     let choices = match found {
         Some(found) => found.pictures,
         None => {
@@ -337,35 +331,28 @@ fn said_words(n: &Named, every: u64) -> String {
         if all == 0 {
             t!("settings-wallpaper-empty-folder-choose", folder = src.display().to_string())
         } else {
-
-            let mut extra = String::new();
-            if found.more {
-                extra.push(' ');
-                extra.push_str(t!("settings-wallpaper-more-than-looked-at"));
-            }
-            if let Some(w) = found.left.words() {
-                extra.push(' ');
-                extra.push_str(&w);
-            }
-            if src == own_pictures() {
-                t!("settings-wallpaper-changing-own", every = every, used = used, all = all, extra = extra)
+            let more = t!("settings-wallpaper-more-than-looked-at");
+            let left = found.left.words().unwrap_or_default();
+            let tail = match (found.more, found.left.count > 0) {
+                (false, false) => "none",
+                (true, false) => "more",
+                (false, true) => "left",
+                (true, true) => "both",
+            };
+            let (place, folder) = if src == own_pictures() {
+                ("own", String::new())
             } else {
-                let folder = src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
-                t!("settings-wallpaper-changing-folder", every = every, used = used, all = all, folder = folder, extra = extra)
-            }
+                ("folder", src.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default())
+            };
+            t!("settings-wallpaper-changing", place = place, every = every, used = used, all = all, folder = folder, more = more, left = left, tail = tail)
         }
     } else if is_file {
         let name = shown_name(src);
         let mut words = if raw.is_empty() {
             t!("settings-wallpaper-file-own-said", name = name)
         } else {
-            let name = match name.split_once(' ') {
-                Some(("The", rest)) => format!("the {rest}"),
-                _ => name.clone(),
-            };
             t!("settings-wallpaper-file-one", name = name)
         };
-
         if let Some(why) = refused {
             words = t!("settings-wallpaper-file-refused", why = why);
         }
@@ -390,7 +377,6 @@ fn rotating_source(raw: &str, on: bool) -> PathBuf {
             if looked_in(&beside).pictures.len() > 1 { beside } else { own_pictures() }
         }
     } else if here.is_dir() {
-
         showing()
             .filter(|p| p.parent() == Some(here.as_path()))
             .or_else(|| looked_in(&here).pictures.into_iter().next())
@@ -423,25 +409,21 @@ mod tests {
         assert_eq!(seen.said, "A new picture every 1 minute, from 2 of the 3 pictures in Holiday.");
         assert_eq!(seen.showing_words, format!("2 of 3 pictures from {}", folder.display()));
         assert_eq!(look(&raw, 60, &skip, true).showing_words, "2 of 3 pictures");
-
         let one = folder.join("c.png");
         let seen = look(&one.to_string_lossy(), 300, &skip, false);
         assert!(!seen.rotating && seen.showing == one && seen.showing_there);
         assert_eq!(seen.choices.len(), 3);
         assert_eq!(seen.said, "C is always shown.");
-
         let plain = look(NO_PICTURE, 300, &skip, false);
-        assert!(plain.choices.is_empty() && !plain.showing_there && plain.said == "Just a plain colour.");
+        assert!(plain.choices.is_empty() && !plain.showing_there && plain.said == "Plain colour");
         assert_eq!(plain.showing_words, "A plain colour, set below.");
         let gone = look(&dir.join("gone.png").to_string_lossy(), 300, &skip, false);
-        assert_eq!(gone.said, "The picture isn't there any more. Choose a picture or a folder.");
+        assert_eq!(gone.said, "The picture is no longer available. Choose a picture or a folder.");
         assert_eq!(gone.showing_words, "The picture or folder is no longer there. Choose another.");
-
         let empty = dir.join("Empty");
         std::fs::create_dir_all(&empty).unwrap();
         let seen = look(&empty.to_string_lossy(), 300, &skip, false);
         assert_eq!(seen.said, format!("The folder {} has no pictures in it. Choose another.", empty.display()));
-
         assert_eq!(rotating_source(&one.to_string_lossy(), true), folder);
         assert_eq!(rotating_source(&raw, true), folder);
         assert_eq!(rotating_source(&one.to_string_lossy(), false), one);
@@ -457,18 +439,15 @@ mod tests {
         let big = dir.join("b.png");
         image::RgbImage::new(3841, 16).save(&big).unwrap();
         let skip = HashSet::new();
-
-        let over_note = "Trindle left out 1 picture because it's larger than 4K.";
+        let over_note = "Trindle omitted 1 picture because it's larger than 4K.";
         let seen = look(&dir.to_string_lossy(), 300, &skip, false);
         assert_eq!(seen.choices, [dir.join("a.png")]);
         assert_eq!(seen.said, format!("A new picture every 5 minutes, from 1 of the 1 picture in {}. {over_note}",
                                       dir.file_name().unwrap().to_string_lossy()));
-
         let seen = look(&big.to_string_lossy(), 300, &skip, false);
         assert_eq!(seen.said, format!("Trindle isn't using that picture. {over_note} Trindle's own picture is shown instead."));
         assert_eq!(seen.showing, default_picture());
         assert_eq!(seen.choices, [dir.join("a.png")], "the others beside it are only those that fit");
-
         assert_eq!(vet(dir.clone()).1, Over::default(), "a folder is taken; its pictures are sorted when it is looked at");
         assert_eq!(vet(dir.join("a.png")).1, Over::default());
         let over = vet(big.clone()).1;
@@ -488,5 +467,16 @@ mod tests {
         if seen.showing_there {
             assert!(seen.memory.contains(&t!("session-wallpaper-moving-costs")), "the moving mosaic carries no note about memory");
         }
+    }
+
+    #[test]
+    fn the_changing_sentence_is_one_key_with_its_added_sentences_inside() {
+        let say = |tail: &str| t!("settings-wallpaper-changing", place = "folder", every = "5 minutes", used = 1, all = 2, folder = "Holiday", more = "More.", left = "Left.", tail = tail);
+        let base = say("none");
+        assert_eq!(say("more"), format!("{base} More."));
+        assert_eq!(say("left"), format!("{base} Left."));
+        assert_eq!(say("both"), format!("{base} More. Left."));
+        assert!(t!("settings-wallpaper-changing", place = "own", every = "hour", used = 1, all = 1, folder = "", more = "", left = "", tail = "none").contains("Trindle"));
+        assert_eq!(t!("settings-wallpaper-file-one", name = "The Hills"), "The Hills is always shown.");
     }
 }

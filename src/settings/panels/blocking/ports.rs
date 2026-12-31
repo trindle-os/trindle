@@ -1,4 +1,4 @@
-//! Firewall and blocking: ports the person opens by hand for a program of theirs, from the home network only.
+//! Firewall and blocking.
 
 use super::Blocking;
 use crate::common::firewall::{self, Door, Proto};
@@ -26,14 +26,13 @@ pub(super) fn to_open(typed: &str, at: usize) -> Result<Vec<Door>, &'static str>
 }
 
 impl Blocking {
-
     pub(super) fn ports_card(&self, kit: &Kit) -> Node<Msg> {
         let mut rows: Vec<Node<Msg>> = self.own_ports.iter().map(|d| {
             let door = *d;
             line(door.words())
                 .icon("network-wired-symbolic")
                 .key(port_key(&door))
-                .control(button("list-remove-symbolic", t!("settings-network-port-close", port = &door.words()))
+                .control(button(crate::common::icons::REMOVE_ICON, t!("settings-network-port-close", port = &door.words()))
                     .on_press(on::<Blocking>(move |me, k| me.close_port(k, door))))
                 .node(kit)
         }).collect();
@@ -47,7 +46,6 @@ impl Blocking {
             .width(Length::Fill);
         let kinds = vec![t!("settings-network-port-tcp").to_string(), t!("settings-network-port-udp").to_string(),
                          t!("settings-network-port-both").to_string()];
-
         let proto = dropdown_beside("network:ports:protocol", kinds, Some(self.port_proto), t!("settings-network-port-protocol"), 0.0,
                                     |i| on::<Blocking>(move |me, _| me.port_proto = i));
         rows.push(line(t!("settings-network-port-add"))

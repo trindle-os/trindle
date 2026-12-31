@@ -1,24 +1,22 @@
-//! The first thing run in an app's box: it starts the app at the first process number of the box's band (bus.rs).
+//! The first thing run in an app's box.
 
 use std::sync::atomic::{AtomicI32, Ordering};
 
 pub const STARTER: &str = "trindle-box-start";
 pub const INSIDE_AT: &str = "/run/trindle-box-start";
 
-const LIBS_AT: &str = "/run/trindle-box-libs";
+pub(super) const LIBS_AT: &str = "/run/trindle-box-libs";
 
-const LIB_DIRS_MOST: usize = 8;
+pub(super) const LIB_DIRS_MOST: usize = 8;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Host {
     pub exe: String,
-
     pub loader: Option<String>,
     pub libs: Vec<String>,
 }
 
 impl Host {
-
     pub fn now(exe: String) -> Host {
         // SAFETY: getauxval only reads this process's auxiliary vector.
         let base = unsafe { libc::getauxval(libc::AT_BASE) };
@@ -35,6 +33,16 @@ impl Host {
             }
         }
         a
+    }
+
+    pub fn run(&self, at: &str) -> Vec<String> {
+        let mut c = Vec::new();
+        if let Some(loader) = &self.loader {
+            let path: Vec<String> = (0..self.libs.len()).map(|i| format!("{LIBS_AT}/{i}")).collect();
+            c.extend([format!("{LIBS_AT}/0/{loader}"), "--library-path".to_string(), path.join(":")]);
+        }
+        c.push(at.to_string());
+        c
     }
 }
 
@@ -56,13 +64,11 @@ pub fn loaded(maps: &str, base: u64) -> Option<(String, Vec<String>)> {
     (!name.is_empty() && dirs.len() <= LIB_DIRS_MOST).then(|| (name.to_string(), dirs))
 }
 
-pub fn command(first: u32, host: &Host, command: &[String]) -> Vec<String> {
-    let mut c = Vec::new();
-    if let Some(loader) = &host.loader {
-        let path: Vec<String> = (0..host.libs.len()).map(|i| format!("{LIBS_AT}/{i}")).collect();
-        c.extend([format!("{LIBS_AT}/0/{loader}"), "--library-path".to_string(), path.join(":")]);
-    }
-    c.extend([INSIDE_AT.to_string(), first.to_string(), "--".to_string()]);
+pub fn command(first: u32, host: &Host, again: Option<i32>, command: &[String]) -> Vec<String> {
+    let mut c = host.run(INSIDE_AT);
+    c.push(first.to_string());
+    c.extend(again.map(|fd| fd.to_string()));
+    c.push("--".to_string());
     c.extend(command.iter().cloned());
     c
 }
@@ -80,12 +86,17 @@ extern "C" fn pass_on(sig: libc::c_int) {
 }
 
 pub fn main(args: &[String]) -> i32 {
-    let (Some(first), Some("--"), Some(program)) = (args.get(1).and_then(|f| f.parse::<u32>().ok()), args.get(2).map(String::as_str), args.get(3)) else {
-        eprintln!("{STARTER}: FIRST -- COMMAND...");
+    let (own, command) = args.split_at(args.iter().position(|a| a == "--").unwrap_or(args.len()));
+    let first = own.get(1).filter(|_| own.len() <= 3).and_then(|f| f.parse::<u32>().ok());
+    let (Some(first), [_, program, words @ ..]) = (first, command) else {
+        eprintln!("{STARTER}: FIRST [AGAIN] -- COMMAND...");
         return 1;
     };
+    let again = own.get(2).and_then(|fd| fd.parse().ok()).and_then(super::again::own_end);
+    let mut command = std::process::Command::new(program);
+    super::lists::make(&mut command);
     use_up_to(first);
-    let mut child = match std::process::Command::new(program).args(&args[4..]).spawn() {
+    let mut child = match command.args(words).spawn() {
         Ok(c) => c,
         Err(e) => {
             eprintln!("{STARTER}: {program}: {e}");
@@ -93,12 +104,17 @@ pub fn main(args: &[String]) -> i32 {
         }
     };
     APP.store(child.id() as i32, Ordering::Relaxed);
+    if let Some(end) = again {
+        super::again::take_all(end, &command);
+    }
     for sig in PASSED {
         // SAFETY: the handler only reads an atomic and calls kill.
         unsafe { libc::signal(sig, pass_on as *const () as libc::sighandler_t) };
     }
     use std::os::unix::process::ExitStatusExt;
-    match child.wait() {
+    let ended = child.wait();
+    super::again::ending();
+    match ended {
         Ok(s) => s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0)),
         Err(_) => 1,
     }
@@ -123,15 +139,19 @@ pub fn use_up_to(first: u32) {
     }
 }
 
-/// # Safety
-/// `argv` holds `argc` nul-ended strings, as glibc gives an `.init_array` function.
 #[cfg(test)]
 pub unsafe extern "C" fn as_test_program(argc: libc::c_int, argv: *const *const libc::c_char, _env: *const *const libc::c_char) {
     let args: Vec<String> = (0..argc.max(0) as usize)
         // SAFETY: glibc passes argc and argv as main gets them: argc strings, each ended by a nul.
         .map(|i| unsafe { std::ffi::CStr::from_ptr(*argv.add(i)) }.to_string_lossy().into_owned()).collect();
-    if args.first().is_some_and(|a| a.rsplit('/').next() == Some(STARTER)) {
-        let code = main(&args);
+    let part: Option<fn(&[String]) -> i32> = match args.first().and_then(|a| a.rsplit('/').next()) {
+        Some(STARTER) => Some(main),
+        Some(super::link_road::PART) => Some(super::link_road::main),
+        Some(super::link_opener::PART) => Some(|_| super::link_opener::main()),
+        _ => None,
+    };
+    if let Some(part) = part {
+        let code = part(&args);
         // SAFETY: ends the process before the test harness runs.
         unsafe { libc::_exit(code) };
     }

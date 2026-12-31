@@ -1,7 +1,4 @@
-//! The list of programs shown with a generic icon because they have none of
-//! their own: `~/.local/share/trindle/missing-icons.txt`, one line each, the
-//! launcher id, a tab, then the name. Trindle Icons draws a proper icon for
-//! each one. A program is added once, however often it is drawn.
+//! The list of programs shown with a generic icon because they have none of their own.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -64,7 +61,6 @@ fn tidy(s: &str) -> String {
 }
 
 pub fn add_to(path: &Path, items: &[(String, String)]) -> std::io::Result<()> {
-
     let old = super::damaged::may_write(path, t!("common-unreadable-name-missing-icons"))
         .map(|()| std::fs::read_to_string(path).unwrap_or_default())?;
     let Some(text) = with(&old, items) else { return Ok(()) };

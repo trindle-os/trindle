@@ -5,13 +5,10 @@
 settings-snap-title = Schnappschüsse
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = schnappschüsse schnappschuss snapshot snapshots wiederherstellen rückgängig zurücksetzen zurückrollen sicherung backup update kaputt btrfs snapper bootmenü grub frühere versionen ältere version vorherige gelöschte datei zurückholen home kopien
+settings-snap-keywords = schnappschüsse schnappschuss snapshot snapshots wiederherstellen rückgängig zurücksetzen zurückrollen sicherung backup update kaputt btrfs snapper bootmenü grub frühere versionen ältere version vorherige gelöschte datei zurückholen home kopien persönlicher ordner täglicher versteckte punktdateien
 
-# Help line at the foot of the Snapshots page.
-settings-snap-help = Ein Schnappschuss ist eine Kopie des Systems, wie es vor und nach jeder Softwareänderung war, und immer, wenn du einen machst. Beim Wiederherstellen eines Schnappschusses ist das ganze System ab dem nächsten Neustart wieder so, wie es war. Deine eigenen Dateien bleiben unverändert, wenn dein Home-Ordner einen eigenen Teil der Festplatte hat, wie ihn der Installer von Trindle anlegt. Wenn der Computer nicht startet, wähle im Bootmenü Trindle-Schnappschüsse. Frühere Versionen hält jeden Tag eine Kopie der eigenen Dateien aller Personen vor, getrennt von den Schnappschüssen des Systems.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle hat keine Kopie gemacht, weil die Festplatte fast voll ist.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Trindle hat keinen Schnappschuss gemacht, weil die Festplatte fast voll ist.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = heute um { $time }
@@ -23,7 +20,10 @@ settings-snap-yesterday = gestern um { $time }
 settings-snap-on = am { $date }
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = Der Computer ließ sich nicht neu starten. Starte ihn stattdessen über den Ring neu.
+settings-snap-not-restart = Der Computer ließ sich nicht neu starten. Stattdessen über den Ring neu starten.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = Der Computer ließ sich nicht neu starten. Stattdessen über die Leiste neu starten.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Ein Schnappschuss wird gemacht
@@ -39,8 +39,7 @@ settings-snap-freed = Freigegeben
 settings-snap-restoring = Wird wiederhergestellt
 
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-# SAFETY: needs a human review before it ships
-settings-snap-restored = Beim nächsten Neustart ist das System so, wie es in Schnappschuss { $n } war. Was seitdem geändert wurde, wird beiseitegelegt, nicht verloren.
+settings-snap-restored = Nach dem nächsten Neustart kehrt das System zu Schnappschuss { $n } zurück. Änderungen seitdem werden beiseitegelegt, nicht gelöscht.
 
 # Said beside a snapshot while it is deleted.
 # SAFETY: needs a human review before it ships
@@ -51,65 +50,59 @@ settings-snap-deleting = Wird gelöscht
 settings-snap-deleted = Gelöscht
 
 # Said beside a setting while the administrator's password is awaited.
-# SAFETY: needs a human review before it ships
-settings-snap-waiting = Warte auf dein Passwort …
+settings-snap-waiting = Warten auf das Passwort …
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Jeden Tag wird eine Kopie gemacht
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Jeden Tag wird ein Schnappschuss gemacht
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = Keine weiteren Kopien
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = Keine weiteren Schnappschüsse
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Behalten
 
-# Said beside the earlier copies while they are cleared.
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-clearing = Wird geleert
+settings-snap-clearing = Wird gelöscht
 
-# Said beside the earlier copies once they are cleared.
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-cleared = Geleert
+settings-snap-cleared = Gelöscht
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Noch keine Kopien
-        [one] Eine Kopie
-       *[other] { $n } Kopien
+        [0] Noch keine Schnappschüsse
+        [one] Ein Schnappschuss
+       *[other] { $n } Schnappschüsse
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = Die erste wird innerhalb eines Tages gemacht.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = Sie belegen { $size }, gemessen { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Ihr Platzbedarf wird täglich gemessen.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Alle löschen
 
-# Tip of the button that clears all earlier copies, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-clear-all = Alle jetzt löschen
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Schnappschüsse des persönlichen Ordners
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Frühere Versionen
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Macht jeden Tag einen Schnappschuss des ganzen persönlichen Ordners jeder Person an diesem Computer, auch versteckter Ordner wie .config. Jeder Schnappschuss wird die gewählte Zahl von Tagen behalten und dann entfernt. Folders kann eine ältere Version jeder Datei oder eine versehentlich gelöschte Datei zurückholen: Rechtsklick darauf und Frühere Versionen wählen. Jede Person sieht nur, was sie an dem Tag sehen konnte, daher bleiben private persönliche Ordner privat. Eine Datei, die andere öffnen konnten, bleibt in diesem Schnappschuss für sie offen, bis er entfernt wird. Ein persönlicher Ordner auf einer eigenen Festplatte ist nicht enthalten. Diese Schnappschüsse sind getrennt von denen des Systems. Sie belegen Festplattenplatz: Eine gelöschte oder geänderte Datei belegt Platz, bis der letzte Schnappschuss mit ihr entfernt wird. Sie zu löschen gibt den Platz sofort für alle frei und lässt sich nicht rückgängig machen. Solange die Festplatte fast voll ist, wird kein Schnappschuss gemacht. Für jede Änderung hier ist das Passwort eines Administrators nötig.
 
-# Help text of the Earlier versions card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-earlier-about = Trindle kann jeden Tag eine Kopie der Dateien aller Personen behalten. So kannst du in Folders eine ältere Version einer Datei öffnen oder eine versehentlich gelöschte zurückholen. In einer Kopie sieht jede Person nur, was sie an dem Tag sehen konnte, darum bleiben private Home-Ordner privat. Eine Datei, die damals für andere offen war, bleibt in dieser Kopie für sie offen, bis die Kopie entfernt wird. Diese Kopien sind getrennt von den Schnappschüssen des Systems, und keine von beiden ändert die andere. Sie belegen aber Festplattenplatz. Eine Datei, die du löschst oder änderst, belegt ihren Platz weiter, bis die letzte Kopie, die sie enthält, entfernt wird. Das Leeren der Kopien gibt den Platz sofort für alle frei, und du kannst es nicht rückgängig machen. Solange die Festplatte fast voll ist, wird keine Kopie gemacht. Um etwas davon zu ändern, brauchst du das Passwort eines Administrators.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Täglicher Schnappschuss des persönlichen Ordners
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Frühere Versionen deiner Dateien behalten
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Jeder persönliche Ordner vollständig, auch versteckte Ordner, einmal am Tag. { $time } aufbewahrt.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = Gelöschte Dateien werden { $time } aufbewahrt, dann wird ihr Platz freigegeben.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Schnappschüsse behalten für
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Die Kopie jedes Tages behalten für
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Wie lange die Kopie jedes Tages behalten wird
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Aufbewahrungsdauer
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Die Schnappschüsse werden geprüft …
@@ -118,13 +111,13 @@ settings-snap-looking = Die Schnappschüsse werden geprüft …
 settings-snap-not-read = Die Schnappschüsse konnten nicht gelesen werden.
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = Du hast von Schnappschuss { $n } gestartet, darum wird nichts behalten, was du jetzt tust.
+settings-snap-started-from = Von Schnappschuss { $n } gestartet, daher wird nichts behalten, was jetzt geschieht.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-        [one] Du kannst zu { $n } Schnappschuss von { $when } zurückgehen.
-       *[other] Du kannst zu { $n } Schnappschüssen zurückgehen. Der neueste ist von { $when }.
+        [one] { $n } Schnappschuss, erstellt { $when }.
+       *[other] { $n } Schnappschüsse. Der neueste wurde { $when } erstellt.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -134,12 +127,10 @@ settings-snap-none-yet = Noch keine Schnappschüsse. Vor jeder Softwareänderung
 settings-snap-kept-until-deleted = { $what }, behalten bis zum Löschen
 
 # Tip of the button that restores the system to a snapshot, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-restore-this = Diesen Schnappschuss wiederherstellen
+settings-snap-restore-this = Schnappschuss wiederherstellen
 
 # Tip of the button that deletes a snapshot.
-# SAFETY: needs a human review before it ships
-settings-snap-delete-this = Diesen Schnappschuss löschen
+settings-snap-delete-this = Schnappschuss löschen
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = Jetzt neu starten
@@ -154,19 +145,19 @@ settings-snap-not-set-up-about = Schnappschüsse sind nicht eingerichtet. Wenn d
 settings-snap-another-kind = eine andere Art
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Schnappschüsse brauchen Btrfs. Dieser Computer nutzt { $fs }.
+settings-snap-need-btrfs = Schnappschüsse brauchen Btrfs. Das System nutzt { $fs }.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Schnappschüsse brauchen das System auf Btrfs, und dieser Computer nutzt { $fs }. Um sie zu bekommen, wähle beim Installieren von Debian Btrfs für das System.
+settings-snap-need-btrfs-about = Schnappschüsse brauchen Btrfs. Das System nutzt { $fs }. Beim Installieren von Debian Btrfs für das System wählen.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = Auf diesem Computer gibt es keine Schnappschüsse.
+settings-snap-no-snapshots = Keine Schnappschüsse
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Keine Schnappschüsse
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Keine Schnappschüsse auf diesem Computer
+settings-snap-no-snapshots-line = Keine Schnappschüsse
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Wird geladen …
@@ -177,15 +168,11 @@ settings-snap-not-read-line = Die Schnappschüsse konnten nicht gelesen werden
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Noch keine
 
-# Help text of the Snapshots card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-list-about = Mit jedem Schnappschuss kannst du das ganze System beim nächsten Neustart auf den damaligen Stand zurücksetzen. Zum Wiederherstellen oder Löschen brauchst du das Passwort eines Administrators.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
-settings-snap-take-now = Jetzt einen Schnappschuss machen
+settings-snap-take-now = Jetzt Schnappschuss machen
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Starte zuerst normal neu, um das zu tun.
+settings-snap-not-while = Zuerst normal neu starten.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -195,15 +182,10 @@ settings-snap-set-aside =
     }
 
 # Tip of the button that frees the space the set aside systems use.
-# SAFETY: needs a human review before it ships
-settings-snap-free-them = Den Platz freigeben, den sie belegen
+settings-snap-free-them = Löschen
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Einen machen
-
-# Help text of the Take one card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-take-about = Mach einen Schnappschuss, bevor du etwas ausprobierst, das du vielleicht rückgängig machen willst. Schnappschüsse, die du machst, bleiben, bis du sie löschst. Wenn du von einem Schnappschuss gestartet hast, starte zuerst normal neu, sonst wird dein neuer Schnappschuss nicht behalten. Jede Wiederherstellung legt das System beiseite, wie es kurz davor war, darum geht nichts verloren. Sind die Systemdateien gesperrt, können nur Installationen und Updates sie ändern, und von jeder gibt es einen Schnappschuss davor und danach. Um die Sperre zu ändern, brauchst du das Passwort eines Administrators.
+settings-snap-take-one = Neuer Schnappschuss
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = Von Schnappschuss { $n } gestartet
@@ -212,25 +194,18 @@ settings-snap-started-line = Von Schnappschuss { $n } gestartet
 settings-snap-nothing-kept = Änderungen bleiben nicht erhalten.
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = Deine Dateien sind auch in den Schnappschüssen
-
-# Under the Your files are in the snapshots too heading.
-settings-snap-files-back = Beim Wiederherstellen kommen auch deine Dateien zurück.
+settings-snap-files-too = Eigene Dateien in Schnappschüssen
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = Vor dem Wiederherstellen
 
 # Help text of the Before restoring card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-before-about = Weil du von einem Schnappschuss gestartet hast, wird nichts behalten, was du jetzt tust. Damit das System so bleibt, drücke in der Liste bei ihm auf „Diesen Schnappschuss wiederherstellen“ und starte dann neu. Auf diesem Computer kann der Home-Ordner Teil des Systems sein. Wenn ja, setzt das Wiederherstellen eines Schnappschusses auch deine eigenen Dateien auf den damaligen Stand zurück, kopiere darum zuerst alles Neue an einen sicheren Ort.
-
-
+settings-snap-before-about = Von einem Schnappschuss gestartet, daher wird nichts behalten, was jetzt geschieht. Um das System so zu behalten, in der Liste daneben auf „Schnappschuss wiederherstellen“ klicken und dann neu starten. Der Home-Ordner kann Teil des Systems sein. In dem Fall setzt das Wiederherstellen auch eigene Dateien auf den damaligen Stand zurück, daher zuerst alles Neue an einen sicheren Ort kopieren.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = Systemdateien gesperrt
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Nur Installationen und Updates entsperren sie.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Gesperrt

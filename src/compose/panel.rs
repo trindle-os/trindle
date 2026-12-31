@@ -1,4 +1,11 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What Trindle's panel sees of the windows and workspaces, and what it can
+//! ask for: bring a window forward, minimise or restore it, maximise it,
+//! make it fill the screen, close it, or go to another workspace.
+//!
+//! A minimised window, and a window on a workspace that is not showing, is
+//! simply taken off the screen and remembered with where it stood, so it
+//! comes back to the same place.
 
 use std::cell::Cell;
 
@@ -21,6 +28,7 @@ use tracing::{debug, warn};
 use crate::{
     focus::KeyboardFocusTarget,
     protocols::{
+        layouts::{self, LayoutsHandler, LayoutsState},
         workspaces::{self, WorkspacesHandler, WorkspacesState},
         windows::{self, Change, WindowInfo, WindowsHandler, WindowsState},
     },
@@ -29,7 +37,6 @@ use crate::{
 };
 
 const FORCE_AFTER: std::time::Duration = std::time::Duration::from_secs(4);
-
 const FORCE_UNTIL: std::time::Duration = std::time::Duration::from_secs(120);
 
 fn ours(pid: u32) -> bool {
@@ -79,6 +86,46 @@ pub type PutAway = (WindowElement, Point<i32, Logical>);
 
 struct OnWorkspace(Cell<usize>);
 
+struct WantsAttention(Cell<bool>);
+
+pub(crate) fn wants_attention(asked: bool, active: bool) -> bool {
+    asked && !active
+}
+
+pub(crate) fn asked_attention(window: &WindowElement) -> bool {
+    window.user_data().get::<WantsAttention>().is_some_and(|a| a.0.get())
+}
+
+struct NotChosen(Cell<bool>);
+
+pub(crate) fn not_chosen_yet(window: &WindowElement) {
+    window.user_data().insert_if_missing(|| NotChosen(Cell::new(false)));
+    if let Some(n) = window.user_data().get::<NotChosen>() {
+        n.0.set(true);
+    }
+}
+
+fn marked(data: &smithay::utils::user_data::UserDataMap) -> bool {
+    data.get::<NotChosen>().is_some_and(|n| n.0.get())
+}
+
+pub(crate) fn chosen(window: &WindowElement) -> bool {
+    !marked(window.user_data())
+}
+
+pub(crate) fn may_have_keys(target: &KeyboardFocusTarget) -> bool {
+    match target {
+        KeyboardFocusTarget::Window(w) => !marked(w.user_data()),
+        _ => true,
+    }
+}
+
+pub(crate) fn chosen_now(window: &WindowElement) {
+    if let Some(n) = window.user_data().get::<NotChosen>() {
+        n.0.set(false);
+    }
+}
+
 fn is_own(window: &WindowElement) -> bool {
     window.0.x11_surface().is_none_or(|x11| !x11.is_override_redirect())
 }
@@ -93,8 +140,7 @@ fn has_picture(window: &WindowElement) -> bool {
     })
 }
 
-fn describe(window: &WindowElement, active: bool, minimized: bool, outputs: Vec<Output>) -> Option<WindowInfo> {
-
+pub(crate) fn describe(window: &WindowElement, active: bool, minimized: bool, outputs: Vec<Output>) -> Option<WindowInfo> {
     let surface = window.wl_surface()?.into_owned();
     let (title, app_id, maximized, fullscreen, parent) = match window.0.underlying_surface() {
         WindowSurface::Wayland(t) => {
@@ -118,13 +164,14 @@ fn describe(window: &WindowElement, active: bool, minimized: bool, outputs: Vec<
             )
         }
         WindowSurface::X11(x11) => {
-
             let class = Some(x11.class()).filter(|c| !c.is_empty()).unwrap_or_else(|| x11.instance());
             (x11.title(), class, x11.is_maximized(), x11.is_fullscreen(), None)
         }
     };
     let title = crate::shell::ssd::capped_title(title);
-    Some(WindowInfo { surface, title, app_id, active, minimized, maximized, fullscreen, outputs, parent })
+    let desktop = window.user_data().get::<OnWorkspace>().map_or(0, |w| w.0.get());
+    let attention = wants_attention(asked_attention(window), active);
+    Some(WindowInfo { surface, title, app_id, active, minimized, maximized, fullscreen, attention, outputs, parent, desktop })
 }
 
 pub fn capture_size(window: &WindowElement, scale: f64) -> smithay::utils::Size<i32, smithay::utils::Physical> {
@@ -134,7 +181,6 @@ pub fn capture_size(window: &WindowElement, scale: f64) -> smithay::utils::Size<
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     fn force_close(&mut self, window: &WindowElement) {
         use smithay::reexports::wayland_server::Resource;
         let ended = match window.0.underlying_surface() {
@@ -146,7 +192,6 @@ impl<BackendData: Backend> Compose<BackendData> {
                 }
                 let pid = client.get_credentials(&self.display_handle).ok().map(|c| c.pid as u32);
                 let ended = pid.is_some_and(ours) && data.pidfd.as_ref().is_some_and(|pidfd| crate::peer::signal(pidfd, libc::SIGKILL));
-
                 self.display_handle.backend_handle().kill_client(client.id(),
                     smithay::reexports::wayland_server::backend::DisconnectReason::ConnectionClosed);
                 ended
@@ -165,7 +210,6 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     pub fn refresh_panel(&mut self) {
-
         self.minimized.retain(|(w, _)| w.alive());
         self.hidden.retain(|(w, _)| w.alive());
         self.refocus_if_lost();
@@ -177,6 +221,7 @@ impl<BackendData: Backend> Compose<BackendData> {
             if windows != self.panel_told {
                 self.refresh_toplevel_list(&windows);
                 windows::refresh(self, windows.clone());
+                self.tell_boxes_shown();
                 self.panel_told = windows;
             }
         }
@@ -184,11 +229,26 @@ impl<BackendData: Backend> Compose<BackendData> {
 
         let (count, showing) = (self.workspaces, self.active_workspace);
         workspaces::refresh(self, count, showing);
+        self.refresh_layouts();
+    }
+
+    fn refresh_layouts(&mut self) {
+        let Some(keyboard) = self.seat.get_keyboard() else { return };
+        let mut told = self.layouts_state.told.take();
+        let changed = keyboard.with_xkb_state(self, |ctx| {
+            let xkb = ctx.xkb().lock().unwrap();
+            let typing = xkb.active_layout().0;
+            if layouts::same(told.as_ref(), xkb.layouts().map(|l| xkb.layout_name(l)), typing) {
+                return false;
+            }
+            told = Some((xkb.layouts().map(|l| xkb.layout_name(l).to_string()).collect(), typing));
+            true
+        });
+        layouts::refresh(self, told, changed);
     }
 
     fn toplevel_infos(&self) -> Vec<WindowInfo> {
         let showing: Vec<&WindowElement> = self.space.elements().filter(|w| is_listed(w)).collect();
-
         let top = showing.last().copied();
         let mut infos: Vec<WindowInfo> = showing
             .iter()
@@ -273,11 +333,11 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     pub fn window_scale(&self, window: &WindowElement) -> f64 {
-        self.space
-            .outputs_for_element(window)
-            .first()
-            .cloned()
-            .or_else(|| self.output_at(self.window_place(window)))
+        if self.space.outputs_for_element(window).is_empty() {
+            self.output_at(self.window_place(window))
+        } else {
+            self.screen_of(window)
+        }
             .map(|o| o.current_scale().fractional_scale())
             .unwrap_or(1.0)
     }
@@ -319,7 +379,21 @@ impl<BackendData: Backend> Compose<BackendData> {
         window.user_data().get::<OnWorkspace>().map_or(0, |w| w.0.get())
     }
 
-    fn find_window(&self, surface: &WlSurface) -> Option<WindowElement> {
+    pub fn ask_attention(&mut self, surface: &WlSurface) {
+        if let Some(window) = self.find_window(surface) {
+            self.ask_attention_of(&window);
+        }
+    }
+
+    pub(crate) fn ask_attention_of(&mut self, window: &WindowElement) {
+        window.user_data().insert_if_missing(|| WantsAttention(Cell::new(false)));
+        if let Some(a) = window.user_data().get::<WantsAttention>() {
+            a.0.set(true);
+        }
+        self.panel_stale = true;
+    }
+
+    pub(crate) fn find_window(&self, surface: &WlSurface) -> Option<WindowElement> {
         self.window_for_surface(surface).or_else(|| {
             self.minimized
                 .iter()
@@ -341,7 +415,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             }
         }
         self.space.unmap_elem(window);
-
         match window.0.underlying_surface() {
             WindowSurface::Wayland(t) => {
                 t.with_pending_state(|s| s.states.unset(xdg_toplevel::State::Activated));
@@ -367,7 +440,7 @@ impl<BackendData: Backend> Compose<BackendData> {
 
     pub(crate) fn bring_back(&mut self, window: WindowElement, loc: Point<i32, Logical>) {
         self.space.map_element(window.clone(), loc, false);
-        if window.is_fullscreen() {
+        if window.fullscreen_to_come() {
             if let Some(output) = self.output_at(loc) {
                 output.user_data().get_or_insert(FullscreenSurface::default).set(window);
             }
@@ -388,14 +461,25 @@ impl<BackendData: Backend> Compose<BackendData> {
 
     pub fn focus_window(&mut self, window: &WindowElement) {
         if self.is_locked() {
-            self.focus_after_unlock(window.clone().into());
+            if chosen(window) {
+                self.focus_after_unlock(window.clone().into());
+            }
             return;
         }
-
         if self.the_modal().is_some() {
             return;
         }
+        if self.is_menu_of_the_program_in_use(window) {
+            return;
+        }
+        if !chosen(window) {
+            self.forward_without_keys(window);
+            return;
+        }
         self.window_before_panel = None;
+        if let Some(a) = window.user_data().get::<WantsAttention>() {
+            a.0.set(false);
+        }
         self.space.raise_element(window, true);
         if let Some(x11) = window.0.x11_surface() {
             self.raise_x11(x11);
@@ -404,7 +488,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             }
         }
         self.fill_follows_front(window);
-
         for dialog in crate::shell::dialogs_of(&self.space, window) {
             self.space.raise_element(&dialog, false);
             if let Some(x11) = dialog.0.x11_surface() {
@@ -412,7 +495,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             }
         }
         self.keep_on_top();
-
         for w in self.space.elements() {
             if let WindowSurface::Wayland(t) = w.0.underlying_surface() {
                 if t.is_initial_configure_sent() {
@@ -425,8 +507,13 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
+    fn screens_under(&self, window: &WindowElement) -> Vec<Output> {
+        let Some(area) = self.space.element_geometry(window) else { return Vec::new() };
+        self.space.outputs().filter(|o| self.space.output_geometry(o).is_some_and(|g| g.overlaps(area))).cloned().collect()
+    }
+
     fn fill_follows_front(&mut self, window: &WindowElement) {
-        let on = self.space.outputs_for_element(window);
+        let on = self.screens_under(window);
         for output in &on {
             let Some(slot) = output.user_data().get::<FullscreenSurface>() else { continue };
             if slot.get().is_some_and(|f| &f != window) {
@@ -434,21 +521,62 @@ impl<BackendData: Backend> Compose<BackendData> {
                 self.backend_data.reset_buffers(output);
             }
         }
-        if window.is_fullscreen() {
+        if window.fullscreen_to_come() {
             if let Some(output) = on.first() {
                 output.user_data().get_or_insert(FullscreenSurface::default).set(window.clone());
             }
         }
     }
 
-    pub(crate) fn opens_behind_full_screen(&self, window: &WindowElement) -> bool {
+    pub(crate) fn opens_behind(&self, window: &WindowElement) -> bool {
+        self.question_window_has_keys(window) || self.opens_behind_full_screen(window)
+    }
+
+    pub(crate) fn started_unasked(&self, window: &WindowElement) -> bool {
+        let client = window.wl_surface().and_then(|s| self.display_handle.get_client(smithay::reexports::wayland_server::Resource::id(&*s)).ok());
+        client.is_some_and(|c| c.get_data::<crate::state::ClientState>().is_some_and(|s| s.unasked))
+    }
+
+    pub(crate) fn started_forward(&self, window: &WindowElement) -> bool {
+        let client = window.wl_surface().and_then(|s| self.display_handle.get_client(smithay::reexports::wayland_server::Resource::id(&*s)).ok());
+        client.is_some_and(|c| c.get_data::<crate::state::ClientState>().is_some_and(|s| s.forward))
+    }
+
+    pub(crate) fn choose_window(&mut self, window: &WindowElement) {
+        if self.ring.by_hand {
+            chosen_now(window);
+        }
+        self.focus_window(window);
+    }
+
+    pub(crate) fn forward_without_keys(&mut self, window: &WindowElement) {
+        use smithay::desktop::space::SpaceElement;
+        not_chosen_yet(window);
+        let in_use = self.focused_window().filter(|w| w != window);
+        self.space.raise_element(window, false);
+        if let Some(x11) = window.0.x11_surface() {
+            self.raise_x11(x11);
+        }
+        window.set_activate(false);
+        if let Some(in_use) = in_use {
+            in_use.set_activate(true);
+        }
+        self.keep_on_top();
+    }
+
+    pub(crate) fn question_window_has_keys(&self, window: &WindowElement) -> bool {
+        let question = |w: &WindowElement| w.wl_surface().is_some_and(|s| crate::trusted::window_kept_for_the_person(&s));
+        !question(window) && self.focused_window().is_some_and(|w| &w != window && question(&w))
+    }
+
+    fn opens_behind_full_screen(&self, window: &WindowElement) -> bool {
         let program = |w: &WindowElement| match w.0.underlying_surface() {
             WindowSurface::Wayland(t) => {
                 self.display_handle.get_client(smithay::reexports::wayland_server::Resource::id(t.wl_surface())).ok().map(|c| c.id())
             }
             WindowSurface::X11(_) => None,
         };
-        self.space.outputs_for_element(window).iter().any(|o| {
+        self.screens_under(window).iter().any(|o| {
             o.user_data()
                 .get::<FullscreenSurface>()
                 .and_then(|f| f.get())
@@ -457,7 +585,7 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     pub fn focus_topmost(&mut self) {
-        let top = self.space.elements().rev().find(|w| is_listed(w)).cloned();
+        let top = self.space.elements().rev().find(|w| is_listed(w) && chosen(w)).cloned();
         match top {
             Some(window) => self.focus_window(&window),
             None if self.is_locked() => {}
@@ -474,8 +602,7 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     fn tab_for(&self, window: &WindowElement) -> Option<Point<f64, Logical>> {
-        let output = self.space.outputs_for_element(window).into_iter().next()
-            .or_else(|| self.space.outputs().next().cloned())?;
+        let output = self.screen_of(window)?;
         let geo = self.space.output_geometry(&output)?;
         Some(crate::animate::tab_point(geo))
     }
@@ -525,14 +652,15 @@ impl<BackendData: Backend> Compose<BackendData> {
         if index >= self.workspaces || index == self.active_workspace {
             return;
         }
-
         let leaving: Vec<WindowElement> = self
             .space
             .elements()
             .filter(|w| is_own(w) && self.workspace_of(w) != index)
             .cloned()
             .collect();
+        let forward = index > self.active_workspace;
         for window in leaving {
+            crate::animate::sliding_out(&window, forward);
             if let Some(loc) = self.put_away(&window, false) {
                 self.hidden.push((window, loc));
             }
@@ -543,14 +671,53 @@ impl<BackendData: Backend> Compose<BackendData> {
             std::mem::take(&mut self.hidden).into_iter().partition(|(w, _)| self.workspace_of(w) == index);
         self.hidden = others;
         for (window, loc) in back {
+            crate::animate::sliding_in(&window, forward);
             self.bring_back(window, loc);
         }
         self.focus_topmost();
+        crate::level::show_desktop(index, self.workspaces);
+    }
+
+    pub fn step_desktop(&mut self, forward: bool, window: Option<WindowElement>) {
+        let to = crate::desktops::step(self.active_workspace, self.workspaces, forward);
+        if let Some(surface) = window.as_ref().and_then(|w| w.wl_surface().map(|s| s.into_owned())) {
+            self.move_to_desktop(&surface, to);
+        }
+        self.go_to_workspace(to);
+        if let Some(w) = window.filter(|w| self.space.elements().any(|e| e == w)) {
+            crate::animate::holds_still(&w);
+            self.focus_window(&w);
+        }
+        crate::level::show_desktop(self.active_workspace, self.workspaces);
+    }
+
+    pub fn move_to_desktop(&mut self, surface: &WlSurface, index: usize) {
+        let Some(window) = self.find_window(surface) else { return };
+        if index >= self.workspaces || self.workspace_of(&window) == index {
+            return;
+        }
+        if let Some(on) = window.user_data().get::<OnWorkspace>() {
+            on.0.set(index);
+        }
+        self.panel_stale = true;
+        let showing = self.space.elements().any(|e| e == &window);
+        let forward = index > self.active_workspace;
+        if showing && index != self.active_workspace {
+            crate::animate::sliding_out(&window, forward);
+            if let Some(loc) = self.put_away(&window, true) {
+                self.hidden.push((window, loc));
+            }
+        } else if index == self.active_workspace {
+            if let Some(i) = self.hidden.iter().position(|(w, _)| w == &window) {
+                let (window, loc) = self.hidden.remove(i);
+                crate::animate::sliding_in(&window, !forward);
+                self.bring_back(window, loc);
+            }
+        }
     }
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub fn set_workspace_count(&mut self, count: usize) {
         let count = count.max(1);
         if count == self.workspaces {
@@ -588,14 +755,12 @@ impl<BackendData: Backend> WindowsHandler for Compose<BackendData> {
     }
 
     fn raise_window(&mut self, wl_surface: WlSurface) {
-        let Some(window) = self.find_window(&wl_surface) else { return };
-        let workspace = self.workspace_of(&window);
-        self.go_to_workspace(workspace);
-        if let Some(i) = self.minimized.iter().position(|(w, _)| w == &window) {
-            let (window, loc) = self.minimized.remove(i);
-            self.bring_back(window, loc);
-        }
-        self.focus_window(&window);
+        self.bring_forward(&wl_surface, false);
+    }
+
+    fn choose_window_at(&mut self, wl_surface: WlSurface, serial: u32, by: &smithay::reexports::wayland_server::Client) {
+        let chosen = crate::trusted::is_own_program(by) && self.own_press_state.spend_on_bar(serial);
+        self.bring_forward(&wl_surface, chosen);
     }
 
     fn close_or_force(&mut self, wl_surface: WlSurface) {
@@ -620,6 +785,10 @@ impl<BackendData: Backend> WindowsHandler for Compose<BackendData> {
         }
     }
 
+    fn move_window_to_desktop(&mut self, wl_surface: WlSurface, index: usize) {
+        self.move_to_desktop(&wl_surface, index);
+    }
+
     fn change_window(&mut self, wl_surface: WlSurface, change: Change, on: bool) {
         match change {
             Change::Minimized => self.set_window_minimized(&wl_surface, on),
@@ -630,6 +799,19 @@ impl<BackendData: Backend> WindowsHandler for Compose<BackendData> {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
+    pub(crate) fn bring_forward(&mut self, wl_surface: &WlSurface, chosen: bool) {
+        let Some(window) = self.find_window(wl_surface) else { return };
+        if chosen {
+            chosen_now(&window);
+        }
+        let workspace = self.workspace_of(&window);
+        self.go_to_workspace(workspace);
+        if let Some(i) = self.minimized.iter().position(|(w, _)| w == &window) {
+            let (window, loc) = self.minimized.remove(i);
+            self.bring_back(window, loc);
+        }
+        self.focus_window(&window);
+    }
 
     fn maximize_window(&mut self, wl_surface: &WlSurface, maximized: bool) {
         let Some(window) = self.window_for_surface(wl_surface) else {
@@ -649,7 +831,7 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
-    fn fullscreen_window(&mut self, wl_surface: &WlSurface, fullscreen: bool) {
+    pub(crate) fn fullscreen_window(&mut self, wl_surface: &WlSurface, fullscreen: bool) {
         let Some(window) = self.window_for_surface(wl_surface) else {
             debug!("full screen asked for a window that is not showing; ignored");
             return;
@@ -657,7 +839,6 @@ impl<BackendData: Backend> Compose<BackendData> {
         match window.0.underlying_surface() {
             WindowSurface::Wayland(t) if fullscreen => XdgShellHandler::fullscreen_request(self, t.clone(), None),
             WindowSurface::Wayland(t) => XdgShellHandler::unfullscreen_request(self, t.clone()),
-
             WindowSurface::X11(x11) => {
                 if let Some(xwm) = x11.xwm_id() {
                     if fullscreen {
@@ -683,11 +864,30 @@ impl<BackendData: Backend> WorkspacesHandler for Compose<BackendData> {
     }
 }
 
+impl<BackendData: Backend> LayoutsHandler for Compose<BackendData> {
+    fn layouts_state(&mut self) -> &mut LayoutsState {
+        &mut self.layouts_state
+    }
+
+    fn next_layout_asked(&mut self) {
+        if let Some(keyboard) = self.seat.get_keyboard() {
+            keyboard.with_xkb_state(self, |mut ctx| ctx.cycle_next_layout());
+        }
+    }
+}
+
+crate::delegate_layouts!(@<BackendData: Backend + 'static> Compose<BackendData>);
 crate::delegate_windows!(@<BackendData: Backend + 'static> Compose<BackendData>);
 crate::delegate_workspaces!(@<BackendData: Backend + 'static> Compose<BackendData>);
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_window_wants_attention_only_while_it_is_not_the_active_one() {
+        assert!(super::wants_attention(true, false));
+        assert!(!super::wants_attention(true, true), "once in front it stops asking");
+        assert!(!super::wants_attention(false, false));
+    }
 
     #[test]
     fn force_close_holds_the_program_the_server_still_names() {

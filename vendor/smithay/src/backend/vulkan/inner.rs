@@ -13,7 +13,6 @@ pub struct InstanceInner {
     pub debug_state: Option<DebugState>,
     pub span: tracing::Span,
 
-    /// Enabled instance extensions.
     pub enabled_extensions: Vec<&'static CStr>,
 }
 
@@ -49,13 +48,8 @@ impl Drop for InstanceInner {
             None
         };
 
-        // Users of `Instance` are responsible for compliance with `VUID-vkDestroyInstance-instance-00629`.
-
-        // SAFETY (Host Synchronization): InstanceInner is always stored in an Arc, therefore destruction is
-        // synchronized (since the inner value of an Arc is always dropped on a single thread).
         unsafe { self.instance.destroy_instance(None) };
 
-        // Now that the instance has been destroyed, we can destroy the span.
         drop(span);
     }
 }

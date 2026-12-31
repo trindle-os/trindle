@@ -67,10 +67,10 @@ store-upd-firmware-restart = Перезагрузите компьютер, чт
 store-upd-checking = Проверка обновлений.
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = Обновляется { $name }. Пока идёт установка, можно продолжать работу.
+store-upd-updating-one = Обновляется { $name }.
 
 # Headline while all the updates go in.
-store-upd-installing-all = Устанавливаются обновления. Пока идёт установка, можно продолжать работу.
+store-upd-installing-all = Устанавливаются обновления.
 
 # Headline when the updates are in and the computer must start again.
 # SAFETY: needs a human review before it ships
@@ -80,13 +80,13 @@ store-upd-restart = Перезагрузите компьютер, чтобы з
 store-upd-gone-in-restart = Перезагрузите компьютер, чтобы завершить установку.
 
 # Added to the headline with no internet.
-store-upd-no-more = Этот компьютер не подключён к интернету, поэтому Trindle не может искать новые обновления.
+store-upd-no-more = Нет подключения к интернету, поэтому Trindle не может искать новые обновления.
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = Готовых обновлений нет
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle не знает ни об одном ожидающем обновлении. Пока компьютер не подключён к интернету, он не может искать новые.
+store-upd-nothing-known = Ожидающих обновлений не известно. Нет подключения к интернету, поэтому Trindle не может искать новые.
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = приложений
@@ -113,7 +113,7 @@ store-upd-not-checked = Без интернета проверить нельз�
 store-upd-too-long = Проверка заняла слишком много времени.
 
 # Tip of the round button that checks again.
-store-upd-check-again = Проверить снова
+store-upd-check-again = Проверить обновления
 
 # Main button while the check runs.
 store-upd-checking-main = Проверка
@@ -135,6 +135,15 @@ store-upd-install-n =
 store-upd-restart-now = Перезагрузить сейчас
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = Напомнить позже
+store-upd-remind-none = Нет
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [one] Напоминание через { $n } час.
+        [few] Напоминание через { $n } часа.
+        [many] Напоминание через { $n } часов.
+       *[other] Напоминание через { $n } часа.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = Не удалось сохранить напоминание: { $why }.
 # One answer in the Remind me later box.
@@ -185,17 +194,9 @@ store-upd-from = Источник: { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = Общая часть, источник: { $from }
 
-# Note under the Apps card.
-store-upd-yours-alone = Эти приложения только для вас, поэтому обновляются без пароля. Обновление приложения также устанавливает общие части, которые ему нужны.
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = Отложенное обновление остаётся на текущей версии. При установке всех обновлений оно пропускается, здесь и в кольце, пока вы снова не разрешите обновления.
-
 # Heading of the Apps card.
 store-upd-card-apps = Приложения
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = Все плагины обновлены.
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -219,13 +220,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = Плагины
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = Ничего не отложено.
+store-upd-nothing-held = Ничего не отложено
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = Не отложено
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = Когда вы снова разрешите обновления, оно будет установлено вместе с остальными, здесь и в кольце.
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = Микропрограмма устройства
@@ -239,41 +237,29 @@ store-upd-card-held = Отложено
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } до { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [one] { $n } обновление, которое устанавливается само по себе
-        [few] { $n } обновления, которые устанавливаются вместе
-        [many] { $n } обновлений, которые устанавливаются вместе
-       *[other] { $n } обновления, которые устанавливаются вместе
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Показано обновлений Debian: { $shown } из { $total }.
+store-upd-debian-showing = Показано обновлений Debian: { $shown } из { $total }
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = На этом компьютере установлен Trindle { $version }.
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = Обновления безопасности
 
 # On the security card: its state.
 store-upd-security-on = Включены, каждый день
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = Отсрочка обновления никогда не останавливает обновления безопасности.
+store-upd-card-auto = Автообновление
+store-upd-auto-off = Выкл.
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = На этом компьютере нет средства обновления микропрограмм.
+store-upd-fw-none = Нет средства обновления микропрограмм
 
 # Firmware card: restart to finish.
 store-upd-fw-restart = Перезагрузите, чтобы завершить
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = Версия { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = Новая микропрограмма устанавливается при перезагрузке компьютера.
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = Установите fwupd, чтобы обновлять микропрограммы.
@@ -286,6 +272,7 @@ store-upd-fw-no-list = fwupd не удалось получить свежий �
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Не удалось подключиться к Flathub.
+store-upd-no-plugin-catalogue = Не удалось подключиться к каталогу плагинов.
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle не удалось получить списки Debian.
@@ -300,10 +287,10 @@ store-upd-not-held-list = Trindle не смог отложить обновле�
 store-upd-not-released-list = Trindle не смог снова разрешить обновления, потому что не удалось сохранить список отложенных обновлений: { $why }.
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = Отложено в «Приложениях», но Trindle не смог изменить это во Flatpak. Другая программа, обновляющая приложения, всё равно может установить его.
+store-upd-held-not-told = Отложено в «Приложениях», но Trindle не удалось изменить это во Flatpak. Другая программа обновления приложений всё равно может его установить.
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Обновления снова разрешены в «Приложениях», но Trindle не смог изменить это во Flatpak, поэтому Flatpak может по-прежнему пропускать это приложение. Отложите его, затем снова разрешите обновления.
+store-upd-released-not-told = Обновления снова разрешены в «Приложениях», но Trindle не удалось изменить это во Flatpak, поэтому Flatpak может по-прежнему его пропускать. Отложите его, затем снова разрешите обновления.
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak сообщил: { $why }
@@ -337,4 +324,3 @@ store-upd-stopped-all = Остановлено. Установите снова,
 
 # Note under the Apps card.
 store-upd-steam-restarts = Steam перезапустится, когда не будет запущена ни одна игра.
-

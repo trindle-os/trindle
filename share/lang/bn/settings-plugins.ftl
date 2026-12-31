@@ -2,20 +2,16 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # Name of the Your plugins page, in the page list and as its heading.
-settings-plugins-title = আপনার প্লাগইন
+settings-plugins-title = প্লাগইন
 
 # Words people may search for to find the Your plugins page, separated by spaces.
 settings-plugins-keywords = প্লাগইন অ্যাড-অন এক্সটেনশন ইনস্টল করা সরান সেটিংস plugins add-ons extensions installed remove settings
-
-# Help line at the foot of the Your plugins page.
-# SAFETY: needs a human review before it ships
-settings-plugins-help = প্লাগইন Trindle-এ কিছু যোগ করে। একটি প্লাগইন রিংয়ে আইকন, এখানে সেটিংস, বিজ্ঞপ্তি, বা লগইনের সময় শুরু হওয়া কিছু যোগ করতে পারে। প্রতিটি প্লাগইন নিজের আলাদা বাক্সে চলে এবং Permissions-এ আপনি অনুমতি না দিলে কিছুই ব্যবহার করতে পারে না। পাতার শিরোনামের পাশের বোতামটি Permissions খোলে। কোনো প্লাগইন সরাতে তার কার্ডের বিনে দুইবার চাপুন।
 
 # Red words when the window that asks what a plugin may use could not be opened.
 settings-plugins-window-failed = Trindle প্লাগইনটি কী ব্যবহার করতে পারে তা জিজ্ঞেস করার জানালা খুলতে পারেনি।
 
 # Under About it: the plugin's version number is { $v }.
-settings-plugins-version = সংস্করণ { $v }।
+settings-plugins-version = সংস্করণ { $v }
 
 # Under About it when the plugin is allowed all it asks: the version is { $v } and { $settled } says what is allowed.
 settings-plugins-version-settled = সংস্করণ { $v }। { $settled }
@@ -24,22 +20,20 @@ settings-plugins-version-settled = সংস্করণ { $v }। { $settled }
 settings-plugins-asks-nothing = { $name } কিছুই চায় না, তাই এটি নিজের আলাদা বাক্সে চলে, কোনো অনুমতি ছাড়াই।
 
 # Help text of a plugin's card: its name is { $name }, { $list } is what it asks for, { $allowed } of { $asks } are allowed.
-# SAFETY: needs a human review before it ships
 settings-plugins-asks-for =
     { $asks ->
-        [one] { $name } চায় { $list }। আপনি { $asks }টির মধ্যে { $allowed }টি অনুমোদন করেছেন। এটি নিজের আলাদা বাক্সে চলে, শুধু আপনার দেওয়া অনুমতি নিয়ে।
-       *[other] { $name } চায় { $list }। আপনি { $asks }টির মধ্যে { $allowed }টি অনুমোদন করেছেন। এটি নিজের আলাদা বাক্সে চলে, শুধু আপনার দেওয়া অনুমতি নিয়ে।
+        [one] { $name } চায় { $list }। { $asks }টির মধ্যে { $allowed }টি অনুমোদিত।
+       *[other] { $name } চায় { $list }। { $asks }টির মধ্যে { $allowed }টি অনুমোদিত।
     }
 
 # Heading of the line about a plugin on its card.
 settings-plugins-about-it = সম্পর্কে
 
 # Tip of the button that changes what a plugin may use.
-settings-plugins-change = এটি কী ব্যবহার করতে পারে তা বদলান
+settings-plugins-change = অনুমতি বদলান
 
 # Tip of the button that removes a plugin.
-# SAFETY: needs a human review before it ships
-settings-plugins-remove = এই প্লাগইন সরান
+settings-plugins-remove = প্লাগইন আনইনস্টল করুন
 
 # Red words when a plugin could not be removed.
 settings-plugins-not-removed = এটি সরানো যায়নি।
@@ -48,7 +42,7 @@ settings-plugins-not-removed = এটি সরানো যায়নি।
 settings-plugins-type-here = এখানে লিখুন
 
 # Note on a plugin's card when the plugin has no settings: its name is { $name }.
-settings-plugins-no-settings = { $name }-এর নিজস্ব কোনো সেটিংস নেই।
+settings-plugins-no-settings = { $name }-এর কোনো সেটিংস নেই।
 
 # Note on a plugin's card when none of its settings show now: its name is { $name }.
 settings-plugins-no-settings-now = এই মুহূর্তে { $name }-এর দেখানোর মতো কোনো সেটিংস নেই।
@@ -62,7 +56,7 @@ settings-plugins-installed =
     }
 
 # Heading of the card shown when no plugin is installed.
-settings-plugins-group = প্লাগইন
+settings-plugins-group = ইনস্টল করা
 
 # Heading of the line shown when no plugin is installed.
 settings-plugins-none = কিছু ইনস্টল করা নেই
@@ -78,7 +72,7 @@ settings-plugins-rows-asking = { $name }-কে জিজ্ঞাসা কর�
 settings-plugins-rows-silent = { $name } সাড়া দিচ্ছে না। এর সেবা হয়তো বন্ধ হয়ে গেছে।
 
 # Said beside a row after the plugin kept the change.
-settings-plugins-rows-saved = সংরক্ষিত।
+settings-plugins-rows-saved = সংরক্ষিত
 
 # Red words under a row when the plugin's service would not take the change; the plugin's name is {$name}.
 settings-plugins-rows-refused = { $name } এটা গ্রহণ করেনি।
@@ -88,3 +82,17 @@ settings-plugins-rows-failed = { $name } এটা করতে পারেন�
 
 # Red words under a row when the change failed; the plugin's name is {$name} and the reason it gave is {$why}.
 settings-plugins-rows-failed-why = { $name } এটা করতে পারেনি: { $why }।
+settings-plugins-field-failed = Trindle প্লাগইনের প্রোগ্রাম চালু করতে পারেনি।
+settings-plugins-list-copy = কপি করুন
+settings-plugins-list-remove = সরান
+settings-plugins-list-add = যোগ করুন
+settings-plugins-list-edit = সম্পাদনা
+settings-plugins-list-save = সংরক্ষণ করুন
+settings-plugins-list-cancel = বাতিল করুন
+settings-plugins-list-not-taken = প্লাগইন এটি গ্রহণ করেনি।
+settings-plugins-window-open = খুলুন
+settings-plugins-window-close = বন্ধ করুন
+settings-plugins-window-search = খুঁজুন
+settings-plugins-window-empty = এখনও কিছু নেই
+settings-plugins-window-no-match = কোনো মিল নেই
+settings-plugins-window-count = { $all }টির মধ্যে { $shown }টি

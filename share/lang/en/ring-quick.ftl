@@ -3,13 +3,13 @@
 ## Quick pages (src/ring/quick/)
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = Pin it to keep it
+ring-quick-pin = Pin to keep
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = Unpin
-# Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-ring-quick-forget-one = Forget this one
-# Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-ring-quick-forget-all = Clear everything except pinned items
+# Tip of the minus button that removes one clipboard item or notification; it asks twice.
+ring-quick-forget-one = Remove item
+# Tip of the minus button that removes everything on the page except what is pinned; it asks twice.
+ring-quick-forget-all = Remove all but pinned
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Speakers
 # Name of the volume slider for the microphone on the sound page.
@@ -43,9 +43,9 @@ ring-quick-more-settings = More in Settings
 # Screen reader name of the brightness slider.
 ring-quick-brightness-slider = Screen brightness
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = Turn the sound back on
+ring-quick-sound-on = Unmute
 # Button on the Sound page that plays a short tune through the speakers, and its label.
-ring-quick-test-speakers = Test the speakers
+ring-quick-test-speakers = Test speakers
 # What the microphone's level bar shows, for the screen reader.
 ring-quick-mic-level = Microphone level
 # Tip of the button that mutes the sound.
@@ -53,7 +53,7 @@ ring-quick-mute = Mute
 # Name of the Bluetooth switch, and the label beside it, at the top of the Bluetooth page.
 ring-quick-bt-switch = Bluetooth
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth is off.
+ring-quick-bt-off = Bluetooth is off
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Searching… Put the device into pairing mode.
 # Tip of the button beside a connected Bluetooth device that disconnects it.
@@ -71,35 +71,19 @@ ring-quick-bt-connecting = Connecting { $name }…
 # Line under the Bluetooth page while disconnecting a device.
 ring-quick-bt-disconnecting = Disconnecting { $name }…
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = That didn't work. Is it switched on and nearby?
+ring-quick-bt-failed = Couldn't connect. Check the device is switched on and nearby.
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = Couldn't pair. The codes didn't work.
+ring-quick-bt-codes = Couldn't pair. The codes didn't match.
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = It didn't pair. Is it in pairing mode and nearby?
+ring-quick-bt-not-paired = Couldn't pair. Check the device is in pairing mode and nearby.
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = It paired, but it didn't connect. Try again in a moment.
-# Question in the ring when a Bluetooth device wants a PIN typed.
-ring-quick-bt-ask-pin = Type the PIN for this device. You can often find it in the device's instructions, or try 0000.
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-ring-quick-bt-ask-pair = Pair
+ring-quick-bt-paired-not-connected = Paired, but couldn't connect. Try again shortly.
 # Button in the ring that gives up a question about pairing or joining.
 ring-quick-cancel = Cancel
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Type this on the device, then press Enter on it.
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = Does the device show this number too?
-# Button in the ring that agrees the two numbers match.
-ring-quick-bt-matches = Yes, it matches
-# Button in the ring that says no to a question about pairing.
-ring-quick-no = No
-# Question in the ring when a Bluetooth device asks to pair.
-ring-quick-bt-pair-this = Pair with this device?
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi is off.
+ring-quick-wifi-off = Wi-Fi is off
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Looking for networks…
 # Tip of the button beside the Wi-Fi network in use that leaves it.
@@ -112,32 +96,36 @@ ring-quick-wifi-password-box = Password
 ring-quick-wifi-join = Join
 # Line under the Wi-Fi page while joining a network.
 ring-quick-wifi-joining = Joining { $ssid }…
-# Question text in the ring when the Wi-Fi password was not accepted.
-ring-quick-wifi-wrong-password = That password didn't work.
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = Couldn't join.
+ring-quick-wifi-failed = Couldn't join. Try again.
+# Line under the Wi-Fi page when joining ran out of time.
+ring-quick-wifi-timed-out = Timed out.
+# Line under the Wi-Fi page when the router refused the connection.
+ring-quick-wifi-refused = Rejected by the router.
+# Line under the Wi-Fi page when the network was not heard or too faint.
+ring-quick-wifi-weak = Signal too weak.
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = Couldn't disconnect.
+ring-quick-wifi-leave-failed = Couldn't disconnect. Try again.
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = No battery in this computer.
+ring-quick-battery-none = No battery
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = This screen's brightness can't be changed from here
+ring-quick-brightness-fixed = Brightness can't be changed from the ring
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Nothing copied yet.
+ring-quick-clip-empty = Nothing copied
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = A picture
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Copy this again
+ring-quick-clip-again = Copy again
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Filter
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = No notifications yet.
+ring-quick-notes-empty = No notifications
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Back to all notifications
 # Tip of the copy button for a moment after it was pressed.
 ring-quick-copied = Copied
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Copy it for your assistant
+ring-quick-copy-assistant = Copy for an assistant
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Charging: full in about { $time }
 # Line on the battery page while charging, when the time is not known.
@@ -163,9 +151,9 @@ ring-quick-cycles =
         [one] Charged { $cycles } time.
        *[other] Charged { $cycles } times.
     }
-# Tip of the button that turns notification circles off.
+# Tip of the button that turns notifications off.
 ring-quick-notes-on = Notifications on. Switch them off
-# Tip of the button that turns notification circles back on.
+# Tip of the button that turns notifications back on.
 ring-quick-notes-off = Notifications off. Switch them on
 # A time of under an hour on the battery page.
 ring-quick-minutes = { $m } min

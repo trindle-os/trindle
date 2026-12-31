@@ -1,22 +1,26 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What the keyboard shortcuts and the window buttons ask for: start a
+//! program, close, fill the screen, fill half of it, go full screen, and step
+//! through the open windows.
 
 use std::cell::RefCell;
-use std::process::{Command, Stdio};
+use std::process::Stdio;
 
 use smithay::desktop::{layer_map_for_output, space::SpaceElement};
-use smithay::output::Output;
-use smithay::reexports::wayland_protocols::xdg::shell::server::xdg_toplevel;
-use smithay::utils::{Logical, Point, Rectangle};
+use smithay::output::{Output, WeakOutput};
+use smithay::utils::{Logical, Point, Rectangle, Size};
 
 use crate::config::Action;
 use crate::focus::KeyboardFocusTarget;
-use crate::shell::WindowElement;
+use crate::shell::{mark_filling, Fills, WindowElement};
 use crate::state::{Compose, Backend};
 
 pub(crate) const READER_COMMAND: &str = "trindle-settings --screen-reader";
 
-thread_local! {
+const ACTIVATION_ENV: &str = "XDG_ACTIVATION_TOKEN";
+pub(crate) const TOKEN_LIFE: std::time::Duration = std::time::Duration::from_secs(10);
 
+thread_local! {
     static PLUGIN_KEYS: RefCell<crate::limits::Rate> =
         RefCell::new(crate::limits::Rate::new(crate::limits::SHORTCUTS_PER_SECOND, std::time::Duration::from_secs(1)));
 }
@@ -27,6 +31,9 @@ struct Before(RefCell<Option<Rectangle<i32, Logical>>>);
 #[derive(Default)]
 struct Squeezed(RefCell<Kept>);
 
+#[derive(Default)]
+struct PutOn(RefCell<Option<(Point<i32, Logical>, WeakOutput)>>);
+
 type Kept = Option<(Rectangle<i32, Logical>, Point<i32, Logical>)>;
 
 pub fn kept_here(kept: Kept, now_at: Point<i32, Logical>) -> Kept {
@@ -34,11 +41,56 @@ pub fn kept_here(kept: Kept, now_at: Point<i32, Logical>) -> Kept {
 }
 
 pub fn put_back(kept: Kept, room: Rectangle<i32, Logical>) -> Option<Rectangle<i32, Logical>> {
-    kept.map(|(before, _)| before).filter(|b| b.loc.y + b.size.h <= room.loc.y + room.size.h)
+    kept.map(|(before, _)| before).filter(|b| (b.loc + b.size).y <= (room.loc + room.size).y)
 }
+
+pub fn screen_for(frame: Option<Rectangle<i32, Logical>>, at: Option<Point<i32, Logical>>, screens: &[Rectangle<i32, Logical>]) -> Option<usize> {
+    let share = |g: &Rectangle<i32, Logical>| frame.and_then(|f| f.intersection(*g)).map_or(0, |r| i64::from(r.size.w) * i64::from(r.size.h));
+    let mut best: Option<(i64, usize)> = None;
+    for (i, g) in screens.iter().enumerate() {
+        let s = share(g);
+        if s > 0 && best.is_none_or(|(b, _)| s > b) {
+            best = Some((s, i));
+        }
+    }
+    best.map(|(_, i)| i).or_else(|| screens.iter().position(|g| at.is_some_and(|p| g.contains(p))))
+}
+
+pub const BACK_SHARE: f64 = 0.8;
+
+pub fn going_back(was: Option<Rectangle<i32, Logical>>, room: Rectangle<i32, Logical>, extra: Size<i32, Logical>) -> Rectangle<i32, Logical> {
+    let own = was.filter(|r| !r.size.is_empty() && ((r.size + extra).w < room.size.w || (r.size + extra).h < room.size.h));
+    own.unwrap_or_else(|| {
+        let share = |n: i32| (f64::from(n) * BACK_SHARE).round() as i32;
+        let frame = Size::<i32, Logical>::from((share(room.size.w), share(room.size.h)));
+        let loc = room.loc + Point::from(((room.size.w - frame.w) / 2, (room.size.h - frame.h) / 2));
+        Rectangle::new(loc, ((frame.w - extra.w).max(1), (frame.h - extra.h).max(1)).into())
+    })
+}
+
+pub const PLACED_LOG: &str = "trindle_compose::placed";
 
 #[derive(Default)]
 struct Fitted(RefCell<Option<Rectangle<i32, Logical>>>);
+
+fn tell_content(window: &WindowElement, content: Rectangle<i32, Logical>) {
+    if let Some(toplevel) = window.0.toplevel() {
+        toplevel.with_pending_state(|state| state.size = Some(content.size));
+        if toplevel.is_initial_configure_sent() {
+            toplevel.send_pending_configure();
+        }
+    } else if let Some(x11) = window.0.x11_surface() {
+        let _ = x11.configure(content);
+    }
+}
+
+fn content_in(window: &WindowElement, area: Rectangle<i32, Logical>) -> Rectangle<i32, Logical> {
+    let extra = window.deco_extra_to_come();
+    Rectangle::new(
+        area.loc + window.deco_offset_to_come(),
+        ((area.size.w - extra.w).max(1), (area.size.h - extra.h).max(1)).into(),
+    )
+}
 
 pub fn squeezed(frame: Rectangle<i32, Logical>, room: Rectangle<i32, Logical>, screen: Rectangle<i32, Logical>) -> Option<Rectangle<i32, Logical>> {
     let foot = room.loc.y + room.size.h;
@@ -50,13 +102,18 @@ pub fn squeezed(frame: Rectangle<i32, Logical>, room: Rectangle<i32, Logical>, s
     Some(Rectangle::new((frame.loc.x, y).into(), (frame.size.w, h).into()))
 }
 
-impl<BackendData: Backend> Compose<BackendData> {
+const ADJUSTERS: [&str; 6] = ["wpctl", "pactl", "playerctl", "brightnessctl", "trindle-brightness", "trindle-display"];
 
+fn only_adjusts(command: &str) -> bool {
+    command.chars().all(|c| c.is_ascii_alphanumeric() || " @_-.%+:/=".contains(c))
+        && command.split_whitespace().next().is_some_and(|p| ADJUSTERS.contains(&p))
+}
+
+impl<BackendData: Backend> Compose<BackendData> {
     pub fn do_action(&mut self, action: Action) {
         let focused = self.focused_window();
         match action {
             Action::Execute(cmd) => match crate::level::kind_of(&cmd) {
-
                 Some(kind) => {
                     if let Some(child) = self.start(&cmd) {
                         crate::level::show_after(child, kind);
@@ -65,9 +122,7 @@ impl<BackendData: Backend> Compose<BackendData> {
                 None => self.spawn(&cmd),
             },
             Action::Plugin(cmd) => {
-
                 let allowed = PLUGIN_KEYS.with(|r| r.borrow_mut().allow());
-
                 if self.capture.from_box {
                     tracing::warn!("a plugin shortcut was typed by a plugin's made-up keyboard: left unrun");
                 } else if allowed {
@@ -86,6 +141,8 @@ impl<BackendData: Backend> Compose<BackendData> {
             Action::SnapLeft | Action::SnapRight => {
                 if let Some(w) = focused { self.snap(&w, action == Action::SnapLeft) }
             }
+            Action::PreviousDesktop | Action::NextDesktop => self.step_desktop(action == Action::NextDesktop, None),
+            Action::WindowToPreviousDesktop | Action::WindowToNextDesktop => self.step_desktop(action == Action::WindowToNextDesktop, focused),
             Action::NextWindow => self.cycle_windows(true),
             Action::PreviousWindow => self.cycle_windows(false),
             Action::Iconify => {
@@ -96,9 +153,20 @@ impl<BackendData: Backend> Compose<BackendData> {
             Action::RestartParts => {
                 let env = self.socket_name.iter().map(|n| ("WAYLAND_DISPLAY".to_string(), n.clone()))
                     .chain(self.xdisplay.map(|x| ("DISPLAY".to_string(), format!(":{x}")))).collect();
-                crate::restart::parts(env);
+                crate::restart::parts(env, "the restart-the-parts keys");
             }
             Action::RestartAll => self.spawn(crate::restart::ASK_COMMAND),
+            Action::Touchpad(wanted) => {
+                use crate::common::pointer;
+                let on = pointer::touchpad_after(self.config.pointer.touchpad_on, wanted);
+                match crate::common::files::set_setting(pointer::TOUCHPAD_ON, if on { "yes" } else { "no" }) {
+                    Ok(()) => {
+                        self.reconfigure();
+                        crate::level::show_touchpad(on);
+                    }
+                    Err(e) => tracing::warn!("the touchpad key could not be kept: {e}"),
+                }
+            }
             Action::Exit => self.running.store(false, std::sync::atomic::Ordering::SeqCst),
             Action::Nothing => {}
         }
@@ -111,16 +179,27 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     fn start(&mut self, command: &str) -> Option<std::process::Child> {
-        if self.ring_asked_for(command) || self.screenshot_asked_for(command) {
+        if self.ring_asked_for(command) || self.screenshot_asked_for(command) || self.word_to_ring(command) {
             return None;
         }
-        let mut cmd = Command::new("/bin/sh");
-        cmd.arg("-c").arg(command).stdin(Stdio::null());
+        let (mut cmd, _handed) = self.command_for(command, self.ring.by_hand);
+        cmd.stdin(Stdio::null());
         crate::session::usual_files(&mut cmd);
-
         cmd.env_remove(crate::own_helpers::OWN_KEY);
         if self.ring.by_hand && command.trim() == crate::wm::READER_COMMAND {
             cmd.env(crate::own_helpers::OWN_KEY, "1");
+        }
+        cmd.env_remove(ACTIVATION_ENV);
+        if self.ring.by_hand {
+            cmd.env(ACTIVATION_ENV, self.key_token());
+            if !only_adjusts(command) {
+                self.person_started_something();
+            }
+        }
+        if self.ring.keeps() {
+            cmd.env(crate::ring_pulse::KEEPER, "1");
+        } else {
+            cmd.env_remove(crate::ring_pulse::KEEPER);
         }
         if let Some(name) = &self.socket_name {
             cmd.env("WAYLAND_DISPLAY", name);
@@ -135,6 +214,11 @@ impl<BackendData: Backend> Compose<BackendData> {
                 None
             }
         }
+    }
+
+    fn key_token(&mut self) -> String {
+        self.xdg_activation_state.retain_tokens(|_, data| data.timestamp.elapsed() < TOKEN_LIFE);
+        self.xdg_activation_state.create_external_token(None).0.as_str().to_string()
     }
 
     pub fn focused_window(&self) -> Option<WindowElement> {
@@ -152,75 +236,117 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
-    fn usable_area(&self, window: &WindowElement) -> Option<(Output, Rectangle<i32, Logical>)> {
-        let output = self.space.outputs_for_element(window).into_iter().next()
-            .or_else(|| self.space.outputs().next().cloned())?;
-        let geo = self.space.output_geometry(&output)?;
-        let zone = layer_map_for_output(&output).non_exclusive_zone();
-        Some((output, Rectangle::new(geo.loc + zone.loc, zone.size)))
+    pub fn screen_of(&self, window: &WindowElement) -> Option<Output> {
+        let outputs: Vec<&Output> = self.space.outputs().collect();
+        let screens: Vec<Rectangle<i32, Logical>> = outputs.iter().filter_map(|o| self.space.output_geometry(o)).collect();
+        if screens.len() != outputs.len() {
+            return outputs.first().map(|o| (*o).clone());
+        }
+        let at = screen_for(self.space.element_geometry(window), self.space.element_location(window), &screens);
+        outputs.get(at.unwrap_or(0)).map(|o| (*o).clone())
     }
 
-    fn place(&mut self, window: &WindowElement, area: Rectangle<i32, Logical>, maximized: bool) {
-        let gap = self.config.gap;
-        let area = Rectangle::new(
-            (area.loc.x + gap, area.loc.y + gap).into(),
-            ((area.size.w - 2 * gap).max(1), (area.size.h - 2 * gap).max(1)).into(),
-        );
+    pub fn screen_shown_on(&self, window: &WindowElement) -> Option<Output> {
+        self.screen_of(window).filter(|_| !self.space.outputs_for_element(window).is_empty())
+    }
 
+    fn screen_filled(&self, window: &WindowElement) -> Option<Output> {
+        let stands = self.space.element_location(window);
+        let put = window.0.user_data().get::<PutOn>().and_then(|p| p.0.borrow().clone());
+        put.filter(|(loc, _)| Some(*loc) == stands)
+            .and_then(|(_, output)| self.space.outputs().find(|o| output == **o).cloned())
+            .or_else(|| self.screen_of(window))
+    }
+
+    fn put_on(window: &WindowElement, at: Point<i32, Logical>, output: &Output) {
+        window.0.user_data().get_or_insert(PutOn::default).0.replace(Some((at, output.downgrade())));
+    }
+
+    fn left_its_place(window: &WindowElement) {
+        if let Some(put) = window.0.user_data().get::<PutOn>() {
+            put.0.take();
+        }
+    }
+
+    fn usable_area(&self, window: &WindowElement) -> Option<(Output, Rectangle<i32, Logical>)> {
+        let output = self.screen_filled(window)?;
+        let room = self.room_of(&output)?;
+        Some((output, room))
+    }
+
+    fn place(&mut self, window: &WindowElement, output: &Output, area: Rectangle<i32, Logical>, fills: Fills) {
+        let area = self.inside_gap(area);
+        crate::animate::reshaping(window, self.frame_of(window).unwrap_or(area), area);
         let before = window.0.user_data().get_or_insert(Before::default);
         if before.0.borrow().is_none() {
             if let Some(loc) = self.space.element_location(window) {
                 *before.0.borrow_mut() = Some(Rectangle::new(loc, window.client_size()));
             }
         }
-
-        let extra = window.deco_extra();
-        let content = Rectangle::new(
-            area.loc + window.deco_offset(),
-            ((area.size.w - extra.w).max(1), (area.size.h - extra.h).max(1)).into(),
-        );
-        if let Some(toplevel) = window.0.toplevel() {
-            toplevel.with_pending_state(|state| {
-                if maximized {
-                    state.states.set(xdg_toplevel::State::Maximized);
-                } else {
-                    state.states.unset(xdg_toplevel::State::Maximized);
-                }
-                state.size = Some(content.size);
-            });
-
-            if toplevel.is_initial_configure_sent() {
-                toplevel.send_pending_configure();
-            }
-        } else if let Some(x11) = window.0.x11_surface() {
-            let _ = x11.set_maximized(maximized);
-            self.panel_stale = true;
-            let _ = x11.configure(content);
-        }
+        self.mark_filling(window, Some(fills));
+        let content = content_in(window, area);
+        tracing::info!(target: PLACED_LOG, "{} {}: told {}x{} in a free room of {}x{}", window.app_id(), if fills == Fills::Room { "maximised" } else { "placed" },
+                       content.size.w, content.size.h, area.size.w, area.size.h);
+        tell_content(window, content);
         self.space.map_element(window.clone(), area.loc, true);
+        Self::put_on(window, area.loc, output);
     }
 
     fn restore(&mut self, window: &WindowElement, at: Option<Point<i32, Logical>>) {
+        self.mark_filling(window, None);
         let before = window.0.user_data().get_or_insert(Before::default);
-        let was = before.0.borrow_mut().take();
+        let kept = before.0.borrow_mut().take();
+        let was = self.back_to(window, kept);
+        Self::left_its_place(window);
         let loc = at.or(was.map(|r| r.loc));
+        if let (None, Some(r), Some(now)) = (at, was, self.frame_of(window)) {
+            let extra = window.deco_extra_to_come();
+            crate::animate::reshaping(window, now, Rectangle::new(r.loc, r.size + extra));
+        }
         if let Some(toplevel) = window.0.toplevel() {
-            toplevel.with_pending_state(|state| {
-                state.states.unset(xdg_toplevel::State::Maximized);
-                state.size = was.map(|r| r.size);
-            });
+            toplevel.with_pending_state(|state| state.size = was.map(|r| r.size));
             if toplevel.is_initial_configure_sent() {
                 toplevel.send_pending_configure();
             }
         } else if let Some(x11) = window.0.x11_surface() {
-            let _ = x11.set_maximized(false);
-            self.panel_stale = true;
             if let (Some(r), Some(loc)) = (was, loc) {
                 let _ = x11.configure(Rectangle::new(loc + window.deco_offset(), r.size));
             }
         }
         if let Some(loc) = loc {
             self.space.map_element(window.clone(), loc, true);
+        }
+    }
+
+    pub(crate) fn let_go_of_half(&mut self, window: &WindowElement) -> Option<Size<i32, Logical>> {
+        if !window.half_to_come() {
+            return None;
+        }
+        let frame = Rectangle::new(self.space.element_location(window)?, window.whole_size());
+        self.mark_filling(window, None);
+        if let Some(before) = window.0.user_data().get::<Before>() {
+            before.0.take();
+        }
+        Self::left_its_place(window);
+        let content = content_in(window, frame);
+        tell_content(window, content);
+        Some(content.size)
+    }
+
+    fn mark_filling(&mut self, window: &WindowElement, fills: Option<Fills>) {
+        if let Some(toplevel) = window.0.toplevel() {
+            toplevel.with_pending_state(|state| mark_filling(&mut state.states, fills));
+        } else if let Some(x11) = window.0.x11_surface() {
+            let _ = x11.set_maximized(fills == Some(Fills::Room));
+            window.mark_older_half(fills.is_some_and(|f| f != Fills::Room));
+            self.panel_stale = true;
+        }
+    }
+
+    fn back_to(&self, window: &WindowElement, kept: Option<Rectangle<i32, Logical>>) -> Option<Rectangle<i32, Logical>> {
+        match self.usable_area(window) {
+            Some((_, room)) => Some(going_back(kept, room, window.deco_extra_to_come())),
+            None => kept,
         }
     }
 
@@ -241,35 +367,77 @@ impl<BackendData: Backend> Compose<BackendData> {
         let outputs: Vec<Output> = self.space.outputs().cloned().collect();
         for output in outputs {
             let Some(screen) = self.space.output_geometry(&output) else { continue };
-            let zone = layer_map_for_output(&output).non_exclusive_zone();
-            let room = Rectangle::new(screen.loc + zone.loc, zone.size);
+            let Some(room) = self.room_of(&output) else { continue };
             let fitted = output.user_data().get_or_insert(Fitted::default);
             let was = fitted.0.replace(Some(room));
             if was.is_none_or(|w| w == room) {
                 continue;
             }
-            let windows: Vec<WindowElement> = self.space.elements()
-                .filter(|w| self.space.outputs_for_element(w).contains(&output))
-                .cloned().collect();
+            let on_it = |w: &&WindowElement| match w.is_maximized() {
+                true => self.screen_filled(w).as_ref() == Some(&output),
+                false => self.space.outputs_for_element(w).contains(&output),
+            };
+            let windows: Vec<WindowElement> = self.space.elements().filter(on_it).cloned().collect();
             for window in windows {
-                self.fit_one(&window, room, screen);
+                self.fit_one(&window, &output, room, screen);
+            }
+        }
+        self.keep_maximised_filling();
+    }
+
+    fn keep_maximised_filling(&mut self) {
+        let filling: Vec<WindowElement> = self.space.elements()
+            .filter(|w| w.is_maximized() && !w.fullscreen_to_come())
+            .cloned().collect();
+        for window in filling {
+            let Some((output, room)) = self.usable_area(&window) else { continue };
+            let area = self.inside_gap(room);
+            let content = content_in(&window, area);
+            if let Some(toplevel) = window.0.toplevel() {
+                if toplevel.with_pending_state(|s| s.size) != Some(content.size) {
+                    toplevel.with_pending_state(|s| s.size = Some(content.size));
+                    if toplevel.is_initial_configure_sent() {
+                        toplevel.send_pending_configure();
+                    }
+                }
+            } else if let Some(x11) = window.0.x11_surface() {
+                if x11.geometry() != content {
+                    let _ = x11.configure(content);
+                }
+            }
+            Self::put_on(&window, area.loc, &output);
+            if self.space.element_location(&window) != Some(area.loc) {
+                crate::shell::place_keeping_order(&mut self.space, window, area.loc);
             }
         }
     }
 
-    pub fn fit_window_to_room(&mut self, window: &WindowElement) {
-        let Some(output) = self.space.outputs_for_element(window).first().cloned() else { return };
-        let Some(screen) = self.space.output_geometry(&output) else { return };
-        let zone = layer_map_for_output(&output).non_exclusive_zone();
-        self.fit_one(window, Rectangle::new(screen.loc + zone.loc, zone.size), screen);
+    fn room_of(&self, output: &Output) -> Option<Rectangle<i32, Logical>> {
+        let screen = self.space.output_geometry(output)?;
+        let zone = layer_map_for_output(output).non_exclusive_zone();
+        Some(Rectangle::new(screen.loc + zone.loc, zone.size))
     }
 
-    fn fit_one(&mut self, window: &WindowElement, room: Rectangle<i32, Logical>, screen: Rectangle<i32, Logical>) {
-        if window.is_fullscreen() {
+    fn inside_gap(&self, area: Rectangle<i32, Logical>) -> Rectangle<i32, Logical> {
+        let gap = self.config.gap;
+        Rectangle::new(
+            (area.loc.x + gap, area.loc.y + gap).into(),
+            ((area.size.w - 2 * gap).max(1), (area.size.h - 2 * gap).max(1)).into(),
+        )
+    }
+
+    pub fn fit_window_to_room(&mut self, window: &WindowElement) {
+        let Some(output) = self.screen_filled(window) else { return };
+        let (Some(screen), Some(room)) = (self.space.output_geometry(&output), self.room_of(&output)) else { return };
+        self.fit_one(window, &output, room, screen);
+    }
+
+    fn fit_one(&mut self, window: &WindowElement, output: &Output, room: Rectangle<i32, Logical>, screen: Rectangle<i32, Logical>) {
+        if window.fullscreen_to_come() {
             return;
         }
         if window.is_maximized() {
-            self.place(window, room, true);
+            self.place(window, output, room, Fills::Room);
             return;
         }
         let Some(loc) = self.space.element_location(window) else { return };
@@ -297,32 +465,27 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
+    pub(crate) fn frame_of(&self, window: &WindowElement) -> Option<Rectangle<i32, Logical>> {
+        Some(Rectangle::new(self.space.element_location(window)?, window.geometry().size))
+    }
+
     fn set_frame(&mut self, window: &WindowElement, frame: Rectangle<i32, Logical>) {
-        let extra = window.deco_extra();
-        let content = Rectangle::new(
-            frame.loc + window.deco_offset(),
-            ((frame.size.w - extra.w).max(1), (frame.size.h - extra.h).max(1)).into(),
-        );
-        if let Some(toplevel) = window.0.toplevel() {
-            if window.client_size() != content.size {
-                toplevel.with_pending_state(|state| state.size = Some(content.size));
-                if toplevel.is_initial_configure_sent() {
-                    toplevel.send_pending_configure();
-                }
-            }
-        } else if let Some(x11) = window.0.x11_surface() {
-            let _ = x11.configure(content);
+        crate::animate::reshaping(window, self.frame_of(window).unwrap_or(frame), frame);
+        let content = content_in(window, frame);
+        if window.is_x11() || window.client_size() != content.size {
+            tell_content(window, content);
         }
         self.space.map_element(window.clone(), frame.loc, false);
     }
 
     pub fn maximize(&mut self, window: &WindowElement) {
-        if let Some((_, area)) = self.usable_area(window) {
-            self.place(window, area, true);
+        if let Some((output, area)) = self.usable_area(window) {
+            self.place(window, &output, area, Fills::Room);
         }
     }
 
     pub fn unmaximize(&mut self, window: &WindowElement) {
+        tracing::info!(target: PLACED_LOG, "{} asks to go back: {}", window.app_id(), if Self::is_placed(window) { "goes back" } else { "was not filling anything" });
         if Self::is_placed(window) {
             self.restore(window, None);
         }
@@ -335,27 +498,28 @@ impl<BackendData: Backend> Compose<BackendData> {
         let loc = self.space.element_location(window)?;
         let width = window.geometry().size.w.max(1) as f64;
         let across = ((pointer.x - loc.x as f64) / width).clamp(0.0, 1.0);
-        let was = window.0.user_data().get::<Before>().and_then(|b| *b.0.borrow());
-        let new_width = was.map_or(width, |r| (r.size.w + window.deco_extra().w) as f64);
+        let kept = window.0.user_data().get::<Before>().and_then(|b| *b.0.borrow());
+        self.mark_filling(window, None);
+        let was = self.back_to(window, kept);
+        let new_width = was.map_or(width, |r| f64::from((r.size + window.deco_extra_to_come()).w));
         let at = Point::from(((pointer.x - across * new_width).round() as i32, loc.y));
         self.restore(window, Some(at));
         Some(at)
     }
 
     pub fn snap(&mut self, window: &WindowElement, left: bool) {
-        if let Some((_, area)) = self.usable_area(window) {
+        if let Some((output, area)) = self.usable_area(window) {
             let half = area.size.w / 2;
             let x = if left { area.loc.x } else { area.loc.x + half };
             let w = if left { half } else { area.size.w - half };
             let rect = Rectangle::new((x, area.loc.y).into(), (w, area.size.h).into());
-            self.place(window, rect, false);
+            self.place(window, &output, rect, if left { Fills::LeftHalf } else { Fills::RightHalf });
         }
     }
 
     pub fn toggle_fullscreen(&mut self, window: &WindowElement) {
         if let Some(toplevel) = window.0.toplevel() {
-            let full = toplevel.current_state().states.contains(xdg_toplevel::State::Fullscreen);
-            if full {
+            if window.fullscreen_to_come() {
                 smithay::wayland::shell::xdg::XdgShellHandler::unfullscreen_request(self, toplevel.clone());
             } else {
                 smithay::wayland::shell::xdg::XdgShellHandler::fullscreen_request(self, toplevel.clone(), None);
@@ -376,22 +540,21 @@ impl<BackendData: Backend> Compose<BackendData> {
             if let Some(i) = self.minimized.iter().position(|(w, _)| self.workspace_of(w) == self.active_workspace) {
                 let (window, loc) = self.minimized.remove(i);
                 self.bring_back(window.clone(), loc);
-                self.focus_window(&window);
+                self.choose_window(&window);
                 return;
             }
         }
         let windows: Vec<WindowElement> = self.space.elements().filter(|w| crate::panel::is_listed(w)).cloned().collect();
         if windows.len() < 2 {
             if let Some(w) = windows.first() {
-                self.focus_window(w);
+                self.choose_window(w);
             }
             return;
         }
         if forward {
             let back = windows[0].clone();
-            self.focus_window(&back);
+            self.choose_window(&back);
         } else {
-
             let front = windows[windows.len() - 1].clone();
             let rest: Vec<WindowElement> = windows[..windows.len() - 1].to_vec();
             self.space.raise_element(&front, false);
@@ -399,7 +562,7 @@ impl<BackendData: Backend> Compose<BackendData> {
                 self.space.raise_element(&w, false);
             }
             let top = windows[windows.len() - 2].clone();
-            self.focus_window(&top);
+            self.choose_window(&top);
         }
     }
 }
@@ -410,6 +573,30 @@ mod room_tests {
 
     fn r(x: i32, y: i32, w: i32, h: i32) -> Rectangle<i32, Logical> {
         Rectangle::new((x, y).into(), (w, h).into())
+    }
+
+    #[test]
+    fn a_window_goes_back_to_where_it_was_or_smaller_than_the_room() {
+        let room = r(100, 0, 1000, 500);
+        let none = Size::from((0, 0));
+        assert_eq!(going_back(Some(r(200, 50, 600, 300)), room, none), r(200, 50, 600, 300), "its own size is kept");
+        assert_eq!(going_back(Some(r(100, 0, 1000, 400)), room, none), r(100, 0, 1000, 400), "shorter than the room is its own");
+        assert_eq!(going_back(Some(room), room, none), r(200, 50, 800, 400), "as big as the room it goes to four fifths");
+        assert_eq!(going_back(Some(r(0, 0, 1400, 900)), room, none), r(200, 50, 800, 400), "bigger than the room the same");
+        assert_eq!(going_back(None, room, none), r(200, 50, 800, 400), "never placed, the same");
+        assert_eq!(going_back(Some(r(5, 5, 0, 0)), room, none), r(200, 50, 800, 400), "no size yet, the same");
+        assert_eq!(going_back(Some(r(100, 0, 990, 470)), room, Size::from((10, 30))), r(200, 50, 790, 370), "with a title bar of ours");
+    }
+
+    #[test]
+    fn a_window_with_no_size_yet_is_on_the_screen_it_was_placed_on() {
+        let (laptop, monitor) = (r(0, 0, 1500, 1000), r(1500, 0, 1920, 1080));
+        let screens = [laptop, monitor];
+        assert_eq!(screen_for(Some(r(2460, 540, 0, 0)), Some((2460, 540).into()), &screens), Some(1));
+        assert_eq!(screen_for(Some(r(100, 100, 0, 0)), Some((100, 100).into()), &screens), Some(0));
+        assert_eq!(screen_for(Some(r(1400, 0, 800, 600)), Some((1400, 0).into()), &screens), Some(1), "most of it is on the monitor");
+        assert_eq!(screen_for(Some(r(9000, 0, 0, 0)), Some((9000, 0).into()), &screens), None, "off every screen: the caller takes the first");
+        assert_eq!(screen_for(None, None, &screens), None);
     }
 
     #[test]
@@ -445,7 +632,6 @@ mod room_tests {
             let surface = rig.window_first_drawn(who, false, (300, 600));
             let window = rig.state.space.elements().last().cloned().unwrap();
             let screen = rig.state.space.output_geometry(&rig.output).unwrap();
-
             let frame = |rig: &mut Rig| {
                 rig.pump();
                 let size = window.0.toplevel().unwrap().with_pending_state(|s| s.size)
@@ -482,5 +668,20 @@ mod room_tests {
             rig.show(who, &keys, screen.size.w, 320);
             assert!(foot(frame(&mut rig)) <= room, "filled only the room again when it came back");
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn only_a_plain_adjuster_counts() {
+        for plain in ["wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle",
+                      "trindle-brightness kbd up", "trindle-display switch"] {
+            assert!(super::only_adjusts(plain), "{plain}");
+        }
+        for more in ["wpctl set-volume 1 1 > ~/x", "wpctl < /x", "wpctl (x)", "wpctl {x}", "wpctl x\rfoot", "wpctl a; b",
+                     "wpctl $(x)", "wpctl `x`", "wpctl a && b", "wpctl 'a'", "wpctl \"a\"", "wpctl a\\b", "wpctl a*", "foot"] {
+            assert!(!super::only_adjusts(more), "{more:?}");
+        }
     }
 }

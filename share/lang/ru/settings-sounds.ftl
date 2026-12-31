@@ -6,9 +6,6 @@ settings-sounds-title = Звуки
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = звук звуки сигнал запуск вход выход завершение работы выключение зарядка зарядное подключено отключено батарея предупреждение писк тихо свои добавить файл wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = Выберите звук для каждого события, например для входа в систему. Можно также добавить свои звуки.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = Выкл.
 
@@ -81,9 +78,6 @@ settings-sounds-moment-logout-short = Выход из системы
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = Уведомления
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = Также при перезагрузке и выключении.
-
 # Heading and slider name for the volume of the logging in and out sounds.
 settings-sounds-volume-coming = Громкость входа и выхода
 
@@ -100,13 +94,13 @@ settings-sounds-hear = Воспроизвести
 settings-sounds-add = Добавить звуковые файлы
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = Открыть папку с добавленными звуками
+settings-sounds-open-folder = Открыть папку звуков
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = Не удалось открыть папку.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Не удалось создать папку для ваших звуков.
+settings-sounds-folder-not-made = Не удалось создать папку для добавленных звуков.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
 settings-sounds-hear-new = Воспроизвести новый звук
@@ -118,17 +112,16 @@ settings-sounds-hear-old = Воспроизвести имеющийся зву�
 settings-sounds-add-heading = Добавить звуки
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = Удалить этот звук
+settings-sounds-remove = Убрать звук
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = Пока ничего не добавлено
+settings-sounds-none-yet = Ничего не добавлено
 
 # Red words under a moment's line when its chosen sound file is gone.
 settings-sounds-gone = Этого звука больше нет на компьютере. Выберите другой.
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = Звук не проигрывается. Проверьте колонки в разделе «Звук».
+settings-sounds-would-not-play = Звук не воспроизвёлся. Проверьте колонки в разделе «Звук».
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = Выберите звуковые файлы
@@ -142,23 +135,23 @@ settings-sounds-not-playable = Trindle не может проиграть { $nam
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = Не удалось скопировать { $name }.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-        [one] Добавлен { $n } звук. Теперь вы можете выбрать его для любого события выше.
-        [few] Добавлено { $n } звука. Теперь вы можете выбрать их для любого события выше.
-        [many] Добавлено { $n } звуков. Теперь вы можете выбрать их для любого события выше.
-       *[other] Добавлено { $n } звука. Теперь вы можете выбрать их для любого события выше.
+        [one] Добавлен { $n } звук
+        [few] Добавлено { $n } звука
+        [many] Добавлено { $n } звуков
+       *[other] Добавлено { $n } звука
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 settings-sounds-not-replaced = Не удалось заменить { $name }.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-settings-sounds-replaced-one = { $name } заменён.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = Заменено: { $name }
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-settings-sounds-replaced-some = Заменено { $n } из { $total }.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = Заменено { $n } из { $total }
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = Не удалось удалить.
@@ -169,17 +162,8 @@ settings-sounds-not-set-back = Звук удалён, но не удалось �
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = Вход и выход
 
-# Words behind the i of that card.
-settings-sounds-coming-about = Громкость меняется от 0 до 100 с шагом 10. Звук проигрывается один раз, когда вы отпускаете ползунок.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = Питание
 
-# Words behind the i of that card.
-settings-sounds-power-about = Звуки подключения и отключения зарядного устройства и низкого заряда батареи. Громкость меняется от 0 до 100 с шагом 10. Звук проигрывается один раз, когда вы отпускаете ползунок.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = Ваши звуки
-
-# Words behind the i of that card.
-settings-sounds-own-about = WAV, OGG, Opus, FLAC или MP3. Trindle копирует их в вашу папку, поэтому исходные файлы можно перемещать или удалять. Затем звуки можно выбирать для любого события, как остальные. Если удалить звук, все события, которые его использовали, вернутся к обычному звуку.
+settings-sounds-own-title = Свои звуки

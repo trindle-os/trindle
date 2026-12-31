@@ -15,9 +15,9 @@ ring-updates-none = Tout est à jour
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-        [one] { $n } mise à jour est en attente. Utilisez le bouton des mises à jour, à côté d'Applications, pour l'installer.
-        [many] { $n } mises à jour sont en attente. Utilisez le bouton des mises à jour, à côté d'Applications, pour les installer.
-       *[other] { $n } mises à jour sont en attente. Utilisez le bouton des mises à jour, à côté d'Applications, pour les installer.
+        [one] { $n } mise à jour est en attente.
+        [many] { $n } mises à jour sont en attente.
+       *[other] { $n } mises à jour sont en attente.
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -28,7 +28,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = { $n } mises à jour sont en attente. Utilisez le bouton des mises à jour, à côté d'Applications, pour en installer { $put }. { $look }.
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -47,11 +46,11 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-        [one] Installer { $n } mise à jour
-        [many] Installer { $n } mises à jour
-       *[other] Installer { $n } mises à jour
+        [one] Voir { $n } mise à jour
+        [many] Voir { $n } mises à jour
+       *[other] Voir { $n } mises à jour
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -63,11 +62,11 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-        [one] Installer { $put } mise à jour ; { $look }
-        [many] Installer { $put } mises à jour ; { $look }
-       *[other] Installer { $put } mises à jour ; { $look }
+ring-updates-see-and-look =
+    { $n ->
+        [one] Voir { $n } mise à jour ; { $look }
+        [many] Voir { $n } mises à jour ; { $look }
+       *[other] Voir { $n } mises à jour ; { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -132,23 +131,21 @@ ring-tray-bt-on = Le Bluetooth est activé
 ring-tray-icon = Icône de la zone de notification
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = Toutes les icônes de la zone de notification
+ring-tray-all = Plus
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = Aucune icône de la zone de notification
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = Afficher dans l'anneau
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = Retirer de l'anneau
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = Quatre icônes sont déjà dans l'anneau. Retirez-en une d'abord.
-
-
+ring-tray-full = Maximum de quatre icônes de la zone de notification atteint.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = Nombre maximal d'icônes de la zone de notification atteint.
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = La vérification est désactivée
+ring-updates-off = Vérification des mises à jour désactivée
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = Redémarrez pour finir l’installation
+ring-updates-restart = Redémarrer pour terminer
+

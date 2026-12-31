@@ -1,4 +1,4 @@
-//! Which tray icons the ring's centre row shows: up to four the person chose, kept in their settings.
+//! Which tray icons the ring's centre row shows.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -6,12 +6,34 @@ use std::path::Path;
 use crate::common::files::{read_env, trindle_conf, update_env};
 use crate::toolkit::t;
 
-use super::ctx::msg;
+use super::ctx::{msg, Msg};
 use super::sni::menu::{menu_line_in, menu_words, Part};
 
 pub const MOST: usize = 4;
-const KEY: &str = "ring_tray_shown";
+const BAR_MOST: usize = 64;
 
+thread_local! {
+    static LIMIT: std::cell::Cell<usize> = const { std::cell::Cell::new(MOST) };
+}
+
+pub fn set_limit(bar: bool) {
+    LIMIT.with(|l| l.set(if bar { BAR_MOST } else { MOST }));
+}
+
+fn limit() -> usize {
+    LIMIT.with(|l| l.get())
+}
+
+pub fn partition<T>(items: Vec<(String, T)>, shown: &[String]) -> (Vec<T>, Vec<T>) {
+    let mut items: Vec<Option<(String, T)>> = items.into_iter().map(Some).collect();
+    let mut row = Vec::new();
+    for id in shown {
+        let at = items.iter().position(|i| i.as_ref().is_some_and(|(i, _)| i == id));
+        row.extend(at.and_then(|at| items[at].take()).map(|(_, t)| t));
+    }
+    (row, items.into_iter().flatten().map(|(_, t)| t).collect())
+}
+const KEY: &str = "ring_tray_shown";
 const NONE: &str = "none";
 
 pub fn plugin_id(id: &str) -> String {
@@ -29,11 +51,8 @@ fn clean(id: &str) -> String {
 
 #[derive(Default, Debug, PartialEq)]
 pub struct Choice {
-
     chosen: Option<Vec<String>>,
-
     appeared: Vec<String>,
-
     left_out: Vec<String>,
 }
 
@@ -59,12 +78,14 @@ impl Choice {
         }
         let mut order: Vec<&String> = present.iter().collect();
         order.sort_by_key(|id| self.appeared.iter().position(|a| a == *id));
-        let mut row: Vec<String> = order.iter().filter(|id| self.chosen.as_ref().is_none_or(|c| c.contains(**id))).take(MOST).map(|id| (*id).clone()).collect();
+        let mut row: Vec<String> = order.iter().filter(|id| self.chosen.as_ref().is_none_or(|c| c.contains(**id))).take(limit()).map(|id| (*id).clone()).collect();
         let waiting = |out: bool| order.iter().filter(|id| !row.contains(**id) && self.left_out.contains(**id) == out).map(|id| (*id).clone()).collect::<Vec<String>>();
-        let room = MOST.saturating_sub(row.len());
+        let room = limit().saturating_sub(row.len());
         let mut more: Vec<String> = waiting(false).into_iter().take(room).collect();
         let room = room - more.len();
-        more.extend(waiting(true).into_iter().take(room));
+        if limit() == MOST {
+            more.extend(waiting(true).into_iter().take(room));
+        }
         row.extend(more);
         row
     }
@@ -79,7 +100,7 @@ impl Choice {
 
     pub fn settle(&mut self, present: &[String]) -> bool {
         let now = self.shown(present);
-        if self.chosen.is_none() && now.len() == MOST {
+        if self.chosen.is_none() && now.len() == MOST && limit() == MOST {
             self.chosen = Some(now);
             return true;
         }
@@ -91,7 +112,7 @@ impl Choice {
         if chosen.iter().any(|i| i == id) {
             return true;
         }
-        if chosen.len() >= MOST {
+        if chosen.len() >= limit() {
             return false;
         }
         chosen.push(id.to_string());
@@ -157,32 +178,43 @@ pub(super) fn menu_part(id: &str, aligned: bool) -> Part {
     let present = present();
     let (in_row, room) = CHOICE.with(|c| {
         let now = c.borrow_mut().shown(&present);
-        (now.contains(&id), now.len() < MOST)
+        (now.contains(&id), now.len() < limit())
     });
     if in_row {
-        return menu_line_in(t!("ring-tray-take-out").into(), aligned, msg(move |f| {
+        let press = msg(move |f| {
             CHOICE.with(|c| {
                 let mut c = c.borrow_mut();
                 c.take_out(&id, &present);
                 save(&c);
             });
+            f.ctx.bar_faces_if(|_| true);
             f.close_beside();
             f.quick.hide();
-        }));
+        });
+        return choice_line(crate::ring::bar::HIDE_ICON, t!("ring-bar-hide"), aligned, press);
     }
     if !room {
-        return menu_words(t!("ring-tray-full").into());
+        return menu_words(crate::common::t_ring_or_bar!(t!("ring-tray-full"), t!("ring-tray-full-bar")).into());
     }
-    menu_line_in(t!("ring-tray-show").into(), aligned, msg(move |f| {
+    let press = msg(move |f| {
         CHOICE.with(|c| {
             let mut c = c.borrow_mut();
             if c.show(&id, &present) {
                 save(&c);
             }
         });
+        f.ctx.bar_faces_if(|_| true);
         f.close_beside();
         f.quick.hide();
-    }))
+    });
+    choice_line(crate::ring::bar::UNHIDE_ICON, t!("ring-bar-add"), aligned, press)
+}
+
+fn choice_line(icon: &str, word: &str, aligned: bool, press: Msg) -> Part {
+    if !crate::ring::bar::popups_only() {
+        return menu_line_in(word.into(), aligned, press);
+    }
+    Part::line(crate::toolkit::widget::button(icon, word).size(crate::ring::menu_button()).on_press(press.clone()), press)
 }
 
 #[cfg(test)]
@@ -215,7 +247,6 @@ mod tests {
         let all = ids(6);
         assert_eq!(c.shown(&all[..2]), all[..2]);
         assert_eq!(c.shown(&all), all[..4]);
-
         let without: Vec<String> = all.iter().filter(|i| **i != all[1]).cloned().collect();
         assert_eq!(c.shown(&without), [all[0].clone(), all[2].clone(), all[3].clone(), all[4].clone()]);
         assert_eq!(c.shown(&all), all[..4]);
@@ -244,17 +275,48 @@ mod tests {
     }
 
     #[test]
+    fn the_bar_holds_every_icon_and_the_ring_four() {
+        let all = ids(6);
+        set_limit(true);
+        let mut c = Choice::default();
+        assert_eq!(c.shown(&all), all, "the bar's strip shows them all");
+        assert!(c.show(&all[5], &all));
+        c.take_out(&all[2], &all);
+        assert_eq!(c.shown(&all).len(), 5);
+        set_limit(false);
+        let mut c = Choice::default();
+        assert_eq!(c.shown(&all).len(), MOST);
+    }
+
+    #[test]
+    fn the_three_dots_hold_exactly_the_icons_not_shown_and_adding_or_removing_moves_one() {
+        let all = ids(6);
+        let items = |all: &[String]| all.iter().map(|i| (i.clone(), i.clone())).collect::<Vec<_>>();
+        set_limit(false);
+        let mut c = Choice::default();
+        let (row, hidden) = partition(items(&all), &c.shown(&all));
+        assert_eq!((row.len(), hidden.len()), (4, 2));
+        assert!(row.iter().all(|i| !hidden.contains(i)));
+        set_limit(true);
+        let mut c = Choice::default();
+        assert!(partition(items(&all), &c.shown(&all)).1.is_empty(), "nothing hidden: no three dots");
+        c.take_out(&all[0], &all);
+        let (row, hidden) = partition(items(&all), &c.shown(&all));
+        assert_eq!((row.len(), hidden), (5, vec![all[0].clone()]));
+        assert!(c.show(&all[0], &all));
+        assert!(partition(items(&all), &c.shown(&all)).1.is_empty());
+        set_limit(false);
+    }
+
+    #[test]
     fn the_row_is_always_full_when_there_are_icons_enough() {
         let all = ids(6);
-
         let mut c = Choice::read(&all[..4].join(","));
         let without: Vec<String> = all.iter().filter(|i| **i != all[1]).cloned().collect();
         assert_eq!(c.shown(&without).len(), MOST);
-
         let mut c = Choice::read(&all[0]);
         assert_eq!(c.shown(&all).len(), MOST);
         assert_eq!(c.shown(&all[..3]).len(), 3);
-
         let mut c = Choice::default();
         c.take_out(&all[0], &all);
         let row = c.shown(&all);
@@ -285,7 +347,6 @@ mod tests {
         let mut again = Choice::load_from(&file);
         assert_eq!(again.shown(&all), [all[1].clone(), all[2].clone(), all[3].clone(), all[4].clone()]);
         assert!(std::fs::read_to_string(&file).unwrap().contains("clock_format=%H:%M"));
-
         let fresh = dir.join("fresh.conf");
         Choice::default().save_to(&fresh).unwrap();
         assert!(!fresh.exists());

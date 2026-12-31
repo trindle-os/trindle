@@ -2,7 +2,7 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = सब कुछ के नीचे
+settings-thanks-kind-underneath-it-all = नींव
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = डेस्कटॉप
@@ -74,7 +74,7 @@ settings-thanks-project-smithay = Trindle के विंडो सिस्ट
 settings-thanks-project-alacritty = टर्मिनल, Rust में लिखा हुआ
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = कंप्यूटर चालू करता है, आपको लॉग इन कराता है और उसे सुला देता है
+settings-thanks-project-systemd = कंप्यूटर चालू करता है, लोगों को लॉग इन कराता है और उसे सुला देता है
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = ग्राफ़िक्स चिप को चलाता है
@@ -146,13 +146,11 @@ settings-thanks-project-udisks = ड्राइव और USB स्टिक
 settings-thanks-project-cups = प्रिंटिंग
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = सिस्टम में बदलाव से पहले आपका पासवर्ड माँगता है
+settings-thanks-project-polkit = सिस्टम में बदलाव से पहले पासवर्ड माँगता है
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = पुराने X11 प्रोग्राम चलाता है
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = टच के लिए स्क्रीन पर दिखने वाला कीबोर्ड
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = स्नैपशॉट
@@ -163,8 +161,6 @@ settings-thanks-project-btrfs = डिस्क का वह फ़ॉर्म
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = फ़र्मवेयर अपडेट
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = दूसरे प्रोग्रामों को नेटवर्क शेयर और फ़ोन इस्तेमाल करने देता है
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = उन ड्राइव को फ़ॉर्मेट करता और जाँचता है जिन्हें Windows और कैमरे पढ़ सकते हैं
@@ -179,7 +175,7 @@ settings-thanks-project-avahi = नेटवर्क पर प्रिंट�
 settings-thanks-project-hplip = HP प्रिंटर और स्कैनर
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = इसी कंप्यूटर पर आवाज़ से नियंत्रण
+settings-thanks-project-whisper-cpp = कंप्यूटर पर ही आवाज़ से नियंत्रण
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = टाइटल बार और शुरू होने की स्क्रीन के अक्षर बनाता है, और Trindle जो भी अक्षर दिखाता है उसका आकार बनाता है
@@ -254,7 +250,7 @@ settings-thanks-included-voice-control-name = आवाज़ से निय�
 settings-thanks-included-voice-control = whisper.cpp (MIT) और Whisper मॉडल।
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = आवाज़ से नियंत्रण चालू करने पर ही दोनों इसी कंप्यूटर पर डाउनलोड किए जाते हैं। उनके लाइसेंस उस फ़ोल्डर में हैं जहाँ वे डाउनलोड होते हैं।
+settings-thanks-included-voice-control-where = दोनों तभी डाउनलोड होते हैं जब आवाज़ से नियंत्रण चालू हो। उनके लाइसेंस डाउनलोड फ़ोल्डर में हैं।
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus आइकन
@@ -282,13 +278,13 @@ settings-thanks-keywords = धन्यवाद श्रेय प्रोज
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    इन प्रोजेक्टों को बनाने वाले सभी का धन्यवाद। अगर इनमें से कोई आपके लिए मायने रखता है, तो दिल पर क्लिक करें और देखें कि आप कहाँ दान दे सकते हैं।
+    सूची के प्रोजेक्ट बनाने वाले सभी लोगों का धन्यवाद।
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle { $n } मुक्त प्रोजेक्ट पर बना है, जिसे स्वयंसेवकों ने बनाया है। धन्यवाद।
-       *[other] Trindle { $n } मुक्त प्रोजेक्टों पर बना है, जिनमें से ज़्यादातर स्वयंसेवकों ने बनाए हैं। धन्यवाद।
+        [one] Trindle { $n } मुक्त प्रोजेक्ट पर बना है, जिसे स्वयंसेवकों ने बनाया है।
+       *[other] Trindle { $n } मुक्त प्रोजेक्टों पर बना है, जिनमें से ज़्यादातर स्वयंसेवकों ने बनाए हैं।
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -313,7 +309,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Rust लाइब्रेरी
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = सूची पढ़ी जा रही है।
+settings-thanks-rust-reading = सूची पढ़ी जा रही है
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -323,10 +319,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle को यह सूची इस कंप्यूटर पर नहीं मिली।
+settings-thanks-rust-missing = कंप्यूटर पर सूची नहीं मिली।
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = पूरी सूची टेक्स्ट के रूप में खोलें
+settings-thanks-open-list = सूची टेक्स्ट के रूप में खोलें
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = सूची खोली नहीं जा सकी।

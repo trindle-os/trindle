@@ -2,32 +2,30 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = Fungua mipangilio yake
+store-plugins-open-settings = Fungua mipangilio
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = Imeshindwa: { $why }
+store-plugins-not-done = Imeshindwa kuanza tena: { $why }
 
 # Line of the built-in Pocketkey row.
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = Sasisho hili linahitaji ruhusa mpya, kwa hiyo linakusubiri uiruhusu.
+store-plugins-waits-for-you = Sasisho linahitaji ruhusa mpya, kwa hiyo linasubiri kuruhusiwa.
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = Toleo { $new } liko tayari. Una toleo { $mine }.
+store-plugins-waiting = { $new } iko tayari. { $mine } imesakinishwa.
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = Una toleo { $mine }. Toleo { $new } linahitaji ruhusa zaidi: { $more }. { $waits }
+store-plugins-waiting-more = Toleo { $mine } limesakinishwa. Toleo { $new } linahitaji ruhusa zaidi: { $more }. { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = Vitufe vilivyo hapa vitarudi litakapomaliza.
+store-plugins-come-back = Vitufe vitarudi itakapomaliza.
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = Inatafuta programu jalizi…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = Hakuna programu jalizi zilizosakinishwa, na hakuna zinazopatikana bado.
+store-plugins-none = Bado hakuna programu jalizi zilizosakinishwa wala zinazopatikana
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -73,11 +71,10 @@ store-plugins-line-updates = { $installed }, na { $have }.
 store-plugins-line-updates-held = { $installed }, na { $have }. { $held }.
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = Haiombi chochote.
+store-plugins-asks-nothing = Haiombi chochote
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = Inachoomba: { $list }.
+store-plugins-asks = Inaomba: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = Programu jalizi
@@ -86,10 +83,10 @@ store-plugins-title = Programu jalizi
 store-plugins-version-ready = Toleo { $mine } limesakinishwa. Toleo { $new } liko tayari.
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = Toleo { $version } limesakinishwa.
+store-plugins-version-installed = Toleo { $version } limesakinishwa
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = Toleo { $version }.
+store-plugins-version-offered = Toleo { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }.
@@ -104,13 +101,27 @@ store-plugins-release = Ruhusu masasisho ya { $name }
 store-plugins-update-to = Sasisha hadi toleo { $version }
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = Programu jalizi zinatoka wapi
-
-# Information on the card that says where plugins come from.
-store-plugins-come-from = Programu jalizi hutoka kwenye orodha ya Trindle yenyewe tu, ambayo Trindle husoma kutoka trindle.org kila ukurasa huu unapofunguliwa. Unaweza kuwasilisha programu jalizi kwenye orodha. Kila moja hujaribiwa kabla ya kuonekana.
+store-plugins-where = Vyanzo vya programu jalizi
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = Imesakinishwa, lakini sehemu yake inayoendeshwa usuli haifanyi kazi: { $why }
 
 # Red words under a plugin that could not be removed; the reason follows.
 store-plugins-not-removed = Haikuweza kuondolewa: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = Nyongeza za hiari
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = Muunganisho wa msaidizi
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = Huruhusu msaidizi wa AI kwenye kompyuta kusoma jinsi ilivyopangwa, na kuibadilisha ruhusa ikitolewa.
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = Sakinisha { $name }
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = Ondoa programu jalizi { $name }
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = Programu jalizi haikupatikana

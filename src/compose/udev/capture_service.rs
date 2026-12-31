@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Screenshots and screen sharing: filling the copies programs have asked for from what was just drawn.
 
 use std::time::Duration;
 
@@ -9,7 +10,6 @@ use super::{Compose, UdevData};
 use crate::capture_scene::Scene;
 
 impl Compose<UdevData> {
-
     pub(super) fn service_image_capture(&mut self, output: &Output) {
         self.keep_pointer_away();
         let outputs = self.image_capture_state.has_output_frames(output);

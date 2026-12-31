@@ -1,12 +1,13 @@
-//! The object tree: which paths are served, kept in line with the store, and what each path stands for.
+//! The object tree.
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use serde::Serialize;
 use zbus::zvariant::{DynamicType, OwnedValue, Value};
+use crate::common::caller::{self, Owner};
 use crate::keyring::store::{DEFAULT_ALIAS, LOGIN};
 use crate::toolkit::bus::{Failed, Offer};
 use super::xml::xml_for;
-use super::{ALIASES, COLLECTION, COLLECTIONS, INVALID, ITEM, Keyring, PORTAL_PATH, PROMPTS, ROOT, SERVICE, SESSIONS, Target, collection_path, item_path, op, path_safe};
+use super::{ALIASES, COLLECTION, COLLECTIONS, INVALID, ITEM, Keyring, PORTAL, PORTAL_PATH, PROMPTS, ROOT, SERVICE, SESSIONS, Target, collection_path, item_path, op, path_safe};
 
 impl Keyring {
     pub(super) fn serve(&self, path: &str, interfaces: &[&str]) -> Result<(), String> {
@@ -36,6 +37,7 @@ impl Keyring {
                 props: Box::new(move || get.upgrade().map(|k| k.props_for(&p2, &i2)).unwrap_or_default()),
                 set,
             };
+            let offer = if *name == PORTAL { Owner::of(&self.bus, &self.events, caller::PORTAL).only(offer) } else { offer };
             served.push(self.bus.serve(path, offer).map_err(|e| e.to_string())?);
         }
         self.served.borrow_mut().insert(path.to_string(), served);
@@ -138,7 +140,6 @@ impl Keyring {
                 self.changed(&item_path(&name, id), ITEM, &["Locked", "Label", "Attributes"]);
             }
         }
-
         if !self.locked() && !self.asking.borrow().is_empty() {
             self.finish_all(true);
         }

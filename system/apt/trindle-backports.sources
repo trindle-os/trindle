@@ -1,6 +1,4 @@
-# Debian's backports for the current release: newer
-# firmware, nothing else. trindle-backports.pref keeps every other package
-# on Debian stable, so this source offers only what that file names.
+# Debian's backports for the current release.
 Types: deb
 URIs: http://deb.debian.org/debian
 Suites: trixie-backports

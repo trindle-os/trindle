@@ -1,4 +1,4 @@
-//! A screen reader says "list" and nothing more of a list that has no name. Every list or tree Trindle draws is given one with `.called(..)`.
+//! A screen reader says "list" and nothing more of a list that has no name.
 
 use super::no_writing_in_place::{all_code, code};
 

@@ -8,10 +8,10 @@ store-fp-headline-from = Установить { $name } из { $host }?
 store-fp-headline = Установить { $name }?
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = К чему у неё будет доступ
+store-fp-card = Доступ
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = Не устанавливать
+store-fp-cancel = Отмена
 
 # The main button.
 store-fp-install = Установить
@@ -32,29 +32,29 @@ store-fp-have = { $name } уже установлена.
 store-fp-none = Ничего за пределами её собственной песочницы.
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = Интернет и ваша локальная сеть
+store-fp-network = Интернет и локальная сеть
 
-store-fp-x11 = Окна других приложений и то, что вы в них печатаете
+store-fp-x11 = Окна других приложений и то, что в них вводится
 
-store-fp-sound = Звук и ваш микрофон
+store-fp-sound = Звук и микрофон
 
-store-fp-devices = Ваша камера и все другие подключённые устройства
+store-fp-devices = Камера и все подключённые устройства
 
 store-fp-input = Игровые контроллеры и другие устройства ввода
 
 store-fp-kvm = Быстрые виртуальные машины
 
-store-fp-shm = Память, общая с другими приложениями
+store-fp-shm = Общая память
 
 store-fp-usb = Устройства USB
 
 store-fp-canbus = Устройства с шиной CAN
 
-store-fp-cups = Ваши принтеры
+store-fp-cups = Принтеры
 
 store-fp-multiarch = Запуск 32-битных программ
 
-store-fp-escape = Запуск любой программы на этом компьютере
+store-fp-escape = Запуск любой программы на компьютере
 
 # A reference that also adds a second place to get apps from, named by its address.
 store-fp-adds-source = Добавить { $host } в источники приложений
@@ -66,15 +66,15 @@ store-fp-bluetooth = Устройства Bluetooth
 
 store-fp-smartcard = Смарт-карты
 
-store-fp-ssh = Ваши ключи SSH
+store-fp-ssh = Ключи SSH
 
-store-fp-gpg = Ваши ключи GPG
+store-fp-gpg = Ключи GPG
 
 store-fp-devel = Средства отладки, с которыми она может следить за запущенными ею программами и управлять ими
 
-store-fp-session-bus = Все программы, работающие в вашем сеансе
+store-fp-session-bus = Все программы, работающие в сеансе
 
-store-fp-system-bus = Все службы на этом компьютере
+store-fp-system-bus = Все службы на компьютере
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = Открывать и изменять: { $what }
@@ -82,11 +82,11 @@ store-fp-files = Открывать и изменять: { $what }
 # The same for a place it can only look at.
 store-fp-files-read = Просматривать: { $what }
 
-store-fp-where-host = все файлы на этом компьютере
+store-fp-where-host = все файлы на компьютере
 
-store-fp-where-system = системные файлы этого компьютера
+store-fp-where-system = системные файлы компьютера
 
-store-fp-where-home = вся ваша домашняя папка, включая скрытые файлы
+store-fp-where-home = вся домашняя папка, включая скрытые файлы
 
 store-fp-where-path = папка { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = Запускать системную службу { $name
 store-fp-undo-failed = Возможно, она установлена не полностью.
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = Не удалось скопировать файл, чтобы безопасно его прочитать.
+store-fp-copy-failed = Trindle не удалось скопировать файл, чтобы безопасно его прочитать.
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = Для { $name } нужен Flatpak
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = Flatpak не установлен, поэтому содержимое файла нельзя прочитать или установить.
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = Открыть переключатель Flatpak
+

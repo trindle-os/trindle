@@ -15,7 +15,7 @@ store-image-files = Tệp
 store-image-files-looking = Đang tìm các tệp của nó…
 
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = Không có tệp nào cho máy tính này trong danh sách.
+store-image-files-none = Không có tệp nào cho máy tính trong danh sách
 
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = Các tệp của nó có trên trang web của nó.

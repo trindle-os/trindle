@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = 截图
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = 拖动框选要保留的部分
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = 整个屏幕
 
@@ -110,7 +107,7 @@ screenshot-not-saved = 截图未保存
 screenshot-not-copied = 截图未复制
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle 无法复制。
+screenshot-clipboard-refused = Trindle 无法复制截图。
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = 无法截图。
@@ -122,7 +119,7 @@ screenshot-no-bus = Trindle 无法询问保存位置。
 screenshot-no-chooser = 无法打开文件选择器。
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = 没有可用的名称
+screenshot-no-free-name = 找不到可用的文件名。
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }：{ $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }：{ $why }
 screenshot-eye-title = 取色器
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = 按下取色器，然后点击屏幕上的任意位置，即可拾取指针下的颜色。按 Escape 取消。每种颜色会立即以十六进制代码复制，并添加到下面的列表中，最新的在前，以后可以再次复制。
+screenshot-eye-help = 按下取色器，然后点击屏幕，即可拾取指针下的颜色。按 Escape 取消。每种颜色会以十六进制代码复制，并添加到下面的列表中，最新的在前。
 
 # Name of the i button beside the title.
 screenshot-eye-about = 关于取色器
@@ -139,30 +136,26 @@ screenshot-eye-about = 关于取色器
 # Name of the main button that takes a colour.
 screenshot-eye-take = 取色
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = 从屏幕上取色。
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-       *[other] 已选取 { $n } 种颜色。最新的是 { $newest }。
+       *[other] 已选取 { $n } 种颜色，最新的是 { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = 还没有选取颜色。
+screenshot-eye-latest-empty = 尚未选取颜色
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = 最新的颜色
 
-# SAFETY: needs a human review before it ships
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = 清空列表
+screenshot-eye-clear = 全部移除
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = 你的颜色
+screenshot-eye-list = 颜色
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = 还没有选取颜色。
+screenshot-eye-list-empty = 尚未选取颜色
 
 # SAFETY: needs a human review before it ships
 # Name of the round button that takes a colour out of the list.
@@ -171,17 +164,14 @@ screenshot-eye-remove = 移除
 # What the saved list of colours is called when it is found damaged and set aside.
 screenshot-eye-damaged = 取色器颜色
 
-# SAFETY: needs a human review before it ships
 # Title of the window that asks what an app may share.
-screenshot-pick-title = 要与 { $app } 共享你的屏幕吗？
+screenshot-pick-title = 与 { $app } 共享屏幕？
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = 请选择一项或多项。只有你选的内容会被共享，直到应用停止共享或关闭。
+screenshot-pick-many = 选择一项或多项。只共享所选内容，直到应用停止共享或关闭。
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = 请选择一项。只有你选的内容会被共享，直到应用停止共享或关闭。
+screenshot-pick-one = 选择一项。只共享所选内容，直到应用停止共享或关闭。
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = 屏幕
@@ -190,9 +180,8 @@ screenshot-pick-screens = 屏幕
 screenshot-pick-windows = 窗口
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = 没有可共享的内容。
+screenshot-pick-nothing = 没有可共享的内容
 
-# SAFETY: needs a human review before it ships
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = 整个桌面
 
@@ -207,7 +196,7 @@ screenshot-pick-chosen = { $name }，已选择
 
 # SAFETY: needs a human review before it ships
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = 不共享
+screenshot-pick-refuse = 不允许
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that shares what is picked.
@@ -234,16 +223,14 @@ screenshot-portal-save = 保存
 # Name of the box where a name is typed.
 screenshot-portal-name = 名称
 
-# SAFETY: needs a human review before it ships
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = 有程序想获取你的信息
+screenshot-account-asks-unknown = 有程序想获取账户信息
 
-# SAFETY: needs a human review before it ships
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } 想获取你的信息
+screenshot-account-asks = { $who } 想获取账户信息
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = 你的头像
+screenshot-account-picture = 账户头像
 
 # Words under the person's name.
 screenshot-account-signed-in = 已登录为 { $id }
@@ -255,7 +242,7 @@ screenshot-apps-search = 搜索应用
 screenshot-apps-none = 没有能打开它的应用
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = 以后这类文件总是用这个应用打开
+screenshot-apps-always = 始终用于该文件类型
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = 用以下应用打开 { $name }
@@ -272,7 +259,6 @@ screenshot-cast-node = 与应用共享的屏幕
 # Name used for a program that cannot be named, in the window that asks what to share.
 screenshot-cast-an-app = 某个应用
 
-# SAFETY: needs a human review before it ships
 # Title of the window that asks what to share.
 screenshot-cast-window = 共享屏幕
 
@@ -285,21 +271,18 @@ screenshot-files-folder = 选择文件夹
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = 某个程序
 
-# SAFETY: needs a human review before it ships
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = 要把它添加到你的应用中吗？
+screenshot-launcher-ask = 添加应用？
 
-# SAFETY: needs a human review before it ships
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } 想把它添加到你的应用中
+screenshot-launcher-asks = { $who } 想添加一个应用
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = 它的图标
+screenshot-launcher-icon = 应用图标
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = 打开 { $target }
 
-# SAFETY: needs a human review before it ships
 # Title of the window that asks to add an app.
 screenshot-launcher-title = 添加应用
 
@@ -307,9 +290,8 @@ screenshot-launcher-title = 添加应用
 # Name of the main button that adds the app.
 screenshot-launcher-add = 添加
 
-# SAFETY: needs a human review before it ships
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = 要把这张图片设为壁纸吗？
+screenshot-wallpaper-ask = 设为壁纸？
 
 # SAFETY: needs a human review before it ships
 # Heading when a program offers a wallpaper.
@@ -329,7 +311,7 @@ screenshot-print-no-printer = 没有设置打印机。请在“设置”的“�
 screenshot-print-not-answering = 打印服务没有响应。
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = 这台电脑没有安装打印功能。
+screenshot-print-not-installed = 电脑上没有安装打印功能。
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } 已暂停。
@@ -391,8 +373,8 @@ screenshot-chooser-paste = 粘贴
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = 新建文件夹
 
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
-# Line in the menu: move to the Trash.
 screenshot-chooser-trash = 移到回收站
 
 # Name of the first place in the side bar, and of the only part of the path when Recent is shown.
@@ -427,7 +409,7 @@ screenshot-chooser-replace-ask = { $name } 已经存在。要替换它，请按�
 screenshot-chooser-recent-not-folder = “最近”不是文件夹。请先打开一个文件夹。
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = 没有选择任何内容。
+screenshot-chooser-nothing-picked = 未选择任何内容
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } 已经存在。
@@ -459,8 +441,8 @@ screenshot-chooser-both = 两者都保留
 # Word on the button that replaces what is there.
 screenshot-chooser-replace = 替换
 
-# SAFETY: needs a human review before it ships
 # What the screen reader says for the button that replaces a folder.
+# SAFETY: needs a human review before it ships
 screenshot-chooser-replace-spoken = 替换。现有的文件夹会被移到回收站。
 
 # SAFETY: needs a human review before it ships
@@ -468,13 +450,13 @@ screenshot-chooser-replace-spoken = 替换。现有的文件夹会被移到回�
 screenshot-chooser-merge = 合并
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = 对每个已存在的文件夹都这样做。
+screenshot-chooser-rest-folders = 对每个已存在的文件夹执行相同操作。
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = 对每个已存在的文件都这样做。
+screenshot-chooser-rest-files = 对每个已存在的文件执行相同操作。
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = 其余的都这样处理
+screenshot-chooser-same = 应用于其余项
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = 准备移动：{ $what }
@@ -483,7 +465,7 @@ screenshot-chooser-was-cut = 准备移动：{ $what }
 screenshot-chooser-was-copied = 准备复制：{ $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = 没有剪切或复制任何内容。
+screenshot-chooser-nothing-cut = 未剪切或复制任何内容
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle 仍在粘贴。
@@ -500,7 +482,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle 无法复制 { $n } 项：{ $names }。
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
        *[other] Trindle 无法把 { $n } 项移到回收站：{ $names }。
@@ -519,7 +501,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = 无法创建电子邮件
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = 你还没有选择邮件程序。请在“设置”的“默认应用”中选择一个。
+screenshot-mail-no-app = 未选择邮件程序。在“设置”的“默认应用”中选择一个。
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = 要附加的文件太多。
@@ -531,13 +513,13 @@ screenshot-mail-too-big = 文件太大，无法附加。
 screenshot-mail-bad-file = 无法附加文件。
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = 有一个地址无效。
+screenshot-mail-bad-address = 有一个电子邮件地址格式不正确。
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = 主题无效。
+screenshot-mail-bad-subject = 主题太长或含有不常见的字符。
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = 内容无效。
+screenshot-mail-bad-words = 正文太长或含有不常见的字符。
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = 无法安全地保存这些文件。

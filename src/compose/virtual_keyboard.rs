@@ -1,4 +1,19 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! On-screen keyboards (zwp-virtual-keyboard-v1), handled by Smithay with one
+//! repair on the way in. Some keyboards give their keymap's length without the closing
+//! NUL the protocol counts, and Smithay, trusting the length, cuts off the
+//! keymap's last character; the keymap then fails to load and the keyboard is
+//! thrown off at its first key. A keymap that doesn't end in NUL is copied
+//! with one added before Smithay reads it.
+//!
+//! Keys are dropped while a trusted window (trusted.rs) has the keyboard, so
+//! no program can answer Pocketkey's question by pretending to type. And
+//! while a question only the person may answer is out or has the keyboard,
+//! or the screen is locked, they are dropped unless the person switched
+//! the on-screen keyboard on themselves (`kept_from_a_made_up_keyboard`).
+//!
+//! A plugin allowed "control" is the one box that sees this global. Its keys
+//! go through virtual_input instead, as a second keyboard's would.
 
 use std::{
     fs::File,
@@ -42,12 +57,10 @@ impl<BackendData: Backend + 'static> Dispatch<ZwpVirtualKeyboardV1, VirtualKeybo
         data_init: &mut DataInit<'_, Self>,
     ) {
         let Some(request) = screened(state, client, request) else { return };
-
         let keyboard_on = crate::own_helpers::on(crate::own_helpers::Helper::Keyboard);
         if holds(&request) && kept_from_a_made_up_keyboard(keyboard_on, state.is_locked(), state.only_the_person_answers()) {
             return;
         }
-
         let typed = matches!(request, zwp_virtual_keyboard_v1::Request::Key { .. }) && !crate::virtual_input::from_box(client);
         let named = if typed && keyboard_on { state.on_screen_key_coming() } else { None };
         <VirtualKeyboardManagerState as Dispatch<ZwpVirtualKeyboardV1, VirtualKeyboardUserData<Self>, Self>>::request(
@@ -67,19 +80,16 @@ fn screened<BackendData: Backend + 'static>(
             let (fd, size) = with_ending(fd, size)?;
             Some(zwp_virtual_keyboard_v1::Request::Keymap { format, fd, size })
         }
-
         zwp_virtual_keyboard_v1::Request::Key { time, key, state: pressed } if crate::virtual_input::may_control(client) => {
             let key = crate::virtual_input::Key { time, code: key, pressed: pressed == 1 };
             state.virtual_input(crate::virtual_input::maker(client), crate::virtual_input::Did::Key(key));
             None
         }
         zwp_virtual_keyboard_v1::Request::Modifiers { .. } if crate::virtual_input::may_control(client) => None,
-
         zwp_virtual_keyboard_v1::Request::Key { time, key, state: pressed }
             if !crate::virtual_input::from_box(client) && (state.capture.is_active() || pressed == 0) =>
         {
             let did = crate::capture::Taken::Key { time, code: key, pressed: pressed == 1 };
-
             if state.captured(did) || (pressed == 1 && trusted_has_keyboard(state)) {
                 return None;
             }
@@ -103,7 +113,7 @@ fn holds(request: &zwp_virtual_keyboard_v1::Request) -> bool {
 }
 
 pub(crate) fn kept_from_a_made_up_keyboard(switched_on: bool, locked: bool, question: bool) -> bool {
-    !switched_on && (locked || question)
+    locked || (question && !switched_on)
 }
 
 fn trusted_has_keyboard<BackendData: Backend + 'static>(state: &Compose<BackendData>) -> bool {
@@ -116,7 +126,6 @@ fn trusted_has_keyboard<BackendData: Backend + 'static>(state: &Compose<BackendD
 
 fn with_ending(fd: OwnedFd, size: u32) -> Option<(OwnedFd, u32)> {
     let given = File::from(fd);
-
     const MOST: u32 = 4 << 20;
     if size == 0 || size > MOST || !in_memory(&given) {
         return None;

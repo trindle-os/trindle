@@ -40,7 +40,7 @@ plugins-catalogue-too-big = 목록이 너무 커요.
 # Why a file cannot be read as a catalogue. { $file } is the catalogue's file name.
 plugins-catalogue-not-one = 플러그인 목록이 아니에요. { $file }에 Format이 있는 [Catalogue] 부분이 없어요.
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = 이 목록은 이 버전의 Trindle이 읽을 수 있는 형식보다 새로운 형식이에요. Trindle은 Format={ $format }을 지원해요.
+plugins-catalogue-newer = 목록이 설치된 Trindle이 읽을 수 있는 것보다 새로운 형식을 써요. Trindle은 Format={ $format }을(를) 지원해요.
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =
     { $id }을 뺐어요: { $why ->

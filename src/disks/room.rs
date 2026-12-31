@@ -1,6 +1,4 @@
-//! Making room for a new part under a Btrfs part that is in use: the
-//! decisions, apart from the window, so that they can be tested on made-up
-//! drives and a simulated disk.
+//! Making room for a new part under a Btrfs part that is in use.
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -14,13 +12,10 @@ use crate::toolkit::bus::Failed;
 use crate::toolkit::t;
 
 const GIB: u64 = 1 << 30;
-
 pub const ROOM_LEAST: u64 = GIB;
 const SPARE_LEAST: u64 = 2 * GIB;
-
 const HEADER_LEAST: u64 = MIB;
 const HEADER_MOST: u64 = 64 * MIB;
-
 const FS_SLACK: u64 = 4 * MIB;
 
 pub const ENCRYPTED: &str = "org.freedesktop.UDisks2.Encrypted";
@@ -39,21 +34,17 @@ fn align_down(n: u64) -> u64 {
 
 #[derive(Clone, Debug, Default)]
 pub struct Facts {
-
     pub kind: String,
     pub in_use: bool,
     pub mounts: Vec<String>,
     pub encrypted: bool,
-
     pub opened: Option<u64>,
-
     pub part: Option<(u64, u64, bool)>,
     pub part_type: String,
     pub used: Option<u64>,
     pub fs_size: Option<u64>,
     pub devices: Option<usize>,
     pub read_only: Option<bool>,
-
     pub swap_files: Option<Vec<String>>,
     pub online_shrink: bool,
     pub snapshot: bool,
@@ -62,11 +53,8 @@ pub struct Facts {
 
 #[derive(Debug, PartialEq)]
 pub enum Offer {
-
     Nothing,
-
     Not(String),
-
     Make { least: u64, most: u64 },
 }
 
@@ -276,7 +264,6 @@ pub fn judge(objects: &Objects, ids: &Ids, plan: &Plan, done: usize) -> Result<(
 
 pub struct World {
     pub mountinfo: String,
-
     pub swaps: Option<String>,
     pub devices: fn(&str) -> Option<usize>,
     pub used: fn(&str) -> Option<u64>,
@@ -284,7 +271,6 @@ pub struct World {
 }
 
 impl World {
-
     pub fn none() -> World {
         World { mountinfo: String::new(), swaps: None, devices: |_| None, used: |_| None, snapper: false }
     }
@@ -443,7 +429,6 @@ mod tests {
         assert!(matches!(p.moves[0], Move::Fs(_)) && matches!(p.moves[1], Move::Part(_)));
         let e = plan(&encrypted(), 100 * G).expect("a plan");
         assert!(matches!(e.moves[..], [Move::Fs(_), Move::Open(_), Move::Part(_)]), "{:?}", e.moves);
-
         let Move::Part(keep) = e.moves[2] else { unreachable!() };
         let Move::Fs(f) = e.moves[0] else { unreachable!() };
         let Move::Open(o) = e.moves[1] else { unreachable!() };
@@ -457,12 +442,10 @@ mod tests {
         assert_eq!(least, GIB);
         let size = plain().part.unwrap().1;
         assert!(size - most >= 100 * G + 10 * G, "a tenth more than the 100 GB used");
-
         let mut small = plain();
         small.used = Some(G);
         let (_, most, _) = limits(&small).unwrap();
         assert!(size - most >= 3 * G);
-
         assert!(plan(&plain(), 399 * G).is_err());
         assert!(plan(&plain(), GIB - 1).is_err());
     }
@@ -523,7 +506,6 @@ mod tests {
         assert_eq!(offer(&f), Offer::Not(t!("disks-room-xfs-fixed").into()));
         f.kind = "ntfs".into();
         assert!(matches!(offer(&f), Offer::Not(w) if w.contains("ntfs")));
-
         f.in_use = false;
         assert_eq!(offer(&f), Offer::Nothing);
         for kind in ["", "swap", "crypto_LUKS"] {
@@ -531,7 +513,6 @@ mod tests {
             f.kind = kind.into();
             assert_eq!(offer(&f), Offer::Nothing, "{kind:?}");
         }
-
         for k in ["ext4", "xfs", "ntfs"] {
             assert!(!kind_words(k).contains('\u{2014}'));
         }
@@ -553,7 +534,6 @@ mod tests {
         fn seen(&self) -> Seen {
             Seen { fs: self.fs, open: self.open, part: self.part, mounted: true }
         }
-
         fn nested(&self) -> bool {
             let holds = self.open.unwrap_or(self.part - self.header);
             self.fs <= holds && holds + self.header <= self.part
@@ -580,7 +560,6 @@ mod tests {
                     assert_eq!(verify(&p, i + 1, &disk.seen()), Ok(()), "after {m:?}");
                 }
                 assert_eq!(disk.part, p.was.part - p.room);
-
                 for done in 0..p.moves.len() {
                     assert_eq!(after(&p, done).part, p.was.part);
                 }
@@ -592,25 +571,21 @@ mod tests {
     fn a_check_stops_the_run_when_anything_is_off() {
         let p = plan(&encrypted(), 100 * G).unwrap();
         let mut disk = Disk::of(&encrypted());
-
         let mut d = disk.clone();
         d.part -= MIB;
         assert!(verify(&p, 0, &d.seen()).is_err());
         let mut d = disk.clone();
         d.fs -= G;
         assert!(verify(&p, 0, &d.seen()).is_err(), "files' area not as planned");
-
         assert!(verify(&p, 1, &disk.seen()).is_err());
         disk.apply(p.moves[0]);
         assert!(verify(&p, 1, &disk.seen()).is_ok());
-
         assert!(verify(&p, 2, &disk.seen()).is_err());
         let mut d = disk.clone();
         d.open = Some(d.fs - G);
         assert!(verify(&p, 2, &d.seen()).is_err());
         disk.apply(p.moves[1]);
         assert!(verify(&p, 2, &disk.seen()).is_ok());
-
         assert!(verify(&p, 3, &disk.seen()).is_err());
         let mut d = disk.clone();
         d.apply(p.moves[2]);
@@ -620,7 +595,6 @@ mod tests {
         let mut gone = d.seen();
         gone.mounted = false;
         assert!(verify(&p, 3, &gone).is_err());
-
         let mut small = Disk::of(&plain());
         let q = plan(&plain(), GIB).unwrap();
         small.fs = q.used - 1;
@@ -632,15 +606,12 @@ mod tests {
         let mut f = encrypted();
         let first = plan(&f, 100 * G).unwrap();
         let Move::Fs(target) = first.moves[0] else { panic!() };
-
         f.fs_size = Some(target);
         let second = plan(&f, 100 * G).unwrap();
         assert!(matches!(second.moves[..], [Move::Open(_), Move::Part(_)]), "{:?}", second.moves);
-
         f.opened = Some(target);
         let why = plan(&f, 100 * G).expect_err("refused");
         assert!(why.contains("encryption don't match"), "{why}");
-
         let mut g = plain();
         let first = plan(&g, 100 * G).unwrap();
         let Move::Fs(t) = first.moves[0] else { panic!() };

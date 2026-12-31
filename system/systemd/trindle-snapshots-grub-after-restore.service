@@ -1,12 +1,10 @@
 [Unit]
 Description=Trindle: list the snapshots in the boot menu after a restore
-# A restore is done from the system being set aside, which can no longer see
-# the snapshots, so the first start of the restored one lists them again.
 ConditionPathExists=/var/lib/trindle/grub-refresh
 ConditionKernelCommandLine=!trindle.snapshot
 
 [Service]
 Type=oneshot
 ExecStartPre=-/usr/lib/trindle/libexec/trindle-admin snapshot-finish-restore
-ExecStart=/usr/sbin/update-grub
+ExecStart=/usr/bin/flock --fcntl -w 900 /var/lib/dpkg/lock-frontend /usr/bin/flock -w 900 /run/trindle-grub.lock /usr/sbin/update-grub
 ExecStartPost=/bin/rm -f /var/lib/trindle/grub-refresh

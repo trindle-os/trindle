@@ -1,4 +1,4 @@
-//! The ring's drawing: the dim, the pieces of All apps, the disc, the bands across the middle and the labels.
+//! The ring's drawing.
 
 use std::time::Instant;
 
@@ -53,7 +53,6 @@ pub(in crate::ring) fn colour(c: Colour, a: f32) -> Color {
 
 pub(in crate::ring) fn fill_round(pm: &mut PixmapMut, r: crate::toolkit::widget::Rect, c: Colour, radius: f32, s: f32) {
     let k = radius.min(r.h / 2.0).min(r.w / 2.0).max(0.0);
-
     let q = k * (1.0 - 0.5523);
     let (x0, y0, x1, y1) = (r.x, r.y, r.x + r.w, r.y + r.h);
     let mut pb = PathBuilder::new();
@@ -98,7 +97,6 @@ pub(super) struct Scene {
     pub(super) seg: bool,
     pub(super) top: Option<bool>,
     pub(super) bare: bool,
-    pub(super) empty: bool,
     pub(super) all: bool,
     pub(super) dim: f32,
 }
@@ -150,11 +148,6 @@ pub(super) fn paint_ring(pm: &mut PixmapMut, pen: &Pen, lay: &Layout<usize>, sce
     if scene.all {
         paint_labels(pm, pen, lay, centre);
     }
-    if scene.empty {
-        let m = CENTRE as f32 / 2.0;
-        let l = pen.fonts.layout(t!("ring-empty-hint"), &Style::new(14.0 * s), Some(m * 1.6 * s));
-        pen.fonts.draw(pm, &l, centre.0 * s - l.width / 2.0, (centre.1 - lay.inner_radius as f32 + 4.0) * s, th.muted);
-    }
 }
 
 pub(super) fn cut_to(pm: &mut PixmapMut, (x, y, w, h): (f64, f64, f64, f64), s: f32, dim: Color) {
@@ -199,7 +192,6 @@ fn paint_middle(pm: &mut PixmapMut, brush: &Brush, scene: &Scene, (cx, cy): (f32
     let th = brush.th;
     let m = CENTRE as f32 / 2.0;
     let seg_h = SEGMENT as f32;
-
     let s = brush.t.sx;
     let (x0, y0) = (((cx - m - 1.0) * s).floor(), ((cy - m - 1.0) * s).floor());
     let side = ((2.0 * m + 2.0) * s).ceil() as u32 + 2;
@@ -231,7 +223,7 @@ const LISTENING_REACH: f32 = 6.0 + 10.0 + 3.0;
 const PULSE_TURN: f32 = 1.0;
 
 pub(super) fn pulse_at(since: Instant) -> f32 {
-    (since.elapsed().as_secs_f32() / PULSE_TURN).fract()
+    (crate::ring::now().saturating_duration_since(since).as_secs_f32() / PULSE_TURN).fract()
 }
 
 pub(super) fn listening_rings(since: Instant) -> Node<Msg> {

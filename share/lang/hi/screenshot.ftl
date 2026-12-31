@@ -4,9 +4,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = स्क्रीनशॉट
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = जो हिस्सा रखना है उस पर खींचें
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = पूरी स्क्रीन
 
@@ -111,7 +108,7 @@ screenshot-not-saved = स्क्रीनशॉट सहेजा नही�
 screenshot-not-copied = स्क्रीनशॉट कॉपी नहीं हुआ
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle इसे कॉपी नहीं कर सका।
+screenshot-clipboard-refused = Trindle स्क्रीनशॉट कॉपी नहीं कर सका।
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = स्क्रीनशॉट नहीं लिया जा सका।
@@ -123,7 +120,7 @@ screenshot-no-bus = Trindle यह नहीं पूछ सकता कि �
 screenshot-no-chooser = फ़ाइल चुनने की विंडो नहीं खुल सकी।
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = कोई खाली नाम नहीं
+screenshot-no-free-name = कोई खाली फ़ाइल नाम नहीं मिला।
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -132,7 +129,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = आई ड्रॉपर
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = आई ड्रॉपर दबाएँ, फिर स्क्रीन पर कहीं भी क्लिक करें, पॉइंटर के नीचे का रंग चुन लिया जाएगा। रद्द करने के लिए Escape दबाएँ। हर रंग तुरंत हेक्स कोड के रूप में कॉपी हो जाता है और नीचे की सूची में, सबसे नया पहले, जुड़ जाता है ताकि आप उसे बाद में फिर कॉपी कर सकें।
+screenshot-eye-help = आई ड्रॉपर दबाएँ, फिर पॉइंटर के नीचे का रंग चुनने के लिए स्क्रीन पर क्लिक करें। रद्द करने के लिए Escape दबाएँ। हर रंग हेक्स कोड के रूप में कॉपी होकर नीचे की सूची में, सबसे नया पहले, जुड़ जाता है।
 
 # Name of the i button beside the title.
 screenshot-eye-about = आई ड्रॉपर के बारे में
@@ -140,30 +137,27 @@ screenshot-eye-about = आई ड्रॉपर के बारे में
 # Name of the main button that takes a colour.
 screenshot-eye-take = रंग चुनें
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = स्क्रीन से रंग चुनें।
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] एक रंग चुना गया: { $newest }।
-       *[other] { $n } रंग चुने गए। सबसे नया { $newest } है।
+        [one] एक रंग चुना गया: { $newest }
+       *[other] { $n } रंग चुने गए, सबसे नया { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = अभी कोई रंग नहीं चुना गया है।
+screenshot-eye-latest-empty = अभी कोई रंग नहीं चुना गया
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = नवीनतम रंग
 
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = सूची साफ़ करें
+screenshot-eye-clear = सब हटाएँ
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = आपके रंग
+screenshot-eye-list = रंग
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = अभी कोई रंग नहीं चुना गया है।
+screenshot-eye-list-empty = अभी कोई रंग नहीं चुना गया
 
 # Name of the round button that takes a colour out of the list.
 screenshot-eye-remove = हटाएँ
@@ -172,13 +166,13 @@ screenshot-eye-remove = हटाएँ
 screenshot-eye-damaged = आई ड्रॉपर के रंग
 
 # Title of the window that asks what an app may share.
-screenshot-pick-title = अपनी स्क्रीन { $app } के साथ साझा करें?
+screenshot-pick-title = { $app } के साथ स्क्रीन साझा करें?
 
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = एक या अधिक चुनें। जब तक ऐप साझा करना बंद नहीं करता या बंद नहीं होता, सिर्फ़ वही साझा होता है जो आप चुनते हैं।
+screenshot-pick-many = एक या अधिक चुनें। ऐप के साझा करना बंद करने या बंद होने तक केवल चुनी गई चीज़ें साझा होती हैं।
 
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = एक चुनें। जब तक ऐप साझा करना बंद नहीं करता या बंद नहीं होता, सिर्फ़ वही साझा होता है जो आप चुनते हैं।
+screenshot-pick-one = एक चुनें। ऐप के साझा करना बंद करने या बंद होने तक केवल चुनी गई चीज़ साझा होती है।
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = स्क्रीनें
@@ -187,7 +181,7 @@ screenshot-pick-screens = स्क्रीनें
 screenshot-pick-windows = विंडो
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = साझा करने के लिए कुछ नहीं है।
+screenshot-pick-nothing = साझा करने के लिए कुछ नहीं
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = पूरा डेस्कटॉप
@@ -203,7 +197,7 @@ screenshot-pick-chosen = { $name }, चुना गया
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = साझा न करें
+screenshot-pick-refuse = अनुमति न दें
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -231,13 +225,13 @@ screenshot-portal-save = सहेजें
 screenshot-portal-name = नाम
 
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = कोई प्रोग्राम आपकी जानकारी माँग रहा है
+screenshot-account-asks-unknown = कोई प्रोग्राम खाते की जानकारी माँग रहा है
 
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } आपकी जानकारी माँग रहा है
+screenshot-account-asks = { $who } खाते की जानकारी माँग रहा है
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = आपका चित्र
+screenshot-account-picture = खाते का चित्र
 
 # Words under the person's name.
 screenshot-account-signed-in = { $id } के रूप में लॉग इन हैं
@@ -249,13 +243,13 @@ screenshot-apps-search = ऐप्स खोजें
 screenshot-apps-none = कोई ऐप इसे नहीं खोल सकता
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = इस तरह की फ़ाइल के लिए हमेशा यही ऐप इस्तेमाल करें
+screenshot-apps-always = इस फ़ाइल प्रकार के लिए हमेशा इस्तेमाल करें
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } को इससे खोलें
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = कोई ऐप चुनें
+screenshot-apps-choose = ऐप चुनें
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Trindle स्क्रीन साझा करना
@@ -270,7 +264,7 @@ screenshot-cast-an-app = एक ऐप
 screenshot-cast-window = स्क्रीन साझा करें
 
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = किसी फ़ोल्डर में सहेजें
+screenshot-files-save-many = फ़ोल्डर में सहेजें
 
 # Title of the window that chooses a folder.
 screenshot-files-folder = फ़ोल्डर चुनें
@@ -279,13 +273,13 @@ screenshot-files-folder = फ़ोल्डर चुनें
 screenshot-inhibit-who = एक प्रोग्राम
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = इसे अपने ऐप्स में जोड़ें?
+screenshot-launcher-ask = ऐप जोड़ें?
 
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } इसे आपके ऐप्स में जोड़ना चाहता है
+screenshot-launcher-asks = { $who } एक ऐप जोड़ना चाहता है
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = इसका आइकन
+screenshot-launcher-icon = ऐप का आइकन
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = { $target } खोलता है
@@ -298,7 +292,7 @@ screenshot-launcher-title = ऐप जोड़ें
 screenshot-launcher-add = जोड़ें
 
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = इस चित्र को अपना वॉलपेपर बनाएँ?
+screenshot-wallpaper-ask = वॉलपेपर बनाएँ?
 
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who } वॉलपेपर सेट करना चाहता है
@@ -316,7 +310,7 @@ screenshot-print-no-printer = कोई प्रिंटर सेट नह�
 screenshot-print-not-answering = प्रिंटिंग जवाब नहीं दे रही।
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = इस कंप्यूटर पर प्रिंटिंग इंस्टॉल नहीं है।
+screenshot-print-not-installed = कंप्यूटर पर प्रिंटिंग इंस्टॉल नहीं है।
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } रुका हुआ है।
@@ -378,7 +372,7 @@ screenshot-chooser-paste = चिपकाएँ
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = नया फ़ोल्डर
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = ट्रैश में डालें
 
@@ -414,7 +408,7 @@ screenshot-chooser-replace-ask = { $name } पहले से मौजूद �
 screenshot-chooser-recent-not-folder = "हाल के" कोई फ़ोल्डर नहीं है। पहले कोई फ़ोल्डर खोलें।
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = कुछ चुना नहीं गया है।
+screenshot-chooser-nothing-picked = कुछ नहीं चुना गया
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } पहले से मौजूद है।
@@ -458,7 +452,7 @@ screenshot-chooser-rest-folders = मौजूदा हर फ़ोल्ड�
 screenshot-chooser-rest-files = मौजूदा हर फ़ाइल के लिए यही करें।
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = बाकी के लिए भी यही करें
+screenshot-chooser-same = बाकी पर लागू करें
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = ले जाने के लिए तैयार: { $what }
@@ -467,7 +461,7 @@ screenshot-chooser-was-cut = ले जाने के लिए तैया�
 screenshot-chooser-was-copied = कॉपी के लिए तैयार: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = कुछ काटा या कॉपी नहीं किया गया है।
+screenshot-chooser-nothing-cut = कुछ काटा या कॉपी नहीं किया गया
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle अभी चिपका रहा है।
@@ -486,7 +480,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle { $n } आइटम कॉपी नहीं कर सका: { $names }।
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [one] Trindle एक आइटम ट्रैश में नहीं डाल सका: { $names }।
@@ -507,7 +501,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = ईमेल बनाया नहीं जा सका
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = आपने कोई मेल प्रोग्राम नहीं चुना है। सेटिंग्स, डिफ़ॉल्ट ऐप्स में एक चुनें।
+screenshot-mail-no-app = कोई मेल प्रोग्राम नहीं चुना गया। सेटिंग्स, डिफ़ॉल्ट ऐप्स में एक चुनें।
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = जोड़ने के लिए बहुत ज़्यादा फ़ाइलें हैं।
@@ -519,13 +513,13 @@ screenshot-mail-too-big = फ़ाइलें जोड़ने के लि
 screenshot-mail-bad-file = एक फ़ाइल जोड़ी नहीं जा सकी।
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = एक पता मान्य नहीं है।
+screenshot-mail-bad-address = एक ईमेल पता सही ढंग से नहीं लिखा गया है।
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = विषय मान्य नहीं है।
+screenshot-mail-bad-subject = विषय बहुत लंबा है या उसमें असामान्य अक्षर हैं।
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = टेक्स्ट मान्य नहीं है।
+screenshot-mail-bad-words = टेक्स्ट बहुत लंबा है या उसमें असामान्य अक्षर हैं।
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = फ़ाइलें सुरक्षित नहीं रखी जा सकीं।

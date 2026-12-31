@@ -148,13 +148,14 @@ fn the_finished_look_wraps_and_keeps_links() {
 
 #[test]
 fn a_file_of_open_marks_is_read_in_a_blink() {
-    let start = std::time::Instant::now();
-    for unit in ["[", "*", "_", "~~", "[a][", "http://x.com/(((()))))))*_~"] {
-        let _ = parse(&unit.repeat(150_000));
-    }
-    let blanks = format!("- item\n{}\n  more\n", "\n".repeat(100_000));
-    let _ = parse(&blanks);
-    assert!(start.elapsed() < std::time::Duration::from_secs(10), "took {:?}", start.elapsed());
+    let done = crate::common::test_clock::prompt(10_000, || {
+        for unit in ["[", "*", "_", "~~", "[a][", "http://x.com/(((()))))))*_~"] {
+            let _ = parse(&unit.repeat(150_000));
+        }
+        let blanks = format!("- item\n{}\n  more\n", "\n".repeat(100_000));
+        let _ = parse(&blanks);
+    });
+    assert!(done.is_some(), "it took more than ten seconds");
 }
 
 #[test]

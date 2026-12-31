@@ -1,9 +1,4 @@
-//! Firewall and blocking: everything that keeps things out. The firewall's
-//! switch first, then the ports opened by hand and sharing with other
-//! computers at home, then adverts and bad sites kept out for the whole
-//! computer and name lookups made private, on one switch (trindle-dns; see
-//! common/dns.rs). The page reads what it last wrote, once a second while
-//! on screen.
+//! Firewall and blocking.
 
 mod ports;
 mod sharing;
@@ -21,7 +16,6 @@ const SWITCH: &str = "blocking:switch";
 const FIREWALL: &str = "blocking:firewall";
 const PROVIDER: &str = "blocking:provider";
 const ADD: &str = "blocking:add";
-
 const LIST_H: f32 = 320.0;
 
 fn fitted(key: &str, rows: Vec<Node<Msg>>, lines: usize) -> Node<Msg> {
@@ -34,17 +28,11 @@ fn fitted(key: &str, rows: Vec<Node<Msg>>, lines: usize) -> Node<Msg> {
 
 #[derive(Default)]
 pub struct Blocking {
-
     firewall: bool,
-
     not_in_force: bool,
-
     sharing: bool,
-
     shared: Option<Result<Vec<crate::common::sharing::Shared>, crate::common::sharing::Problem>>,
-
     own_ports: Vec<crate::common::firewall::Door>,
-
     port_typed: String,
     port_proto: usize,
     on: bool,
@@ -53,7 +41,6 @@ pub struct Blocking {
     provider: Option<Provider>,
     allowed: Vec<String>,
     typed: String,
-
     minute: u64,
 }
 
@@ -72,7 +59,6 @@ fn now() -> u64 {
 }
 
 impl Blocking {
-
     fn look_at(&mut self, minute: u64) -> bool {
         if self.busy {
             return false;
@@ -101,9 +87,13 @@ impl Blocking {
         });
     }
 
+    fn firewall_result(&mut self, said: &str) -> bool {
+        let failed = self.firewall && said.trim() != "success";
+        std::mem::replace(&mut self.not_in_force, failed) != failed
+    }
+
     fn set_firewall(&mut self, kit: &mut Kit, on: bool) {
         self.firewall = on;
-
         self.not_in_force = false;
         self.admin(kit, FIREWALL, &["firewall", if on { "on" } else { "off" }],
                    if on { t!("settings-firewall-done-on") } else { t!("settings-firewall-done-off") });
@@ -113,7 +103,6 @@ impl Blocking {
         let toggle = switch(self.firewall, t!("settings-firewall-switch"), |v| on::<Blocking>(move |me, k| me.set_firewall(k, v)))
             .off_because(crate::common::ui::wait_while(self.busy));
         group(t!("settings-firewall")).icon("security-high-symbolic")
-            .about(t!("settings-firewall-about"))
             .rows(vec![line(t!("settings-firewall-switch"))
                 .sub(match (self.firewall, self.not_in_force) {
                     (true, true) => t!("settings-firewall-not-in-force"),
@@ -201,13 +190,12 @@ impl Blocking {
         } else {
             banded_list(names.iter().map(|n| {
                 let site = n.to_string();
-                let through = button("list-add-symbolic", t!("settings-blocking-let-through")).off_because(crate::common::ui::wait_while(self.busy))
+                let through = button(crate::common::icons::ADD_ICON, t!("settings-blocking-let-through")).off_because(crate::common::ui::wait_while(self.busy))
                     .on_press(on::<Blocking>(move |me, kit| me.allow(kit, ADD, site.clone(), true)));
                 line(n.to_string()).control(through).node(kit)
             }).collect())
         };
         group(t!("settings-blocking-recent")).icon("action-unavailable-symbolic")
-            .about(t!("settings-blocking-recent-about"))
             .span(4, 6)
             .waits_for((!self.on).then_some(t!("settings-blocking-recent-waits")))
             .rows(vec![fitted("blocking:blocked", rows, lines)])
@@ -217,18 +205,17 @@ impl Blocking {
     fn let_through(&self, kit: &Kit) -> Node<Msg> {
         let typed = entry(self.typed.clone(), t!("settings-blocking-site-placeholder"), |t| on::<Blocking>(move |me, _| me.typed = t.clone()))
             .on_submit(on::<Blocking>(|me, kit| me.add_typed(kit)));
-        let add = button("list-add-symbolic", t!("settings-blocking-let-through")).off_because(crate::common::ui::wait_while(self.busy))
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-blocking-let-through")).off_because(crate::common::ui::wait_while(self.busy))
             .on_press(on::<Blocking>(|me, kit| me.add_typed(kit)));
         let mut rows = vec![line(t!("settings-blocking-add"))
             .control(add).below(typed).key(ADD).node(kit)];
         rows.extend(banded_list(self.allowed.iter().map(|s| {
             let site = s.clone();
-            let take = crate::toolkit::widget::remove("list-remove-symbolic", t!("settings-blocking-block-again")).key(format!("unallow:{site}")).off_because(crate::common::ui::wait_while(self.busy))
+            let take = crate::toolkit::widget::remove(crate::common::icons::REMOVE_ICON, t!("settings-blocking-block-again")).key(format!("unallow:{site}")).off_because(crate::common::ui::wait_while(self.busy))
                 .on_press(on::<Blocking>(move |me, kit| me.allow(kit, ADD, site.clone(), false)));
             line(s.clone()).control(take).node(kit)
         }).collect()));
-        group(t!("settings-blocking-allowed")).icon("list-add-symbolic")
-            .about(t!("settings-blocking-allowed-about"))
+        group(t!("settings-blocking-allowed")).icon(crate::common::icons::ADD_ICON)
             .span(4, 6)
             .rows(vec![fitted("blocking:let-through", rows, self.allowed.len() + 2)])
             .node(kit)
@@ -248,20 +235,19 @@ impl Page for Blocking {
     fn keywords(&self) -> &'static str {
         t!("settings-blocking-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-blocking-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         self.look();
-
-        self.not_in_force = self.firewall && crate::common::run::text(&["systemctl", "show", "-p", "Result", "--value", "trindle-firewall.service"]).trim() != "success";
+        self.not_in_force = false;
+        if self.firewall {
+            let back = kit.then_if::<Blocking, String>(|me, _, said| me.firewall_result(&said));
+            crate::common::run::capture(&["systemctl", "show", "-p", "Result", "--value", "trindle-firewall.service"], None, move |ok, out, _| back(if ok { out } else { String::new() }));
+        }
         self.read_shared(kit);
     }
     fn second(&mut self, _kit: &mut Kit) -> bool {
         self.look_at(now() / 60)
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
-
         let mut items = vec![self.top(), self.firewall_card(kit), self.ports_card(kit), self.sharing_card(kit)];
         let toggle = switch(self.on, t!("settings-blocking-switch"), |v| on::<Blocking>(move |me, k| me.set(k, v)))
             .off_because(crate::common::ui::wait_while(self.busy));
@@ -270,7 +256,6 @@ impl Page for Blocking {
         let pick = dropdown(PROVIDER, options, chosen, t!("settings-blocking-where"),
                             |i| on::<Blocking>(move |me, k| me.choose(k, Provider::ALL[i])));
         items.push(group(t!("settings-blocking-card")).icon("action-unavailable-symbolic")
-            .about(t!("settings-blocking-card-about"))
             .span(5, 7)
             .rows(vec![
                 line(t!("settings-blocking-switch"))
@@ -279,7 +264,6 @@ impl Page for Blocking {
                     .key(PROVIDER).below(pick).node(kit),
             ])
             .node(kit));
-
         items.extend(self.figures());
         items.push(self.recent(kit));
         items.push(self.let_through(kit));
@@ -289,7 +273,6 @@ impl Page for Blocking {
 
 #[cfg(test)]
 impl Blocking {
-
     pub(crate) fn flipped() -> Vec<Blocking> {
         let off = Blocking { on: false, status: None, ..Blocking::made_up() };
         let bare = Blocking { on: false, status: None, allowed: Vec::new(), ..Blocking::made_up() };
@@ -322,6 +305,16 @@ mod tests {
         page.look_at(7);
         let news: Vec<bool> = (0..5).map(|_| page.look_at(7)).collect();
         assert!(news.iter().all(|n| !n), "an unchanged page was drawn again: {news:?}");
+    }
+
+    #[test]
+    fn the_firewall_services_answer_is_news_only_when_it_changes_the_page() {
+        let mut page = Blocking::made_up();
+        assert!(!page.firewall_result("success\n"), "in force, as shown");
+        assert!(page.firewall_result("failed\n") && page.not_in_force);
+        assert!(!page.firewall_result("failed\n"), "the same again");
+        page.firewall = false;
+        assert!(page.firewall_result("failed\n") && !page.not_in_force, "switched off meanwhile: nothing is wrong");
     }
 
     #[test]

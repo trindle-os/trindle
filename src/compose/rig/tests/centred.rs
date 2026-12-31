@@ -68,3 +68,23 @@ fn a_new_window_opens_on_the_screen_under_the_pointer() {
         assert!(near(off_centre(&rig, who, &page, room)), "a new window was not in the middle of the screen under the pointer");
     });
 }
+
+#[test]
+fn windows_maximise_above_the_bar_never_under_it() {
+    alone("rig::tests::centred::windows_maximise_above_the_bar_never_under_it", |dir| {
+        let mut rig = Rig::new(dir);
+        let who = rig.join(ClientState::default());
+        let (page, top) = rig.window_and_top(who, (600, 400));
+        rig.keyboard_panel(who, 120);
+        let screen = rig.state.space.output_geometry(&rig.output.clone()).expect("on the space");
+        let window = rig.state.window_for_surface(&rig.server_side(who, &page)).expect("the window");
+        let toplevel = window.0.toplevel().expect("a toplevel").clone();
+        top.set_maximized();
+        rig.pump();
+        let room = toplevel.with_pending_state(|s| s.size).expect("the maximised size");
+        rig.show(who, &page, room.w, room.h);
+        let frame = rig.state.space.element_geometry(&window).expect("placed");
+        assert!(room.h > 400, "the window was not maximised: {room:?}");
+        assert!(frame.loc.y + frame.size.h <= screen.loc.y + screen.size.h - 120, "a maximised window reached under the bar: {frame:?}");
+    });
+}

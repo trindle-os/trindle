@@ -12,6 +12,9 @@ compose-capture-unknown-program = برنامج
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = توقفت الحلقة. اضغط على Super لتشغيلها مرة أخرى.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = توقف الشريط. اضغط على Super لتشغيله مرة أخرى.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = توقف التقاط الشاشة وأُغلق.
@@ -26,7 +29,7 @@ compose-flow-not-locked = الشاشة غير مقفلة.
 compose-flow-no-pin = لم يُعيَّن رقم PIN.
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = انتهى وقت رقم PIN.
+compose-flow-late = انتهت مهلة رقم PIN.
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = محاولات كثيرة جدًا.
@@ -44,3 +47,9 @@ compose-flow-wrong-pin =
         [many] رقم PIN خاطئ. بقيت { $left } محاولة.
        *[other] رقم PIN خاطئ. بقيت { $left } محاولة.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = لوحة اللمس تعمل
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = لوحة اللمس متوقفة

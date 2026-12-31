@@ -1,6 +1,4 @@
-//! What each tool in the fence does. Reading tools answer from the machine
-//! as it is; changing tools are checked into a Plan first, so the person is
-//! asked about exactly what will happen, and only then carried out.
+//! What each tool in the fence does.
 
 use std::fmt::Write as _;
 use std::io::Write as _;
@@ -38,7 +36,6 @@ const KEYS: &[&str] = &[
 ];
 
 const KEEP: usize = 30;
-
 const NAME_MOST: usize = 200;
 
 pub struct Plan {
@@ -72,14 +69,12 @@ struct AppLine {
 }
 
 const APP: &str = "app";
-
 const SINCE: &str = "cache-since";
 
 const TRINDLE: &str = "That is part of Trindle, which an assistant never changes. Pass the fault on as a bug report \
 instead; list_crashes gives what is known.";
 
 impl Plan {
-
     fn keeps(&self, home: &Path, part: &Path) -> std::io::Result<()> {
         let id = match &self.action {
             Action::AppSetting(l) => &l.id,
@@ -112,7 +107,6 @@ pub struct Desk {
 }
 
 impl Desk {
-
     pub fn read(&mut self, tool: &str, args: &Value) -> Result<Value, String> {
         Ok(match tool {
             "list_windows" => json!(self.windows()?.iter().map(|w| json!({
@@ -189,7 +183,7 @@ impl Desk {
             }
             Action::Focus(target) => {
                 let win = self.same_window(&target)?;
-                self.windows.clone().flatten().ok_or("No window list.")?.activate(&win);
+                self.windows.clone().flatten().ok_or("No window list.")?.raise(&win);
                 Ok("Brought to the front.".into())
             }
             Action::Close(target) => {
@@ -206,6 +200,7 @@ impl Desk {
             Action::Remove(id) => {
                 let argv = crate::common::removal::flatpak_uninstall(Some("--user"), &id, false);
                 quiet(&argv.iter().map(String::as_str).collect::<Vec<_>>())?;
+                crate::store::boxed::flathub::forget_gone();
                 Ok(format!("{id} is removed."))
             }
             Action::Permission(id, key, allow) => {
@@ -241,7 +236,6 @@ impl Desk {
     }
 
     fn windows(&mut self) -> Result<Vec<Window>, String> {
-
         #[cfg(test)]
         let connect = || None;
         #[cfg(not(test))]
@@ -477,7 +471,6 @@ fn theme_now(look: &str, accent: Option<&str>) -> Result<String, String> {
         set_setting("accent", a).map_err(|e| e.to_string())?;
     }
     restyle();
-
     if (look == "light") == style::kept_light() {
         Ok(format!("The {look} look is on."))
     } else {
@@ -535,6 +528,7 @@ pub fn flatpak_id(id: &str) -> Result<String, String> {
     let parts: Vec<&str> = id.split('.').collect();
     let good = id.len() <= 255
         && parts.len() >= 3
+        && !crate::store::boxed::docs::is_ours(id)
         && parts.iter().all(|p| {
             p.chars().next().is_some_and(|c| c.is_ascii_alphabetic() || c == '_')
                 && p.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-')
@@ -577,6 +571,9 @@ fn open_network(name: &str) -> bool {
 }
 
 fn quiet(argv: &[&str]) -> Result<(), String> {
+    if run::flatpak_off(argv) {
+        return Err("Flatpak is not installed on this computer.".into());
+    }
     let out = Command::new(argv[0]).args(&argv[1..]).output().map_err(|e| format!("{}: {e}", argv[0]))?;
     if out.status.success() {
         Ok(())
@@ -665,7 +662,6 @@ fn overrides_dir() -> PathBuf {
 }
 
 const WHOLE: &str = "whole";
-
 const STALE: std::time::Duration = std::time::Duration::from_secs(3600);
 
 fn numbered(name: &str) -> bool {
@@ -689,7 +685,7 @@ pub fn snapshot(plan: &Plan) -> Result<(String, PathBuf), String> {
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0);
     let name = now.to_string();
     let dir = snapshots_dir();
-    let extra = |part: &Path| plan.keeps(&home(), part);
+    let extra = |part: &Path| crate::store::boxed::flathub::as_set(&part.join("overrides")).and_then(|()| plan.keeps(&home(), part));
     let place = keep(&dir, &name, &trindle_conf(), &overrides_dir(), &user_apps(), &plan.question, &extra)
         .map_err(|e| format!("No snapshot could be taken, so nothing was changed: {e}"))?;
     tidy(&dir, STALE);
@@ -699,7 +695,6 @@ pub fn snapshot(plan: &Plan) -> Result<(String, PathBuf), String> {
 fn tidy(dir: &Path, stale: std::time::Duration) {
     let all = snapshots(dir);
     for old in all.iter().take(all.len().saturating_sub(KEEP)) {
-
         if std::fs::remove_file(old.join(WHOLE)).is_ok() {
             let _ = std::fs::remove_dir_all(old);
         }
@@ -746,13 +741,11 @@ fn put_back(place: &Path, conf: &Path, overrides: &Path) -> Result<(), String> {
     let s = |e: std::io::Error| e.to_string();
     let kept = place.join("trindle.conf");
     if kept.is_file() {
-
         let was = std::fs::read(&kept).map_err(s)?;
         crate::common::files::write_whole(conf, &was).map_err(s)?;
     } else {
         absent(std::fs::remove_file(conf)).map_err(s)?;
     }
-
     for e in listing(overrides).map_err(s)?.into_iter().flatten() {
         let e = e.map_err(s)?;
         if !place.join("overrides").join(e.file_name()).try_exists().map_err(s)? {
@@ -800,6 +793,7 @@ fn write_synced(to: &Path, text: &str) -> std::io::Result<()> {
 
 fn undo(place: &Path) -> Result<String, String> {
     let app = put_app_back(&home(), place, stop)?;
+    crate::store::boxed::flathub::all_back().map_err(|e| e.to_string())?;
     put_back(place, &trindle_conf(), &overrides_dir())?;
     restyle();
     let then: Vec<String> = read_text(place.join("apps")).lines().map(str::to_string).collect();
@@ -835,7 +829,6 @@ mod tests {
         std::fs::write(&conf, "lock_after=15\n").unwrap();
         std::fs::write(overrides.join("org.example.Kept"), "[Context]\nfilesystems=home\n").unwrap();
         let place = keep(&snaps, "1", &conf, &overrides, &["org.example.Kept".into()], "before a change", &|_| Ok(())).unwrap();
-
         std::fs::write(&conf, "lock_after=1\n").unwrap();
         std::fs::write(overrides.join("org.example.Kept"), "[Context]\nfilesystems=host\n").unwrap();
         std::fs::write(overrides.join("org.example.New"), "[Context]\nshared=network\n").unwrap();
@@ -844,7 +837,6 @@ mod tests {
         assert_eq!(std::fs::read_to_string(overrides.join("org.example.Kept")).unwrap(), "[Context]\nfilesystems=home\n");
         assert!(!overrides.join("org.example.New").exists(), "an app that had no permissions has none again");
         assert_eq!(std::fs::read_to_string(place.join("note")).unwrap(), "before a change");
-
         std::fs::remove_file(&conf).unwrap();
         let bare = keep(&snaps, "2", &conf, &overrides, &[], "", &|_| Ok(())).unwrap();
         std::fs::write(&conf, "lock_after=1\n").unwrap();
@@ -861,12 +853,10 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(&conf, "dim_after=5\n").unwrap();
         let kept = keep(&snaps, "1", &conf, &dir.join("none"), &[], "", &|_| Ok(())).unwrap();
-
         let bad = dir.join("not-a-folder");
         std::fs::write(&bad, "").unwrap();
         assert!(keep(&snaps, "3", &conf, &bad, &[], "", &|_| Ok(())).is_err());
         assert!(!snaps.join("3").exists() && !snaps.join("3.part").exists(), "nothing is left behind");
-
         std::fs::create_dir_all(snaps.join("2/overrides")).unwrap();
         assert_eq!(snapshots(&snaps), vec![kept.clone()], "undo with no name never picks a half-made folder");
         assert!(pick(&snaps, "2".into()).is_err());
@@ -932,7 +922,7 @@ mod tests {
         assert!(flatpak_id("org.gnome.Calculator").is_ok());
         assert!(flatpak_id("com.github.tchx84.Flatseal").is_ok());
         assert!(flatpak_id("io.github.some_one.App-Name").is_ok());
-        for bad in ["--system", "org.gnome", "-org.a.b", "org..b.c", "org/a.b.c", "org.a.b c", "../a.b.c", "", "org.1a.b"] {
+        for bad in ["--system", "org.gnome", "-org.a.b", "org..b.c", "org/a.b.c", "org.a.b c", "../a.b.c", "", "org.1a.b", "org.trindle.box.probe_0a1b"] {
             assert!(flatpak_id(bad).is_err(), "{bad}");
         }
     }
@@ -992,7 +982,7 @@ mod tests {
         let back = put_app_back(&home, &place, |_| Ok(())).unwrap();
         assert!(back.contains("cache"), "{back}");
         assert!(app.join("cache/thumb").is_file() && !app.join("cache/since").exists());
-
+        // An app that would not close leaves everything as it is.
         let (place, _) = { let _ = std::fs::remove_dir_all(home.join("snaps")); mended(&home, Action::ClearCache("org.example.App".into())) };
         assert!(put_app_back(&home, &place, |_| Err("still running".into())).is_err());
         assert!(place.join("app/cache/thumb").is_file());
@@ -1008,7 +998,6 @@ mod tests {
             std::fs::write(place.join("app/id"), id).unwrap();
             assert!(put_app_back(&home, &place, |_| Ok(())).is_err(), "{id}");
         }
-
         assert_eq!(put_app_back(&home, &home.join("none"), |_| panic!("nothing to close")).unwrap(), "");
         let _ = std::fs::remove_dir_all(&home);
     }

@@ -1,0 +1,9 @@
+# Whenever BlueZ's folder of adapters changes, root removes every bond its own pairing did not make and checks every bond its records keep against BlueZ's keys again.
+[Unit]
+Description=Trindle: a Bluetooth device counts only while root's own pairing stands
+
+[Path]
+PathChanged=/var/lib/bluetooth
+
+[Install]
+WantedBy=multi-user.target

@@ -1,4 +1,4 @@
-//! The sentence at the top: how the computer is, in words that change only when it has changed.
+//! The sentence at the top.
 
 use crate::toolkit::t;
 
@@ -16,14 +16,10 @@ pub(super) enum Mood {
 }
 
 pub(super) struct Moment<'a> {
-
     pub(super) busy: f64,
-
     pub(super) memory: f64,
     pub(super) threads: usize,
-
     pub(super) busiest: &'a [(String, f64)],
-
     pub(super) biggest: Option<&'a str>,
 }
 
@@ -72,7 +68,6 @@ pub(super) struct Headline {
 }
 
 impl Headline {
-
     pub(super) fn offer(&mut self, mood: Mood, words: String) -> bool {
         if words == self.words {
             self.held += 1;

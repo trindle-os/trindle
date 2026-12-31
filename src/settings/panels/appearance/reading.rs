@@ -1,6 +1,6 @@
-//! Appearance: reading the screen aloud, and the labels that stay beside the ring's tabs.
+//! Appearance.
 
-use super::{Appearance, says};
+use super::Appearance;
 use crate::common::files::set_setting;
 use crate::common::{run, screen_reader, tip};
 use crate::settings::ui::{group, line, on, Kit, Msg, not_saved};
@@ -8,7 +8,6 @@ use crate::toolkit::t;
 use crate::toolkit::widget::{note, row, switch, Length, Node};
 
 impl Appearance {
-
     fn keep_labels(&mut self, kit: &mut Kit, yes: bool) {
         if kit.settle(LABELS, set_setting(tip::KEY, if yes { "on" } else { "off" }), not_saved()).is_none() {
             return;
@@ -17,7 +16,7 @@ impl Appearance {
         run::spawn(&["trindle-ring", "--restyle"]);
     }
 
-    fn read_aloud(&mut self, kit: &mut Kit, on: bool) {
+    pub(crate) fn read_aloud(&mut self, kit: &mut Kit, on: bool) {
         if !crate::toolkit::window::persons_own(crate::common::person_only::SCREEN_READER) {
             return;
         }
@@ -25,6 +24,13 @@ impl Appearance {
             kit.say(READER, screen_reader::none_yet(), false, false);
             return;
         }
+        if on {
+            return crate::settings::ui::guarded::<Appearance>(kit, crate::common::password_ask::Guard::ScreenReader, "", READER, |me, k| me.reader_set(k, true));
+        }
+        self.reader_set(kit, false);
+    }
+
+    fn reader_set(&mut self, kit: &mut Kit, on: bool) {
         if kit.settle(READER, screen_reader::set(on, true), not_saved()).is_some() {
             self.reading = on;
         }
@@ -49,7 +55,6 @@ impl Appearance {
 
     pub(super) fn reading_card(&self, kit: &Kit) -> Node<Msg> {
         group(t!("settings-appearance-reading-title")).icon("preferences-desktop-accessibility-symbolic")
-            .about(t!("settings-appearance-reading-about", says = says()))
             .rows(vec![self.reader_line(kit), self.labels_line(kit)])
             .node(kit)
     }

@@ -1,6 +1,4 @@
-//! Copies Trindle's look to GNOME's settings, which other
-//! people's GTK programs read for themselves, through dconf's own service on
-//! D-Bus. Where that service is missing there is nothing to copy to.
+//! Copies Trindle's look to GNOME's settings, which other people's GTK programs read for themselves, through dconf's own service on D-Bus.
 
 use std::sync::OnceLock;
 
@@ -21,10 +19,19 @@ fn bus() -> Option<&'static Connection> {
 }
 
 pub fn copy_look() {
-    look::write_qt();
+    if !super::flatpak_on::installed() {
+        return;
+    }
+    #[cfg(test)]
+    TRIED.with(|t| t.set(t.get() + 1));
     let Some(bus) = bus() else { return };
     let change = look::dconf_change(&paths(&look::now()));
     let _ = bus.call_method(Some(NAME), PATH, Some(WRITER), "Change", &(change,));
+}
+
+#[cfg(test)]
+thread_local! {
+    static TRIED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
 fn paths(now: &[look::Entry]) -> Vec<(String, &look::Value)> {
@@ -38,6 +45,13 @@ fn paths(now: &[look::Entry]) -> Vec<(String, &look::Value)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_look_is_copied_only_where_flatpak_is_installed() {
+        use crate::common::flatpak_on::with;
+        with(false, copy_look);
+        assert_eq!(TRIED.with(|t| t.get()), 0, "a copy was tried with Flatpak off");
+    }
 
     #[test]
     fn the_chosen_look_goes_to_gnomes_settings_only() {
@@ -56,8 +70,8 @@ mod tests {
         let home = std::env::temp_dir().join(format!("trindle-dconf-{}", std::process::id()));
         let runtime = home.join("run");
         std::fs::create_dir_all(&runtime).unwrap();
-        std::fs::create_dir_all(home.join("gtk-4.0")).unwrap();
-        std::fs::write(home.join("gtk-4.0/settings.ini"), "[Settings]\ngtk-font-name=Example Sans 13\n").unwrap();
+        std::fs::create_dir_all(home.join("trindle")).unwrap();
+        std::fs::write(home.join("trindle/trindle.conf"), "font=Example Sans 13\n").unwrap();
         let mut daemon = std::process::Command::new("dbus-daemon")
             .args(["--session", "--print-address=1", "--nofork", "--nopidfile"])
             .env("XDG_CONFIG_HOME", &home).env("XDG_RUNTIME_DIR", &runtime)
@@ -69,8 +83,7 @@ mod tests {
         std::env::set_var("XDG_CONFIG_HOME", &home);
         std::env::set_var("XDG_RUNTIME_DIR", &runtime);
         std::env::set_var("GSETTINGS_BACKEND", "dconf");
-        copy_look();
-
+        crate::common::flatpak_on::with(true, copy_look);
         let get = |key: &str| {
             let out = std::process::Command::new("gsettings").args(["get", "org.gnome.desktop.interface", key])
                 .output().unwrap();

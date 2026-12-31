@@ -7,13 +7,8 @@ settings-permissions-title = অনুমতি
 # Words people may search for to find the Permissions page, separated by spaces.
 settings-permissions-keywords = অনুমতি অনুমোদন গোপনীয়তা ইন্টারনেট নেটওয়ার্ক ফাইল শব্দ মাইক্রোফোন ক্যামেরা বিজ্ঞপ্তি পুরনো প্রোগ্রাম পর্দা টার্মিনাল কম্পিউটার ডিভাইস permissions allow privacy flatpak flathub sandbox internet network files sound microphone camera bluetooth notifications plugins deb x11 xwayland older programs steam wine java screen terminal computer thunderbolt usb4 dock devices
 
-# Help line at the foot of the Permissions page.
-# SAFETY: needs a human review before it ships
-settings-permissions-help = এই পাতায় দেখা যায় প্রতিটি অ্যাপ কী ব্যবহার করতে পারবে। Flathub-এর অ্যাপ, নিজস্ব ফোল্ডারে ইনস্টল করা প্রোগ্রাম ও প্লাগইন প্রত্যেকটি নিজস্ব বাক্সে চলে, ডিফল্টভাবে সীমা দেওয়া থাকে। Flathub অ্যাপের কোনো বদল পরের বার চালু হলে কার্যকর হয়। আপনার অনুমোদিত Thunderbolt ও USB4 ডিভাইস সবসময় জিজ্ঞাসা ছাড়াই যুক্ত হয়। আবার জিজ্ঞাসা পেতে চাইলে ডিভাইসটি ভুলে যান।
-
 # Red words when a permission could not be changed and nothing more is known.
-# SAFETY: needs a human review before it ships
-settings-permissions-not-changed = বদলানো যায়নি।
+settings-permissions-not-changed = অনুমতি বদলানো যায়নি। আবার চেষ্টা করুন।
 
 # Words beside a plugin when its change was saved but the plugin could not be started again.
 # SAFETY: needs a human review before it ships
@@ -21,46 +16,35 @@ settings-permissions-plugin-not-restarted = সংরক্ষিত, কিন�
 
 # Said beside an app, plugin or switch once a permission change is saved.
 settings-permissions-saved = সংরক্ষিত
-
-# Help text of the AppImages card (the information button).
-# SAFETY: needs a human review before it ships
-settings-permissions-loose-images = প্রতিটি AppImage নিজস্ব বাক্সে, ব্যক্তিগত হোম ফোল্ডার নিয়ে চলে। AppImage পরের বার চালু হলে পরিবর্তন কার্যকর হয়।
-
-# Help text of the Started from Folders card (the information button).
-# SAFETY: needs a human review before it ships
-settings-permissions-loose-programs = Folders থেকে আপনি যে প্রোগ্রাম চালু করেন তা প্রতিটি নিজস্ব বাক্সে, ব্যক্তিগত হোম ফোল্ডার নিয়ে চলে। প্রোগ্রাম পরের বার চালু হলে পরিবর্তন কার্যকর হয়।
+settings-permissions-version-and-note = { $version }। { $note }
+settings-permissions-next-opening = সংরক্ষিত। পরের বার খোলা থেকে কার্যকর।
 
 # A permission's name and what is true with it off, one after another in a card's help text: { $title } is the permission, { $words } what it means.
 settings-permissions-title-and-words = { $title }: { $words }
 
 # Under the Allow older programs switch.
-# SAFETY: needs a human review before it ships
-settings-permissions-older-why = প্রতিটি আলাদাভাবে চলে। এটি বন্ধ থাকলে সেগুলো খুলবে না।
+settings-permissions-older-why = প্রতিটি আলাদাভাবে চলে। বন্ধ থাকলে সেগুলো খুলবে না।
 
 # Heading of the card with the switch for older programs.
 settings-permissions-older = পুরনো প্রোগ্রাম
 
 # Label and tip of the switch that lets older programs open.
-# SAFETY: needs a human review before it ships
-settings-permissions-allow-older = পুরনো প্রোগ্রামকে অনুমতি দিন
+settings-permissions-allow-older = পুরনো প্রোগ্রাম খুলুন
 
 # Help text on the Thunderbolt and USB4 card when the ports only carry screens.
-# SAFETY: needs a human review before it ships
-settings-permissions-lets-in-screens = এই পোর্টগুলো শুধু পর্দার জন্য, তাই কোনো ডিভাইস এই কম্পিউটারের মেমরিতে পৌঁছাতে পারে না। জিজ্ঞাসা করার কিছু নেই।
+settings-permissions-lets-in-screens = পোর্টগুলো শুধু পর্দার জন্য, তাই কোনো ডিভাইস কম্পিউটারের মেমরিতে পৌঁছাতে পারে না। জিজ্ঞাসা করার কিছু নেই।
 
 # Help text on the Thunderbolt and USB4 card when the ports only carry USB and screens.
-# SAFETY: needs a human review before it ships
-settings-permissions-lets-in-usb = এই পোর্টগুলো শুধু USB ও পর্দার জন্য, তাই কোনো ডিভাইস এই কম্পিউটারের মেমরিতে পৌঁছাতে পারে না। জিজ্ঞাসা করার কিছু নেই।
+settings-permissions-lets-in-usb = পোর্টগুলো শুধু USB ও পর্দার জন্য, তাই কোনো ডিভাইস কম্পিউটারের মেমরিতে পৌঁছাতে পারে না। জিজ্ঞাসা করার কিছু নেই।
 
 # Help text on the Thunderbolt and USB4 card when the ports let every device in.
-# SAFETY: needs a human review before it ships
-settings-permissions-lets-in-all = এই পোর্টগুলো প্রতিটি ডিভাইসকে যুক্ত হতে দেয়, তাই জিজ্ঞাসা করার কিছু নেই। এটি কম্পিউটারের ফার্মওয়্যারে ঠিক করা।
+settings-permissions-lets-in-all = পোর্টগুলো প্রতিটি ডিভাইসকে যুক্ত হতে দেয়, তাই জিজ্ঞাসা করার কিছু নেই। কম্পিউটারের ফার্মওয়্যার এটি ঠিক করে।
 
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the ports only carry screens.
-settings-permissions-short-screens = এই পোর্টগুলো শুধু পর্দা ব্যবহার করে।
+settings-permissions-short-screens = পোর্টগুলো শুধু পর্দা ব্যবহার করে।
 
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the ports only carry USB and screens.
-settings-permissions-short-usb = এই পোর্টগুলো শুধু USB ও পর্দা ব্যবহার করে।
+settings-permissions-short-usb = পোর্টগুলো শুধু USB ও পর্দা ব্যবহার করে।
 
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the firmware lets every device in.
 # SAFETY: needs a human review before it ships
@@ -72,22 +56,20 @@ settings-permissions-version = সংস্করণ { $v }
 # Under a plugin's name when it asks for nothing: its version number is { $v }.
 settings-permissions-version-asks-nothing = সংস্করণ { $v }। এটি কিছুই চায় না।
 
-# Under a plugin's name: its version number is { $v }, and { $notes } lists what it may do that matters most, such as "it can act as you and it can type into your windows".
-settings-permissions-version-notes = সংস্করণ { $v }: { $notes }।
+# Under a plugin's name, with no full stop, since more may follow: its version number is { $v }, and { $notes } lists what it may do that matters most, such as "it can act as you and it can type into your windows".
+settings-permissions-version-notes = সংস্করণ { $v }: { $notes }
 
 # Under a plugin's name: the words so far are { $sub }, then the ports it listens on in { $detail }.
 settings-permissions-sub-listen = { $sub }। { $detail }
 
 # Red words when a Thunderbolt or USB4 device could not be forgotten.
-# SAFETY: needs a human review before it ships
-settings-permissions-not-forgotten = ভুলে যাওয়া যায়নি।
+settings-permissions-not-forgotten = ডিভাইসটি সরানো যায়নি। আবার চেষ্টা করুন।
 
 # Heading of the Thunderbolt and USB4 card.
 settings-permissions-thunder = Thunderbolt ও USB4
 
 # Help text of the Thunderbolt and USB4 card: { $about } is a further sentence, or nothing.
-# SAFETY: needs a human review before it ships
-settings-permissions-thunder-about = আপনার অনুমোদিত Thunderbolt ও USB4 ডিভাইস সবসময় জিজ্ঞাসা ছাড়াই যুক্ত হয়। আবার জিজ্ঞাসা পেতে চাইলে ডিভাইসটি ভুলে যান। { $about }
+settings-permissions-thunder-about = অনুমোদিত Thunderbolt ও USB4 ডিভাইস সবসময় জিজ্ঞাসা ছাড়াই যুক্ত হয়। আবার জিজ্ঞাসা পেতে ডিভাইসটি সরান। { $about }
 
 # Heading of a line on the Thunderbolt and USB4 card while it is read.
 settings-permissions-ports = পোর্ট
@@ -107,9 +89,6 @@ settings-permissions-memory-apart = মেমরি সুরক্ষা
 # Heading of the line on the Thunderbolt and USB4 card when the computer has no such ports.
 settings-permissions-no-ports = Thunderbolt বা USB4 পোর্ট নেই
 
-# Under the heading when the computer has no Thunderbolt or USB4 ports.
-settings-permissions-nothing-to-ask = তাই জিজ্ঞাসা করার কিছু নেই।
-
 # Under Devices allowed when the computer has no Thunderbolt or USB4 ports.
 settings-permissions-none-plug = এভাবে কোনো ডিভাইস যুক্ত হয় না।
 
@@ -121,26 +100,22 @@ settings-permissions-nothing-ask = জিজ্ঞাসা করার কি�
 settings-permissions-every-one = সবগুলো। পোর্টগুলোই ঠিক করে।
 
 # Help text of the Thunderbolt and USB4 card when the computer keeps devices away from memory.
-# SAFETY: needs a human review before it ships
-settings-permissions-iommu = এই কম্পিউটার ডিভাইসগুলোকে যে মেমরি তাদের নয় সেখানে পৌঁছাতেও দেয় না, তাই ঝুঁকি কম। কোনো ডিভাইস ভুলে গেলে আপনি সেটি খুলে না নেওয়া পর্যন্ত যুক্ত থাকে।
+settings-permissions-iommu = কম্পিউটার ডিভাইসগুলোকে অন্য মেমরিতে পৌঁছাতেও দেয় না, তাই ঝুঁকি কম। সরানো ডিভাইস খুলে না নেওয়া পর্যন্ত যুক্ত থাকে।
 
 # Help text of the Thunderbolt and USB4 card when the computer does not keep devices away from memory.
-# SAFETY: needs a human review before it ships
-settings-permissions-no-iommu = কোনো ডিভাইস ভুলে গেলে আপনি সেটি খুলে না নেওয়া পর্যন্ত যুক্ত থাকে। পরের বার লাগালে আবার জিজ্ঞাসা করা হবে।
+settings-permissions-no-iommu = সরানো ডিভাইস খুলে না নেওয়া পর্যন্ত যুক্ত থাকে। আবার লাগালে আবার জিজ্ঞাসা করা হয়।
 
 # Heading of the line on the Thunderbolt and USB4 card that lists the devices.
-# SAFETY: needs a human review before it ships
-settings-permissions-asked-before = নতুন ডিভাইস সম্পর্কে আপনাকে জিজ্ঞাসা করা হয়
+settings-permissions-asked-before = নতুন ডিভাইসের জন্য জিজ্ঞাসা
 
 # Red words when the list of allowed Thunderbolt devices could not be read: the reason is { $why }.
 settings-permissions-devices-not-read = Trindle অনুমোদিত ডিভাইসের তালিকা পড়তে পারেনি: { $why }
 
 # Shown when no Thunderbolt or USB4 device has been allowed always.
-settings-permissions-no-device = এখনও কোনো ডিভাইসকে জিজ্ঞাসা ছাড়া যুক্ত হওয়ার অনুমতি দেওয়া হয়নি।
+settings-permissions-no-device = এখনও কোনো ডিভাইস অনুমোদিত নয়
 
 # Tip of the button that forgets an allowed Thunderbolt or USB4 device.
-# SAFETY: needs a human review before it ships
-settings-permissions-forget-device = এই ডিভাইসটি ভুলে যান
+settings-permissions-forget-device = ডিভাইস সরান
 
 # Name given to a Thunderbolt or USB4 device that has none.
 settings-permissions-a-device = একটি Thunderbolt ডিভাইস
@@ -164,16 +139,16 @@ settings-permissions-reading-each =
     }
 
 # Headline when no app or plugin is kept in a box of its own.
-settings-permissions-no-apps = আপনি নিজস্ব বাক্সে চলে এমন কোনো অ্যাপ বা প্লাগইন ইনস্টল করেননি।
+settings-permissions-no-apps = নিজস্ব বাক্সে কোনো অ্যাপ বা প্লাগইন নেই
 
 # Headline when exactly one app is kept in a box of its own.
-settings-permissions-one-app = একটি অ্যাপ নিজস্ব বাক্সে চলে এবং এখানে আপনি যা অনুমতি দেন শুধু তাই ব্যবহার করতে পারে।
+settings-permissions-one-app = একটি অ্যাপ নিজস্ব বাক্সে চলে এবং Permissions যা অনুমতি দেয় শুধু তাই ব্যবহার করতে পারে।
 
 # Headline: how many apps and plugins are kept in a box of their own.
 settings-permissions-many-apps =
     { $n ->
-        [one] { $n }টি অ্যাপ বা প্লাগইন নিজস্ব বাক্সে চলে এবং এখানে আপনি যা অনুমতি দেন শুধু তাই ব্যবহার করতে পারে।
-       *[other] { $n }টি অ্যাপ ও প্লাগইন প্রত্যেকটি নিজস্ব বাক্সে চলে এবং এখানে আপনি যা অনুমতি দেন শুধু তাই ব্যবহার করতে পারে।
+        [one] { $n }টি অ্যাপ বা প্লাগইন নিজস্ব বাক্সে চলে এবং Permissions যা অনুমতি দেয় শুধু তাই ব্যবহার করতে পারে।
+       *[other] { $n }টি অ্যাপ ও প্লাগইন প্রত্যেকটি নিজস্ব বাক্সে চলে এবং Permissions যা অনুমতি দেয় শুধু তাই ব্যবহার করতে পারে।
     }
 
 # Heading of the card for apps from Flathub.
@@ -191,32 +166,21 @@ settings-permissions-appimages = AppImage
 # Heading of the card for programs started from Folders.
 settings-permissions-from-folders = Folders থেকে চালু করা
 
-# Tab name on Settings, Permissions, beside Started from Folders.
 settings-permissions-other = অন্যান্য সেটিংস
 
 # Under a kind of app on the Permissions page when none is installed.
-settings-permissions-none-installed = কিছু ইনস্টল করা নেই।
+settings-permissions-none-installed = কিছু ইনস্টল করা নেই
 
 # Under a kind of app on the Permissions page when none has been run.
-settings-permissions-none-run = এখনও কিছু নেই।
-
-# Help text of the Flathub apps card (the information button).
-# SAFETY: needs a human review before it ships
-settings-permissions-flathub-about = Flathub-এর প্রতিটি অ্যাপ নিজস্ব বাক্সে চলে এবং এখানে যা অনুমোদিত শুধু তাই ব্যবহার করতে পারে। অ্যাপ পরের বার চালু হলে পরিবর্তন কার্যকর হয়।
-
-# Help text of the In their own folder card (the information button).
-# SAFETY: needs a human review before it ships
-settings-permissions-debs-about = Trindle-এর সঙ্গে আসা প্রোগ্রাম, যেমন টার্মিনাল, এবং আপনার .deb ফাইল থেকে ইনস্টল করা প্রোগ্রাম। প্রতিটি নিজস্ব ফোল্ডারে চলে, ডিফল্টভাবে সীমা দেওয়া থাকে।
+settings-permissions-none-run = এখনও কিছু নেই
 
 # Help text of the Plugins card (the information button).
-# SAFETY: needs a human review before it ships
-settings-permissions-plugins-about = প্লাগইন সীমা নিয়ে শুরু হয়, আর প্লাগইন যা চায় আপনি শুধু তাই অনুমতি দিতে পারেন। পটভূমিতে চলা প্লাগইন আপনি কিছু বদলালেই সঙ্গে সঙ্গে আবার চালু হয়।
+settings-permissions-plugins-about = প্লাগইন সীমা নিয়ে শুরু হয়, আর প্লাগইন যা চায় শুধু তাই অনুমতি দেওয়া যায়। পটভূমিতে চলা প্লাগইন কোনো বদলের পর সঙ্গে সঙ্গে আবার চালু হয়।
 
-# Typing codes card: every short code Trindle swaps for words as you type.
+# Typing codes card: every short code Trindle swaps for words as words are typed.
 settings-permissions-codes = টাইপিং কোড
 
-# SAFETY: needs a human review before it ships
-settings-permissions-codes-about = ছোট কোড, যা লিখতে লিখতে Trindle শব্দে বদলে দেয়। প্রতিটির সঙ্গে দেখানো হয় সেটি কোন প্লাগইনের।
+settings-permissions-codes-about = ছোট কোড, যা লেখার সময় Trindle শব্দে বদলে দেয়। প্রতিটির সঙ্গে দেখানো হয় সেটি কোন প্লাগইনের।
 
 settings-permissions-codes-none = কোনো কোড চালু নেই
 
@@ -247,47 +211,40 @@ settings-permissions-codes-unread-line = প্লাগইন ফোল্ড�
 # SAFETY: needs a human review before it ships
 settings-permissions-codes-unread = Trindle প্লাগইন ফোল্ডারটি পড়তে পারেনি, তাই কিছু কোড তালিকায় নাও থাকতে পারে।
 
-settings-permissions-not-added = Folders থেকে খোলা, Apps-এ নেই
-
 settings-permissions-kind-tip = অ্যাপের ধরন
 
-
-
 # Heading of the card for programs that are not in a box.
-settings-outside-heading = বাক্সের বাইরের প্রোগ্রাম
+settings-outside-heading = বাক্সের বাইরে
 
 # Help text of that card (the information button): what Trindle can and cannot do for them.
-settings-outside-about = Trindle কয়েক সেকেন্ড পরপর দেখে এবং যা পায় আপনাকে জানায়। এটি এই প্রোগ্রামগুলোকে আটকাতে পারে না, আর যে প্রোগ্রাম শুধু এক মুহূর্ত চলে তা ফসকে যেতে পারে। বাক্সের ভেতরের প্রোগ্রাম শুধু তা-ই ব্যবহার করতে পারে যা তার বাক্স অনুমতি দেয়।
+settings-outside-about = Trindle কয়েক সেকেন্ড পরপর দেখে এবং যা পায় জানায়। এটি এমন প্রোগ্রাম আটকাতে পারে না, আর যে প্রোগ্রাম শুধু এক মুহূর্ত চলে তা ফসকে যেতে পারে। বাক্সের ভেতরের প্রোগ্রাম শুধু তা-ই ব্যবহার করতে পারে যা বাক্স অনুমতি দেয়।
 
 # Label of the switch for the notice about the network.
-settings-outside-network = কোনো প্রোগ্রাম নেটওয়ার্ক ব্যবহার করলে আমাকে জানান
+settings-outside-network = নেটওয়ার্ক ব্যবহারে জানান
 
 # Label of the switch for the notice about the person's files.
-settings-outside-files = কোনো প্রোগ্রাম আমার ফাইল খুললে আমাকে জানান
-
-# Under those two switches.
-settings-outside-once = প্রতিটি প্রোগ্রামের জন্য একবার।
+settings-outside-files = ফাইল খুললে জানান
 
 # Tip of the round button that makes a program be said again; { $name } is the program.
-settings-outside-forget = { $name } উপেক্ষা করা বন্ধ করুন
+settings-outside-forget = { $name } সরান
 
 # Under a program marked fine for the network.
-settings-outside-fine-network = নেটওয়ার্ক ব্যবহার করা ঠিক আছে।
+settings-outside-fine-network = নেটওয়ার্ক ব্যবহারের খবর দেওয়া হয় না।
 
 # Under a program marked fine for the person's files.
-settings-outside-fine-files = ফাইল খুলে রাখা ঠিক আছে।
+settings-outside-fine-files = ফাইল খুলে রাখার খবর দেওয়া হয় না।
 
 # The line in the card when no program is marked fine.
-settings-outside-no-fine = কোনো প্রোগ্রামকে ঠিক আছে বলে চিহ্নিত করা হয়নি।
+settings-outside-no-fine = কোনো প্রোগ্রাম উপেক্ষা করা হয়নি
 
 # Heading of the card for downloaded files.
 settings-downloads-heading = ডাউনলোড করা ফাইল
 
 # Help text of that card (the information button).
-settings-downloads-about = Downloads-এ থাকা ফাইল এবং ব্রাউজার যে ফাইলকে ডাউনলোড করা বলে চিহ্নিত করেছে, সেগুলো বাক্সে খোলে। যে প্রোগ্রাম একটি ফাইল খোলে সে শুধু সেই ফাইলটিই পায়। সে ফাইলটি শুধু পড়তে পারে, ইন্টারনেট বা আপনার ফোল্ডার ব্যবহার করতে পারে না। ব্রাউজারের নিজের Open বোতাম এর আওতায় পড়ে না, কারণ সেটি প্রোগ্রাম নিজেই চালু করে।
+settings-downloads-about = Downloads-এর ফাইল এবং ব্রাউজার যে ফাইলকে ডাউনলোড করা বলে চিহ্নিত করেছে, সেগুলো বাক্সে খোলে। যে প্রোগ্রাম একটি ফাইল খোলে সে শুধু সেই ফাইলটি পায়, শুধু পড়ার জন্য, ইন্টারনেট বা ফোল্ডার ছাড়া। ব্রাউজারের নিজের Open বোতাম এর আওতায় পড়ে না, কারণ সেটি প্রোগ্রাম নিজেই চালু করে।
 
 # Label of the switch that opens downloaded files in a box.
-settings-downloads-box = ডাউনলোড করা ফাইল বাক্সে খুলুন
+settings-downloads-box = বাক্সে খুলুন
 
 # Tip of the switch that opens one type of downloaded file as normal; { $kind } is the type, such as pdf.
 settings-downloads-normal = { $kind } ফাইল সাধারণভাবে খুলুন
@@ -295,8 +252,8 @@ settings-downloads-normal = { $kind } ফাইল সাধারণভাব�
 # Name of a file type in the list; { $kind } is the ending, such as pdf.
 settings-downloads-type = { $kind } ফাইল
 
-# Under a file type's switch.
-settings-downloads-normal-sub = সেগুলো সাধারণভাবে, ইন্টারনেটসহ খোলে।
-
 # The line in the card when no downloaded file has been opened in a box yet.
-settings-downloads-none = এখনও কোনো ফাইলের ধরন নেই। ডাউনলোড করা ফাইল বাক্সে খোলা হলে তার ধরন এখানে দেখা যাবে।
+settings-downloads-none = এখনও কোনো ফাইলের ধরন নেই
+
+# Behind the i beside a box's folders switch (AppImages and programs started from Folders); "this" and "it" are that switch.
+settings-permissions-files-off-about = এটি বন্ধ থাকলে অ্যাপ শুধু সেটি দিয়ে খোলা ফাইলটিই পায়। অন্য কোথাও সংরক্ষণ করতে হলে এটি চালু থাকতে হবে।

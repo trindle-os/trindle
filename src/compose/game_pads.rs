@@ -20,11 +20,8 @@ use crate::pads::{self, Change, Changer, Layout, Out, Range, EV_ABS, EV_KEY};
 use crate::state::{Compose, Backend};
 
 const SCAN_EVERY: Duration = Duration::from_secs(2);
-
 const QUIET_MOST: Duration = Duration::from_secs(60);
-
 const EVENT_BYTES: usize = 24;
-
 const _: () = assert!(std::mem::size_of::<libc::input_event>() == EVENT_BYTES);
 const BUTTONS: usize = 96;
 const AXES: usize = 8;
@@ -41,18 +38,12 @@ fn absolute(axis: u16) -> libc::c_ulong {
 #[derive(Default)]
 pub struct Pads {
     held: Vec<Held>,
-
     client: Option<Arc<Client>>,
     desk: Option<Desk>,
-
     asked: Vec<(String, u8)>,
-
     refused: Vec<(String, Vec<Change>)>,
-
     quiet_until: Option<Instant>,
-
     fails: u32,
-
     games: Arc<Games>,
 }
 
@@ -95,7 +86,6 @@ struct Pending {
 
 enum Reply {
     Made { pending: Box<Pending>, client: Option<Arc<Client>>, outcome: std::io::Result<Result<(), Refusal>> },
-
     Lost,
 }
 
@@ -104,7 +94,6 @@ struct Desk {
 }
 
 impl Desk {
-
     fn start(connect: Box<dyn Fn() -> std::io::Result<Client> + Send>, tell: Box<dyn Fn(Reply) + Send>) -> Desk {
         let (jobs, queue) = mpsc::channel::<Job>();
         let _ = std::thread::Builder::new().name("pad-desk".into()).spawn(move || {
@@ -119,7 +108,6 @@ impl Desk {
                         let (now, outcome) = match have {
                             Ok(c) => match c.make(slot, &pad) {
                                 Ok(answer) => (Some(c), Ok(answer)),
-
                                 Err(e) => (None, Err(e)),
                             },
                             Err(e) => (None, Err(e)),
@@ -146,7 +134,6 @@ impl Desk {
 }
 
 impl Pads {
-
     fn quiet(fails: u32) -> Duration {
         SCAN_EVERY.saturating_mul(1 << fails.min(6)).min(QUIET_MOST)
     }
@@ -166,10 +153,8 @@ struct Held {
     changer: Changer,
     keys: Vec<u16>,
     axes: Vec<u16>,
-
     layout: Layout,
     batch: Vec<Event>,
-
     source: Option<RegistrationToken>,
 }
 
@@ -180,7 +165,6 @@ struct Passed {
 }
 
 impl Held {
-
     fn pass(&mut self, events: &[(u16, u16, i32)]) -> Passed {
         let mut passed = Passed::default();
         for &(kind, code, value) in events {
@@ -221,7 +205,6 @@ impl std::fmt::Debug for Pads {
 }
 
 impl<B: Backend + 'static> Compose<B> {
-
     pub fn watch_pads(&mut self) {
         let (tell, inbox) = channel::channel::<Reply>();
         if let Err(e) = self.handle.insert_source(inbox, |event, _, state| {
@@ -242,19 +225,9 @@ impl<B: Backend + 'static> Compose<B> {
 
     fn scan_pads(&mut self) {
         let profiles = pads::load().unwrap_or_default();
-        let running = self.pads.games.now();
-        self.pads.games.wanted.store(!profiles.off && profiles.pads.iter().any(|p| !p.changes.is_empty()), std::sync::atomic::Ordering::Relaxed);
-        let mut wanted: Vec<(String, Vec<Change>)> = Vec::new();
-        for (pad, node) in pads::listed() {
-            let Some(node) = node else { continue };
-            if pad.name == wire::NAME {
-                continue;
-            }
-
-            if let Some(changes) = profiles.in_force(pad.vendor, pad.product, &pad.name, &running).filter(|c| !c.is_empty()) {
-                wanted.push((node, changes.to_vec()));
-            }
-        }
+        let any = changes_wanted(&profiles);
+        self.pads.games.wanted.store(any, std::sync::atomic::Ordering::Relaxed);
+        let wanted = if any { wanted_pads(&profiles, &self.pads.games.now(), pads::listed) } else { Vec::new() };
         let gone: Vec<usize> = (0..self.pads.held.len())
             .filter(|i| !wanted.iter().any(|w| w.0 == self.pads.held[*i].node && w.1 == self.pads.held[*i].changes))
             .collect();
@@ -349,7 +322,6 @@ impl<B: Backend + 'static> Compose<B> {
                     }
                     Ok(Ok(())) => {
                         self.pads.client = client;
-
                         let slot = pending.slot;
                         let result = if self.pads.held.iter().any(|h| h.node == node) { Err((slot, std::io::ErrorKind::AlreadyExists.into())) } else { self.take_pad(*pending) };
                         match result {
@@ -377,7 +349,6 @@ impl<B: Backend + 'static> Compose<B> {
                 .insert_source(watched, move |_, _, state| Ok(if state.read_pad(&name) { PostAction::Continue } else { PostAction::Remove }))
                 .map_err(|e| std::io::Error::other(e.to_string()))
         })();
-
         let source = watching.map_err(|e| (slot, e))?;
         let layout = Layout::of(axes.iter().filter(|a| a.code < 64).fold(0u64, |has, a| has | (1 << a.code)));
         let ranges: Vec<(u16, Range)> = axes.iter().map(|a| (layout.table(a.code), Range { min: a.min, max: a.max })).collect();
@@ -415,7 +386,6 @@ impl<B: Backend + 'static> Compose<B> {
             self.pad_press(code, down);
         }
         if !alive {
-
             let held = self.pads.held.remove(i);
             self.forget_slot(held.slot);
             info!("a controller went: {node}");
@@ -430,6 +400,24 @@ fn check(r: libc::c_int) -> std::io::Result<()> {
     } else {
         Ok(())
     }
+}
+
+fn changes_wanted(profiles: &pads::Profiles) -> bool {
+    !profiles.off && profiles.pads.iter().any(|p| !p.changes.is_empty())
+}
+
+fn wanted_pads(profiles: &pads::Profiles, running: &[u32], listed: impl FnOnce() -> Vec<(pads::Pad, Option<String>)>) -> Vec<(String, Vec<Change>)> {
+    let mut wanted = Vec::new();
+    for (pad, node) in listed() {
+        let Some(node) = node else { continue };
+        if pad.name == wire::NAME {
+            continue;
+        }
+        if let Some(changes) = profiles.in_force(pad.vendor, pad.product, &pad.name, running).filter(|c| !c.is_empty()) {
+            wanted.push((node, changes.to_vec()));
+        }
+    }
+    wanted
 }
 
 #[cfg(test)]
@@ -457,6 +445,23 @@ mod tests {
             batch: Vec::new(),
             source: None,
         }
+    }
+
+    #[test]
+    fn the_device_list_is_not_read_while_no_profile_changes_anything() {
+        for text in ["", "[054c:09cc Pad]\n"] {
+            let profiles = pads::Profiles::read(text);
+            assert!(!changes_wanted(&profiles), "{text:?}");
+        }
+        let mut profiles = pads::Profiles::read("[054c:09cc Pad]\nSelect = Key A");
+        assert!(changes_wanted(&profiles));
+        profiles.off = true;
+        assert!(!changes_wanted(&profiles), "all changes are off");
+        profiles.off = false;
+        let list = || pads::listed_in("I: Bus=0003 Vendor=054c Product=09cc Version=0111\nN: Name=\"Pad\"\nH: Handlers=event5 js0\n\n");
+        let wanted = wanted_pads(&profiles, &[], list);
+        assert_eq!(wanted.len(), 1);
+        assert_eq!(wanted[0].0, "event5");
     }
 
     #[test]
@@ -503,7 +508,6 @@ mod tests {
     #[test]
     fn nothing_the_made_controller_was_not_made_with_is_passed_on() {
         let mut h = held("South = East");
-
         let a = h.pass(&[(EV_KEY, 0x13f, 1), (EV_KEY, SOUTH, 2), (EV_ABS, 9, 5), (4, 4, 7), (EV_SYN, 0, 0)]);
         assert_eq!(a, Passed::default());
     }
@@ -515,7 +519,7 @@ mod tests {
         assert!(quiets.windows(2).all(|w| w[0] <= w[1]));
         assert_eq!(*quiets.last().unwrap(), QUIET_MOST);
         let mut pads = Pads::default();
-        let now = Instant::now();
+        let now = crate::rig::origin();
         pads.unanswered(now);
         pads.unanswered(now);
         assert_eq!(pads.quiet_until, Some(now + SCAN_EVERY * 4));
@@ -528,20 +532,22 @@ mod tests {
         let client = std::sync::Mutex::new(Some(client));
         let (tell, heard) = mpsc::channel::<Reply>();
         let tell = std::sync::Mutex::new(tell);
+        let slow = crate::test_clock::Gate::new();
+        let held = slow.clone();
         let desk = Desk::start(
             Box::new(move || {
-                std::thread::sleep(Duration::from_millis(300));
+                held.wait();
                 client.lock().unwrap().take().ok_or_else(|| std::io::ErrorKind::NotConnected.into())
             }),
             Box::new(move |reply| drop(tell.lock().unwrap().send(reply))),
         );
         let pad = wire::Pad { bus: 3, vendor: 1, product: 2, version: 1, keys: vec![SOUTH], axes: Vec::new() };
         let pending = Box::new(Pending { node: "event0".into(), file: File::open("/dev/null").unwrap(), slot: 0, changes: Vec::new(), keys: vec![SOUTH], axes: Vec::new() });
-        let began = Instant::now();
         desk.ask(Job::Make { slot: 0, pad, pending });
         desk.ask(Job::Remove(0));
-        assert!(began.elapsed() < Duration::from_millis(100), "the loop waited {:?}", began.elapsed());
-        let Reply::Made { client, outcome, .. } = heard.recv_timeout(Duration::from_secs(5)).unwrap() else { panic!("a make was answered with something else") };
+        assert!(matches!(heard.try_recv(), Err(mpsc::TryRecvError::Empty)), "the loop waited for the service");
+        slow.open();
+        let Reply::Made { client, outcome, .. } = crate::test_clock::heard(&heard, crate::test_clock::TURNS).unwrap() else { panic!("a make was answered with something else") };
         assert!(matches!(outcome, Ok(Ok(()))) && client.is_some());
         drop(client);
         drop(desk);

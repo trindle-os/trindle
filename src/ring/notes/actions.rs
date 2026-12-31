@@ -1,4 +1,4 @@
-//! What a circle's buttons do: copy, open the program, close, pin, snooze, and say why not.
+//! What a circle's buttons do.
 
 use std::time::Duration;
 
@@ -12,13 +12,21 @@ use super::{Content, Notes, now_ms};
 use super::card::COPIED_FOR;
 
 impl Notes {
-
     pub(super) fn act(&self, id: u32, act: Act) {
         let now = now_ms();
         match act {
-
-            Act::Open | Act::Drive | Act::Allow => {
+            Act::Keep | Act::TurnOff => {
+                if act == Act::Keep { notify::keep_clicker() } else { notify::turn_off_clicker() }
+                self.shut(id);
+                self.sync();
+                self.keep_keyboard();
+                return;
+            }
+            Act::Open | Act::Drive | Act::Allow | Act::Settings => {
                 let Some(c) = self.content.borrow().get(&id).cloned() else { return };
+                if c.clicker {
+                    return;
+                }
                 if let Some(why) = self.open(&c) {
                     self.say_why(id, why);
                     return;
@@ -32,7 +40,10 @@ impl Notes {
                 self.copy(id, now);
                 return;
             }
-            Act::Close => self.shut(id),
+            Act::Close => {
+                notify::closed_by_person(id);
+                self.shut(id);
+            }
             Act::Pin => {
                 let pinned = self.stack.borrow_mut().toggle_pin(id, now);
                 notify::set_pinned(id, pinned);
@@ -44,7 +55,10 @@ impl Notes {
                 self.stack.borrow_mut().snooze(id, choice, (t.hour(), t.minute(), t.second()), now);
             }
             Act::ClearAll => {
-                let gone = self.stack.borrow_mut().clear_all();
+                let gone = self.stack.borrow_mut().clear_all(now);
+                for id in &gone {
+                    notify::closed_by_person(*id);
+                }
                 let mut content = self.content.borrow_mut();
                 for id in gone {
                     content.remove(&id);
@@ -53,7 +67,6 @@ impl Notes {
         }
         self.sync();
         self.keep_keyboard();
-
         if matches!(act, Act::Snooze | Act::Back) && self.focused.get() == Some(id) {
             self.turn.set(self.turn.get().wrapping_add(1).max(1));
             let turn = self.turn.get();
@@ -89,6 +102,11 @@ impl Notes {
         }
         if !c.allow.is_empty() {
             outside::allow_pressed(&c.allow);
+            return None;
+        }
+        if !c.settings.is_empty() {
+            notify::open_settings(&c.settings);
+            notify::forget(c.id);
             return None;
         }
         if !c.handoff.is_empty() {
@@ -131,6 +149,8 @@ impl Notes {
 
     pub(super) fn say_why(&self, id: u32, why: &str) {
         let Some(c) = self.content.borrow_mut().get_mut(&id).map(|c| { c.why = why.to_string(); c.clone() }) else { return };
+        let rest = self.rest_of(&c);
+        self.stack.borrow_mut().set_rest(id, rest, now_ms());
         if let Some(w) = self.wins.borrow().get(&id).cloned() {
             let said = c.said();
             w.shown.change(|card| card.content = c);

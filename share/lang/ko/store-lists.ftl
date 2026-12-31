@@ -38,19 +38,19 @@ store-tabs-show = 보기
 ## Where a download came from (src/store/origin.rs)
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = HaGeZi's Threat Intelligence 목록과 대조해서 확인했어요
+store-origin-credit = HaGeZi's Threat Intelligence 목록과 대조해서 확인했어요.
 # Where a download came from: the site and the page that led to it.
-store-origin-both = { $referrer }에서 이동해서 { $site }에서 내려받았어요.
+store-origin-both = { $referrer }의 링크를 따라가서 { $site }에서 내려받았어요.
 # Where a download came from: the site.
 store-origin-site = { $site }에서 내려받았어요.
 # Where a download came from: the page that led to it.
 store-origin-referrer = { $referrer }에서 연결됐어요.
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle에서 이것이 어디서 왔는지 알 수 없어요.
+store-origin-unknown = Trindle이 다운로드 출처를 알 수 없어요.
 # Warning when the site is on the list; the first part says where the download came from.
-store-origin-listed = { $from } { $name }은(는) 유해한 다운로드와 사기로 알려진 사이트의 HaGeZi's Threat Intelligence 목록에 있어요. 어디서 왔는지 확실할 때만 설치하세요.
+store-origin-listed = { $from } { $name }은(는) 유해한 다운로드와 사기로 알려진 사이트의 HaGeZi's Threat Intelligence 목록에 있어요. 출처를 확인한 뒤에만 설치하세요.
 # Said when the site is not on the list; the first part says where the download came from.
-store-origin-clear = { $from } 이 사이트는 HaGeZi's Threat Intelligence 목록에 없어요. 이 목록이 완전하지는 않아서 안전하다는 뜻은 아니에요.
+store-origin-clear = { $from } 사이트가 HaGeZi's Threat Intelligence 목록에 없어요. 목록이 완전하지 않아서 다운로드가 안전하다는 증거는 아니에요.
 # Said when the list could not be fetched; the first part says where the download came from.
 store-origin-not-checked = { $from } HaGeZi's Threat Intelligence 목록을 가져올 수 없어서 Trindle에서 사이트를 확인하지 못했어요.
 

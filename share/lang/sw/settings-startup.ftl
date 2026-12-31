@@ -6,28 +6,20 @@ settings-startup-title = Kuanza ukiingia
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot anza ingia kiotomatiki washa kuchelewa
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = Programu zinazofunguka zenyewe unapoingia. Unaweza kuongeza kuchelewesha ili programu isubiri mtandao au programu nyingine kwanza.
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = Hakuna programu inayoanza yenyewe unapoingia.
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = { $name } inaanza yenyewe unapoingia.
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-        [one] Programu { $n } inaanza yenyewe unapoingia.
-       *[other] Programu { $n } zinaanza zenyewe unapoingia.
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-        [one] Mmoja zaidi umezimwa.
-       *[other] { $n } zaidi zimezimwa.
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] Hakuna programu zinazoanza wakati wa kuingia.
+        [one] { $name } huanza wakati wa kuingia.
+       *[many]
+            { $count ->
+                [one] Programu { $count } huanza wakati wa kuingia.
+               *[other] Programu { $count } huanza wakati wa kuingia.
+            }
+    }{ $off ->
+        [0] { "" }
+        [one] { " " }Nyingine moja imezimwa.
+       *[other] { " " }Nyingine { $off } zimezimwa.
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -50,16 +42,25 @@ settings-startup-delay-seconds =
 settings-startup-delay-for = Kuchelewesha kwa { $name }
 
 # Name of the switch on an app's line that keeps it from starting at login without removing it.
-settings-startup-switch = Ianze ukiingia
+settings-startup-switch = Anza wakati wa kuingia
 
 # Name of the bin button on an app's line that stops it starting at login.
-settings-startup-stop = Acha kuianzisha ukiingia
+settings-startup-stop = Ondoa
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle haikuweza kuiondoa, kwa hiyo bado inaanza ukiingia.
 
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = Inakuja na mfumo: { $command }
+
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = Haikuanza wakati wa kuingia mara ya mwisho: iliisha mara moja kwa hitilafu { $code }.
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = Haikuanza wakati wa kuingia mara ya mwisho: ilisimamishwa mara moja.
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = Haikuanza wakati wa kuingia mara ya mwisho: programu yake haikupatikana.
 
 # Red words under the add card when something could not be added.
 settings-startup-not-added = Haikuweza kuongezwa.
@@ -68,7 +69,7 @@ settings-startup-not-added = Haikuweza kuongezwa.
 settings-startup-find = Tafuta programu
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = Anzisha hii ukiingia
+settings-startup-add-this = Ongeza kwenye kuanza
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Trindle haikuweza kuiongeza, kwa sababu programu haipo tena kwenye kompyuta.
@@ -86,22 +87,19 @@ settings-startup-command = Amri
 settings-startup-command-empty = Andika amri, au chagua programu.
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = Chagua programu ya kuanza ukiingia
+settings-startup-chooser-title = Chagua programu
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = Hakuna kinachoanza chenyewe
+settings-startup-none-title = Hakuna kinachoanza
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = Inaanza ukiingia
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = Kila programu inaweza kusubiri kidogo baada ya kuingia, ili mtandao au programu nyingine iwe tayari kwanza.
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } inaendesha: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = Chagua kutoka kwenye programu zilizowekwa
+settings-startup-open-apps = Chagua programu iliyowekwa
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = Andika amri, au chagua programu
@@ -111,9 +109,6 @@ settings-startup-app-heading = Programu iliyowekwa
 
 # Heading of the line for adding a command or a program.
 settings-startup-cmd-heading = Amri au programu
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = Chagua mojawapo ya programu ulizosakinisha, au andika amri ya kuendesha, kama ungefanya kwenye Terminal. Unaweza pia kuchagua programu kwenye diski. Inaanza unapoingia mara ijayo. Ikishakuwa kwenye orodha, unaweza kuichagulia kuchelewesha.
 
 # Title of the card for adding an app.
 settings-startup-add-title = Ongeza programu

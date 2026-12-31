@@ -4,7 +4,7 @@
 activity-title = Активность
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = Об этой странице
+activity-about-page = Об «Активности»
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Повторить
@@ -13,7 +13,7 @@ activity-try-again = Повторить
 activity-cannot-read = Trindle не удалось проверить, чем занят компьютер.
 
 # In place of the room when no program is running.
-activity-no-programs = Пока не запущено ни одной программы.
+activity-no-programs = Нет запущенных программ
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Показать программы не получится, пока Trindle не сможет проверить, чем занят компьютер.
@@ -34,14 +34,16 @@ activity-processor = Процессор
 activity-room-spoken = Пузыри программ, размер зависит от занятой памяти
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = Здесь видно, чем сейчас занят ваш компьютер. Каждая программа показана пузырём внутри круга. Чем больше пузырь, тем больше памяти занимает программа. Чем полнее круг, тем больше памяти занято.
+activity-help-1 = «Активность» показывает, чем сейчас занят компьютер. Каждая программа показана пузырём внутри круга. Чем больше пузырь, тем больше памяти он занимает. Чем полнее круг, тем больше памяти занято.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = Пузырь работающей программы светится и пульсирует. Чем чаще и ярче пульсация, тем больше работы. Холодные цвета означают мало работы, оранжевый означает большую нагрузку, а красный означает полную нагрузку. Каждая полоса по краю показывает один поток, то есть часть процессора, которая выполняет работу. Чем длиннее полосы и теплее цвет, тем больше работы. Когда все полосы длинные и красные, компьютер работает на пределе возможностей. Самый яркий пузырь показывает, какая программа нагружает компьютер сильнее всего.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-# SAFETY: needs a human review before it ships
-activity-help-3 = Нажмите на пузырь или на программу в списке, чтобы увидеть простыми цифрами, чем она занята. Если программа перестала отвечать, её можно остановить: дважды нажмите кнопку остановки, и Trindle попросит программу закрыться. Всё, что вы в ней не сохранили, может пропасть. Два серых пузыря показывают всё остальное. «Рабочий стол Trindle» - это часть, которая рисует экран, кольцо, вкладку и обои. «Linux и другие программы» - это сам Linux и программы, которые присматривают за компьютером.
+activity-help-3 = Нажмите на пузырь или на программу в списке, чтобы увидеть простыми цифрами, чем она занята. Чтобы остановить программу, которая перестала отвечать, дважды нажмите кнопку остановки. Trindle попросит программу закрыться, и всё несохранённое в ней может пропасть. Два серых пузыря показывают всё остальное. «Рабочий стол Trindle» рисует экран, кольцо, вкладку и обои. «Linux и другие программы» включает сам Linux и программы, которые обслуживают компьютер.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Нажмите на пузырь или на программу в списке, чтобы увидеть простыми цифрами, чем она занята. Чтобы остановить программу, которая перестала отвечать, дважды нажмите кнопку остановки. Trindle попросит программу закрыться, и всё несохранённое в ней может пропасть. Два серых пузыря показывают всё остальное. «Рабочий стол Trindle» рисует экран, панель, вкладку и обои. «Linux и другие программы» включает сам Linux и программы, которые обслуживают компьютер.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle считает память аккуратно, так же, как это делают такие программы, как smem. Память, общая для двух программ, делится между ними, а память, вытесненная в файл подкачки, тоже учитывается, поэтому ничего не считается дважды и не теряется. Карточки рядом с картинкой показывают, насколько заполнены память, процессор, диск и файл подкачки. Кольцо становится оранжевым, а затем красным, только когда почти заполнено.
@@ -62,7 +64,7 @@ activity-flat-out-one = Компьютер работает на пределе:
 activity-flat-out-two = Компьютер работает на пределе: { $a } и { $b } используют { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Компьютер работает на пределе, занято { $threads }; самая загруженная программа: { $a }.
+activity-flat-out-busiest = Компьютер работает на пределе, занято { $threads }. Больше всех нагружает { $a }.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
 activity-flat-out = Компьютер работает на пределе, занято { $threads }.
@@ -89,7 +91,7 @@ activity-doing-most = Большую часть работы сейчас дел
 activity-two-keeping-busy = Компьютер занимают { $a } и { $b }.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } усиленно работает, но у компьютера большой запас.
+activity-plenty-to-spare = { $a } использует больше всего процессорного времени.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = Компьютер почти не нагружен, но памяти занято всё больше. Больше всех использует { $b }.
@@ -151,7 +153,7 @@ activity-effort-resting = Простаивает
 activity-effort-little = Немного работает
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = Работает на пределе
+activity-effort-flat-out = Полная нагрузка
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Усиленно работает
@@ -216,7 +218,7 @@ activity-linux-itself = Сам Linux
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Сам Trindle
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Рабочий стол Trindle
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -248,17 +250,6 @@ activity-stop-again = Нажмите ещё раз, чтобы останови�
 # SAFETY: needs a human review before it ships
 activity-stop = Остановить { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 часть
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n ->
-        [one] { $n } отдельная часть
-        [few] { $n } отдельные части
-        [many] { $n } отдельных частей
-       *[other] { $n } отдельной части
-    }
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = Работает уже
 
@@ -266,16 +257,13 @@ activity-running-for = Работает уже
 activity-made-of = Части
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Пока не удалось прочитать.
+activity-ring-not-read = Пока не удаётся прочитать
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = Используется { $used }. Из них { $ours } занимает сама Trindle.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = Насколько были заняты { $threads } за последние две минуты.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = Занято { $used }, свободно { $free }.
+activity-disk-sentence = Занято { $used }, свободно { $free }
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = из { $amount }
@@ -287,20 +275,24 @@ activity-disk = Диск
 activity-swap-file = Файл подкачки
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = Используется { $used }.
+activity-swap-sentence = Используется { $used }
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Температура
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = Температура процессора
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = из 100°C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = У этого компьютера нет файла подкачки, поэтому ничего не вытесняется из памяти.
-
+activity-no-swap = У компьютера нет файла подкачки, поэтому ничего не вытесняется из памяти.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } не отвечает, поэтому программа закрыта принудительно
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [one] { $n } часть
+        [few] { $n } отдельные части
+        [many] { $n } отдельных частей
+       *[other] { $n } отдельной части
+    }

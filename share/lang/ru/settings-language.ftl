@@ -1,25 +1,22 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Язык Trindle
-
-# Words under the heading of that card.
-settings-language-about = Выберите язык для программ Trindle. Всё, что ещё не переведено, показывается по-английски.
+settings-language-heading = Язык
 
 # Title of the line with the list of languages.
 settings-language-pick = Язык Trindle
 
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Выберите язык для программ Trindle
+settings-language-pick-tip = Выбрать язык Trindle
 
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Настройки используют его сразу, другие программы со следующего запуска.
+settings-language-next-start = «Настройки» используют его сразу, другие программы со следующего запуска.
 
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = Язык системы
 
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = Сколько переведено
+settings-language-how-complete = Переведено
 
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =

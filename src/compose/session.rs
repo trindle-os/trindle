@@ -1,4 +1,7 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Starting and running a session: the programs the compositor starts, the
+//! environment they are given, reading the settings again when told to, and
+//! the login screen's own quieter way of running.
 
 use std::process::{Child, Command, Stdio};
 use std::sync::OnceLock;
@@ -20,11 +23,8 @@ fn settings_stamp() -> Vec<Option<std::time::SystemTime>> {
 
 #[derive(Clone, Debug, Default)]
 pub struct Launch {
-
     pub startup: Option<String>,
-
     pub greeter: bool,
-
     pub ring: Option<std::path::PathBuf>,
 }
 
@@ -79,7 +79,7 @@ pub fn usual_files(cmd: &mut Command) {
     }
     let Some(&limit) = FILES.get() else { return };
     // SAFETY: between fork and exec the hook only calls setrlimit, which is
-
+    // safe to call there, on a copy of the limit it owns.
     unsafe {
         cmd.pre_exec(move || {
             libc::setrlimit(libc::RLIMIT_NOFILE, &limit);
@@ -89,7 +89,6 @@ pub fn usual_files(cmd: &mut Command) {
 }
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn session_ready(&mut self) {
         if let Some(name) = &self.socket_name {
             set_env("WAYLAND_DISPLAY", name.as_str());
@@ -97,15 +96,12 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Some(x) = self.xdisplay {
             set_env("DISPLAY", format!(":{x}"));
         }
-
         set_env("TRINDLE_COMPOSE_PID", std::process::id().to_string());
         let Some(cmd) = self.startup.take() else { return };
-        let mut child = Command::new("/bin/sh");
-        child.arg("-c").arg(&cmd).stdin(Stdio::null());
+        let (mut child, _handed) = self.command_for(&cmd, false);
+        child.stdin(Stdio::null());
         usual_files(&mut child);
-
         let door = self.keep_ring().and_then(|told| crate::own_ring::door(&mut child, told));
-
         if door.is_none() && cmd == AUTOSTART {
             tracing::error!("the ring cannot be started and kept here: the start-up starts one by name, which says so");
             child.env(crate::own_ring::DOOR, crate::own_ring::NO_DOOR);
@@ -193,6 +189,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         crate::config::note_reread();
         let older_before = self.config.older_programs;
         self.config = crate::config::Config::load();
+        self.tell_main_screen();
         if !launch().greeter {
             self.older_programs_changed(older_before);
         }
@@ -203,7 +200,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Some(keyboard) = self.seat.get_keyboard() {
             keyboard.change_repeat_info(self.config.repeat_rate, self.config.repeat_delay);
             let names = crate::config::xkb_names();
-
             if names != self.xkb_names {
                 let before = keyboard.modifier_state();
                 let (layout, variant, model, options) = names.clone();

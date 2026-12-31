@@ -1,4 +1,4 @@
-//! A video source: its state, formats, buffers and the frames queued on it.
+//! A video source.
 
 use std::any::Any;
 use std::cell::{Cell, RefCell};
@@ -35,9 +35,7 @@ pub(super) fn state_of(n: c_int) -> State {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
     State(State, Option<String>),
-
     Format(Option<VideoFormat>),
-
     Process,
 }
 
@@ -78,22 +76,15 @@ pub(super) struct Inner {
     hook: RefCell<SpaHook>,
     pub(super) events: RefCell<Vec<Event>>,
     pub(super) format: Cell<Option<VideoFormat>>,
-
     pub(super) live: RefCell<HashSet<usize>>,
-
     pub(super) round: Cell<u64>,
-
     size: Cell<(u32, u32)>,
-
     pub(super) card: RefCell<Option<Card>>,
-
     pub(super) pointer: bool,
-
     pub(super) fixed: Cell<Option<(u64, u32)>>,
 }
 
 impl Inner {
-
     fn formats(&self) -> Vec<Pod> {
         let (w, h) = self.size.get();
         let card = self.card.borrow();
@@ -104,7 +95,7 @@ impl Inner {
         let pods = self.formats();
         let params: Vec<*const u8> = pods.iter().map(|p| p.bytes().as_ptr()).collect();
         // SAFETY: the live stream, with well-formed PODs alive for the call,
-
+        // which PipeWire copies.
         unsafe { (self.lib.stream_update_params)(self.raw.get(), params.as_ptr(), params.len() as u32) };
     }
 }
@@ -120,7 +111,6 @@ pub struct Buffer {
 }
 
 impl Stream {
-
     pub fn new(pw: &Rc<PipeWire>, name: &str, props: &[(&str, &str)], w: u32, h: u32, card: Option<Card>,
                pointer: bool) -> Result<Stream, String> {
         let lib = pw.lib;
@@ -147,11 +137,10 @@ impl Stream {
         });
         let data = &*inner as *const Inner as Data;
         // SAFETY: the hook and the data live in the box, which outlives the
-
+        // stream (Drop destroys the stream first); EVENTS is static.
         unsafe { (lib.stream_add_listener)(raw, inner.hook.as_ptr(), &EVENTS, data) };
         let pods = inner.formats();
         let params: Vec<*const u8> = pods.iter().map(|p| p.bytes().as_ptr()).collect();
-
         const DRIVER: c_int = 1 << 3;
         const ALLOC_BUFFERS: c_int = 1 << 8;
         // SAFETY: well-formed PODs alive for the call, which PipeWire copies.
@@ -210,7 +199,8 @@ impl Stream {
             return None;
         }
         // SAFETY: a live pw_buffer (checked above) whose user_data was set
-
+        // to a boxed Slot in on_add_buffer and is freed only in
+        // on_remove_buffer, which would have taken it out of `live`.
         unsafe { ((*buffer.raw).user_data as *const Slot).as_ref() }
     }
 
@@ -219,7 +209,8 @@ impl Stream {
         let Some(slot) = self.slot(&buffer) else { return false };
         let height = slot.format.height;
         // SAFETY: the buffer is live (checked by `slot`); its spa_buffer has
-
+        // n_datas datas and n_metas metas, each meta `size` bytes at `data`,
+        // as PipeWire made them for the Meta params given.
         unsafe {
             let spa = &mut *(*buffer.raw).buffer;
             for i in 0..spa.n_datas as usize {
@@ -247,7 +238,6 @@ impl Stream {
                     }
                     META_CURSOR => match pointer {
                         Some(p) => write_pointer(meta.data as *mut u8, meta.size as usize, p),
-
                         None if meta.size as usize >= CURSOR_SIZE => (*(meta.data as *mut MetaCursor)).id = 0,
                         None => {}
                     },
@@ -291,7 +281,8 @@ pub(super) fn fill_damage(regions: &mut [MetaRegion], damage: &[(i32, i32, u32, 
 impl Drop for Stream {
     fn drop(&mut self) {
         // SAFETY: destroys the live stream once; its buffers are let go
-
+        // through on_remove_buffer before this returns, while the box the
+        // callbacks reach is still here.
         unsafe { (self.inner.lib.stream_destroy)(self.inner.raw.get()) };
         self.inner.raw.set(std::ptr::null_mut());
     }

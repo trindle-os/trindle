@@ -4,20 +4,22 @@
 disks-title = Diski
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = Kuhusu ukurasa huu
+disks-about-tip = Kuhusu Diski
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Hii inaonyesha kila diski iliyo ndani ya kompyuta hii au iliyochomekwa kwake, kama mstari uliogawanywa kwa sehemu zake. Upana wa kila sehemu unaonyesha ukubwa wake, na rangi yake inaonyesha jinsi ilivyojaa, kwa hiyo sehemu iliyojaa huonekana kwa urahisi.
+disks-help-1 = Diski inaonyesha kila diski iliyo ndani ya kompyuta au iliyochomekwa kwake, kama mstari uliogawanywa kwa sehemu zake. Upana wa sehemu unaonyesha ukubwa wake na rangi yake inaonyesha jinsi ilivyojaa.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Chini ya picha, kila diski ina kadi. Unaweza kufungua sehemu, kuiunganisha au kuitenganisha, kutoa diski kwa usalama, au kuizima. Penseli kwenye sehemu hukuwezesha kuipa jina jipya, kuchagua folda yake, kuiunganisha wakati wa kuwasha, kubadilisha ukubwa wake, kuikagua, kuirekebisha, kuifomati au kuifuta. Alama ya kujumlisha kwenye nafasi huru hutengeneza sehemu mpya.
+disks-help-2 = Chini ya picha, kila diski ina kadi. Kadi hufungua, huunganisha au hutenganisha sehemu, hutoa diski kwa usalama, au huizima. Penseli kwenye sehemu huipa jina jipya, huchagua folda yake, huiunganisha wakati wa kuwasha, hubadilisha ukubwa wake, huikagua, huirekebisha, huifomati au huifuta. Alama ya kujumlisha kwenye nafasi huru hutengeneza sehemu mpya.
 
 # Third paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-3 = Unaweza kuiona diski ambayo mfumo unaendeshwa kutoka kwake, lakini huwezi kuifanyia mabadiliko yoyote yanayofuta au kuhamisha vitu. Kila mabadiliko kwa diski yoyote huomba nenosiri la msimamizi, kila mara. Jicho huficha diski au sehemu kutoka Folders na pete. Hubaki hapa, kwa rangi ya kijivu, na haijafungwa.
+disks-help-3 = Diski ambayo mfumo unaendeshwa kutoka kwake haiwezi kubadilishwa kwa njia zinazofuta au kuhamisha vitu. Kila mabadiliko kwa diski yoyote huomba nenosiri la msimamizi. Jicho huficha diski au sehemu kutoka Folders na pete. Hubaki kwenye orodha, kwa rangi ya kijivu, na haijafungwa.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Diski ambayo mfumo unaendeshwa kutoka kwake haiwezi kubadilishwa kwa njia zinazofuta au kuhamisha vitu. Kila mabadiliko kwa diski yoyote huomba nenosiri la msimamizi. Jicho huficha diski au sehemu kutoka Folders na upau. Hubaki kwenye orodha, kwa rangi ya kijivu, na haijafungwa.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Diski zako
+disks-your-drives = Diski zote
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Diski hazisomeki kwa sasa.
@@ -26,10 +28,10 @@ disks-cannot-read = Diski hazisomeki kwa sasa.
 disks-try-again = Jaribu tena
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Tafuta tena
+disks-look-again = Jaribu tena
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Hakuna diski zilizopatikana. Chomeka moja nayo itaonekana hapa.
+disks-no-drives = Hakuna diski zilizopatikana
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Huduma ya diski
@@ -44,54 +46,46 @@ disks-missing = { $what } haipatikani. Ili kuisakinisha, endesha: sudo apt insta
 disks-headline-loading = Inatazama diski…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } inaharibika. Nakili sasa faili unazotaka kuhifadhi kwenye diski nyingine.
+disks-headline-failing = { $name } inaharibika. Nakili sasa faili muhimu kwenye diski nyingine.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } inahitaji kutazamwa: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Diski zako na nafasi iliyo juu yake.
-        [one] Diski zako na nafasi iliyo juu yake, pamoja na diski moja iliyochomekwa.
-       *[other] Diski zako na nafasi iliyo juu yake, pamoja na diski { $plugged } zilizochomekwa.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Kompyuta hii imejaa karibu kabisa, ikiwa na { $free } tu huru. Futa au hamisha faili fulani hivi karibuni.
-        [one] Kompyuta hii imejaa karibu kabisa, ikiwa na { $free } tu huru. Diski moja imechomekwa. Futa au hamisha faili fulani hivi karibuni.
-       *[other] Kompyuta hii imejaa karibu kabisa, ikiwa na { $free } tu huru. Diski { $plugged } zimechomekwa. Futa au hamisha faili fulani hivi karibuni.
+        [0] Kompyuta imejaa karibu kabisa, ikiwa na { $free } tu huru. Futa au hamisha faili fulani hivi karibuni.
+        [one] Kompyuta imejaa karibu kabisa, ikiwa na { $free } tu huru. Diski moja imechomekwa. Futa au hamisha faili fulani hivi karibuni.
+       *[other] Kompyuta imejaa karibu kabisa, ikiwa na { $free } tu huru. Diski { $plugged } zimechomekwa. Futa au hamisha faili fulani hivi karibuni.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] Kompyuta hii inajaa, ikiwa na { $free } huru.
-        [one] Kompyuta hii inajaa, ikiwa na { $free } huru. Diski moja imechomekwa.
-       *[other] Kompyuta hii inajaa, ikiwa na { $free } huru. Diski { $plugged } zimechomekwa.
+        [0] Kompyuta inajaa, ikiwa na { $free } huru.
+        [one] Kompyuta inajaa, ikiwa na { $free } huru. Diski moja imechomekwa.
+       *[other] Kompyuta inajaa, ikiwa na { $free } huru. Diski { $plugged } zimechomekwa.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] Kompyuta hii ina nafasi ya kutosha, ikiwa na { $free } huru.
-        [one] Kompyuta hii ina nafasi ya kutosha, ikiwa na { $free } huru. Diski moja imechomekwa.
-       *[other] Kompyuta hii ina nafasi ya kutosha, ikiwa na { $free } huru. Diski { $plugged } zimechomekwa.
+        [0] Kompyuta ina nafasi ya kutosha, ikiwa na { $free } huru.
+        [one] Kompyuta ina nafasi ya kutosha, ikiwa na { $free } huru. Diski moja imechomekwa.
+       *[other] Kompyuta ina nafasi ya kutosha, ikiwa na { $free } huru. Diski { $plugged } zimechomekwa.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Kompyuta hii
+disks-ring-system = Kompyuta
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Faili zako
+disks-ring-files = Faili binafsi
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] { $free } bado huru kwenye diski ambayo mfumo uko.
-       *[files] { $free } bado huru, kwa faili zako mwenyewe.
+        [system] { $free } bado huru kwenye diski ya mfumo
+       *[files] { $free } bado huru kwa faili binafsi
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -104,7 +98,7 @@ disks-ring-of = kati ya { $whole }
 disks-health-none = Diski hazijatuma vipimo vyovyote vya afya bado
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = Nzuri, kwa ukaguzi wa diski yenyewe
+disks-health-one = Nzuri, kwa ukaguzi wa hifadhi yenyewe
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -137,22 +131,22 @@ disks-map-not-mounted = Haijaunganishwa
 disks-free-space = Nafasi huru
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = Hakuna diski wala kadi ndani yake
+disks-map-no-disc = Hakuna diski wala kadi
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Bado hakuna kitu juu yake
+disks-map-empty = Tupu
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB au inayoondolewa
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, ndani ya kompyuta hii
+disks-drive-internal = { $size }, ndani ya kompyuta
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB au inayoondolewa, imefichwa
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, ndani ya kompyuta hii, imefichwa
+disks-drive-internal-hidden = { $size }, ndani ya kompyuta, imefichwa
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, imejaa { $full }, { $words }
@@ -249,7 +243,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = Inaharibika. Nakili sasa chochote unachotaka kuhifadhi kutoka kwake
+disks-health-failing = Inaharibika. Nakili sasa faili muhimu kwenye diski nyingine
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Inahitaji uangalizi: { $troubles }
@@ -264,7 +258,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = Haijibu
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = Kasha la diski limeunganishwa, lakini diski iliyo ndani yake haijibu. Ichomoe, subiri sekunde kumi, kisha uichomeke kwenye mlango wa buluu au USB-C kwa kebo yake yenyewe. Ikibaki hivi, diski iliyo ndani inaweza kuwa imelegea au kuharibika.
+disks-no-answer-help = Kasha la diski limeunganishwa, lakini diski iliyo ndani yake haijibu. Ichomoe, subiri sekunde kumi, kisha ichomeke kwenye mlango wa buluu au USB-C kwa kebo yake yenyewe. Ikibaki hivyo, diski iliyo ndani inaweza kuwa imelegea au kuharibika.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 # SAFETY: needs a human review before it ships
@@ -275,32 +269,33 @@ disks-remove-safely = Ondoa kwa usalama
 disks-power-off-tip = Zima
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = Futa diski nzima
+disks-erase-whole = Futa vyote
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Onyesha diski hii
-       *[partition] Onyesha sehemu hii
+        [drive] Onyesha diski
+       *[partition] Onyesha sehemu
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Ficha diski hii. { $lock }
-       *[partition] Ficha sehemu hii. { $lock }
+        [drive] Ficha diski. { $lock }
+       *[partition] Ficha sehemu. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Imefichwa kutoka Folders na pete. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Imefichwa kutoka Folders na upau. { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = Mfumo unaendeshwa kutoka humo, kwa hiyo hakuna kitu hapa kinachoweza kufutwa.
+disks-system-note = Mfumo unaendeshwa kutoka humo, kwa hiyo haiwezi kufutwa.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = Diski hii haina jedwali la sehemu, kwa hiyo yote ni huru.
+disks-no-table = Diski haina jedwali la sehemu, kwa hiyo yote ni huru.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = haijaunganishwa
@@ -324,7 +319,7 @@ disks-mount = Unganisha
 disks-unmount = Tenganisha
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = Ibadilishe
+disks-change-it = Hariri
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = Jina
@@ -333,73 +328,60 @@ disks-name = Jina
 disks-name-optional = Jina (si lazima)
 
 # Tip of the button that saves a part's new name.
-disks-rename-tip = Ibadilishe jina
-
-# Note under the Name row of a part.
-disks-name-note = Inaitwa nini hapa na kwenye kompyuta nyingine.
+disks-rename-tip = Badilisha jina
 
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Jina la folda
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Tumia folda hii
+disks-use-folder = Tumia folda
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Folda
 
-# Note under the Folder row of a part.
-disks-folder-note = Mahali faili zake zinapoonekana. Iache tupu ili kompyuta ichague.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Unganisha wakati wa kuwasha
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Huiunganisha kila kompyuta inapowashwa. Ikikosekana, kompyuta bado huwaka.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Ukubwa kwa GB
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = Kuanzia { $least } hadi { $most }.
+disks-resize-range = Kuanzia { $least } hadi { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = Kuanzia { $least } hadi { $most }. Iunganishe ili kuona inaweza kuwa ndogo kiasi gani.
 
 # Tip of the button that resizes a part.
-disks-resize-tip = Ibadilishe ukubwa
+disks-resize-tip = Badilisha ukubwa
 
 # Label of the row where a part is resized.
 disks-size = Ukubwa
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = Hii itafuta kila kitu kwenye { $words }. Huwezi kutendua hili.
+disks-format-erases = Hufuta kila kitu kwenye { $words }. Haiwezi kutenduliwa.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = Bofya tena ili kubadilisha { $name } kwenye { $drive } kutoka { $from } hadi { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Nafasi ya sehemu mpya
+disks-room-label = Nafasi ya sehemu ya diski
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = Nafasi kwa GB
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = Tengeneza nafasi
+disks-room-tip = Weka nafasi huru
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = Bofya tena ili kuchukua { $size } kutoka { $name } kwenye { $drive }. Trindle huchukua picha ya hali kwanza.
 
-# Note under the row that makes room.
-disks-room-note = Trindle huchukua picha ya hali, kisha hupunguza ukubwa wa sehemu ikiwa inatumika. Nafasi inayoachiliwa hubaki tupu.
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = Ikague kwa hitilafu
+disks-check-tip = Kagua hitilafu
 
 # Tip of the button that repairs a part.
-disks-repair-tip = Irekebishe
+disks-repair-tip = Rekebisha
 
 # Label of the row where a part is checked and repaired.
 disks-faults = Hitilafu
@@ -416,8 +398,7 @@ disks-kind = Aina
 disks-format = Fomati
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
-disks-format-tip = Ifomati
+disks-format-tip = Fomati
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
 # SAFETY: needs a human review before it ships
@@ -435,13 +416,13 @@ disks-delete-name = Futa { $name }, { $size }, kwenye { $drive }
 disks-delete-label = Futa sehemu
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Tengeneza sehemu mpya hapa
+disks-new-part-tip = Sehemu mpya
 
 # Label of the row where a new part is made.
 disks-new-part = Sehemu mpya
 
 # Tip of the button that makes a new part.
-disks-make-tip = Itengeneze
+disks-make-tip = Tengeneza
 
 # Warning shown after the first press of the button that makes a new part. { $size } is the size asked for; { $drive } is the drive.
 # SAFETY: needs a human review before it ships
@@ -494,7 +475,7 @@ disks-renaming = Inabadilisha jina
 disks-renamed = Jina limebadilishwa
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Folda sasa huchaguliwa kwa ajili yako
+disks-folder-auto = Folda imechaguliwa kiotomatiki
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = Inaonekana katika { $dir }
@@ -503,7 +484,7 @@ disks-folder-appears = Inaonekana katika { $dir }
 disks-startup-on = Huunganishwa wakati wa kuwasha katika { $dir }
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = Haiunganishwi unapowasha
+disks-startup-off = Haiunganishwi wakati wa kuwasha
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = Inahifadhi
@@ -530,7 +511,7 @@ disks-snapshot-failed = { $why } Hakuna kilichobadilishwa ukubwa.
 disks-snapshot-changed = Kitu fulani kilibadilika wakati Trindle ilipokuwa ikichukua picha ya hali, kwa hiyo hakuna kilichobadilishwa ukubwa.
 
 # Words on a row while room is being made.
-disks-making-room = Inatengeneza nafasi
+disks-making-room = Inaweka nafasi huru
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Inazima faili ya swap
@@ -539,7 +520,7 @@ disks-swap-off-doing = Inazima faili ya swap
 disks-swap-on-doing = Inawasha tena faili ya swap
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } Faili ya swap inabaki imezimwa hadi uwashe upya. { $why }
+disks-swap-still-off = { $done } Faili ya swap inabaki imezimwa hadi kuwasha upya. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = Nafasi ya { $size } imetengenezwa
@@ -551,7 +532,7 @@ disks-repairing = Inarekebisha
 disks-repaired = Imerekebishwa
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle haikuweza kurekebisha hitilafu fulani. Nakili faili unazotaka kuhifadhi kwenye diski nyingine.
+disks-repair-failed = Trindle haikuweza kurekebisha hitilafu fulani. Nakili faili muhimu kwenye diski nyingine.
 
 # Words on a row while a part is being checked.
 disks-checking = Inakagua
@@ -560,7 +541,7 @@ disks-checking = Inakagua
 disks-no-faults = Hakuna hitilafu zilizopatikana
 
 # Red words when the check found faults.
-disks-faults-found = Hitilafu zimepatikana. Bonyeza spana ili kuzirekebisha.
+disks-faults-found = Hitilafu zimepatikana. Bofya spana ili kuzirekebisha.
 
 # Words on a row while a part or drive is being formatted.
 # SAFETY: needs a human review before it ships
@@ -592,13 +573,13 @@ disks-deleting = Inafuta
 disks-deleted = Imefutwa
 
 # Words on a row while a new part is being made.
-disks-making-it = Inaitengeneza
+disks-making-it = Inatengeneza
 
 # Words on a row when a new part has been made.
 disks-made = Imetengenezwa
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Imeshindwa kuhifadhi: { $why }
+disks-hide-failed = Mabadiliko hayakuweza kuhifadhiwa: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -611,7 +592,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Lipe jina kwanza.
+disks-name-empty = Weka jina kwanza.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -632,8 +613,8 @@ disks-name-taken = { $dir } inatumika tayari.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] Jina hilo ni refu mno kwa sehemu hii. Lisizidi herufi { $max }.
-       *[other] Jina hilo ni refu mno kwa sehemu hii. Lisizidi herufi { $max }.
+        [one] Jina hilo ni refu mno kwa sehemu. Lisizidi herufi { $max }.
+       *[other] Jina hilo ni refu mno kwa sehemu. Lisizidi herufi { $max }.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -642,24 +623,22 @@ disks-label-fat-marks = Majina ya FAT hayawezi kuwa na * ? . , ; : / \ | + = < >
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] Iunganishe kwanza. Aina hii ya sehemu inaweza kuongezwa ukubwa ikiwa imeunganishwa tu.
-       *[smaller] Iunganishe kwanza. Aina hii ya sehemu inaweza kupunguzwa ukubwa ikiwa imeunganishwa tu.
+        [larger] Iunganishe kwanza. Aina hiyo ya sehemu inaweza kuongezwa ukubwa ikiwa imeunganishwa tu.
+       *[smaller] Iunganishe kwanza. Aina hiyo ya sehemu inaweza kupunguzwa ukubwa ikiwa imeunganishwa tu.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] Aina hii haiwezi kuongezwa ukubwa.
-       *[smaller] Aina hii haiwezi kupunguzwa ukubwa.
+        [larger] Aina hiyo haiwezi kuongezwa ukubwa.
+       *[smaller] Aina hiyo haiwezi kupunguzwa ukubwa.
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = Hukuingiza nenosiri, kwa hiyo hakuna kilichobadilika.
+disks-no-password = Hakuna nenosiri lililowekwa, kwa hiyo hakuna kilichobadilika.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = Hukuingiza nenosiri, kwa hiyo kazi ilisimama katikati.
+disks-no-password-part-way = Hakuna nenosiri lililowekwa, kwa hiyo kazi ilisimama katikati.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Mabadiliko yanafanywa.
@@ -667,25 +646,22 @@ disks-change-going = Mabadiliko yanafanywa.
 disks-one-at-a-time = Mabadiliko mengine bado yanafanywa. Jaribu tena yatakapokwisha.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle haikuweza kuhakikisha kwamba itaomba nenosiri lako, kwa hiyo hakuna kilichobadilika.
+disks-not-sure = Trindle haikuweza kuhakikisha kwamba itaomba nenosiri, kwa hiyo hakuna kilichobadilika.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle haikuweza kughairi nenosiri ulilotoa sasa hivi. Kwa dakika chache, mabadiliko mengine kwa diski yanaweza kutoomba nenosiri. Trindle inajaribu tena.
+disks-standing = Trindle haikuweza kughairi nenosiri. Kwa dakika chache, mabadiliko mengine kwa diski yanaweza kutoomba nenosiri. Trindle inajaribu tena.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = Nenosiri ulilotoa sasa limeghairiwa, kwa hiyo mabadiliko yanayofuata yataomba nenosiri.
+disks-taken-back = Nenosiri limeghairiwa, kwa hiyo mabadiliko yanayofuata huomba nenosiri.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle haikuweza kufikia huduma ya diski, kwa hiyo hakuna kilichobadilika.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Diski ilifungwa wakati mabadiliko haya yalipokuwa yakifanywa.
+disks-closed = Diski ilifungwa wakati wa mabadiliko.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Diski itabaki wazi hadi haya yamalizike, ili uweze kuona yalivyoisha.
+disks-stays-open = Diski hubaki wazi hadi mabadiliko yamalizike.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, kwa hiyo hakuna kilichobadilika.
@@ -715,20 +691,19 @@ disks-list-not-done = Zisizofanywa: { $steps }.
 disks-list-not-known = Haijulikani: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } ilitenganishwa kwa ajili ya hili na haijaunganishwa sasa.
+disks-left-unmounted = { $dev } ilitenganishwa kwa ajili ya mabadiliko na inabaki imetenganishwa.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } ilitenganishwa kwa ajili ya hili na bado imetenganishwa. Iunganishe kutoka safu yake.
+disks-still-unmounted = { $dev } bado imetenganishwa baada ya mabadiliko. Iunganishe kutoka safu yake.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } huenda ilitenganishwa. Tazama safu yake.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-# SAFETY: needs a human review before it ships
-disks-put-back-password = { $dev } ilitenganishwa kwa ajili ya hili. Iunganishe tena kutoka safu yake na uweke nenosiri lake ukiombwa.
+disks-put-back-password = { $dev } ilitenganishwa kwa ajili ya mabadiliko. Iunganishe tena kutoka safu yake na weka nenosiri lake linapoombwa.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } ilitenganishwa kwa ajili ya hili na haikuweza kuunganishwa tena ({ $why }). Iunganishe kutoka safu yake.
+disks-put-back-failed = { $dev } ilitenganishwa kwa ajili ya mabadiliko na haikuweza kuunganishwa tena ({ $why }). Iunganishe kutoka safu yake.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Kufomati kumekamilika, lakini Trindle haikuweza kuipa tena folda { $dir }. { $why } Chagua folda tena kutoka safu yake.
@@ -784,22 +759,22 @@ disks-step-fstab = kuhifadhi folda na mipangilio ya kuwasha ya { $dev }
 disks-step-other = hatua { $method } kwenye { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = Sehemu hii ya { $kind } inaweza kupunguzwa ukubwa isipotumika tu, kwa hiyo Trindle haiwezi kutengeneza nafasi kutoka kwake hapa.
+disks-room-ext-offline = Sehemu ya { $kind } inaweza kupunguzwa ukubwa tu isipotumika, kwa hiyo Trindle haiwezi kutengeneza nafasi kutoka kwake.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = Sehemu za xfs haziwezi kupunguzwa.
+disks-room-xfs-fixed = Sehemu za XFS haziwezi kufanywa ndogo.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = Sehemu hii ya { $kind } haiwezi kupunguzwa ukubwa ikiwa inatumika.
+disks-room-other-kind = Sehemu ya { $kind } haiwezi kupunguzwa ukubwa ikiwa inatumika.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle inaweza kuchukua picha ya hali ya diski ya mfumo yenyewe tu, kwa hiyo haiwezi kutengeneza nafasi hapa.
+disks-room-no-snapshot = Trindle inaweza kuchukua picha ya hali ya diski ya mfumo yenyewe tu, kwa hiyo haiwezi kutengeneza nafasi.
 
 # Red words under the Make room row.
 disks-room-not-in-table = Si sehemu katika jedwali la sehemu la diski, kwa hiyo Trindle haiwezi kutengeneza nafasi kutoka kwake.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = Huduma ya diski haiwezi kupunguza Btrfs ikiwa inatumika hapa, kwa hiyo Trindle haiwezi kutengeneza nafasi.
+disks-room-no-online-shrink = Huduma ya diski haiwezi kupunguza Btrfs ikiwa inatumika, kwa hiyo Trindle haiwezi kutengeneza nafasi.
 
 # Red words under the Make room row.
 disks-room-holds-parts = Ina sehemu nyingine ndani yake, kwa hiyo Trindle haiwezi kutengeneza nafasi kutoka kwake.
@@ -850,7 +825,7 @@ disks-room-too-little = Ina { $used } ndani yake na inahitaji kuweka zaidi ya hi
 disks-room-sizes-unread = Ukubwa wake haukusomeka.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = Unaweza kutengeneza nafasi kati ya { $least } na { $most }.
+disks-room-range = Nafasi inaweza kutengenezwa kuanzia { $least } hadi { $most }.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, kwa hiyo Trindle imesimama.
@@ -898,7 +873,8 @@ disks-room-snapshot-note = Kabla ya kutengeneza nafasi kwenye { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
-
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Diski
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = Bofya tena ili kubadilisha { $name } kwenye { $drive } kutoka { $from } hadi { $to }. Hifadhi nakala ya faili zake kwanza, kwa sababu umeme ukikatika inapopunguzwa unaweza kupoteza faili.

@@ -1,12 +1,4 @@
-//! The computer right now as four cards of an amount each: memory, the
-//! processor, the disk, and the swap file (or, on a computer with no swap
-//! file, how warm the processor is). Each is the standard ring of Trindle's
-//! desktop style, an amount of a limit: the percentage on its left, the
-//! limit in words beside it, and one sentence above saying what it shows.
-//! The ring is in the highlight until the amount is a real worry, when it
-//! takes the busy or bad colour, so colour is only ever a status.
-//! The memory card says Trindle's own share, which is the point: people
-//! are told it uses very little, and here they can see it for themselves.
+//! The computer right now as four cards of an amount each.
 
 use std::cell::{Cell, RefCell};
 use std::collections::VecDeque;
@@ -25,17 +17,11 @@ use super::procs::{field_kb, read};
 use super::reading::{FLAT_OUT, MEMORY_FULL};
 
 const HISTORY: usize = 60;
-
 const RING: f32 = 60.0;
-
 const CARD_WORDS: f32 = 240.0;
-
 const EASE: f64 = 0.12;
-
 const THERE: f64 = 0.0005;
-
 const FRAME: Duration = Duration::from_millis(16);
-
 const MEMORY_WORRY: (f64, f64) = (0.75, MEMORY_FULL);
 const PROCESSOR_WORRY: (f64, f64) = (0.6, FLAT_OUT);
 const DISK_WORRY: (f64, f64) = (0.85, 0.95);
@@ -80,7 +66,6 @@ fn ring<M>(status: Option<Colour>, tip: String, drawn: Drawn, at: usize) -> Node
 
 fn history_line<M>(history: Vec<f64>) -> Node<M> {
     drawing((0.0, 30.0), "", move |canvas, pen| {
-
         if history.len() < 5 {
             return;
         }
@@ -114,30 +99,26 @@ fn history_line<M>(history: Vec<f64>) -> Node<M> {
 struct Tile<M> {
     icon: &'static str,
     name: &'static str,
-
     sentence: String,
-
     share: Option<f64>,
-
     figure: String,
     limit: String,
     status: Option<Colour>,
-
     extra: Option<Node<M>>,
 }
 
 impl<M: 'static> Tile<M> {
-
     fn view(self, drawn: Drawn, at: usize, known: bool, failed: bool) -> Node<M> {
         let body = match (known, self.share) {
-
             (false, _) if failed => note(t!("activity-ring-not-read")).tone(Tone::Problem),
             (false, _) => loading_state(RING),
             (true, None) => empty_state(self.sentence, None),
             (true, Some(_)) => {
                 let tip = format!("{}: {} {}", self.name, self.figure, self.limit);
-
-                let mut all = vec![note(self.sentence)];
+                let mut all = Vec::new();
+                if !self.sentence.is_empty() {
+                    all.push(note(self.sentence));
+                }
                 all.extend(self.extra);
                 all.push(row(vec![title(self.figure), ring(self.status, tip, drawn, at), note(self.limit).width(Length::Fill)])
                     .gap(12.0).centred());
@@ -154,19 +135,15 @@ pub struct Rings {
     history: VecDeque<f64>,
     has_swap: bool,
     heat_known: bool,
-
     known: bool,
-
     unread: bool,
     trindle_kb: u64,
     busy: f64,
     threads: usize,
-
     mem: (u64, u64),
     swap: (u64, u64),
     disk: (u64, u64),
     heat: Option<f64>,
-
     drawn: Drawn,
     target: Rc<RefCell<Vec<Vec<f64>>>>,
     easing: Rc<Cell<bool>>,
@@ -176,7 +153,6 @@ impl Rings {
     pub fn new() -> Rings {
         Rings {
             history: VecDeque::new(),
-
             has_swap: meminfo()("SwapTotal:") > 0,
             heat_known: temperature().is_some(),
             known: false,
@@ -277,7 +253,7 @@ impl Rings {
         Tile {
             icon: "cpu-symbolic",
             name: t!("activity-processor"),
-            sentence: t!("activity-processor-sentence", threads = super::reading::threads_words(1.0, self.threads)),
+            sentence: String::new(),
             share: Some(busy),
             figure: percent(busy),
             limit: t!("activity-of-threads", n = self.threads),
@@ -318,12 +294,11 @@ impl Rings {
                 extra: None,
             }
         } else if let Some(t) = self.heat.filter(|_| self.heat_known) {
-
             let share = (t / 100.0).clamp(0.0, 1.0);
             Tile {
                 icon: "sensors-temperature-symbolic",
                 name: t!("activity-temperature"),
-                sentence: t!("activity-temperature-sentence").into(),
+                sentence: String::new(),
                 share: Some(share),
                 figure: format!("{t:.0}°"),
                 limit: t!("activity-of-hundred-degrees").into(),
@@ -382,7 +357,7 @@ pub fn meminfo() -> impl Fn(&str) -> u64 {
 
 fn disk_space() -> (u64, u64) {
     // SAFETY: statvfs is plain numbers, so all-zeroes is a valid starting
-
+    // value, and the kernel fills it in. The path is static and NUL-terminated.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     // SAFETY: a static NUL-terminated path, and a local struct the kernel fills.
     if unsafe { libc::statvfs(c"/".as_ptr(), &mut st) } != 0 {

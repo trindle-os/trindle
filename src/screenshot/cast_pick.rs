@@ -1,8 +1,4 @@
-//! The window that asks what a program may share of the screen: it names
-//! the program, and offers the whole desktop (when there is more than one
-//! screen), each screen and each open window, each with a small picture.
-//! One is picked, or several when the program allows it; the round tick
-//! shares and the round cross refuses.
+//! The window that asks what a program may share of the screen.
 
 use std::rc::Rc;
 
@@ -15,14 +11,12 @@ use crate::toolkit::ui::App;
 use crate::toolkit::widget::{button, card, column, drawing, even_grid, heading, headline, label, main_action, note, row, scroll, space, title, Length, Node};
 
 pub const SIZE: (u32, u32) = (760, 600);
-
 const CARD: f32 = 210.0;
 const PICTURE: (f32, f32) = (184.0, 104.0);
 const DESKTOP_ICON: &str = "video-display-symbolic";
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Choice {
-
     Desktop,
     Screen(Screen),
     Window(Window, Option<String>),
@@ -65,7 +59,6 @@ pub enum Msg {
 }
 
 pub struct Picker {
-
     app: String,
     pub choices: Vec<Choice>,
     pub pictures: Vec<Option<Rc<Pixmap>>>,
@@ -94,14 +87,12 @@ impl Picker {
         let face = drawing(PICTURE, tip.clone(), move |canvas, pen| match &picture {
             Some(px) => paint_picture(canvas, pen, px, false),
             None => {
-
                 let size = (canvas.width().min(canvas.height()) / 2).max(1);
                 let (x, y) = ((canvas.width() - size) / 2, (canvas.height() - size) / 2);
                 let _ = pen.icons.draw(canvas, &icon, x as i32, y as i32, size, 1, pen.theme.fg);
             }
         });
         let picked = self.picked.contains(&i);
-
         let words = column(vec![label(choice.name()).cut(), note(choice.detail()).room_for(2).key(detail_key(i))]).gap(4.0);
         let mut c = card(column(vec![row(vec![space(), face, space()]), words]).gap(8.0))
             .on_press(Msg::Pick(i))

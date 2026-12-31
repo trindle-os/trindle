@@ -1,5 +1,4 @@
-//! trindle-wsdd: finds Windows and Samba computers on the local network, so
-//! the file manager's Network view can list them.
+//! trindle-wsdd.
 
 mod finder;
 mod host;
@@ -19,7 +18,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use finder::Finder;
-use limits::started;
+use crate::common::places::started;
 
 const GROUP: Ipv4Addr = Ipv4Addr::new(239, 255, 255, 250);
 const PORT: u16 = 3702;
@@ -34,20 +33,14 @@ const ANONYMOUS: &str = "http://schemas.xmlsoap.org/ws/2004/08/addressing/role/a
 const PUB: &str = "http://schemas.microsoft.com/windows/pub/2005/07";
 const MEX: &str = "http://schemas.xmlsoap.org/ws/2004/09/mex";
 const PNPX: &str = "http://schemas.microsoft.com/windows/pnpx/2005/10";
-
 const OUR_TYPES: &str = "wsdp:Device pub:Computer";
-
 const HTTP_PORT: u16 = 5357;
-
 const HOST_CHECK: Duration = Duration::from_secs(5);
-
 const REQUEST_MOST: usize = 64 * 1024;
 
 const PROBE_KEEP: Duration = Duration::from_secs(20);
-
 const REPEATS: u32 = 4;
 const HTTP_WAIT: Duration = Duration::from_secs(2);
-
 const HTTP_MOST: u64 = 1 << 20;
 
 fn clear_socket(path: &std::path::Path) {
@@ -60,7 +53,6 @@ pub fn main(args: Vec<String>) -> i32 {
     let mut path = None;
     let mut rest = args.iter().skip(1);
     while let Some(a) = rest.next() {
-
         if a == "--listen" || a == "-l" {
             path = rest.next().map(PathBuf::from);
         }
@@ -90,7 +82,6 @@ pub fn main(args: Vec<String>) -> i32 {
     if !started(move || host_side.keep_hosting()) {
         return 1;
     }
-
     let answering = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     let resting = answering.clone();
     crate::common::renewed::watch_apart("trindle-wsdd", move || resting.load(std::sync::atomic::Ordering::SeqCst) == 0);
@@ -113,4 +104,3 @@ fn default_socket() -> Option<PathBuf> {
     let _ = std::fs::DirBuilder::new().mode(0o700).create(&dir);
     Some(dir.join("wsdd"))
 }
-

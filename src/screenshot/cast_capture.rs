@@ -1,5 +1,4 @@
-//! The screens and windows screen sharing can send, and their pictures,
-//! asked of Trindle's compositor over ext-image-copy-capture.
+//! The screens and windows screen sharing can send, and their pictures, asked of Trindle's compositor over ext-image-copy-capture.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -41,18 +40,14 @@ use crate::toolkit::event::{Flow, Loop};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Screen {
-
     pub name: String,
     pub description: String,
-
     pub place: [i32; 4],
-
     pub pixels: (i32, i32),
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Window {
-
     pub id: String,
     pub title: String,
     pub app_id: String,
@@ -66,15 +61,10 @@ pub enum Source {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Heard {
-
     Size(Constraints),
-
     Ready(Vec<(i32, i32, u32, u32)>),
-
     Failed,
-
     Stopped,
-
     Pointer(PointerHeard),
 }
 
@@ -110,10 +100,8 @@ struct WindowState {
 struct SessionState {
     proxy: ExtImageCopyCaptureSessionV1,
     _source: ExtImageCaptureSourceV1,
-
     cursor: Option<ExtImageCopyCaptureCursorSessionV1>,
     size: (u32, u32),
-
     told: Constraints,
     frame: Option<ExtImageCopyCaptureFrameV1>,
     damage: Vec<(i32, i32, u32, u32)>,
@@ -142,7 +130,6 @@ pub struct Capture {
 }
 
 impl Capture {
-
     pub fn connect(events: &Loop) -> Option<Rc<Capture>> {
         let conn = Connection::connect_to_env().ok()?;
         let (globals, mut queue) = registry_queue_init::<State>(&conn).ok()?;
@@ -164,7 +151,7 @@ impl Capture {
             return None;
         }
         let _list: Option<ExtForeignToplevelListV1> = globals.bind(&qh, 1..=1, ()).ok();
-
+        // The pointer, which a pointer session names.
         let seat: Option<WlSeat> = globals.bind(&qh, 1..=5, ()).ok();
         state.pointer = seat.map(|s| s.get_pointer(&qh, ()));
         let outputs: Vec<(u32, u32)> = globals.contents().clone_list().into_iter()
@@ -174,7 +161,6 @@ impl Capture {
         for (name, version) in outputs {
             state.add_screen(globals.registry(), name, version, &qh);
         }
-
         queue.roundtrip(&mut state).ok()?;
         queue.roundtrip(&mut state).ok()?;
         let me = Rc::new(Capture {
@@ -351,7 +337,7 @@ impl Capture {
         true
     }
 
-    pub fn snapshot(self: &Rc<Self>, source: &Source, px: u32, done: impl FnOnce(Option<tiny_skia::Pixmap>) + 'static) {
+    pub fn snapshot(self: &Rc<Self>, source: &Source, px: u32, done: impl FnOnce(Option<tiny_skia::Pixmap>) + 'static) -> Option<u64> {
         let shot = Rc::new(RefCell::new(Shot { memory: None, buffer: None, size: (0, 0), done: Some(Box::new(done)) }));
         let id = Rc::new(Cell::new(0u64));
         let (me, s, i) = (Rc::downgrade(self), shot.clone(), id.clone());
@@ -373,9 +359,9 @@ impl Capture {
                 let Some(memory) = Memory::new(c"trindle-cast-picture", len) else { return finish(None) };
                 let Some(buffer) = me.buffer(memory.fd(), len, w, h, w * 4) else { return finish(None) };
                 s.borrow_mut().keep((w, h), memory, buffer);
-                let shot = s.borrow();
-                if let Some(b) = &shot.buffer {
-                    me.capture(i.get(), b);
+                let going = s.borrow().buffer.as_ref().is_some_and(|b| me.capture(i.get(), b));
+                if !going {
+                    finish(None)
                 }
             }
             Heard::Ready(_) => {
@@ -397,6 +383,7 @@ impl Capture {
                 }
             }
         }
+        opened
     }
 }
 
@@ -408,7 +395,6 @@ struct Shot {
 }
 
 impl Shot {
-
     fn keep(&mut self, size: (u32, u32), memory: Memory, buffer: Buffer) {
         self.let_go();
         self.size = size;
@@ -449,12 +435,10 @@ pub fn small_picture(bytes: &[u8], w: u32, h: u32, px: u32) -> Option<tiny_skia:
     let (tw, th) = (((w as f32 * k).round() as u32).max(1), ((h as f32 * k).round() as u32).max(1));
     let mut out = tiny_skia::Pixmap::new(tw, th)?;
     let data = out.data_mut();
-
     for ty in 0..th {
         let (y0, y1) = (ty * h / th, ((ty + 1) * h / th).max(ty * h / th + 1).min(h));
         for tx in 0..tw {
             let (x0, x1) = (tx * w / tw, ((tx + 1) * w / tw).max(tx * w / tw + 1).min(w));
-
             let (sy, sx) = (((y1 - y0) / 4).max(1), ((x1 - x0) / 4).max(1));
             let (mut sum, mut n) = ([0u32; 3], 0u32);
             let mut y = y0;
@@ -462,7 +446,6 @@ pub fn small_picture(bytes: &[u8], w: u32, h: u32, px: u32) -> Option<tiny_skia:
                 let mut x = x0;
                 while x < x1 {
                     let at = ((y * w + x) * 4) as usize;
-
                     sum[0] += bytes[at + 2] as u32;
                     sum[1] += bytes[at + 1] as u32;
                     sum[2] += bytes[at] as u32;
@@ -522,7 +505,6 @@ impl Dispatch<WlOutput, u32> for State {
                 s.screen.pixels = (width, height);
             }
             wl_output::Event::Geometry { transform: WEnum::Value(t), .. }
-
                 if matches!(t, wl_output::Transform::_90 | wl_output::Transform::_270
                     | wl_output::Transform::Flipped90 | wl_output::Transform::Flipped270) && s.screen.pixels.0 > s.screen.pixels.1 => {
                     s.screen.pixels = (s.screen.pixels.1, s.screen.pixels.0);
@@ -679,7 +661,6 @@ ignore!(wl_shm::WlShm, wl_shm_pool::WlShmPool, wl_buffer::WlBuffer, ExtImageCopy
 mod tests {
     #[test]
     fn a_small_picture_keeps_the_shape_and_the_colours() {
-
         let (w, h) = (40u32, 20u32);
         let mut bytes = vec![0u8; (w * h * 4) as usize];
         for y in 0..h {

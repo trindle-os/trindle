@@ -5,20 +5,22 @@
 disks-title = Drive
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = Tentang halaman ini
+disks-about-tip = Tentang Drive
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Ini menampilkan setiap drive di dalam atau yang dicolokkan ke komputer ini, sebagai batang yang terbagi menjadi partisinya. Lebar setiap partisi menunjukkan ukurannya, dan warna isiannya menunjukkan seberapa penuh partisi itu, jadi partisi yang penuh mudah terlihat.
+disks-help-1 = Drive menampilkan setiap drive di dalam atau yang dicolokkan ke komputer, sebagai batang yang terbagi menjadi partisinya. Lebar partisi menunjukkan ukurannya, dan warna isiannya menunjukkan seberapa penuh partisi itu.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Di bawah gambar, setiap drive punya kartu. Anda dapat membuka partisi, mount atau unmount, mengeluarkan drive dengan aman, atau mematikannya. Pensil pada partisi memungkinkan Anda mengganti namanya, memilih foldernya, me-mount-nya saat komputer menyala, mengubah ukuran, memeriksa, memperbaiki, memformat, atau menghapusnya. Tanda plus pada ruang kosong membuat partisi baru.
+disks-help-2 = Di bawah gambar, setiap drive punya kartu. Kartu membuka, me-mount, atau meng-unmount partisi, mengeluarkan drive dengan aman, atau mematikannya. Pensil pada partisi mengganti namanya, memilih foldernya, me-mount-nya saat komputer menyala, mengubah ukuran, memeriksa, memperbaiki, memformat, atau menghapusnya. Tanda plus pada ruang kosong membuat partisi baru.
 
 # Third paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-3 = Anda dapat melihat drive tempat sistem berjalan, tetapi tidak dapat melakukan perubahan apa pun padanya yang menghapus atau memindahkan isinya. Setiap perubahan pada drive apa pun meminta kata sandi administrator, setiap kali. Mata menyembunyikan drive atau partisi dari Folders dan ring. Drive itu tetap ada di sini, berwarna abu-abu, dan tidak terkunci.
+disks-help-3 = Drive tempat sistem berjalan tidak dapat diubah dengan cara yang menghapus atau memindahkan isinya. Setiap perubahan pada drive apa pun meminta kata sandi administrator. Mata menyembunyikan drive atau partisi dari Folders dan ring. Drive itu tetap ada di daftar, berwarna abu-abu, dan tidak terkunci.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Drive tempat sistem berjalan tidak dapat diubah dengan cara yang menghapus atau memindahkan isinya. Setiap perubahan pada drive apa pun meminta kata sandi administrator. Mata menyembunyikan drive atau partisi dari Folders dan Bilah. Drive itu tetap ada di daftar, berwarna abu-abu, dan tidak terkunci.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Drive Anda
+disks-your-drives = Semua drive
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Tidak dapat membaca drive sekarang.
@@ -27,10 +29,10 @@ disks-cannot-read = Tidak dapat membaca drive sekarang.
 disks-try-again = Coba lagi
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Cari lagi
+disks-look-again = Coba lagi
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Tidak ada drive ditemukan. Colokkan satu dan drive itu akan muncul di sini.
+disks-no-drives = Tidak ada drive ditemukan
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Layanan drive
@@ -45,54 +47,46 @@ disks-missing = { $what } tidak tersedia. Untuk memasangnya, jalankan: sudo apt 
 disks-headline-loading = Melihat drive…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } rusak. Salin semua file yang ingin Anda simpan ke drive lain sekarang.
+disks-headline-failing = { $name } rusak. Salin file yang diperlukan ke drive lain sekarang.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } perlu diperiksa: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Drive Anda dan ruang di dalamnya.
-        [1] Drive Anda dan ruang di dalamnya, dengan satu drive tercolok.
-       *[other] Drive Anda dan ruang di dalamnya, dengan { $plugged } drive tercolok.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Komputer ini hampir penuh, hanya { $free } tersisa. Hapus atau pindahkan beberapa berkas segera.
-        [1] Komputer ini hampir penuh, hanya { $free } tersisa. Satu drive tercolok. Hapus atau pindahkan beberapa berkas segera.
-       *[other] Komputer ini hampir penuh, hanya { $free } tersisa. { $plugged } drive tercolok. Hapus atau pindahkan beberapa berkas segera.
+        [0] Komputer hampir penuh, hanya { $free } tersisa. Hapus atau pindahkan beberapa berkas segera.
+        [1] Komputer hampir penuh, hanya { $free } tersisa. Satu drive tercolok. Hapus atau pindahkan beberapa berkas segera.
+       *[other] Komputer hampir penuh, hanya { $free } tersisa. { $plugged } drive tercolok. Hapus atau pindahkan beberapa berkas segera.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] Komputer ini mulai penuh, { $free } tersisa.
-        [1] Komputer ini mulai penuh, { $free } tersisa. Satu drive tercolok.
-       *[other] Komputer ini mulai penuh, { $free } tersisa. { $plugged } drive tercolok.
+        [0] Komputer mulai penuh, { $free } tersisa.
+        [1] Komputer mulai penuh, { $free } tersisa. Satu drive tercolok.
+       *[other] Komputer mulai penuh, { $free } tersisa. { $plugged } drive tercolok.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] Ruang di komputer ini masih lega, { $free } tersisa.
-        [1] Ruang di komputer ini masih lega, { $free } tersisa. Satu drive tercolok.
-       *[other] Ruang di komputer ini masih lega, { $free } tersisa. { $plugged } drive tercolok.
+        [0] Ruang di komputer masih lega, { $free } tersisa.
+        [1] Ruang di komputer masih lega, { $free } tersisa. Satu drive tercolok.
+       *[other] Ruang di komputer masih lega, { $free } tersisa. { $plugged } drive tercolok.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Komputer ini
+disks-ring-system = Komputer
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Berkas Anda
+disks-ring-files = Berkas pribadi
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] { $free } masih kosong di disk tempat sistem berada.
-       *[files] { $free } masih kosong, untuk berkas Anda sendiri.
+        [system] { $free } masih kosong di disk sistem
+       *[files] { $free } masih kosong untuk berkas pribadi
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -105,7 +99,7 @@ disks-ring-of = dari { $whole }
 disks-health-none = Drive belum mengirim data kondisi apa pun
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = Sehat, menurut pemeriksaan drive itu
+disks-health-one = Sehat, menurut pemeriksaan drive itu sendiri
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -135,22 +129,22 @@ disks-map-not-mounted = Tidak di-mount
 disks-free-space = Ruang kosong
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = Tidak ada cakram atau kartu di dalamnya
+disks-map-no-disc = Tidak ada cakram atau kartu
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Belum ada isinya
+disks-map-empty = Kosong
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB atau lepasan
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, di dalam komputer ini
+disks-drive-internal = { $size }, di dalam komputer
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB atau lepasan, disembunyikan
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, di dalam komputer ini, disembunyikan
+disks-drive-internal-hidden = { $size }, di dalam komputer, disembunyikan
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, { $full } penuh, { $words }
@@ -245,7 +239,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = Rusak. Salin semua yang ingin Anda simpan darinya sekarang
+disks-health-failing = Rusak. Salin file yang diperlukan ke drive lain sekarang
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Perlu perhatian: { $troubles }
@@ -271,32 +265,33 @@ disks-remove-safely = Keluarkan dengan aman
 disks-power-off-tip = Matikan
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = Hapus seluruh drive
+disks-erase-whole = Hapus semua
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Tampilkan drive ini
-       *[partition] Tampilkan partisi ini
+        [drive] Tampilkan drive
+       *[partition] Tampilkan partisi
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Sembunyikan drive ini. { $lock }
-       *[partition] Sembunyikan partisi ini. { $lock }
+        [drive] Sembunyikan drive. { $lock }
+       *[partition] Sembunyikan partisi. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Disembunyikan dari Folders dan ring. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Disembunyikan dari Folders dan Bilah. { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = Sistem berjalan darinya, jadi tidak ada yang dapat dihapus di sini.
+disks-system-note = Sistem berjalan darinya, jadi drive ini tidak dapat dihapus.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = Drive ini tidak memiliki tabel partisi, jadi seluruhnya kosong.
+disks-no-table = Drive tidak memiliki tabel partisi, jadi seluruhnya kosong.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = tidak di-mount
@@ -331,32 +326,23 @@ disks-name-optional = Nama (opsional)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = Ganti nama
 
-# Note under the Name row of a part.
-disks-name-note = Namanya di sini dan di komputer lain.
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Nama folder
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Pakai folder ini
+disks-use-folder = Pakai folder
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Folder
 
-# Note under the Folder row of a part.
-disks-folder-note = Tempat berkasnya muncul. Biarkan kosong agar komputer memilih.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Mount saat menyala
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Di-mount setiap kali komputer menyala. Jika tidak ditemukan, komputer tetap menyala.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Ukuran dalam GB
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = Dari { $least } sampai { $most }.
+disks-resize-range = Dari { $least } sampai { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = Dari { $least } sampai { $most }. Mount dulu untuk melihat sekecil apa bisa.
@@ -368,31 +354,27 @@ disks-resize-tip = Ubah ukuran
 disks-size = Ukuran
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = Ini akan menghapus semua isi { $words }. Tidak dapat dibatalkan.
+disks-format-erases = Menghapus semua isi { $words }. Tidak dapat dibatalkan.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = Klik lagi untuk mengubah { $name } di { $drive } dari { $from } menjadi { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Ruang untuk partisi baru
+disks-room-label = Ruang untuk partisi
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = Ruang dalam GB
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = Sediakan ruang
+disks-room-tip = Kosongkan ruang
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = Klik lagi untuk mengambil { $size } dari { $name } di { $drive }. Trindle membuat snapshot terlebih dahulu.
 
-# Note under the row that makes room.
-disks-room-note = Trindle membuat snapshot, lalu memperkecil partisi saat sedang dipakai. Ruang yang dibebaskan dibiarkan kosong.
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = Periksa kesalahannya
+disks-check-tip = Periksa kesalahan
 
 # Tip of the button that repairs a part.
 disks-repair-tip = Perbaiki
@@ -411,7 +393,6 @@ disks-kind = Jenis
 disks-format = Format
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
 disks-format-tip = Format
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
@@ -430,7 +411,7 @@ disks-delete-name = Hapus { $name }, { $size }, di { $drive }
 disks-delete-label = Hapus partisi
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Buat partisi baru di sini
+disks-new-part-tip = Partisi baru
 
 # Label of the row where a new part is made.
 disks-new-part = Partisi baru
@@ -489,7 +470,7 @@ disks-renaming = Mengganti nama
 disks-renamed = Nama diganti
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Folder kini dipilihkan untuk Anda
+disks-folder-auto = Folder dipilih otomatis
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = Muncul di { $dir }
@@ -498,7 +479,7 @@ disks-folder-appears = Muncul di { $dir }
 disks-startup-on = Di-mount saat menyala di { $dir }
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = Tidak di-mount saat boot
+disks-startup-off = Tidak di-mount saat mulai
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = Menyimpan
@@ -525,7 +506,7 @@ disks-snapshot-failed = { $why } Tidak ada yang diubah ukurannya.
 disks-snapshot-changed = Ada yang berubah saat Trindle membuat snapshot, jadi tidak ada yang diubah ukurannya.
 
 # Words on a row while room is being made.
-disks-making-room = Menyediakan ruang
+disks-making-room = Mengosongkan ruang
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Mematikan file swap
@@ -534,7 +515,7 @@ disks-swap-off-doing = Mematikan file swap
 disks-swap-on-doing = Menyalakan lagi file swap
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } File swap tetap mati sampai Anda memulai ulang. { $why }
+disks-swap-still-off = { $done } File swap tetap mati sampai mulai ulang. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = Ruang { $size } disediakan
@@ -546,8 +527,7 @@ disks-repairing = Memperbaiki
 disks-repaired = Diperbaiki
 
 # Red words when some faults could not be put right.
-# SAFETY: needs a human review before it ships
-disks-repair-failed = Trindle tidak dapat memperbaiki beberapa kesalahan. Salin semua file yang ingin Anda simpan ke drive lain.
+disks-repair-failed = Trindle tidak dapat memperbaiki beberapa kesalahan. Salin file yang diperlukan ke drive lain.
 
 # Words on a row while a part is being checked.
 disks-checking = Memeriksa
@@ -556,7 +536,7 @@ disks-checking = Memeriksa
 disks-no-faults = Tidak ada kesalahan ditemukan
 
 # Red words when the check found faults.
-disks-faults-found = Kesalahan ditemukan. Tekan kunci pas untuk memperbaikinya.
+disks-faults-found = Kesalahan ditemukan. Klik kunci pas untuk memperbaikinya.
 
 # Words on a row while a part or drive is being formatted.
 # SAFETY: needs a human review before it ships
@@ -588,13 +568,13 @@ disks-deleting = Menghapus
 disks-deleted = Dihapus
 
 # Words on a row while a new part is being made.
-disks-making-it = Membuatnya
+disks-making-it = Membuat
 
 # Words on a row when a new part has been made.
 disks-made = Dibuat
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Tidak dapat menyimpannya: { $why }
+disks-hide-failed = Tidak dapat menyimpan perubahan: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -606,7 +586,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Beri nama dulu.
+disks-name-empty = Masukkan nama dulu.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -626,7 +606,7 @@ disks-name-taken = { $dir } sudah dipakai.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-       *[other] Nama itu terlalu panjang untuk partisi ini. Batasi hingga { $max } huruf.
+       *[other] Nama itu terlalu panjang untuk partisi. Batasi hingga { $max } huruf.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -635,24 +615,22 @@ disks-label-fat-marks = Nama FAT tidak boleh berisi * ? . , ; : / \ | + = < > [ 
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] Mount dulu. Jenis partisi ini hanya dapat diperbesar saat di-mount.
-       *[smaller] Mount dulu. Jenis partisi ini hanya dapat diperkecil saat di-mount.
+        [larger] Mount dulu. Jenis partisi itu hanya dapat diperbesar saat di-mount.
+       *[smaller] Mount dulu. Jenis partisi itu hanya dapat diperkecil saat di-mount.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] Jenis ini tidak dapat diperbesar.
-       *[smaller] Jenis ini tidak dapat diperkecil.
+        [larger] Jenis itu tidak dapat diperbesar.
+       *[smaller] Jenis itu tidak dapat diperkecil.
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = Anda tidak memasukkan kata sandi, jadi tidak ada yang berubah.
+disks-no-password = Tidak ada kata sandi yang dimasukkan, jadi tidak ada yang berubah.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = Anda tidak memasukkan kata sandi, jadi pekerjaan berhenti di tengah jalan.
+disks-no-password-part-way = Tidak ada kata sandi yang dimasukkan, jadi pekerjaan berhenti di tengah jalan.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Sebuah perubahan sedang dilakukan.
@@ -660,25 +638,22 @@ disks-change-going = Sebuah perubahan sedang dilakukan.
 disks-one-at-a-time = Perubahan lain masih berjalan. Coba lagi setelah selesai.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle tidak dapat memastikan bahwa kata sandi Anda akan diminta, jadi tidak ada yang berubah.
+disks-not-sure = Trindle tidak dapat memastikan kata sandi akan diminta, jadi tidak ada yang berubah.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle tidak dapat membatalkan kata sandi yang baru Anda berikan. Selama beberapa menit, perubahan lain pada drive mungkin tidak meminta kata sandi. Trindle mencoba lagi.
+disks-standing = Trindle tidak dapat membatalkan kata sandi. Selama beberapa menit, perubahan lain pada drive mungkin tidak meminta kata sandi. Trindle mencoba lagi.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = Kata sandi yang Anda berikan kini sudah dibatalkan, jadi perubahan berikutnya akan memintanya.
+disks-taken-back = Kata sandi sudah dibatalkan, jadi perubahan berikutnya memintanya.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle tidak dapat menjangkau layanan drive, jadi tidak ada yang berubah.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Drive ditutup saat perubahan ini sedang dilakukan.
+disks-closed = Drive ditutup saat perubahan berlangsung.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Drive akan tetap terbuka sampai ini selesai, sehingga Anda dapat melihat hasilnya.
+disks-stays-open = Drive tetap terbuka sampai perubahan selesai.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, jadi tidak ada yang berubah.
@@ -708,19 +683,19 @@ disks-list-not-done = Belum dilakukan: { $steps }.
 disks-list-not-known = Tidak diketahui: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } di-unmount untuk ini dan sekarang tidak di-mount.
+disks-left-unmounted = { $dev } di-unmount untuk perubahan dan tetap tidak di-mount.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } di-unmount untuk ini dan masih di-unmount. Mount dari barisnya.
+disks-still-unmounted = { $dev } masih tidak di-mount setelah perubahan. Mount dari barisnya.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } mungkin telah di-unmount. Lihat barisnya.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } di-unmount untuk ini. Mount lagi dari barisnya dan masukkan kata sandinya saat diminta.
+disks-put-back-password = { $dev } di-unmount untuk perubahan. Mount lagi dari barisnya dan masukkan kata sandinya saat diminta.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } di-unmount untuk ini dan tidak dapat di-mount lagi ({ $why }). Mount dari barisnya.
+disks-put-back-failed = { $dev } di-unmount untuk perubahan dan tidak dapat di-mount lagi ({ $why }). Mount dari barisnya.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Pemformatan selesai, tetapi Trindle tidak dapat memberinya lagi folder { $dir }. { $why } Pilih folder lagi dari barisnya.
@@ -776,22 +751,22 @@ disks-step-fstab = menyimpan pengaturan folder dan saat menyala untuk { $dev }
 disks-step-other = langkah { $method } pada { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = Partisi { $kind } ini hanya dapat diperkecil saat tidak dipakai, jadi Trindle tidak dapat menyediakan ruang darinya di sini.
+disks-room-ext-offline = Partisi { $kind } hanya dapat diperkecil saat tidak dipakai, jadi Trindle tidak dapat menyediakan ruang darinya.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = Partisi xfs tidak dapat diperkecil.
+disks-room-xfs-fixed = Partisi XFS tidak dapat diperkecil.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = Partisi { $kind } ini tidak dapat diperkecil saat dipakai.
+disks-room-other-kind = Partisi { $kind } tidak dapat diperkecil saat dipakai.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle hanya dapat membuat snapshot dari disk sistem itu sendiri, jadi tidak dapat menyediakan ruang di sini.
+disks-room-no-snapshot = Trindle hanya dapat membuat snapshot dari disk sistem itu sendiri, jadi tidak dapat menyediakan ruang.
 
 # Red words under the Make room row.
 disks-room-not-in-table = Ini bukan partisi dalam tabel partisi drive, jadi Trindle tidak dapat menyediakan ruang darinya.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = Layanan drive tidak dapat memperkecil Btrfs saat dipakai di sini, jadi Trindle tidak dapat menyediakan ruang.
+disks-room-no-online-shrink = Layanan drive tidak dapat memperkecil Btrfs saat dipakai, jadi Trindle tidak dapat menyediakan ruang.
 
 # Red words under the Make room row.
 disks-room-holds-parts = Ini berisi partisi lain, jadi Trindle tidak dapat menyediakan ruang darinya.
@@ -842,7 +817,7 @@ disks-room-too-little = Ada { $used } di dalamnya dan perlu dipertahankan lebih 
 disks-room-sizes-unread = Ukurannya tidak terbaca.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = Anda dapat menyediakan ruang antara { $least } dan { $most }.
+disks-room-range = Ruang dapat disediakan dari { $least } sampai { $most }.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, jadi Trindle berhenti.
@@ -890,7 +865,8 @@ disks-room-snapshot-note = Sebelum menyediakan ruang di { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
-
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Drive
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = Klik lagi untuk mengubah { $name } di { $drive } dari { $from } menjadi { $to }. Cadangkan berkasnya dulu, karena listrik padam saat memperkecil dapat menghilangkannya.

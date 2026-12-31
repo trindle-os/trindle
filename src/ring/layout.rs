@@ -1,5 +1,4 @@
-//! Ring geometry: favorites round the center, and per-category pieces in outer bands.
-//! Pure, GTK-free so it can be unit tested. Overflow bands are clipped at the screen margin.
+//! Ring geometry.
 
 use std::f64::consts::PI;
 
@@ -31,9 +30,7 @@ pub struct Piece {
     pub end: f64,
     pub inner: f64,
     pub outer: f64,
-
     pub label_radius: f64,
-
     pub straight: Option<Straight>,
 }
 
@@ -54,7 +51,6 @@ fn straight_label(start: f64, end: f64, outer: f64, room: Room) -> Option<Straig
     }
     let (c, s) = (mid.cos(), mid.sin());
     let across = c.abs() < 1e-9 || room.half_h / s.abs() <= room.half_w / c.abs();
-
     let along = |a: f64, line: f64, horizontal: bool| -> Option<f64> {
         let (ca, sa) = (a.cos(), a.sin());
         let (towards, sideways) = if horizontal { (sa, ca) } else { (ca, sa) };
@@ -72,7 +68,6 @@ fn straight_label(start: f64, end: f64, outer: f64, room: Room) -> Option<Straig
     } else {
         let line = c.signum() * (room.half_w - LABEL_INSET);
         let (a, b) = (along(start, line, false)?, along(end, line, false)?);
-
         let turn = if c > 0.0 { PI / 2.0 } else { -PI / 2.0 };
         Some(Straight { x: line, y: (a + b) / 2.0, turn, length: (a - b).abs() })
     }
@@ -83,12 +78,10 @@ pub struct Layout<T> {
     pub icon: i32,
     pub pitch: f64,
     pub names: bool,
-    pub inner_radius: f64,
     pub disc_radius: f64,
     pub outer_radius: f64,
     pub placed: Vec<Placed<T>>,
     pub pieces: Vec<Piece>,
-
     pub clip: Option<(f64, f64, f64, f64)>,
 }
 
@@ -139,7 +132,6 @@ struct Room {
 }
 
 impl Room {
-
     fn edge(&self, a: f64) -> f64 {
         let (c, s) = (a.cos().abs(), a.sin().abs());
         let x = if c > 1e-9 { self.half_w / c } else { f64::INFINITY };
@@ -199,7 +191,6 @@ struct Plan {
     inner: f64,
     piece_inner: f64,
     bands: Vec<Band>,
-
     spans: Vec<(usize, usize)>,
 }
 
@@ -231,7 +222,6 @@ fn fill(sizes: &[usize], bands: &[Band], pitch: f64, piece_inner: f64, label_r: 
                 break;
             }
         }
-
         end += extra;
         if end >= STEPS - gap / 2 {
             return None;
@@ -270,7 +260,6 @@ fn try_plan(first: usize, sizes: &[usize], icon: i32, n_bands: usize, room: Room
         return None;
     }
     let outer = piece_inner + n_bands as f64 * pitch + LABEL_BAND;
-
     let label_r = outer.min(room.half_w.min(room.half_h));
     let spans = widest(sizes, &bands, pitch, piece_inner, label_r)?;
     Some(Plan { icon, pitch, inner, piece_inner, bands, spans })
@@ -278,14 +267,12 @@ fn try_plan(first: usize, sizes: &[usize], icon: i32, n_bands: usize, room: Room
 
 fn plan(first: usize, sizes: &[usize], room: Room) -> Option<Plan> {
     let named: Vec<i32> = ICON_SIZES.iter().copied().filter(|i| *i >= NAMES_FROM).collect();
-
     for &icon in &named {
         for n in 1..=MAX_BANDS {
             let fits = try_plan(first, sizes, icon, n, room, false);
             if fits.is_some() {
                 return fits;
             }
-
             let pitch = pitch_for(icon, true);
             let piece_inner = disc_radius(inner_radius(first, pitch, icon), icon) + BAND_GAP;
             if !band(piece_inner + pitch / 2.0 + (n - 1) as f64 * pitch, icon, room).whole {
@@ -293,7 +280,6 @@ fn plan(first: usize, sizes: &[usize], room: Room) -> Option<Plan> {
             }
         }
     }
-
     let smallest = *named.last().unwrap_or(&NAMES_FROM);
     for &icon in std::iter::once(&smallest).chain(ICON_SIZES.iter().filter(|i| **i < NAMES_FROM)) {
         for n in 1..=MAX_BANDS {
@@ -313,7 +299,6 @@ fn place_on_band<T: Clone>(items: &[T], b: &Band, from: usize, to: usize, pitch:
     if total == 0 || items.is_empty() {
         return;
     }
-
     let mut takes: Vec<usize> = caps.iter().map(|&cap| (items.len() * cap / total).min(cap)).collect();
     let mut spare = items.len() - takes.iter().sum::<usize>();
     for (t, &cap) in takes.iter_mut().zip(&caps) {
@@ -337,7 +322,7 @@ fn alone<T: Clone>(first: &[T], icon: i32, width: f64, height: f64) -> Layout<T>
     let pitch = pitch_for(icon, true);
     let inner = inner_radius(first.len(), pitch, icon);
     let disc = disc_radius(inner, icon);
-    Layout { icon, pitch, names: true, inner_radius: inner, disc_radius: disc, outer_radius: disc,
+    Layout { icon, pitch, names: true, disc_radius: disc, outer_radius: disc,
              placed: around(first, inner, cx, cy), pieces: Vec::new(), clip: None }
 }
 
@@ -366,12 +351,11 @@ pub fn layout<T: Clone>(first: &[T], groups: &[(String, Vec<T>)], width: f64, he
 
     let sizes: Vec<usize> = groups.iter().map(|(_, v)| v.len()).collect();
     let Some(p) = plan(first.len(), &sizes, room) else {
-
         let icon = ICON_SIZES[ICON_SIZES.len() - 1];
         let pitch = pitch_for(icon, false);
         let inner = inner_radius(first.len(), pitch, icon);
         let disc = disc_radius(inner, icon);
-        return Layout { icon, pitch, names: false, inner_radius: inner, disc_radius: disc, outer_radius: disc,
+        return Layout { icon, pitch, names: false, disc_radius: disc, outer_radius: disc,
                         placed: around(first, inner, cx, cy), pieces: Vec::new(), clip: None };
     };
 
@@ -398,7 +382,7 @@ pub fn layout<T: Clone>(first: &[T], groups: &[(String, Vec<T>)], width: f64, he
     }
     let clip = partial.then_some((MARGIN, MARGIN, width - 2.0 * MARGIN, height - 2.0 * MARGIN));
     let outer_radius = if partial { outer.min(room.half_h) } else { outer };
-    Layout { icon: p.icon, pitch: p.pitch, names: p.icon >= NAMES_FROM, inner_radius: p.inner, disc_radius: disc,
+    Layout { icon: p.icon, pitch: p.pitch, names: p.icon >= NAMES_FROM, disc_radius: disc,
              outer_radius, placed, pieces, clip }
 }
 
@@ -429,8 +413,9 @@ mod tests {
             let first: Vec<u32> = (0..n).collect();
             let lay = layout(&first, &[], 1920.0, 1080.0);
             let r = reach(lay.icon, true);
-            assert!(lay.inner_radius + r + CLEAR <= lay.disc_radius + 0.01);
-            assert!(lay.inner_radius - r - CLEAR >= CENTRE / 2.0);
+            let inner = inner_radius(n as usize, lay.pitch, lay.icon);
+            assert!(inner + r + CLEAR <= lay.disc_radius + 0.01);
+            assert!(inner - r - CLEAR >= CENTRE / 2.0);
         }
     }
 
@@ -484,22 +469,18 @@ mod tests {
     #[test]
     fn a_name_cut_by_the_screen_edge_runs_level_along_it() {
         let room = Room { half_w: 628.0, half_h: 388.0 };
-
         let (start, end) = (0.55, 1.1);
         let s = super::straight_label(start, end, 700.0, room).expect("cut by the bottom");
         assert_eq!(s.turn, 0.0);
         assert!((s.y - (388.0 - LABEL_INSET)).abs() < 1e-9);
         assert!(s.length > 100.0);
-
         assert!(super::straight_label(start, end, 300.0, room).is_none());
-
         let side = super::straight_label(-0.3, 0.3, 700.0, room).expect("cut by the right");
         assert!((side.turn - PI / 2.0).abs() < 1e-9);
     }
 
     #[test]
     fn the_pieces_go_the_whole_way_round_with_no_empty_stretch() {
-
         let sizes = [5usize, 4, 6, 6, 3, 3, 5, 2];
         let groups: Vec<(String, Vec<u32>)> =
             sizes.iter().enumerate().map(|(c, n)| (format!("c{c}"), (0..*n as u32).collect())).collect();
@@ -523,7 +504,6 @@ mod tests {
 
     #[test]
     fn whole_bands_while_they_fit_and_named_icons_first() {
-
         let groups: Vec<(String, Vec<u32>)> = (0..5).map(|c| (format!("c{c}"), (0..6).collect())).collect();
         let lay = layout(&[1u32, 2, 3], &groups, 1536.0, 864.0);
         assert!(lay.clip.is_none(), "30 apps fit in whole bands");
@@ -569,7 +549,6 @@ mod tests {
                 assert!(on_screen(&lay, w, h), "{at}: off the screen");
                 let nearest = disc_radius(inner_radius(0, lay.pitch, lay.icon), lay.icon);
                 assert!(lay.disc_radius <= disc_most.max(nearest) + 1e-6, "{at}: the windows ring would be pushed off");
-
                 if lay.placed.len() < n {
                     assert_eq!(lay.icon, smallest, "{at}: shrank no further");
                     assert_eq!(lay.placed.len(), ring_holds(smallest, disc_most), "{at}: ring not full");
@@ -577,7 +556,6 @@ mod tests {
                     assert_eq!(lay.placed.len(), n, "{at}");
                 }
             }
-
             let many: Vec<u32> = (0..400).collect();
             let lay = search_ring(&many, w, h, reserve);
             assert!(lay.placed.len() > ring_holds(ICON_SIZES[0], disc_most), "{w}x{h}: no more than the largest icons hold");

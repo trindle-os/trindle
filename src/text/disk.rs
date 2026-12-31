@@ -1,4 +1,4 @@
-//! Reading and writing files: opening, saving, exporting and the encoding a file is kept in.
+//! Reading and writing files.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -11,12 +11,16 @@ use crate::toolkit::editing::doc;
 use crate::toolkit::editing::editor::Pane;
 use crate::toolkit::widget::{Node, note};
 use crate::toolkit::{chooser, t};
-use super::{Do, NOTE_FOR, Purpose, Tab, Text, View, absolute, enc, look, markdown, pdf, same_file, store};
+use super::{Do, MOST_TABS, NOTE_FOR, Purpose, Tab, Text, View, absolute, enc, look, markdown, not_opened, pdf, same_file, store};
 
 impl Text {
     pub(super) fn open_args(&mut self, args: &[String]) {
-        for path in args.iter().filter_map(|a| absolute(a)) {
+        for path in args.iter().filter_map(|a| absolute(a)).take(MOST_TABS + 1) {
             self.open_path(&path);
+        }
+        let left = args.iter().filter_map(|a| not_opened(a)).fold(0, usize::saturating_add);
+        if left > 0 {
+            self.fail(t!("text-not-opened", count = &left.to_string()));
         }
     }
 
@@ -25,6 +29,9 @@ impl Text {
             self.switch_to(i);
             return;
         }
+        if self.tabs.len() >= MOST_TABS && !self.tabs.get(self.active).is_some_and(Tab::blank) {
+            return self.fail(t!("text-too-many", most = &MOST_TABS.to_string()));
+        }
         let shown = path.display().to_string();
         match std::fs::metadata(path) {
             Ok(m) if m.is_dir() => return self.fail(t!("text-is-folder", name = &shown)),
@@ -32,7 +39,6 @@ impl Text {
             _ => {}
         }
         let stamp = store::stamp(path);
-
         let (text, form) = match store::read_document(path) {
             Ok(bytes) => enc::read(&bytes),
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => (String::new(), Form::default()),
@@ -56,7 +62,6 @@ impl Text {
                 stamp,
                 changed: false,
             };
-
             *self.counted.borrow_mut() = None;
             self.active
         } else {
@@ -123,13 +128,11 @@ impl Text {
     fn save_as_chosen(&mut self, id: u64, closing: bool, paths: Vec<PathBuf>) {
         let Some(i) = self.tabs.iter().position(|t| t.id == id) else { return };
         let Some(path) = paths.into_iter().next() else {
-
             if closing {
                 self.stop_closing();
             }
             return;
         };
-
         let before = (self.tabs[i].path.replace(path.clone()), self.tabs[i].markdown);
         if is_markdown(&path) {
             self.tabs[i].markdown = true;
@@ -154,7 +157,6 @@ impl Text {
         let text = tab.pane.borrow().doc.text().to_string();
         let name = tab.path.as_ref().and_then(|p| p.file_stem()).map(|s| s.to_string_lossy().to_string()).unwrap_or_else(|| t!("text-untitled").into());
         if pdf {
-
             let asks = self.asks.clone();
             let state = self.dir.clone();
             std::thread::spawn(move || {
@@ -211,7 +213,6 @@ impl Text {
             self.save_as(i, closing);
             return false;
         }
-
         self.tabs[i].changed = false;
         let path = self.tabs[i].path.clone();
         if let Some(now) = path.as_deref().and_then(store::stamp) {

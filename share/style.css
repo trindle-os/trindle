@@ -69,7 +69,6 @@
 
 :root {
   --trindle-theme-name: "Trindle";
-  --trindle-theme-about: "Trindle's own look: a deep blue night, softly edged.";
   --trindle-theme-author: "Trindle";
   --trindle-theme-version: "1.0";
   --trindle-theme-look: both;
@@ -370,15 +369,16 @@
    kind of words this many times larger, and what holds a line of them
    (buttons, typing boxes, rows) as much taller. High contrast, at 1,
    holds words and icons to seven to one on everything they lie on and
-   every edge and line to four and a half. Motion: a slide and a fade
-   take this long, and reduced motion, at 1, makes every one instant.
+   every edge and line to four and a half. Motion: every open, close and
+   change of size takes this long with this easing, and reduced motion,
+   at 1, makes each one instant.
    Colour-blind safe, at 1, draws the states and a pie's pieces in colours
    that can be told apart in every common kind of colour blindness. */
 :root {
   --trindle-large-text: 1; /* (1 to 2) */
   --trindle-high-contrast: 0; /* (0 to 1) */
-  --trindle-slide-time: 240ms; /* milliseconds (0 to 1000) */
-  --trindle-fade-time: 160ms; /* milliseconds (0 to 1000) */
+  --trindle-motion-time: 240ms; /* milliseconds (0 to 1000) */
+  --trindle-motion-ease: 0; /* (0 to 1) 0 starts quickly and settles, 1 eases both ends */
   --trindle-reduce-motion: 0; /* (0 to 1) */
   --trindle-colour-blind-safe: 0; /* (0 to 1) */
 }
@@ -648,6 +648,8 @@
   --trindle-title-bar-room: 5; /* (2 to 12) */
   --trindle-frame-edge: 6; /* (2 to 12) */
   --trindle-frame-shadow: 24; /* (0 to 48) */
+  /* The program's version, in the bottom right corner of every window, in the quiet words' colour. */
+  --trindle-corner-size: 10.5; /* (8 to 16) */
 
   /* The line between a split's two sides, and how thick it grows under
      the pointer, while dragged and with the keyboard on it. */
@@ -722,6 +724,111 @@
   --trindle-state-dot: 16; /* (10 to 24) */
   --trindle-badge: var(--trindle-button-height); /* (28 to 56) */
   --trindle-badge-icon: var(--trindle-icon-size); /* (12 to 32) */
+}
+
+/* The bar, the alternative to the ring (Settings, The ring): how tall
+   it is, the gap between its buttons and between a button's icon and title,
+   and the fewest letters of a window's title a button must have room for;
+   with less room every window button shows its icon alone. */
+:root {
+  --trindle-bar-height: 40; /* (32 to 64) */
+  --trindle-bar-gap: 6; /* (2 to 16) */
+  /* The strips of icons on the bar (tools, hidden tools): how wide a button is,
+     the gap between buttons and the strip's room above and below them. */
+  --trindle-bar-button: 26; /* (20 to 44) */
+  --trindle-bar-button-gap: 4; /* (0 to 8) */
+  --trindle-bar-strip-pad: 4; /* (0 to 12) */
+  /* How tall the keyboard layout's two letters are, on the ring and the bar,
+     as a share of the icon they stand in for. */
+  --trindle-layout-letters: 0.7; /* (0.4 to 1) */
+  /* How much of the ring's job colours the bar's buttons keep (0: none). */
+  --trindle-bar-job-tint: 0; /* (0 to 1) */
+  /* How much of the highlight the window in front's button has blended in. */
+  --trindle-bar-front-tint: 0.4; /* (0.1 to 1) */
+  /* How long the All apps button is held, in milliseconds, before Talk starts. */
+  --trindle-bar-hold: 600; /* (300 to 1500) */
+  --trindle-bar-letters: 5; /* (3 to 12) */
+}
+
+
+/* The bar's menu: how dark the screen above the bar is
+   shaded while it is open, the width of one app tile in it and its icon,
+   and the width of the cards that status and notifications open. */
+:root {
+  --trindle-bar-shade: 0.25; /* (0 to 0.6) */
+  --trindle-bar-tile: 92; /* (60 to 160) */
+  --trindle-bar-tile-gap: 2; /* (0 to 16) */
+  --trindle-bar-icon: 40; /* (24 to 64) */
+  --trindle-bar-card: 380; /* (300 to 560) */
+  /* How wide a window's small picture is, in the tab that rises over a kept
+     app with two or more windows open. */
+  --trindle-bar-picture: 200; /* (120 to 320) */
+  /* The menu is a folder's tab: the radius of its top corners and of the
+     curves at its feet, and how far it stands in from the screen's sides. */
+  --trindle-bar-tab-radius: 18; /* (8 to 32) */
+  --trindle-bar-tab-inset: 24; /* (0 to 64) */
+  /* In the menu, the space above the apps, between the rows and below them
+     is this one value. (The gap between an icon and its name is the ring's
+     own, `NAME_GAP`.) */
+  --trindle-bar-space: 10; /* (2 to 32) */
+}
+
+
+/* The bar's other sizes, each read in common/style.rs (BarSize) and kept
+   within the limits shown. The menu: the room at its sides and between its
+   parts, the left column's width and the least height its controls need,
+   the typed letters' size and their line's height, one line of an app's
+   name and the room round its tile. */
+:root {
+  --trindle-bar-menu-pad: 24; /* (8 to 48) */
+  --trindle-bar-menu-gap: 12; /* (4 to 32) */
+  --trindle-bar-side: 232; /* (160 to 360) */
+  --trindle-bar-side-height: 170; /* (100 to 320) */
+  --trindle-bar-typed-text: 40; /* (20 to 64) */
+  --trindle-bar-typed: 56; /* (32 to 96) */
+  --trindle-bar-name-height: 16; /* (12 to 28) */
+  --trindle-bar-tile-pad: 4; /* (0 to 12) */
+  /* Bar pop-ups: ms after the pointer leaves a list's right-click menu
+     before it goes; the favourites
+     and tools lists' row height, widest width and mark size, and the most
+     rows those lists show before they scroll. */
+  --trindle-bar-leave: 300; /* (100 to 1000) */
+  --trindle-bar-list-row: 34; /* (24 to 48) */
+  --trindle-bar-list-width-most: 280; /* (180 to 420) */
+  --trindle-bar-list-mark: 14; /* (10 to 20) */
+  --trindle-bar-list-rows-most: 20; /* (5 to 40) */
+  /* The clock on the bar: the time's size, the date's, and how wide it is. */
+  --trindle-bar-clock-text: 14; /* (10 to 20) */
+  --trindle-bar-date-text: 11; /* (8 to 16) */
+  --trindle-bar-clock-width: 76; /* (56 to 140) */
+  /* The room round a window button's icon, and between a card and the
+     screen's edge. */
+  --trindle-bar-edge: 8; /* (2 to 16) */
+  /* The count over the bell and the clipboard: its size and its figures'. */
+  --trindle-bar-badge: 14; /* (10 to 22) */
+  --trindle-bar-badge-text: 9; /* (7 to 14) */
+  /* The icon beside a slider in the menu, the line under the letters a
+     search matched, and the typed letters' caret. */
+  --trindle-bar-slider-icon: 18; /* (12 to 32) */
+  --trindle-bar-mark: 1.5; /* (1 to 4) */
+  --trindle-bar-caret: 2; /* (1 to 4) */
+  /* The least width of a window button; windows past the room go behind
+     a last button that opens a card of them. */
+  --trindle-bar-window-least: 44; /* (32 to 120) */
+  /* A favourite's icon on the bar. */
+  --trindle-bar-app-icon: 22; /* (16 to 36) */
+  /* A window button's icon on the bar. */
+  --trindle-bar-window-icon: 26; /* (16 to 40) */
+}
+
+/* How wide a plugin's floating bubble is in points, how far it keeps from
+   the screen's sides, how many bars show the level while it listens and the
+   gap between them. */
+:root {
+  --trindle-float-size: 32; /* (28 to 96) */
+  --trindle-float-edge: 12; /* (0 to 48) */
+  --trindle-float-bars: 5; /* (3 to 9) */
+  --trindle-float-bar-gap: 3; /* (1 to 8) */
 }
 
 /* Floating things: a small menu, as opens on a right click, its width,
@@ -988,16 +1095,14 @@
   --trindle-term-bright-white: #ffffff;
 }
 
-/* A notification: how heavy its title is, and how long it takes to slide
-   out and back, in thousandths of a second. */
+/* A notification: how heavy its title is. */
 :root {
   --trindle-note-title-weight: 700; /* (100 to 900) */
-  --trindle-note-slide: 0; /* (0 to 600) */
 }
 
 /* A notification as a circle in a corner of the screen: the circle across at most (and at least, at rest),
    the daylight between two of them, the room from the corner, and the
-   share of the ring centre's button size its buttons are (two thirds), and the most a circle grows to on pointing, to hold the whole message, as a share of the screen's height.
+   share of the ring centre's button size its buttons are (two thirds), and the most a circle may be, as a share of the screen's height.
    In points. Its surface and edge are a card's; the label beside it is
    the label on pointing's. */
 :root {
@@ -1009,7 +1114,6 @@
   --trindle-circle-margin: 24; /* (16 to 48) */
   --trindle-circle-button-share: 0.67; /* (0.5 to 0.9) */
   --trindle-circle-most: 0.45; /* (0.25 to 0.6) */
-  --trindle-circle-pointed-most: 0.9; /* (0.45 to 0.95) */
   /* A pinned circle is moved by holding the left button on it this long
      (thousandths of a second); a key press with Alt moves it this many points. */
   --trindle-circle-hold: 2000; /* (1000 to 4000) */

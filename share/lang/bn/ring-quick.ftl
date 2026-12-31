@@ -7,12 +7,10 @@ ring-quick-pin = পিন করে রাখুন
 ring-quick-unpin = পিন খুলুন
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = এটি ভুলে যান
+ring-quick-forget-one = আইটেম সরান
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = পিন করা ছাড়া সব মুছে ফেলুন
+ring-quick-forget-all = পিন করা ছাড়া সব সরান
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = স্পিকার
@@ -57,7 +55,7 @@ ring-quick-more-settings = সেটিংসে আরও
 ring-quick-brightness-slider = পর্দার উজ্জ্বলতা
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = শব্দ আবার চালু করুন
+ring-quick-sound-on = আনমিউট করুন
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = নিঃশব্দ করুন
@@ -66,7 +64,7 @@ ring-quick-mute = নিঃশব্দ করুন
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth বন্ধ আছে।
+ring-quick-bt-off = Bluetooth বন্ধ
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = খোঁজা হচ্ছে… ডিভাইসটিকে পেয়ারিং মোডে রাখুন।
@@ -93,57 +91,35 @@ ring-quick-bt-connecting = { $name } সংযুক্ত হচ্ছে…
 ring-quick-bt-disconnecting = { $name } বিচ্ছিন্ন হচ্ছে…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = সেটি হয়নি। ডিভাইসটি কি চালু এবং কাছাকাছি আছে?
+ring-quick-bt-failed = সংযুক্ত হওয়া যায়নি। ডিভাইসটি চালু ও কাছাকাছি আছে কিনা দেখুন।
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
 # SAFETY: needs a human review before it ships
-ring-quick-bt-codes = পেয়ার করা যায়নি। কোড কাজ করেনি।
+ring-quick-bt-codes = পেয়ার করা যায়নি। কোড মেলেনি।
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = ডিভাইসটি পেয়ার হয়নি। এটি কি পেয়ারিং মোডে এবং কাছাকাছি আছে?
+ring-quick-bt-not-paired = পেয়ার করা যায়নি। ডিভাইসটি পেয়ারিং মোডে ও কাছাকাছি আছে কিনা দেখুন।
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = পেয়ার হয়েছে, কিন্তু সংযুক্ত হয়নি। একটু পরে আবার চেষ্টা করুন।
+ring-quick-bt-paired-not-connected = পেয়ার হয়েছে, কিন্তু সংযুক্ত হওয়া যায়নি। একটু পরে আবার চেষ্টা করুন।
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = এই ডিভাইসের PIN লিখুন। ডিভাইসের নির্দেশিকায় প্রায়ই এটি পাওয়া যায়, অথবা 0000 চেষ্টা করুন।
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = পেয়ার করুন
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = বাতিল করুন
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = এটি ডিভাইসে লিখুন, তারপর ডিভাইসে Enter চাপুন।
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = ডিভাইসেও কি এই নম্বর দেখাচ্ছে?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = হ্যাঁ, মিলেছে
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = না
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = এই ডিভাইসের সঙ্গে পেয়ার করবেন?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi বন্ধ আছে।
+ring-quick-wifi-off = Wi-Fi বন্ধ
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = নেটওয়ার্ক খোঁজা হচ্ছে…
@@ -165,32 +141,33 @@ ring-quick-wifi-join = যুক্ত হোন
 ring-quick-wifi-joining = { $ssid }-এ যুক্ত হচ্ছে…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = ওই পাসওয়ার্ড কাজ করেনি।
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = যুক্ত হওয়া যায়নি।
+ring-quick-wifi-failed = যুক্ত হওয়া যায়নি। আবার চেষ্টা করুন।
+ring-quick-wifi-timed-out = সময় শেষ।
+ring-quick-wifi-refused = রাউটার প্রত্যাখ্যান করেছে।
+ring-quick-wifi-weak = সিগন্যাল দুর্বল।
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = এই কম্পিউটারে ব্যাটারি নেই।
+ring-quick-battery-none = ব্যাটারি নেই
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = এই পর্দার উজ্জ্বলতা এখান থেকে বদলানো যায় না
+ring-quick-brightness-fixed = রিং থেকে উজ্জ্বলতা বদলানো যায় না
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = এখনও কিছু কপি করা হয়নি।
+ring-quick-clip-empty = কিছু কপি করা হয়নি
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = একটি ছবি
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = এটি আবার কপি করুন
+ring-quick-clip-again = আবার কপি করুন
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = ছাঁকুন
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = এখনও কোনো বিজ্ঞপ্তি নেই।
+ring-quick-notes-empty = কোনো বিজ্ঞপ্তি নেই
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = সব বিজ্ঞপ্তিতে ফিরুন
@@ -199,7 +176,7 @@ ring-quick-notes-back = সব বিজ্ঞপ্তিতে ফিরুন
 ring-quick-copied = কপি হয়েছে
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = আপনার সহকারীর জন্য কপি করুন
+ring-quick-copy-assistant = সহকারীর জন্য কপি করুন
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = চার্জ হচ্ছে: প্রায় { $time }-এ পূর্ণ হবে
@@ -264,4 +241,4 @@ ring-quick-title-tray = ট্রে আইকন
 ring-quick-title-shortcuts = শর্টকাট
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = সংযোগ বিচ্ছিন্ন করা যায়নি।
+ring-quick-wifi-leave-failed = সংযোগ বিচ্ছিন্ন করা যায়নি। আবার চেষ্টা করুন।

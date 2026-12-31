@@ -2,19 +2,16 @@
 # machine translated (German), not yet reviewed by a person.
 
 # Name of the Your plugins page, in the page list and as its heading.
-settings-plugins-title = Deine Plugins
+settings-plugins-title = Plugins
 
 # Words people may search for to find the Your plugins page, separated by spaces.
 settings-plugins-keywords = plugins erweiterungen add-ons installiert entfernen einstellungen
-
-# Help line at the foot of the Your plugins page.
-settings-plugins-help = Plugins erweitern Trindle. Ein Plugin kann ein Symbol im Ring hinzufügen, Einstellungen hier, Benachrichtigungen oder etwas, das beim Anmelden startet. Jedes Plugin läuft in einer eigenen Box und darf nichts verwenden, bis du es unter Berechtigungen erlaubst. Die Schaltfläche neben dem Seitentitel öffnet die Berechtigungen. Um ein Plugin zu entfernen, drücke zweimal auf den Papierkorb auf seiner Karte.
 
 # Red words when the window that asks what a plugin may use could not be opened.
 settings-plugins-window-failed = Trindle konnte das Fenster nicht öffnen, in dem gefragt wird, was das Plugin verwenden darf.
 
 # Under About it: the plugin's version number is { $v }.
-settings-plugins-version = Version { $v }.
+settings-plugins-version = Version { $v }
 
 # Under About it when the plugin is allowed all it asks: the version is { $v } and { $settled } says what is allowed.
 settings-plugins-version-settled = Version { $v }. { $settled }
@@ -23,23 +20,20 @@ settings-plugins-version-settled = Version { $v }. { $settled }
 settings-plugins-asks-nothing = { $name } fordert nichts an und läuft daher in einer eigenen Box, ohne dass etwas erlaubt ist.
 
 # Help text of a plugin's card: its name is { $name }, { $list } is what it asks for, { $allowed } of { $asks } are allowed.
-# SAFETY: needs a human review before it ships
 settings-plugins-asks-for =
     { $asks ->
-        [one] { $name } fordert { $list } an. Du hast { $allowed } von { $asks } erlaubt. Es läuft in einer eigenen Box und nur mit dem, was du erlaubst.
-       *[other] { $name } fordert { $list } an. Du hast { $allowed } von { $asks } erlaubt. Es läuft in einer eigenen Box und nur mit dem, was du erlaubst.
+        [one] { $name } fordert { $list } an. { $allowed } von { $asks } erlaubt.
+       *[other] { $name } fordert { $list } an. { $allowed } von { $asks } erlaubt.
     }
 
 # Heading of the line about a plugin on its card.
 settings-plugins-about-it = Über das Plugin
 
 # Tip of the button that changes what a plugin may use.
-# SAFETY: needs a human review before it ships
-settings-plugins-change = Ändern, was es verwenden darf
+settings-plugins-change = Berechtigungen ändern
 
 # Tip of the button that removes a plugin.
-# SAFETY: needs a human review before it ships
-settings-plugins-remove = Dieses Plugin entfernen
+settings-plugins-remove = Plugin deinstallieren
 
 # Red words when a plugin could not be removed.
 settings-plugins-not-removed = Es konnte nicht entfernt werden.
@@ -48,7 +42,7 @@ settings-plugins-not-removed = Es konnte nicht entfernt werden.
 settings-plugins-type-here = Hier eingeben
 
 # Note on a plugin's card when the plugin has no settings: its name is { $name }.
-settings-plugins-no-settings = { $name } hat keine eigenen Einstellungen.
+settings-plugins-no-settings = { $name } hat keine Einstellungen.
 
 # Note on a plugin's card when none of its settings show now: its name is { $name }.
 settings-plugins-no-settings-now = { $name } hat im Moment keine Einstellungen zum Anzeigen.
@@ -62,7 +56,7 @@ settings-plugins-installed =
     }
 
 # Heading of the card shown when no plugin is installed.
-settings-plugins-group = Plugins
+settings-plugins-group = Installiert
 
 # Heading of the line shown when no plugin is installed.
 settings-plugins-none = Keine installiert
@@ -78,7 +72,7 @@ settings-plugins-rows-asking = { $name } wird gefragt …
 settings-plugins-rows-silent = { $name } antwortet nicht. Der Dienst ist vielleicht angehalten.
 
 # Said beside a row after the plugin kept the change.
-settings-plugins-rows-saved = Gespeichert.
+settings-plugins-rows-saved = Gespeichert
 
 # Red words under a row when the plugin's service would not take the change; the plugin's name is {$name}.
 settings-plugins-rows-refused = { $name } hat das nicht angenommen.
@@ -88,3 +82,17 @@ settings-plugins-rows-failed = { $name } konnte das nicht tun.
 
 # Red words under a row when the change failed; the plugin's name is {$name} and the reason it gave is {$why}.
 settings-plugins-rows-failed-why = { $name } konnte das nicht tun: { $why }.
+settings-plugins-field-failed = Trindle konnte das Programm des Plugins nicht starten.
+settings-plugins-list-copy = Kopieren
+settings-plugins-list-remove = Entfernen
+settings-plugins-list-add = Hinzufügen
+settings-plugins-list-edit = Bearbeiten
+settings-plugins-list-save = Speichern
+settings-plugins-list-cancel = Abbrechen
+settings-plugins-list-not-taken = Das Plugin hat das nicht angenommen.
+settings-plugins-window-open = Öffnen
+settings-plugins-window-close = Schließen
+settings-plugins-window-search = Suchen
+settings-plugins-window-empty = Noch nichts
+settings-plugins-window-no-match = Keine Treffer
+settings-plugins-window-count = { $shown } von { $all }

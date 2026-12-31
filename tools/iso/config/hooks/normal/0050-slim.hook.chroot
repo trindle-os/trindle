@@ -1,5 +1,5 @@
 #!/bin/sh
-# Everything a desktop never reads, left out before the packages go on: the
+# Everything a desktop never reads, left out before the packages go on.
 set -e
 
 mkdir -p /etc/dpkg/dpkg.cfg.d

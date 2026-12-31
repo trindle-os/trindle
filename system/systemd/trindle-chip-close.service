@@ -1,0 +1,36 @@
+# Closes the security chip for the rest of the start where the start-up image did not.
+[Unit]
+Description=Trindle's security chip closed for this start
+DefaultDependencies=no
+ConditionPathExists=!/run/trindle-chip-closed
+Before=trindle-chip-start.service sysinit.target shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/trindle/libexec/trindle-chip-close --system
+DevicePolicy=closed
+DeviceAllow=/dev/tpmrm0 rw
+ProtectSystem=strict
+ReadWritePaths=/run
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+ProtectProc=invisible
+ProcSubset=pid

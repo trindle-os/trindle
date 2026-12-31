@@ -7,9 +7,6 @@ settings-wallpaper-title = Hình nền
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = nền ảnh trình chiếu hình ảnh wallpaper background slideshow photo
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Dùng một màu trơn, một bức ảnh, hoặc một thư mục ảnh tự đổi theo tần suất bạn chọn.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 giây
 
@@ -89,18 +86,23 @@ settings-wallpaper-plain-below = Một màu trơn, đặt bên dưới.
 settings-wallpaper-gone-below = Ảnh hoặc thư mục không còn ở đó nữa. Hãy chọn cái khác.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Chỉ một màu trơn.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-       *[other] Ảnh mới sau mỗi { $every }, từ { $used } trên { $all } ảnh đi kèm Trindle.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-       *[other] Ảnh mới sau mỗi { $every }, từ { $used } trên { $all } ảnh trong { $folder }.{ $extra }
+settings-wallpaper-plain = Màu trơn
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+               *[other] Ảnh mới mỗi { $every }, từ { $used } trong số { $all } ảnh có sẵn trong Trindle.
+            }
+       *[folder]
+            { $all ->
+               *[other] Ảnh mới mỗi { $every }, từ { $used } trong số { $all } ảnh trong { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -112,7 +114,7 @@ settings-wallpaper-more-than-looked-at = Thư mục có nhiều ảnh hơn số 
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, một trong các ảnh đi kèm Trindle.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } luôn được hiển thị.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -121,23 +123,17 @@ settings-wallpaper-file-refused = Trindle không dùng ảnh đó. { $why } Thay
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Ảnh không còn ở đó nữa. Hãy chọn một ảnh hoặc một thư mục.
 
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Đã lưu
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Đã đổi
-
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Động
 
 # Title of the window for choosing a picture.
-settings-wallpaper-chooser-title = Chọn một ảnh
+settings-wallpaper-chooser-title = Chọn ảnh
 
 # Name of the filter in that window that shows only pictures.
 settings-wallpaper-chooser-filter = Ảnh
 
 # Title of the window for choosing a folder of pictures.
-settings-wallpaper-chooser-folder = Chọn một thư mục ảnh
+settings-wallpaper-chooser-folder = Chọn thư mục ảnh
 
 # Spoken description of the large picture when the wallpaper is a plain colour.
 settings-wallpaper-plain-name = Một màu trơn
@@ -155,10 +151,10 @@ settings-wallpaper-wallpaper = Hình nền
 settings-wallpaper-picture = Ảnh
 
 # Name of the round button that chooses one picture.
-settings-wallpaper-choose-picture-button = Chọn một ảnh
+settings-wallpaper-choose-picture-button = Chọn ảnh
 
 # Name of the round button that chooses a folder of pictures.
-settings-wallpaper-choose-folder = Chọn một thư mục
+settings-wallpaper-choose-folder = Chọn thư mục
 
 # Name of the round button that chooses Trindle's own pictures.
 settings-wallpaper-own-pictures = Ảnh của Trindle
@@ -167,7 +163,7 @@ settings-wallpaper-own-pictures = Ảnh của Trindle
 settings-wallpaper-fit = Vừa khung
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Cách ảnh vừa với màn hình
+settings-wallpaper-fit-name = Cách vừa màn hình
 
 # Heading of the colour line.
 settings-wallpaper-colour = Màu
@@ -178,14 +174,11 @@ settings-wallpaper-colour-hidden = Bị ảnh che.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Một mã hex, ví dụ #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Dùng một màu trơn, một bức ảnh, hoặc một thư mục ảnh tự đổi theo tần suất bạn chọn. Màu hiện riêng khi không có ảnh, và quanh một bức ảnh không phủ kín màn hình. Hãy nhập nó dưới dạng mã hex, ví dụ #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Hãy bật Hình nền để dùng các mục này.
+settings-wallpaper-waits = Bật Hình nền để dùng các mục đó.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Thỉnh thoảng đổi ảnh
+settings-wallpaper-rotate = Đổi ảnh
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Đổi sau mỗi
@@ -199,20 +192,11 @@ settings-wallpaper-next = Ảnh kế tiếp
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Ảnh thay đổi
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Hiện mọi ảnh trong một thư mục, lần lượt từng ảnh, theo tần suất bạn chọn ở đây, ngẫu nhiên hoặc theo tên tệp.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle dùng mọi ảnh không bị làm mờ. Bấm vào một ảnh để bỏ qua nó, và bấm lần nữa để đưa nó trở lại. Không có gì bị xóa. Ảnh trong khung lớn là ảnh đang hiện trên màn hình.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Bấm vào một ảnh để dùng nó.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Ảnh
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Chưa có ảnh nào
+settings-wallpaper-no-pictures-name = Không có ảnh
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Không có ảnh để chọn

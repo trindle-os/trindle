@@ -102,7 +102,6 @@ pub(super) fn listen_socket(iface: &Iface) -> io::Result<UdpSocket> {
     // SAFETY: fd was just made and nothing else owns it.
     let sock = unsafe { UdpSocket::from_raw_fd(fd) };
     setopt(fd, libc::SOL_SOCKET, libc::SO_REUSEADDR, &1i32)?;
-
     setopt(fd, libc::IPPROTO_IP, libc::IP_MULTICAST_ALL, &0i32)?;
     setopt(fd, libc::IPPROTO_IP, libc::IP_ADD_MEMBERSHIP, &mreqn(iface, GROUP))?;
     let at = libc::sockaddr_in {
@@ -129,7 +128,6 @@ pub(super) fn send_socket(iface: &Iface) -> io::Result<UdpSocket> {
     let sock = UdpSocket::bind(SocketAddrV4::new(iface.addr, 0))?;
     setopt(sock.as_raw_fd(), libc::IPPROTO_IP, libc::IP_MULTICAST_IF, &mreqn(iface, Ipv4Addr::UNSPECIFIED))?;
     sock.set_multicast_ttl_v4(1)?;
-
     sock.set_multicast_loop_v4(true)?;
     Ok(sock)
 }

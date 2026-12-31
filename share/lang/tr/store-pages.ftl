@@ -18,25 +18,17 @@ store-grid-updates-waiting =
 store-grid-home-line = Flathub'da seçebileceğiniz { $apps }; { $more }.
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = sizin olanların hepsi güncel
+store-grid-home-uptodate = her şey güncel
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = “{ $text }” ile eşleşen uygulama yok.
+store-grid-none-found = “{ $text }” ile eşleşen uygulama yok
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = Burada henüz uygulama yok.
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = Daha kısa bir sözcük deneyin ya da soldan bir kategori seçin.
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = Yukarıdan ada göre arayın ya da soldan başka bir kategori seçin.
+store-grid-none-here = Listede henüz uygulama yok
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = { $apps } içinden { $shown } gösteriliyor.
+store-grid-showing = { $apps } içinden { $shown } gösteriliyor
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = { $next } tane daha göster
@@ -48,19 +40,7 @@ store-wait-fetching = Uygulama listesi Flathub'dan getiriliyor. İlk seferde bir
 store-wait-no-reach = Uygulamalar, Flathub'a ulaşamadı.
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = Bu bilgisayar internete bağlı değil. Bağlanır bağlanmaz Uygulamalar kendiliğinden yeniden dener.
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = Seçilebilecek uygulamalar internet üzerinden Flathub'dan gelir.
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } ve soldaki uygulama ayarları bunsuz çalışır.
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } ve soldaki uygulama ayarları Flathub olmadan çalışır.
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } ve soldaki uygulama ayarları internet olmadan çalışır.
+store-wait-offline = İnternete bağlı değil. Bağlanınca liste yeniden getirilir.
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = Yeniden dene
@@ -73,9 +53,6 @@ store-no-browser = { $url } adresini açacak bir web tarayıcısı yok. Önce Uy
 
 # Said in the card or under the title while the lists are being read.
 store-looking = Bakılıyor…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = Artık Kurulu bölümünde ve halkada
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = Kaldırıldı
@@ -105,7 +82,7 @@ store-tab-deb-files = Deb dosyaları
 store-tab-plugins = Eklentiler
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = Henüz hiçbir şey kurulu değil. Denenecek uygulamaları Keşfet'te bulursunuz.
+store-installed-nothing = Henüz hiçbir şey kurulu değil. Uygulamaları Keşfet'te bulun.
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -230,9 +207,6 @@ store-installed-search = Kurulu olanlarda ara
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = AppImage eklenemedi.
 
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = Kurduğunuz her şey burada görünür: Keşfet'ten ya da GitHub'dan uygulamalar, AppImage dosyaları, .deb dosyalarından gelen programlar ve eklentiler.
-
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = Kurulu olanlardan hiçbiri “{ $find }” ile eşleşmiyor.
 
@@ -261,7 +235,7 @@ store-installed-removing = Kaldırılıyor…
 store-add-no-bus = Trindle şu an dosya seçiciyi açamıyor.
 
 # Title of the window that asks which AppImage to add.
-store-add-choose-title = Bir AppImage seçin
+store-add-choose-title = AppImage seç
 
 # Name of the filter in the window that asks which AppImage to add.
 store-add-filter = AppImage'lar
@@ -273,16 +247,16 @@ store-add-no-chooser = Trindle dosya seçiciyi açamıyor.
 store-add-adding = Ekleniyor…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } zaten kurulu. Kurulu bölümünde bulursunuz.
+store-add-already = { $name } zaten kurulu. Kurulu bölümünde bulun.
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = Eklendi. Artık listenizde.
+store-add-in-ring = Listeye eklendi.
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = Bu, bu bilgisayarın kullanabileceği bir Flatpak başvurusu değil.
+store-add-bad-ref = Bilgisayarın kullanabileceği bir Flatpak başvurusu değil.
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } kuruldu.
+store-add-installed-ref = { $name } kuruldu
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak bunu kuramadı.
@@ -292,6 +266,18 @@ store-add-ref-failed = Trindle { $name } kurulumunu yapamadı. { $why }
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = Değiştiriliyor…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Intel veya AMD bilgisayarlar için yapılmış, bu bilgisayar için değil.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = ARM bilgisayarlar için yapılmış, bu bilgisayar için değil.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = 32 bit bilgisayarlar için yapılmış, bu bilgisayar için değil.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = Başka türde bir bilgisayar için yapılmış.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = AppImage değil.
+store-add-link = Bağlantılar açılmaz. AppImage dosyasının kendisini seçin.
+store-add-unreadable = Dosya okunamıyor.
 
 # SAFETY: needs a human review before it ships
 # Heading of the question when an AppImage has the name of one already there.
@@ -301,11 +287,10 @@ store-replace-head = { $name } zaten var
 store-replace-new = Yeni olan
 
 # Small heading over the AppImage already there.
-store-replace-old = Zaten olan
+store-replace-old = Mevcut olan
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that keeps the AppImage already there.
-store-replace-skip = Atla ve eskisini koru
+store-replace-skip = Eskisini koru
 
 # SAFETY: needs a human review before it ships
 # Button that replaces the AppImage already there with the new one.
@@ -313,7 +298,7 @@ store-replace-do = Değiştir
 
 # SAFETY: needs a human review before it ships
 # Heading of the card that asks what to do with a Flatpak being removed.
-store-flatpak-ask-head = { $name } kaldırılsın mı?
+store-flatpak-ask-head = { $name } yüklemesi kaldırılsın mı?
 
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = Kayıtlı verileri { $size } yer kaplıyor.
@@ -330,15 +315,13 @@ store-flatpak-ask-undone = Silinen veriler geri getirilemez.
 
 # SAFETY: needs a human review before it ships
 # Button: remove the app and leave the data it saved.
-store-flatpak-keep = Kaldır ama verileri koru
+store-flatpak-keep = Yüklemeyi kaldır ama verileri koru
 
-# SAFETY: needs a human review before it ships
 # Button (red): remove the app and delete its saved data.
-store-flatpak-wipe = Kaldır ve verilerini sil
+store-flatpak-wipe = Verileriyle birlikte yüklemeyi kaldır
 
-# SAFETY: needs a human review before it ships
 # Button (red): delete only the saved data and keep the app.
-store-flatpak-data-only = Yalnızca verilerini sil
+store-flatpak-data-only = Yalnızca verileri sil
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = Silinecek kayıtlı verisi yok.
@@ -348,7 +331,7 @@ store-flatpak-data-only-none = Silinecek kayıtlı verisi yok.
 store-flatpak-cancel = İptal
 
 # Said under the card or the row once only the data has been deleted.
-store-flatpak-data-gone = Kayıtlı verileri silindi.
+store-flatpak-data-gone = Kayıtlı veriler silindi
 
 # Words while only the data is being deleted.
 store-flatpak-data-going = Kayıtlı verileri siliniyor…
@@ -357,32 +340,26 @@ store-flatpak-data-going = Kayıtlı verileri siliniyor…
 store-job-no-reason = Bitmedi. Neden bildirilmedi.
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = Sorunun nerede olduğunu göster
+store-show-behind = Sorunu göster
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = Uygulama ara (GitHub'da da aramak için Enter'a basın)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle internet bağlantısı olmadan GitHub'da arama yapamadı.
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = AppImageHub'da ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Bu bilgisayar internete bağlı olmadığı için Trindle GitHub'da arama yapamadı.
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = GitHub denetleniyor…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = GitHub'da başka bir şey yok.
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [one] { $n } projede AppImage ve Flatpak dosyaları aranıyor…
        *[other] { $n } projede AppImage ve Flatpak dosyaları aranıyor…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = GitHub'daki eşleşmelerin hiçbirinde bu bilgisayar için AppImage ya da Flatpak dosyası yok.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = GitHub'daki eşleşmelerin hiçbirinde bilgisayar için AppImage ya da Flatpak dosyası yok.
 
 # Heading of the card of matches from GitHub.
 store-gh-on = GitHub'da
@@ -390,18 +367,15 @@ store-gh-on = GitHub'da
 # Heading of the card that holds the search box.
 store-gh-search-card = GitHub'da ara
 
-# SAFETY: needs a human review before it ships
-# Line under the title of the GitHub page.
-store-gh-line = GitHub'daki uygulamalar, AppImage ya da Flatpak dosyaları olarak. Bunları kimse denetlemez, bu yüzden yalnızca güvendiğiniz kişilerden kurun.
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = Bu bilgisayar internete bağlı değilken GitHub'da arama yapılamaz.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = İnternet bağlantısı olmadan GitHub'da arama yapılamaz.
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak ve AppImage
 
 # Tip of the round button that shows or hides a project's files.
-store-gh-see-files = Dosyalara bak
+store-gh-see-files = Dosyaları gör
 
 # SAFETY: needs a human review before it ships
 # Button that installs a GitHub project or file.
@@ -421,13 +395,8 @@ store-gh-key = GitHub anahtarı
 # Name of the GitHub key's button when a key is stored.
 store-gh-key-stored = Bir GitHub anahtarı kayıtlı
 
-# SAFETY: needs a human review before it ships
 # In the GitHub key's box: what the key is for.
-store-gh-key-words = Büyük olasılıkla birine ihtiyacınız yok. Anahtar olmadan GitHub bu bilgisayardan saatte 60 isteğe izin verir. Anahtarla 5.000'e izin verir. Anahtar yalnızca bu sınırı yükseltir. Yalnızca herkese açık dosyalara bakmak için kullanılır, başka bir şey için değil. Trindle'a hesabınıza giriş yolu vermez ve oluştururken hiçbir izin işaretlemezsiniz. Bu bilgisayarda, anahtarlığınızda saklanır ve yalnızca GitHub'a gönderilir.
-
-# SAFETY: needs a human review before it ships
-# In the GitHub key's box: how to make a key.
-store-gh-key-how = GitHub'da bir anahtar oluşturun, istediğiniz adı verin ve hiçbir izne dokunmayın. Generate token düğmesine basın, sonra gösterdiğini buraya yapıştırın.
+store-gh-key-words = Büyük olasılıkla anahtar gerekmez. Anahtar olmadan GitHub bilgisayardan saatte 60 isteğe izin verir. Anahtarla 5.000'e izin verir. Anahtar yalnızca herkese açık dosyalara bakmak için kullanılır ve Trindle'a GitHub hesabına hiçbir giriş yolu vermez. Anahtar halkasında saklanır ve yalnızca GitHub'a gönderilir.
 
 # SAFETY: needs a human review before it ships
 # Red words under the GitHub key's box when the key could not be removed.
@@ -441,29 +410,23 @@ store-gh-key-not-kept = Kaydedilmedi: { $why }
 # Placeholder of the GitHub key's box when a key is stored already.
 store-gh-key-keep-empty = Korumak için boş bırakın
 
-# SAFETY: needs a human review before it ships
 # Placeholder of the GitHub key's box.
-store-gh-key-paste = Anahtarı yapıştırın
+store-gh-key-paste = Anahtarı yapıştır
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that removes the stored GitHub key.
 store-gh-key-remove = Anahtarı kaldır
 
 # Link in the GitHub key's box to the page where a key is made.
 store-gh-key-make = GitHub'da anahtar oluştur
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that keeps the GitHub key typed.
 store-gh-key-keep = Anahtarı kaydet
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = En yeni sürümündeki hiçbir şey bu bilgisayara kurulamaz.
+store-gh-nothing-installs = En yeni sürümündeki hiçbir şey bilgisayara kurulamaz.
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = Eklendi
-
-# Line under the title of the Move your apps page.
-store-bk-line = Uygulamalarınız ve ayarlarınız, her yere götürebileceğiniz tek bir dosyada.
 
 # Heading of the card that makes a backup.
 store-bk-card = Yedekle
@@ -472,10 +435,10 @@ store-bk-card = Yedekle
 store-bk-making-tip = Yedek oluşturuluyor
 
 # Main button that makes the backup.
-store-bk-make = Yedeği oluştur
+store-bk-make = Yedek oluştur
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Folders'ta göster
+store-bk-show = Klasörü aç
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = Uygulamalar
@@ -483,8 +446,8 @@ store-bk-apps = Uygulamalar
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [one] 1 Flatpak uygulamanızın listesi.
-       *[other] { $n } Flatpak uygulamanızın listesi.
+        [one] 1 Flatpak uygulamasının listesi.
+       *[other] { $n } Flatpak uygulamasının listesi.
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -503,32 +466,31 @@ store-bk-settings = Trindle ayarları
 store-bk-now = { $sub } Şu an { $size }.
 
 # Name of the row that says where the backup goes.
-store-bk-where = Nereye kaydedilir
+store-bk-where = Yedek konumu
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = Ana klasörünüze, { $name } adıyla
+store-bk-where-sub = Ev klasörü, { $name } adıyla
 
 # Heading of the card that puts a backup back.
 store-bk-back-card = Yedeği geri yükle
 
 # Tip of the round button, and name of the row, that choose a backup file.
-store-bk-choose = Bir yedek dosyası seçin
+store-bk-choose = Yedek dosyası seç
 
-# SAFETY: needs a human review before it ships
 # Note in the card that puts a backup back.
-store-bk-back-note = Geri yükleme, yedekteki uygulamaları kurar, verilerini ve ayarlarını geri koyar. Belgeleriniz ve resimleriniz yedekte değildir, bu yüzden onları kendiniz kopyalayın.
+store-bk-back-note = Geri yükleme, uygulamaları kurar, verilerini ve ayarlarını geri koyar. Belgeler ve resimler yedekte değildir, bu yüzden onları ayrıca kopyalayın.
 
 # Said while a backup is being made.
-store-bk-making = Yedekleniyor. Bu birkaç dakika sürebilir.
+store-bk-making = Yedekleniyor. Birkaç dakika sürebilir.
 
 # Said when a backup is made: the file and its size.
-store-bk-made = Yedek şurada: { $path } ({ $size }). Yanınızda götürmek için bir USB belleğe ya da bulut depolamaya kopyalayın.
+store-bk-made = Yedek: { $path } ({ $size }). Başka yere götürmek için bir USB belleğe ya da bulut depolamaya kopyalayın.
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = Yedek seçilmedi, çünkü Trindle dosya seçiciye bağlanamıyor.
 
 # Title of the window that asks which backup to use.
-store-bk-choose-title = Bir yedek seçin
+store-bk-choose-title = Yedek seç
 
 # Name of the filter in the window that asks which backup to use.
 store-bk-filter = Trindle ve Flat yedekleri
@@ -566,9 +528,8 @@ store-src-no-program = { $what }. Kaynak eklendi, ama program kurulu değil.
 # Under a maker's source whose program is installed another way.
 store-src-other-way = { $what }. Başka yolla kuruldu.
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that removes a maker's source and its program.
-store-src-remove-both = Bunu ve kaynağını kaldır
+store-src-remove-both = Kaynağıyla kaldır
 
 # Link to a maker's page, naming the program.
 store-src-open = { $name } sayfasını aç
@@ -600,25 +561,22 @@ store-src-key = İmza anahtarı
 store-src-program = Kurulacak program
 
 # Placeholder of the program field.
-store-src-program-hint = isteğe bağlı
+store-src-program-hint = İsteğe bağlı
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that adds the source typed.
-store-src-add-this = Bu kaynağı ekle
+store-src-add-this = Kaynak ekle
 
 # Heading of the card that adds another source.
 store-src-another = Başka bir kaynak ekle
 
-# SAFETY: needs a human review before it ships
 # Note in that card.
-store-src-another-note = Bir kaynak tüm bilgisayar için güncelleme kurabilir, bu yüzden yalnızca güvendiğiniz üreticileri ekleyin. Her biri bir yönetici parolası ister.
+store-src-another-note = Bir kaynak tüm bilgisayar için güncelleme kurabilir, bu yüzden yalnızca güvenilir yapımcıları ekleyin. Her biri bir yönetici parolası ister.
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button that removes a source that is already on the computer.
-store-src-remove-this = Bu kaynağı kaldır
+store-src-remove-this = Kaynağı kaldır
 
 # Heading of the card of sources already on the computer.
-store-src-already = Bu bilgisayarda zaten olanlar
+store-src-already = Bilgisayarda zaten olanlar
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = Her iki adres de https:// ile başlamalı
@@ -635,27 +593,22 @@ store-src-starting = Başlatılıyor
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Tailscale'in oturum açma sayfası açılıyor…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = Açılan sayfada oturum açın. Siz açınca Trindle kendiliğinden devam eder.
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = Bağlı
 
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
 store-bk-http-line = Uygulamalara giden bağlantı şifreli değil.
 
 # SAFETY: needs a human review before it ships
 # Title of the card shown before a restore from an http address over the internet.
 store-bk-http-title = Şifreli değil
 
-# SAFETY: needs a human review before it ships
 # Words of that card.
-store-bk-http-card = Bu bağlantı şifreli değil. Biri yol boyunca gönderilenleri görebilir ya da yedeği başka bir yedekle değiştirebilir.
+store-bk-http-card = Bağlantı şifreli değil. Biri yol boyunca gönderilenleri görebilir ya da yedeği başka bir yedekle değiştirebilir.
 
-# SAFETY: needs a human review before it ships
 # Label of the tick box on that card; the restore button works only once it is on.
-store-bk-http-tick = Bu riski anlıyorum ve kabul ediyorum
+store-bk-http-tick = Riski kabul et
 
 # SAFETY: needs a human review before it ships
 # Button on that card that restores the backup.
@@ -668,7 +621,8 @@ store-bk-http-cancel = İptal
 # Under that heading when the folder of the saved data cannot be read, so its size is not known.
 store-flatpak-ask-uncounted = Kayıtlı verilerinin boyutu ölçülemedi.
 
-store-hub-warning = AppImageHub yalnızca projeleri listeler. Kimse onları incelemez ya da taramaz, imzalı olmaları da gerekmez. Trindle her AppImage'ı kendi özel ev klasörü olan bir kutuda çalıştırır. Başta internet ve sesi kullanabilir, ama dosyalarınızdan hiçbirini göremez.
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub yalnızca projeleri listeler. Kimse onları incelemez ya da taramaz, imzalı olmaları da gerekmez. Trindle her AppImage'ı kendi özel ev klasörü olan bir kutuda çalıştırır. Başta interneti, sesi ve Belgeler, İndirilenler, Resimler, Müzik, Videolar ve Masaüstü klasörlerini kullanabilir. Bunların her biri İzinler'de kapatılabilir.
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = Bir AppImage'ın nereden geldiğini söylemesi yalnızca bir ipucudur. Trindle bunu denetlemez.
@@ -677,7 +631,11 @@ store-from-hint = Bir AppImage'ın nereden geldiğini söylemesi yalnızca bir i
 store-from-github = GitHub'da: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = GitHub'da: { $repo }, { $stars } yıldız
+store-from-github-stars =
+    { $n ->
+        [one] GitHub'da: { $repo }, { $stars } yıldız
+       *[other] GitHub'da: { $repo }, { $stars } yıldız
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = GitHub'da değil. Şuradan geliyor: { $site }
@@ -707,16 +665,10 @@ store-age-created-unknown = Oluşturulma: bilinmiyor
 store-age-not-known = Bilinmiyor
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = Birini eklemeden önce
+store-browse-about = Eklemeden önce
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage'lar
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [one] AppImageHub'da { $count } AppImage listeleniyor.
-       *[other] AppImageHub'da { $count } AppImage listeleniyor.
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = AppImageHub listesi getiriliyor…
@@ -725,21 +677,19 @@ store-browse-fetching = AppImageHub listesi getiriliyor…
 store-browse-failed = Trindle AppImageHub listesini alamadı.
 
 # The same with no internet and no copy kept.
-store-browse-offline = Bu bilgisayar internete bağlı olmadığı sürece AppImageHub listesi getirilemez.
+store-browse-offline = İnternet bağlantısı olmadan AppImageHub listesi getirilemez.
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub'da bunlardan hiçbiri yok.
+store-browse-none = Listelenmiş AppImage yok
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = { $n } içinden { $shown } gösteriliyor.
+store-browse-showing = { $n } içinden { $shown } gösteriliyor
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Trindle'ın uygulamalarına ekle
+store-browse-add = Uygulamalara ekle
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = Ayrıntıları ve dosyaları gör
-
-
+store-browse-details = Ayrıntılar ve dosyalar
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = güncelleme denetimi kapalı
@@ -747,16 +697,11 @@ store-grid-home-unchecked = güncelleme denetimi kapalı
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
 store-chatgpt-returns = ChatGPT, OpenAI indirmesini imzaladığında geri dönecek.
 
-
-
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = Flathub ve AppImageHub'da seçebileceğiniz { $apps }; { $more }.
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = AppImageHub'da seçebileceğiniz { $apps }.
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = İkisi de
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak'ler
@@ -774,13 +719,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage'lar denetlenmez. Kimse onları incelemez ya da taramaz.
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle her AppImage'ı kendi özel ev klasörü olan bir kutuda çalıştırır. Başta internet ve sesi kullanabilir, ama dosyalarınızdan hiçbirini göremez.
+store-appimage-warn-box = Trindle her AppImage'ı kendi özel ev klasörü olan bir kutuda çalıştırır. Başta interneti, sesi ve Belgeler, İndirilenler, Resimler, Müzik, Videolar ve Masaüstü klasörlerini kullanabilir. Bunların her biri İzinler'de kapatılabilir.
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = Bir daha gösterme
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = Tamam
+store-appimage-warn-ok = Devam et
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = İptal
@@ -791,12 +736,85 @@ store-cli-backed-up = yedeklendi ({ $size })
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = Trindle'ın ayarları geri yüklendi
 
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak'ler)
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Flatpak yüklemesini kaldır
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage'ler)
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Flatpak'i, onunla kurulan tüm uygulamaları ve bu uygulamaların verilerini tüm hesaplar için siler. Hiçbir şey geri getirilemez.
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = İnternet bağlantısı yok. Flatpak internetten kurulur.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Flatpak uygulamaları açık. Önce bunları kapatın.
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = Flathub'da ve Debian'da seçebileceğiniz { $apps }; { $more }.
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = AppImageHub'da ve Debian'da seçebileceğiniz { $apps }; { $more }.
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = Flathub, AppImageHub ve Debian'da seçebileceğiniz { $apps }; { $more }.
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = Debian'da seçebileceğiniz { $apps }.
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Debian'ın uygulama listesi henüz bilgisayarda yok. Sonraki güncelleme denetimiyle gelir.
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = Tümü
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } yanıt vermedi
+store-source-fetching = Sonuçlar getiriliyor
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = { $name } uygulamasını kur
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = { $name } yüklemesini kaldır
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = { $name } yüklemesini herkes için kaldır
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = Bu uygulama Debian'ın uygulama listesinde yok.
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Debian'ın uygulama listesi henüz bu bilgisayarda yok. Güncellemeleri denetleyin, sonra yeniden deneyin.
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Debian sunucularına ulaşılamadı. İnternet bağlantısını denetleyin, sonra yeniden deneyin.
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = { $name } Debian'dan indirilemedi. Birkaç dakika sonra yeniden deneyin.
+store-debian-large = { $name } büyük bir indirme: { $size }. İndirmek için yeniden kurun.
+
+
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = { $name } indirmesi yarıda kesildi. Yeniden deneyin.
+
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = { $name } için gelen dosya doğru dosya değildi, bu yüzden hiçbir şey kurulmadı.
+
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = Diskte { $name } için yeterli yer yok. Biraz yer açın, sonra yeniden deneyin.
+store-too-many-installs = Aynı anda en fazla { $most } dosya kurulmayı bekleyebilir.

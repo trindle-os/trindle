@@ -1,8 +1,4 @@
-//! The desktop's settings for programs that ask the portal for them: dark or
-//! light, fonts, icons, the cursor and the rest that GTK and libadwaita
-//! programs read as they start. The answers come from Trindle's own files,
-//! so no separate portal program is woken for them, and each change to them
-//! is told to every program.
+//! The desktop's settings for programs that ask the portal for them.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -40,7 +36,6 @@ const NOT_FOUND: &str = "org.freedesktop.portal.Error.NotFound";
 
 pub struct Settings {
     now: RefCell<Vec<Entry>>,
-
     qt: RefCell<String>,
 }
 
@@ -95,10 +90,9 @@ impl Settings {
 
     pub fn watch(self: &Rc<Self>, bus: &Bus, events: &Loop, path: &'static str) {
         let Ok(mut watch) = Watch::new() else { return };
-        for folder in [files::trindle_config(), files::config_home().join("gtk-4.0")] {
-            let _ = std::fs::create_dir_all(&folder);
-            let _ = watch.folder(&folder);
-        }
+        let folder = files::trindle_config();
+        let _ = std::fs::create_dir_all(&folder);
+        let _ = watch.folder(&folder);
         let fd = watch.fd();
         let (me, bus) = (self.clone(), bus.clone());
         events.watch(fd, move |hung_up| {
@@ -114,7 +108,6 @@ impl Settings {
             for (ns, key, value) in &changed {
                 let _ = bus.emit(path, INTERFACE, "SettingChanged", &(*ns, *key, variant(value)));
             }
-
             let told = changed.iter().any(|e| e.0 == look::KDE_GENERAL);
             if qt != *me.qt.borrow() && !told {
                 if let Some((ns, key, value)) = after.iter().find(|e| e.0 == look::KDE_GENERAL) {

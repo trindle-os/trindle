@@ -2,13 +2,10 @@
 # machine translated (German), not yet reviewed by a person.
 
 # Name of the About page in the Settings side bar and its title.
-settings-about-title = Über diesen Computer
+settings-about-title = Über den Computer
 
 # Words the Settings search matches the About page by, in lower case.
 settings-about-keywords = hostname computername netzwerkname über system version debian trindle speicher arbeitsspeicher ram prozessor cpu datenträger grafik bildschirm modell kernel rolling release aktivität laufende programme ausgelastet task-manager systemmonitor laufwerke usb platz
-
-# Text behind the info button of the About page.
-settings-about-help = Diese Seite zeigt den Namen dieses Computers, wie ihn andere Computer im Netzwerk sehen, woraus er besteht und wie lange er zum Starten braucht. Aktivität zeigt, was der Computer gerade tut und welche Programme Speicher und Prozessor verbrauchen. Laufwerke zeigt deine Laufwerke und ihren Platz. Jedes öffnet sich in einem eigenen Fenster. Öffne sie mit den Pfeilen bei Mehr Details.
 
 # What is shown when a fact about the computer cannot be found.
 settings-about-unknown = Unbekannt
@@ -33,7 +30,7 @@ settings-about-gpu-nvidia = NVIDIA-Grafik
 settings-about-gpu-virtual = Grafik der virtuellen Maschine
 
 # The graphics line for a graphics chip of a kind Trindle does not name.
-settings-about-gpu-other = Grafik
+settings-about-gpu-other = Andere Grafik
 
 # One screen in use: its size in pixels and how many times a second it redraws.
 settings-about-screen = { $width } × { $height } bei { $hz } Hz
@@ -48,10 +45,10 @@ settings-about-free = { $amount } frei
 settings-about-of = von { $amount }
 
 # The sentence at the top of About; version is Trindle's version and on is how long the computer has been on, like "3 hours".
-settings-about-said = Trindle { $version }, seit { $on } eingeschaltet.
+settings-about-said = Trindle { $version }. Seit { $on } eingeschaltet.
 
 # The same sentence at the top of About when the disk is nearly full.
-settings-about-said-full = Trindle { $version }, seit { $on } eingeschaltet. Der Datenträger ist fast voll.
+settings-about-said-full = Trindle { $version }. Seit { $on } eingeschaltet. Der Datenträger ist fast voll.
 
 # How long a start took, under a minute, in the list of starts; n is like 9.8.
 settings-about-boot-seconds = { $n } Sekunden
@@ -84,20 +81,19 @@ settings-about-up-days =
 settings-about-name-bad = Verwende nur Buchstaben, Zahlen und Bindestriche. Beginne und ende nicht mit einem Bindestrich.
 
 # Words under the computer name box while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-about-name-waiting = Warten auf dein Passwort…
+settings-about-name-waiting = Warten auf das Passwort…
 
 # Red words under the computer name box when renaming failed.
 settings-about-name-failed = Der Computer konnte nicht umbenannt werden.
 
 # Words under the computer name box after renaming worked.
-settings-about-name-done = Bereits geöffnete Programme verwenden den neuen Namen nach deiner nächsten Anmeldung.
+settings-about-name-done = Geöffnete Programme verwenden den neuen Namen nach der nächsten Anmeldung.
 
 # Placeholder and spoken name of the typing box for the computer's name.
 settings-about-name-entry = Computername
 
 # Tip of the save button beside the computer name box.
-settings-about-rename = Diesen Computer umbenennen
+settings-about-rename = Computer umbenennen
 
 # Bold line of the computer name setting.
 settings-about-name = Computername
@@ -105,21 +101,11 @@ settings-about-name = Computername
 # Heading of the card with the computer's name.
 settings-about-name-group = Name
 
-# Text behind the info button of the Name card.
-# SAFETY: needs a human review before it ships
-settings-about-name-about = Das ist der Name des Computers im Netzwerk und an der Eingabeaufforderung in einem Terminal. Verwende Buchstaben, Zahlen und Bindestriche, aber beginne und ende nicht mit einem Bindestrich. Zum Ändern musst du dein Passwort eingeben.
-
 # Heading of the card about the computer's hardware.
-settings-about-hardware = Der Computer
-
-# Text behind the info button of the hardware card.
-settings-about-hardware-about = Hier siehst du Hersteller und Modell des Computers, seinen Prozessor und seine Grafik. Außerdem siehst du, wie viele Threads der Prozessor gleichzeitig ausführen kann, und jeden verwendeten Bildschirm mit Größe und Bildwiederholrate.
+settings-about-hardware = Computer
 
 # Heading of the card about the software.
-settings-about-software = Die Software
-
-# Text behind the info button of the software card.
-settings-about-software-about = Trindle ist eine Oberfläche, die auf Debian läuft. Debian kümmert sich um die Programme darunter. Der Kernel ist der Teil, der mit der Hardware arbeitet. Trindles eigener Compositor zeichnet die Oberfläche mit Wayland.
+settings-about-software = Software
 
 # Bold line naming Trindle's compositor.
 settings-about-sw-compositor = Trindles eigener Compositor
@@ -134,11 +120,8 @@ settings-about-sw-apps =
 # Heading of the card with the ways to Activity and Drives.
 settings-about-more = Mehr Details
 
-# Text behind the info button of the More detail card.
-settings-about-more-about = Aktivität zeigt, was der Computer gerade tut und welche Programme Speicher und Prozessor verbrauchen. Laufwerke zeigt jedes Laufwerk, wie voll und gesund es ist, und alle USB-Sticks.
-
 # Bold line of the setting that opens Activity.
-settings-about-activity = Sehen, was läuft
+settings-about-activity = Laufende Programme
 
 # Tip of the arrow that opens the Activity program.
 settings-about-activity-name = Aktivität
@@ -170,17 +153,8 @@ settings-about-times-save-spoken = Alle Startzeiten in Downloads speichern
 # Bold line of the setting that saves the start-up times.
 settings-about-times-keep = Jede Startzeit speichern
 
-# Quiet line under that setting.
-settings-about-times-keep-sub = In Downloads als Tabelle gespeichert.
-
-# The sentence over the chart of the last ten start-up times.
-settings-about-times-chart = Jede Säule ist ein Start. Der neueste ist rechts.
-
 # Heading of the card with the last ten start-up times.
 settings-about-times = Die letzten zehn Starts
-
-# Text behind the info button of the start-up times card.
-settings-about-times-about = Trindle misst jeden Start vom Einschaltknopf bis zum Anmeldebildschirm. Die Zeit für die Eingabe des Passworts für den Datenträger wird nicht mitgezählt. Der neueste steht oben.
 
 # Heading of the memory tile.
 settings-about-memory = Speicher
@@ -191,11 +165,8 @@ settings-about-disk = Datenträger
 # Heading of the card on About that holds the switch and the optional names for problem reports.
 settings-about-reports = Problemberichte
 
-# Text behind the round i of that card. Buildmorphic is the community that helps build Trindle; keep its name.
-settings-about-reports-about = Berichte gehen an Buildmorphic, die Community, die beim Bau von Trindle hilft. Du kannst mit nur einer E-Mail-Adresse beitreten. Für Probleme, die du als Erster meldest, bekommst du Punkte und Stufen, auch wenn du sie nicht beheben kannst. Ein Bericht enthält nur eine feste Liste von Angaben, und ohne Druck auf Senden wird nichts abgeschickt. Ein Benutzername oder GitHub-Name ist freiwillig, und dein Benutzername ist nie deine E-Mail-Adresse.
-
 # Switch: whether Trindle asks about problems and about sharing reports. Name of the switch for the screen reader too.
-settings-about-reports-offer = Einen Bericht anbieten, wenn etwas schiefgeht
+settings-about-reports-offer = Senden von Berichten anbieten
 
 # Box for the optional Buildmorphic username, also its name for the screen reader. Buildmorphic is a name.
 settings-about-reports-name = Buildmorphic-Benutzername
@@ -204,36 +175,30 @@ settings-about-reports-name = Buildmorphic-Benutzername
 settings-about-reports-github = GitHub-Name
 
 # Name of the round button that opens the Buildmorphic community website, and of its line.
-settings-about-reports-community = Über die Community
+settings-about-reports-community = Community
 
 # Said under the switch when it is turned off and reports that were waiting to be sent were deleted; n is how many.
 settings-about-reports-deleted =
     { $n ->
-        [one] Aus. { $n } wartender Bericht gelöscht.
-       *[other] Aus. { $n } wartende Berichte gelöscht.
+        [one] Aus. { $n } wartender Bericht wurde gelöscht.
+       *[other] Aus. { $n } wartende Berichte wurden gelöscht.
     }
 
 # Said in red under the switch when it is turned off but some waiting reports could not be deleted; n is how many.
 settings-about-reports-kept =
     { $n ->
-        [one] Aus. { $n } wartender Bericht konnte nicht gelöscht werden.
-       *[other] Aus. { $n } wartende Berichte konnten nicht gelöscht werden.
+        [one] Aus, aber { $n } wartender Bericht konnte nicht gelöscht werden.
+       *[other] Aus, aber { $n } wartende Berichte konnten nicht gelöscht werden.
     }
-
 
 # Heading of the card with the switch for looking for updates.
 settings-about-updates = Updates
-
-# Text behind the info button of the updates card.
-settings-about-updates-about = Trindle sucht kurz nach der Anmeldung und danach alle paar Stunden nach neuen Versionen von Apps, Plugins, Firmware und sich selbst. Wenn du das ausschaltest, sucht Trindle nur, wenn du in Apps auf Nach Updates suchen drückst oder auf die Update-Taste am Ring. Die Sicherheitsfixes von Debian werden jeden Tag installiert und haben einen eigenen Schalter. Wenn du ihn ausschaltest, werden sie nicht mehr von selbst installiert, und bekannte Sicherheitslücken bleiben offen, bis du aktualisierst. Zum Ändern eines der beiden Schalter brauchst du das Passwort des Administrators, damit der ganze Computer deine Wahl verwendet.
 
 # Bold line of the switch for looking for updates by itself; also the switch's name for a screen reader.
 settings-about-updates-by-itself = Nach Updates suchen
 
 # Words under the Check for updates switch while the password window is open.
-settings-about-updates-waiting = Warte auf dein Passwort…
-
-
+settings-about-updates-waiting = Warten auf das Passwort…
 
 # Bold line of the switch for Debian's security fixes; also the switch's name for a screen reader.
 settings-about-security = Sicherheitsupdates

@@ -6,9 +6,6 @@ settings-default-apps-title = Aplicaciones predeterminadas
 # Words a person might type into the Settings search to find the default apps page; separate them with spaces.
 settings-default-apps-keywords = navegador correo email archivos imágenes música vídeo pdf calendario abrir con terminal predeterminadas
 
-# Introduction under the heading of the default apps page, and the words behind the page i.
-settings-default-apps-help = Elige qué programa abre los enlaces web, los correos, las imágenes, el calendario y demás. El terminal se elige en ~/.config/xdg-terminals.list. Si no has elegido ninguno, Trindle usa el primero que esté instalado.
-
 # Name of a kind of thing to open, as the heading of a line and the name of its list on the default apps page.
 settings-default-apps-kind-web = Web
 
@@ -66,20 +63,11 @@ settings-default-apps-kind-calendar-in-sentence = el calendario
 # Title of a card on the default apps page.
 settings-default-apps-card-internet = Internet
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-internet-about = Elige qué programas abren enlaces web, direcciones de correo e invitaciones de calendario.
-
 # Title of a card on the default apps page.
 settings-default-apps-card-files = Archivos y documentos
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-files-about = Elige qué programas abren carpetas, archivos de texto sin formato y documentos PDF.
-
 # Title of a card on the default apps page.
 settings-default-apps-card-media = Imágenes y sonido
-
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-media-about = Elige qué programas abren imágenes, música y vídeos.
 
 # Sentence at the top of the page when every kind has a program; { $web } is the program that opens web links.
 settings-default-apps-all-set-web = Todo tiene un programa que lo abre, y { $web } abre los enlaces web.
@@ -91,13 +79,13 @@ settings-default-apps-all-set = Todo tiene un programa que lo abre.
 settings-default-apps-one-missing = Elige un programa para abrir { $kind }.
 
 # Sentence at the top of the page when several kinds have no program chosen; { $kinds } is their names as a list joined with "or".
-settings-default-apps-many-missing = Todavía no has elegido un programa para abrir { $kinds }.
+settings-default-apps-many-missing = No hay ningún programa elegido para abrir { $kinds }.
 
 # Small words under a kind that no installed program can open.
-settings-default-apps-none-installed = Todavía no hay ningún programa instalado que abra esto.
+settings-default-apps-none-installed = Ningún programa instalado los abre
 
 # First choice in a list when no program is chosen for that kind yet.
-settings-default-apps-not-chosen = Aún sin elegir
+settings-default-apps-not-chosen = Sin elegir
 
-# Said in green under a kind's list after the choice was kept.
+# Said under a kind's list after the choice was kept.
 settings-default-apps-saved = Guardado

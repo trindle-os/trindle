@@ -1,0 +1,14 @@
+# Lets a security update that is installing finish the package it is on before the computer goes off, so dpkg is never cut off halfway.
+[Unit]
+Description=Let a security update finish its step before the computer goes off
+After=apt-daily-upgrade.service
+ConditionPathExists=/usr/bin/unattended-upgrade
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStop=/usr/lib/trindle/libexec/trindle-admin security-update-end
+TimeoutStopSec=900
+
+[Install]
+WantedBy=multi-user.target

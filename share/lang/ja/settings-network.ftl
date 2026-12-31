@@ -11,24 +11,22 @@ settings-network-rfkill-refused = システムが { $radio } をブロックし�
 
 ## Network page (src/settings/panels/network.rs)
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-settings-network-join-password-typed = パスワードが受け付けられませんでした。もう一度入力してください。
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-settings-network-join-password-kept = このネットワークの保存済みパスワードが受け付けられませんでした。ごみ箱ボタンでネットワークを削除してから、もう一度接続してください。
+settings-network-join-password-kept = 保存済みのパスワードが受け付けられませんでした。ネットワークを削除してから、もう一度接続してください。
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle はそのネットワークを見つけられませんでした。名前と、電波の届く範囲かを確認してください。
+settings-network-join-not-found = Trindle はネットワークを見つけられませんでした。名前と、電波の届く範囲かを確認してください。
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = このコンピューターはネットワークに接続しましたが、アドレスを受け取れませんでした。もう一度試すか、ルーターを再起動してください。
+settings-network-join-no-address = ネットワークに接続しましたが、アドレスを受け取れませんでした。もう一度試すか、ルーターを再起動してください。
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = このコンピューターはネットワークに接続できませんでした。ルーターに近づいて、もう一度試してください。
+settings-network-join-failed = ネットワークに接続できませんでした。ルーターに近づいて、もう一度試してください。
 # Said in red when the password typed is one a Wi-Fi network cannot have.
 settings-network-bad-password = Wi-Fi のパスワードとして使えません。確認して、もう一度試してください。
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = ネットワークに接続できませんでした。
+settings-network-join-refused = ネットワークに接続できませんでした。もう一度試してください。
 # Small line of a shared folder: who may open it with a password.
-settings-network-access-open = パスワードで開けます
+settings-network-access-open = パスワードで開ける
 # Small line of a shared folder: who may open and change it with a password.
-settings-network-access-change = パスワードで開いて変更できます
+settings-network-access-change = パスワードで開いて変更できる
 # Small line of a shared folder: anyone on the local network may open it.
 settings-network-access-guests-open = 近くの誰でも開けます
 # Small line of a shared folder: anyone on the local network may change it.
@@ -74,7 +72,7 @@ settings-network-top-wifi =
 # Headline of the page when connected by cable only.
 settings-network-top-cable = ケーブルで接続しています。
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi がオフなので、このコンピューターは接続されていません。
+settings-network-top-wifi-off = Wi-Fi はオフです。
 # Headline of the page when not connected.
 settings-network-top-none = 未接続です。下からネットワークを選んでください。
 # Headline of the page while the networks are looked for.
@@ -86,9 +84,7 @@ settings-network-the-bus = システムバス
 # Name of the page in the list of settings pages and its heading.
 settings-network-title = ネットワーク
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = ネットワーク wifi wi-fi 無線 インターネット イーサネット 有線 パスワード 接続 ファイアウォール 共有 プリンター フォルダ ethernet wireless firewall sharing share printer folder
-# Help text at the top of the page.
-settings-network-help = Wi-Fi のオンとオフ、ネットワークへの接続、不要なネットワークの削除、ほかのコンピューターからの接続の許可ができます。
+settings-network-keywords = ネットワーク wifi wi-fi 無線 インターネット イーサネット 有線 パスワード 接続 ファイアウォール 共有 プリンター フォルダ ethernet wireless firewall sharing share printer folder vpn
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
     { $level ->
@@ -97,38 +93,32 @@ settings-network-signal-from =
         [fair] { $name } の電波はやや弱いです。
        *[other] { $name } の電波は弱いです。
     }
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi には、より新しい Linux が必要です。
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Wi-Fi チップのドライバーはまだありません。
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = このコンピューターでは Wi-Fi を使えません。
+settings-network-no-wifi = 使える Wi-Fi がありません。
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = オフです。ネットワークに接続するには、オンにしてください。
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = オンですが、ネットワークには接続していません。
+settings-network-wifi-idle = ネットワーク未接続
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Wi-Fi を使う
 # Heading of the Wi-Fi card when the computer has no cable.
 settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi とケーブル
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi は、ケーブルなしでこのコンピューターをネットワークにつなぎます。オフにするとネットワークを探さなくなり、バッテリーを少し節約できます。名前を隠しているネットワークは、電波の届く範囲のネットワーク一覧に出ません。接続するには、大文字と小文字も含めて名前を正確に入力してください。Wi-Fi チップによっては、Trindle が使っている Linux にまだないドライバーが必要です。その場合は、より新しい Linux が必要です。ネットワークケーブルには専用の行があり、接続と切断のボタンがあります。
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-settings-network-share-switch = ほかのコンピューターからの接続を許可
+settings-network-share-switch = ほかのコンピューターからの接続
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = 共有フォルダを探しています…
 # Line in the Sharing card when the shared folders could not be read; the reason follows beneath.
 settings-network-share-unreadable = 共有フォルダを読み取れませんでした
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = まだ接続できません
-# Small line under it.
-settings-network-not-reachable-sub = 共有がオフの間は、ほかのコンピューターはこれらを開けません。
 # Line in the Sharing card when no folder is shared.
-settings-network-no-shared = 共有しているフォルダはありません
+settings-network-no-shared = 共有フォルダはありません
 # Heading of the Sharing card.
 settings-network-sharing = 共有
-# Help text (i button) of the Sharing card.
-settings-network-sharing-about = 「ほかのコンピューターからの接続を許可」がオフの間は、ネットワーク上のほかのコンピューターは、このコンピューターから先に接続した場合しか、このコンピューターに届きません。これで、同じ Wi-Fi にいる誰かが侵入しようとするのを防げます。家にあるほかのコンピューターとフォルダやプリンターを共有するには、オンにしてください。フォルダを共有するには、Folders でフォルダを右クリックして「ネットワークで共有」を選びます。共有フォルダごとに、誰が何をできるかが表示されます。パスワードあり: 共有パスワードを知っている人は、ファイルを開くか、開いて変更できます。家の誰でも: ネットワーク上の誰でも、パスワードなしでファイルを開くか、開いて変更できます。スイッチがオフの間は、家のほかのコンピューターはどれも開けません。
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = 停止しています…
 # Shown beside the sharing switch while the password is asked for.
@@ -138,9 +128,9 @@ settings-network-sharing-allowed = 共有はオンです
 # Shown beside the sharing switch after other computers were kept out.
 settings-network-kept-out = ブロック中
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Wi-Fi をオンにできませんでした。
+settings-network-on-failed = Wi-Fi をオンにできませんでした。もう一度試してください。
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Wi-Fi をオフにできませんでした。
+settings-network-off-failed = Wi-Fi をオフにできませんでした。もう一度試してください。
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = イーサネット
 # Tip of the button that disconnects a network or a cable.
@@ -153,8 +143,6 @@ settings-network-connecting = 接続しています…
 settings-network-none-in-range = 届く範囲にネットワークはありません
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = 届く範囲のネットワーク
-# Help text (i button) of the Networks in range card.
-settings-network-in-range-about = このコンピューターが受信できるすべての Wi-Fi ネットワークです。ページを開いたときは、使用中のネットワークが先頭、次に保存済みのネットワーク、その後は電波の強い順に並びます。ページを開いている間、順番は変わりません。矢印を押すとネットワークに接続します。保護されたネットワークは、最初にパスワードを求めます。ごみ箱ボタンは、保存済みのネットワークとそのパスワードを削除します。オープンなネットワークは暗号化されていないので、近くの人に送った内容を見られるおそれがあります。
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = 届く範囲のネットワークを見るには、Wi-Fi をオンにしてください。
 # Part of a network's small line: it is saved on this computer.
@@ -164,15 +152,17 @@ settings-network-secured = 保護あり
 # Part of a network's small line: it signs in with a username as well as a password, as work and university networks do.
 settings-network-username = ユーザー名が必要
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = このネットワークにはパスワードのほかにユーザー名が必要です。Trindle はまだこの種類に接続できません。
+settings-network-username-unsupported = パスワードのほかにユーザー名が必要なネットワークです。Trindle はまだその種類に接続できません。
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = このネットワークのセキュリティにはまだ対応していません。
 # Part of a network's small line: it has no password and is not encrypted.
 settings-network-open = オープン、暗号化なし
 # Part of a joined network's small line: the speed of the link in megabits a second.
 settings-network-speed = { $n } Mb/s
 # Tip of the bin button that forgets a saved network.
-settings-network-forget = このネットワークを削除
+settings-network-forget = ネットワークを外す
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = ネットワークを削除できませんでした。
+settings-network-forget-failed = ネットワークを削除できませんでした。もう一度試してください。
 # Placeholder of the box where a network's password is typed.
 settings-network-password = パスワード
 # Tip of the button that joins the network.
@@ -188,33 +178,30 @@ settings-network-hidden = 非公開のネットワークに接続
 # Placeholder of the box where a hidden network's name is typed.
 settings-network-hidden-name = ネットワーク名
 # Placeholder of the box where a hidden network's password is typed.
-settings-network-hidden-password = パスワード (ある場合)
+settings-network-hidden-password = パスワード (任意)
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = ネットワーク名を入力してください。
 # Shown under a network after it was joined.
 settings-network-joined = 接続しました
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } ネットワークは保存されたままです。もう一度接続する前に、ごみ箱ボタンで削除してください。
+settings-network-kept-anyway = { $words } ネットワークは保存されたままです。もう一度接続する前に、削除してください。
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = 切断できませんでした。
+settings-network-disconnect-failed = 切断できませんでした。もう一度試してください。
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = 開いているポート
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = このコンピューターから先に接続した場合を除き、すべてのポートは閉じています。ゲームサーバーや同期ツールのように、ほかからの接続を待つプログラムは、ここでポートを開くまで接続できません。ポートを開くと、このコンピューターと同じローカルネットワークにいるすべてのコンピューターが接続できますが、外のインターネットからは接続できません。カフェ、ホテル、職場のネットワークでは、その場にいるほかの全員が含まれます。ポートを開いたり閉じたりするには、管理者のパスワードが必要です。
+settings-network-ports-about = コンピューターから先に接続した場合を除き、すべてのポートは閉じています。ゲームサーバーや同期ツールのように接続を待つプログラムは、ポートを開くまで接続を受けられません。開いたポートには、同じローカルネットワークのどのコンピューターも接続できますが、外のインターネットからは接続できません。カフェ、ホテル、職場のネットワークでは、その場にいる全員が含まれます。ポートを開いたり閉じたりするには、管理者のパスワードが必要です。
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = 開いているポートはありません
 
-
-
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = { $port } を閉じる
+settings-network-port-close = { $port } を外す
 
 # Heading of the line that opens a port.
 settings-network-port-add = ポートを開く
-
 
 # Placeholder in the box where the port number is typed.
 settings-network-port-number = ポート番号
@@ -238,7 +225,61 @@ settings-network-port-open = 開く
 settings-network-port-not-a-port = 1 から 65535 の数字を入力してください。
 
 # Red words when the port is already open.
-settings-network-port-already = すでに開いています。
+settings-network-port-already = ポートはすでに開いています
 
 # Said under the line once the port is open.
 settings-network-port-opened = 開きました
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = ファイルを読み込む
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = VPN はまだありません
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = VPN ファイルを選択
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN ファイル
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = 読み込んでいます…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = VPN を削除
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = 「.conf」または「.ovpn」のファイルを選んでください。
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = リンクやフォルダーではなく、ファイル自体を選んでください。
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = ファイルが大きすぎます。
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = ファイルを読み取れませんでした。
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = VPN ファイルではありません。
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = ファイルを読み込めませんでした。WireGuard または OpenVPN のファイルか確認してください。
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = このコンピューターには OpenVPN がインストールされていません。
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = このファイルは、フォルダー外のファイルを参照しています。
+settings-network-vpn-unsupported = コピーできないファイルが必要です。
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = 接続できませんでした。もう一度試してください。
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = この VPN にはユーザー名とパスワードが必要です。Trindle はまだ入力を求められません。
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = VPN を削除できませんでした。もう一度試してください。

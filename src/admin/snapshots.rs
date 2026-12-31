@@ -1,8 +1,8 @@
-//! Snapshot commands run as root; see common/snapshots.rs.
+//! Snapshot commands run as root.
 
 use std::path::Path;
 
-use super::{and_undone, kept, run, Outcome};
+use super::{and_undone, at, kept, run, Outcome};
 use crate::common::snapshots::CONFIG;
 use crate::toolkit::t;
 
@@ -14,8 +14,21 @@ pub fn create(args: &[String]) -> Outcome {
     let [desc] = args else { return Err("usage: trindle-admin snapshot-create DESCRIPTION".into()) };
     let desc: String = desc.chars().filter(|c| !c.is_control()).take(80).collect();
     let desc = if desc.trim().is_empty() { t!("admin-snapshot-description").to_string() } else { desc };
-
     run(&["snapper", "-c", CONFIG, "create", "--description", &desc, "--userdata", "important=yes"], None)
+}
+
+pub fn limits(args: &[String]) -> Outcome {
+    if !args.is_empty() {
+        return Err("usage: trindle-admin snapshot-limits".into());
+    }
+    let config = at("/etc/snapper/configs/root");
+    if !config.exists() {
+        return Ok(());
+    }
+    match crate::common::snapshots::system_limits_to_fix(&kept(&config)?) {
+        Some(argv) => run(&argv.iter().map(String::as_str).collect::<Vec<_>>(), None),
+        None => Ok(()),
+    }
 }
 
 pub fn delete(args: &[String]) -> Outcome {
@@ -33,18 +46,21 @@ fn root_place() -> Result<(String, String), String> {
             Some(String::from_utf8_lossy(&out.stdout).trim().to_string()).filter(|s| !s.is_empty())
         })
         .ok_or(t!("admin-disk-unknown"))?;
-    let fstab = std::fs::read_to_string("/etc/fstab").unwrap_or_default();
-    let sub = fstab.lines().map(str::trim).filter(|l| !l.starts_with('#'))
-        .find(|l| l.split_whitespace().nth(1) == Some("/"))
-        .and_then(|l| l.split_whitespace().nth(3))
-        .and_then(|opts| opts.split(',').find_map(|o| o.strip_prefix("subvol=")))
-        .map(|s| s.trim_start_matches('/').to_string())
-        .filter(|s| !s.is_empty() && !s.contains(".."))
+    let sub = system_subvolume(&std::fs::read_to_string("/etc/fstab").unwrap_or_default())
         .ok_or(t!("admin-system-subvolume"))?;
     if !uuid.chars().all(|c| c.is_ascii_hexdigit() || c == '-') {
         return Err(t!("admin-disk-unknown").into());
     }
     Ok((uuid, sub))
+}
+
+fn system_subvolume(fstab: &str) -> Option<String> {
+    fstab.lines().map(str::trim).filter(|l| !l.starts_with('#'))
+        .find(|l| l.split_whitespace().nth(1) == Some("/"))
+        .and_then(|l| l.split_whitespace().nth(3))
+        .and_then(|opts| opts.split(',').find_map(|o| o.strip_prefix("subvol=")))
+        .map(|s| s.trim_start_matches('/').to_string())
+        .filter(|s| !s.is_empty() && !s.contains(".."))
 }
 
 pub fn restore(args: &[String]) -> Outcome {
@@ -84,7 +100,6 @@ fn unmount_top(top: &Path) {
 
 #[cfg(test)]
 thread_local! {
-
     static REFUSED: std::cell::RefCell<Vec<&'static str>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
@@ -139,7 +154,6 @@ fn swap_stamped(top: &Path, sub: &str, n: u32, stamp: &str) -> Outcome {
     }
     let fresh = top.join(format!("{sub}-restoring"));
     let aside = top.join(format!("{sub}-before-restore-{stamp}"));
-
     if aside.symlink_metadata().is_ok() {
         return Err(t!("admin-restore-name-taken").into());
     }
@@ -157,7 +171,6 @@ fn copy_snapshot(snap: &Path, fresh: &Path) -> Outcome {
         let _ = run(&["btrfs", "subvolume", "delete", &path_text(fresh)], None);
     }
     run(&["btrfs", "subvolume", "snapshot", &path_text(snap), &path_text(fresh)], None)?;
-
     // Were it still there and not empty, that move fails, and that is said.
     let _ = std::fs::remove_dir(fresh.join(".snapshots"));
     Ok(())
@@ -186,11 +199,9 @@ impl Swap<'_> {
     }
 
     fn put_in_place(&self) -> Outcome {
-
         if let Err(e) = noted(self.current, self.fresh, &self.aside_name()) {
             return self.undo(t!("admin-restore-not-ready", why = e));
         }
-
         match exchanged(self.current, self.fresh) {
             Ok(()) => return self.tidy_up(),
             Err(e) if !cannot_exchange(&e) => return self.undo(t!("admin-restore-in-place", why = e.to_string())),
@@ -227,9 +238,7 @@ impl Swap<'_> {
         };
         let why = t!("admin-restore-in-place", why = e.to_string());
         match back {
-
             Ok(()) => self.undo(why),
-
             back => Err(and_undone(why, back)),
         }
     }
@@ -257,7 +266,6 @@ fn finish(top: &Path, sub: &str) -> Outcome {
     let mark = current.join(PENDING_REL);
     let Ok(aside) = std::fs::read_to_string(&mark) else { return Ok(()) };
     let aside = aside.trim();
-
     if !aside.starts_with(&format!("{sub}-before-restore-")) || aside.contains('/') || aside.contains("..") {
         return Err(t!("admin-restore-not-ready", why = mark.display().to_string()));
     }
@@ -294,7 +302,6 @@ pub fn forget_set_aside(args: &[String]) -> Outcome {
 fn forget_in(top: &Path, list: &Path, sub: &str) -> Outcome {
     let names: Vec<String> = kept(list)?
         .lines().map(str::trim).map(String::from)
-
         .filter(|n| n.starts_with(&format!("{sub}-before-restore-")) && !n.contains('/') && !n.contains(".."))
         .collect();
     let mut failed = Vec::new();
@@ -304,10 +311,9 @@ fn forget_in(top: &Path, list: &Path, sub: &str) -> Outcome {
             failed.push(n.clone());
         }
     }
-
     let listed = crate::common::files::write_text(list, &failed.join("\n"))
         .map_err(|e| t!("admin-restore-list", why = e.to_string()));
-    if failed.is_empty() { listed } else { Err(t!("admin-restore-not-removed", names = failed.join(", "))) }
+    if failed.is_empty() { listed } else { Err(t!("admin-restore-not-removed", names = crate::common::words_list::names(&failed))) }
 }
 
 fn chrono_stamp() -> String {
@@ -320,6 +326,19 @@ fn chrono_stamp() -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_old_system_config_gets_the_ranges_once() {
+        let s = crate::admin::stand_in::StandIn::all_well("system-limits");
+        assert!(limits(&["x".to_string()]).unwrap_err().starts_with("usage:"));
+        assert!(limits(&[]).is_ok() && s.ran().is_empty());
+        s.write("/etc/snapper/configs/root", b"NUMBER_LIMIT=\"10\"\nNUMBER_LIMIT_IMPORTANT=\"5\"\n");
+        assert!(limits(&[]).is_ok());
+        assert_eq!(s.ran(), ["snapper --no-dbus -c root set-config NUMBER_LIMIT=2-10 NUMBER_LIMIT_IMPORTANT=2-5 SPACE_LIMIT=0.5 FREE_LIMIT=0.2"]);
+        s.write("/etc/snapper/configs/root", b"NUMBER_LIMIT=\"2-10\"\nNUMBER_LIMIT_IMPORTANT=\"2-5\"\n");
+        assert!(limits(&[]).is_ok());
+        assert_eq!(s.ran().len(), 1);
+    }
     use crate::admin::stand_in::StandIn;
 
     fn copying(tag: &str, blocked: bool) -> StandIn {
@@ -369,6 +388,34 @@ mod tests {
     }
 
     #[test]
+    fn restoring_the_system_never_names_a_home_folder_to_roll_back() {
+        let s = copying("restore-home", false);
+        let top = a_system(&s);
+        std::fs::create_dir_all(top.join("@home/.snapshots/1/snapshot")).unwrap();
+        std::fs::write(top.join("@home/photo"), b"mine").unwrap();
+        assert_eq!(swap_stamped(&top, "@", 3, "2026-11-12-101500"), Ok(()));
+        assert_eq!(std::fs::read(top.join("@home/photo")).unwrap(), b"mine");
+        assert!(top.join("@home/.snapshots/1/snapshot").is_dir());
+        let mut names: Vec<String> = std::fs::read_dir(&top).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        names.sort();
+        assert_eq!(names, ["@", "@-before-restore-2026-11-12-101500", "@home"]);
+        let home = top.join("@home").to_string_lossy().into_owned();
+        assert!(s.ran().iter().all(|c| !c.contains(&home)), "{:?}", s.ran());
+    }
+
+    #[test]
+    fn the_restore_takes_the_system_from_the_line_for_slash_and_never_the_homes() {
+        let u = "UUID=0a1b-2c3d";
+        let fstab = format!("# / on @ once\n{u} /home btrfs defaults,subvol=@home 0 0\n{u} /home/.snapshots btrfs subvol=@home-snaps 0 0\n{u} / btrfs noatime,subvol=/@ 0 0\n");
+        assert_eq!(system_subvolume(&fstab).as_deref(), Some("@"));
+        let homes_only = format!("{u} /home btrfs subvol=@home 0 0\n{u} /home/ btrfs subvol=@home 0 0\n");
+        assert_eq!(system_subvolume(&homes_only), None);
+        for bad in ["subvol=", "subvol=/", "subvol=@/../@home"] {
+            assert_eq!(system_subvolume(&format!("{u} / btrfs {bad} 0 0")), None, "{bad}");
+        }
+    }
+
+    #[test]
     fn a_second_restore_in_the_same_second_is_refused_and_strands_nothing() {
         let s = copying("restore-twice", false);
         let top = a_system(&s);
@@ -403,10 +450,8 @@ mod tests {
         assert_eq!(std::fs::read(top.join("@/mark")).unwrap(), b"present", "the present system is under its own name");
         assert!(top.join("@/.snapshots/3/snapshot").is_dir(), "and has its snapshots again");
         assert!(set_aside(&top).is_empty(), "nothing is left set aside");
-
         let cleared = format!("btrfs subvolume delete {}", top.join("@-restoring").display());
         assert_eq!(s.ran().iter().filter(|ran| **ran == cleared).count(), 1, "{:?}", s.ran());
-
         assert_eq!(swap(&top, "@", 3), Ok(()));
     }
 
@@ -419,22 +464,19 @@ mod tests {
         drop(no);
         let aside = set_aside(&top);
         assert_eq!(aside.len(), 1);
-        assert!(said.starts_with("Trindle couldn't put the snapshot in place: the disk would not Trindle also couldn't put things back as they were: \
+        assert!(said.starts_with("Trindle couldn't put the snapshot in place: the disk would not Trindle also couldn't restore the previous state: \
                                   The current system is now called @-before-restore-"), "{said}");
         assert!(said.contains(&format!("called {} instead of @, and the computer won't start until it is called @ again", aside[0])), "{said}");
         assert!(top.join(&aside[0]).join(".snapshots/3/snapshot").is_dir(), "its snapshots went back into it all the same");
-
         let s = copying("restore-snapshots-left", false);
         let top = a_system(&s);
         let no = refusing(&["!exchange", "@-restoring", "@-restoring/.snapshots"]);
         let said = swap(&top, "@", 3).unwrap_err();
         drop(no);
-
-        assert_eq!(said, format!("Trindle couldn't put the snapshot in place: the disk would not Trindle also couldn't put things back as they were: \
+        assert_eq!(said, format!("Trindle couldn't put the snapshot in place: the disk would not Trindle also couldn't restore the previous state: \
                                   {}: the disk would not", top.join("@-restoring/.snapshots").display()));
         assert_eq!(std::fs::read(top.join("@/mark")).unwrap(), b"present");
         assert!(set_aside(&top).is_empty() && top.join("@-restoring/.snapshots/3/snapshot").is_dir());
-
         assert!(!s.ran().iter().any(|ran| ran.starts_with("btrfs subvolume delete")), "{:?}", s.ran());
     }
 
@@ -465,7 +507,6 @@ mod tests {
         assert_eq!(aside.len(), 1);
         assert!(top.join(&aside[0]).join("mark").is_file() && top.join("@/.snapshots/3/snapshot").is_dir());
         assert!(!top.join("@-restoring").exists() && !top.join("@").join(PENDING_REL).exists());
-
         assert_eq!(finish(&top, "@"), Ok(()));
     }
 
@@ -484,12 +525,10 @@ mod tests {
         let s = StandIn::all_well("forget");
         let top = s.path("/top");
         std::fs::create_dir_all(&top).unwrap();
-
         let was: &[u8] = b"@-before-restore-2026-10-01-0900\n\xff\n";
         s.write("/list", was);
         assert!(forget_in(&top, &s.path("/list"), "@").unwrap_err().starts_with("Nothing was changed, because"));
         assert_eq!(std::fs::read(s.path("/list")).unwrap(), was);
-
         s.write("/full", b"@-before-restore-2026-10-01-0900\n");
         crate::common::files::FULL.set(true);
         let said = forget_in(&top, &s.path("/full"), "@");

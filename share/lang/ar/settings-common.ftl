@@ -7,13 +7,13 @@ settings-common-saved = تم الحفظ
 settings-common-done = تم
 
 # Words that only say "that worked", in lower case and separated by bars. A line saying one of them under a control that has already moved is left out, as the glow says it. Translate each word, and keep the bars.
-settings-common-quiet-words = تم الحفظ|تم|قيد الاستخدام الآن|تغيّر|عُيّن|أُخذ|أُضيف|تحرر|أُزيل|خُزّن|ثُبّت|حُدّث|انضم|نُسخ|افتراضي الآن|شُغّل|أُرسل|متصل|جارٍ الاتصال|يعمل|متوقف|نُسي|يتوقف عند 80%|يشحن حتى الامتلاء|يبدأ عند الدخول|محفوظ لكن لا يبدأ|محدّث
+settings-common-quiet-words = تم الحفظ|تم|قيد الاستخدام الآن|تغيّر|عُيّن|أُخذ|أُضيف|تحرر|أُزيل|خُزّن|ثُبّت|حُدّث|انضم|نُسخ|افتراضي الآن|شُغّل|أُرسل|متصل|جارٍ الاتصال|يعمل|متوقف|يتوقف عند 80%|يشحن حتى الامتلاء|يبدأ عند الدخول|محفوظ لكن لا يبدأ|محدّث
 
 # Said beside a button that failed, when nothing more is known.
 settings-common-not-done = لم يتم
 
 # Tip of the information button at the top of every Settings page.
-settings-common-about-page = عن هذه الصفحة
+settings-common-about-page = عن الصفحة
 
 # Tip of the information button on a card: { $name } is the card's heading as it is written.
 settings-common-about-card = عن { $name }
@@ -24,19 +24,19 @@ settings-common-already-there = { $name } موجود بالفعل
 # Under the question when more of the same kind wait: how many more.
 settings-common-same-for-rest-more =
     { $n ->
-        [one] افعل الشيء نفسه مع الباقي (واحد آخر)
-        [two] افعل الشيء نفسه مع الباقي (اثنان آخران)
-        [few] افعل الشيء نفسه مع الباقي ({ $n } أخرى)
-        [many] افعل الشيء نفسه مع الباقي ({ $n } أخرى)
-        [zero] افعل الشيء نفسه مع الباقي ({ $n } أخرى)
-       *[other] افعل الشيء نفسه مع الباقي ({ $n } أخرى)
+        [zero] تطبيق على الباقي ({ $n } أخرى)
+        [one] تطبيق على الباقي ({ $n } آخر)
+        [two] تطبيق على الباقي ({ $n } آخران)
+        [few] تطبيق على الباقي ({ $n } أخرى)
+        [many] تطبيق على الباقي ({ $n } أخرى)
+       *[other] تطبيق على الباقي ({ $n } أخرى)
     }
 
 # Label of the switch that answers the same way for all that wait.
-settings-common-same-for-rest = افعل الشيء نفسه مع الباقي
+settings-common-same-for-rest = تطبيق على الباقي
 
 # Tip of the button that keeps the one already there.
-settings-common-skip = تخطَّ وأبقِ الموجود حاليًا
+settings-common-skip = إبقاء الموجود
 
 # Button that replaces the one already there.
 # SAFETY: needs a human review before it ships
@@ -103,7 +103,7 @@ settings-common-not-saved = تعذّر الحفظ.
 settings-common-no-system-bus = تعذّر على Trindle تنفيذ ذلك لأن جزءًا من النظام لا يستجيب. أعد تشغيل الحاسوب ثم حاول مرة أخرى.
 
 # Red words when an action needs this login's message bus and there is none.
-settings-common-no-session-bus = تعذّر على Trindle تنفيذ ذلك لأن جزءًا من جلسة دخولك لا يستجيب. اخرج ثم ادخل من جديد، ثم حاول مرة أخرى.
+settings-common-no-session-bus = تعذّر تنفيذ ذلك لأن جزءًا من جلسة الدخول لا يستجيب. سجّل الخروج ثم الدخول، ثم حاول مرة أخرى.
 
 # Red words when the window for choosing a file or folder could not be opened.
 settings-common-no-chooser = تعذّر على Trindle فتح نافذة اختيار ملف أو مجلد. اخرج ثم ادخل من جديد، ثم حاول مرة أخرى.
@@ -115,7 +115,7 @@ settings-common-why-full = القرص ممتلئ.
 settings-common-why-read-only = لا يستطيع Trindle الكتابة على القرص الآن.
 
 # Cause given in red words after an action failed: the part of the system that does it is not running.
-settings-common-why-not-running = الجزء من النظام الذي يقوم بذلك لا يعمل.
+settings-common-why-not-running = الخدمة المسؤولة عن ذلك لا تعمل.
 
 # Cause given in red words after an action failed: no answer in time.
 settings-common-why-slow = تأخر في الرد كثيرًا. حاول مرة أخرى.
@@ -125,11 +125,10 @@ settings-common-why-slow = تأخر في الرد كثيرًا. حاول مرة 
 settings-common-why-password = لم تُعطَ كلمة المرور.
 
 # Cause given in red words after an action failed: the account is not allowed.
-# SAFETY: needs a human review before it ships
-settings-common-why-not-allowed = لا يستطيع هذا الحساب فعل ذلك.
+settings-common-why-not-allowed = لا يستطيع الحساب فعل ذلك.
 
 # Cause given in red words after an action failed: something needed is missing.
-settings-common-why-missing = ينقص هذا الحاسوب شيء يحتاج إليه.
+settings-common-why-missing = ينقص الحاسوب شيء مطلوب.
 
 # Red words after an action failed: { $could_not } is what could not be done and { $cause } why.
 settings-common-why-then = { $could_not } { $cause }
@@ -137,11 +136,11 @@ settings-common-why-then = { $could_not } { $cause }
 # A list of names ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-and = { $rest } و{ $last }
 
-# What goes between names in a list, before the last two.
-settings-common-list-comma = { "، " }
-
 # Word drawn in the middle of that picture.
 settings-common-ring-name = الحلقة
+# Word drawn in the middle of that picture.
+# Shown instead of settings-common-ring-name when the desktop has the bar.
+settings-common-ring-name-bar = الشريط
 
 # Red words under the charge limit switch when the laptop's firmware door could not be opened; { $error } is the system's reason.
 charge-no-firmware-door = تعذّر على Trindle الوصول إلى أدوات التحكم في شحن الحاسوب المحمول: { $error }
@@ -150,19 +149,23 @@ charge-no-firmware-door = تعذّر على Trindle الوصول إلى أدوا
 charge-firmware-refused = لم يقبل الحاسوب المحمول حد الشحن.
 
 # Red words under the charge limit switch on a computer that cannot stop charging early.
-charge-not-allowed = لا يسمح هذا الحاسوب بإيقاف الشحن مبكرًا.
+charge-not-allowed = لا يسمح الحاسوب بإيقاف الشحن مبكرًا.
 
 # Red words under the charge limit switch when a battery setting file could not be written; { $path } is the file and { $error } the system's reason.
 charge-could-not-set = تعذّر ضبط { $path }: { $error }
 
 # Heading of the note, shown by the welcome window and the ring, to someone trying Trindle in a virtual machine.
-graphics-vm-title = تجربة Trindle في جهاز افتراضي
+graphics-vm-title = جهاز افتراضي
 
 # Note to someone in a virtual machine that has 3D graphics; { $machine } is the machine's name.
 graphics-vm-body-fast = يعمل Trindle في { $machine }. يعمل جيدًا هناك، لكن الجهاز الافتراضي ليس سريعًا أو سلسًا تمامًا مثل حاسوب حقيقي. احكم على سرعته على عتاد حقيقي.
 
 # Note to someone in a virtual machine without 3D graphics; { $machine } is the machine's name.
-graphics-vm-body-slow = يعمل Trindle في { $machine } دون رسوميات ثلاثية الأبعاد. يضطر المعالج إلى رسم كل ما ترسمه شريحة الرسوميات عادةً. ستبدو النوافذ ومقاطع الفيديو وصفحات الويب أبطأ منها على حاسوب حقيقي، لذلك يستغني Trindle عن حركاته. إن كان الحاسوب الذي يعمل عليه يستطيع ذلك، فعّل التسريع ثلاثي الأبعاد في إعدادات عرض الجهاز الافتراضي. فهذا يحدث فرقًا كبيرًا. لا ينطبق شيء من هذا إذا ثبّتّ Trindle على حاسوب حقيقي.
+graphics-vm-body-slow = يعمل Trindle في { $machine } دون رسوميات ثلاثية الأبعاد. يرسم المعالج كل ما ترسمه شريحة الرسوميات عادةً، لذا تبدو النوافذ ومقاطع الفيديو وصفحات الويب أبطأ منها على حاسوب حقيقي، ويستغني Trindle عن حركاته. إن كان الحاسوب المضيف يدعم ذلك، فشغّل التسريع ثلاثي الأبعاد في إعدادات عرض الجهاز الافتراضي. فهذا يُحدث فرقًا كبيرًا. لا يتأثر الحاسوب الحقيقي بذلك.
+# Short note for the notification card, which cuts long words; { $machine } is the machine's name.
+graphics-vm-notice-fast = يعمل في { $machine }. الجهاز الافتراضي أبطأ من حاسوب حقيقي، فاحكم على السرعة على عتاد حقيقي.
+graphics-vm-notice-slow = يعمل في { $machine } دون رسوميات ثلاثية الأبعاد، لذا يبدو أبطأ. شغّل التسريع ثلاثي الأبعاد في إعدادات عرض الجهاز الافتراضي.
 
 # A list of choices ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-or = { $rest } أو { $last }
+settings-common-desktop-only = افتح من سطح المكتب للتغيير

@@ -62,10 +62,10 @@ store-upd-firmware-restart = फ़र्मवेयर अपडेट पू�
 store-upd-checking = अपडेट खोजे जा रहे हैं।
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = { $name } अपडेट हो रहा है। इंस्टॉल होते समय आप काम करते रह सकते हैं।
+store-upd-updating-one = { $name } अपडेट हो रहा है।
 
 # Headline while all the updates go in.
-store-upd-installing-all = अपडेट इंस्टॉल हो रहे हैं। इंस्टॉल होते समय आप काम करते रह सकते हैं।
+store-upd-installing-all = अपडेट इंस्टॉल हो रहे हैं।
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = अपडेट का इंस्टॉल पूरा करने के लिए कंप्यूटर को रीस्टार्ट करें।
@@ -74,13 +74,13 @@ store-upd-restart = अपडेट का इंस्टॉल पूरा �
 store-upd-gone-in-restart = इंस्टॉल पूरा करने के लिए रीस्टार्ट करें।
 
 # Added to the headline with no internet.
-store-upd-no-more = यह कंप्यूटर इंटरनेट से जुड़ा नहीं है, इसलिए Trindle और अपडेट नहीं खोज सकता।
+store-upd-no-more = ऑफ़लाइन है, इसलिए Trindle और अपडेट नहीं खोज सकता।
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = कोई अपडेट तैयार नहीं है
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle को प्रतीक्षा में कोई अपडेट नहीं पता। जब तक यह कंप्यूटर इंटरनेट से जुड़ा नहीं है, वह और नहीं खोज सकता।
+store-upd-nothing-known = प्रतीक्षा में कोई अपडेट ज्ञात नहीं। ऑफ़लाइन है, इसलिए Trindle और नहीं खोज सकता।
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = ऐप्स
@@ -107,7 +107,7 @@ store-upd-not-checked = इंटरनेट के बिना जाँच�
 store-upd-too-long = जाँच में बहुत समय लगा।
 
 # Tip of the round button that checks again.
-store-upd-check-again = फिर जाँचें
+store-upd-check-again = अपडेट जाँचें
 
 # Main button while the check runs.
 store-upd-checking-main = जाँच रहा है
@@ -127,6 +127,13 @@ store-upd-install-n =
 store-upd-restart-now = अभी रीस्टार्ट करें
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = बाद में याद दिलाएँ
+store-upd-remind-none = कोई नहीं
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [one] रिमाइंडर 1 घंटे में आएगा।
+       *[other] रिमाइंडर { $n } घंटे में आएगा।
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = याद दिलाना सहेजा नहीं जा सका: { $why }।
 # One answer in the Remind me later box.
@@ -175,17 +182,9 @@ store-upd-from = { $from } से
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = एक साझा हिस्सा, { $from } से
 
-# Note under the Apps card.
-store-upd-yours-alone = ये ऐप सिर्फ़ आपके हैं, इसलिए बिना पासवर्ड के अपडेट होते हैं। किसी ऐप का अपडेट उसके लिए ज़रूरी साझा हिस्से भी इंस्टॉल करता है।
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = रोका हुआ अपडेट अपने मौजूदा संस्करण पर रहता है। जब तक आप अपडेट की फिर से अनुमति नहीं देते, यहाँ और रिंग में सारे अपडेट इंस्टॉल करते समय उसे छोड़ दिया जाता है।
-
 # Heading of the Apps card.
 store-upd-card-apps = ऐप्स
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = हर प्लगइन अद्यतन है।
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -205,13 +204,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = प्लगइन
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = कुछ भी रोका हुआ नहीं है।
+store-upd-nothing-held = कुछ भी रोका हुआ नहीं
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = रोका नहीं गया
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = जब आप अपडेट की फिर से अनुमति दे देते हैं, तो यहाँ और रिंग में वह बाकी के साथ इंस्टॉल हो जाता है।
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = किसी उपकरण का फ़र्मवेयर
@@ -225,30 +221,23 @@ store-upd-card-held = रोका हुआ
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } से { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [one] 1 अपडेट, अकेले इंस्टॉल होता है
-       *[other] { $n } अपडेट, साथ में इंस्टॉल होते हैं
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Debian के { $total } अपडेट में से { $shown } दिखाए गए हैं।
+store-upd-debian-showing = Debian के { $total } अपडेट में से { $shown } दिखाए जा रहे हैं
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = इस कंप्यूटर पर Trindle { $version } है।
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = सुरक्षा अपडेट
 
 # On the security card: its state.
 store-upd-security-on = चालू, हर दिन
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = किसी अपडेट को रोकने से सुरक्षा अपडेट कभी नहीं रुकते।
+store-upd-card-auto = ऑटो अपडेट
+store-upd-auto-off = बंद
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = इस कंप्यूटर में फ़र्मवेयर अपडेटर नहीं है।
+store-upd-fw-none = कोई फ़र्मवेयर अपडेटर नहीं
 
 # Firmware card: restart to finish.
 # SAFETY: needs a human review before it ships
@@ -256,9 +245,6 @@ store-upd-fw-restart = पूरा करने के लिए रीस्�
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = संस्करण { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = नया फ़र्मवेयर कंप्यूटर के रीस्टार्ट होने पर इंस्टॉल होता है।
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = फ़र्मवेयर को अद्यतन रखने के लिए fwupd इंस्टॉल करें।
@@ -271,6 +257,7 @@ store-upd-fw-no-list = fwupd नई सूची ला नहीं सका�
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub तक पहुँचा नहीं जा सका।
+store-upd-no-plugin-catalogue = प्लगइन सूची तक पहुँचा नहीं जा सका।
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle को Debian की सूचियाँ नहीं मिल सकीं।
@@ -285,10 +272,10 @@ store-upd-not-held-list = Trindle उसे रोक नहीं सका, �
 store-upd-not-released-list = Trindle अपडेट फिर से चालू नहीं कर सका, क्योंकि वह रोके गए अपडेट की सूची सहेज नहीं सका: { $why }।
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = इसे Apps में रोका गया है, लेकिन Trindle Flatpak में यह बदल नहीं सका। ऐप अपडेट करने वाला कोई और प्रोग्राम इसे फिर भी इंस्टॉल कर सकता है।
+store-upd-held-not-told = Apps में रोका गया है, लेकिन Trindle Flatpak को उसके मुताबिक नहीं बदल सका। ऐप अपडेट करने वाला कोई और प्रोग्राम उसे फिर भी इंस्टॉल कर सकता है।
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Apps में अपडेट फिर से अनुमत हैं, लेकिन Trindle Flatpak में यह बदल नहीं सका, इसलिए Flatpak इसे अब भी छोड़ सकता है। इसे रोकें, फिर अपडेट की फिर से अनुमति दें।
+store-upd-released-not-told = Apps में अपडेट फिर से अनुमत हैं, लेकिन Trindle Flatpak को उसके मुताबिक नहीं बदल सका, इसलिए Flatpak उसे अब भी छोड़ सकता है। उसे रोकें, फिर अपडेट की फिर से अनुमति दें।
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak ने कहा: { $why }
@@ -322,4 +309,3 @@ store-upd-stopped-all = रोका गया। जारी रखने क�
 
 # Note under the Apps card.
 store-upd-steam-restarts = कोई गेम न चल रहा हो, तब Steam रीस्टार्ट होता है।
-

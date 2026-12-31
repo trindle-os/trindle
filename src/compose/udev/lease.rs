@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Lending screens that are not desktop screens (headsets) to programs that ask.
 
 use std::collections::hash_map::HashMap;
 
@@ -90,6 +91,5 @@ fn lease_state_for<'a>(backends: &'a mut HashMap<DrmNode, BackendData>, retired:
             None => backends.values_mut().find_map(|b| b.leasing_global.as_mut()),
         }
     };
-
     state.expect("a lease global exists only beside its state")
 }

@@ -37,8 +37,7 @@ plugins-refused-not-signed = Orodha ya programu jalizi ya Trindle haijatiwa sain
 plugins-refused-no-number = Orodha ya programu jalizi ya Trindle haina namba ya toleo, kwa hiyo Trindle haikuitumia.
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-# SAFETY: needs a human review before it ships
-plugins-refused-older = Trindle haikutumia orodha hii ya programu jalizi kwa sababu ni ya zamani kuliko ile iliyotumia awali.
+plugins-refused-older = Trindle haikutumia orodha ya programu jalizi kwa sababu ni ya zamani kuliko ile iliyotumia awali.
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 # SAFETY: needs a human review before it ships
@@ -57,7 +56,7 @@ plugins-catalogue-too-big = Orodha ni kubwa mno.
 plugins-catalogue-not-one = Si orodha ya programu jalizi, kwa sababu { $file } haina sehemu ya [Catalogue] yenye Format.
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = Orodha hii inatumia umbizo jipya zaidi kuliko toleo hili la Trindle linavyoweza kusoma. Trindle inaunga mkono Format={ $format }.
+plugins-catalogue-newer = Orodha inatumia umbizo jipya zaidi kuliko Trindle iliyosakinishwa inavyoweza kusoma. Trindle inaunga mkono Format={ $format }.
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

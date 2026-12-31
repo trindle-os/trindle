@@ -1,8 +1,4 @@
-//! The devices the person said may always connect, kept by the guard in a
-//! file only root can read, `/var/lib/trindle-thunder/allowed`. One line a
-//! device, its fields parted by tabs: its unique id, its key at the secure
-//! level ("-" when it has none), its maker and its name, the last two only
-//! for showing in Settings.
+//! The devices the person said may always connect, kept by the guard in a file only root can read, `/var/lib/trindle-thunder/allowed`.
 
 use std::fs;
 use std::io::{self, Write};
@@ -69,7 +65,6 @@ mod tests {
         assert_eq!(back[1].vendor, "Disk Co");
         let mode = fs::metadata(t.join(FILE)).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o600, "keys are for root's eyes only");
-
         fs::write(t.join(FILE), "not\tan id!\t-\tx\ty\ncccc-3\t-\tA\tB\n").unwrap();
         assert_eq!(load(&t).iter().map(|a| a.id.as_str()).collect::<Vec<_>>(), ["cccc-3"]);
         let _ = fs::remove_dir_all(&t);

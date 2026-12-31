@@ -1,7 +1,4 @@
-//! Choosing an app to open something with: which apps are offered and in
-//! what order, finding one by typing, and remembering the one used last.
-//! Shared by the portal's app chooser and anything else that asks, such as
-//! a file manager's Open with.
+//! Choosing an app to open something with.
 
 use crate::toolkit::t;
 use super::apps::{self, Entry};
@@ -80,9 +77,16 @@ pub fn ordered(all: &[Entry], offered: &[String], kind: &str, first: &[String]) 
     out
 }
 
-pub fn matches(app: &Entry, query: &str) -> bool {
-    let all = format!("{} {} {} {}", app.name, app.keywords.join(" "), app.program, app.key()).to_lowercase();
-    query.to_lowercase().split_whitespace().all(|w| all.contains(w))
+pub fn matching<'a>(apps: &'a [Entry], query: &str) -> Vec<&'a Entry> {
+    if query.trim().is_empty() {
+        return apps.iter().collect();
+    }
+    let hits = apps.iter().enumerate().filter_map(|(i, a)| {
+        let keywords: Vec<&str> = a.keywords.iter().map(String::as_str).collect();
+        let loose = format!("{} {} {} {}", a.name, a.keywords.join(" "), a.program, a.key());
+        super::search_rank::grade(query, &a.name, &keywords, &loose).map(|g| (g, i, a))
+    }).collect();
+    super::search_rank::rank(hits)
 }
 
 #[cfg(test)]
@@ -125,8 +129,11 @@ mod tests {
         let png = names(ordered(&all, &[], "image/png", &["eog.desktop".into()]));
         assert_eq!(png[0], "eog");
         assert_eq!(png.len(), 2);
-        assert!(matches(&all[2], "eye gnome"));
-        assert!(matches(&all[2], "VIEW"));
-        assert!(!matches(&all[2], "gimp"));
+        let key = |v: Vec<&Entry>| v.into_iter().map(|a| a.key().to_string()).collect::<Vec<_>>();
+        assert_eq!(key(matching(&all, "eye gnome")), ["eog"]);
+        assert_eq!(key(matching(&all, "VIEW")), ["zed", "gimp", "eog"], "a keyword on its own is a weak match, so all three show");
+        assert_eq!(key(matching(&all, "gimp")), ["gimp"]);
+        assert_eq!(key(matching(&all, "")), ["zed", "gimp", "eog"]);
+        assert!(matching(&all, "nothing").is_empty());
     }
 }

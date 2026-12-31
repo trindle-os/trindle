@@ -8,10 +8,10 @@ settings-display-title = Ekran
 settings-display-keywords = ekran monitör çözünürlük boyut ölçek yakınlaştır büyük küçük döndür yenileme gece ışığı sıcak mavi ışık akşam gözler
 
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = Değişiklikler hemen uygulanır. Ekran bozulursa hiçbir şey yapmayın. Tut düğmesine basmazsanız 15 saniye sonra kendiliğinden eski haline döner. Gece ışığı akşamları ekranı daha sıcak yapar.
+settings-display-help = Değişiklikler hemen uygulanır. Ekran bozulursa hiçbir şey yapmayın: Tut'a basılmazsa 15 saniye sonra eski haline döner.
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-settings-display-foot-keep = Bu düzen tutulsun mu?
+settings-display-foot-keep = Düzen tutulsun mu?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = Ekranlar denetleniyor…
@@ -102,19 +102,16 @@ settings-display-size = Boyut
 settings-display-rotation = Dönüş
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = Bu ekranı kullan
+settings-display-use = Ekranı kullan
 
 # Small words under that line for the only display in use.
-settings-display-use-only = Kullanımdaki tek ekranı kapatamazsınız.
-
-# Words behind the i of a display's card.
-settings-display-card-about = Değişiklikler hemen uygulanır. Ekran bozulursa hiçbir şey yapmayın. Tut düğmesine basmazsanız 15 saniye sonra kendiliğinden eski haline döner. Önerilen çözünürlük, ekranın tasarlandığı çözünürlüktür. Standart boyut ise Trindle'ın bu ekran için seçtiği boyuttur.
+settings-display-use-only = Kullanımdaki tek ekran kapatılamaz.
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = { $display } yerleşimi
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = Yerleştir
+settings-display-place-it = Konum
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display }, { $other } ekranına göre
@@ -122,42 +119,33 @@ settings-display-relative = { $display }, { $other } ekranına göre
 # Title of the card about where displays sit.
 settings-display-arrangement-title = Düzen
 
-# Words behind the i of that card.
-settings-display-arrangement-about = İmleç ortak kenardan geçebilsin diye ekranların birbirinin yanında nerede durduğunu ayarlayın.
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = Birini ötekinin yanına yerleştirmek için iki ekran gerekir.
+settings-display-arrangement-waits = Ekranları yerleştirmek için iki ekran gerekir.
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = Bu değişiklik yapılamadı.
+settings-display-refused = Ekranlar değiştirilemedi. Yeniden deneyin.
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
-        [one] Ekranlar değişti. Tut düğmesine basmazsanız { $seconds } saniye sonra geri dönerler.
-       *[other] Ekranlar değişti. Tut düğmesine basmazsanız { $seconds } saniye sonra geri dönerler.
+        [one] Ekranlar değişti. Tut'a basılmazsa { $seconds } saniye sonra geri dönerler.
+       *[other] Ekranlar değişti. Tut'a basılmazsa { $seconds } saniye sonra geri dönerler.
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = Değişiklik geri alınamadı. { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = Düzen şu anda kullanımda ama Trindle bunu sonraki oturum açma için kaydedemedi.
+settings-display-not-kept = Düzen kullanımda, ama sonraki oturum açılışı için kaydedilemedi. Yeniden deneyin.
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = Hiçbir şey değişmedi
 
 # Small words under that line.
-settings-display-refused-change = Bu değişiklik yapılamadı.
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = Değişiklikler hemen uygulanır
+settings-display-refused-change = Ekranlar değiştirilemedi. Yeniden deneyin.
 
 # Title of the night light card.
 settings-display-night-title = Gece ışığı
-
-# Words behind the i of that card.
-settings-display-night-about = Ekran akşamları daha sıcak olur, bu da gözler için daha rahattır. Saat diliminizden hesaplanan gün batımı ve gün doğumunu ya da kendi belirlediğiniz saatleri izler. Trindle saat diliminizden nerede olduğunuzu anlayamazsa belirlediğiniz saatleri kullanır.
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = Gece ışığı
@@ -175,7 +163,7 @@ settings-display-when-sun = Gün batımından gün doğumuna
 settings-display-when-times = Belirlenen saatler
 
 # Heading of the When line, and name of its list.
-settings-display-when = Ne zaman
+settings-display-when = Zamanlama
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = Başlangıç
@@ -212,7 +200,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = Ekran yok
 
 # Name of the large picture of the displays.
-settings-display-your-displays = Ekranlarınız
+settings-display-your-displays = Ekranlar
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle hiç ekran bulamadı.
@@ -227,13 +215,37 @@ settings-display-none-heading = Ekran bulunamadı
 settings-display-graphics-title = Grafikler
 
 # Words behind the i of that card.
-settings-display-graphics-about = Bu bilgisayarda açık sürücüyü kullanan bir NVIDIA kartı var. Çalışıyor ama yaklaşık 2022 ve sonrası bir kart yavaş hissettirir, çünkü açık sürücü kartın hızını yükseltemez. Bunun yerine NVIDIA'nın kendi sürücüsünü kurabilirsiniz.
+settings-display-graphics-about = NVIDIA grafik kartı açık sürücüyü kullanıyor. Çalışıyor, ama yaklaşık 2022 ve sonrasından bir kart yavaş hissettirir, çünkü açık sürücü kartın hızını yükseltemez. Yerine NVIDIA'nın kendi sürücüsü kurulabilir.
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = Açık sürücülü NVIDIA kartı
-
-# Small words under that line.
-settings-display-nvidia-about = 2022 ve sonrası kartlar yavaş çalışabilir.
+settings-display-nvidia = NVIDIA açık sürücüsü
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = Bunun için ne yapmalı
+settings-display-nvidia-help = Sürücüyle ilgili yardım
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = İkisinde de aynı
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = Ana ekran
+
+# Name of the list of screens apps open on.
+settings-display-main = Uygulama ekranı
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = İşaretçinin olduğu ekran
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = Dokunmatik ve kalem
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = Otomatik
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = Otomatik döndürme
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = Parlaklık tuşları
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = Harici ekranlar

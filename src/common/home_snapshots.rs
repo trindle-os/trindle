@@ -1,24 +1,16 @@
-//! Snapshots of the home folder, so that an earlier version of a file can be
-//! opened or put back. They are a snapper config of their own, `home`, apart
-//! from the system's `root`: restoring the system never touches them, and
-//! they never hold any of the system.
+//! Snapshots of the home folder, so that an earlier version of a file can be opened or put back.
 
 use crate::toolkit::t;
 use std::path::{Path, PathBuf};
 
-use crate::common::snapshots::xml_field;
+use crate::common::snapshots::{limit_range, room_values, xml_field};
 
 pub const CONFIG: &str = "home";
 pub const HOME: &str = "/home";
-
 pub const SNAPSHOTS: &str = "/home/.snapshots";
-
 pub const SETTING: &str = "/etc/trindle/home-snapshots";
-
 pub const STATE: &str = "/var/lib/trindle/home-snapshots";
-
 pub const SNAPPER_CONFIG: &str = "/etc/snapper/configs/home";
-
 pub const DESCRIPTION: &str = "trindle-home";
 pub const TIMER: &str = "trindle-home-snapshots.timer";
 
@@ -52,7 +44,6 @@ impl Default for Setting {
 }
 
 impl Setting {
-
     pub fn parse(text: &str) -> Setting {
         let mut words = text.split_whitespace();
         let on = words.next() == Some("on");
@@ -71,9 +62,7 @@ impl Setting {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Mount {
-
     pub point: String,
-
     pub root: String,
     pub fs: String,
     pub read_only: bool,
@@ -112,29 +101,19 @@ pub fn mounts(mountinfo: &str) -> Vec<Mount> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NotHere {
-
     NoSnapper,
-
     FromSnapshot,
-
     PartOfSystem,
-
     NotBtrfs(String),
-
     NotWhole,
     ReadOnly,
-
     LockedFiles,
-
     Elsewhere,
-
     Apart,
-
     OwnPart,
 }
 
 impl NotHere {
-
     pub fn words(&self) -> String {
         match self {
             NotHere::NoSnapper => t!("common-snap-no-snapper").into(),
@@ -167,11 +146,9 @@ pub const SUBVOLUME_INODE: u64 = 256;
 
 pub struct Seen<'a> {
     pub mountinfo: &'a str,
-
     pub home_inode: u64,
     pub snapper: bool,
     pub from_snapshot: bool,
-
     pub locked_files: bool,
 }
 
@@ -205,7 +182,6 @@ pub fn reaches(mountinfo: &str, person: &Path, person_inode: u64) -> Result<(), 
         return Err(NotHere::Elsewhere);
     }
     let all = mounts(mountinfo);
-
     let hidden = all.iter().any(|m| {
         let p = Path::new(&m.point);
         p != Path::new(HOME) && p.starts_with(HOME) && person.starts_with(p)
@@ -263,10 +239,10 @@ pub fn room_on(path: &Path) -> Option<Room> {
     use std::os::unix::ffi::OsStrExt;
     let c = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
     // SAFETY: statvfs is plain numbers, so all-zeroes is a valid starting
-
+    // value, and the kernel fills it in.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     // SAFETY: a NUL-terminated path that outlives the call, and a local
-
+    // struct the kernel fills in.
     (unsafe { libc::statvfs(c.as_ptr(), &mut st) } == 0).then(|| Room {
         total: st.f_blocks.saturating_mul(st.f_frsize),
         free: st.f_bavail.saturating_mul(st.f_frsize),
@@ -276,9 +252,7 @@ pub fn room_on(path: &Path) -> Option<Room> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Kept {
     pub number: u32,
-
     pub taken: i64,
-
     pub ours: bool,
 }
 
@@ -303,11 +277,8 @@ pub fn to_delete(kept: &[Kept], now: i64, days: u32) -> Vec<u32> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Plan {
-
     pub delete: Vec<u32>,
-
     pub take: bool,
-
     pub skipped_full: bool,
 }
 
@@ -323,7 +294,6 @@ pub fn unix_of(date: &str) -> Option<i64> {
     if !(1..=12).contains(&m) || !(1..=31).contains(&d) || h > 23 || mi > 59 || s > 60 {
         return None;
     }
-
     let y = if m <= 2 { y - 1 } else { y };
     let era = y.div_euclid(400);
     let yoe = y.rem_euclid(400);
@@ -357,8 +327,11 @@ fn words(argv: &[&str]) -> Vec<String> {
 const SNAPPER: [&str; 4] = ["snapper", "--no-dbus", "-c", CONFIG];
 
 pub fn config_values(days: u32) -> Vec<String> {
-    vec!["TIMELINE_CREATE=no".into(), "TIMELINE_CLEANUP=no".into(), "NUMBER_CLEANUP=yes".into(),
-         format!("NUMBER_LIMIT={}", most(days)), "SYNC_ACL=no".into()]
+    let mut all = vec!["TIMELINE_CREATE=no".to_string(), "TIMELINE_CLEANUP=no".into(), "NUMBER_CLEANUP=yes".into(),
+                       format!("NUMBER_LIMIT={}", limit_range(most(days)))];
+    all.extend(room_values());
+    all.push("SYNC_ACL=no".into());
+    all
 }
 
 pub fn setup_commands(set_up: bool, days: u32) -> Vec<Vec<String>> {
@@ -454,9 +427,7 @@ pub fn others_may_enter(mode: u32) -> bool {
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct State {
-
     pub skipped_full: Option<i64>,
-
     pub room: Option<(u64, i64)>,
 }
 
@@ -493,7 +464,6 @@ impl State {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Standing {
-
     pub possible: Result<(), NotHere>,
     pub setting: Setting,
     pub kept: Vec<Kept>,
@@ -511,7 +481,6 @@ pub fn standing() -> Standing {
     let setting = Setting::read();
     Standing {
         possible: possible_for_me(),
-
         setting: Setting { on: set_up && setting.on, ..setting },
         kept: kept_in(Path::new(SNAPSHOTS)),
         state: State::read(),
@@ -545,7 +514,6 @@ pub(crate) mod tests {
         let all = mounts(OURS);
         assert_eq!(all.len(), 4);
         assert_eq!(all[1], Mount { point: "/home".into(), root: "/@home".into(), fs: "btrfs".into(), read_only: false });
-
         let odd = mounts("70 30 8:1 / /media/My\\040Disk ro,relatime - ext4 /dev/sdb1 rw\n");
         assert_eq!(odd[0].point, "/media/My Disk");
         assert!(odd[0].read_only);
@@ -561,36 +529,29 @@ pub(crate) mod tests {
     fn a_whole_btrfs_disk_for_home_can_have_them() {
         let other = with_home("50 30 0:40 / /home rw,relatime shared:9 - btrfs /dev/sdb1 rw,subvolid=5,subvol=/");
         assert_eq!(possible(&seen(&other)), Ok(()));
-
         let locked = with_home("50 30 0:41 /@home /home rw - btrfs /dev/mapper/luks-1234 rw,subvol=/@home");
         assert_eq!(possible(&seen(&locked)), Ok(()));
     }
 
     #[test]
     fn every_other_layout_says_why_not() {
-
         let part = "30 1 0:26 /@rootfs / rw - btrfs /dev/sda2 rw\n";
         assert_eq!(possible(&seen(part)), Err(NotHere::PartOfSystem));
         assert_eq!(possible(&seen("30 1 8:2 / / rw - ext4 /dev/sda2 rw\n")), Err(NotHere::PartOfSystem));
         assert_eq!(possible(&seen("")), Err(NotHere::PartOfSystem));
-
         let ext4 = with_home("50 30 8:17 / /home rw,relatime shared:9 - ext4 /dev/sdb1 rw");
         assert_eq!(possible(&seen(&ext4)), Err(NotHere::NotBtrfs("ext4".into())));
         assert_eq!(NotHere::NotBtrfs("ext4".into()).words(),
-                   "Earlier versions need the home folder on Btrfs, and here it is on ext4.");
-
+                   "Home folder snapshots need the home folder on Btrfs, and here it is on ext4.");
         let nfs = with_home("50 30 0:55 /export/home /home rw,relatime shared:9 - nfs4 server:/export/home rw");
         assert_eq!(possible(&seen(&nfs)), Err(NotHere::NotBtrfs("nfs4".into())));
         assert!(NotHere::NotBtrfs("nfs4".into()).words().contains("another computer"));
         let auto = with_home("50 30 0:56 / /home rw,relatime shared:9 - autofs /etc/auto.home rw");
         assert!(possible(&seen(&auto)).unwrap_err().words().contains("another computer"));
-
         let bound = with_home("50 30 0:26 /@data/home /home rw - btrfs /dev/sda2 rw,subvol=/@data");
         assert_eq!(possible(&Seen { home_inode: 4711, ..seen(&bound) }), Err(NotHere::NotWhole));
-
         let ro = with_home("50 30 0:26 /@home /home ro,noatime - btrfs /dev/sda2 rw,subvol=/@home");
         assert_eq!(possible(&seen(&ro)), Err(NotHere::ReadOnly));
-
         let over = format!("{OURS}90 30 8:33 / /home rw - ext4 /dev/sdc1 rw\n");
         assert_eq!(possible(&seen(&over)), Err(NotHere::NotBtrfs("ext4".into())));
     }
@@ -606,25 +567,17 @@ pub(crate) mod tests {
     fn a_home_the_copies_cannot_hold_says_so() {
         let john = Path::new("/home/john");
         assert_eq!(reaches(OURS, john, 257), Ok(()));
-
         assert_eq!(reaches(OURS, Path::new("/home/staff/john"), 300), Ok(()));
-
         let locked = format!("{OURS}300 48 0:60 / /home/john rw,nosuid,nodev - ecryptfs /home/.ecryptfs/john/.Private rw\n");
         assert_eq!(reaches(&locked, john, 2), Err(NotHere::Apart));
-
         assert_eq!(reaches(&locked, Path::new("/home/jane"), 258), Ok(()));
-
         let homed = format!("{OURS}301 48 253:2 / /home/john rw,nosuid,nodev - btrfs /dev/mapper/home-john rw\n");
         assert_eq!(reaches(&homed, john, 256), Err(NotHere::Apart));
-
         let between = format!("{OURS}302 48 8:49 / /home/staff rw - ext4 /dev/sdd1 rw\n");
         assert_eq!(reaches(&between, Path::new("/home/staff/john"), 12), Err(NotHere::Apart));
-
         let inside = format!("{OURS}303 48 0:83 / /home/john/.cache/doc rw - fuse.portal portal rw\n");
         assert_eq!(reaches(&inside, john, 257), Ok(()));
-
         assert_eq!(reaches(OURS, john, SUBVOLUME_INODE), Err(NotHere::OwnPart));
-
         assert_eq!(reaches(OURS, Path::new("/var/lib/john"), 9), Err(NotHere::Elsewhere));
         assert_eq!(reaches(OURS, Path::new("/home"), 256), Err(NotHere::Elsewhere));
         assert_eq!(reaches(OURS, Path::new("/homes/john"), 9), Err(NotHere::Elsewhere));
@@ -646,7 +599,6 @@ pub(crate) mod tests {
         assert_eq!(Setting::parse(""), Setting { on: false, days: 7 });
         assert_eq!(Setting::parse("on 14\n"), Setting { on: true, days: 14 });
         assert_eq!(Setting::parse("off 3"), Setting { on: false, days: 3 });
-
         assert_eq!(Setting::parse("on 3650"), Setting { on: true, days: 7 });
         assert_eq!(Setting::parse("on forever"), Setting { on: true, days: 7 });
         assert_eq!(Setting::parse("yes"), Setting { on: false, days: 7 });
@@ -661,10 +613,8 @@ pub(crate) mod tests {
 
     #[test]
     fn no_copy_is_taken_on_a_nearly_full_disk() {
-
         assert!(nearly_full(Room { total: 20 * GB, free: 2 * GB - 1 }));
         assert!(!nearly_full(Room { total: 20 * GB, free: 2 * GB }));
-
         assert!(nearly_full(Room { total: 1000 * GB, free: 49 * GB }));
         assert!(!nearly_full(Room { total: 1000 * GB, free: 50 * GB }));
         assert!(nearly_full(Room { total: 0, free: 0 }));
@@ -683,7 +633,6 @@ pub(crate) mod tests {
         assert!(!due(&[ours(1, now - 3600)], now));
         assert!(!due(&[ours(1, now - GAP + 1)], now));
         assert!(due(&[ours(1, now - GAP)], now));
-
         assert!(due(&[Kept { number: 1, taken: now - 60, ours: false }], now));
     }
 
@@ -691,11 +640,9 @@ pub(crate) mod tests {
     fn copies_go_when_their_time_is_up_and_never_pile_up() {
         let now = 100 * DAY;
         let week: Vec<Kept> = (0..10).map(|i| ours(i + 1, now - (9 - i64::from(i)) * DAY - 60)).collect();
-
         assert_eq!(to_delete(&week, now, 7), [1, 2, 3]);
         assert_eq!(to_delete(&week, now, 3), [1, 2, 3, 4, 5, 6, 7]);
         assert!(to_delete(&week, now, 14).is_empty());
-
         let burst: Vec<Kept> = (1..=30).map(|i| ours(i, now - 600 + i64::from(i))).collect();
         let gone = to_delete(&burst, now, 7);
         assert_eq!(gone.len(), 21);
@@ -703,7 +650,6 @@ pub(crate) mod tests {
         for days in KEEP_CHOICES {
             assert_eq!(burst.len() - to_delete(&burst, now, days).len(), burst.len().min(most(days) as usize));
         }
-
         let hand = [Kept { number: 1, taken: 0, ours: false }, ours(2, now - 30 * DAY)];
         assert_eq!(to_delete(&hand, now, 7), [2]);
     }
@@ -716,16 +662,11 @@ pub(crate) mod tests {
         let on = Setting { on: true, days: 7 };
         let off = Setting { on: false, days: 7 };
         let old = [ours(1, now - 9 * DAY), ours(2, now - 2 * DAY)];
-
         assert_eq!(plan(on, &old, now, roomy), Plan { delete: vec![1], take: true, skipped_full: false });
-
         assert_eq!(plan(on, &old, now, tight), Plan { delete: vec![1], take: false, skipped_full: true });
-
         let today = [ours(3, now - 3600)];
         assert_eq!(plan(on, &today, now, tight), Plan { delete: vec![], take: false, skipped_full: false });
-
         assert_eq!(plan(off, &old, now, roomy), Plan { delete: vec![1], take: false, skipped_full: false });
-
         assert_eq!(plan(on, &[], now, None), Plan { delete: vec![], take: false, skipped_full: false });
     }
 
@@ -761,7 +702,6 @@ pub(crate) mod tests {
         add_snapshot(&dir, 2, "2026-10-04 09:34:12", DESCRIPTION);
         add_snapshot(&dir, 10, "2026-10-05 09:34:12", "by hand");
         add_snapshot(&dir, 1, "2026-10-03 09:34:12", DESCRIPTION);
-
         std::fs::create_dir_all(dir.join("7")).unwrap();
         std::fs::create_dir_all(dir.join("notes/snapshot")).unwrap();
         std::fs::create_dir_all(dir.join("0/snapshot")).unwrap();
@@ -783,38 +723,36 @@ pub(crate) mod tests {
         let fresh: Vec<String> = setup_commands(false, 7).iter().map(|c| line(c)).collect();
         assert_eq!(fresh, [
             "snapper --no-dbus -c home create-config /home",
-            "snapper --no-dbus -c home set-config TIMELINE_CREATE=no TIMELINE_CLEANUP=no NUMBER_CLEANUP=yes NUMBER_LIMIT=9 SYNC_ACL=no",
+            "snapper --no-dbus -c home set-config TIMELINE_CREATE=no TIMELINE_CLEANUP=no NUMBER_CLEANUP=yes NUMBER_LIMIT=2-9 SPACE_LIMIT=0.5 FREE_LIMIT=0.2 SYNC_ACL=no",
         ]);
         let again: Vec<String> = setup_commands(true, 30).iter().map(|c| line(c)).collect();
-        assert_eq!(again, ["snapper --no-dbus -c home set-config TIMELINE_CREATE=no TIMELINE_CLEANUP=no NUMBER_CLEANUP=yes NUMBER_LIMIT=32 SYNC_ACL=no"]);
+        assert_eq!(again, ["snapper --no-dbus -c home set-config TIMELINE_CREATE=no TIMELINE_CLEANUP=no NUMBER_CLEANUP=yes NUMBER_LIMIT=2-32 SPACE_LIMIT=0.5 FREE_LIMIT=0.2 SYNC_ACL=no"]);
         assert_eq!(line(&take_command()),
                    "snapper --no-dbus -c home create --description trindle-home --cleanup-algorithm number");
         assert_eq!(delete_command(&[], false), None);
         assert_eq!(line(&delete_command(&[3, 4], false).unwrap()), "snapper --no-dbus -c home delete 3 4");
         assert_eq!(line(&delete_command(&[3, 4, 9], true).unwrap()), "snapper --no-dbus -c home delete --sync 3 4 9");
-
         for c in setup_commands(false, 7).iter().chain([&take_command(), &delete_command(&[1], true).unwrap()]) {
             assert_eq!(c[..4], ["snapper", "--no-dbus", "-c", "home"]);
         }
     }
 
     const TEMPLATE: &str = "\n# subvolume to snapshot\nSUBVOLUME=\"/\"\n\n# filesystem type\nFSTYPE=\"btrfs\"\n\
-        ALLOW_USERS=\"\"\nALLOW_GROUPS=\"\"\nSYNC_ACL=\"no\"\nNUMBER_CLEANUP=\"yes\"\nNUMBER_LIMIT=\"50\"\n\
+        ALLOW_USERS=\"\"\nALLOW_GROUPS=\"\"\nSYNC_ACL=\"no\"\nNUMBER_CLEANUP=\"yes\"\nNUMBER_LIMIT=\"50\"\nSPACE_LIMIT=\"0.9\"\n\
         TIMELINE_CREATE=\"yes\"\nTIMELINE_CLEANUP=\"yes\"\nTIMELINE_LIMIT_DAILY=\"10\"\n";
 
     #[test]
     fn snapshots_left_with_no_config_get_one_that_takes_no_timeline() {
         let made = adopted_config(TEMPLATE, 7);
         for want in ["SUBVOLUME=\"/home\"\n", "FSTYPE=\"btrfs\"\n", "TIMELINE_CREATE=\"no\"\n", "TIMELINE_CLEANUP=\"no\"\n",
-                     "NUMBER_CLEANUP=\"yes\"\n", "NUMBER_LIMIT=\"9\"\n", "SYNC_ACL=\"no\"\n", "ALLOW_USERS=\"\"\n",
+                     "NUMBER_CLEANUP=\"yes\"\n", "NUMBER_LIMIT=\"2-9\"\n", "SPACE_LIMIT=\"0.5\"\n", "FREE_LIMIT=\"0.2\"\n", "SYNC_ACL=\"no\"\n", "ALLOW_USERS=\"\"\n",
                      "ALLOW_GROUPS=\"\"\n", "# subvolume to snapshot\n", "TIMELINE_LIMIT_DAILY=\"10\"\n"] {
             assert_eq!(made.matches(want).count(), 1, "{want} in {made}");
         }
         assert!(!made.contains("SUBVOLUME=\"/\"\n") && !made.contains("TIMELINE_CREATE=\"yes\""));
-
         let bare = adopted_config("", 3);
         assert_eq!(bare, "SUBVOLUME=\"/home\"\nFSTYPE=\"btrfs\"\nTIMELINE_CREATE=\"no\"\nTIMELINE_CLEANUP=\"no\"\n\
-                          NUMBER_CLEANUP=\"yes\"\nNUMBER_LIMIT=\"5\"\nSYNC_ACL=\"no\"\n");
+                          NUMBER_CLEANUP=\"yes\"\nNUMBER_LIMIT=\"2-5\"\nSPACE_LIMIT=\"0.5\"\nFREE_LIMIT=\"0.2\"\nSYNC_ACL=\"no\"\n");
     }
 
     #[test]
@@ -825,7 +763,6 @@ pub(crate) mod tests {
         assert_eq!(listed("SNAPPER_CONFIGS=\"root home\"\n"), None);
         assert_eq!(listed("SNAPPER_CONFIGS=\"\"\n").unwrap(), "SNAPPER_CONFIGS=\"home\"\n");
         assert_eq!(listed("").unwrap(), "SNAPPER_CONFIGS=\"home\"\n");
-
         assert_eq!(listed("SNAPPER_CONFIGS=\"root homework\"\n").unwrap(), "SNAPPER_CONFIGS=\"root homework home\"\n");
     }
 
@@ -833,7 +770,6 @@ pub(crate) mod tests {
     fn a_person_reaches_only_what_permissions_already_allow() {
         use std::os::unix::fs::PermissionsExt;
         assert_eq!(FOLDER_MODE, 0o755);
-
         assert!(others_may_enter(FOLDER_MODE));
         assert_eq!(FOLDER_MODE & 0o004, 0o004);
         assert_eq!(FOLDER_MODE & 0o022, 0);
@@ -850,11 +786,9 @@ pub(crate) mod tests {
         set(&dir, FOLDER_MODE);
         set(&dir.join("1"), 0o755);
         set(&tree, 0o755);
-
         for above in [dir.as_path(), &dir.join("1"), &tree] {
             assert!(others_may_enter(mode(above)), "{above:?}");
         }
-
         assert!(!others_may_enter(mode(&tree.join("john"))));
         assert!(!others_may_enter(mode(&tree.join("staff"))));
         assert!(others_may_enter(mode(&tree.join("jane"))));

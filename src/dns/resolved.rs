@@ -18,6 +18,14 @@ const BUILT_IN: &str = "
     ge cx tools li edu boats uno systems money ba sale plus lk fm events ec cool wtf do cv ve uz
     delivery bz bi tz tn exchange zw re ly desi ag aero software";
 
+const TLDS_MOST: u64 = 64 * 1024;
+
+pub fn counted_in(folder: &std::path::Path) -> String {
+    use std::os::unix::fs::MetadataExt;
+    std::fs::symlink_metadata(folder).ok().filter(|m| m.is_dir())
+        .and_then(|m| crate::common::files::read_theirs(&folder.join(TLDS_FILE), m.uid(), TLDS_MOST)).unwrap_or_default()
+}
+
 pub fn most_domains(systemd: u32) -> usize {
     if systemd >= 258 {
         1024
@@ -103,15 +111,55 @@ mod tests {
         assert!(!ours.iter().any(|d| ["~lan", "~local", "~arpa", "~internal"].contains(&d.as_str())));
         assert_eq!(domains(&drop_in("", most_domains(258))).len(), 1 + BUILT_IN.split_whitespace().count());
         assert_eq!(BUILT_IN.split_whitespace().count(), 255);
-
         let scopes = [("trindle-dns", ours), ("wg0", vec!["~.".to_string(), "~corp.example".to_string()]),
                       ("wlan0", vec!["~home.example".to_string()])];
         assert_eq!(chosen("ads.example.xyz", &scopes), ["trindle-dns"]);
         assert_eq!(chosen("odd.example.newtld", &scopes), ["trindle-dns"]);
         assert_eq!(chosen("intranet.corp.example", &scopes), ["wg0"]);
         assert_eq!(chosen("nas.home.example", &scopes), ["wlan0"]);
-
         assert_eq!(chosen("x.unlisted", &scopes), ["trindle-dns", "wg0"]);
         assert_eq!(most_domains(0), 256);
+    }
+
+    fn unsafe_uid() -> u32 {
+        // SAFETY: asks the kernel for this process's own user id. It reads nothing and cannot fail.
+        unsafe { libc::getuid() }
+    }
+
+    #[test]
+    fn the_counted_names_are_read_from_a_plain_file_of_the_services_own_only() {
+        let dir = crate::common::test_tmp::var_tmp().join("dns-counted");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let file = dir.join(TLDS_FILE);
+        assert_eq!(counted_in(&dir), "", "none yet");
+        std::fs::write(&file, "xyz\ncom\n").unwrap();
+        assert_eq!(counted_in(&dir), "xyz\ncom\n");
+        std::fs::write(&file, "com\n".repeat(20_000)).unwrap();
+        assert_eq!(counted_in(&dir), "", "too big to be the names");
+        std::fs::remove_file(&file).unwrap();
+        std::fs::write(dir.join("elsewhere"), "com\n").unwrap();
+        std::os::unix::fs::symlink(dir.join("elsewhere"), &file).unwrap();
+        assert_eq!(counted_in(&dir), "", "a link is not followed");
+        std::fs::remove_file(&file).unwrap();
+        std::fs::write(&file, "xyz\n").unwrap();
+        let linked = crate::common::test_tmp::var_tmp().join("dns-counted-link");
+        let _ = std::fs::remove_file(&linked);
+        std::os::unix::fs::symlink(&dir, &linked).unwrap();
+        assert_eq!(counted_in(&linked), "", "a folder that is a link is not the service's own");
+        assert_eq!(crate::common::files::read_theirs(&linked.join(TLDS_FILE), unsafe_uid(), TLDS_MOST), None, "nor is a link anywhere on the way");
+        let _ = std::fs::remove_file(&linked);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_resolved_drop_in_lives_in_run_and_is_removed_whenever_the_service_stops() {
+        assert!(crate::common::dns::RESOLVED_DROP_IN.starts_with("/run/"), "a drop-in outside /run outlives a reboot");
+        let unit = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/system/systemd/trindle-dns.service")).unwrap();
+        assert!(unit.lines().any(|l| l.starts_with("ExecStopPost=") && l.ends_with("--stopped")), "the unit does not run the stop step after every stop");
+        let code = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/dns/mod.rs")).unwrap();
+        let stopped = &code[code.find("fn stopped()").unwrap()..];
+        let stopped = &stopped[..stopped.find("\n}\n").unwrap()];
+        assert!(stopped.contains("remove_file(shared::RESOLVED_DROP_IN)"), "the stop step leaves the drop-in");
     }
 }

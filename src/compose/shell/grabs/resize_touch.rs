@@ -1,32 +1,25 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Resizing a window by its edges with a finger.
 
 use smithay::{
     input::touch::{GrabStartData as TouchGrabStartData, TouchGrab},
     utils::{IsAlive, Logical, Point, Serial, Size},
 };
 
-use super::resize::{ResizeEdge, Resizing};
+use super::resize::{ResizeData, Resizing};
 use crate::shell::WindowElement;
 use crate::state::{Compose, Backend};
 
 pub struct TouchResizeSurfaceGrab<BackendData: Backend + 'static> {
     pub start_data: TouchGrabStartData<Compose<BackendData>>,
     pub window: WindowElement,
-    pub edges: ResizeEdge,
-    pub initial_window_location: Point<i32, Logical>,
-    pub initial_window_size: Size<i32, Logical>,
+    pub from: ResizeData,
     pub last_window_size: Size<i32, Logical>,
 }
 
 impl<BackendData: Backend> TouchResizeSurfaceGrab<BackendData> {
     fn resizing(&self) -> Resizing<'_> {
-        Resizing {
-            window: &self.window,
-            edges: self.edges,
-            initial_window_location: self.initial_window_location,
-            initial_window_size: self.initial_window_size,
-            last_window_size: self.last_window_size,
-        }
+        Resizing { window: &self.window, from: self.from, last_window_size: self.last_window_size }
     }
 }
 

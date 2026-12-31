@@ -1,4 +1,4 @@
-//! The page before a Flatpak reference or bundle is installed: what the program will be able to reach, and Install. Nothing installs until Install is pressed.
+//! The page before a Flatpak reference or bundle is installed.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -13,17 +13,14 @@ use crate::toolkit::theme;
 use crate::toolkit::widget::{button, label, main_action, note, row, spinner, Length, Node, Tone};
 use super::installed::installed_opened;
 use super::install::pressed_install;
+use crate::common::no_tick::{confirm_look, confirm_stays, Press, Twice, CONFIRM_PAUSE};
 use super::pictures::icon;
 
 #[derive(Clone)]
 enum Source {
-
     Ref(PathBuf),
-
     Bundle(PathBuf),
-
     Mine(PathBuf),
-
     Copy(PathBuf),
 }
 
@@ -34,6 +31,7 @@ enum Reach {
 }
 
 enum Step {
+    NeedsFlatpak,
     Waiting,
     Installing,
     Failed(String),
@@ -44,17 +42,14 @@ pub(crate) struct Page {
     source: Source,
     name: String,
     host: Option<String>,
-
     about: Option<Reference>,
     commit: Option<String>,
     reach: Reach,
     step: Step,
-
     key: Option<PathBuf>,
-
     warned: bool,
-
     away: bool,
+    twice: Twice,
 }
 
 enum Seen {
@@ -69,6 +64,9 @@ fn next_id() -> u32 {
 }
 
 pub(crate) fn offer_ref(s: &mut Store, file: PathBuf) {
+    if !crate::common::flatpak_on::installed() {
+        return offer_without_flatpak(s, file);
+    }
     let Some((id, about)) = queue_ref(s, file) else { return };
     if s.installed.contains_key(&about.name) {
         return have(s, id, &about.name);
@@ -85,6 +83,26 @@ pub(crate) fn offer_ref(s: &mut Store, file: PathBuf) {
         }
         Seen::Ref(flatpak_peek::read_ref(&about).and_then(|seen| Some((flatpak_peek::lines_of(&seen.metadata)?, seen.commit))))
     }, heard);
+}
+
+fn offer_without_flatpak(s: &mut Store, file: PathBuf) {
+    let key = Some(file.canonicalize().unwrap_or_else(|_| file.clone()));
+    if s.flatpaks.iter().any(|p| p.key == key) {
+        return;
+    }
+    let name = file.file_stem().map(|n| n.to_string_lossy().chars().filter(|c| !c.is_control()).take(80).collect()).unwrap_or_default();
+    s.flatpaks.push(Page { id: next_id(), source: Source::Mine(file), name, host: None, about: None, commit: None, reach: Reach::Unread, step: Step::NeedsFlatpak, key, warned: false, away: false, twice: Twice::default() });
+}
+
+fn needs_flatpak(p: &Page) -> Node<Msg> {
+    let id = p.id;
+    let no = button(crate::common::icons::CLOSE_ICON, t!("store-fp-cancel")).key("flatpak-cancel").on_press(go(move |s| cancel(s, id)));
+    let to_switch = main_action("network-server-symbolic", t!("store-fp-off-go")).on_press(go(move |s| {
+        cancel(s, id);
+        s.select_nav("sources");
+    }));
+    screen(title_row(p.name.clone(), vec![no, to_switch]), t!("store-fp-off-headline", name = &p.name),
+           vec![list_card("security-high-symbolic", t!("store-fp-off-card"), vec![note(t!("store-fp-off-why"))])])
 }
 
 fn have(s: &mut Store, id: u32, name: &str) {
@@ -115,7 +133,7 @@ fn queue_ref(s: &mut Store, file: PathBuf) -> Option<(u32, Reference)> {
         s.top = Some((t!("store-fp-copy-failed").into(), Tone::Problem));
         return None;
     };
-    s.flatpaks.push(Page { id, source: Source::Ref(copy), name: about.name.clone(), host: Some(about.host.clone()), about: Some(about.clone()), commit: None, reach: Reach::Reading, step: Step::Waiting, key, warned: false, away: false });
+    s.flatpaks.push(Page { id, source: Source::Ref(copy), name: about.name.clone(), host: Some(about.host.clone()), about: Some(about.clone()), commit: None, reach: Reach::Reading, step: Step::Waiting, key, warned: false, away: false, twice: Twice::default() });
     Some((id, about))
 }
 
@@ -130,6 +148,10 @@ pub(crate) fn offer_opened_bundle(s: &mut Store, file: PathBuf) {
 
 fn offer_bundle_as(s: &mut Store, source: Source, shown: String) {
     let (Source::Bundle(file) | Source::Mine(file)) = source.clone() else { return };
+    if !crate::common::flatpak_on::installed() {
+        let_go(&source);
+        return offer_without_flatpak(s, file);
+    }
     let mine = matches!(source, Source::Mine(_));
     let Some(id) = queue_bundle(s, source, &shown) else { return };
     let heard = s.then(move |s: &mut Store, seen: Seen| heard_bundle(s, id, seen));
@@ -173,7 +195,7 @@ fn queue_bundle(s: &mut Store, source: Source, shown: &str) -> Option<u32> {
     }
     let id = next_id();
     let name = shown.strip_suffix(".flatpak").unwrap_or(shown).chars().filter(|c| !c.is_control()).take(80).collect();
-    s.flatpaks.push(Page { id, source, name, host: None, about: None, commit: None, reach: Reach::Reading, step: Step::Waiting, key, warned: false, away: false });
+    s.flatpaks.push(Page { id, source, name, host: None, about: None, commit: None, reach: Reach::Reading, step: Step::Waiting, key, warned: false, away: false, twice: Twice::default() });
     Some(id)
 }
 
@@ -189,6 +211,7 @@ fn reached(s: &mut Store, id: u32, name: Option<String>, lines: Option<Vec<Line>
         p.name = n;
     }
     p.reach = lines.map_or(Reach::Unread, Reach::Known);
+    p.twice.disarm();
 }
 
 pub(crate) fn showing(s: &Store) -> bool {
@@ -226,16 +249,43 @@ fn let_go(source: &Source) {
         Source::Bundle(file) => {
             let _ = std::fs::remove_file(file);
         }
-        Source::Copy(file) | Source::Ref(file) => {
-            let _ = std::fs::remove_file(file);
-            let _ = file.parent().map(std::fs::remove_dir);
-        }
+        Source::Copy(file) | Source::Ref(file) => flatpak_peek::let_go_copy(file),
         Source::Mine(_) => {}
     }
 }
 
 fn press(s: &mut Store, id: u32) {
-    pressed_install(s, |s| install(s, id));
+    pressed_install(s, |s| {
+        if confirmed(s, id, crate::toolkit::window::press_now()) {
+            install(s, id);
+        }
+    });
+}
+
+fn confirmed(s: &mut Store, id: u32, press: Option<u32>) -> bool {
+    let Some(p) = s.flatpaks.iter_mut().find(|p| p.id == id) else { return false };
+    if matches!(p.source, Source::Bundle(_)) {
+        return true;
+    }
+    let number = match p.twice.press(press) {
+        Press::Yes => return true,
+        Press::TooSoon => return false,
+        Press::Armed(number) => number,
+    };
+    p.warned |= matches!(p.reach, Reach::Unread);
+    let ripe = s.then(move |s: &mut Store, ()| with_page(s, id, |p| p.twice.ripen(number)));
+    let lapsed = s.then(move |s: &mut Store, ()| with_page(s, id, |p| {
+        p.twice.lapse(number);
+    }));
+    s.events.after(CONFIRM_PAUSE, move || ripe(()));
+    s.events.after(confirm_stays(), move || lapsed(()));
+    false
+}
+
+fn with_page(s: &mut Store, id: u32, f: impl FnOnce(&mut Page)) {
+    if let Some(p) = s.flatpaks.iter_mut().find(|p| p.id == id) {
+        f(p);
+    }
 }
 
 fn install(s: &mut Store, id: u32) {
@@ -347,15 +397,19 @@ pub(crate) fn view(s: &Store) -> Option<Node<Msg>> {
 }
 
 fn laid(p: &Page) -> Node<Msg> {
+    if matches!(p.step, Step::NeedsFlatpak) {
+        return needs_flatpak(p);
+    }
     let id = p.id;
     let busy = matches!(p.step, Step::Installing);
     let main = if busy {
         row(vec![spinner(), label(t!("store-app-busy-installing")).cut()]).gap(crate::store::look::busy_gap())
     } else {
         let install = main_action(crate::settings::ui::INSTALL_ICON, t!("store-fp-install")).width(Length::Fixed(crate::store::look::action_room()));
-        row(vec![if matches!(p.reach, Reach::Reading) { install } else { install.on_press(go(move |s| press(s, id))) }])
+        let install = if matches!(p.reach, Reach::Reading) { install } else { install.key("flatpak-install").on_press(go(move |s| press(s, id))) };
+        row(vec![confirm_look(install, p.twice.armed())])
     };
-    let no = button("window-close-symbolic", t!("store-fp-cancel")).key("flatpak-cancel");
+    let no = button(crate::common::icons::CLOSE_ICON, t!("store-fp-cancel")).key("flatpak-cancel");
     let no = if busy { no } else { no.on_press(go(move |s| cancel(s, id))) };
     let words = match &p.host {
         Some(host) => t!("store-fp-headline-from", name = &p.name, host = host),

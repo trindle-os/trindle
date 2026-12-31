@@ -1,7 +1,6 @@
 //! A press on the empty part of any round cover in the ring reaches nothing under it.
 
 use std::rc::Rc;
-use std::time::Instant;
 
 use crate::ring::ctx::Msg;
 use crate::ring::layout::{button_size, layout, CENTRE};
@@ -56,9 +55,6 @@ fn covers(disc_radius: f64) -> Vec<(String, f32, Vec<Node<Msg>>)> {
     let mut all: Vec<(String, f32, Vec<Node<Msg>>)> = crate::ring::quick::tests::pages().into_iter().map(|(name, mut q)| {
         q.set_size(across as i32);
         let mut parts = vec![middle(disc(across, |t| t.raised))];
-        if q.asking() {
-            parts.push(middle(disc(q.pop_size(across as i32) as f32, |t| t.raised_more)));
-        }
         parts.push(middle(q.view()));
         (name.to_string(), across / 2.0, parts)
     }).collect();
@@ -84,7 +80,7 @@ fn nothing_under_a_cover_takes_a_press() {
         all.extend(parts);
         let mut ui = Ui::new(layers(all).width(Length::Fixed(w)).height(Length::Fixed(h)), look());
         ui.lay_at(w as u32, h as u32);
-        let now = Instant::now();
+        let now = crate::common::test_clock::origin();
         let step = 10.0;
         let mut y = mid.1 - reach;
         while y <= mid.1 + reach {
@@ -117,7 +113,6 @@ fn nothing_under_a_cover_takes_a_press() {
         if from_under(&got) {
             faults.push(format!("{name}: by the keyboard"));
         }
-
         let reached = got.iter().any(|g| Rc::ptr_eq(&g.0, &seen.0));
         if reached != matches!(name.as_str(), "tray" | "power") {
             faults.push(format!("{name}: the favourites round it answer: {reached}"));

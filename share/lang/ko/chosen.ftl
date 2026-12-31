@@ -26,8 +26,8 @@ chosen-inplace-not-renamed = Trindle이 { $name }의 이름을 바꿀 수 없었
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] { $name } 폴더가 여기에 이미 있어요.
-       *[other] { $name } 파일이 여기에 이미 있어요.
+        [folder] { $name } 폴더가 이미 있어요.
+       *[other] { $name } 파일이 이미 있어요.
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

@@ -1,7 +1,4 @@
-//! The Store's Plugins page: the plugins Trindle's catalogue offers and
-//! those installed, each on a raised card with what it asks for, and where
-//! they come from, which is that catalogue alone. Nothing is installed
-//! until Install is pressed, and only into the person's own plugins folder.
+//! The Store's Plugins page.
 
 use crate::toolkit::t;
 use std::collections::HashMap;
@@ -24,28 +21,20 @@ use super::screen::{screen, title_row, words_card};
 pub(super) fn open_settings_tip() -> &'static str {
     t!("store-plugins-open-settings")
 }
-
-const REMOVE_ICON: &str = "user-trash-symbolic";
-pub(super) const SETTINGS_ICON: &str = "preferences-system-symbolic";
-
+pub(super) use crate::common::icons::SETTINGS_ICON;
 pub(super) const PLAIN_ICON: &str = "application-x-addon-symbolic";
 
 #[derive(Default)]
 pub struct PluginPage {
-
     loaded: bool,
-
     turn: u64,
     offers: Vec<catalogue::Offer>,
-
     own_said: Option<String>,
     pub(super) installed: Vec<Plugin>,
-
     said: HashMap<String, String>,
-
     standing: HashMap<String, (usize, usize)>,
-
-    glows: HashMap<String, u32>,
+    unlisted: HashMap<String, String>,
+    pub(super) glows: HashMap<String, u32>,
 }
 
 #[cfg(test)]
@@ -72,23 +61,26 @@ pub fn opened(s: &mut Store) {
 }
 
 pub fn opened_by_itself(s: &mut Store) {
-    let net = !s.upd.off;
+    let net = asks_the_network(s);
     read(s, net);
+}
+
+pub(super) fn asks_the_network(s: &Store) -> bool {
+    !s.upd.off || super::update_page::waits_on_catalogue(s)
 }
 
 fn read(s: &mut Store, net: bool) {
     let p = &mut s.plugins;
     p.installed = plugins::installed();
-    p.standing = standing_of(&p.installed);
+    stand(p);
     p.glows.clear();
     p.turn += 1;
     let turn = p.turn;
-    let back = s.then(move |s: &mut Store, (offers, own_said): (Vec<catalogue::Offer>, Option<String>)| {
+    let back = s.then(move |s: &mut Store, (offers, own_said, reached): (Vec<catalogue::Offer>, Option<String>, bool)| {
         if s.plugins.turn != turn {
             return;
         }
         s.plugins.loaded = true;
-
         let before = std::mem::take(&mut s.plugins.offers);
         s.plugins.offers = offers.into_iter().map(|mut o| {
             if !net && o.icon.is_none() {
@@ -96,12 +88,24 @@ fn read(s: &mut Store, net: bool) {
             }
             o
         }).collect();
+        super::update_page::catalogue_read(s, own_said.as_deref(), reached);
+        unknown_asked(s, reached && own_said.is_none());
         s.plugins.own_said = own_said;
     });
+    if cfg!(test) {
+        return;
+    }
     if net {
         run::on_thread(catalogue::gather, back);
     } else {
-        run::on_thread(|| (catalogue::offers_kept(), None), back);
+        run::on_thread(|| (catalogue::offers_kept(), None, true), back);
+    }
+}
+
+fn unknown_asked(s: &mut Store, read_in_full: bool) {
+    if read_in_full && s.spot.plugin.as_deref().is_some_and(|id| !has(&s.plugins, id)) {
+        s.spot.plugin = None;
+        s.top = Some((t!("store-plugins-not-found").to_string(), super::Tone::Problem));
     }
 }
 
@@ -109,15 +113,16 @@ pub(super) fn may_remove() -> bool {
     crate::toolkit::window::persons_own(crate::common::person_only::PLUGIN_REMOVE)
 }
 
-fn standing_of(installed: &[Plugin]) -> HashMap<String, (usize, usize)> {
-    installed.iter().map(|p| (p.id.clone(), plugins::standing(p))).collect()
+fn stand(p: &mut PluginPage) -> bool {
+    let standing = p.installed.iter().map(|i| (i.id.clone(), plugins::standing(i))).collect();
+    let unlisted = plugins::all_unlisted(&p.installed);
+    let changed = standing != p.standing || unlisted != p.unlisted;
+    (p.standing, p.unlisted) = (standing, unlisted);
+    changed
 }
 
 pub(super) fn second(s: &mut Store) -> bool {
-    let standing = standing_of(&s.plugins.installed);
-    let changed = standing != s.plugins.standing;
-    s.plugins.standing = standing;
-    changed
+    stand(&mut s.plugins)
 }
 
 pub(super) fn waiting(s: &Store) -> Vec<(Plugin, catalogue::Offer)> {
@@ -142,12 +147,10 @@ pub(super) fn waiting_detail(mine: &Plugin, offer: &catalogue::Offer) -> String 
 }
 
 fn headline(p: &PluginPage, other: Option<Who>, kept: &Held) -> String {
-
     if let Some(who) = other {
         return t!("store-installed-other-busy", who = who.sentence(), back = come_back());
     }
     let n = p.installed.len();
-
     let offered = p.installed.iter().filter(|i| newer_offer(p, i).is_some()).count();
     let updates = p.installed.iter().filter(|i| newer_offer(p, i).is_some() && !kept.plugin(&i.id)).count();
     let held = offered - updates;
@@ -190,12 +193,16 @@ pub(super) fn picture_of(p: &PluginPage, id: &str) -> Option<String> {
         .map(|f| f.to_string_lossy().into_owned())
 }
 
-pub(super) fn open_settings() {
-    run::spawn(&["trindle-settings", "--panel", "plugins"]);
+pub(super) fn open_settings(s: &mut Store) {
+    s.select_nav("your-plugins");
 }
 
 pub(super) fn offered(p: &PluginPage, id: &str) -> bool {
     p.offers.iter().any(|o| o.entry.id == id)
+}
+
+pub(super) fn has(p: &PluginPage, id: &str) -> bool {
+    offered(p, id) || p.installed.iter().any(|i| i.id == id)
 }
 
 fn asks_line(asks: &[String]) -> String {
@@ -210,14 +217,13 @@ fn asks_line(asks: &[String]) -> String {
 pub fn view(s: &Store) -> Node<Msg> {
     let p = &s.plugins;
     let mut all = Vec::new();
-
     all.extend(cards(p, &s.dials, super::update_page::busy(s), &s.held, &s.upd));
-    all.push(places(s));
+    all.push(super::pages::extras::card(s));
+    all.extend(places(s));
     screen(title_row(t!("store-plugins-title"), Vec::new()), headline(p, s.other, &s.held), all)
 }
 
 fn cards(p: &PluginPage, dials: &HashMap<String, Dial>, held: bool, kept: &Held, upd: &update_page::UpdatesPage) -> Option<Node<Msg>> {
-
     let mut ids: Vec<(String, String)> = p.installed.iter().map(|i| (i.name.to_lowercase(), i.id.clone())).collect();
     for o in &p.offers {
         if !ids.iter().any(|(_, id)| *id == o.entry.id) {
@@ -291,7 +297,6 @@ struct Entry<'a> {
 }
 
 impl Entry<'_> {
-
     fn version(&self) -> String {
         match (self.mine, self.offer) {
             (Some(i), _) if self.kept_back.is_some() =>
@@ -319,9 +324,9 @@ impl Entry<'_> {
                 let gone = format!("pl-remove:{id}");
                 let busy = dials.get(&key).is_some_and(Dial::running);
                 let own = id.to_string();
-                let remove = crate::toolkit::widget::remove(REMOVE_ICON, t!("store-app-remove")).key(gone.clone());
+                let remove = crate::toolkit::widget::remove(crate::common::icons::UNINSTALL_ICON, t!("store-app-remove")).key(gone.clone());
                 buttons.push(remove.on_press(go(move |s| uninstall(s, &own))).off_because(crate::common::ui::wait_while(busy)));
-                buttons.push(button(SETTINGS_ICON, open_settings_tip()).on_press(go(|_| open_settings())));
+                buttons.push(button(SETTINGS_ICON, open_settings_tip()).on_press(go(open_settings)));
                 if let Some(thing) = self.kept_back.clone() {
                     let row = key.clone();
                     buttons.push(button(super::update_page::HOLD_ICON, t!("store-plugins-release", name = name)).key(super::update_page::rows::hold_key(&key)).on(true)
@@ -339,6 +344,7 @@ impl Entry<'_> {
 fn needs_rows(p: &PluginPage, mine: Option<&Plugin>, id: &str, asks: &[String]) -> Vec<Node<Msg>> {
     let mut words = Vec::new();
     let (asked, allowed) = mine.and_then(|i| p.standing.get(&i.id).copied()).unwrap_or((0, 0));
+    let unlisted = mine.and_then(|i| p.unlisted.get(&i.id));
     match mine.and_then(|i| plugins::needs_words(&i.name, asked, allowed)) {
         Some(needs) => {
             let id = id.to_string();
@@ -350,24 +356,23 @@ fn needs_rows(p: &PluginPage, mine: Option<&Plugin>, id: &str, asks: &[String]) 
             ]).gap(theme::sheet().gap).stacks());
             words.push(note(asks_line(asks)));
         }
+        None if unlisted.is_some() => {}
         None if mine.is_some() && asked > 0 => words.push(note(plugins::settled_words(asked))),
         None => words.push(note(asks_line(asks))),
     }
+    words.extend(unlisted.map(|why| label(why.clone())));
     words
 }
 
-fn come_from() -> &'static str {
-    t!("store-plugins-come-from")
-}
+pub(super) const COME_FROM_KEY: &str = "plugins-where";
 
-fn places(s: &Store) -> Node<Msg> {
-    let mut all = vec![note(come_from())];
-    all.extend(s.plugins.own_said.as_ref().map(|why| super::pages::links::red_about(why.clone(), crate::plugins::help::LIST)));
-
+fn places(s: &Store) -> Option<Node<Msg>> {
+    let why = s.plugins.own_said.as_ref()?;
+    let mut all = vec![super::pages::links::red_about(why.clone(), crate::plugins::help::LIST)];
     if s.plugins.own_said.as_deref().is_some_and(catalogue::is_paused) {
         all.push(button(UPDATE_ICON, catalogue::start_again()).on_press(go(start_again)));
     }
-    words_card(t!("store-plugins-where"), all)
+    Some(words_card(t!("store-plugins-where"), all).key(COME_FROM_KEY))
 }
 
 pub(super) fn install(s: &mut Store, offer: &catalogue::Offer) {
@@ -379,7 +384,6 @@ pub(super) fn install_unseen(s: &mut Store, offer: &catalogue::Offer) {
 }
 
 fn install_as(s: &mut Store, offer: &catalogue::Offer, unseen: bool) {
-
     let hold = match updating::begin(Who::Apps) {
         Ok(hold) => hold,
         Err(other) => {
@@ -395,7 +399,6 @@ fn install_as(s: &mut Store, offer: &catalogue::Offer, unseen: bool) {
     s.plugins.said.remove(&id);
     s.working += 1;
     let offer = offer.clone();
-
     let stop = Stop::default();
     s.upd.stops.insert(key.clone(), stop.clone());
     s.upd.stopped.remove(&key);
@@ -403,6 +406,7 @@ fn install_as(s: &mut Store, offer: &catalogue::Offer, unseen: bool) {
     let mine = s.plugins.installed.iter().find(|p| p.id == id).map(|p| p.version.clone()).unwrap_or_default();
     let back = s.then(move |s: &mut Store, res: Result<plugins::Installed, String>| fetch_ended(s, &id, &key, &stop, res));
     run::on_thread(move || {
+        let offer = catalogue::freshest(offer);
         let res = if unseen {
             catalogue::fetch_update_unseen(&offer, &plugins::folders(), &fetching).and_then(|u| match u {
                 catalogue::Unseen::In(done) => Ok(*done),
@@ -428,15 +432,13 @@ fn fetch_ended(s: &mut Store, id: &str, key: &str, stop: &Stop, res: Result<plug
     s.dials.remove(key);
     match res {
         Ok(done) => {
-
             if let plugins::Background::NotRunning(why) = &done.background {
                 s.plugins.said.insert(id.to_string(), not_running(why));
             }
             let p = done.plugin;
             *s.plugins.glows.entry(p.id.clone()).or_insert(0) += 1;
             s.plugins.installed = plugins::installed();
-            s.plugins.standing = standing_of(&s.plugins.installed);
-
+            stand(&mut s.plugins);
             if !p.asks.is_empty() {
                 run::spawn(&["trindle-plugin", "ask", &p.id]);
             }
@@ -468,7 +470,6 @@ pub(super) fn removed(s: &mut Store, id: &str, done: Result<(), String>, read: b
             if read {
                 s.plugins.installed = plugins::installed();
             }
-
             if let Some(thing) = Thing::plugin(id).filter(|t| s.held.has(t)) {
                 let _ = s.held.release(&thing);
             }
@@ -498,41 +499,103 @@ pub(super) mod tests {
                      offers: vec![offer("org.example.One", "1.1"), offer("org.example.Two", "1.0")], ..PluginPage::default() }
     }
 
+    pub fn page_up_to_date() -> PluginPage {
+        PluginPage { loaded: true, installed: vec![mine("org.example.One", "1.0")], offers: vec![offer("org.example.One", "1.0")], ..PluginPage::default() }
+    }
+
     pub fn first_offer(p: &PluginPage) -> catalogue::Offer {
         p.offers[0].clone()
     }
 
     pub fn mine(id: &str, version: &str) -> Plugin {
         Plugin { id: id.into(), name: id.into(), version: version.into(), summary: String::new(), asks: Vec::new(),
-                 ring: None, fields: Vec::new(), background: None, listen: Vec::new(), shortcuts: Vec::new() }
+                 ring: None, float: None, fields: Vec::new(), background: None, listen: Vec::new(), shortcuts: Vec::new() }
+    }
+
+    fn a_store() -> Store {
+        let events = crate::toolkit::event::Loop::new();
+        Store::new(&events, events.post(|_: crate::store::Do| {}), None)
+    }
+
+    fn opened_with(args: &[&str]) -> Store {
+        let mut s = a_store();
+        let all: Vec<String> = std::iter::once("trindle-apps").chain(args.iter().copied()).map(String::from).collect();
+        s.apply(crate::store::opts::Opts::read(&all));
+        s
     }
 
     #[test]
-    fn the_where_plugins_come_from_card_is_only_the_information() {
+    fn the_plugin_asked_for_is_shown_on_its_own_card() {
+        let id = crate::common::own_hands::SCREEN_READER;
+        let mut s = opened_with(&["--plugin", id]);
+        assert!(s.view == crate::store::View::Plugins, "Apps opened somewhere else");
+        assert_eq!(s.plugin_spot(), None, "no card to go to before the catalogue is read");
+        s.plugins = PluginPage { loaded: true, offers: vec![offer(id, "1.0")], ..PluginPage::default() };
+        assert_eq!(s.plugin_spot().as_deref(), Some(format!("plugin:{id}").as_str()));
+        let card = card_of(&s.plugins, &HashMap::new(), false, &Held::default(), &update_page::UpdatesPage::default(), id);
+        assert!(card.buttons().iter().any(|(tip, _)| tip.starts_with("Install")), "its Install is ready on the card");
+        s.plugin_lit();
+        assert_eq!(s.plugin_spot(), None, "lit once");
+        assert_eq!(s.plugins.glows.get(id), Some(&1));
+    }
+
+    #[test]
+    fn a_plugin_id_from_outside_is_checked_and_an_unknown_one_is_said() {
+        for bad in ["", "../x", "a b", "a\nb", "-x", ".x", "a..b", &"a".repeat(101)] {
+            let s = opened_with(&["--plugin", bad]);
+            assert!(s.spot.plugin.is_none() && s.view != crate::store::View::Plugins, "{bad:?} was taken");
+            assert_eq!(s.top.as_ref().map(|t| t.0.as_str()), Some(t!("store-plugins-not-found")), "{bad:?}");
+        }
+        let mut s = opened_with(&["--plugin", "org.example.Nothing"]);
+        s.plugins = page_with_an_update();
+        unknown_asked(&mut s, false);
+        assert!(s.spot.plugin.is_some() && s.top.is_none(), "a catalogue that was not reached says nothing");
+        unknown_asked(&mut s, true);
+        assert!(s.spot.plugin.is_none());
+        assert_eq!(s.top.as_ref().map(|t| t.0.as_str()), Some(t!("store-plugins-not-found")));
+        let mut known = opened_with(&["--plugin", "org.example.Two"]);
+        known.plugins = page_with_an_update();
+        unknown_asked(&mut known, true);
+        assert!(known.spot.plugin.is_some() && known.top.is_none(), "an offered plugin is kept");
+    }
+
+    #[test]
+    fn plugins_in_sight_again_and_every_check_ask_the_catalogue_afresh() {
+        let events = crate::toolkit::event::Loop::new();
+        let mut s = Store::new(&events, events.post(|_: crate::store::Do| {}), None);
+        s.view = crate::store::View::Plugins;
+        let before = s.plugins.turn;
+        s.hidden = true;
+        s.back_in_sight();
+        assert_eq!(s.plugins.turn, before + 1);
+        s.view = crate::store::View::Home;
+        s.back_in_sight();
+        assert_eq!(s.plugins.turn, before + 1, "another page in sight asks nothing");
+        let code = crate::common::source::code(include_str!("update_page/check.rs"));
+        let check = code.split_once("pub fn check_all(").unwrap().1.split_once("\n}\n").unwrap().0;
+        let asked = check.find("plugin_page::opened(s);").expect("Check for updates asks the catalogue");
+        assert!(!check[..asked].trim_end().ends_with('{'), "asked by every press, not inside a condition");
+    }
+
+    #[test]
+    fn the_plugin_sources_card_is_there_only_when_the_list_was_refused() {
         let events = crate::toolkit::event::Loop::new();
         let asks = events.post(|_: crate::store::Do| {});
         let mut s = Store::new(&events, asks, None);
-        let said = places(&s).said();
-        assert_eq!(said, ["Where plugins come from", come_from()]);
-        assert!(come_from().contains("submit") && come_from().contains("tested") && !come_from().contains('\u{2014}'));
-        assert!(places(&s).buttons().is_empty(), "nothing to press");
+        assert!(places(&s).is_none(), "nothing wrong, nothing said");
         s.plugins.own_said = Some("Refused.".into());
-        assert_eq!(places(&s).said(), ["Where plugins come from", come_from(), "Refused.", &format!("button: {}", t!("common-more"))]);
-
-        let pressable = |s: &Store| places(s).buttons().iter().map(|b| b.0.clone()).collect::<Vec<_>>();
+        assert_eq!(places(&s).unwrap().said(), ["Plugin sources", "Refused.", &format!("button: {}", t!("common-more"))]);
+        let pressable = |s: &Store| places(s).unwrap().buttons().iter().map(|b| b.0.clone()).collect::<Vec<_>>();
         assert_eq!(pressable(&s), [t!("common-more")]);
         s.plugins.own_said = Some(catalogue::paused().into());
         assert_eq!(pressable(&s), [t!("common-more"), catalogue::start_again()]);
-
         fn parts(n: &Node<Msg>) -> usize {
             1 + n.items().iter().map(parts).sum::<usize>()
         }
         let only_words = |lines| parts(&words_card(t!("store-plugins-where"), lines));
-        s.plugins.own_said = None;
-        assert_eq!(parts(&places(&s)), only_words(vec![note(come_from())]), "the card has an icon or a row");
         s.plugins.own_said = Some("Refused.".into());
         let red = crate::store::pages::links::red_about("Refused.".into(), crate::plugins::help::LIST);
-        assert_eq!(parts(&places(&s)), only_words(vec![note(come_from()), red]), "the refused card has an icon or a row");
+        assert_eq!(parts(&places(&s).unwrap()), only_words(vec![red]), "the refused card has an icon or a row");
     }
 
     #[test]
@@ -551,12 +614,11 @@ pub(super) mod tests {
         have.asks = vec!["network".into()];
         let mut same = offer("a.b", "1.1");
         same.entry.permissions = vec!["network".into()];
-        assert_eq!(waiting_detail(&have, &same), "1.1 is ready. You have 1.0.");
+        assert_eq!(waiting_detail(&have, &same), "1.1 is ready. 1.0 is installed.");
         let mut more = offer("a.b", "1.1");
         more.entry.permissions = vec!["network".into(), "microphone".into(), "files".into()];
-        assert_eq!(waiting_detail(&have, &more), "You have version 1.0. Version 1.1 needs more permissions: your microphone and \
-                                                 your Documents, Downloads, Pictures, Music, Videos and Desktop folders. This update needs a new permission, so it's waiting for you to allow it.");
-
+        assert_eq!(waiting_detail(&have, &more), "Version 1.0 is installed. Version 1.1 needs more permissions: the microphone and \
+                                                 the Documents, Downloads, Pictures, Music, Videos and Desktop folders. The update needs a new permission, so it's waiting to be allowed.");
         let mut p = PluginPage::default();
         (p.installed, p.offers) = (vec![have.clone()], vec![same.clone()]);
         let card = card_of(&p, &HashMap::new(), false, &Held::default(), &update_page::UpdatesPage::default(), "a.b").said();
@@ -588,7 +650,7 @@ pub(super) mod tests {
         s.upd = upd;
         assert!(update_page::stopping::stopped(&mut s, "pl:org.example.One", &stop, false));
         let after = card_of(&p, &HashMap::new(), false, &Held::default(), &s.upd, "org.example.One").said();
-        assert!(after.contains(&"Stopped. Press Update to carry on.".to_string()), "{after:?}");
+        assert!(after.contains(&"Stopped. Press Update to continue.".to_string()), "{after:?}");
         assert!(!after.iter().any(|w| w.contains("download") || w.contains("failed")), "no red words: {after:?}");
     }
 
@@ -597,7 +659,7 @@ pub(super) mod tests {
         let mut p = PluginPage::default();
         assert!(headline(&p, None, &Held::default()).starts_with("Looking"));
         p.loaded = true;
-        assert_eq!(headline(&p, None, &Held::default()), "No plugins are installed, and none are available yet.");
+        assert_eq!(headline(&p, None, &Held::default()), "No plugins installed or available yet");
         p.offers = vec![offer("a.b", "1.0"), offer("c.d", "2.0")];
         assert_eq!(headline(&p, None, &Held::default()), "No plugins are installed yet. 2 are ready to install.");
         p.installed = vec![mine("a.b", "1.0")];
@@ -623,6 +685,24 @@ pub(super) mod tests {
             let mut pix = tiny_skia::Pixmap::new(420, 900).unwrap();
             ui.paint(&mut pix.as_mut(), 1.0);
         }
+    }
+
+    #[test]
+    fn a_card_says_why_a_plugin_goes_without_control() {
+        let mut all = mine("a.b", "1.0");
+        all.asks = vec!["network".into(), "control".into()];
+        let mut p = PluginPage { loaded: true, installed: vec![all], ..PluginPage::default() };
+        let said = |p: &PluginPage| card_of(p, &HashMap::new(), false, &Held::default(), &update_page::UpdatesPage::default(), "a.b").said().join("\n");
+        let settled = plugins::settled_words(2);
+        p.standing.insert("a.b".into(), (2, 2));
+        p.unlisted.insert("a.b".into(), "No list.".into());
+        assert!(said(&p).contains("No list.") && !said(&p).contains(&settled), "{}", said(&p));
+        p.standing.insert("a.b".into(), (2, 1));
+        assert!(said(&p).contains("No list.") && said(&p).contains("Only 1 of the 2"), "{}", said(&p));
+        p.standing.insert("a.b".into(), (2, 2));
+        assert!(stand(&mut p));
+        p.standing.insert("a.b".into(), (2, 2));
+        assert!(!said(&p).contains("No list.") && said(&p).contains(&settled), "{}", said(&p));
     }
 
     #[test]
@@ -676,7 +756,7 @@ pub(super) mod tests {
 
     #[test]
     fn what_it_asks_for_is_in_plain_words() {
-        assert_eq!(asks_line(&[]), "It asks for nothing.");
-        assert_eq!(asks_line(&["network".into(), "notifications".into()]), "What it asks for: the internet and notifications.");
+        assert_eq!(asks_line(&[]), "Asks for nothing");
+        assert_eq!(asks_line(&["network".into(), "notifications".into()]), "Asks for: the internet and notifications");
     }
 }

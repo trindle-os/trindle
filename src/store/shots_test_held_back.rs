@@ -1,4 +1,4 @@
-//! Tests: held back.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -6,20 +6,16 @@ use super::*;
 #[test]
 fn apps_reads_ahead_once_in_sight_again_on_a_change_and_never_out_of_sight() {
     let mut s = store();
-
     s.hidden = true;
     assert!(!s.preload());
     s.apps_changed();
     assert_eq!((s.ahead.done, s.ahead.stale, s.ahead.count), (false, false, 0));
-
     s.back_in_sight();
     s.preload();
     s.preload();
     assert_eq!((s.ahead.done, s.ahead.count), (true, 1));
-
     s.apps_changed();
     assert_eq!(s.ahead.count, 2);
-
     s.hidden = true;
     s.apps_changed();
     s.apps_changed();
@@ -28,18 +24,15 @@ fn apps_reads_ahead_once_in_sight_again_on_a_change_and_never_out_of_sight() {
     assert_eq!((s.ahead.count, s.ahead.stale, s.hidden), (3, false, false));
     s.back_in_sight();
     assert_eq!(s.ahead.count, 3, "nothing changed, so nothing is read");
-
     let watched = folders_that_change();
     for end in ["flatpak", "flatpak/app", "flatpak/overrides"] {
         assert_eq!(watched.iter().filter(|f| f.ends_with(end)).count(), 2, "{end}: {watched:?}");
     }
     assert!(watched.contains(&boxed::folders()) && watched.contains(&crate::plugins::folders()));
-
     let source = crate::common::source::code(include_str!("launch.rs"));
     let watch = source.split_once("fn watch_what_is_installed(").unwrap().1.split_once("\n}\n").unwrap().0;
     assert!(watch.contains("events.watch(") && !watch.contains(".every("));
     assert!(source.contains("if shown.window.seen() {\n                shown.change_if(Store::preload);"));
-
     let ahead = crate::common::source::code(include_str!("reading.rs"));
     let ahead = ahead.split_once("fn read_ahead(").unwrap().1.split_once("\n    }\n").unwrap().0;
     for read in ["pages::installed::installed_opened(self)", "plugin_page::opened_by_itself(self)", "pages::sources_page::sources_opened(self)", "h.preload()"] {
@@ -110,12 +103,10 @@ fn an_installed_row_held_back_has_release_where_its_update_was() {
         assert!(said.iter().any(|w| w.ends_with("1 has an update waiting.")), "{across}: {said:?}");
         let buttons = s.whole(settings()).buttons();
         assert!(buttons.contains(&("Allow updates for Notes".to_string(), true)) && !buttons.iter().any(|(tip, _)| tip == "Update Notes"), "{across}: {buttons:?}");
-
         s.updatable.clear();
         s.upd = update_page::made_up(&[], 0, false, &[], &[], &[]);
         assert_eq!(named(&places(&mut s, across), &["hold:"]), [("hold:up:app:org.example.App1".to_string(), update)], "{across}");
         assert!(words(&mut s).iter().any(|w| w.ends_with("version 46.1 \u{00b7} held back")), "{across}: {:?}", words(&mut s));
-
         s.other = Some(crate::common::updating::Who::Ring);
         assert!(s.whole(settings()).buttons().contains(&("Allow updates for Notes".to_string(), false)));
     }
@@ -140,7 +131,6 @@ fn an_app_s_page_held_back_has_release_where_update_would_be() {
         let buttons = s.whole(settings()).buttons();
         assert!(buttons.contains(&("Allow updates".to_string(), true)) && buttons.contains(&("Open".to_string(), true)), "{across}: {buttons:?}");
         assert!(!buttons.iter().any(|(tip, _)| tip == "Update"), "{across}: {buttons:?}");
-
         s.updatable.clear();
         s.upd = update_page::made_up(&[], 0, false, &[], &[], &[]);
         assert!(words(&mut s).iter().any(|w| w == "Installed, updates held back at version 3.2.1"), "{across}");
@@ -171,4 +161,24 @@ fn a_plugin_held_back_has_release_where_its_update_was() {
         let buttons = s.whole(settings()).buttons();
         assert!(buttons.contains(&("Allow updates for Weather".to_string(), true)) && !buttons.iter().any(|(tip, _)| tip.starts_with("Update to")), "{across}: {buttons:?}");
     }
+}
+
+#[test]
+fn reading_what_is_installed_again_leaves_the_page_as_it_was_until_the_new_is_read() {
+    let mut s = stocked();
+    s.owned = pages::made_up::installed(Some(owned(3)), 0, "");
+    let (apps, before) = (s.installed.clone(), pages::made_up::shown(&s.owned));
+    assert_eq!(before, (Some(3), true));
+    pages::installed::installed_opened(&mut s);
+    assert_eq!(s.installed, apps, "the apps known stay");
+    assert_eq!(pages::made_up::shown(&s.owned), before, "the rows shown and the programs from .deb files stay");
+}
+
+#[test]
+fn coming_back_into_sight_says_whether_the_window_was_hidden() {
+    let mut s = store();
+    s.hidden = true;
+    assert!(s.back_in_sight(), "hidden: the window must be shown again");
+    assert!(!s.hidden);
+    assert!(!s.back_in_sight(), "in sight already: nothing to show");
 }

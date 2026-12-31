@@ -10,6 +10,10 @@ impl Host for Trindle {
         super::tip::chosen()
     }
 
+    fn version(&self) -> Option<String> {
+        super::version::corner()
+    }
+
     fn moving(&self) -> bool {
         super::graphics::moving()
     }
@@ -76,18 +80,12 @@ mod tests {
     fn named_presses() {
         use crate::common::person_only::STOP;
         let stop = || persons_own(STOP);
-
         assert!(with_named(true, Some(7), || with_press(Some(7), stop)), "the person's own press was refused");
-
         assert!(!with_named(true, Some(7), || with_press(Some(8), stop)), "a press the compositor never named did the act");
-
         assert!(!with_named(true, Some(7), stop));
-
         assert!(with_named(false, None, || with_press(Some(7), stop)), "under a compositor that names no presses, the person's own press was refused");
         assert!(with_named(false, None, stop));
-
         assert!(!with_named(true, None, || with_press(Some(7), stop)), "a press the compositor offered to name, and did not, did the act");
-
         assert!(!with_named(true, None, || by_reader(stop)), "a press asked over the accessibility bus did the act, with the screen reader not switched on by the person");
         assert!(!with_named(true, Some(7), || by_reader(stop)));
     }
@@ -100,32 +98,26 @@ mod tests {
         crate::common::own_helpers::kept_at(&dir.join("own-helpers"), || {
             use crate::common::own_helpers::Helper;
             use crate::common::own_helpers_set::switch;
-
             switch(Helper::Reader, true, false).unwrap();
             assert!(!with_named(true, None, || by_reader(stop)), "a screen reader switched on by a made-up press did the act");
-
             switch(Helper::Keyboard, true, true).unwrap();
             assert!(!with_named(true, None, || by_reader(stop)));
-
             switch(Helper::Reader, true, true).unwrap();
             assert!(with_named(true, None, || by_reader(stop)) && with_named(false, None, || by_reader(stop)), "a screen reader the person switched on was shut out");
             assert!(!with_named(true, None, stop));
             for (act, _, _) in ACTS {
                 assert!(with_named(true, None, || by_reader(|| persons_own(act))), "{act}");
             }
-
             switch(Helper::Reader, false, false).unwrap();
             assert!(!with_named(true, None, || by_reader(stop)), "a screen reader switched off did the act");
         });
         let _ = std::fs::remove_dir_all(&dir);
-
         assert!(with_named(false, None, || by_reader(stop)));
         assert!(!with_named(true, None, stop));
     }
 
     fn every_act_on_the_list() {
         use crate::common::person_only::ACTS;
-
         for (act, _, _) in ACTS {
             assert!(!with_named(true, Some(7), || with_press(Some(8), || persons_own(act))), "{act}");
             assert!(with_named(true, Some(7), || with_press(Some(7), || persons_own(act))), "{act}");
@@ -134,7 +126,6 @@ mod tests {
     }
 
     fn questions_only_the_person_may_answer() {
-
         use crate::common::person_only::{ASKED_BY_NAME, ASKED_BY_TRINDLE, PANELS_BY_NAME, WINDOWS};
         let dir = std::env::temp_dir().join(format!("trindle-window-asks-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -144,7 +135,6 @@ mod tests {
             assert!(!with_named(true, None, || reader_may_ask(name)), "the accessibility bus was let press in {name}, with the screen reader not switched on by the person");
             assert!(with_named(false, None, || reader_may_ask(name)), "{name}: under a compositor that names no presses it is left as it was");
         }
-
         for name in ["org.trindle.Settings", "org.example.Notes", "", PANELS_BY_NAME[0]] {
             assert!(with_named(true, None, || reader_may_ask(name)), "{name}");
         }
@@ -161,12 +151,10 @@ mod tests {
     }
 
     fn the_one_place_the_bus_asks_and_the_newest_presses() {
-
         let ui = std::fs::read_to_string(crate::common::source::toolkit_root().join("src/ui/shown.rs")).unwrap();
         let ui = crate::common::source::code(Box::leak(ui.into_boxed_str()));
         assert!(ui.contains("if !super::window::reader_may_ask(&name) {") && ui.matches("super::window::by_reader(").count() == 1 && ui.matches(".ui.act(&req)").count() == 1,
                 "what the accessibility bus asks is no longer done in one place, behind both rules");
-
         let mut seen = crate::common::own_press::Seen::default();
         (0..1000).for_each(|serial| seen.note(serial));
         assert!(seen.has(999) && !seen.has(0));

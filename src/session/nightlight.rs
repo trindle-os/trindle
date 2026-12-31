@@ -1,4 +1,11 @@
 // Origin: the colour and sun sums follow wlsunset (MIT, Copyright 2020 Kenny Levinsen). Licence text: THIRD-PARTY.txt.
+//! trindle-nightlight: warms the screens in the evening and cools them in the morning.
+//!
+//! When it quits, the desktop puts each screen's
+//! own colours back, so switching night light off is just stopping it.
+//!
+//! Sunset and sunrise come from a rough place worked out from the time zone,
+//! so nothing asks where the computer is. The colour and sun sums are wlsunset's.
 
 use std::cell::RefCell;
 use std::f64::consts::PI;
@@ -19,7 +26,6 @@ use crate::common::run::spawn;
 use crate::toolkit::event::{Flow, Loop};
 
 const DAYTIME: u32 = 6500;
-
 pub const WARMEST: u32 = 3000;
 pub const LEAST_WARM: u32 = 5500;
 const DEFAULT_WARMTH: u32 = 4000;
@@ -31,7 +37,6 @@ pub const WHEN: &str = "nightlight_when";
 pub const FROM: &str = "nightlight_from";
 pub const TO: &str = "nightlight_to";
 pub const WARMTH: &str = "nightlight_warmth";
-
 pub const BY_SUN: &str = "sun";
 pub const BY_TIMES: &str = "times";
 
@@ -84,7 +89,6 @@ fn place_for(zone: &str, tabs: &str, links: &str) -> Option<(f64, f64)> {
             .and_then(coordinates)
     };
     find(zone).or_else(|| {
-
         let target = links.lines().find_map(|l| match l.split_whitespace().collect::<Vec<_>>()[..] {
             ["L", target, alias] if alias == zone => Some(target),
             _ => None,
@@ -119,7 +123,6 @@ pub struct Choice {
 }
 
 impl Choice {
-
     fn saved() -> Choice {
         if setting(ON) != "on" {
             return Choice::default();
@@ -136,9 +139,7 @@ impl Choice {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum When {
-
     Sun(f64, f64),
-
     Times(i64, i64),
 }
 
@@ -162,11 +163,8 @@ fn plan(choice: &Choice, place: impl FnOnce() -> Option<(f64, f64)>) -> Option<P
 }
 
 const FADE: i64 = 10 * 60;
-
 const STEP_KELVIN: i64 = 10;
-
 const LOOK_AGAIN: i64 = 60;
-
 const TWILIGHT: f64 = -6.0;
 const DAYLIGHT: f64 = 3.0;
 
@@ -181,7 +179,6 @@ struct Stops {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Day {
     Normal(Stops),
-
     NoSunset,
     NoSunrise,
 }
@@ -197,7 +194,6 @@ fn today(plan: &Plan, now: i64, utc_offset: i64) -> Day {
             Day::Normal(Stops { dawn: day + morning - FADE, sunrise: day + morning,
                                 sunset: day + evening, night: day + evening + FADE })
         }
-
         When::Sun(lat, lon) => sun_day(start_of_day(now, (-lon * 240.0) as i64), lat),
     }
 }
@@ -211,14 +207,12 @@ fn sun_day(day: i64, latitude: f64) -> Day {
     let decl = 0.006918 - 0.399912 * orbit.cos() + 0.070257 * orbit.sin() - 0.006758 * (2.0 * orbit).cos()
         + 0.000907 * (2.0 * orbit).sin() - 0.002697 * (3.0 * orbit).cos() + 0.00148 * (3.0 * orbit).sin();
     let lat = latitude.to_radians();
-
     let hour_angle = |height: f64| {
         let zenith = (90.833 - height).to_radians();
         (zenith.cos() / (lat.cos() * decl.cos()) - lat.tan() * decl.tan()).acos().abs()
     };
     let (twilight, daylight) = (hour_angle(TWILIGHT), hour_angle(DAYLIGHT));
     if twilight.is_nan() || daylight.is_nan() {
-
         return if (lat >= 0.0) == (decl >= 0.0) { Day::NoSunset } else { Day::NoSunrise };
     }
     let at = |angle: f64| day + ((4.0 * PI + angle * 4.0 - eqtime) * 60.0).to_degrees() as i64;
@@ -234,7 +228,6 @@ fn date(seconds: i64) -> (i64, i64) {
     let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
     let mp = (5 * doy + 2) / 153;
     let year = yoe + era * 400 + i64::from(mp >= 10);
-
     let y = year - 1;
     let (era, yoe) = (y.div_euclid(400), y.rem_euclid(400));
     let new_year = era * 146_097 + yoe * 365 + yoe / 4 - yoe / 100 + 306 - 719_468;
@@ -326,7 +319,6 @@ fn whitepoint(temp: u32) -> (f64, f64, f64) {
         filament(t.max(1667.0))
     };
     let z = 1.0 - x - y;
-
     let c = |v: f64| v.clamp(0.0, 1.0).powf(1.0 / 2.2);
     let (r, g, b) = (c(3.2404542 * x - 1.5371385 * y - 0.4985314 * z),
                      c(-0.9692660 * x + 1.8760108 * y + 0.0415560 * z),
@@ -355,7 +347,6 @@ fn earlier() -> Vec<u32> {
 
 fn started(pid: u32) -> Option<(u64, u32)> {
     let stat = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()?;
-
     let ticks = stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()?;
     Some((ticks, pid))
 }
@@ -369,9 +360,7 @@ fn started_as_us(pid: u32) -> bool {
 fn stop_running() {
     let pids = earlier();
     for pid in &pids {
-        // SAFETY: a signal to a process of this account just checked to be a
-
-        unsafe { libc::kill(*pid as i32, libc::SIGTERM) };
+        crate::common::run::signal_found(*pid as i32, libc::SIGTERM);
     }
     for _ in 0..40 {
         if !pids.iter().any(|p| started_as_us(*p)) {
@@ -394,18 +383,15 @@ fn utc_offset() -> i64 {
 }
 
 struct Screen {
-
     name: u32,
     output: wl_output::WlOutput,
     control: Option<TrindleNightV1>,
-
     shown: Option<u32>,
 }
 
 struct State {
     manager: TrindleNightManagerV1,
     screens: Vec<Screen>,
-
     kelvin: u32,
 }
 
@@ -441,7 +427,6 @@ impl State {
 }
 
 pub fn main(_args: Vec<String>) -> i32 {
-
     stop_running();
     let Some(plan) = plan(&Choice::saved(), place) else { return 0 };
 
@@ -463,14 +448,12 @@ pub fn main(_args: Vec<String>) -> i32 {
         ml.quit();
         Flow::Stop
     });
-
     let st = state.clone();
     crate::common::renewed::watch(&events, "trindle-nightlight", move || {
         st.try_borrow().is_ok_and(|s| unwarmed(s.kelvin)).then_some(crate::common::renewed::Renew::InPlace)
     });
     let _ = conn.flush();
     events.run();
-
     for screen in state.borrow_mut().screens.drain(..) {
         if let Some(c) = screen.control {
             c.destroy();
@@ -492,7 +475,7 @@ fn first_state(plan: &Plan, globals: &GlobalList, queue: &mut EventQueue<State>,
             state.add(globals.registry(), g.name, g.version, qh);
         }
     }
-
+    // Any screen held by another program says so now, before the first colour.
     let _ = queue.roundtrip(&mut state);
     Some(state)
 }
@@ -515,7 +498,6 @@ impl Dispatch<TrindleNightV1, u32> for State {
     fn event(state: &mut Self, control: &TrindleNightV1, event: trindle_night_v1::Event, name: &u32,
              _: &Connection, _: &QueueHandle<Self>) {
         let Some(screen) = state.screens.iter_mut().find(|s| s.name == *name) else { return };
-
         let trindle_night_v1::Event::Refused { .. } = event;
         eprintln!("trindle-nightlight: a screen's colours cannot be changed");
         control.destroy();
@@ -526,7 +508,6 @@ impl Dispatch<TrindleNightV1, u32> for State {
 impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
     fn event(state: &mut Self, registry: &wl_registry::WlRegistry, event: wl_registry::Event, _: &GlobalListContents,
              _: &Connection, qh: &QueueHandle<Self>) {
-
         match event {
             wl_registry::Event::Global { name, interface, version } if interface == "wl_output" => {
                 state.add(registry, name, version, qh);
@@ -578,7 +559,6 @@ mod tests {
                    Plan { warm: 4000, when: When::Sun(london.unwrap().0, london.unwrap().1) });
         assert_eq!(plan(&choice(true, false, "21:30", "06:00", "3500"), || Some((51.5, -0.12))).unwrap(),
                    Plan { warm: 3500, when: When::Times(6 * 3600, 21 * 3600 + 1800) });
-
         assert_eq!(plan(&choice(true, true, "03:00", "", "100"), || None).unwrap(),
                    Plan { warm: 3000, when: When::Times(7 * 3600, 20 * 3600) });
     }
@@ -593,7 +573,6 @@ mod tests {
     #[test]
     fn knows_the_date() {
         assert_eq!(date(0), (1970, 0));
-
         assert_eq!(date(1_709_251_200), (2024, 60));
         assert_eq!(date(1_767_139_200 + 3600), (2025, 364));
     }
@@ -601,7 +580,6 @@ mod tests {
     #[test]
     fn warms_between_the_set_times() {
         let plan = Plan { warm: 4000, when: When::Times(7 * 3600, 20 * 3600) };
-
         let midnight = 1_750_464_000 - 3600;
         let at = |h: i64, m: i64| {
             let now = midnight + h * 3600 + m * 60;
@@ -616,7 +594,6 @@ mod tests {
         assert_eq!(at(20, 5), 5250);
         assert_eq!(at(20, 10), 4000);
         assert_eq!(at(23, 59), 4000);
-
         let now = midnight + 20 * 3600 + 60;
         assert_eq!(wait(&plan, &today(&plan, now, 3600), now), 600 * 10 / 2500);
         let now = midnight + 19 * 3600 + 59 * 60 + 30;
@@ -625,7 +602,6 @@ mod tests {
 
     #[test]
     fn night_light_renews_by_day_at_every_warmth_and_never_while_the_screens_are_warm() {
-
         let midnight = 1_750_464_000 - 3600;
         let (mut by_day, mut warm) = (0, 0);
         for warmth in (WARMEST..=LEAST_WARM).step_by(50) {
@@ -646,7 +622,6 @@ mod tests {
             }
         }
         assert!(by_day > 0 && warm > 0);
-
         let noon = 1_750_507_200;
         let north = Plan { warm: 4000, when: When::Sun(78.2, 15.6) };
         assert!(unwarmed(kelvin(&north, &today(&north, noon, 3600), noon)));
@@ -655,7 +630,6 @@ mod tests {
 
     #[test]
     fn follows_the_sun() {
-
         let plan = Plan { warm: 4000, when: When::Sun(51.5, -0.13) };
         let noon = 1_750_507_200;
         let Day::Normal(s) = today(&plan, noon, 3600) else { panic!("London has nights") };
@@ -667,7 +641,6 @@ mod tests {
         assert_eq!(kelvin(&plan, &today(&plan, noon, 3600), noon), 6500);
         let midnight = noon + 12 * 3600 - 3600;
         assert_eq!(kelvin(&plan, &today(&plan, midnight, 3600), midnight), 4000);
-
         assert_eq!(today(&Plan { warm: 4000, when: When::Sun(78.2, 15.6) }, noon, 3600), Day::NoSunset);
         assert_eq!(today(&Plan { warm: 4000, when: When::Sun(78.2, 15.6) }, noon - 182 * 86_400, 3600), Day::NoSunrise);
     }
@@ -679,9 +652,7 @@ mod tests {
             let (r, g, b) = whitepoint(t);
             assert!(r == 1.0 && g < 1.0 && b < g, "{t}: {r} {g} {b}");
         }
-
         assert!(whitepoint(3000).2 < whitepoint(4000).2 && whitepoint(4000).2 < whitepoint(5500).2);
-
         for (t, g, b) in [(3000, 0.716621, 0.426973), (3500, 0.780462, 0.530576), (4000, 0.836038, 0.626376),
                           (5500, 0.950514, 0.874692)] {
             let (r, gg, bb) = whitepoint(t);
@@ -694,10 +665,8 @@ mod tests {
         assert_eq!(shares(6500), [65535; 3]);
         let [r, g, b] = shares(3000);
         assert_eq!(r, 65535);
-
         assert!((i32::from(g) - (0.716621 * 65535.0) as i32).abs() <= 1, "{g}");
         assert!((i32::from(b) - (0.426973 * 65535.0) as i32).abs() <= 1, "{b}");
-
         assert!(shares(3000)[2] < shares(4000)[2] && shares(4000)[2] < shares(5500)[2]);
         assert!(shares(3000).iter().all(|&v| v > u16::MAX / 10));
     }

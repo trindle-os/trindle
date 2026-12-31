@@ -1,0 +1,3 @@
+# A finger on the reader unlocks the screen beside the typed password, never in its place.
+auth required pam_fprintd.so max-tries=3 timeout=30
+account include login

@@ -1,6 +1,4 @@
-//! A made-up mouse (wlr-virtual-pointer-unstable-v1), for steering this
-//! computer from somewhere else: a plugin in its box once the person has
-//! allowed it "control", or a program outside every box.
+//! A made-up mouse (wlr-virtual-pointer-unstable-v1), for steering this computer from somewhere else.
 
 use std::sync::Mutex;
 
@@ -17,12 +15,9 @@ const VERSION: u32 = 2;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum PointerAction {
-
     Motion { time: u32, dx: f64, dy: f64 },
-
     MotionAbsolute { time: u32, x: f64, y: f64 },
     Button { time: u32, button: u32, pressed: bool },
-
     Axis { time: u32, source: AxisSource, amount: [f64; 2], v120: [Option<f64>; 2], stopped: [bool; 2] },
 }
 
@@ -48,7 +43,6 @@ struct Pending {
 }
 
 impl VirtualPointerManagerState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> Self
     where
         D: GlobalDispatch<ZwlrVirtualPointerManagerV1, Filtered> + 'static,
@@ -92,7 +86,6 @@ where
         _dh: &DisplayHandle,
         data_init: &mut DataInit<'_, D>,
     ) {
-
         match request {
             zwlr_virtual_pointer_manager_v1::Request::CreateVirtualPointer { id, .. }
             | zwlr_virtual_pointer_manager_v1::Request::CreateVirtualPointerWithOutput { id, .. } => {
@@ -263,7 +256,6 @@ mod tests {
         let (server_end, client_end) = UnixStream::pair().unwrap();
         display.handle().insert_client(server_end, Arc::new(Allowed(allowed))).unwrap();
         let conn = Connection::from_socket(client_end).unwrap();
-
         let c = conn.clone();
         let asked = std::thread::spawn(move || registry_queue_init::<Seen>(&c));
         let mut done = None;
@@ -274,7 +266,7 @@ mod tests {
                 done = Some(asked.join().unwrap().unwrap());
                 break;
             }
-            std::thread::sleep(std::time::Duration::from_millis(5));
+            crate::test_clock::let_pass(5);
         }
         let (globals, queue) = done.expect("the registry answered");
         let names = globals.contents().clone_list().into_iter().map(|g| g.interface).collect();

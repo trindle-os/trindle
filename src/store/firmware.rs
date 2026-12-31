@@ -1,6 +1,4 @@
-//! Firmware: the computer's own BIOS and its parts' (docks, touchpads, disks),
-//! from fwupd and the Linux Vendor Firmware Service. Listing needs no
-//! password; putting one in goes through trindle-admin.
+//! Firmware.
 
 use serde::Deserialize;
 
@@ -8,12 +6,10 @@ use crate::common::run::{self, capture};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Firmware {
-
     pub id: String,
     pub name: String,
     pub current: String,
     pub newest: String,
-
     pub size: u64,
 }
 
@@ -46,13 +42,11 @@ struct Release {
 }
 
 pub fn parse_updates(json: &str) -> Vec<Firmware> {
-
     let Some(start) = json.find('{') else { return Vec::new() };
     let Ok(answer) = serde_json::from_str::<Answer>(&json[start..]) else { return Vec::new() };
     answer.devices.into_iter().filter(|d| crate::admin::valid_device_id(&d.id)).filter_map(|d| {
         let first = d.releases.first()?;
         let (newest, size) = (first.version.clone(), first.size);
-
         let name = if d.vendor.is_empty() || d.name.to_lowercase().starts_with(&d.vendor.to_lowercase()) {
             d.name
         } else {
@@ -74,10 +68,8 @@ struct Remote {
     kind: String,
     #[serde(rename = "Enabled", default)]
     enabled: bool,
-
     #[serde(rename = "Mtime", default)]
     fetched: i64,
-
     #[serde(rename = "RefreshInterval", default)]
     every: i64,
 }
@@ -95,9 +87,12 @@ pub fn waiting(done: impl FnOnce(Vec<Firmware>) + 'static) {
         crate::common::run::soon(move || done(Vec::new()));
         return;
     }
-
     capture(&["fwupdmgr", "get-updates", "--json", "--no-authenticate"], None,
-            move |_, out, _| done(parse_updates(&out)));
+            move |_, out, _| {
+                let list = parse_updates(&out);
+                crate::common::admin_words::remember_devices(list.iter().map(|f| (f.id.clone(), f.name.clone())).collect());
+                done(list);
+            });
 }
 
 pub fn refresh_if_stale(then: impl FnOnce() + 'static) {
@@ -188,7 +183,6 @@ mod tests {
         assert!(!stale(&remotes(now - day, true, "download"), now));
         assert!(stale(&remotes(now - 3 * day, true, "download"), now));
         assert!(stale(&remotes(-1, true, "download"), now));
-
         assert!(!stale(&remotes(-1, false, "download"), now));
         assert!(!stale(&remotes(-1, true, "directory"), now));
         assert!(!stale("", now));

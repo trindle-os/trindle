@@ -9,36 +9,30 @@ settings-network-rfkill-hard = { $radio }, bilgisayardaki bir anahtar ya da tuş
 # SAFETY: needs a human review before it ships
 settings-network-rfkill-refused = { $radio } sistem tarafından engelleniyor ve Trindle engeli kaldıramadı.
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = Bu parola kabul edilmedi. Yeniden deneyin.
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = Bu ağ için kayıtlı parola kabul edilmedi. Ağı unutmak için çöp kutusu düğmesini kullanın, sonra yeniden katılın.
+settings-network-join-password-kept = Kayıtlı parola kabul edilmedi. Ağı kaldırın, sonra yeniden katılın.
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle bu ağı bulamadı. Adını ve menzilde olup olmadığını denetleyin.
+settings-network-join-not-found = Trindle ağı bulamadı. Adını ve menzilde olup olmadığını denetleyin.
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = Bu bilgisayar ağa katıldı ama adres alamadı. Yeniden deneyin ya da yönlendiriciyi yeniden başlatın.
+settings-network-join-no-address = Ağa katılındı ama adres alınamadı. Yeniden deneyin ya da yönlendiriciyi yeniden başlatın.
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = Bu bilgisayar ağa katılamadı. Yönlendiriciye yaklaşın, sonra yeniden deneyin.
+settings-network-join-failed = Ağa katılınamadı. Yönlendiriciye yaklaşın, sonra yeniden deneyin.
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = Bu bir Wi-Fi parolası olamaz. Denetleyin, sonra yeniden deneyin.
+settings-network-bad-password = Parola Wi-Fi için kullanılamaz. Denetleyin, sonra yeniden deneyin.
 
 # Said in red when joining a network failed for no known reason.
-# SAFETY: needs a human review before it ships
-settings-network-join-refused = Ağa katılınamadı.
+settings-network-join-refused = Ağa katılınamadı. Yeniden deneyin.
 
 # Small line of a shared folder: who may open it with a password.
-settings-network-access-open = parolanızla açılır
+settings-network-access-open = parolayla açılır
 
 # Small line of a shared folder: who may open and change it with a password.
-settings-network-access-change = parolanızla açılır ve değiştirilir
+settings-network-access-change = parolayla açılır ve değiştirilir
 
 # Small line of a shared folder: anyone on the local network may open it.
 settings-network-access-guests-open = yakındaki herkes açabilir
@@ -106,7 +100,7 @@ settings-network-top-wifi =
 settings-network-top-cable = Kabloyla bağlı.
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi kapalı, bu yüzden bu bilgisayar bağlı değil.
+settings-network-top-wifi-off = Wi-Fi kapalı.
 
 # Headline of the page when not connected.
 settings-network-top-none = Bağlı değil. Aşağıdan bir ağ seçin.
@@ -124,10 +118,7 @@ settings-network-the-bus = Sistem veri yolu
 settings-network-title = Ağ
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi kablosuz internet ethernet kablolu parola bağlan güvenlik duvarı paylaşım paylaş yazıcı klasör
-
-# Help text at the top of the page.
-settings-network-help = Wi-Fi'yi açın ya da kapatın, bir ağa katılın, artık istemediğiniz bir ağı unutun ya da diğer bilgisayarların bağlanmasına izin verin.
+settings-network-keywords = wifi wi-fi kablosuz internet ethernet kablolu parola bağlan güvenlik duvarı paylaşım paylaş yazıcı klasör vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -138,17 +129,17 @@ settings-network-signal-from =
        *[other] { $name } ağından zayıf sinyal.
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi için daha yeni bir Linux gerekir.
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Wi-Fi çipi için henüz sürücü yok.
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = Bu bilgisayarda çalışan bir Wi-Fi yok.
+settings-network-no-wifi = Çalışan Wi-Fi yok.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = Kapalı. Bir ağa katılmak için açın.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = Açık ama bir ağa bağlı değil.
+settings-network-wifi-idle = Bir ağa bağlı değil
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Wi-Fi kullan
@@ -159,12 +150,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi ve kablo
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi, bu bilgisayarı kablo olmadan bir ağa bağlar. Kapatırsanız ağ aramayı bırakır ve biraz pil tasarrufu sağlar. Adını gizleyen bir ağ, menzildeki ağlar listesinde hiç görünmez. Böyle bir ağa katılmak için adını büyük harfler dahil tam olarak yazın. Bazı Wi-Fi yongaları, Trindle'ın kullandığı Linux sürümünde henüz bulunmayan bir sürücü ister. Bunlar için daha yeni bir Linux sürümü gerekir. Ağ kablosunun kendi satırı vardır; orada bağlanmak ya da bağlantıyı kesmek için bir düğme bulunur.
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = Diğer bilgisayarların bağlanmasına izin ver
+settings-network-share-switch = Diğer bilgisayarlardan bağlantılar
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = Paylaşılan klasörler aranıyor…
@@ -175,25 +162,17 @@ settings-network-share-unreadable = Paylaşılan klasörler okunamadı
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = Henüz erişilemiyor
 
-# Small line under it.
-settings-network-not-reachable-sub = Paylaşım kapalıyken diğer bilgisayarlar bunları açamaz.
-
 # Line in the Sharing card when no folder is shared.
 settings-network-no-shared = Paylaşılan klasör yok
 
 # Heading of the Sharing card.
 settings-network-sharing = Paylaşım
 
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = Diğer bilgisayarların bağlanmasına izin ver kapalıyken, ağdaki diğer bilgisayarlar bu bilgisayara ancak bu bilgisayar onlarla önce bağlantı kurduysa ulaşabilir. Böylece aynı Wi-Fi'deki kimse içeri girmeye çalışamaz. Evdeki diğer bilgisayarlarla bir klasör ya da yazıcı paylaşmak için bunu açın. Bir klasörü paylaşmak için Folders'ta ona sağ tıklayıp Ağda paylaş'ı seçin. Paylaşılan her klasör, kimin ne yapabileceğini gösterir. Parolanızla: paylaşım parolanızı bilen başkaları dosyaları açabilir ya da açıp değiştirebilir. Evdeki herkes: ağdaki herkes dosyaları parola olmadan açabilir ya da açıp değiştirebilir. Anahtar kapalıyken evdeki diğer bilgisayarlar bunların hiçbirini açamaz.
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = Durduruluyor…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = Parolanız bekleniyor…
+settings-network-waiting = Parola bekleniyor…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -204,10 +183,10 @@ settings-network-sharing-allowed = Paylaşım açık
 settings-network-kept-out = Engellendi
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Wi-Fi açılamadı.
+settings-network-on-failed = Wi-Fi açılamadı. Yeniden deneyin.
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Wi-Fi kapatılamadı.
+settings-network-off-failed = Wi-Fi kapatılamadı. Yeniden deneyin.
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = Ethernet
@@ -229,10 +208,6 @@ settings-network-none-in-range = Menzilde ağ yok
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = Menzildeki ağlar
 
-# Help text (i button) of the Networks in range card.
-# SAFETY: needs a human review before it ships
-settings-network-in-range-about = Bu bilgisayarın algılayabildiği her Wi-Fi ağı. Sayfayı açtığınızda önce kullandığınız ağ, sonra kayıtlı ağlar, sonra kalanlar sinyal gücüne göre sıralanır. Sayfa açıkken sıra değişmez. Bir ağa katılmak için oka basın. Korumalı bir ağ ilk seferinde parolasını ister. Çöp kutusu düğmesi kayıtlı bir ağı ve parolasını unutturur. Açık bir ağ şifreli değildir, bu yüzden yakındaki kişiler üzerinden gönderdiklerinizi görebilir.
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = Menzildeki ağları görmek için Wi-Fi'yi açın.
 
@@ -251,12 +226,10 @@ settings-network-open = Açık, şifresiz
 settings-network-speed = { $n } Mb/sn
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = Bu ağı unut
+settings-network-forget = Ağı kaldır
 
 # Said in red when a saved network could not be forgotten.
-# SAFETY: needs a human review before it ships
-settings-network-forget-failed = Ağ unutulamadı.
+settings-network-forget-failed = Ağ kaldırılamadı. Yeniden deneyin.
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -278,14 +251,13 @@ settings-network-joining = Katılınıyor…
 settings-network-password-short = Wi-Fi parolaları en az 8 karakter olmalıdır.
 
 # Heading of the line for joining a hidden network, and tip of its button.
-settings-network-hidden = Gizli bir ağa katıl
+settings-network-hidden = Gizli ağa katıl
 
 # Placeholder of the box where a hidden network's name is typed.
 settings-network-hidden-name = Ağ adı
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = Parola, varsa
+settings-network-hidden-password = Parola (isteğe bağlı)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = Ağın adını yazın.
@@ -295,27 +267,25 @@ settings-network-joined = Katılındı
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
 # SAFETY: needs a human review before it ships
-settings-network-kept-anyway = { $words } Ağ yine de kaydedildi. Yeniden katılmadan önce çöp kutusu düğmesiyle unutun.
+settings-network-kept-anyway = { $words } Ağ yine de kaydedildi. Yeniden katılmadan önce kaldırın.
 
 # Said in red when a network would not disconnect.
-# SAFETY: needs a human review before it ships
-settings-network-disconnect-failed = Bağlantı kesilemedi.
-
+settings-network-disconnect-failed = Bağlantı kesilemedi. Yeniden deneyin.
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = Açık portlar
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = Bu bilgisayar karşı tarafla önce bağlantı kurmadıysa her port kapalıdır. Başkalarının bağlanmasını bekleyen bir programa, örneğin bir oyun sunucusuna ya da eşitleme aracına, siz portunu burada açana kadar ulaşılamaz. Açık bir port, bu bilgisayarla aynı yerel ağdaki her bilgisayarın girmesine izin verir ama geniş internetteki kimsenin girmesine izin vermez. Kafe, otel ya da ofis ağında bu, oradaki herkes demektir. Bir portu açmak ya da kapatmak için yöneticinin parolası gerekir.
+settings-network-ports-about = Bilgisayar karşı tarafla önce bağlantı kurmadıysa her port kapalıdır. Bağlantı bekleyen bir programa, örneğin bir oyun sunucusuna ya da eşitleme aracına, portu açılana kadar ulaşılamaz. Açık bir port aynı yerel ağdaki her bilgisayarı içeri alır, geniş interneti asla. Kafe, otel ya da ofis ağında oradaki herkes de dahildir. Bir portu açmak ya da kapatmak için yöneticinin parolası gerekir.
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = Açık port yok
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = { $port } portunu kapat
+settings-network-port-close = { $port } kaldır
 
 # Heading of the line that opens a port.
-settings-network-port-add = Bir port aç
+settings-network-port-add = Port aç
 
 # Placeholder in the box where the port number is typed.
 settings-network-port-number = Port numarası
@@ -339,7 +309,7 @@ settings-network-port-open = Aç
 settings-network-port-not-a-port = 1 ile 65535 arasında bir sayı yazın.
 
 # Red words when the port is already open.
-settings-network-port-already = Zaten açık.
+settings-network-port-already = Port zaten açık
 
 # Said under the line once the port is open.
 settings-network-port-opened = Açıldı
@@ -348,4 +318,60 @@ settings-network-port-opened = Açıldı
 settings-network-username = Kullanıcı adı gerekir
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = Bu ağ parolanın yanı sıra bir kullanıcı adı da istiyor. Trindle henüz bu tür ağlara katılamıyor.
+settings-network-username-unsupported = Ağ parolanın yanı sıra bir kullanıcı adı da istiyor. Trindle henüz bu tür ağlara katılamıyor.
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = Ağ güvenliği henüz desteklenmiyor.
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = Dosya içe aktar
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = Henüz VPN yok
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = VPN dosyası seç
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN dosyaları
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = İçe aktarılıyor…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = VPN'i kaldır
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = .conf veya .ovpn dosyası seçin.
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = Bağlantıyı ya da klasörü değil, dosyanın kendisini seçin.
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = Dosya çok büyük.
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = Dosya okunamadı.
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = Bu bir VPN dosyası değil.
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = Dosya içe aktarılamadı. WireGuard veya OpenVPN dosyası olduğunu kontrol edin.
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = OpenVPN bu bilgisayarda kurulu değil.
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = Dosya, klasörünün dışındaki dosyalara başvuruyor.
+settings-network-vpn-unsupported = Kopyalanamayan dosyalar gerekiyor.
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = Bağlanılamadı. Yeniden deneyin.
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = VPN kullanıcı adı ve parola istiyor. Trindle henüz bunları soramıyor.
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = VPN kaldırılamadı. Yeniden deneyin.

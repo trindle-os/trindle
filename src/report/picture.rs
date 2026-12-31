@@ -1,4 +1,4 @@
-//! The one optional picture a report may carry: checked on a thread, stripped of everything but the image, and shown before Send.
+//! The one optional picture a report may carry.
 
 use std::io::{Cursor, Read};
 use std::os::unix::fs::OpenOptionsExt;
@@ -9,15 +9,11 @@ use image::{DynamicImage, GenericImageView, ImageFormat};
 use crate::toolkit::t;
 
 pub const MOST_BYTES: usize = 2 * 1024 * 1024;
-
 pub const MOST_SIDE: u32 = 8192;
 pub const MOST_PIXELS: u64 = 16_000_000;
-
 const PREVIEW: (u32, u32) = (320, 180);
-
 const MOST_MEMORY: u64 = MOST_PIXELS * 8;
 pub(super) const SIGNATURE: [u8; 8] = *b"\x89PNG\r\n\x1a\n";
-
 const KEPT: [&[u8; 4]; 5] = [b"IHDR", b"PLTE", b"tRNS", b"IDAT", b"IEND"];
 
 pub struct Loaded {
@@ -35,9 +31,7 @@ pub enum Fault {
     TooLarge,
     Damaged,
     Unreadable,
-
     NoShot,
-
     Cancelled,
 }
 
@@ -56,7 +50,6 @@ impl Fault {
 }
 
 pub fn read(path: &Path) -> Result<Loaded, Fault> {
-
     let file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(path).map_err(|_| Fault::Unreadable)?;
     let meta = file.metadata().map_err(|_| Fault::Unreadable)?;
     if !meta.is_file() {

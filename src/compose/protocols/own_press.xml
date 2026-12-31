@@ -11,7 +11,7 @@
     Offered only to programs outside every box.
   </description>
 
-  <interface name="trindle_own_press_v1" version="3">
+  <interface name="trindle_own_press_v1" version="9">
     <description summary="the person's own presses, named as they are made">
       For as long as this object lives, the compositor names each press
       the person made that it passes to this program.
@@ -51,6 +51,144 @@
       </description>
       <arg name="serial" type="uint" summary="the serial of the press"/>
       <arg name="code" type="uint" summary="the key or button really pressed"/>
+    </event>
+
+    <request name="switch_clicking_helper" since="4">
+      <description summary="switch the clicking helper on, for a press of the person's, or off">
+        Asks for the clicking helper (a dwell or switch clicker, a made-up
+        mouse outside every box) to count as the person's own hands, or no
+        longer. The compositor keeps the answer itself and takes the ask
+        only from Trindle's own program. Since version 8, on for a press a
+        real device made on its Settings window or its permission window
+        moments before switches nothing: it waits for the administrator's
+        password, and the same ask again, for the same press, switches it on
+        only once root's record holds it. Switching off needs no press, so
+        the clicking helper's own click can turn it off. The state is sent
+        back as it then stands.
+      </description>
+      <arg name="serial" type="uint" summary="the serial of the press that asked"/>
+      <arg name="on" type="uint" summary="1 for on, 0 for off"/>
+    </request>
+
+    <request name="allow_steering" since="4">
+      <description summary="allow a plugin control or capture, or take either away">
+        Asks for a plugin's box to be allowed control (a made-up mouse and
+        keyboard) or capture (this computer's mouse and keyboard while the
+        pointer is on another), or no longer. Taking away is taken from
+        Trindle's own program alone; allowing, as for
+        switch_clicking_helper, only for a press a real device made on one
+        of its questions moments before. The state is sent back as it then
+        stands.
+      </description>
+      <arg name="serial" type="uint" summary="the serial of the press that asked"/>
+      <arg name="app_id" type="string" summary="the plugin's id"/>
+      <arg name="control" type="uint" summary="1 to allow, 0 to take away, 2 to leave as it is"/>
+      <arg name="capture" type="uint" summary="1 to allow, 0 to take away, 2 to leave as it is"/>
+    </request>
+
+    <event name="clicking_helper" since="4">
+      <description summary="whether the clicking helper counts as the person's own hands">
+        Sent once on binding, and after each switch_clicking_helper.
+      </description>
+      <arg name="on" type="uint" summary="1 for on, 0 for off, 2 for waiting for the password"/>
+    </event>
+
+    <request name="hand_out" since="5">
+      <description summary="a connection of the desktop's own for a part about to be started">
+        The program makes a pair of sockets and sends one end; the compositor
+        takes it as a connection of the desktop's own, as the asker's is, and
+        the program hands the other end to Trindle's own part it starts.
+        Done only for a program on such a connection itself; for any other,
+        the end is closed and nothing is said.
+      </description>
+      <arg name="fd" type="fd" summary="the compositor's end of the new connection"/>
+    </request>
+
+    <request name="hand_out_unasked" since="6">
+      <description summary="the same, for a part started for another program">
+        As hand_out, for Trindle's own part started at another program's
+        asking rather than the person's: its windows open behind the window
+        in use and without the keyboard, until the person brings one forward.
+      </description>
+      <arg name="fd" type="fd" summary="the compositor's end of the new connection"/>
+    </request>
+
+    <event name="steering" since="4">
+      <description summary="what a plugin is allowed of control and capture">
+        Sent after each allow_steering.
+      </description>
+      <arg name="app_id" type="string" summary="the plugin's id"/>
+      <arg name="control" type="uint" summary="1 for allowed, 0 for not"/>
+      <arg name="capture" type="uint" summary="1 for allowed, 0 for not"/>
+    </event>
+
+    <request name="hand_out_vouched" since="7">
+      <description summary="the same, for a part started for another program at the person's press">
+        As hand_out_unasked, unless the token is one the compositor gave
+        for the person's own press moments before: then as hand_out, and
+        the part's windows open in front.
+      </description>
+      <arg name="fd" type="fd" summary="the compositor's end of the new connection"/>
+      <arg name="token" type="string" summary="an xdg_activation_v1 token, or empty"/>
+    </request>
+
+    <request name="hear" since="7">
+      <description summary="this program is the one running of a part">
+        Says the program is the one running of Trindle's own part, the
+        part's program name, and is to be told the words of its second
+        starts (handed). Taken only from a program on a connection of the
+        desktop's own, and only for the parts that hand words on; a later
+        one takes the part's place.
+      </description>
+      <arg name="part" type="string" summary="the part's program name"/>
+    </request>
+
+    <request name="hand_on" since="7">
+      <description summary="hand a second start's words to the one running">
+        A second start of Trindle's own part hands its words to the one
+        running, which the compositor tells (handed); for the ring, the
+        words go to the ring the compositor keeps as a command no person
+        pressed for. Taken only from a program on a connection of the
+        desktop's own. Answered with heard.
+      </description>
+      <arg name="part" type="string" summary="the part's program name"/>
+      <arg name="words" type="array" summary="the words, each ended by a nought"/>
+    </request>
+
+    <event name="heard" since="7">
+      <description summary="whether the words handed on were taken">
+        Sent after each hand_on: 1 when the one running was told, 0 when
+        none was, or the asker may not hand words on.
+      </description>
+      <arg name="taken" type="uint" summary="1 for told, 0 for not"/>
+    </event>
+
+    <event name="handed" since="7">
+      <description summary="a second start's words">
+        Sent to the program that asked to hear a part, for each second
+        start's words handed on.
+      </description>
+      <arg name="words" type="array" summary="the words, each ended by a nought"/>
+      <arg name="unasked" type="uint" summary="1 when the second start was made at another program's asking: the window does not come forward"/>
+    </event>
+
+    <request name="drop_clicking_wait" since="8">
+      <description summary="the password was not given for the clicking helper">
+        Takes away the wait switch_clicking_helper put down, and nothing
+        else: switching off would also end a helper an update carried over.
+        Taken only from Trindle's own program.
+      </description>
+    </request>
+
+    <event name="press" since="9">
+      <description summary="the person's press behind the words that follow">
+        Sent just before handed, when the second start was made at a press
+        the compositor vouched for: the token that start was vouched by. The
+        one running activates, with it, the window the words ask for; the
+        compositor judges it again then: it is good for a few seconds after
+        the press, as often as it is shown.
+      </description>
+      <arg name="token" type="string" summary="an xdg_activation_v1 token"/>
     </event>
   </interface>
 </protocol>

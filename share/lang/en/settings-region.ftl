@@ -6,10 +6,8 @@
 settings-region-title = Region and language
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = language locale country formats date currency
-# Help line at the foot of the Region and language page.
-settings-region-help = Language and formats take effect the next time you log in.
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Log in again to see it.
+settings-region-later = Log in again to see the change.
 # Shown while the page reads the computer.
 settings-region-looking = Looking…
 # Under Money and paper: the paper and measures the chosen formats use (paper is a4, letter or other; measures is imperial or metric).
@@ -40,10 +38,6 @@ settings-region-installing = Installing
 settings-region-language = Language
 # Name of the list of formats and heading of its line.
 settings-region-formats = Formats
-# Help text of the Language card (the information button).
-settings-region-language-about = The language is used for menus and messages. The formats set how dates, times, numbers, money and measurements are written, and the paper size. They can follow another country's style. Both take effect the next time you log in.
-# Added to the Language card's i: when menu and message changes arrive.
-settings-region-language-sub = Menus and messages change at next login.
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = A date and a number
 # Heading of the line that shows the money and paper of the chosen formats.
@@ -52,8 +46,6 @@ settings-region-money-paper = Money and paper
 settings-region-in-use = In use now
 # Heading of the card for installing another language.
 settings-region-add = Add a language
-# Help text of the Add a language card (the information button).
-settings-region-add-about = Installs another language, so you can choose it for the menus or the formats. Installing one takes a little while and needs an administrator's password.
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Every language is already installed
 # Heading of the line saying how many languages are installed.
@@ -61,24 +53,23 @@ settings-region-installed = Installed
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] { $n } language installed.
-       *[other] { $n } languages installed.
+        [one] { $n } language installed
+       *[other] { $n } languages installed
     }
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Install another
+settings-region-install-another = Language to install
 # Tip of the button that installs the chosen language.
-settings-region-install-this = Install this language
+settings-region-install-this = Install language
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Ready to add
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] You can install { $n } more language.
-       *[other] You can install { $n } more languages.
+        [one] { $n } more language can be installed.
+       *[other] { $n } more languages can be installed.
     }
 settings-region-removing = Removing
 settings-region-removed-done = Removed
 settings-region-in-use-stays = It's in use.
-settings-region-remove-language = Remove this language
-settings-region-kept = Languages on this computer
-settings-region-kept-about = Every language installed on this computer. Remove any you don't use, except the one you're using. Removing one needs the administrator's password.
+settings-region-remove-language = Remove language
+settings-region-kept = Languages on the computer

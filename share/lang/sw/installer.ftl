@@ -16,7 +16,7 @@ installer-stop-privacy = Faragha
 installer-stop-password = Nenosiri
 
 # Name of the fifth stop on that line, the page about the person.
-installer-stop-you = Wewe
+installer-stop-you = Akaunti
 
 # Name of the sixth stop on that line, the page that says what is about to happen.
 installer-stop-ready = Tayari
@@ -58,7 +58,7 @@ installer-restart = Anzisha upya sasa
 installer-try-keyboard = Jaribu kibodi
 
 # Name of the box on the first page where the person types to try the keyboard.
-installer-try-keyboard-box = Andika hapa kujaribu kibodi
+installer-try-keyboard-box = Andika kujaribu kibodi
 
 # Note beside Install after one press, when the second press writes beside another system.
 installer-arm = Bofya tena ili kusakinisha
@@ -79,34 +79,34 @@ installer-missing-keyboard = Chagua kibodi
 installer-missing-time = Weka ukanda wa saa
 
 # Note beside Next on the disk page while no disk is chosen.
-installer-missing-disk = Chagua mahali pa Trindle
+installer-missing-disk = Chagua diski
 
 # Note beside Next on the disk page while the disks are read again, after one turned out not to be the disk shown.
-installer-disks-rereading = Inasoma diski tena
+installer-disks-rereading = Inasoma hifadhi tena
 
 # Note beside Next on the disk password page while no password has been typed twice.
-# SAFETY: needs a human review before it ships
-installer-missing-disk-password = Andika nenosiri la diski mara mbili. Lazima liwe sawa mara zote mbili
+installer-missing-disk-password = Andika nenosiri lilelile la diski mara mbili
 
 # Note beside Next on the account page while the sign-in name is not good.
 installer-missing-username = Andika jina la kuingia
 
 # Note beside Next on the account page while the computer's name is not good.
-installer-missing-hostname = Ipe kompyuta hii jina
+installer-missing-hostname = Weka jina la kompyuta
 
 # Note beside Next on the account page while no password has been typed twice.
-# SAFETY: needs a human review before it ships
-installer-missing-password = Andika nenosiri lako mara mbili. Lazima liwe sawa mara zote mbili
+installer-missing-password = Andika nenosiri mara mbili
+
+# Note beside Next on the account page while neither Ring nor Bar is chosen.
+installer-missing-ring-or-bar = Chagua pete au upau
+
+installer-flatpak-no-browser = Hakuna kivinjari cha wavuti kitakachosakinishwa
 
 # Title of the first page.
 installer-welcome-title = Karibu kwenye { $name }
 
-# Sentence under the title of the first page.
-installer-welcome-help = Chagua lugha yako, na Trindle itaweka mengine kulingana nayo.
-
 # Head of the card for choosing the computer's language (dates, spelling, other programs), and the name of its search box.
 installer-language = Lugha
-# Label beside the box at the right of the first page's sentence, for choosing the language of Trindle's own words (only those Trindle has).
+# Head of the card for choosing the language of Trindle's own words (only those Trindle has), and the name of its search box.
 installer-trindle-language = Lugha ya Trindle
 
 # Head of the card for choosing the keyboard, and the name of its search box.
@@ -119,21 +119,19 @@ installer-time = Saa
 installer-select = Chagua
 
 # Title of the disk page.
-installer-disks-title = Mahali pa { $name }
+installer-disks-title = Diski ya { $name }
 
 # Sentence under the title of the disk page.
-# SAFETY: needs a human review before it ships
-installer-disks-help = Kila kitu kilicho kwenye diski unayochagua kitabadilishwa, isipokuwa uchague kusakinisha kando ya kilichopo tayari.
+installer-disks-help = Hubadilisha kila kitu kwenye diski iliyochaguliwa, isipokuwa kusakinisha kando ya kilichopo kumechaguliwa.
 
-# Shown on the disk page when no disk is big enough.
+# Shown when the chosen disk is too small for the install.
 installer-disks-none = Trindle haikupata diski kubwa ya kutosha. Inahitaji GB 20.
 
 # Name and words of the choice to erase a whole disk.
-# SAFETY: needs a human review before it ships
-installer-disks-whole = Tumia diski nzima, ukibadilisha kila kitu kilicho juu yake
+installer-disks-whole = Futa diski nzima
 
 # Name and words of the choice to keep a partition and share the disk; it says which one.
-installer-disks-share = Weka { $what } na ushiriki diski
+installer-disks-share = Shiriki diski na { $what }
 
 # Under the slider that decides how much of a shared partition is kept: the size each side gets.
 installer-disks-split = Kwa kilichopo sasa: { $kept }. Kwa Trindle: { $mine }
@@ -163,51 +161,50 @@ installer-disk-empty = Tupu
 installer-disk-has-files = Ina faili, lakini hakuna mfumo ambao Trindle inautambua
 
 # Head of the card with the choice about a swap file, with the size of this computer's memory.
-installer-swap-title = Faili ya swap ya GB { $gb }
+installer-swap-title = Faili ya swap, GB { $gb }
 
 # Name of the switch that makes a swap file.
 installer-swap-switch = Tengeneza faili ya swap
 
-# Under the swap file's head when Secure Boot is on.
-installer-swap-secure-boot = Secure Boot imewashwa, kwa hiyo kompyuta hii haiwezi kujihifadhi usingizini (hibernate), lakini faili ya swap bado husaidia kumbukumbu inapopungua. Trindle huitengeneza tu ikiwa diski ina nafasi nyingi ya ziada.
+# Name of the card on the account page that asks whether to put Flatpak on; Yes and No follow it. Nothing is chosen at first.
+installer-flatpak = Sakinisha Flatpak
 
-# Under the swap file's head when the computer can hibernate.
-installer-swap-note = Faili ya swap huiwezesha kompyuta kujihifadhi usingizini (hibernate), ambapo kila kitu kilicho wazi huhifadhiwa hata umeme ukiwa umezimwa. Pia huipa kompyuta nafasi ya ziada kumbukumbu inapopungua. Bila hiyo, kompyuta haiwezi kujihifadhi usingizini. Trindle huitengeneza tu ikiwa diski ina nafasi nyingi ya ziada.
+# The two answers to that card's question.
+installer-flatpak-yes = Ndiyo
+installer-flatpak-no = Hapana
+
+# An answer's whole name for a screen reader, for either question on the account page: { $question } is the card's name, { $answer } is Yes or No.
+installer-answer-said = { $question }: { $answer }
+
+# Under the swap file's head when Secure Boot is on.
+installer-swap-secure-boot = Secure Boot imewashwa, kwa hiyo hibernate haiwezekani, lakini faili ya swap bado husaidia kumbukumbu inapopungua. Hutengenezwa tu ikiwa diski ina nafasi nyingi.
 
 # Title of the page about encrypting the disk.
-installer-privacy-title = Kusimba diski kwa usimbaji fiche
-
-# Sentence under the title of that page.
-installer-privacy-help = Hakuna anayeweza kusoma diski iliyosimbwa akiitoa kwenye kompyuta hii.
+installer-privacy-title = Usimbaji fiche wa diski
 
 # Head of the card with the three choices.
-installer-privacy-locked = Jinsi diski inavyofungwa
+installer-privacy-locked = Kufuli ya diski
 
 # Name and words of the choice not to encrypt the disk.
-# SAFETY: needs a human review before it ships
-installer-privacy-none = Usisimbe diski
+installer-privacy-none = Usisimbe
 
 # Name and words of the choice to encrypt the disk with a password typed at start-up.
-installer-privacy-password = Isimbe, na uombe nenosiri kompyuta inapoanza
+installer-privacy-password = Simba, omba nenosiri wakati wa kuanza
 
 # Name and words of the choice to encrypt the disk and let the computer's TPM chip unlock it.
-installer-privacy-chip-choice = Isimbe, na uruhusu chipu ya TPM ya kompyuta hii ifungue
+installer-privacy-chip-choice = Simba, fungua kwa chipu ya TPM
 
 # Head of the card about the TPM chip.
-installer-privacy-about = Kuhusu chipu
+installer-privacy-about = Chipu ya TPM
 
 # In the card about the chip, on a computer that has one.
-# SAFETY: needs a human review before it ships
-installer-privacy-chip = Kompyuta hii ina chipu ya TPM. Itakapoanza mara ya kwanza baada ya kusakinisha, itaomba nenosiri mara moja wakati chipu inaandaliwa. Baada ya hapo chipu hufungua diski na huandiki chochote. Hifadhi nenosiri, kwa sababu utalihitaji ikiwa chipu itabadilishwa au diski ikihamishiwa kompyuta nyingine.
+installer-privacy-chip = Kompyuta ina chipu ya TPM. Kuanza kwa kwanza baada ya kusakinisha huomba nenosiri mara moja wakati chipu inaandaliwa. Baada ya hapo chipu hufungua diski. Hifadhi nenosiri. Linahitajika ikiwa chipu itabadilishwa au diski ikihamishiwa kompyuta nyingine.
 
 # In the card about the chip, on a computer that has none Trindle can use.
-installer-privacy-no-chip = Kompyuta hii haina chipu ya TPM ambayo Trindle inaweza kutumia, kwa hiyo nenosiri litaombwa kila inapoanza. Kwenye kompyuta yenye chipu, chipu inaweza kufungua diski yenyewe.
+installer-privacy-no-chip = Kompyuta haina chipu ya TPM ambayo Trindle inaweza kutumia, kwa hiyo nenosiri huombwa kila inapoanza.
 
 # Title of the disk password page.
 installer-disk-title = Nenosiri la diski
-
-# Sentence under the title of the disk password page.
-installer-disk-help = Unaliandika kabla ya kitu kingine chochote kompyuta inapoanza.
 
 # Head of the card with the disk password boxes, and the name of the first box.
 installer-disk-password = Nenosiri la diski
@@ -216,46 +213,47 @@ installer-disk-password = Nenosiri la diski
 installer-disk-suggest = Pendekeza kifungu cha siri
 
 # Label and name of the second box of a password, where it is typed again.
-installer-same-again = Andika tena
+installer-same-again = Rudia nenosiri
 
 # Red line under the password boxes when the two do not match.
 # SAFETY: needs a human review before it ships
 installer-mismatch = Manenosiri hayo mawili hayalingani.
 
 # Head of the card that tells the person to write the password down.
-installer-disk-write-down = Liandike
+installer-disk-write-down = Nakala ya karatasi
 
 # Words in that card.
-# SAFETY: needs a human review before it ships
-installer-disk-write-down-text = Andika nenosiri hili kwenye karatasi na uliweke mahali salama, mbali na kompyuta. Bila hilo, hakuna anayeweza kufungua diski kamwe, hata wewe. Hakuna njia ya kurudi ndani. Kifungu cha siri chenye maneno manne ya kawaida ni rahisi kuandika na kigumu kubashiri.
+installer-disk-write-down-text = Andika nenosiri kwenye karatasi na uliweke mahali salama, mbali na kompyuta. Bila hilo, hakuna anayeweza kufungua diski kamwe. Hakuna njia ya kurudi ndani. Kifungu cha siri chenye maneno manne ya kawaida ni rahisi kuandika na kigumu kubashiri.
 
 # Title of the account page.
-installer-you-title = Kukuhusu
-
-# Sentence under the title of the account page.
-installer-you-help = Hii ni akaunti utakayoingia nayo.
+installer-you-title = Akaunti ya mtumiaji
 
 # Head of the card with the name boxes.
-installer-account = Akaunti yako
+installer-account = Majina
 
 # Label and name of the box for the person's name.
-installer-your-name = Jina lako
+installer-your-name = Jina kamili
+
+# Grey example words in the empty Full name, Login name and Computer name boxes: a made-up person's name, then a login name in a-z.
+installer-your-name-example = Juma Hamisi
+installer-user-name-example = juma
+installer-host-name-example = laptop
 
 # Label and name of the box for the sign-in name.
 installer-user-name = Jina la kuingia
 
 # Label and name of the box for the computer's name.
-installer-host-name = Jina la kompyuta hii
+installer-host-name = Jina la kompyuta
 
 # Head of the card with the password boxes.
-installer-your-password = Nenosiri lako
+installer-your-password = Nenosiri
 
 # Label and name of the first password box.
 # SAFETY: needs a human review before it ships
 installer-password = Nenosiri
 
 # Label of the strength meter and the name a screen reader gives it.
-installer-strength = Ugumu wa kubashiri
+installer-strength = Uimara wa nenosiri
 
 # Red line under the account boxes: the sign-in name is empty.
 installer-user-needed = Andika jina la kuingia.
@@ -273,56 +271,54 @@ installer-user-letters = Tumia a-z, 0-9, - na _ tu.
 installer-user-taken = Mfumo tayari unatumia jina hilo.
 
 # Red line under the account boxes: the computer's name is empty.
-installer-host-needed = Ipe kompyuta hii jina.
+installer-host-needed = Ipe kompyuta jina.
 
 # Red line under the account boxes: the computer's name uses letters it may not.
-installer-host-letters = Herufi, tarakimu na - tu.
+installer-host-letters = Tumia herufi, tarakimu na - tu.
 
 # Under the strength meter: how long a computer would take to guess the password, when it is at once.
-installer-guess-now = Kompyuta ingebashiri hili papo hapo.
+installer-guess-now = Hubashiriwa papo hapo.
 
 # Under the strength meter: how long a computer would take to guess the password, in minutes.
 installer-guess-minutes =
     { $n ->
-        [one] Kompyuta ingebashiri hili kwa takriban dakika { $n }.
-       *[other] Kompyuta ingebashiri hili kwa takriban dakika { $n }.
+        [one] Hubashiriwa kwa takriban dakika { $n }.
+       *[other] Hubashiriwa kwa takriban dakika { $n }.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in hours.
 installer-guess-hours =
     { $n ->
-        [one] Kompyuta ingebashiri hili kwa takriban saa { $n }.
-       *[other] Kompyuta ingebashiri hili kwa takriban saa { $n }.
+        [one] Hubashiriwa kwa takriban saa { $n }.
+       *[other] Hubashiriwa kwa takriban saa { $n }.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in days.
 installer-guess-days =
     { $n ->
-        [one] Kompyuta ingebashiri hili kwa takriban siku { $n }.
-       *[other] Kompyuta ingebashiri hili kwa takriban siku { $n }.
+        [one] Hubashiriwa kwa takriban siku { $n }.
+       *[other] Hubashiriwa kwa takriban siku { $n }.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in years.
 installer-guess-years =
     { $n ->
-        [one] Kompyuta ingehitaji takriban mwaka { $n } kubashiri hili.
-       *[other] Kompyuta ingehitaji takriban miaka { $n } kubashiri hili.
+        [one] Kubashiri kungechukua takriban mwaka { $n }.
+       *[other] Kubashiri kungechukua takriban miaka { $n }.
     }
 
 # Under the strength meter: the password is too strong to guess in any time worth saying.
-installer-guess-never = Kompyuta ingehitaji muda mrefu kuliko historia yote iliyorekodiwa kubashiri hili.
+installer-guess-never = Kubashiri kungechukua muda mrefu kuliko historia yote iliyorekodiwa.
 
 # Title of the Ready page.
 installer-ready-title = Tayari kusakinisha
-
-# Head of the card that lists what will happen.
-installer-ready-nothing-changed = Hakuna kilichobadilika bado
 
 # Head of the card about security updates.
 installer-ready-security = Masasisho ya usalama
 
 # In the card about security updates.
-installer-ready-security-text = { $name } husakinisha marekebisho ya usalama ya Debian yenyewe kila siku. Unaweza kuzima hili kwenye Mipangilio, Kuhusu kompyuta hii.
+installer-ready-security-text = { $name } husakinisha marekebisho ya usalama ya Debian kila siku. Zima kwenye Mipangilio, Kuhusu kompyuta.
+installer-ready-notice = Programu huria ya chanzo huria chini ya GNU GPL toleo la 3, bila dhamana.
 
 # Sentence under the title when a whole disk will be replaced.
 # SAFETY: needs a human review before it ships
@@ -332,7 +328,7 @@ installer-ready-replaced = Kila kitu kilicho kwenye { $disk } kitabadilishwa.
 installer-ready-kept = Kila kitu kilicho kwenye { $part } kinabaki, lakini kihifadhi nakala kwanza. Umeme ukikatika wakati inapunguzwa ukubwa, faili zinaweza kupotea.
 
 # Sentence under the title when no disk has been chosen.
-installer-ready-none = Bado hakuna diski iliyochaguliwa.
+installer-ready-none = Hakuna diski iliyochaguliwa
 
 # Name of a row in the list: the whole disk will be used.
 installer-ready-whole = { $disk } yote
@@ -345,7 +341,7 @@ installer-ready-whole-text = Kila kitu kilicho juu yake kinabadilishwa na { $nam
 installer-ready-beside = Kando ya { $part }
 
 # Words of that row.
-installer-ready-beside-text = { $part } inapungua hadi { $size }, na { $name } inasakinishwa kwenye nafasi inayopatikana.
+installer-ready-beside-text = { $part } inapungua hadi { $size }, na { $name } inasakinishwa kwenye nafasi inayoachwa wazi.
 
 # Name of a row in the list when no disk is chosen.
 installer-ready-no-disk = Hakuna diski
@@ -365,10 +361,10 @@ installer-ready-plain-text = Yeyote atakayeitoa diski anaweza kuisoma.
 installer-ready-locked = Imesimbwa
 
 # Words of that row when a password is typed at each start.
-installer-ready-locked-password = Unaandika nenosiri lake kila kompyuta inapoanza.
+installer-ready-locked-password = Nenosiri huandikwa kila kompyuta inapoanza.
 
 # Words of that row when the TPM chip unlocks the disk.
-installer-ready-locked-chip = Unaandika nenosiri mara moja, kisha chipu ya TPM ya kompyuta hii inafungua diski.
+installer-ready-locked-chip = Nenosiri huandikwa mara moja, kisha chipu ya TPM hufungua diski.
 
 # Added to the end of the disk's row on the last page when a swap file is to be made, with its size in GB.
 installer-ready-swap = Pamoja na faili ya swap ya GB { $gb }.
@@ -377,10 +373,10 @@ installer-ready-swap = Pamoja na faili ya swap ya GB { $gb }.
 installer-privacy-chip-off = Inahitaji chipu ya TPM ambayo Trindle inaweza kutumia.
 
 # In the card about the chip when the disk is not being encrypted, on a computer that has a chip.
-installer-privacy-chip-none = Kompyuta hii ina chipu ya TPM, inayoweza kufungua diski iliyosimbwa.
+installer-privacy-chip-none = Kompyuta ina chipu ya TPM, inayoweza kufungua diski iliyosimbwa.
 
 # In the card about the chip when the disk is not being encrypted, on a computer with no chip Trindle can use.
-installer-privacy-no-chip-none = Kompyuta hii haina chipu ya TPM ambayo Trindle inaweza kutumia.
+installer-privacy-no-chip-none = Kompyuta haina chipu ya TPM ambayo Trindle inaweza kutumia.
 
 # Words of the language row: Trindle's language (its own name), the keyboard and the time zone chosen.
 installer-ready-language = Trindle kwa { $trindle }, kibodi { $keyboard }, saa { $zone }.
@@ -394,43 +390,44 @@ installer-tour = Ziara fupi
 # Title of the last page.
 installer-done-title = { $name } imesakinishwa
 
-# Sentence under the title of the last page.
-installer-done-help = Toa USB stick, kisha anzisha upya.
-
 # Head of the card that repeats the warning about the disk password.
-installer-done-keep = Hifadhi nenosiri la diski salama
+installer-done-keep = Nenosiri la diski
 
 # In that card when the TPM chip unlocks the disk.
-# SAFETY: needs a human review before it ships
-installer-keep-chip = Diski imesimbwa. Kompyuta itakapoanza mara ya kwanza, itaomba nenosiri la diski mara moja wakati chipu inaandaliwa. Baada ya hapo diski hujifungua yenyewe. Andika nenosiri hilo kwenye karatasi na ulihifadhi mahali salama, mbali na kompyuta hii. Bila hilo, hakuna anayeweza kufungua diski kamwe, hata wewe.
+installer-keep-chip = Diski imesimbwa. Kuanza kwa kwanza huomba nenosiri la diski mara moja wakati chipu inaandaliwa, kisha diski hujifungua yenyewe. Andika nenosiri kwenye karatasi na ulihifadhi mahali salama, mbali na kompyuta. Bila hilo, hakuna anayeweza kufungua diski kamwe.
 
 # In that card when the password is typed at each start.
-# SAFETY: needs a human review before it ships
-installer-keep-password = Diski imesimbwa. Kama hujafanya hivyo, andika nenosiri la diski kwenye karatasi sasa na ulihifadhi mahali salama, mbali na kompyuta hii. Bila hilo, hakuna anayeweza kufungua diski kamwe, hata wewe.
+installer-keep-password = Diski imesimbwa. Kama bado, andika nenosiri la diski kwenye karatasi na ulihifadhi mahali salama, mbali na kompyuta. Bila hilo, hakuna anayeweza kufungua diski kamwe.
 
 # Title of the first slide.
 installer-slide-ring = Kila kitu katika duara moja
+# Title of the first slide.
+# Shown instead of installer-slide-ring when the desktop has the bar.
+installer-slide-ring-bar = Kila kitu katika menyu moja
 
 # Words of the first slide.
-installer-slide-ring-text = Sogeza kielekezi hadi ukingo wa skrini na ubofye mara mbili ili kufungua duara. Programu zako ziko kwenye ukingo wa nje, na saa na swichi ziko katikati.
+installer-slide-ring-text = Sogeza kielekezi hadi ukingo wa skrini na ubofye kufungua duara. Programu ziko kwenye ukingo wa nje, na saa na swichi ziko katikati.
+# Words of the first slide.
+# Shown instead of installer-slide-ring-text when the desktop has the bar.
+installer-slide-ring-text-bar = Bonyeza kitufe kilicho upande wa kushoto wa upau, au kitufe cha Super, kufungua menyu. Programu ziko kwenye menyu, pamoja na vitelezi vya sauti na mwangaza na swichi zilizo kando yake.
 
 # Title of the second slide.
 installer-slide-snapshots = Tengua sasisho baya
 
 # Words of the second slide.
-installer-slide-snapshots-text = Trindle huchukua picha ya mfumo (snapshot) kabla na baada ya kila badiliko la programu. Kwenye Mipangilio unaweza kurudisha mfumo mzima kwenye yoyote kati yake. Kompyuta isipoanza, unaweza kufanya hivyo kutoka kwenye menyu ya kuwasha.
+installer-slide-snapshots-text = Trindle huchukua snapshot ya mfumo kabla na baada ya kila badiliko la programu. Rudisha mfumo kwenye yoyote kati yake kwenye Mipangilio, au kutoka kwenye menyu ya kuwasha kompyuta isipoanza.
 
 # Title of the third slide.
 installer-slide-apps = Programu zisizokusumbua
 
 # Words of the third slide.
-installer-slide-apps-text = Programu za Flathub, programu za Debian yenyewe, AppImage na vyanzo vya programu vyote viko mahali pamoja, pamoja na nakala rudufu unazoweza kubeba hadi kompyuta nyingine.
+installer-slide-apps-text = Programu za Flathub, programu za Debian yenyewe, AppImage na vyanzo vya programu vyote viko mahali pamoja, pamoja na nakala rudufu zinazoweza kubebwa hadi kompyuta nyingine.
 
 # Title of the fourth slide.
-installer-slide-yours = Ifanye yako
+installer-slide-yours = Ibinafsishe
 
 # Words of the fourth slide.
-installer-slide-yours-text = Chagua nuru au giza, chagua sauti zako mwenyewe, na utumie ubao wa kunakili unaokumbuka ulichonakili.
+installer-slide-yours-text = Chagua nuru au giza, chagua sauti, na tumia ubao wa kunakili unaokumbuka kilichonakiliwa.
 
 # Title of the fifth slide.
 installer-slide-small = Ndogo na tulivu
@@ -442,37 +439,31 @@ installer-slide-small-text = Eneo-kazi hutumia kumbukumbu kidogo na huanza kwa s
 installer-tour-ring = Duara ndilo eneo-kazi lote
 
 # Note on the ring picture, at the corner of the screen.
-installer-tour-ring-corner = Weka kielekezi kwenye kona hii na duara litafunguka
+installer-tour-ring-corner = Bofya kwenye ukingo wa skrini na duara hufunguka
 
 # Note on the ring picture, at the time.
 installer-tour-ring-time = Saa na tarehe ziko katikati
 
 # Note on the ring picture, at the programs.
-installer-tour-ring-programs = Programu zako ziko kwenye ukingo wa nje
+installer-tour-ring-programs = Programu ziko kwenye ukingo wa nje
 
 # Note on the ring picture, at the switches.
-installer-tour-ring-switches = Swichi za sauti, skrini, programu zako zote, kuzuia kompyuta kulala na kuzima
+installer-tour-ring-switches = Swichi za sauti, skrini, programu zote, kuzuia kulala na kuzima
 
 # Title of the tour slide about Settings.
 installer-tour-settings = Mipangilio, kwa maneno rahisi
 
-# Note on the Settings picture, at the search box.
-installer-tour-settings-search = Andika hapa kupata mpangilio
-
 # Note on the Settings picture, at Network.
-installer-tour-settings-network = Mtandao ni mahali pa kujiunga na mtandao wa Wi-Fi
+installer-tour-settings-network = Jiunge na mtandao wa Wi-Fi kwenye Mtandao
 
 # Note on the Settings picture, at the light or dark choice.
-installer-tour-settings-dark = Nuru au giza, wakati wowote upendao
+installer-tour-settings-dark = Nuru au giza, wakati wowote
 
 # Note on the Settings picture, at the colours.
-installer-tour-settings-colours = Rangi ishirini, au andika yako mwenyewe
+installer-tour-settings-colours = Rangi ishirini, au andika nyingine
 
 # Title of the tour slide about Apps.
 installer-tour-apps = Programu, kwa kila kitu kingine
-
-# Note on the Apps picture, at the search box.
-installer-tour-apps-search = Tafuta programu kwa jina au kwa kile inachofanya
 
 # Note on the Apps picture, at the list.
 installer-tour-apps-many = Maelfu ya programu za bure, kutoka Flathub na Debian
@@ -481,19 +472,25 @@ installer-tour-apps-many = Maelfu ya programu za bure, kutoka Flathub na Debian
 installer-tour-apps-updates = Masasisho ya kila kitu, ikiwemo Trindle yenyewe
 
 # Title of the tour slide about voice control.
-installer-tour-voice = Ongea na kompyuta yako
+installer-tour-voice = Ongea na kompyuta
 
 # Note on the voice picture, at where voice control lives.
 installer-tour-voice-where = Udhibiti wa sauti uko kwenye Mipangilio, kisha Pete
+# Note on the voice picture, at where voice control lives.
+# Shown instead of installer-tour-voice-where when the desktop has the bar.
+installer-tour-voice-where-bar = Udhibiti wa sauti uko kwenye Mipangilio, kisha Upau
 
 # Note on the voice picture, at the button that adds voice.
 installer-tour-voice-add = Bonyeza Ongeza udhibiti kwa sauti mara moja. Upakuaji ni takriban MB 150 na huchukua dakika chache
 
 # Note on the voice picture, about what to say.
 installer-tour-voice-say = Kisha gusa katikati ya duara na useme jina la programu, “sauti juu”, au “mipangilio ya Wi-Fi”
+# Note on the voice picture, about what to say.
+# Shown instead of installer-tour-voice-say when the desktop has the bar.
+installer-tour-voice-say-bar = Kisha bonyeza na ushikilie kitufe cha menyu na useme jina la programu, “sauti juu”, au “mipangilio ya Wi-Fi”
 
 # Note on the voice picture, about where speech is understood.
-installer-tour-voice-private = Trindle inaelewa unachosema kwenye kompyuta hii, na hakitumwi popote pengine kamwe
+installer-tour-voice-private = Usemi huelewekwa kwenye kompyuta na hautumwi popote pengine kamwe
 
 # Title of the tour slide about snapshots.
 installer-tour-snapshots = Rudi kabla ya badiliko
@@ -502,37 +499,28 @@ installer-tour-snapshots = Rudi kabla ya badiliko
 installer-tour-snapshots-before = Trindle huchukua picha ya mfumo kabla ya kila sasisho
 
 # Note on the snapshots picture, about going back.
-installer-tour-snapshots-back = Kitu kikiharibika, unaweza kurudi jinsi ilivyokuwa kutoka kwenye menyu ya kuwasha
+installer-tour-snapshots-back = Kitu kikiharibika, rudi nyuma kutoka kwenye menyu ya kuwasha
 
 # Name of the picture of the ring, and the head of its card.
 installer-live-caption = Duara, lenye kila kitu ndani yake
-
-# Sentence under the title of the welcome from a stick.
-installer-live-help = Unatumia kutoka kwenye USB stick, kwa hiyo hakuna kilichobadilishwa kwenye kompyuta hii.
+# Name of the picture of the bar with its menu open, and the head of its card, when the bar is chosen.
+installer-live-caption-bar = Upau, pamoja na menyu yake
 
 # Head of the card with the three first things to do.
 installer-live-begin = Kuanza
 
 # Name of the first thing to do.
 installer-live-open = Fungua duara
-
-# Line under it.
-installer-live-open-line = Bofya mara mbili ukingoni mwa skrini, au bonyeza Super.
+# Name of the first thing to do when the bar is chosen: its menu.
+installer-live-open-bar = Fungua menyu
 
 # Name of the second thing to do.
-installer-live-speak = Tumia sauti yako
-
-# Line under it when voice control is there.
-installer-live-speak-line = Gusa katikati ya duara na useme unachotaka.
-
-# Line under it when voice control has to be added.
-installer-live-speak-add = Trindle ikishasakinishwa, ongeza udhibiti kwa sauti kwenye Mipangilio, chini ya Pete.
+installer-live-speak = Tumia udhibiti kwa sauti
 
 # Name of the third thing to do.
 installer-live-tab = Vyote kwenye duara
-
-# Line under it.
-installer-live-tab-line = Utapata kilicho wazi, arifa zako na ubao wa kunakili hapo.
+# Name of the third thing to do when the bar is chosen.
+installer-live-tab-bar = Vyote kwenye menyu
 
 # The choice of the dark look.
 installer-live-dark = Giza
@@ -541,22 +529,22 @@ installer-live-dark = Giza
 installer-live-light = Nuru
 
 # Name the screen reader gives to the choice between dark and light.
-installer-live-look = Nuru au giza, kwa eneo-kazi zima
+installer-live-look = Nuru au giza
 
-# Name of the round button that closes this window and opens the ring.
+# Name of the round button that closes this window and, with the ring, opens it.
 installer-live-around = Tazama kwanza
 
 # Name of the main button that opens the installer.
 installer-live-install = Sakinisha { $name }
 
 # Foot of the install page while room is made on the disk.
-installer-step-room = Inatengeneza nafasi
+installer-step-room = Inagawanya diski
 
 # Foot of the install page while the disk is prepared.
 installer-step-prepare = Inaandaa diski
 
 # Foot of the install page while a place is made beside another system.
-installer-step-place = Inatengeneza nafasi ya Trindle
+installer-step-place = Inaunda sehemu za diski za Trindle
 
 # Foot of the install page while the disk is looked at.
 installer-step-check = Inakagua kilichopo tayari kwenye diski
@@ -577,10 +565,13 @@ installer-step-copy = Inanakili Trindle kwenye diski
 installer-step-settings = Inaandika mipangilio
 
 # Foot of the install page while the person's account is made.
-installer-step-account = Inatengeneza akaunti yako
+installer-step-account = Inatengeneza akaunti
 
 # Foot of the install page while the stick's own parts are taken out.
-installer-step-live-parts = Inaondoa vya ziada vya USB
+installer-step-live-parts = Inaondoa faili zinazohitajika tu kwenye USB
+
+# Foot of the install page while Flatpak is put in from the stick, when it was chosen.
+installer-step-flatpak = Inaongeza Flatpak
 
 # Foot of the install page while the start-up files are made.
 installer-step-startup = Inatengeneza faili za kuanzia
@@ -607,7 +598,7 @@ installer-write-failed = Imeshindwa kuandika { $path }: { $why }
 installer-not-a-disk = { $dev } si diski.
 
 # Red line at the foot: something given as a disk is not on this computer.
-installer-not-a-disk-here = { $dev } si diski kwenye kompyuta hii.
+installer-not-a-disk-here = { $dev } si diski.
 
 # Red line at the foot: no disk was chosen.
 installer-no-disk-chosen = Hakuna diski iliyochaguliwa.
@@ -638,7 +629,7 @@ installer-bad-password = Nenosiri haliwezi kuwa na mstari mpya.
 installer-needs-root = Sehemu ya pili ya kisakinishi inahitaji kuendeshwa kama root.
 
 # Red line at the foot: there is no boot partition to share.
-installer-no-boot-partition = Diski hii haina kizigeu cha kuwasha cha kushiriki, kwa hiyo Trindle haiwezi kusakinishwa kando ya kilichopo juu yake.
+installer-no-boot-partition = Diski haina kizigeu cha kuwasha cha kushiriki, kwa hiyo Trindle haiwezi kusakinishwa kando ya kilichopo juu yake.
 
 # Red line at the foot: the partition just made cannot be found.
 installer-new-part-missing = Trindle haikupata kizigeu kipya.
@@ -653,8 +644,9 @@ installer-cannot-shrink = Trindle haiwezi kupunguza ukubwa wa vizigeu vya { $fs 
 installer-cannot-shrink-unknown = Trindle haiwezi kupunguza ukubwa wa kizigeu cha aina isiyojulikana.
 
 # Red line at the foot: encrypting needs a password and there is none.
-# SAFETY: needs a human review before it ships
-installer-disk-password-needed = Unahitaji nenosiri ili kusimba diski.
+installer-disk-password-needed = Nenosiri linahitajika ili kusimba diski.
+# Red line under the disk password boxes, and at the foot: with the chip and PIN, a password of 4 to 12 digits would be taken for the PIN at start-up.
+installer-disk-password-like-pin = Nenosiri la tarakimu 4 hadi 12 pekee litasomwa kama PIN.
 
 # Red line at the foot: the copy of the system could not start.
 installer-copy-no-start = Imeshindwa kunakili mfumo: { $why }
@@ -663,10 +655,10 @@ installer-copy-no-start = Imeshindwa kunakili mfumo: { $why }
 installer-copy-failed = Imeshindwa kunakili mfumo. { $why }
 
 # Red line at the foot: there is not enough room for a swap file.
-installer-swap-no-room = Hakuna nafasi ya faili ya swap.
+installer-swap-no-room = Hakuna nafasi ya kutosha ya faili ya swap.
 
 # Under the swap file switch when the chosen disk or space is too small for one; the switch is then off and cannot be turned on.
-installer-swap-too-small = Nafasi hii ni ndogo mno kwa faili ya swap.
+installer-swap-too-small = Nafasi ni ndogo mno kwa faili ya swap.
 
 # Red line at the foot: the swap file's place on the disk cannot be read.
 installer-swap-unreadable = Trindle haikuweza kusoma mahali faili ya swap ilipo kwenye diski.
@@ -678,15 +670,13 @@ installer-fstab-unidentified = Trindle haikuweza kutambua vizigeu vipya.
 installer-timezone-failed = Imeshindwa kuweka ukanda wa saa: { $why }
 
 # Red line at the foot: the boot menu could not be installed.
-installer-boot-failed = Trindle haikuweza kusakinisha menyu ya kuwasha kwenye kompyuta hii.
+installer-boot-failed = Trindle haikuweza kusakinisha menyu ya kuwasha.
 
 # Name of that button after one press, when a second press goes ahead.
-installer-sure = Una uhakika?
-
-
+installer-sure = Thibitisha usakinishaji
 
 # Note on the ring picture, at the tab at the edge.
-installer-tour-ring-foot = Ona kilicho wazi, tumia ubao wa kunakili, na usafishe skrini kwa kitufe kimoja
+installer-tour-ring-foot = Ona kilicho wazi, tumia ubao wa kunakili, na uonyeshe eneo-kazi kwa kitufe kimoja
 
 # Red line at the foot: the chosen disk is the stick Trindle started from.
 installer-disk-is-stick = { $dev } ni kijiti ambacho Trindle inaendeshwa kutoka kwacho.
@@ -710,18 +700,15 @@ installer-halting = Inasimamisha
 installer-halt-stuck = Trindle haikuweza kuachilia diski. Washa kompyuta upya ujaribu tena.
 
 # The copy is done and the person is still answering.
-installer-step-waiting = Imenakiliwa. Inasubiri majibu yako.
+installer-step-waiting = Imenakiliwa. Inasubiri majibu.
 
-
-
-installer-already-running = Kisakinishi kingine tayari kinafanya kazi kwenye kompyuta hii.
-
+installer-already-running = Kisakinishi kingine tayari kinafanya kazi.
 
 # Shown beside the disabled Next button on the first page, and as the reason the install will not start, when the computer has under 1 GB of memory.
-installer-memory-short = Trindle inahitaji angalau GB 1 ya kumbukumbu, na kompyuta hii ina kidogo kuliko hiyo.
+installer-memory-short = Trindle inahitaji angalau GB 1 ya kumbukumbu, na kompyuta ina kidogo kuliko hiyo.
 
 # Shown beside the disabled Next button on the privacy page, and as the reason the install will not start, when the disk is to be encrypted on a computer that did not start by UEFI.
-installer-lock-needs-uefi = Unaweza kusimba diski tu kwenye kompyuta inayoanza kwa UEFI, na hii haifanyi hivyo.
+installer-lock-needs-uefi = Usimbaji fiche wa diski unahitaji kuanza kwa UEFI, ambako kompyuta haitumii.
 
 # Red words when the Windows partition chosen to share the disk was hibernated or left in Windows' fast start-up; { $part } is the partition.
 installer-windows-asleep = Windows kwenye { $part } ilikuwa imejihifadhi usingizini (hibernate) au kuzimwa kwa kuanza haraka. Kuipunguza ukubwa sasa kunaweza kupoteza faili zake. Washa Windows, chagua Anzisha upya, kisha jaribu tena.
@@ -735,27 +722,38 @@ installer-snapshots-menu-failed = Trindle imesakinishwa, lakini haikuweza kuweka
 # Head of the card on the last page that lists what could not be done.
 installer-done-problems = Si kila kitu kilisanidiwa
 
-installer-suggest-failed = Trindle haikuweza kutengeneza nenosiri. Andika lako mwenyewe.
+# Red line under the disk password boxes: the computer gave no random numbers, so no passphrase could be made.
+installer-suggest-failed = Trindle haikuweza kutengeneza kifungu cha siri. Andika kimoja badala yake.
 
 # Red words on the disk page: the disk was swapped for another after the list was read.
 installer-disk-changed = { $dev } si diski iliyoonyeshwa. Chagua diski tena.
 
+# Note under a disk, and the red line at the foot if it is tried anyway: the computer's firmware is 32-bit, which starts only one system by itself, so Trindle cannot share a disk there.
+installer-whole-disk-only = Programu dhibiti ni ya biti 32, kwa hiyo Trindle inahitaji diski nzima.
+
+# Red line at the foot: a disk with an old-style partition table cannot be shared with.
 installer-no-gpt = { $dev } haitumii jedwali la vizigeu la GPT, kwa hiyo Trindle haiwezi kusakinishwa kando ya kilichopo juu yake.
 
-installer-boot-partition-small = Kizigeu cha kuwasha kwenye diski hii ni kidogo mno kushirikiwa, kwa hiyo Trindle haiwezi kusakinishwa kando ya kilichopo juu yake.
+# Red line at the foot: the boot partition on the disk is too small to share.
+installer-boot-partition-small = Kizigeu cha kuwasha kwenye diski ni kidogo mno kushirikiwa, kwa hiyo Trindle haiwezi kusakinishwa kando ya kilichopo juu yake.
 
+# Note on the last page: the swap file was not made, with why.
 installer-swap-failed = Trindle imesakinishwa, lakini haikuweza kutengeneza faili ya swap: { $why }
 
+# Red line at the foot: a partition's identity could not be read after it was made.
 installer-uuid-missing = Trindle haikuweza kutambua { $dev } baada ya kuiandaa.
 
+# Words on the last page: the disk that will be replaced, with what it holds.
 installer-ready-replaced-known = Kila kitu kilicho kwenye { $disk } kitabadilishwa ({ $holds }).
 
+# A disk named with its model and size, then its place such as /dev/sda.
 installer-disk-named = { $what }, { $dev }
 
-installer-run-stopped = { $program } ilisimama kabla ya kupata kila ilichohitaji: { $why }
+# Red line at the foot: a program the installer runs stopped before it had all it was given.
+installer-run-stopped = { $program } ilisimama kabla ya kumaliza: { $why }
 
 # Red words on the last page: the TPM chip could not be set up to open the disk, so the disk password is asked for at every start.
-installer-chip-not-set-up = Chipu ya TPM haikuweza kuwekwa, kwa hiyo diski itaomba nenosiri lake kila kompyuta inapoanza.
+installer-chip-not-set-up = Chipu ya TPM haikuweza kuandaliwa, kwa hiyo diski huomba nenosiri lake kila kompyuta inapoanza.
 
 # Red words on the last page: the keyboard for the disk password screen could not be set, so it may be the American one.
 installer-start-keyboard-failed = Trindle imewekwa, lakini skrini ya nenosiri la diski inaweza kutumia kibodi ya Kimarekani.
@@ -763,11 +761,17 @@ installer-start-keyboard-failed = Trindle imewekwa, lakini skrini ya nenosiri la
 # Red words on the last page: the login screen could not be switched on; { $why } is the reason.
 installer-login-screen-failed = Trindle imewekwa, lakini haikuweza kuwasha skrini ya kuingia: { $why }
 
+# Red words on the last page: Flatpak was chosen and could not be put in; { $why } is the reason. It can be switched on later in Apps.
+installer-flatpak-failed = Trindle imesakinishwa, lakini Flatpak imeshindwa kuongezwa: { $why }
+
+# Red words on the last page: Flatpak is on, but its parts could not be marked to go with it when it is switched off; { $why } is the reason.
+installer-flatpak-parts-kept = Flatpak imeongezwa, lakini sehemu zake zitabaki ikizimwa: { $why }
+
 # Red words on the last page: Trindle could not be set to take its own updates; { $why } is the reason.
 installer-updates-held = Trindle imewekwa, lakini bado haitapokea masasisho yake yenyewe: { $why }
 
-# Red words on the last page: earlier versions of people's files (home snapshots) could not be switched on.
-installer-home-snapshots-failed = Trindle imewekwa, lakini matoleo ya awali ya faili zako yamezimwa. Unaweza kuyawasha katika Mipangilio, Snapshots.
+# Red words on the last page: daily snapshots of the home folder could not be switched on.
+installer-home-snapshots-failed = Trindle imesakinishwa, lakini vijipicha vya kila siku vya folda ya nyumbani vimezimwa. Viwashe katika Mipangilio, Vijipicha vya mfumo.
 
 # Red words on the last page: Trindle could not be added to the computer's own start-up list; { $why } is the reason.
 installer-firmware-entry-failed = Trindle imewekwa, lakini haikuweza kujiongeza kwenye orodha ya kuanzisha ya kompyuta: { $why }
@@ -776,7 +780,7 @@ installer-firmware-entry-failed = Trindle imewekwa, lakini haikuweza kujiongeza 
 installer-live-account-left = Imeshindwa kuondoa akaunti ya kijiti { $user } kwenye mfumo mpya.
 
 # Under the swap file's switch when a size smaller than memory is chosen.
-installer-swap-no-hibernate = Ndogo kuliko kumbukumbu ya kompyuta hii, kwa hiyo haiwezi kujihifadhi usingizini (hibernate).
+installer-swap-no-hibernate = Ndogo kuliko kumbukumbu ya kompyuta, kwa hiyo haiwezi kufanya hibernate.
 
 # In the swap size list: the size of the computer's memory, which hibernating needs.
 installer-swap-size-hibernate = GB { $gb }, ya kutosha kujihifadhi usingizini
@@ -789,3 +793,61 @@ installer-swap-size-tip = Ukubwa wa faili ya swap
 
 # Why logind holds off sleep and shutting down while the installer changes the disk (shown by systemd-inhibit --list).
 installer-power-held = Trindle inasakinishwa
+
+# Shown on the disk page when no disk can be used: none was found, or none is big enough.
+installer-disks-hidden = Trindle haikupata diski inayoweza kutumia. Inahitaji GB 20. Kompyuta mpakato zingine huficha diski: weka hali ya hifadhi ya BIOS iwe AHCI. Ikiwa Windows iko juu yake, weka Windows kwa AHCI kwanza, la sivyo haitaanza.
+
+# Red words on the last page: Flatpak's packages on the stick could not be read.
+installer-flatpak-list-bad = vifurushi vya Flatpak kwenye kijiti haviwezi kusomwa
+
+# Red words on the last page: the stick's copy of Flatpak's packages could not be taken off the new system; { $why } is the reason.
+installer-flatpak-copy-kept = Trindle imesakinishwa, lakini nakala ya Flatpak ya kijiti bado iko kwenye diski: { $why }
+
+
+# Name of the choice to encrypt the disk and let the computer's TPM chip unlock it once a PIN is typed at start-up.
+installer-privacy-chip-pin-choice = Simba, fungua kwa chipu ya TPM na PIN
+
+# In the card about the chip, on a computer that has one, when the chip and PIN is chosen.
+installer-privacy-chip-pin = Kompyuta ina chipu ya TPM. Kuanza kwa kwanza baada ya kusakinisha huomba nenosiri mara moja wakati chipu inaandaliwa. Baada ya hapo chipu hufungua diski PIN inapoandikwa, na hujifunga yenyewe baada ya PIN chache zisizo sahihi. Hifadhi nenosiri. Linahitajika ikiwa PIN itasahaulika, chipu ikibadilishwa au diski ikihamishiwa kompyuta nyingine.
+
+# Label and name of the box for the PIN the chip asks for at start-up.
+installer-pin = PIN
+
+# Label and name of the second box, where the PIN is typed again.
+installer-pin-again = Rudia PIN
+
+# Red line under the PIN boxes when the PIN is not 6 to 12 digits.
+installer-pin-digits = PIN lazima iwe na tarakimu 6 hadi 12.
+
+# Red line under the PIN boxes when the two do not match.
+installer-pin-mismatch = PIN hizo mbili hazilingani.
+
+# Note beside Next on the disk password page while no PIN has been typed twice.
+installer-missing-pin = Andika PIN ile ile mara mbili
+
+# Red line at the foot: the chip and PIN was chosen and there is no PIN of 6 to 12 digits.
+installer-pin-needed = PIN ya tarakimu 6 hadi 12 inahitajika kwa chipu.
+
+# Words of the encryption row on the last page when the TPM chip unlocks the disk once the PIN is typed.
+installer-ready-locked-chip-pin = Nenosiri huandikwa mara moja, kisha chipu ya TPM hufungua diski kwa PIN.
+
+# In the card on the last page when the TPM chip unlocks the disk with a PIN.
+installer-keep-chip-pin = Diski imesimbwa. Kuanza kwa kwanza huomba nenosiri la diski mara moja wakati chipu inaandaliwa, kisha chipu hufungua diski kwa PIN. Andika nenosiri kwenye karatasi na ulihifadhi mahali salama, mbali na kompyuta. Bila hilo, hakuna anayeweza kufungua diski kamwe.
+
+# Words of the desktop row on the last page (its name is Ring or Bar) when Flatpak is to be added.
+installer-ready-flatpak = Pamoja na Flatpak.
+
+# Words of the desktop row on the last page when Flatpak is not to be added.
+installer-ready-no-flatpak = Bila Flatpak.
+
+## Beta note on the first page
+
+# Heading of the beta note on the first page, above the line asking for feedback.
+installer-beta-title = Trindle beta
+# Line under the beta heading.
+installer-beta-line = Maoni yako yanakaribishwa sana.
+# Button in the beta note that opens the report window.
+installer-beta-send = Ripoti tatizo au toa maoni
+installer-privacy-chip-bios = Inahitaji kuwasha kwa UEFI.
+installer-privacy-chip-32 = Inahitaji kuwasha kwa UEFI ya biti 64.
+installer-chip-needs-64 = Chipu ya TPM inahitaji kuwasha kwa UEFI ya biti 64, ambayo kompyuta haina.

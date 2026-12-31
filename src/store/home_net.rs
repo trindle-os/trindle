@@ -1,7 +1,4 @@
-//! `home-network`: a plugin allowed it reaches the devices of the person's
-//! own network and nothing else. Not the internet, not this computer's own
-//! services (its "localhost" and every address it owns), not the name
-//! servers of the network.
+//! `home-network`.
 
 pub mod relay;
 
@@ -12,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant};
 
+use crate::common::system_programs::{NFT, PASTA, UNSHARE};
 use crate::toolkit::t;
 
 pub const KEEPER: &str = "trindle-net-keeper";
@@ -23,10 +21,8 @@ pub const HOME_V4: &[(&str, u8)] = &[
     ("172.16.0.0", 12),
     ("192.168.0.0", 16),
     ("169.254.0.0", 16),
-
     ("224.0.0.0", 24),
     ("239.255.255.250", 32),
-
     ("255.255.255.255", 32),
 ];
 pub const HOME_V6: &[(&str, u8)] = &[("fc00::", 7), ("fe80::", 10), ("ff02::", 16)];
@@ -97,7 +93,6 @@ pub fn default_interface_v6(text: &str) -> Option<String> {
         }
         let flags = u32::from_str_radix(f[8], 16).ok()?;
         let metric = u32::from_str_radix(f[5], 16).ok()?;
-
         (f[0] == "0".repeat(32) && f[1] == "00" && flags & 1 != 0 && flags & 0x200 == 0 && f[9] != "lo").then(|| (metric, f[9].to_string()))
     }).min().map(|(_, i)| i)
 }
@@ -117,9 +112,7 @@ pub fn default_interfaces() -> (Option<String>, Option<String>) {
 pub fn pasta_args(pid: u32, pid_file: &Path, if4: Option<&str>, if6: Option<&str>) -> Vec<String> {
     let mut a: Vec<String> = [
         "--quiet", "--config-net",
-
         "--no-map-gw",
-
         "-t", "none", "-T", "none", "-u", "none", "-U", "none",
         "--no-dhcp", "--no-dhcpv6", "--no-ra",
     ].map(String::from).into();
@@ -128,7 +121,6 @@ pub fn pasta_args(pid: u32, pid_file: &Path, if4: Option<&str>, if6: Option<&str
         (None, Some(_)) => a.push("--ipv6-only".into()),
         _ => {}
     }
-
     if let Some(i) = if4 {
         a.extend(["--outbound-if4".into(), i.into()]);
     }
@@ -142,23 +134,19 @@ pub fn pasta_args(pid: u32, pid_file: &Path, if4: Option<&str>, if6: Option<&str
 pub struct Tools {
     pub unshare: PathBuf,
     pub pasta: PathBuf,
-
     pub keeper: Vec<String>,
 }
 
-fn program(name: &str) -> Option<PathBuf> {
-    ["/usr/bin", "/usr/sbin", "/bin", "/sbin"].iter().map(|d| Path::new(d).join(name)).find(|p| p.is_file())
-        .or_else(|| crate::common::run::find(name))
+fn installed(program: &str) -> Option<PathBuf> {
+    Some(PathBuf::from(program)).filter(|p| p.is_file())
 }
 
 impl Tools {
-
     pub fn installed() -> Result<Tools, String> {
-
         let exe = crate::common::boxed_self::this_program().map_err(|_| t!("store-boxed-home-why-self").to_string())?;
         Ok(Tools {
-            unshare: program("unshare").ok_or_else(|| t!("store-boxed-home-why-unshare").to_string())?,
-            pasta: program("pasta").ok_or_else(|| t!("store-boxed-home-why-pasta").to_string())?,
+            unshare: installed(UNSHARE).ok_or_else(|| t!("store-boxed-home-why-unshare").to_string())?,
+            pasta: installed(PASTA).ok_or_else(|| t!("store-boxed-home-why-pasta").to_string())?,
             keeper: vec![exe.to_string_lossy().into_owned(), "net-keeper".into()],
         })
     }
@@ -166,7 +154,6 @@ impl Tools {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
-
     Offline,
     Because(String),
 }
@@ -238,19 +225,16 @@ pub struct Room {
     commands: Option<OwnedFd>,
     status: OwnedFd,
     pasta_pid: PathBuf,
-
     ids: (u32, u32),
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct Outcome {
     pub code: i32,
-
     pub started: bool,
 }
 
 impl Room {
-
     pub fn prepare(tools: &Tools, run: &Path) -> Result<Room, Refused> {
         let (if4, if6) = default_interfaces();
         if if4.is_none() && if6.is_none() {
@@ -276,7 +260,6 @@ impl Room {
         if !ready {
             return fail(keeper, t!("store-boxed-home-why-not-made").to_string());
         }
-
         if shares_ours(keeper.id()) {
             return fail(keeper, t!("store-boxed-home-why-not-new").to_string());
         }
@@ -284,7 +267,6 @@ impl Room {
             Ok(file) => file,
             Err(why) => return fail(keeper, why),
         };
-
         match if4 {
             Some(i) => {
                 let interface = i.to_string();
@@ -311,7 +293,6 @@ impl Room {
             Ok(s) => s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0)),
             Err(_) => 1,
         };
-
         let mut started = false;
         while let Some(b) = byte(self.status.as_raw_fd(), Duration::ZERO) {
             started |= b == STARTED;
@@ -324,7 +305,6 @@ impl Drop for Room {
     fn drop(&mut self) {
         let _ = self.keeper.kill();
         let _ = self.keeper.wait();
-
         if let Some(pid) = std::fs::read_to_string(&self.pasta_pid).ok().and_then(|t| t.trim().parse::<i32>().ok()).filter(|p| *p > 1) {
             let comm = std::fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default();
             if comm.starts_with("pasta") {
@@ -362,15 +342,15 @@ fn loopback_up() -> std::io::Result<()> {
 
 fn load_rules() -> Result<(), String> {
     use std::io::Write;
-    let nft = program("nft").ok_or("nft is not installed")?;
+    let nft = installed(NFT).ok_or_else(|| t!("store-home-nft-missing").to_string())?;
     let mut c = Command::new(nft).args(["-f", "-"]).stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn()
-        .map_err(|e| format!("nft would not start: {e}"))?;
-    c.stdin.take().ok_or("nft took nothing")?.write_all(ruleset().as_bytes()).map_err(|e| e.to_string())?;
+        .map_err(|e| t!("store-home-nft-no-start", why = e.to_string()).to_string())?;
+    c.stdin.take().ok_or_else(|| t!("store-home-nft-took-nothing").to_string())?.write_all(ruleset().as_bytes()).map_err(|e| e.to_string())?;
     let out = c.wait_with_output().map_err(|e| e.to_string())?;
     if out.status.success() {
         Ok(())
     } else {
-        Err(String::from_utf8_lossy(&out.stderr).lines().next().unwrap_or("nft refused the rules").to_string())
+        Err(String::from_utf8_lossy(&out.stderr).lines().next().map_or_else(|| t!("store-home-nft-refused").to_string(), str::to_string))
     }
 }
 
@@ -495,7 +475,6 @@ pub fn keeper_main(args: &[String]) -> i32 {
         eprintln!("trindle net-keeper: the room's rules were not loaded: {e}");
         return 125;
     }
-
     if let Some(r) = link_fd {
         // SAFETY: the descriptor was handed to this program for this and is not used elsewhere.
         if let Err(e) = relay::room(unsafe { OwnedFd::from_raw_fd(r) }) {

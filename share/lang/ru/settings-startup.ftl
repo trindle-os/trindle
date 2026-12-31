@@ -5,32 +5,24 @@ settings-startup-title = Запуск при входе
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot automatically launch delay автозапуск запуск вход автоматически загрузка задержка
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = Приложения, которые открываются сами, когда вы входите в систему. Можно добавить задержку, чтобы приложение сначала дождалось сети или другого приложения.
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = При входе ни одно приложение не запускается само.
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = При входе само запускается { $name }.
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-        [one] При входе само запускается { $n } приложение.
-        [few] При входе сами запускаются { $n } приложения.
-        [many] При входе сами запускаются { $n } приложений.
-       *[other] При входе сами запускаются { $n } приложения.
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-        [one] Ещё одно выключено.
-        [few] Ещё { $n } выключены.
-        [many] Ещё { $n } выключены.
-       *[other] Ещё { $n } выключены.
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] При входе не запускается ни одно приложение.
+        [one] { $name } запускается при входе.
+       *[many]
+            { $count ->
+                [one] { $count } приложение запускается при входе.
+                [few] { $count } приложения запускаются при входе.
+                [many] { $count } приложений запускаются при входе.
+               *[other] { $count } приложения запускаются при входе.
+            }
+    }{ $off ->
+        [0] { "" }
+        [one] { " " }Ещё одно выключено.
+        [few] { " " }Ещё { $off } выключены.
+        [many] { " " }Ещё { $off } выключены.
+       *[other] { " " }Ещё { $off } выключены.
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -58,7 +50,7 @@ settings-startup-delay-for = Задержка для { $name }
 settings-startup-switch = Запускать при входе
 
 # Name of the bin button on an app's line that stops it starting at login.
-settings-startup-stop = Не запускать при входе
+settings-startup-stop = Убрать
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle не смог убрать его, поэтому он по-прежнему запускается при входе.
@@ -66,14 +58,23 @@ settings-startup-not-removed = Trindle не смог убрать его, поэ
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = Входит в систему: { $command }
 
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = Не запустилось при последнем входе: сразу завершилось с ошибкой { $code }.
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = Не запустилось при последнем входе: работа была сразу остановлена.
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = Не запустилось при последнем входе: программа не найдена.
+
 # Red words under the add card when something could not be added.
 settings-startup-not-added = Не удалось добавить.
 
 # Placeholder of the search box above the list of installed apps.
-settings-startup-find = Найти приложение
+settings-startup-find = Поиск приложений
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = Запускать при входе
+settings-startup-add-this = Добавить в автозапуск
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Trindle не смог добавить его, потому что приложение больше не установлено.
@@ -91,22 +92,19 @@ settings-startup-command = Команда
 settings-startup-command-empty = Введите команду или выберите программу.
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = Выберите программу для запуска при входе
+settings-startup-chooser-title = Выбор программы
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = Ничего не запускается само
+settings-startup-none-title = Ничего не запускается
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = Запускается при входе
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = Каждое приложение может немного подождать после входа, чтобы сначала были готовы сеть или другое приложение.
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } выполняет: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = Выбрать из установленных приложений
+settings-startup-open-apps = Выбрать установленное приложение
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = Ввести команду или выбрать программу
@@ -116,9 +114,6 @@ settings-startup-app-heading = Установленное приложение
 
 # Heading of the line for adding a command or a program.
 settings-startup-cmd-heading = Команда или программа
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = Выберите одно из установленных приложений или введите команду для запуска, как в терминале. Можно также выбрать программу на диске. Она запустится при следующем входе. Когда она появится в списке, для неё можно выбрать задержку.
 
 # Title of the card for adding an app.
 settings-startup-add-title = Добавить приложение

@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Drawing one screen's frame: the pointer picture, the elements, the commit to the driver, and asking for the next frame.
 
 use std::{
     collections::hash_map::HashMap,
@@ -47,25 +48,21 @@ use crate::{
 };
 
 pub(super) struct AfterFrame {
-
     pub reschedule: bool,
     pub frames: u64,
-
     pub rests: bool,
-
     pub clean_again: bool,
-
     pub set_up_again: bool,
+    pub smaller_mode: bool,
 }
 
 impl AfterFrame {
     fn drawn(rests: bool, has_rendered: bool) -> Self {
-        AfterFrame { reschedule: !has_rendered, frames: 1, rests, clean_again: false, set_up_again: false }
+        AfterFrame { reschedule: !has_rendered, frames: 1, rests, clean_again: false, set_up_again: false, smaller_mode: false }
     }
 }
 
 impl Compose<UdevData> {
-
     pub(super) fn render(&mut self, node: DrmNode, crtc: Option<crtc::Handle>, frame_target: Time<Monotonic>) {
         let device_backend = match self.backend_data.backends.get_mut(&node) {
             Some(backend) => backend,
@@ -94,7 +91,6 @@ impl Compose<UdevData> {
         };
 
         let Some(output) = output_for(&self.space, UdevOutputId { device_id: node, crtc }) else {
-
             return;
         };
 
@@ -165,6 +161,9 @@ impl Compose<UdevData> {
         start: Instant,
         after: &AfterFrame,
     ) {
+        if after.smaller_mode {
+            self.step_down_mode(node, crtc);
+        }
         if after.set_up_again {
             self.set_screens_up_again(node);
         }
@@ -199,7 +198,6 @@ impl Compose<UdevData> {
                 was_resting = surface.resting.take().is_some();
                 (surface.enabled && surface.powered, waiting)
             });
-
         (lit && !holding).then_some(was_resting)
     }
 
@@ -262,7 +260,6 @@ fn note_rest(surface: &mut SurfaceData, output: &Output, start: Instant, was_res
             surface.rest_looks.0 += 1;
             surface.rest_looks.1 += has_rendered as u32;
         }
-
         let changed = (rests && !was_resting) || (was_resting && has_rendered);
         if changed && surface.rest_told.is_none_or(|t| t.elapsed() >= Duration::from_secs(5)) {
             info!(
@@ -289,7 +286,6 @@ fn note_drawn(
     locked: bool,
 ) -> bool {
     let rests = note_rest(surface, output, start, was_resting, has_rendered);
-
     if has_rendered {
         if surface.failed_frames > 1 {
             info!("{} draws again after {} failed frames", output.name(), surface.failed_frames);
@@ -301,7 +297,6 @@ fn note_drawn(
             info!("{} shows our frames again", output.name());
         }
     }
-
     surface.locked_frame_queued = locked && has_rendered;
     rests
 }
@@ -313,9 +308,7 @@ fn pointer_picture(
     screen_scale: f64,
     now: Time<Monotonic>,
 ) -> (MemoryRenderBuffer, Point<i32, Logical>) {
-
     let picture_scale = crate::cursor::picture_scale(screen_scale);
-
     let icon = match cursor_status {
         CursorImageStatus::Named(icon) => *icon,
         _ => CursorIcon::Default,
@@ -397,7 +390,6 @@ fn render_surface<'a>(
         .drm_output
         .render_frame(renderer, &elements, clear_color, frame_mode)
         .map(|render_frame_result| {
-
             if render_frame_result.needs_sync() {
                 if let PrimaryPlaneElement::Swapchain(element) = &render_frame_result.primary_element {
                     let _ = element.sync.wait();
@@ -447,7 +439,6 @@ fn set_pointer(
     scale: Scale<f64>,
 ) {
     pointer_element.set_buffer(pointer_image.clone(), hotspot);
-
     if let CursorImageStatus::Surface(ref surface) = *cursor_status {
         if !surface.alive() {
             *cursor_status = CursorImageStatus::default_named();

@@ -5,10 +5,7 @@
 settings-audio-title = Ses
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = ses ses düzeyi hoparlör kulaklık mikrofon mik sessiz sesi kapat test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Sesin hangi hoparlörden ya da kulaklıktan çalacağını ve hangi mikrofonun kullanılacağını seçin.
+settings-audio-keywords = ses ses düzeyi hoparlör kulaklık mikrofon mik sessiz sesi kapat test hdmi displayport tv televizyon çıkış
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = PipeWire kurulu olmadığı için ses yok.
@@ -53,7 +50,7 @@ settings-audio-in-plug = Mikrofon ya da mikrofonlu kulaklık takın.
 settings-audio-device = Aygıt
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Sesin çalındığı yer
+settings-audio-out-device-name = Çıkış aygıtı
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Mikrofon
@@ -82,14 +79,8 @@ settings-audio-test = Deneme
 # Name of the button that plays a test sound.
 settings-audio-test-button = Deneme sesi çal
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Sesin hangi hoparlörden ya da kulaklıktan çalacağını seçin. Buradaki ses düzeyi ve sessize alma, klavyenizdeki tuşlar ve halkadaki ses dairesiyle aynı şekilde çalışır.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Düzey
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Hangi mikrofonun kullanılacağını seçin. Bu sayfa açıkken çubuk mikrofonun algıladığı sesi gösterir. Trindle hiçbir şey kaydetmez ya da saklamaz.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Ses
@@ -98,7 +89,7 @@ settings-audio-failed-title = Ses
 settings-audio-failed-heading = PipeWire yanıt vermiyor
 
 # Small words under that line.
-settings-audio-failed-about = Oturum açtığınızda ses başlamamış olabilir.
+settings-audio-failed-about = Ses oturum açılışında başlamamış olabilir.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle ses düzeyini değiştiremedi. Ses başlamamış olabilir. Oturumu kapatıp yeniden açın, sonra tekrar deneyin.
@@ -113,8 +104,7 @@ settings-audio-no-unmute = Trindle sesi geri açamadı. Ses başlamamış olabil
 settings-audio-not-chosen = Bu aygıta geçilemedi.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Deneme sesi bu aygıttan çalmadı.
-
+settings-audio-test-failed = Deneme sesi çalmadı.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = Sesi kurulmamış olabilir. Bağlantıyı kesip
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle ses aygıtlarını bulamadı.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI üzerinden ses
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Sesi HDMI üzerinden çal

@@ -1,25 +1,19 @@
-//! Blanking of a report: the home folder, the person's names, Wi-Fi names,
-//! network and hardware addresses and every email address are taken out of
-//! each line before it is shown or kept.
+//! Blanking of a report.
 
 use crate::common::files::home;
 
 #[derive(Clone, Debug, Default)]
 pub struct Who {
     pub home: String,
-
     pub names: Vec<String>,
-
     pub ssids: Vec<String>,
 }
 
 impl Who {
-
     pub fn quick() -> Who {
         let user = std::env::var("USER").or_else(|_| std::env::var("LOGNAME")).unwrap_or_default();
         let mut names = vec![user.clone()];
         let passwd = std::fs::read_to_string("/etc/passwd").unwrap_or_default();
-
         for line in passwd.lines() {
             let mut f = line.split(':');
             let name = f.next().unwrap_or("");
@@ -153,13 +147,11 @@ fn one_token(t: &str) -> String {
     if is_ip(core) {
         return format!("[ip]{tail}");
     }
-
     if let Some((a, port)) = core.rsplit_once(':') {
         if is_v4(a) && !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()) {
             return format!("[ip]:{port}{tail}");
         }
     }
-
     if let Some(at) = core.find([':', '=']) {
         let (label, rest) = (&core[..at], &core[at + 1..]);
         if !label.is_empty() && label.chars().all(|c| c.is_ascii_alphabetic()) {

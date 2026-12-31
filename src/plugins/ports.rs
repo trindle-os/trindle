@@ -5,6 +5,7 @@ use std::path::Path;
 use crate::common::firewall;
 use crate::common::firewall::Door;
 use crate::common::keyfile::KeyFile;
+use crate::common::files::read_theirs;
 use crate::toolkit::t;
 
 use super::manifest::{INTERFACE, list, MANIFEST};
@@ -50,20 +51,6 @@ pub fn declared_ports(ini: &str) -> Result<Vec<Door>, String> {
         None if doors.is_empty() => Err(t!("plugins-ports-none").into()),
         None => Ok(doors),
     }
-}
-
-fn read_theirs(path: &Path, uid: u32, most: u64) -> Option<String> {
-    use std::io::Read;
-    use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
-
-    let f = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path).ok()?;
-    let m = f.metadata().ok()?;
-    if !m.is_file() || m.uid() != uid || m.len() > most {
-        return None;
-    }
-    let mut text = String::new();
-    f.take(most).read_to_string(&mut text).ok()?;
-    Some(text)
 }
 
 pub fn ports_to_open(at: &Path, uid: u32) -> Result<Vec<Door>, String> {

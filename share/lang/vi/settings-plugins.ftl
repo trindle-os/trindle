@@ -2,20 +2,16 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Name of the Your plugins page, in the page list and as its heading.
-settings-plugins-title = Plugin của bạn
+settings-plugins-title = Plugin
 
 # Words people may search for to find the Your plugins page, separated by spaces.
 settings-plugins-keywords = plugin tiện ích bổ sung tiện ích mở rộng đã cài gỡ cài đặt
-
-# Help line at the foot of the Your plugins page.
-# SAFETY: needs a human review before it ships
-settings-plugins-help = Plugin bổ sung thêm cho Trindle. Một plugin có thể thêm biểu tượng vào vòng tròn, cài đặt ở đây, thông báo, hoặc thứ bắt đầu chạy khi bạn đăng nhập. Mỗi plugin chạy riêng biệt và không dùng được gì cho đến khi bạn cho phép trong Quyền. Nút bên cạnh tiêu đề trang này sẽ mở Quyền. Để gỡ một plugin, hãy bấm hai lần vào thùng rác trên thẻ của nó.
 
 # Red words when the window that asks what a plugin may use could not be opened.
 settings-plugins-window-failed = Trindle không mở được cửa sổ hỏi plugin được dùng những gì.
 
 # Under About it: the plugin's version number is { $v }.
-settings-plugins-version = Phiên bản { $v }.
+settings-plugins-version = Phiên bản { $v }
 
 # Under About it when the plugin is allowed all it asks: the version is { $v } and { $settled } says what is allowed.
 settings-plugins-version-settled = Phiên bản { $v }. { $settled }
@@ -25,22 +21,19 @@ settings-plugins-version-settled = Phiên bản { $v }. { $settled }
 settings-plugins-asks-nothing = { $name } không xin gì cả, nên nó chạy riêng biệt và không được phép gì.
 
 # Help text of a plugin's card: its name is { $name }, { $list } is what it asks for, { $allowed } of { $asks } are allowed.
-# SAFETY: needs a human review before it ships
 settings-plugins-asks-for =
     { $asks ->
-       *[other] { $name } xin { $list }. Bạn đã cho phép { $allowed } trên { $asks }. Nó chạy riêng biệt, chỉ với những gì bạn cho phép.
+       *[other] { $name } xin { $list }. Đã cho phép { $allowed } trên { $asks }.
     }
 
 # Heading of the line about a plugin on its card.
 settings-plugins-about-it = Giới thiệu
 
 # Tip of the button that changes what a plugin may use.
-# SAFETY: needs a human review before it ships
-settings-plugins-change = Đổi những gì nó được dùng
+settings-plugins-change = Đổi quyền
 
 # Tip of the button that removes a plugin.
-# SAFETY: needs a human review before it ships
-settings-plugins-remove = Gỡ plugin này
+settings-plugins-remove = Gỡ cài đặt plugin
 
 # Red words when a plugin could not be removed.
 settings-plugins-not-removed = Không gỡ được.
@@ -49,7 +42,7 @@ settings-plugins-not-removed = Không gỡ được.
 settings-plugins-type-here = Nhập ở đây
 
 # Note on a plugin's card when the plugin has no settings: its name is { $name }.
-settings-plugins-no-settings = { $name } không có cài đặt riêng.
+settings-plugins-no-settings = { $name } không có cài đặt.
 
 # Note on a plugin's card when none of its settings show now: its name is { $name }.
 settings-plugins-no-settings-now = { $name } hiện không có cài đặt nào để hiện.
@@ -62,7 +55,7 @@ settings-plugins-installed =
     }
 
 # Heading of the card shown when no plugin is installed.
-settings-plugins-group = Plugin
+settings-plugins-group = Đã cài
 
 # Heading of the line shown when no plugin is installed.
 settings-plugins-none = Chưa cài gì
@@ -77,7 +70,7 @@ settings-plugins-rows-asking = Đang hỏi { $name }…
 settings-plugins-rows-silent = { $name } không phản hồi. Dịch vụ của nó có thể đã dừng.
 
 # Said beside a row after the plugin kept the change.
-settings-plugins-rows-saved = Đã lưu.
+settings-plugins-rows-saved = Đã lưu
 
 # Red words under a row when the plugin's service would not take the change; the plugin's name is {$name}.
 settings-plugins-rows-refused = { $name } không chấp nhận điều đó.
@@ -87,3 +80,17 @@ settings-plugins-rows-failed = { $name } không làm được việc đó.
 
 # Red words under a row when the change failed; the plugin's name is {$name} and the reason it gave is {$why}.
 settings-plugins-rows-failed-why = { $name } không làm được việc đó: { $why }.
+settings-plugins-field-failed = Trindle không khởi động được chương trình của plugin.
+settings-plugins-list-copy = Sao chép
+settings-plugins-list-remove = Gỡ bỏ
+settings-plugins-list-add = Thêm
+settings-plugins-list-edit = Sửa
+settings-plugins-list-save = Lưu
+settings-plugins-list-cancel = Hủy
+settings-plugins-list-not-taken = Plugin không nhận nội dung này.
+settings-plugins-window-open = Mở
+settings-plugins-window-close = Đóng
+settings-plugins-window-search = Tìm kiếm
+settings-plugins-window-empty = Chưa có gì
+settings-plugins-window-no-match = Không có kết quả
+settings-plugins-window-count = { $shown } trên { $all }

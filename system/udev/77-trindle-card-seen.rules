@@ -1,0 +1,3 @@
+# Whether this sound card has been through udev before: 78-sound-card.rules marks a card SOUND_INITIALIZED, and the
+# record still says so at a later event, which only this file, before that one, can tell from the first.
+ACTION=="add|change", SUBSYSTEM=="sound", KERNEL=="card*", IMPORT{db}="SOUND_INITIALIZED", ENV{.TRINDLE_CARD_SEEN}="1"

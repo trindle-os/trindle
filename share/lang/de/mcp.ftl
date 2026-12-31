@@ -10,12 +10,10 @@ mcp-title-ask = Anfrage eines Assistenten
 mcp-ask-heading = Ein mit Trindle verbundener Assistent möchte:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = Nein
+mcp-no = Nicht erlauben
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = Ja, ausführen
+mcp-yes = Erlauben
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = { $name } in den Vordergrund holen
@@ -42,7 +40,7 @@ mcp-ask-remove = { $id } entfernen und seine Dateien behalten
 # SAFETY: needs a human review before it ships
 mcp-ask-network = dem Wi-Fi-Netzwerk { $name } beitreten
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = mit dem Bluetooth-Gerät { $address } koppeln
 

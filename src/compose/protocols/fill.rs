@@ -16,14 +16,11 @@ use smithay::wayland::{dmabuf, shm};
 const PIXEL: usize = 4;
 
 pub(super) enum Canvas {
-
     Card(Dmabuf),
-
     Memory(WlBuffer),
 }
 
 impl Canvas {
-
     pub(super) fn accept(buffer: WlBuffer, size: Size<i32, Physical>) -> Option<Canvas> {
         if let Ok(card) = dmabuf::get_dmabuf(&buffer) {
             let right_kind = matches!(card.format().code, Fourcc::Xrgb8888 | Fourcc::Argb8888);
@@ -52,7 +49,6 @@ impl Canvas {
         E: RenderElement<R>,
     {
         let backdrop = if backdrop.a() < 1.0 && !keep_alpha { Color32F::BLACK } else { backdrop };
-
         let mut tracker = OutputDamageTracker::new(size, scale, Transform::Normal);
         match self {
             Canvas::Card(card) => {
@@ -85,7 +81,6 @@ where
         let fourcc = fourcc_of(d.format).ok_or("unsupported shm format")?;
         let rows = Rows::within(d.offset, d.stride, size.w, size.h, pool_len)
             .ok_or("buffer does not fit in its shm pool")?;
-
         let area = size.to_logical(1).to_buffer(1, Transform::Normal);
         let mut texture: GlesTexture =
             renderer.create_buffer(fourcc, area).map_err(|e| format!("making a texture: {e}"))?;
@@ -102,7 +97,13 @@ where
             return Err("texture came back short".to_string());
         }
         // SAFETY: smithay maps the client's whole pool, `pool_len`
-
+        // bytes, for as long as this closure runs. `Rows::within`
+        // proved every row written here, at offset + n * stride and
+        // `length` bytes long, ends inside it, and `pixels` was just
+        // checked to hold `count` rows of `length` bytes. The pool
+        // belongs to the client, so it is written through a raw
+        // pointer and never held as a Rust reference; a client
+        // changing it meanwhile can only spoil its own picture.
         unsafe { rows.write(pool, pixels.as_ptr()) };
         Ok(None)
     })
@@ -119,17 +120,13 @@ fn fourcc_of(format: wl_shm::Format) -> Option<Fourcc> {
 
 #[derive(Debug, PartialEq)]
 struct Rows {
-
     start: usize,
-
     stride: usize,
-
     length: usize,
     count: usize,
 }
 
 impl Rows {
-
     fn within(offset: i32, stride: i32, width: i32, height: i32, pool_len: usize) -> Option<Rows> {
         let start = usize::try_from(offset).ok()?;
         let stride = usize::try_from(stride).ok()?;
@@ -138,14 +135,10 @@ impl Rows {
         if length == 0 || count == 0 || stride < length {
             return None;
         }
-
         let end = stride.checked_mul(count - 1)?.checked_add(length)?.checked_add(start)?;
         (end <= pool_len).then_some(Rows { start, stride, length, count })
     }
 
-    /// # Safety
-    /// `pool` must be valid for writes up to the end `within` checked, and
-    /// `from` for reads of `count * length` bytes.
     unsafe fn write(&self, pool: *mut u8, from: *const u8) {
         for n in 0..self.count {
             // SAFETY: the caller's promise covers every row.
@@ -182,7 +175,6 @@ mod tests {
     #[test]
     fn rows_inside_the_pool_are_accepted() {
         assert_eq!(Rows::within(0, 400, 100, 50, 400 * 50), Some(Rows { start: 0, stride: 400, length: 400, count: 50 }));
-
         assert!(Rows::within(64, 512, 100, 50, 64 + 512 * 49 + 400).is_some());
     }
 
@@ -202,7 +194,7 @@ mod tests {
         let from: Vec<u8> = (1..=24).collect();
         let mut pool = vec![0u8; 2 + 10 * 2 + 8];
         // SAFETY: the pool is exactly as long as `within` was told, and `from`
-
+        // holds 3 rows of 8 bytes.
         unsafe { rows.write(pool.as_mut_ptr(), from.as_ptr()) };
         assert_eq!(&pool[0..2], &[0, 0]);
         assert_eq!(&pool[2..10], &from[0..8]);

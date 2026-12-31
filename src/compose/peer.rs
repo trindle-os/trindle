@@ -56,7 +56,6 @@ mod tests {
         let handle = pidfd_open(child.id()).unwrap();
         assert!(signal(&handle, libc::SIGKILL));
         child.wait().unwrap();
-
         assert!(!signal(&handle, libc::SIGKILL));
     }
 }

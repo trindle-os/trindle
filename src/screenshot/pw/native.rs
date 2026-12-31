@@ -144,7 +144,7 @@ pub(super) struct StreamEvents {
 }
 
 // SAFETY: the table holds only function addresses and nulls, never changed,
-
+// so sharing it between threads is harmless; PipeWire only reads it.
 unsafe impl Sync for StreamEvents {}
 
 pub(super) static EVENTS: StreamEvents = StreamEvents {
@@ -193,7 +193,8 @@ pub(super) fn lib() -> Option<&'static Lib> {
     static LIB: OnceLock<Option<Lib>> = OnceLock::new();
     LIB.get_or_init(|| {
         // SAFETY: dlopen with a constant, NUL-terminated name; the handle is
-
+        // kept for the life of the program and never closed, so every
+        // address taken from it stays good.
         let handle = unsafe { libc::dlopen(c"libpipewire-0.3.so.0".as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL) };
         if handle.is_null() {
             return None;
@@ -206,7 +207,7 @@ pub(super) fn lib() -> Option<&'static Lib> {
                     return None;
                 }
                 // SAFETY: the symbol is the PipeWire function of that name,
-
+                // whose C signature the field it goes into copies.
                 unsafe { super::super::function(p) }
             }};
         }
@@ -243,6 +244,6 @@ pub(super) fn properties(lib: &Lib, pairs: &[(&str, &str)]) -> *mut c_void {
     let items: Vec<SpaDictItem> = owned.iter().map(|(k, v)| SpaDictItem { key: k.as_ptr(), value: v.as_ptr() }).collect();
     let dict = SpaDict { flags: 0, n_items: items.len() as u32, items: items.as_ptr() };
     // SAFETY: the dictionary and the strings it points at live until this
-
+    // returns, and PipeWire copies them into the new property list.
     unsafe { (lib.properties_new_dict)(&dict) }
 }

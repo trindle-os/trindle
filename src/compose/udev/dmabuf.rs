@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Sharing graphics buffers: what the dmabuf global tells programs about the cards, and explicit sync.
 
 use smithay::{
     backend::{
@@ -27,7 +28,6 @@ impl DmabufHandler for Compose<UdevData> {
     }
 
     fn dmabuf_imported(&mut self, _global: &DmabufGlobal, dmabuf: Dmabuf, notifier: ImportNotifier) {
-
         let primary = self.backend_data.primary_gpu;
         let mut nodes = vec![primary];
         for node in self.backend_data.backends.values().filter_map(|b| b.render_node) {
@@ -60,7 +60,6 @@ impl DrmSyncobjHandler for Compose<UdevData> {
 smithay::delegate_drm_syncobj!(Compose<UdevData>);
 
 impl Compose<UdevData> {
-
     pub(super) fn default_dmabuf_feedback(&mut self) -> Option<DmabufFeedback> {
         let primary = self.backend_data.primary_gpu;
         let formats = self.backend_data.gpus.single_renderer(&primary).ok()?.dmabuf_formats();

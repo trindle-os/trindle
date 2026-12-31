@@ -1,6 +1,4 @@
-//! What the ring and the file chooser both need: media types and their icons,
-//! file addresses, the files used lately, the path bar's parts and how a
-//! date is shown.
+//! What the ring and the file chooser both need.
 
 use std::collections::{HashMap, HashSet};
 use std::ffi::CString;
@@ -15,9 +13,7 @@ use crate::toolkit::t;
 
 #[derive(Default)]
 pub struct Mime {
-
     endings: HashMap<String, (u32, String)>,
-
     others: Vec<(u32, String, String, bool)>,
     parents: HashMap<String, Vec<String>>,
     aliases: HashMap<String, String>,
@@ -34,7 +30,6 @@ const ELSEWHERE_WAIT: std::time::Duration = std::time::Duration::from_millis(40)
 static ELSEWHERE_READS: crate::common::run::Slots = crate::common::run::Slots::new(2);
 
 impl Mime {
-
     pub fn load() -> Mime {
         let mut dirs = vec![data_home()];
         let shared = std::env::var("XDG_DATA_DIRS").ok().filter(|s| !s.is_empty())
@@ -51,11 +46,10 @@ impl Mime {
         if !elsewhere.is_empty() {
             if let Some(place) = ELSEWHERE_READS.take() {
                 let (back, came) = std::sync::mpsc::channel();
-
                 std::thread::spawn(move || {
                     let _place = place;
                     let found: Vec<(usize, Lists)> = elsewhere.into_iter().map(|(n, mime)| (n, read(&mime))).collect();
-
+                    // Nobody is waiting any more when it took too long.
                     let _ = back.send(found);
                 });
                 for (n, read) in came.recv_timeout(wait).unwrap_or_default() {
@@ -64,7 +58,6 @@ impl Mime {
             }
         }
         let mut mime = Mime::default();
-
         for [globs, subclasses, aliases] in lists.iter().rev().flatten() {
             mime.add(globs, subclasses, aliases);
         }
@@ -227,10 +220,12 @@ mod tests {
         assert!(recent("<bookmark href=").is_empty());
     }
 
+    static STOPPED: std::sync::OnceLock<crate::common::test_clock::Gate> = std::sync::OnceLock::new();
+
     fn made_up(mime: &Path) -> Lists {
         let dir = mime.parent().unwrap().file_name().unwrap().to_string_lossy().into_owned();
         if dir.contains("slow") {
-            std::thread::sleep(std::time::Duration::from_secs(60));
+            STOPPED.get_or_init(Default::default).wait();
         }
         [format!("50:application/x-{dir}:*.{dir}\n"), String::new(), String::new()]
     }
@@ -242,19 +237,15 @@ mod tests {
     #[test]
     fn the_kinds_of_files_are_never_waited_for_long_from_a_folder_kept_elsewhere() {
         let wait = std::time::Duration::from_millis(500);
-
-        let began = std::time::Instant::now();
-        let all = Mime::load_from(vec!["/far/quick".into(), "/here/own".into()], own, made_up, wait);
-        assert!(began.elapsed() < wait, "a folder that answered at once was waited for");
+        let all = crate::common::test_clock::prompt(wait.as_millis() as u32, move || Mime::load_from(vec!["/far/quick".into(), "/here/own".into()], own, made_up, wait))
+            .expect("a folder that answered at once was waited for");
         assert_eq!(all.of("a.quick").as_deref(), Some("application/x-quick"));
         assert_eq!(all.of("a.own").as_deref(), Some("application/x-own"));
-
-        let began = std::time::Instant::now();
-        let some = Mime::load_from(vec!["/far/slow".into(), "/here/own".into()], own, made_up, std::time::Duration::from_millis(60));
-        assert!(began.elapsed() < std::time::Duration::from_secs(20), "the start waited on a folder that had stopped answering");
+        let some = crate::common::test_clock::prompt(20_000, || Mime::load_from(vec!["/far/slow".into(), "/here/own".into()], own, made_up, std::time::Duration::from_millis(60)))
+            .expect("the start waited on a folder that had stopped answering");
+        STOPPED.get_or_init(Default::default).open();
         assert_eq!(some.of("a.own").as_deref(), Some("application/x-own"));
         assert_eq!(some.of("a.slow"), None);
-
         let code = crate::common::source::code(include_str!("kinds.rs"));
         let code = code.split("\n#[cfg(test)]").next().unwrap();
         assert!(code.contains("here(mime).then(|| read(mime))"));

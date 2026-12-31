@@ -12,7 +12,6 @@ use crate::text::markdown::paint::finish_line;
 struct Lines {
     rows: Vec<Row>,
     line: Vec<(Layout, f32, Fmt)>,
-
     x: f32,
     size: f32,
     quoted: bool,
@@ -26,7 +25,6 @@ impl Lines {
 }
 
 impl Lay<'_> {
-
     fn toks(&mut self, spans: &[Span], fmt: Fmt, toks: &mut Vec<Tok>, joined: &mut bool) {
         for span in spans {
             match span {

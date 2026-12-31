@@ -6,19 +6,22 @@
 disks-title = Drives
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = About this page
+disks-about-tip = About Drives
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = This shows every drive in or plugged into this computer, as a bar split into its partitions. Each partition's width shows its size, and its shading shows how full it is, so a full one is easy to spot.
+disks-help-1 = Drives shows every drive in or plugged into the computer, as a bar split into its partitions. A partition's width shows its size and its shading shows how full it is.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Under the picture, each drive has a card. You can open a partition, mount or unmount it, remove a drive safely, or switch it off. The pencil on a partition lets you rename it, choose its folder, mount it at start-up, resize, check, repair, format or delete it. The plus in free space makes a new partition.
+disks-help-2 = Under the picture, each drive has a card. A card opens, mounts or unmounts a partition, removes a drive safely, or switches it off. The pencil on a partition renames it, chooses its folder, mounts it at start-up, resizes, checks, repairs, formats or deletes it. The plus in free space makes a new partition.
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = You can see the drive the system runs from, but you can't make any change to it that erases or moves things. Every change to any drive asks for an administrator's password, each time. The eye hides a drive or partition from Folders and the ring. It stays here, greyed out, and it isn't locked.
+disks-help-3 = The drive the system runs from can't be changed in ways that erase or move things. Every change to any drive asks for an administrator's password. The eye hides a drive or partition from Folders and the ring. It stays in the list, greyed out, and isn't locked.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = The drive the system runs from can't be changed in ways that erase or move things. Every change to any drive asks for an administrator's password. The eye hides a drive or partition from Folders and the bar. It stays in the list, greyed out, and isn't locked.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Your drives
+disks-your-drives = All drives
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Can't read the drives right now.
@@ -27,10 +30,10 @@ disks-cannot-read = Can't read the drives right now.
 disks-try-again = Try again
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Look again
+disks-look-again = Try again
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = No drives were found. Plug one in and it will appear here.
+disks-no-drives = No drives found
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = The drive service
@@ -47,56 +50,48 @@ disks-missing = { $what } isn't available. To install it, run: sudo apt install 
 disks-headline-loading = Looking at the drives…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } is failing. Copy any files you want to keep to another drive now.
+disks-headline-failing = { $name } is failing. Copy needed files to another drive now.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
-disks-headline-look = { $name } needs a look: { $troubles }.
-
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Your drives and the space on them.
-        [one] Your drives and the space on them, with a drive plugged in.
-       *[other] Your drives and the space on them, with { $plugged } drives plugged in.
-    }
+disks-headline-look = { $name } needs attention: { $troubles }.
 
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] This computer is nearly full, with only { $free } free. Delete or move some files soon.
-        [one] This computer is nearly full, with only { $free } free. A drive is plugged in. Delete or move some files soon.
-       *[other] This computer is nearly full, with only { $free } free. { $plugged } drives are plugged in. Delete or move some files soon.
+        [0] The computer is nearly full, with only { $free } free. Delete or move some files soon.
+        [one] The computer is nearly full, with only { $free } free. A drive is plugged in. Delete or move some files soon.
+       *[other] The computer is nearly full, with only { $free } free. { $plugged } drives are plugged in. Delete or move some files soon.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] This computer is getting full, with { $free } free.
-        [one] This computer is getting full, with { $free } free. A drive is plugged in.
-       *[other] This computer is getting full, with { $free } free. { $plugged } drives are plugged in.
+        [0] The computer is getting full, with { $free } free.
+        [one] The computer is getting full, with { $free } free. A drive is plugged in.
+       *[other] The computer is getting full, with { $free } free. { $plugged } drives are plugged in.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] There's plenty of room on this computer, with { $free } free.
-        [one] There's plenty of room on this computer, with { $free } free. A drive is plugged in.
-       *[other] There's plenty of room on this computer, with { $free } free. { $plugged } drives are plugged in.
+        [0] There's plenty of space on the computer, with { $free } free.
+        [one] There's plenty of space on the computer, with { $free } free. A drive is plugged in.
+       *[other] There's plenty of space on the computer, with { $free } free. { $plugged } drives are plugged in.
     }
 
 ## How full the places are (src/disks/mod.rs)
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = This computer
+disks-ring-system = The computer
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Your files
+disks-ring-files = Personal files
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] { $free } still free on the disk the system is on.
-       *[files] { $free } still free, for your own files.
+        [system] { $free } still free on the system disk
+       *[files] { $free } still free for personal files
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -108,10 +103,10 @@ disks-ring-of = of { $whole }
 ## The drives together (src/disks/mod.rs)
 
 # Health reading in the line under the picture when no drive has taken a reading yet.
-disks-health-none = The drives haven't sent any health readings yet
+disks-health-none = No drive health readings yet
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = Healthy, by the drive's own check
+disks-health-one = Healthy, according to the drive's own check
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -123,8 +118,8 @@ disks-health-all =
 # Health reading in the line under the picture when some drives need a look. { $n } is how many.
 disks-health-look =
     { $n ->
-        [one] { $n } needs a look: see its card
-       *[other] { $n } need a look: see their cards
+        [one] { $n } needs attention: see its card
+       *[other] { $n } need attention: see their cards
     }
 
 # Line under the picture of the drives. { $n } is how many drives there are; { $total } is their size together; { $health } says how healthy they are.
@@ -146,22 +141,22 @@ disks-map-not-mounted = Not mounted
 disks-free-space = Free space
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = No disc or card in it
+disks-map-no-disc = No disc or card
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Nothing on it yet
+disks-map-empty = Empty
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB or removable
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, inside this computer
+disks-drive-internal = { $size }, inside the computer
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB or removable, hidden
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, inside this computer, hidden
+disks-drive-internal-hidden = { $size }, inside the computer, hidden
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, { $full } full, { $words }
@@ -193,7 +188,7 @@ disks-kind-crypto-open = Encrypted, unlocked
 disks-kind-crypto-locked = Encrypted, locked
 
 # Kind of a part that holds other parts.
-disks-kind-container = Holds partitions
+disks-kind-container = Contains partitions
 
 # Kind of a part that has no filesystem on it.
 disks-kind-none = No filesystem
@@ -233,13 +228,13 @@ disks-trouble-temperature = too hot
 disks-trouble-wearing-out = wearing out
 
 # Trouble a drive reports when it has made itself read-only.
-disks-trouble-readonly = has gone read-only
+disks-trouble-readonly = is now read-only
 
 # Trouble a drive reports about the memory it uses to back up its work.
 disks-trouble-volatile = its memory backup has failed
 
 # Trouble a drive reports when part of it has made itself read-only.
-disks-trouble-pmr = part of it has gone read-only
+disks-trouble-pmr = part of it is now read-only
 
 # Trouble a drive reports when it has been used past what its maker expects.
 disks-trouble-worn = worn past its expected life
@@ -262,7 +257,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = Failing. Copy anything you want to keep off it now
+disks-health-failing = Failing. Copy needed files to another drive now
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Needs attention: { $troubles }
@@ -276,10 +271,10 @@ disks-health-line = { $state }, { $readings }
 ## The card of a drive (src/disks/mod.rs)
 
 # Line under a drive's name when its case answers but the drive inside it does not.
-disks-no-answer = Not answering
+disks-no-answer = Not responding
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = The drive's case is connected, but the drive inside isn't responding. Unplug it, wait ten seconds, then plug it into a blue or USB-C port using its own cable. If it stays like this, the drive inside may have come loose or failed.
+disks-no-answer-help = The drive's case is connected, but the drive inside isn't responding. Unplug it, wait ten seconds, then plug it into a blue or USB-C port using its own cable. If the problem remains, the drive inside may have come loose or failed.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 disks-remove-safely = Remove safely
@@ -288,30 +283,33 @@ disks-remove-safely = Remove safely
 disks-power-off-tip = Switch off
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-disks-erase-whole = Erase the whole drive
+disks-erase-whole = Delete everything
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Show this drive
-       *[partition] Show this partition
+        [drive] Unhide the drive
+       *[partition] Unhide the partition
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Hide this drive. { $lock }
-       *[partition] Hide this partition. { $lock }
+        [drive] Hide the drive. { $lock }
+       *[partition] Hide the partition. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Hidden from Folders and the ring. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Hidden from Folders and the bar. { $lock }
 
 # Note on the card of the drive the system runs from.
-disks-system-note = The system runs from it, so nothing here can be erased.
+disks-system-note = The system runs from it, so it can't be erased.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = This drive has no partition table, so all of it is free.
+disks-no-table = The drive has no partition table, so all of it is free.
 
 ## The rows of parts (src/disks/mod.rs)
 
@@ -337,7 +335,7 @@ disks-mount = Mount
 disks-unmount = Unmount
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = Change it
+disks-change-it = Edit
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = Name
@@ -346,46 +344,37 @@ disks-name = Name
 disks-name-optional = Name (optional)
 
 # Tip of the button that saves a part's new name.
-disks-rename-tip = Rename it
-
-# Note under the Name row of a part.
-disks-name-note = What it is called here and on other computers.
+disks-rename-tip = Rename
 
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Folder name
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Use this folder
+disks-use-folder = Use folder
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Folder
 
-# Note under the Folder row of a part.
-disks-folder-note = Where its files appear. Leave it empty to let the computer choose.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Mount at start-up
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Mounts it whenever the computer starts. If it's missing, the computer still starts.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Size in GB
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = From { $least } to { $most }.
+disks-resize-range = From { $least } to { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = From { $least } to { $most }. Mount it to see how small it can go.
 
 # Tip of the button that resizes a part.
-disks-resize-tip = Resize it
+disks-resize-tip = Resize
 
 # Label of the row where a part is resized.
 disks-size = Size
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-disks-format-erases = This will erase everything on { $words }. You can't undo this.
+disks-format-erases = Erases everything on { $words }. It can't be undone.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning = Click again to change { $name } on { $drive } from { $from } to { $to }
@@ -397,25 +386,22 @@ disks-resize-warning-shrink = Click again to change { $name } on { $drive } from
 disks-windows-asleep = Windows on { $name } was hibernated or left in fast start-up, so making it smaller could lose its files. Start Windows, choose Restart, then try again.
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Room for a new partition
+disks-room-label = Space for partition
 
 # Spoken name of the slider that chooses how much room to make.
-disks-room-gb = Room in GB
+disks-room-gb = Space in GB
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = Make room
+disks-room-tip = Free up space
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 disks-room-warning = Click again to take { $size } from { $name } on { $drive }. Trindle takes a snapshot first.
 
-# Note under the row that makes room.
-disks-room-note = Trindle takes a snapshot, then makes the partition smaller while it's in use. The space it frees is left empty.
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = Check it for faults
+disks-check-tip = Check for faults
 
 # Tip of the button that repairs a part.
-disks-repair-tip = Repair it
+disks-repair-tip = Repair
 
 # Label of the row where a part is checked and repaired.
 disks-faults = Faults
@@ -430,7 +416,7 @@ disks-kind = Kind
 disks-format = Format
 
 # Tip of the button that formats a part.
-disks-format-tip = Format it
+disks-format-tip = Format
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
 disks-format-warning = Click again to erase everything on { $words }
@@ -445,13 +431,13 @@ disks-delete-name = Delete { $name }, { $size }, on { $drive }
 disks-delete-label = Delete partition
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Make a new partition here
+disks-new-part-tip = New partition
 
 # Label of the row where a new part is made.
 disks-new-part = New partition
 
 # Tip of the button that makes a new part.
-disks-make-tip = Make it
+disks-make-tip = Create
 
 # Warning shown after the first press of the button that makes a new part. { $size } is the size asked for; { $drive } is the drive.
 disks-make-warning = Click again to make a new partition of { $size } on { $drive }
@@ -506,7 +492,7 @@ disks-renaming = Renaming
 disks-renamed = Renamed
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = The folder is now chosen for you
+disks-folder-auto = Folder chosen automatically
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = It appears in { $dir }
@@ -515,7 +501,7 @@ disks-folder-appears = It appears in { $dir }
 disks-startup-on = Mounts at start-up in { $dir }
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = Not mounted at boot
+disks-startup-off = Not mounted at start-up
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = Saving
@@ -527,7 +513,7 @@ disks-resizing = Resizing
 disks-resized = Resized to { $size }
 
 # Red words on the row that makes room, when the files to make smaller cannot be found.
-disks-room-files-missing = Trindle couldn't find the files, so it can't make room.
+disks-room-files-missing = Trindle couldn't find the files, so it can't free up space.
 
 # Words on a row while the snapshot is taken before room is made.
 disks-snapshot-taking = Taking a snapshot
@@ -542,7 +528,7 @@ disks-snapshot-failed = { $why } Nothing was resized.
 disks-snapshot-changed = Something changed while Trindle was taking the snapshot, so nothing was resized.
 
 # Words on a row while room is being made.
-disks-making-room = Making room
+disks-making-room = Freeing up space
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Switching off the swap file
@@ -551,10 +537,10 @@ disks-swap-off-doing = Switching off the swap file
 disks-swap-on-doing = Switching the swap file back on
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } The swap file stays off until you restart. { $why }
+disks-swap-still-off = { $done } The swap file remains off until restart. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
-disks-room-made = Made { $size } of room
+disks-room-made = Freed { $size } of space
 
 # Words on a row while a part is being repaired.
 disks-repairing = Repairing
@@ -563,7 +549,7 @@ disks-repairing = Repairing
 disks-repaired = Repaired
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle couldn't repair some faults. Copy any files you want to keep to another drive.
+disks-repair-failed = Trindle couldn't repair some faults. Copy needed files to another drive.
 
 # Words on a row while a part is being checked.
 disks-checking = Checking
@@ -572,7 +558,7 @@ disks-checking = Checking
 disks-no-faults = No faults found
 
 # Red words when the check found faults.
-disks-faults-found = Faults found. Press the spanner to repair them.
+disks-faults-found = Faults found. Click the spanner to repair them.
 
 # Words on a row while a part or drive is being formatted.
 disks-formatting = Formatting
@@ -599,13 +585,13 @@ disks-deleting = Deleting
 disks-deleted = Deleted
 
 # Words on a row while a new part is being made.
-disks-making-it = Making it
+disks-making-it = Creating
 
 # Words on a row when a new part has been made.
-disks-made = Made
+disks-made = Created
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Couldn't save that: { $why }
+disks-hide-failed = Couldn't save the change: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -619,7 +605,7 @@ disks-not-sure-why = { $words } ({ $why })
 ## Decisions about names and sizes (src/disks/plan.rs)
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Give it a name first.
+disks-name-empty = Enter a name first.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -640,8 +626,8 @@ disks-name-taken = { $dir } is already in use.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] That name is too long for this partition. Keep it to { $max } letter.
-       *[other] That name is too long for this partition. Keep it to { $max } letters.
+        [one] That name is too long for the partition. Keep it to { $max } letter.
+       *[other] That name is too long for the partition. Keep it to { $max } letters.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -650,46 +636,46 @@ disks-label-fat-marks = FAT names can't contain * ? . , ; : / \ | + = < > [ ] or
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] Mount it first. This kind of partition can only be made larger while it's mounted.
-       *[smaller] Mount it first. This kind of partition can only be made smaller while it's mounted.
+        [larger] Mount it first. That kind of partition can only be made larger while it's mounted.
+       *[smaller] Mount it first. That kind of partition can only be made smaller while it's mounted.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] This kind can't be made larger.
-       *[smaller] This kind can't be made smaller.
+        [larger] That kind can't be made larger.
+       *[smaller] That kind can't be made smaller.
     }
 
 ## What a change says and what became of it (src/disks/plan.rs)
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-disks-no-password = You didn't enter a password, so nothing changed.
+disks-no-password = No password was entered, so nothing changed.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-disks-no-password-part-way = You didn't enter a password, so the work stopped part-way.
+disks-no-password-part-way = No password was entered, so the work stopped part-way.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = A change is being made.
 disks-one-at-a-time = Another change is still being made. Try again when it has finished.
 
 # Red words when it could not be made sure that the password would be asked for.
-disks-not-sure = Trindle couldn't make sure it would ask for your password, so nothing changed.
+disks-not-sure = Trindle couldn't make sure it would ask for a password, so nothing changed.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-disks-standing = Trindle couldn't cancel the password you just gave. For a few minutes, another change to a drive may not ask for a password. Trindle is trying again.
+disks-standing = Trindle couldn't cancel the password. For a few minutes, another change to a drive may not ask for one. Trindle is trying again.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-disks-taken-back = The password you gave has now been cancelled, so the next change will ask for one.
+disks-taken-back = The password has been cancelled, so the next change asks for one.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle couldn't reach the drive service, so nothing changed.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Drives was closed while this change was being made.
+disks-closed = Drives was closed during the change.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Drives will stay open until this finishes, so you can see how it went.
+disks-stays-open = Drives remains open until the change finishes.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, so nothing changed.
@@ -719,19 +705,19 @@ disks-list-not-done = Not done: { $steps }.
 disks-list-not-known = Not known: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } was unmounted for this and is not mounted now.
+disks-left-unmounted = { $dev } was unmounted for the change and remains unmounted.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } was unmounted for this and is still unmounted. Mount it from its row.
+disks-still-unmounted = { $dev } is still unmounted after the change. Mount it from its row.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } may have been unmounted. Look at its row.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } was unmounted for this. Mount it again from its row and enter its password when asked.
+disks-put-back-password = { $dev } was unmounted for the change. Mount it again from its row and enter its password when asked.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } was unmounted for this and could not be mounted again ({ $why }). Mount it from its row.
+disks-put-back-failed = { $dev } was unmounted for the change and could not be mounted again ({ $why }). Mount it from its row.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Formatting is done, but Trindle couldn't give it the folder { $dir } again. { $why } Choose the folder again from its row.
@@ -789,73 +775,73 @@ disks-step-other = the step { $method } on { $dev }
 ## Making room under a part that is in use (src/disks/room.rs)
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = This { $kind } partition can only be made smaller when it isn't in use, so Trindle can't make room from it here.
+disks-room-ext-offline = A { $kind } partition can only be made smaller when it isn't in use, so Trindle can't free up space from it.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = xfs partitions can't be made smaller.
+disks-room-xfs-fixed = XFS partitions can't be made smaller.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = This { $kind } partition can't be made smaller while it's in use.
+disks-room-other-kind = A { $kind } partition can't be made smaller while it's in use.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle can only take a snapshot of the system's own disk, so it can't make room here.
+disks-room-no-snapshot = Trindle can only take a snapshot of the system's own disk, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-not-in-table = It isn't a partition in a drive's partition table, so Trindle can't make room from it.
+disks-room-not-in-table = It isn't a partition in a drive's partition table, so Trindle can't free up space from it.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = The drive service can't make Btrfs smaller while it's in use here, so Trindle can't make room.
+disks-room-no-online-shrink = The drive service can't make Btrfs smaller while it's in use, so Trindle can't free up space.
 
 # Red words under the Make room row.
-disks-room-holds-parts = It has other partitions inside it, so Trindle can't make room from it.
+disks-room-holds-parts = It has other partitions inside it, so Trindle can't free up space from it.
 
 # Red words under the Make room row.
-disks-room-not-gpt = Its drive doesn't have a GPT partition table, so Trindle can't make room from it.
+disks-room-not-gpt = Its drive doesn't have a GPT partition table, so Trindle can't free up space from it.
 
 # Red words under the Make room row.
 disks-room-mount-first = Mount it first: Btrfs is made smaller while it is mounted.
 
 # Red words under the Make room row.
-disks-room-mounts-not-one = It isn't mounted, so Trindle can't make room.
+disks-room-mounts-not-one = It isn't mounted, so Trindle can't free up space.
 
 # Red words under the Make room row.
-disks-room-read-only = It's mounted read-only, so Trindle can't make room.
+disks-room-read-only = It's mounted read-only, so Trindle can't free up space.
 
 # Red words under the Make room row.
-disks-room-read-only-unknown = Trindle couldn't tell whether it's read-only, so it can't make room.
+disks-room-read-only-unknown = Trindle couldn't tell whether it's read-only, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-many-drives = The files are spread over more than one drive, so Trindle can't make room.
+disks-room-many-drives = The files are spread over more than one drive, so Trindle can't free up space.
 
 # Red words under the Make room row.
-disks-room-drives-unknown = Trindle couldn't tell how many drives the files are spread over, so it can't make room.
+disks-room-drives-unknown = Trindle couldn't tell how many drives the files are spread over, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-swap-unknown = Trindle couldn't tell whether there's a swap file on it, so it can't make room.
+disks-room-swap-unknown = Trindle couldn't tell whether there's a swap file on it, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-used-unknown = Trindle couldn't read how much of it is in use, so it can't make room.
+disks-room-used-unknown = Trindle couldn't read how much of it is in use, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-area-unknown = The drive service doesn't say how big the filesystem is, so Trindle can't check it or make room.
+disks-room-area-unknown = The drive service doesn't say how big the filesystem is, so Trindle can't check it or free up space.
 
 # Red words under the Make room row.
-disks-room-open-missing = Trindle couldn't find the unlocked copy of it, so it can't make room.
+disks-room-open-missing = Trindle couldn't find the unlocked copy of it, so it can't free up space.
 
 # Red words under the Make room row.
-disks-room-encryption-sizes = The sizes given for the encryption don't match, so Trindle can't make room.
+disks-room-encryption-sizes = The sizes given for the encryption don't match, so Trindle can't free up space.
 
 # Red words under the Make room row.
-disks-room-sizes = The sizes given for it don't match, so Trindle can't make room.
+disks-room-sizes = The sizes given for it don't match, so Trindle can't free up space.
 
 # Red words under the Make room row. { $used } is how much the files use.
-disks-room-too-little = It has { $used } on it and needs to keep more than that, so there's too little room to free up.
+disks-room-too-little = It has { $used } on it and needs to keep more than that, so there's too little space to free up.
 
 # Red words under the Make room row.
 disks-room-sizes-unread = Couldn't read its sizes.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = You can make between { $least } and { $most } of room.
+disks-room-range = { $least } to { $most } can be freed up.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, so Trindle stopped.
@@ -899,7 +885,10 @@ disks-room-step-part = shrinking the partition
 disks-room-step-check = checking the sizes
 
 # Description the snapshot taken before making room is saved under, which Settings lists. { $dev } is the part; { $at } is a number that tells it from another.
-disks-room-snapshot-note = Before making room on { $dev } ({ $at })
+disks-room-snapshot-note = Before freeing up space on { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Drive

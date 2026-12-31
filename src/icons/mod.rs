@@ -1,4 +1,4 @@
-//! trindle-icons: fills the gaps in the chosen Trindle icon set.
+//! trindle-icons.
 
 pub mod appimages;
 
@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use crate::common::apps::app_dirs;
-use crate::common::files::{home, own_place, read_text, setting, write_text};
+use crate::common::files::{home, own_place, read_text, write_text};
 
 const ELSEWHERE_WAIT: std::time::Duration = std::time::Duration::from_secs(1);
 
@@ -17,7 +17,6 @@ static GAVE_UP: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 enum Seen {
     Is(Vec<u8>),
     Missing,
-
     Unknown,
 }
 
@@ -29,7 +28,7 @@ fn alone_elsewhere() -> bool {
         std::fs::create_dir_all(&dir).ok()?;
         let lock = std::fs::OpenOptions::new().write(true).create(true).truncate(false).open(dir.join("icons-elsewhere.lock")).ok()?;
         // SAFETY: lock is an open file this function owns; flock only
-
+        // takes or refuses the lock on it, and does not wait.
         (unsafe { libc::flock(lock.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0).then_some(lock)
     }).is_some()
 }
@@ -42,10 +41,9 @@ fn elsewhere(file: &Path, read: fn(&Path) -> Option<Vec<u8>>, wait: std::time::D
     let Some(place) = ELSEWHERE_READS.take() else { return Seen::Unknown };
     let (back, came) = std::sync::mpsc::channel();
     let file = file.to_path_buf();
-
     std::thread::spawn(move || {
         let _place = place;
-
+        // Nobody is waiting any more when it took too long.
         let _ = back.send(read(&file));
     });
     match came.recv_timeout(wait) {
@@ -78,19 +76,12 @@ fn stays_here(entry: &std::fs::DirEntry, folder: bool) -> bool {
     if folder { kind.is_dir() } else { kind.is_file() }
 }
 
-const MARK: &str = "<!-- made by trindle-icons -->";
-
+pub(crate) const MARK: &str = "<!-- made by trindle-icons -->";
+const MADE_BY: &[u8] = b"made by trindle-icons";
 pub const THEME: &str = "Trindle";
-
-pub const CIRCLES: &str = "Trindle-Circle";
-pub const SQUARES: &str = "Trindle-Square";
+pub use crate::common::own_look::{CIRCLES, SQUARES};
 const SIZES: &[&str] = &["scalable", "512x512", "256x256", "192x192", "128x128", "96x96", "64x64", "48x48", "32x32"];
-
 const PAPIRUS_SIZES: &[&str] = &["64x64", "128x128", "48x48", "32x32"];
-
-const COLOURS: &[&str] = &["#e74c3c", "#e67e22", "#f1c40f", "#2ecc71", "#1abc9c", "#3498db", "#9b59b6", "#e84393",
-    "#16a085", "#2980b9", "#8e44ad", "#d35400", "#c0392b", "#27ae60", "#0097a7", "#5c6bc0"];
-
 fn theme_dir() -> PathBuf {
     home().join(".local/share/icons").join(THEME)
 }
@@ -104,7 +95,7 @@ pub fn is_a_set(name: &str) -> bool {
 }
 
 pub fn chosen_set() -> &'static str {
-    if setting("icon_source") == SQUARES { SQUARES } else { CIRCLES }
+    crate::common::own_look::chosen_icons()
 }
 
 #[derive(Clone, Copy, PartialEq, Debug)]
@@ -124,16 +115,6 @@ fn data_dirs() -> Vec<PathBuf> {
     dirs.push(home().join(".local/share/flatpak/exports/share"));
     dirs.push(PathBuf::from("/var/lib/flatpak/exports/share"));
     dirs
-}
-
-fn color_for(key: &str) -> &'static str {
-
-    let mut h: u64 = 0xcbf29ce484222325;
-    for b in key.bytes() {
-        h ^= b as u64;
-        h = h.wrapping_mul(0x100000001b3);
-    }
-    COLOURS[(h % COLOURS.len() as u64) as usize]
 }
 
 fn names_in_set(set: &str, dirs: &[PathBuf]) -> HashSet<String> {
@@ -193,10 +174,6 @@ fn base64(data: &[u8]) -> String {
     out
 }
 
-fn escape(s: &str) -> String {
-    s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;")
-}
-
 fn nested(text: &str) -> Option<String> {
     let open = text.find("<svg")?;
     let close = text[open..].find('>')? + open;
@@ -225,24 +202,60 @@ fn face(shape: Shape) -> &'static str {
     }
 }
 
-fn badge(shape: Shape, color: &str, source: Option<(&Path, Vec<u8>)>, letter: &str) -> String {
-    let middle = match source {
-        Some((s, data)) if s.extension().is_some_and(|e| e == "svg") => {
+fn badge(shape: Shape, data: &[u8]) -> String {
+    let middle = nested(&String::from_utf8_lossy(data)).unwrap_or_else(|| {
+        format!("<image x=\"10\" y=\"9\" width=\"28\" height=\"28\" preserveAspectRatio=\"xMidYMid meet\" \
+                 href=\"data:image/svg+xml;base64,{}\"/>", base64(data))
+    });
+    drawing(shape, &middle)
+}
 
-            match nested(&String::from_utf8_lossy(&data)) {
-                Some(svg) => svg,
-                None => format!("<image x=\"10\" y=\"9\" width=\"28\" height=\"28\" \
-                                 preserveAspectRatio=\"xMidYMid meet\" \
-                                 href=\"data:image/svg+xml;base64,{}\"/>", base64(&data)),
-            }
+const BADGE_SIDE: u32 = 256;
+
+fn finished(shape: Shape, data: &[u8]) -> Option<Vec<u8>> {
+    let tree = trindle_toolkit::picture::svg_tree(drawing(shape, "").as_bytes())?;
+    let mut px = tiny_skia::Pixmap::new(BADGE_SIDE, BADGE_SIDE)?;
+    let k = BADGE_SIDE as f32 / 48.0;
+    resvg::render(&tree, tiny_skia::Transform::from_scale(k, k), &mut px.as_mut());
+    let mut own = image::load_from_memory(data).ok()?.to_rgba8();
+    for p in own.pixels_mut() {
+        let a = p.0[3] as u32;
+        for c in &mut p.0[..3] {
+            *c = (*c as u32 * a / 255) as u8;
         }
-        Some((_, data)) => {
-            format!("<image x=\"10\" y=\"9\" width=\"28\" height=\"28\" preserveAspectRatio=\"xMidYMid meet\" \
-                     href=\"data:image/png;base64,{}\"/>", base64(&data))
+    }
+    let room = (28.0 * k) as u32;
+    let own = image::DynamicImage::from(own).resize(room, room, image::imageops::FilterType::Lanczos3).to_rgba8();
+    let (left, top) = ((24.0 * k) as u32 - own.width() / 2, (23.0 * k) as u32 - own.height() / 2);
+    let under = px.data_mut();
+    for (x, y, p) in own.enumerate_pixels() {
+        let at = ((top + y) * BADGE_SIDE + left + x) as usize * 4;
+        let a = p.0[3] as u32;
+        for (to, c) in under[at..at + 4].iter_mut().zip(p.0) {
+            *to = ((c as u32).min(a) + *to as u32 * (255 - a) / 255) as u8;
         }
-        None => format!("<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"20\" \
-                         font-weight=\"bold\" fill=\"{color}\">{}</text>", escape(letter)),
-    };
+    }
+    let dots = px.pixels().iter().flat_map(|p| { let c = p.demultiply(); [c.red(), c.green(), c.blue(), c.alpha()] }).collect();
+    let mut png = Vec::new();
+    image::RgbaImage::from_raw(BADGE_SIDE, BADGE_SIDE, dots)?.write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).ok()?;
+    let mut comment = b"tEXtComment\0".to_vec();
+    comment.extend(MADE_BY);
+    let mut sum = flate2::Crc::new();
+    sum.update(&comment);
+    let chunk = [&(comment.len() as u32 - 4).to_be_bytes()[..], &comment, &sum.sum().to_be_bytes()].concat();
+    png.splice(33..33, chunk);
+    Some(png)
+}
+
+fn ours(path: &Path) -> bool {
+    std::fs::read(path).is_ok_and(|d| d.windows(MADE_BY.len()).any(|w| w == MADE_BY))
+}
+
+fn take_away(path: &Path) -> bool {
+    ours(path) && std::fs::remove_file(path).is_ok()
+}
+
+fn drawing(shape: Shape, middle: &str) -> String {
     format!("<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\">\n{MARK}\n\
              <defs>\n\
              <filter id=\"lift\" x=\"-30%\" y=\"-30%\" width=\"160%\" height=\"170%\">\n\
@@ -277,7 +290,6 @@ fn desktop_files() -> Vec<(String, PathBuf)> {
     for base in app_dirs() {
         let mut stack = vec![base.clone()];
         while let Some(dir) = stack.pop() {
-
             if !own_place(&dir) {
                 continue;
             }
@@ -301,7 +313,6 @@ fn desktop_files() -> Vec<(String, PathBuf)> {
 struct Launcher {
     key: String,
     icon: String,
-    letter: String,
 }
 
 fn launchers() -> Vec<Launcher> {
@@ -321,10 +332,8 @@ fn launchers() -> Vec<Launcher> {
                 }
             }
         }
-        let name = e.get("Name").cloned().unwrap_or_else(|| id.clone());
-        let letter = name.chars().next().map(|c| c.to_uppercase().to_string()).unwrap_or("?".into());
         let key = id.strip_suffix(".desktop").unwrap_or(&id).to_string();
-        out.push(Launcher { key, icon, letter });
+        out.push(Launcher { key, icon });
     }
     out
 }
@@ -339,23 +348,6 @@ fn plan<'a>(apps: &'a [Launcher], covered: &HashSet<String>) -> BTreeMap<String,
         }
     }
     todo
-}
-
-fn use_our_theme() {
-    for dir in ["gtk-3.0", "gtk-4.0"] {
-        let file = crate::common::files::config_home().join(dir).join("settings.ini");
-        let text = read_text(&file);
-        let ours = format!("gtk-icon-theme-name={THEME}");
-        if text.is_empty() || text.lines().any(|l| l.trim() == ours) {
-            continue;
-        }
-        let mut lines: Vec<String> =
-            text.lines().filter(|l| !l.starts_with("gtk-icon-theme-name")).map(String::from).collect();
-        let at = lines.iter().position(|l| l.trim() == "[Settings]").map(|i| i + 1).unwrap_or(0);
-        lines.insert(at, ours);
-        let _ = write_text(&file, &(lines.join("\n") + "\n"));
-    }
-    crate::common::dconf::copy_look();
 }
 
 fn index_for(set: &str) -> String {
@@ -384,8 +376,9 @@ pub fn main(args: Vec<String>) -> i32 {
     let todo = plan(&apps, &covered);
     let made = draw_missing(&todo, &out, &dirs, shape_of(set));
     let removed = remove_gone(&todo, &out);
-    use_our_theme();
-
+    remove_stand_ins();
+    crate::common::look::spread();
+    // Touch the theme so running GTK apps read it again.
     let _ = std::fs::File::open(theme_dir()).and_then(|f| f.set_modified(std::time::SystemTime::now()));
     if !args.iter().any(|a| a == "--quiet") {
         let missing = if covered.is_empty() { format!("{set} is not installed") } else { format!("{set} has {}", covered.len()) };
@@ -399,19 +392,26 @@ fn draw_missing(todo: &BTreeMap<String, &Launcher>, out: &Path, dirs: &[PathBuf]
     let mut made = 0;
     for (file, app) in todo {
         let source = if app.icon.is_empty() { None } else { find_source(&app.icon, dirs) };
-        let path = out.join(file);
+        let (svg, png) = (out.join(file), out.join(file).with_extension("png"));
         let seen = source.as_deref().map(|s| (s, picture(s)));
-        let source = match seen {
-            Some((s, Seen::Is(data))) => Some((s, data)),
-
-            Some((_, Seen::Unknown)) if path.is_file() => continue,
+        let new = match seen {
+            Some((_, Seen::Unknown)) if svg.is_file() || png.is_file() => continue,
+            Some((s, Seen::Is(data))) if trindle_toolkit::icon::icon_draws(&data) => match s.extension().is_some_and(|e| e == "svg") {
+                true => Some((&svg, &png, badge(shape, &data).into_bytes())),
+                false => finished(shape, &data).map(|d| (&png, &svg, d)),
+            },
             _ => None,
         };
-        let svg = badge(shape, color_for(&app.key), source, &app.letter);
-        if std::fs::read_to_string(&path).ok().as_deref() == Some(svg.as_str()) {
+        let Some((path, other, new)) = new else {
+            take_away(&svg);
+            take_away(&png);
+            continue;
+        };
+        take_away(other);
+        if std::fs::read(path).is_ok_and(|old| old == new) || (path.is_file() && !ours(path)) {
             continue;
         }
-        if std::fs::write(&path, &svg).is_ok() {
+        if std::fs::write(path, &new).is_ok() {
             made += 1;
         }
     }
@@ -422,15 +422,17 @@ fn remove_gone(todo: &BTreeMap<String, &Launcher>, out: &Path) -> usize {
     let mut removed = 0;
     if let Ok(entries) = std::fs::read_dir(out) {
         for e in entries.flatten() {
-            let name = e.file_name().to_string_lossy().to_string();
-            if name.ends_with(".svg") && !todo.contains_key(&name)
-                && std::fs::read_to_string(e.path()).is_ok_and(|t| t.contains(MARK))
-            {
-                let _ = std::fs::remove_file(e.path());
+            let path = e.path();
+            let planned = path.with_extension("svg").file_name().is_some_and(|n| todo.contains_key(&*n.to_string_lossy()));
+            if !planned && path.extension().is_some_and(|x| x == "svg" || x == "png") && take_away(&path) {
                 removed += 1;
             }
         }
     }
+    removed
+}
+
+fn remove_stand_ins() {
     let old = home().join(".local/share/icons/hicolor/scalable/apps");
     if let Ok(entries) = std::fs::read_dir(&old) {
         for e in entries.flatten() {
@@ -439,7 +441,6 @@ fn remove_gone(todo: &BTreeMap<String, &Launcher>, out: &Path) -> usize {
             }
         }
     }
-    removed
 }
 
 #[cfg(test)]
@@ -450,9 +451,10 @@ mod tests {
     fn a_picture_on_a_share_that_has_stopped_answering_is_not_waited_for() {
         use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
         static READS: AtomicUsize = AtomicUsize::new(0);
+        static STOPPED: std::sync::OnceLock<crate::common::test_clock::Gate> = std::sync::OnceLock::new();
         fn slow(_: &Path) -> Option<Vec<u8>> {
             READS.fetch_add(1, SeqCst);
-            std::thread::sleep(std::time::Duration::from_secs(60));
+            STOPPED.get_or_init(Default::default).wait();
             None
         }
         fn quick(file: &Path) -> Option<Vec<u8>> {
@@ -462,22 +464,17 @@ mod tests {
         let (yes, no): (fn() -> bool, fn() -> bool) = (|| true, || false);
         let wait = std::time::Duration::from_millis(80);
         GAVE_UP.store(false, SeqCst);
-
         assert!(matches!(elsewhere(Path::new("/far/there.svg"), quick, wait, yes), Seen::Is(d) if d == b"<svg/>"));
         assert!(matches!(elsewhere(Path::new("/far/gone.svg"), quick, wait, yes), Seen::Missing));
-
         let before = READS.load(SeqCst);
         assert!(matches!(elsewhere(Path::new("/far/there.svg"), quick, wait, no), Seen::Unknown));
         assert_eq!(READS.load(SeqCst), before);
-
-        let began = std::time::Instant::now();
-        assert!(matches!(elsewhere(Path::new("/far/dead.svg"), slow, wait, yes), Seen::Unknown));
-        assert!(began.elapsed() < std::time::Duration::from_secs(20), "the read was waited for");
+        let dead = crate::common::test_clock::prompt(20_000, move || matches!(elsewhere(Path::new("/far/dead.svg"), slow, wait, yes), Seen::Unknown));
+        assert_eq!(dead, Some(true), "the read was waited for");
         let before = READS.load(SeqCst);
         assert!(matches!(elsewhere(Path::new("/far/there.svg"), quick, wait, yes), Seen::Unknown));
         assert_eq!(READS.load(SeqCst), before, "another read went out after one was late");
         GAVE_UP.store(false, SeqCst);
-
         assert_eq!(find_source("/far/anywhere/icon.png", &[]), Some(PathBuf::from("/far/anywhere/icon.png")));
         let code = crate::common::source::code(include_str!("mod.rs"));
         let code = code.split("\n#[cfg(test)]").next().unwrap();
@@ -490,7 +487,6 @@ mod tests {
         assert_eq!((find.matches(".is_file()").count(), find.matches("own_place(f) && f.is_file()").count()), (1, 1));
         assert!(!body("\nfn desktop_files(").contains(".is_dir()") && !body("\nfn app_names(").contains(".exists()"));
         assert_eq!(code.matches("whole_file(").count(), 2, "a picture is read from somewhere but `picture`");
-
         let beside = std::env::current_exe().unwrap().ancestors().nth(2).unwrap().join("share").join(format!("trindle-icons-links-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&beside);
         std::fs::create_dir_all(&beside).unwrap();
@@ -506,7 +502,103 @@ mod tests {
     }
 
     fn app(key: &str, icon: &str) -> Launcher {
-        Launcher { key: key.into(), icon: icon.into(), letter: "A".into() }
+        Launcher { key: key.into(), icon: icon.into() }
+    }
+
+    #[test]
+    fn an_app_with_no_picture_it_can_draw_gets_no_badge_and_an_old_one_is_taken_away() {
+        let dir = std::env::current_exe().unwrap().ancestors().nth(2).unwrap().join("share").join(format!("trindle-icons-badges-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let out = dir.join("out");
+        std::fs::create_dir_all(&out).unwrap();
+        let png = |name: &str, colour: [u8; 4]| {
+            let p = dir.join(name);
+            image::RgbaImage::from_pixel(16, 16, image::Rgba(colour)).save(&p).unwrap();
+            p
+        };
+        let good = png("good.png", [200, 10, 10, 255]);
+        let clear = png("clear.png", [0, 0, 0, 0]);
+        let white = png("white.png", [255, 255, 255, 255]);
+        let mut big = std::fs::read(png("big.png", [200, 10, 10, 255])).unwrap();
+        big.resize(5 << 20, 0);
+        std::fs::write(dir.join("big.png"), big).unwrap();
+        std::fs::write(dir.join("garbage.png"), "not a picture").unwrap();
+        std::fs::write(dir.join("old.ico"), [0, 0, 1, 0, 1, 0, 16, 16, 0, 0, 1, 0, 32, 0, 0, 0, 0, 0, 22, 0, 0, 0]).unwrap();
+        std::fs::write(dir.join("old.xpm"), "/* XPM */\nstatic char *x[] = {\"1 1 1 1\", \". c #ffffff\", \".\"};\n").unwrap();
+        std::fs::write(dir.join("empty.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\"/>").unwrap();
+        let path = |n: &str| dir.join(n).to_string_lossy().into_owned();
+        let apps = [app("good", &good.to_string_lossy()), app("clear", &clear.to_string_lossy()), app("white", &white.to_string_lossy()),
+                    app("big", &path("big.png")), app("garbage", &path("garbage.png")), app("ico", &path("old.ico")), app("xpm", &path("old.xpm")),
+                    app("emptysvg", &path("empty.svg")), app("gone", &path("gone.png")), app("none", ""), app("named", "no-such-icon-anywhere-xyz")];
+        for old in ["trindle-app-none.svg", "no-such-icon-anywhere-xyz.svg"] {
+            std::fs::write(out.join(old), format!("<svg>\n{MARK}\n<text x=\"24\" y=\"30\" text-anchor=\"middle\" font-family=\"sans-serif\" font-size=\"20\">N</text></svg>\n")).unwrap();
+        }
+        let todo = plan(&apps, &HashSet::new());
+        draw_missing(&todo, &out, &[], Shape::Disc);
+        let mut made: Vec<String> = std::fs::read_dir(&out).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        made.sort();
+        assert_eq!(made, ["trindle-app-good.png"], "only an app whose picture draws something gets a badge; the rest are left to the generic icons");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    fn as_drawn(file: &Path) -> image::RgbaImage {
+        let data = std::fs::read(file).unwrap();
+        if file.extension().is_some_and(|e| e == "svg") {
+            return trindle_toolkit::picture::svg(&data, 48).unwrap().to_rgba8();
+        }
+        image::load_from_memory(&data).unwrap().to_rgba8()
+    }
+
+    #[test]
+    fn a_finished_badge_shows_the_apps_own_picture_whatever_kind_it_is() {
+        let dir = std::env::current_exe().unwrap().ancestors().nth(2).unwrap().join("share").join(format!("trindle-icons-drawn-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let out = dir.join("out");
+        std::fs::create_dir_all(&out).unwrap();
+        for side in [16, 512] {
+            image::RgbaImage::from_pixel(side, side, image::Rgba([200, 10, 10, 255])).save(dir.join(format!("p{side}.png"))).unwrap();
+        }
+        std::fs::write(dir.join("d.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 16 16\"><rect width=\"16\" height=\"16\" fill=\"#c80a0a\"/></svg>").unwrap();
+        let apps: Vec<Launcher> = ["p16.png", "p512.png", "d.svg"].iter().map(|n| app(n.split('.').next().unwrap(), &dir.join(n).to_string_lossy())).collect();
+        let todo = plan(&apps, &HashSet::new());
+        for shape in [Shape::Disc, Shape::Square] {
+            draw_missing(&todo, &out, &[], shape);
+            let files: Vec<PathBuf> = std::fs::read_dir(&out).unwrap().flatten().map(|e| e.path()).collect();
+            assert_eq!(files.len(), 3, "one badge an app: {files:?}");
+            for f in &files {
+                let px = as_drawn(f);
+                let at = |x: f32, y: f32| px.get_pixel((x / 48.0 * px.width() as f32) as u32, (y / 48.0 * px.height() as f32) as u32).0;
+                let ([r, g, b, a], face) = (at(24.0, 23.0), at(24.0, 6.8));
+                assert!(r > 180 && g < 40 && b < 40 && a > 250, "{} shows {:?} in its middle, not its own picture", f.display(), at(24.0, 23.0));
+                assert!(face[..3].iter().all(|&c| c > 200) && face[3] > 250, "{} has no white face round the picture: {face:?}", f.display());
+                assert!(at(1.0, 1.0)[3] < 20, "{} is not clear in its corner", f.display());
+            }
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn an_older_hollow_badge_is_replaced_and_only_badges_made_here_are_taken_away() {
+        let dir = std::env::current_exe().unwrap().ancestors().nth(2).unwrap().join("share").join(format!("trindle-icons-older-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let out = dir.join("out");
+        std::fs::create_dir_all(&out).unwrap();
+        image::RgbaImage::from_pixel(16, 16, image::Rgba([200, 10, 10, 255])).save(dir.join("a.png")).unwrap();
+        let apps = [app("org.x.One", &dir.join("a.png").to_string_lossy()), app("two", &dir.join("a.png").to_string_lossy())];
+        let names = || {
+            let mut n: Vec<String> = std::fs::read_dir(&out).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+            n.sort();
+            n
+        };
+        std::fs::write(out.join("trindle-app-org.x.One.svg"), drawing(Shape::Disc, "")).unwrap();
+        std::fs::write(out.join("mine.png"), "a picture of the person's own").unwrap();
+        let todo = plan(&apps, &HashSet::new());
+        assert_eq!(draw_missing(&todo, &out, &[], Shape::Disc), 2);
+        assert_eq!(names(), ["mine.png", "trindle-app-org.x.One.png", "trindle-app-two.png"]);
+        assert_eq!(draw_missing(&todo, &out, &[], Shape::Disc), 0, "the same badge is not written again");
+        assert_eq!(remove_gone(&plan(&apps[1..], &HashSet::new()), &out), 1);
+        assert_eq!(names(), ["mine.png", "trindle-app-two.png"]);
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     #[test]
@@ -528,7 +620,6 @@ mod tests {
 
     #[test]
     fn a_set_is_read_from_its_app_folders_links_and_all() {
-
         let root = std::env::current_exe().unwrap().ancestors().nth(2).unwrap().join("share").join(format!("trindle-icons-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for d in ["48x48/apps", "48x48@2x/apps", "48x48/places"] {
@@ -551,9 +642,9 @@ mod tests {
 
     #[test]
     fn squares_are_square_and_circles_round() {
-        assert!(badge(Shape::Square, "#000000", None, "A").contains("<rect x=\"5.25\""));
-        assert!(!badge(Shape::Square, "#000000", None, "A").contains("<circle"));
-        assert!(badge(Shape::Disc, "#000000", None, "A").contains("<circle"));
+        assert!(drawing(Shape::Square, "").contains("<rect x=\"5.25\""));
+        assert!(!drawing(Shape::Square, "").contains("<circle"));
+        assert!(drawing(Shape::Disc, "").contains("<circle"));
         assert_eq!(shape_of(SQUARES), Shape::Square);
         assert_eq!(shape_of(CIRCLES), Shape::Disc);
     }
@@ -568,12 +659,5 @@ mod tests {
     #[test]
     fn circles_are_the_default_everywhere() {
         assert_eq!(crate::common::files::default_setting("icon_source"), CIRCLES);
-        let here = env!("CARGO_MANIFEST_DIR");
-        for f in ["config/gtk-3.0/settings.ini", "config/gtk-4.0/settings.ini"] {
-            let text = std::fs::read_to_string(Path::new(here).join(f)).unwrap();
-            assert!(text.contains(&format!("\ngtk-icon-theme-name={CIRCLES}\n")), "{f}");
-        }
-        let schema = std::fs::read_to_string(Path::new(here).join("system/glib/90_trindle.gschema.override")).unwrap();
-        assert!(schema.contains(&format!("icon-theme='{CIRCLES}'")));
     }
 }

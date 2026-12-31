@@ -1,8 +1,8 @@
-//! The changes a person can ask for: hide, rename, folder, resize, make room, check, format, delete.
+//! The changes a person can ask for.
 
 use super::plan::{Fstab, MIB, size_text};
 use zbus::zvariant::{OwnedObjectPath, Value};
-use crate::common::eye::{HIDE_ICON, SHOW_ICON};
+use crate::common::icons::{HIDE_ICON, SHOW_ICON};
 use crate::common::hidden_drives;
 use crate::common::run::spawn;
 use crate::toolkit::bus as dbus;
@@ -12,10 +12,12 @@ use super::{Act, Do, Drives, GB, Msg, help, plan, room, spot};
 use super::udisks::{BLOCK, DRIVE, FILESYSTEM, Opts, PARTITION, PARTITION_TABLE, UD, fstab_item, me_ids, opts, taken_dirs, used_space};
 use super::model::{Drive, Vol};
 use super::steps::{Carried, Step, mount, step, unmount};
+use super::job::log_step;
+
+pub(super) const ROOM_ROW: &str = ":room";
 
 pub(super) fn fs_opts(fs: &str, name: &str, tear_down: bool) -> Opts {
     let mut o = opts(vec![("update-partition-type", Value::from(true))]);
-
     if !name.trim().is_empty() {
         o.insert("label", Value::from(name.trim().to_string()));
     }
@@ -47,7 +49,6 @@ pub(in crate::disks) fn closing_steps(drive: &str, mounted: &[String], method: &
 }
 
 impl Drives {
-
     pub(super) fn hide(&mut self, drive: &str, row: &str, key: &str, hide: bool) {
         match hidden_drives::set_in(&self.hidden_file, key, hide) {
             Ok(()) => self.hidden = hidden_drives::read_in(&self.hidden_file),
@@ -64,12 +65,12 @@ impl Drives {
     }
 
     pub(super) fn eye(&self, drive: &str, row: &str, key: &str, hidden: bool, what: &str) -> Node<Msg> {
-        let (icon, tip) = if hidden {
-            (HIDE_ICON, t!("disks-eye-show", what = what))
+        let tip = if hidden {
+            t!("disks-eye-show", what = what)
         } else {
-            (SHOW_ICON, t!("disks-eye-hide", what = what, lock = hidden_drives::not_a_lock()))
+            t!("disks-eye-hide", what = what, lock = hidden_drives::not_a_lock())
         };
-        button(icon, tip).on_press(Msg::Hide { drive: drive.into(), row: row.into(), key: key.into(), hide: !hidden })
+        button(eye_icon(hidden), tip).on_press(Msg::Hide { drive: drive.into(), row: row.into(), key: key.into(), hide: !hidden })
     }
 
     fn text_of(&self, key: &str, or: &str) -> String {
@@ -82,7 +83,6 @@ impl Drives {
             Act::Format { drive, target, whole: true } => whole_of(drive).is_some_and(|d| d.whole.as_deref() == Some(target.as_str())),
             Act::Format { drive, target, whole: false } => whole_of(drive).is_some_and(|d| d.vols.iter().any(|v| v.path == *target)),
             Act::Delete { drive, .. } | Act::Resize { drive, .. } | Act::Make { drive, .. } => whole_of(drive).is_some(),
-
             Act::Room { drive, .. } => self.drive(drive).is_some(),
             Act::Rename { drive, vol } | Act::Folder { drive, vol } | Act::Check { drive, vol } | Act::Repair { drive, vol } =>
                 self.vol(drive, vol).is_some_and(|(_, v)| !v.system),
@@ -242,7 +242,6 @@ impl Drives {
         if unmount_first {
             steps.push(unmount(p));
         }
-
         if v.fs_type.starts_with("ext") && (unmount_first || !mounted) {
             steps.push(step(p, FILESYSTEM, "Repair", (Opts::new(),)));
         }
@@ -265,7 +264,6 @@ impl Drives {
 
     pub(super) fn room_facts(&self, v: &Vol, busy: bool) -> (room::Facts, Option<room::Ids>) {
         let online = self.caps.get(room::KIND).is_some_and(|c| c.resize & plan::ONLINE_SHRINK != 0);
-
         let world = if room::kind_of(&self.objects, v) == room::KIND { (self.world)() } else { room::World::none() };
         room::facts(&self.objects, v, online, busy, &world)
     }
@@ -280,16 +278,19 @@ impl Drives {
         if !self.armed(&format!("room:{vol}")) {
             return;
         }
-        let Some((_, v)) = self.vol(drive, vol) else { return };
+        log_step("make room: pressed again");
+        let Some((_, v)) = self.vol(drive, vol) else { return log_step("make room: the part is gone") };
         let v = v.clone();
-        let at = format!("{vol}:room");
+        let at = format!("{vol}{ROOM_ROW}");
         let (facts, ids) = self.room_facts(&v, self.changing.get() || self.snapping);
         let want = self.room_want(&at, &facts);
         if let Err(why) = room::plan(&facts, want) {
+            log_step("make room: refused before the snapshot");
             self.say_on(drive, &at, why, false, help::ROOM);
             return;
         }
         if ids.is_none() {
+            log_step("make room: refused, the files' place is not known");
             self.say_on(drive, &at, t!("disks-room-files-missing").into(), false, help::ROOM);
             return;
         }
@@ -302,25 +303,30 @@ impl Drives {
         self.working.insert(spot(drive, &at), t!("disks-snapshot-taking").into());
         let (asks, drive, vol) = (self.asks.clone(), drive.to_string(), vol.to_string());
         let told = desc.clone();
+        log_step("make room: asking for a snapshot");
         (self.snap)(desc, Box::new(move |res| { asks.send(Do::Snapped { drive, vol, row: at, want, desc: told, res }); }));
     }
 
     pub(super) fn snapped(&mut self, drive: &str, vol: &str, row: &str, want: u64, _desc: &str, res: Result<(), String>) {
         self.snapping = false;
         self.working.remove(&spot(drive, row));
+        log_step(&format!("make room: snapshot {}", if res.is_ok() { "taken" } else { "not taken" }));
         if let Err(why) = res {
             self.say(drive, row, t!("disks-snapshot-failed", why = plan::sentence(&why)), false);
             return self.finish();
         }
-        let Some((_, v)) = self.vol(drive, vol) else { return self.finish() };
+        let Some((_, v)) = self.vol(drive, vol) else {
+            log_step("make room: the part is gone");
+            return self.finish();
+        };
         let (facts, _) = self.room_facts(&v.clone(), self.changing.get());
-
         let files = facts.swap_files.unwrap_or_default();
         if files.is_empty() {
             return self.shrink(drive, vol, row, want, Vec::new());
         }
         #[cfg(test)]
         self.swaps.push((false, files.clone()));
+        log_step(&format!("make room: switching off {} swap file(s)", files.len()));
         self.snapping = true;
         self.working.insert(spot(drive, row), t!("disks-swap-off-doing").into());
         let (asks, drive, vol, row, told) = (self.asks.clone(), drive.to_string(), vol.to_string(), row.to_string(), files.clone());
@@ -330,6 +336,7 @@ impl Drives {
     pub(super) fn swapped_off(&mut self, drive: &str, vol: &str, row: &str, want: u64, files: Vec<String>, res: Result<String, String>) {
         self.snapping = false;
         self.working.remove(&spot(drive, row));
+        log_step(&format!("make room: swap {}", if res.is_ok() { "off" } else { "not switched off" }));
         if let Err(why) = res {
             self.say(drive, row, t!("disks-snapshot-failed", why = plan::sentence(&why)), false);
             return self.finish();
@@ -341,10 +348,12 @@ impl Drives {
         let found = self.vol(drive, vol).map(|(_, v)| v.clone());
         let ready = found.map(|v| self.room_facts(&v, self.changing.get())).and_then(|(facts, ids)| Some((ids?, room::plan(&facts, want).ok()?)));
         let Some((ids, plan)) = ready else {
+            log_step("make room: the sizes changed, nothing resized");
             return self.swap_back(drive.to_string(), row.to_string(), files, Err(t!("disks-snapshot-changed").into()), false);
         };
         let made = plan.room;
         let steps = room::steps(&plan, &ids);
+        log_step(&format!("make room: sending {} steps", steps.len()));
         self.busy = self.busy.saturating_sub(1);
         self.job(drive, row, t!("disks-making-room"), steps, move |r| r.map(|_| t!("disks-room-made", size = size_text(made as f64))));
         if files.is_empty() {
@@ -353,7 +362,6 @@ impl Drives {
         if self.working.contains_key(&spot(drive, row)) {
             self.swapped.insert(spot(drive, row), files);
         } else {
-
             let said = self.told(drive, row).map_or_else(|| plan::no_service().to_string(), |(w, _)| w);
             self.busy += 1;
             self.swap_back(drive.to_string(), row.to_string(), files, Err(said), false);
@@ -366,10 +374,12 @@ impl Drives {
         }
         #[cfg(test)]
         self.swaps.push((true, files.clone()));
+        log_step(&format!("make room: switching {} swap file(s) back on", files.len()));
         self.snapping = true;
         self.working.insert(spot(&drive, &row), t!("disks-swap-on-doing").into());
         let asks = self.asks.clone();
         (self.swap)(true, files, Box::new(move |back| {
+            log_step(&format!("make room: swap {}", if back.is_ok() { "back on" } else { "still off" }));
             asks.send(Do::SwappedOn { drive, row, res: swap_news(res, back), standing });
         }));
     }
@@ -420,7 +430,6 @@ impl Drives {
             .filter(|p| whole || p == target || objects.get(p).and_then(|o| o.get(BLOCK)).is_some_and(|b| dbus::get_path(b, "CryptoBackingDevice") == target))
             .map(|p| unmount(&p))
             .collect();
-
         let keep = d.vols.iter()
             .filter(|v| whole || v.path == target)
             .find_map(|v| v.fstab.as_ref().map(|f| (f.dir.clone(), plan::starts_at_boot(&f.opts))));
@@ -480,7 +489,6 @@ impl Drives {
         }));
         match started {
             Ok(true) => {}
-
             Err(why) => {
                 self.not_carried(&carried, &why);
                 self.finish();
@@ -521,7 +529,6 @@ impl Drives {
         let Some(whole) = self.drive(drive).and_then(|d| d.whole.clone()) else { return };
         let gb = self.gbs.get(&format!("{gk}:gb")).copied().unwrap_or(size as f32 / GB as f32);
         let mut want = ((f64::from(gb) * GB) as u64 / MIB * MIB).min(size);
-
         if size - want < 100 * MIB {
             want = size;
         }
@@ -538,4 +545,8 @@ pub(super) fn swap_news(res: Result<String, String>, back: Result<String, String
         Ok(note) => Err(t!("disks-swap-on-but", done = done(), why = plan::sentence(&note))),
         Err(why) => Err(t!("disks-swap-still-off", done = done(), why = plan::sentence(&why))),
     }
+}
+
+pub(super) fn eye_icon(hidden: bool) -> &'static str {
+    if hidden { SHOW_ICON } else { HIDE_ICON }
 }

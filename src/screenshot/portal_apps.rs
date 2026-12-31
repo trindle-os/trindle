@@ -1,7 +1,4 @@
-//! The AppChooser portal: the apps that can open something, the one used
-//! last at the top, a search box, and a switch to always use the chosen one
-//! for that kind of file. Which apps come in what order is worked out in
-//! common::app_choice, which a file manager's Open with can share.
+//! The AppChooser portal.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -36,7 +33,6 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.AppChooser">
   </interface>"#;
 
 const SIZE: (u32, u32) = (440, 520);
-
 const LIST: f32 = 300.0;
 
 #[derive(Clone, Debug)]
@@ -50,26 +46,20 @@ pub(super) enum Msg {
 
 pub(super) struct Chooser {
     heading: String,
-
     kind: String,
-
     apps: Vec<Entry>,
-
     first: Vec<String>,
     query: String,
-
     picked: Option<String>,
     always: bool,
     token: Option<String>,
     done: Done,
-
     reset: String,
 }
 
 impl Chooser {
-
     fn shown(&self) -> Vec<&Entry> {
-        self.apps.iter().filter(|a| app_choice::matches(a, &self.query)).collect()
+        app_choice::matching(&self.apps, &self.query)
     }
 
     fn target(&self) -> Option<&Entry> {
@@ -78,7 +68,7 @@ impl Chooser {
     }
 
     fn replace(&mut self, offered: &[String]) {
-        self.apps = apps::with_existing_icons(app_choice::ordered(&apps::entries(), offered, &self.kind, &self.first));
+        self.apps = apps::with_existing_icons(app_choice::ordered(&apps::entries_with_openers(), offered, &self.kind, &self.first));
     }
 
     fn answer(&self) -> Option<Answer> {
@@ -144,13 +134,12 @@ impl App for Chooser {
 }
 
 thread_local! {
-
     static OPEN: RefCell<HashMap<String, Weak<Shown<Chooser>>>> = RefCell::new(HashMap::new());
 }
 
 fn heading_for(options: &Options) -> String {
     let file = get::<String>(options, "filename").filter(|f| !f.is_empty())
-        .or_else(|| get::<String>(options, "uri").and_then(|u| u.rsplit('/').next().map(str::to_string)).filter(|f| !f.is_empty()))
+        .or_else(|| get::<String>(options, "uri").filter(|u| u.starts_with("file:")).and_then(|u| u.rsplit('/').next().map(str::to_string)).filter(|f| !f.is_empty()))
         .map(|f| crate::toolkit::chooser::from_uri(&format!("file:///{f}")).and_then(|p| p.file_name().map(|n| n.to_string_lossy().into_owned())).unwrap_or(f));
     match file {
         Some(name) => t!("screenshot-apps-open-with", name = name),
@@ -166,7 +155,7 @@ fn choose(kit: &Kit, asked: Asked) {
     let kind = get::<String>(&options, "content_type").unwrap_or_default();
     let first: Vec<String> = get::<String>(&options, "last_choice").filter(|c| !c.is_empty()).into_iter().collect();
     let heading = heading_for(&options);
-    let apps = apps::with_existing_icons(app_choice::ordered(&apps::entries(), &offered, &kind, &first));
+    let apps = apps::with_existing_icons(app_choice::ordered(&apps::entries_with_openers(), &offered, &kind, &first));
     let reset = crate::common::damaged::take_notes().join(" ");
     let token = get::<String>(&options, "activation_token").filter(|t| !t.is_empty());
     let key = handle.as_str().to_string();
@@ -229,11 +218,11 @@ mod tests {
         let got: Rc<RefCell<Option<Answer>>> = Rc::new(RefCell::new(None));
         let g = got.clone();
         let mut c = Chooser {
-            heading: "Choose an app".into(), kind: String::new(), apps: vec![app("gimp", "GIMP"), app("org.gnome.eog", "Image Viewer")],
+            heading: "Choose an app".into(), kind: String::new(), apps: vec![app("paintbox", "Paintbox"), app("org.example.looker", "Looker Viewer")],
             first: vec![], query: String::new(), picked: None, always: false, token: Some("t1".into()),
             done: Rc::new(move |a| *g.borrow_mut() = Some(a)), reset: String::new(),
         };
-        assert_eq!(c.target().map(|a| a.key()), Some("gimp"));
+        assert_eq!(c.target().map(|a| a.key()), Some("paintbox"));
         c.update(Msg::Pick(1));
         c.update(Msg::Search("view".into()));
         assert_eq!(c.shown().len(), 1);
@@ -245,7 +234,7 @@ mod tests {
         c.update(Msg::Accept);
         let (code, results) = got.borrow_mut().take().expect("answered");
         assert_eq!(code, DONE);
-        assert_eq!(results.get("choice"), Some(&Value::from("org.gnome.eog")));
+        assert_eq!(results.get("choice"), Some(&Value::from("org.example.looker")));
         assert_eq!(results.get("activation_token"), Some(&Value::from("t1")));
     }
 
@@ -256,7 +245,7 @@ mod tests {
             for (state, kind, query, picked, always) in [("no kind of file", "", "", None, false), ("a picture, one picked", "image/png", "", Some(1), true),
                                                          ("searching", "image/png", "view", None, false), ("nothing found", "", "nothing like it", None, false)] {
                 let mut c = Chooser {
-                    heading: "Open Sea view.png with".into(), kind: kind.into(), apps: vec![app("gimp", "GIMP"), app("org.gnome.eog", "Image Viewer")],
+                    heading: "Open Sea view.png with".into(), kind: kind.into(), apps: vec![app("paintbox", "Paintbox"), app("org.example.looker", "Looker Viewer")],
                     first: vec![], query: query.into(), picked: None, always, token: None, done: Rc::new(|_| {}), reset: String::new(),
                 };
                 if let Some(i) = picked {
@@ -268,10 +257,29 @@ mod tests {
     }
 
     #[test]
+    fn the_apps_chooser_has_a_switch_to_always_use_the_chosen_one_for_that_kind_of_file() {
+        let chooser = |kind: &str| Chooser {
+            heading: "Open Sea view.png with".into(), kind: kind.into(), apps: vec![app("paintbox", "Paintbox"), app("org.example.looker", "Looker Viewer")],
+            first: vec![], query: String::new(), picked: None, always: false, token: None, done: Rc::new(|_| {}), reset: String::new(),
+        };
+        let switch = format!("switch: {}", t!("screenshot-apps-always"));
+        let mut c = chooser("image/png");
+        assert!(c.view().said().contains(&switch), "{:?}", c.view().said());
+        c.update(Msg::Always(true));
+        assert!(c.always && c.view().said().contains(&switch), "the switch stays while it is on");
+        assert!(!chooser("").view().said().contains(&switch), "with no kind of file there is nothing to always use it for");
+        let code = crate::common::source::code(include_str!("portal_apps.rs"));
+        let answer = &code[code.find("fn answer").unwrap()..];
+        assert!(answer[..answer.find("\n    }\n").unwrap()].contains("if self.always"), "an answer with the switch on is kept as the kind's app");
+    }
+
+    #[test]
     fn the_heading_names_the_file() {
         let options: Options = HashMap::from([("uri".to_string(), Value::from("file:///home/john/Sea%20view.png").try_into().expect("v"))]);
         assert_eq!(heading_for(&options), "Open Sea view.png with");
-        assert_eq!(heading_for(&Options::new()), "Choose an app");
+        assert_eq!(heading_for(&Options::new()), "Choose app");
+        let link: Options = HashMap::from([("uri".to_string(), Value::from("chat://auth/callback?code=secret").try_into().expect("v"))]);
+        assert_eq!(heading_for(&link), "Choose app");
     }
 
     #[test]
@@ -280,9 +288,9 @@ mod tests {
         let _c = rig.a.serve(super::super::portal::PATH, offer(&rig.kit())).expect("serve");
         let handle = ObjectPath::try_from("/org/freedesktop/portal/desktop/request/1_1/c1").expect("path");
         let none: HashMap<&str, Value> = HashMap::new();
-        let r: Reply = call(&rig, INTERFACE, "ChooseApplication", &(&handle, "", "", vec!["gimp"], &none)).expect("reply");
+        let r: Reply = call(&rig, INTERFACE, "ChooseApplication", &(&handle, "", "", vec!["paintbox"], &none)).expect("reply");
         assert_eq!(r.0, FAILED);
-        let r: Option<()> = call(&rig, INTERFACE, "UpdateChoices", &(&handle, vec!["gimp"]));
+        let r: Option<()> = call(&rig, INTERFACE, "UpdateChoices", &(&handle, vec!["paintbox"]));
         assert!(r.is_some());
         assert_eq!(rig.stay.busy.get(), 0);
     }

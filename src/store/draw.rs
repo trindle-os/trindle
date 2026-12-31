@@ -1,19 +1,24 @@
-//! Drawing the window: the side bar beside the page, the page for each view, and the toolkit's hooks.
+//! Drawing the window.
 
 use std::rc::Rc;
 
 use crate::toolkit::dnd::Way;
 use crate::toolkit::event::Flow;
 use crate::toolkit::ui::App as Shows;
-use crate::toolkit::widget::{card, column, drawing, entry, layers, note, row, scroll, Length, Node, Pointer, Tone};
+use crate::toolkit::widget::{button, card, column, drawing, entry, layers, note, row, scroll, word_button, Length, Node, Pointer, Tone};
 use crate::toolkit::t;
 use crate::common::filling::Dial;
+use crate::toolkit::theme;
 use super::catalogue::categories;
+use super::formats::SearchIn;
 use super::side::{side_width, Place};
 use super::{app_page, browse, go, help, look, pages, plugin_page, screen, update_page, Do, Msg, Store, View};
 
-impl Store {
+pub(crate) const SEARCH_IN: &str = "apps-search-in";
+pub(crate) const SEARCH_BOX: &str = "apps-search-box";
+pub(crate) const SEARCH_BUTTON: &str = "apps-search-button";
 
+impl Store {
     pub(super) fn moving(&self) -> bool {
         self.dials.values().any(Dial::running) || self.hosted_moving()
     }
@@ -65,42 +70,50 @@ impl Store {
             return pages::image_page::laid(&pages::image_page::gather(self, f));
         }
         match &self.view {
+            View::Search(_) if self.search_chosen() == [SearchIn::GitHub] => pages::github_page::github(self, &self.grid_title()),
             View::Home | View::Category(_) | View::Search(_) => pages::grid::grid(self, &self.grid_title()),
             View::Installed => pages::installed::installed(self),
             View::Updates => update_page::view::view(self),
             View::Plugins => plugin_page::view(self),
             View::Browse => browse::page(self),
-            View::GitHub => pages::github_page::github(self),
             View::Backup => pages::backup_page::backup(self),
             View::Sources => pages::sources_page::sources(self),
-
             View::Hosted(_) => pages::grid::grid(self, t!("store-grid-apps")),
         }
     }
 
     pub(super) fn whole(&self, settings: Vec<Place>) -> Node<Msg> {
         self.pulse.on.set(false);
-        let mut top = vec![entry(self.search.clone(), t!("store-search-placeholder"), |t| go(move |s| s.typed(t.clone())))
-                           .width(Length::Fill)];
-        if let Some((words, tone)) = self.top.as_ref().filter(|(w, _)| !crate::common::refused::closed_box(w)) {
-            top.push(if *tone == Tone::Problem {
-                pages::links::red_about(words.clone(), help::INSTALL)
-            } else {
-                note(words.clone()).tone(*tone)
-            });
-        }
-        let main = column(vec![row(top).gap(12.0).padding(12.0), self.page().height(Length::Fill).opacity(self.fade_in.shown)])
+        let chosen = self.search_chosen();
+        let all = self.search_all_on();
+        let all = word_button(t!("store-in-all")).on(all).on_press(go(Store::search_all)).key(format!("{}:all", SEARCH_IN));
+        let places = std::iter::once(all).chain(self.search_places().into_iter().map(|p| word_button(p.name()).on(chosen.contains(&p))
+            .on_press(go(move |s| s.toggle_search(p))).key(format!("{SEARCH_IN}:{}", p.word())))).collect();
+        let github = chosen.contains(&SearchIn::GitHub);
+        let hint = match (github, chosen.len()) {
+            (false, _) => t!("store-search-placeholder"),
+            (true, 1) => t!("store-search-placeholder-github"),
+            (true, _) => t!("store-search-placeholder-more"),
+        };
+        let search = button(crate::common::icons::SEARCH_ICON, t!("store-search-button")).on_press(go(Store::entered)).key(SEARCH_BUTTON);
+        let top = vec![entry(self.search.clone(), hint, |t| go(move |s| {
+            s.pass_words();
+            s.typed(t.clone());
+        })).on_submit(go(Store::entered)).width(Length::Fill).key(SEARCH_BOX),
+                           search, row(places).gap(theme::sheet().gap).width(Length::Shrink)];
+        let mut head = vec![row(top).gap(12.0)];
+        head.extend(self.said_line());
+        let main = column(vec![column(head).gap(theme::sheet().gap).width(Length::Fill).padding(12.0), self.page().height(Length::Fill).opacity(self.fade_in.shown), crate::toolkit::corner::room()])
             .width(Length::Fill).height(Length::Fill);
         self.keep_pulsing();
-
         let window = row(vec![card(scroll("side", self.side(settings)).padding(crate::toolkit::theme::sheet().sidebar_room)).snug().side()
-                     .width(Length::Fixed(side_width())).height(Length::Fill), main]).gap(crate::toolkit::theme::sheet().gap)
-
+                     .width(Length::Fixed(side_width())).height(Length::Fill), main]).gap(crate::toolkit::theme::sheet().gap);
+        let files = drawing((0.0, 0.0), "", |_, _| {}).passes().width(Length::Fill).height(Length::Fill)
             .on_drop_from_outside(
                 |held| (held.offered.files && held.offered.ways.has(Way::Copy)).then_some(Way::Copy),
                 |_, given, _| go(move |s| s.dropped(given.clone())));
-
-        let mut over = pages::appimage_warning::over(self);
+        let mut over = vec![window, files];
+        over.extend(pages::appimage_warning::over(self));
         if let Some(panel) = pages::github_key::key_box(self) {
             let outside = drawing((0.0, 0.0), "", |_, _| {}).width(Length::Fill).height(Length::Fill)
                 .on_pointer(|p| match p {
@@ -109,7 +122,6 @@ impl Store {
                 });
             over.extend([outside, panel]);
         }
-
         if let (View::Hosted(_), None, Some((panel, close))) = (&self.view, &self.detail, self.hosted.as_ref().and_then(|h| h.info_box())) {
             let lift = lift_hosted();
             let shut = lift(close);
@@ -120,11 +132,16 @@ impl Store {
                 });
             over.extend([outside, panel.map(lift)]);
         }
-        if over.is_empty() {
-            return window;
-        }
-        over.insert(0, window);
         layers(over)
+    }
+
+    fn said_line(&self) -> Option<Node<Msg>> {
+        let (words, tone) = self.top.as_ref().filter(|(w, _)| !crate::common::refused::closed_box(w))?;
+        Some(if *tone == Tone::Problem {
+            pages::links::red_about(words.clone(), help::INSTALL)
+        } else {
+            note(words.clone()).tone(*tone)
+        })
     }
 
     fn keep_pulsing(&self) {
@@ -148,7 +165,7 @@ impl Shows for Store {
 
     fn update(&mut self, msg: Msg) {
         let was = self.page_key();
-        (msg.0)(self);
+        self.moving_on(|s| (msg.0)(s));
         self.turned(&was);
     }
 
@@ -173,7 +190,6 @@ impl Shows for Store {
                         h.escape();
                     }
                 })),
-
             crate::toolkit::input::Input::Focus(false)
                 if self.hosted.as_ref().is_some_and(|h| h.info_box().is_some()) => Some(go(|s| {
                     if let Some(h) = s.hosted.as_mut() {
@@ -187,10 +203,8 @@ impl Shows for Store {
     fn resized(&mut self, w: f32, h: f32) -> bool {
         let changed = self.size.across != w;
         self.size.across = w;
-
         let taller = (self.size.tall - h).abs() >= 1.0;
         self.size.tall = h;
-
         (changed && (self.detail.is_some() || self.image.is_some() || self.view == View::Installed)) || taller
     }
 
@@ -242,17 +256,42 @@ mod tests {
     }
 
     #[test]
+    fn the_first_plugins_settings_open_without_apps_being_opened_again() {
+        if crate::common::scratch_home::inside().is_none() {
+            return crate::common::scratch_home::rerun(module_path!(), "the_first_plugins_settings_open_without_apps_being_opened_again");
+        }
+        let mut s = store();
+        let events = crate::toolkit::event::Loop::new();
+        let asks = events.post(|_: crate::settings::ui::Do| {});
+        s.hosted = Some(crate::settings::Hosted::new(&events, asks, None, None));
+        let before: Vec<_> = s.hosted.as_ref().unwrap().pages();
+        assert!(!s.hosted.as_ref().unwrap().has("plugins"), "there is no plugin yet");
+        let app = crate::plugins::folder("org.example.First").join("app");
+        std::fs::create_dir_all(app.join("bin")).unwrap();
+        std::fs::write(app.join("plugin.ini"), "[Plugin]\nInterface=1\nId=org.example.First\nName=First\nVersion=1.0\n\n[Ring]\nIcon=icon.svg\nLabel=First\nRun=bin/go\n").unwrap();
+        std::fs::write(app.join("icon.svg"), "<svg/>").unwrap();
+        crate::common::test_tmp::write_program(app.join("bin/go"), "#!/bin/sh\n");
+        crate::store::plugin_page::open_settings(&mut s);
+        assert!(s.view == View::Hosted("plugins".into()), "the gear opened another page");
+        let after = s.hosted.as_ref().unwrap().pages();
+        assert_eq!((&after[..before.len()], after.len()), (&before[..], before.len() + 1), "the side bar has it once, last");
+        crate::store::plugin_page::open_settings(&mut s);
+        assert_eq!(s.hosted.as_ref().unwrap().pages().len(), after.len());
+    }
+
+    #[test]
     fn a_turning_dial_asks_for_the_page_at_most_once_a_second() {
         let mut s = store();
         let app = App { id: "org.example.Paint".into(), ..Default::default() };
         let mut d = Dial::default();
         d.expect(1.0);
+        d.begun(crate::common::test_clock::origin());
         s.dials.insert(app.id.clone(), d);
         let app_page::State::Fetching(ring) = app_page::gather(&s, &app).state else { panic!("the app is being fetched") };
         let was = ring.get();
         let mut built = 0;
-        for _ in 0..12 {
-            std::thread::sleep(Duration::from_millis(40));
+        for turn in 1..=12 {
+            s.dials[&app.id].pin(crate::common::test_clock::origin() + Duration::from_millis(40) * turn);
             built += usize::from(s.moving() && s.turn());
         }
         assert!(ring.get() > was, "the page's ring followed the dial");

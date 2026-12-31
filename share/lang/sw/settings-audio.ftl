@@ -4,10 +4,7 @@
 settings-audio-title = Sauti
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = sauti sauti-kubwa spika vipaza-sauti vipokea-sauti maikrofoni mic nyamazisha jaribu sound volume speakers headphones microphone mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Chagua spika au vipokea sauti vitakavyocheza sauti, na maikrofoni ya kutumia.
+settings-audio-keywords = sauti sauti-kubwa spika vipaza-sauti vipokea-sauti maikrofoni mic nyamazisha jaribu sound volume speakers headphones microphone mute test tv televisheni runinga towe hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Hakuna sauti kwa sababu PipeWire haijasakinishwa.
@@ -52,7 +49,7 @@ settings-audio-in-plug = Chomeka maikrofoni au kipokea sauti chenye maikrofoni.
 settings-audio-device = Kifaa
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Mahali sauti inapochezwa
+settings-audio-out-device-name = Kifaa cha kutoa sauti
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Maikrofoni
@@ -81,14 +78,8 @@ settings-audio-test = Jaribio
 # Name of the button that plays a test sound.
 settings-audio-test-button = Cheza sauti ya jaribio
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Chagua spika au vipokea sauti vitakavyocheza sauti. Kiwango cha sauti na kunyamazisha hapa hufanya kazi sawa na vitufe vya kibodi yako na duara la sauti kwenye pete.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Kiwango
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Chagua maikrofoni ya kutumia. Ukurasa huu ukiwa wazi, upau unaonyesha sauti inayopokea. Trindle hairekodi wala kuhifadhi chochote.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Sauti
@@ -97,7 +88,7 @@ settings-audio-failed-title = Sauti
 settings-audio-failed-heading = PipeWire haijibu
 
 # Small words under that line.
-settings-audio-failed-about = Huenda sauti haikuanza ulipoingia.
+settings-audio-failed-about = Huenda sauti haikuanza wakati wa kuingia.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle haikuweza kubadilisha kiwango cha sauti. Huenda sauti haikuanza. Toka kisha ingia tena, kisha jaribu tena.
@@ -112,9 +103,7 @@ settings-audio-no-unmute = Trindle haikuweza kurudisha sauti. Huenda sauti haiku
 settings-audio-not-chosen = Haikuweza kubadilisha kwenda kifaa hicho.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Sauti ya jaribio haikuchezwa kupitia kifaa hiki.
-
-
+settings-audio-test-failed = Sauti ya jaribio haikuchezwa.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +137,9 @@ settings-audio-bt-silent-about = Huenda sauti yake haijaandaliwa. Ondoa muungani
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle haikupata vifaa vya sauti.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Sauti kupitia HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Cheza sauti kupitia HDMI

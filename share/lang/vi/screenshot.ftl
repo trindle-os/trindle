@@ -4,9 +4,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Ảnh chụp màn hình
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = Kéo chọn phần muốn giữ lại
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Toàn bộ màn hình
 
@@ -111,7 +108,7 @@ screenshot-not-saved = Chưa lưu được ảnh chụp màn hình
 screenshot-not-copied = Chưa sao chép được ảnh chụp màn hình
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle không sao chép được.
+screenshot-clipboard-refused = Trindle không sao chép được ảnh chụp màn hình.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = Không chụp được ảnh màn hình.
@@ -123,7 +120,7 @@ screenshot-no-bus = Trindle không hỏi được nơi lưu.
 screenshot-no-chooser = Không mở được bộ chọn tệp.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = Không còn tên trống
+screenshot-no-free-name = Không tìm được tên tệp còn trống.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -132,38 +129,34 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = Chấm màu
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Nhấn chấm màu, rồi nhấn vào bất kỳ đâu trên màn hình để lấy màu dưới con trỏ. Nhấn Escape để hủy. Mỗi màu được sao chép ngay dưới dạng mã hex và thêm vào danh sách bên dưới, màu mới nhất ở đầu, để bạn có thể sao chép lại sau.
+screenshot-eye-help = Nhấn chấm màu, rồi nhấp vào màn hình để lấy màu dưới con trỏ. Nhấn Escape để hủy. Mỗi màu được sao chép dưới dạng mã hex và thêm vào danh sách bên dưới, màu mới nhất ở đầu.
 
 # Name of the i button beside the title.
-screenshot-eye-about = Giới thiệu về chấm màu
+screenshot-eye-about = Về chấm màu
 
 # Name of the main button that takes a colour.
 screenshot-eye-take = Chọn một màu
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Chọn một màu từ màn hình.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-       *[other] Đã chọn { $n } màu. Màu mới nhất là { $newest }.
+       *[other] Đã chọn { $n } màu, mới nhất { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = Chưa chọn màu nào.
+screenshot-eye-latest-empty = Chưa chọn màu nào
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Màu mới nhất
 
 # Name of the round button that clears the list of colours.
-# SAFETY: needs a human review before it ships
-screenshot-eye-clear = Xóa danh sách
+screenshot-eye-clear = Gỡ tất cả
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Các màu của bạn
+screenshot-eye-list = Màu
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = Chưa chọn màu nào.
+screenshot-eye-list-empty = Chưa chọn màu nào
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -173,14 +166,13 @@ screenshot-eye-remove = Gỡ bỏ
 screenshot-eye-damaged = Màu của chấm màu
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = Chia sẻ màn hình của bạn với { $app }?
+screenshot-pick-title = Chia sẻ màn hình với { $app }?
 
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = Chọn một hoặc nhiều mục. Chỉ những gì bạn chọn được chia sẻ, cho đến khi ứng dụng ngừng chia sẻ hoặc đóng.
+screenshot-pick-many = Chọn một hoặc nhiều mục. Chỉ các mục đã chọn được chia sẻ, cho đến khi ứng dụng ngừng chia sẻ hoặc đóng.
 
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = Chọn một mục. Chỉ những gì bạn chọn được chia sẻ, cho đến khi ứng dụng ngừng chia sẻ hoặc đóng.
+screenshot-pick-one = Chọn một mục. Chỉ mục đã chọn được chia sẻ, cho đến khi ứng dụng ngừng chia sẻ hoặc đóng.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Màn hình
@@ -189,7 +181,7 @@ screenshot-pick-screens = Màn hình
 screenshot-pick-windows = Cửa sổ
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = Không có gì để chia sẻ.
+screenshot-pick-nothing = Không có gì để chia sẻ
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = Toàn bộ màn hình nền
@@ -205,7 +197,7 @@ screenshot-pick-chosen = { $name }, đã chọn
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = Không chia sẻ
+screenshot-pick-refuse = Không cho phép
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -233,15 +225,13 @@ screenshot-portal-save = Lưu
 screenshot-portal-name = Tên
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = Một chương trình muốn xem thông tin của bạn
+screenshot-account-asks-unknown = Một chương trình muốn xem thông tin tài khoản
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } muốn xem thông tin của bạn
+screenshot-account-asks = { $who } muốn xem thông tin tài khoản
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Ảnh của bạn
+screenshot-account-picture = Ảnh tài khoản
 
 # Words under the person's name.
 screenshot-account-signed-in = Đã đăng nhập với tên { $id }
@@ -253,13 +243,13 @@ screenshot-apps-search = Tìm ứng dụng
 screenshot-apps-none = Không có ứng dụng nào mở được tệp này
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = Luôn dùng ứng dụng này cho loại tệp này
+screenshot-apps-always = Luôn dùng cho loại tệp
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = Mở { $name } bằng
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = Chọn một ứng dụng
+screenshot-apps-choose = Chọn ứng dụng
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Chia sẻ màn hình của Trindle
@@ -271,42 +261,38 @@ screenshot-cast-node = Màn hình được chia sẻ với một ứng dụng
 screenshot-cast-an-app = Một ứng dụng
 
 # Title of the window that asks what to share.
-# SAFETY: needs a human review before it ships
 screenshot-cast-window = Chia sẻ màn hình
 
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = Lưu vào một thư mục
+screenshot-files-save-many = Lưu vào thư mục
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = Chọn một thư mục
+screenshot-files-folder = Chọn thư mục
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = Một chương trình
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = Thêm mục này vào các ứng dụng của bạn?
+screenshot-launcher-ask = Thêm ứng dụng?
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = { $who } muốn thêm mục này vào các ứng dụng của bạn
+screenshot-launcher-asks = { $who } muốn thêm một ứng dụng
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Biểu tượng của nó
+screenshot-launcher-icon = Biểu tượng ứng dụng
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = Mở { $target }
 
 # Title of the window that asks to add an app.
-screenshot-launcher-title = Thêm một ứng dụng
+screenshot-launcher-title = Thêm ứng dụng
 
 # Name of the main button that adds the app.
 # SAFETY: needs a human review before it ships
 screenshot-launcher-add = Thêm
 
 # Heading when a program that cannot be named offers a wallpaper.
-# SAFETY: needs a human review before it ships
-screenshot-wallpaper-ask = Đặt ảnh này làm hình nền?
+screenshot-wallpaper-ask = Đặt làm hình nền?
 
 # Heading when a program offers a wallpaper.
 # SAFETY: needs a human review before it ships
@@ -326,7 +312,7 @@ screenshot-print-no-printer = Chưa cài máy in nào. Hãy thêm một máy tro
 screenshot-print-not-answering = Dịch vụ in không phản hồi.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = Máy này chưa cài dịch vụ in.
+screenshot-print-not-installed = Chưa cài dịch vụ in trên máy tính.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } đang tạm dừng.
@@ -388,7 +374,7 @@ screenshot-chooser-paste = Dán
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = Thư mục mới
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = Chuyển vào Thùng rác
 
@@ -424,7 +410,7 @@ screenshot-chooser-replace-ask = { $name } đã tồn tại. Để thay thế, n
 screenshot-chooser-recent-not-folder = Gần đây không phải một thư mục. Hãy mở một thư mục trước.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = Chưa chọn gì.
+screenshot-chooser-nothing-picked = Chưa chọn gì
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } đã tồn tại.
@@ -464,13 +450,13 @@ screenshot-chooser-replace-spoken = Thay thế. Thư mục hiện có sẽ đư�
 screenshot-chooser-merge = Gộp
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = Áp dụng cho mọi thư mục đã tồn tại.
+screenshot-chooser-rest-folders = Làm tương tự cho mọi thư mục đã tồn tại.
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = Áp dụng cho mọi tệp đã tồn tại.
+screenshot-chooser-rest-files = Làm tương tự cho mọi tệp đã tồn tại.
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = Làm tương tự cho các mục còn lại
+screenshot-chooser-same = Áp dụng cho các mục còn lại
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Sẵn sàng để di chuyển: { $what }
@@ -479,7 +465,7 @@ screenshot-chooser-was-cut = Sẵn sàng để di chuyển: { $what }
 screenshot-chooser-was-copied = Sẵn sàng để sao chép: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = Chưa cắt hoặc sao chép gì.
+screenshot-chooser-nothing-cut = Chưa cắt hoặc sao chép gì
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle vẫn đang dán.
@@ -496,7 +482,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle không sao chép được { $n } mục: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
        *[other] Trindle không chuyển được { $n } mục vào Thùng rác: { $names }.
@@ -515,7 +501,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = Không tạo được email
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = Bạn chưa chọn chương trình thư. Hãy chọn một chương trình trong Cài đặt, Ứng dụng mặc định.
+screenshot-mail-no-app = Chưa chọn chương trình thư. Chọn một chương trình trong Cài đặt, Ứng dụng mặc định.
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Có quá nhiều tệp để đính kèm.
@@ -527,13 +513,13 @@ screenshot-mail-too-big = Các tệp quá lớn để đính kèm.
 screenshot-mail-bad-file = Không đính kèm được một tệp.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = Có một địa chỉ không hợp lệ.
+screenshot-mail-bad-address = Một địa chỉ email viết chưa đúng.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = Tiêu đề không hợp lệ.
+screenshot-mail-bad-subject = Tiêu đề quá dài hoặc có ký tự lạ.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = Nội dung không hợp lệ.
+screenshot-mail-bad-words = Nội dung quá dài hoặc có ký tự lạ.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = Không giữ an toàn được các tệp.

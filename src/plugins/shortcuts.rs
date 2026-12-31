@@ -1,10 +1,4 @@
 //! A plugin's keyboard shortcuts.
-//! plugin.ini names them, `[Plugin] Shortcuts=switch;other`, each with a
-//! part `[Shortcut switch]` of `Keys=Ctrl+Alt+S` and `Run=bin/one switch`.
-//! The compositor knows nothing of plugins: Trindle writes the installed
-//! plugins' shortcuts, with what a person has typed over them, into an
-//! ordinary keybinds file the compositor reads beside its own, and the
-//! key runs `trindle-plugin run ID shortcut ID`, in the plugin's box.
 
 use std::path::Path;
 
@@ -22,11 +16,8 @@ pub const MAX: usize = 4;
 #[derive(Clone, Debug, PartialEq)]
 pub struct Shortcut {
     pub id: String,
-
     pub label: String,
-
     pub keys: Combo,
-
     pub run: Vec<String>,
 }
 
@@ -94,18 +85,13 @@ pub struct Binding {
     pub plugin_name: String,
     pub id: String,
     pub label: String,
-
     pub default: Combo,
-
     pub typed: Option<String>,
-
     pub keys: Option<Combo>,
-
     pub refused: Option<String>,
 }
 
 impl Binding {
-
     pub fn shown(&self) -> String {
         match &self.typed {
             Some(t) => t.clone(),
@@ -166,7 +152,6 @@ pub fn rc_text(all: &[Binding]) -> String {
                                 <trindle_desktop>\n  <keyboard>\n");
     for b in all {
         if let Some(keys) = &b.keys {
-
             out.push_str(&format!("    <keybind key=\"{}\"><action name=\"Execute\" command=\"trindle-plugin run {} shortcut {}\" /></keybind>\n",
                                   keys.rc(), b.plugin, b.id));
         }
@@ -230,6 +215,14 @@ pub fn run_of(at: &Path, id: &str) -> Option<Vec<String>> {
 mod tests {
     use std::fmt::Write as _;
     use super::*;
+
+    #[test]
+    fn talks_default_key_is_free() {
+        let talk = Combo::typed("Super+Alt+R").unwrap();
+        let file = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/desktop/shortcuts.xml");
+        assert!(file.is_file());
+        assert!(!combos::kept(&[file]).contains(&talk), "Super+Alt+R is kept by Trindle");
+    }
     use std::path::PathBuf;
 
     fn folder_with(name: &str, ini: &str) -> PathBuf {
@@ -237,9 +230,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("bin")).unwrap();
         std::fs::write(dir.join("plugin.ini"), ini).unwrap();
-        std::fs::write(dir.join("bin/one"), "#!/bin/sh\n").unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(dir.join("bin/one"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(dir.join("bin/one"), "#!/bin/sh\n");
         dir
     }
 
@@ -269,7 +260,6 @@ mod tests {
         let s = &p.shortcuts[0];
         assert_eq!((s.id.as_str(), s.label.as_str(), s.keys.shown().as_str()), ("switch", "Switch computer", "Ctrl+Alt+S"));
         assert_eq!(s.run, ["bin/one", "switch"]);
-
         let p = conforming("nolabel", &ONE.replace("Label=Switch computer\n", "")).unwrap();
         assert_eq!(p.shortcuts[0].label, "switch");
     }
@@ -287,7 +277,6 @@ mod tests {
 
     #[test]
     fn the_validator_refuses_what_is_wrong_with_shortcuts() {
-
         let five = "Shortcuts=a;b;c;d;e\n\n".to_string() + &["a", "b", "c", "d", "e"].iter().enumerate()
             .fold(String::new(), |mut s, (i, n)| { let _ = write!(s, "[Shortcut {n}]\nKeys=Ctrl+Alt+F{}\nRun=bin/one {n}\n", i + 5); s });
         assert!(says(&five).contains("At most 4"), "{}", says(&five));
@@ -304,7 +293,7 @@ mod tests {
             ("Shortcuts=a\n\n[Shortcut a]\nKeys=Ctrl+Alt+S\nRun=../x\n", "inside the plugin's folder"),
             ("Shortcuts=a\n\n[Shortcut a]\nKeys=Ctrl+Alt+S\nRun=bin/nothing\n", "inside the plugin's folder"),
             ("Shortcuts=a\n\n[Shortcut a]\nKeys=Ctrl+Alt+S\nRun=bin/one\nLabel=0123456789012345678901234567890123\n", "at most 32"),
-            ("Shortcuts=a;b\n\n[Shortcut a]\nKeys=Ctrl+Alt+S\nRun=bin/one\n[Shortcut b]\nKeys=ctrl+alt+s\nRun=bin/one\n", "used by another shortcut in this plugin"),
+            ("Shortcuts=a;b\n\n[Shortcut a]\nKeys=Ctrl+Alt+S\nRun=bin/one\n[Shortcut b]\nKeys=ctrl+alt+s\nRun=bin/one\n", "used by another shortcut in the plugin"),
         ];
         for (extra, said) in bad {
             let got = says(extra);
@@ -314,7 +303,6 @@ mod tests {
 
     #[test]
     fn a_combination_trindle_keeps_is_refused() {
-
         for keys in ["Ctrl+Alt+T", "Super+L", "Alt+Tab", "Super+Left", "Super+Space"] {
             let got = says(&ONE.replace("Ctrl+Alt+S", keys));
             assert!(got.contains("already one of Trindle's shortcuts"), "{keys}: {got}");
@@ -323,7 +311,7 @@ mod tests {
 
     fn plugin(id: &str, name: &str, shortcuts: &[(&str, &str)]) -> Plugin {
         Plugin {
-            id: id.into(), name: name.into(), version: "1".into(), summary: String::new(), asks: Vec::new(), ring: None,
+            id: id.into(), name: name.into(), version: "1".into(), summary: String::new(), asks: Vec::new(), ring: None, float: None,
             fields: Vec::new(), background: None, listen: Vec::new(),
             shortcuts: shortcuts.iter().map(|(i, k)| Shortcut {
                 id: (*i).into(), label: format!("{i} it"), keys: Combo::typed(k).unwrap(), run: vec!["bin/x".into()],
@@ -346,7 +334,6 @@ mod tests {
         assert!(all[1].keys.is_none());
         assert_eq!(all[1].refused.as_deref(), Some("Ctrl+Alt+G is already used by Alpha (go it)."));
         assert!(all[2].keys.is_some(), "the other shortcut of the one refused is its own");
-
         let rc = rc_text(&all);
         assert_eq!(rc.matches("<keybind").count(), 2);
         assert!(rc.contains("command=\"trindle-plugin run org.a.Alpha shortcut go\"") && rc.contains("key=\"A-C-h\""), "{rc}");
@@ -363,11 +350,9 @@ mod tests {
         assert!(all[1].keys.is_none() && all[1].refused.is_none(), "off, not refused");
         assert_eq!(all[1].shown(), "");
         assert_eq!(rc_text(&all).matches("<keybind").count(), 1);
-
         let weird = KeyFile::parse("[org.a.Alpha]\ngo=rm -rf\n");
         let all = bindings_of(std::slice::from_ref(&a), &weird, &kept(), &[]);
-        assert!(all[0].keys.is_none() && all[0].refused.as_deref().is_some_and(|r| r.contains("isn't a valid shortcut")));
-
+        assert!(all[0].keys.is_none() && all[0].refused.as_deref().is_some_and(|r| r.contains("can't be used as a shortcut")));
         let kf = KeyFile::parse("[org.a.Alpha]\ngo=Ctrl+Alt+H\n");
         let all = bindings_of(&[a], &kf, &kept(), &[]);
         assert!(all[0].keys.is_some() && all[1].keys.is_none(), "stop keeps nothing: go took Ctrl+Alt+H first");
@@ -383,11 +368,10 @@ mod tests {
         assert_eq!(ask("").unwrap(), None);
         assert_eq!(ask("  ").unwrap(), None);
         assert_eq!(ask("Ctrl+Alt+K").unwrap().map(|c| c.shown()).as_deref(), Some("Ctrl+Alt+K"));
-
         assert!(ask("ctrl+alt+h").unwrap().is_some());
         assert!(ask("Ctrl+Alt+G").unwrap_err().contains("already used by Alpha"));
         assert!(ask("Ctrl+Alt+T").unwrap_err().contains("Trindle's"));
-        assert!(ask("Ctrl+Alt+Y").unwrap_err().contains("your own"));
+        assert!(ask("Ctrl+Alt+Y").unwrap_err().contains("personal shortcut"));
         for nonsense in ["S", "Shift+K", "Ctrl+Alt+Nope", "Ctrl+Alt+K; rm -rf ~", "Ctrl+Alt+K\nCtrl+Alt+L", "$(touch x)"] {
             assert!(ask(nonsense).is_err(), "{nonsense:?}");
         }

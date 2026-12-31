@@ -5,7 +5,7 @@
 activity-title = Shughuli
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = Kuhusu ukurasa huu
+activity-about-page = Kuhusu Shughuli
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Jaribu tena
@@ -14,7 +14,7 @@ activity-try-again = Jaribu tena
 activity-cannot-read = Trindle haikuweza kuangalia shughuli za kompyuta.
 
 # In place of the room when no program is running.
-activity-no-programs = Hakuna programu zinazoendeshwa bado.
+activity-no-programs = Hakuna programu zinazoendeshwa
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Trindle haiwezi kuonyesha programu zozote hadi iweze kuangalia shughuli za kompyuta.
@@ -35,14 +35,16 @@ activity-processor = Kichakataji
 activity-room-spoken = Viputo vya programu, ukubwa wake kulingana na matumizi ya kumbukumbu
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = Hapa unaona kompyuta yako inafanya nini sasa hivi. Kila programu inaonekana kama kiputo ndani ya duara. Viputo vikubwa vinamaanisha matumizi ya kumbukumbu ni makubwa. Duara likijaa zaidi, kumbukumbu nyingi zaidi inatumika.
+activity-help-1 = Shughuli inaonyesha kompyuta inachofanya sasa hivi. Kila programu inaonekana kama kiputo ndani ya duara. Viputo vikubwa zaidi vinamaanisha matumizi makubwa ya kumbukumbu. Duara likijaa zaidi, ndivyo kumbukumbu nyingi zaidi inavyotumika.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = Kiputo cha programu huangaza na kupiga mapigo wakati programu inafanya kazi. Mapigo ya haraka na yenye mwanga zaidi yanamaanisha kazi zaidi. Rangi za baridi zinamaanisha kazi kidogo, chungwa inamaanisha matumizi makubwa, na nyekundu inamaanisha nguvu zote. Kila upau kuzunguka ukingo unaonyesha uzi mmoja, yaani sehemu ya kichakataji inayoshughulikia kazi. Pau ndefu zaidi na rangi zenye joto zaidi zinamaanisha kazi zaidi. Pau zote zikiwa ndefu na nyekundu, kompyuta inafanya kazi kwa nguvu zake zote. Kiputo chenye mwanga zaidi kinaonyesha programu inayofanya kazi nyingi zaidi.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-# SAFETY: needs a human review before it ships
-activity-help-3 = Bofya kiputo, au programu kwenye orodha, ili uone inachofanya kwa namba rahisi. Unaweza pia kusimamisha programu ambayo imeacha kujibu. Bonyeza kitufe cha kusimamisha mara mbili na Trindle itaomba programu hiyo ifunge. Chochote ambacho hujahifadhi ndani yake kinaweza kupotea. Viputo viwili vya kijivu vinaonyesha kila kitu kingine. Trindle desktop ni sehemu inayochora skrini, pete, kichupo na mandhari. Linux na programu nyingine ni Linux yenyewe na programu zinazotunza kompyuta.
+activity-help-3 = Bofya kiputo, au programu kwenye orodha, ili kuona inachofanya kwa namba rahisi. Ili kusimamisha programu iliyoacha kujibu, bonyeza kitufe cha kusimamisha mara mbili. Kisha Trindle huomba programu ifunge, na chochote ambacho hakijahifadhiwa ndani yake kinaweza kupotea. Viputo viwili vya kijivu vinaonyesha kila kitu kingine. Trindle desktop ni sehemu inayochora skrini, pete, kichupo na mandhari. Linux na programu nyingine ni Linux yenyewe na programu zinazotunza kompyuta.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Bofya kiputo, au programu kwenye orodha, ili kuona inachofanya kwa namba rahisi. Ili kusimamisha programu iliyoacha kujibu, bonyeza kitufe cha kusimamisha mara mbili. Kisha Trindle huomba programu ifunge, na chochote ambacho hakijahifadhiwa ndani yake kinaweza kupotea. Viputo viwili vya kijivu vinaonyesha kila kitu kingine. Trindle desktop ni sehemu inayochora skrini, upau, kichupo na mandhari. Linux na programu nyingine ni Linux yenyewe na programu zinazotunza kompyuta.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle huhesabu kumbukumbu kwa uangalifu, kama zana kama smem zinavyofanya. Kumbukumbu inayoshirikiwa na programu mbili inagawanywa kati yake, na kumbukumbu iliyohamishiwa kwenye faili ya swap inajumuishwa, kwa hiyo hakuna kinachohesabiwa mara mbili wala kuachwa. Kadi zilizo kando ya picha zinaonyesha kumbukumbu, kichakataji, diski na faili ya swap zimejaa kiasi gani. Pete hugeuka chungwa, kisha nyekundu, tu inapokaribia kujaa.
@@ -57,16 +59,16 @@ activity-looking = Inatazama…
 activity-unread = Trindle haikuweza kuangalia kompyuta.
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = Kompyuta yako inafanya kazi kwa nguvu zake zote: { $a } inatumia { $threads }.
+activity-flat-out-one = Kompyuta inafanya kazi kwa nguvu zake zote: { $a } inatumia { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = Kompyuta yako inafanya kazi kwa nguvu zake zote: { $a } na { $b } zinatumia { $threads }.
+activity-flat-out-two = Kompyuta inafanya kazi kwa nguvu zake zote: { $a } na { $b } zinatumia { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Kompyuta yako inafanya kazi kwa nguvu zake zote kwenye { $threads }. { $a } ndiyo yenye shughuli zaidi.
+activity-flat-out-busiest = Kompyuta inafanya kazi kwa nguvu zake zote kwenye { $threads }. { $a } ndiyo yenye shughuli zaidi.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = Kompyuta yako inafanya kazi kwa nguvu zake zote kwenye { $threads }.
+activity-flat-out = Kompyuta inafanya kazi kwa nguvu zake zote kwenye { $threads }.
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = Kumbukumbu inakaribia kujaa. { $b } ndiyo inayotumia zaidi.
@@ -90,7 +92,7 @@ activity-doing-most = { $a } inafanya sehemu kubwa ya kazi sasa hivi.
 activity-two-keeping-busy = { $a } na { $b } zinaifanya kompyuta iwe na shughuli.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } inafanya kazi kwa bidii, lakini kompyuta ina nguvu nyingi zaidi.
+activity-plenty-to-spare = { $a } inatumia muda mwingi zaidi wa kichakataji.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = Kompyuta haifanyi kazi nyingi, lakini matumizi ya kumbukumbu yanaongezeka. { $b } ndiyo inayotumia zaidi.
@@ -144,7 +146,7 @@ activity-effort-resting = Haifanyi kazi
 activity-effort-little = Inafanya kazi kidogo
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = Inafanya kazi kwa nguvu zote
+activity-effort-flat-out = Inafanya kazi kwa uwezo kamili
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Inafanya kazi kwa bidii
@@ -203,7 +205,7 @@ activity-linux-itself = Linux yenyewe
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Trindle yenyewe
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Trindle desktop
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -235,12 +237,6 @@ activity-stop-again = Bofya tena ili kusimamisha { $title }
 # SAFETY: needs a human review before it ships
 activity-stop = Simamisha { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = sehemu 1
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = sehemu { $n } tofauti
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = Inaendeshwa kwa
 
@@ -248,16 +244,13 @@ activity-running-for = Inaendeshwa kwa
 activity-made-of = Sehemu zake
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Haiwezi kuangalia hii bado.
+activity-ring-not-read = Haiwezi kusomwa bado
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } zinatumika. Trindle yenyewe inatumia { $ours }.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = Jinsi { $threads } zilivyokuwa na shughuli katika dakika mbili zilizopita.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } zimetumika na { $free } ziko wazi.
+activity-disk-sentence = { $used } zimetumika na { $free } ziko wazi
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = kati ya { $amount }
@@ -269,20 +262,22 @@ activity-disk = Diski
 activity-swap-file = Faili ya swap
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } zinatumika.
+activity-swap-sentence = { $used } zinatumika
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Joto
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = Joto la kichakataji
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = kati ya 100°C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = Kompyuta hii haina faili ya swap, kwa hiyo hakuna kinachohamishwa kutoka kwenye kumbukumbu.
-
+activity-no-swap = Kompyuta haina faili ya swap, kwa hiyo hakuna kinachohamishwa kutoka kwenye kumbukumbu.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } haikujibu, kwa hiyo Trindle imeilazimisha kufunga
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [one] Sehemu 1
+       *[other] Sehemu { $n } tofauti
+    }

@@ -1,9 +1,4 @@
-//! The rule: Trindle never asks the same thing twice (as KDE often does).
-//! One test holds it over every place a password could be asked again:
-//! the keyring after a login password that changed or never was typed, a
-//! keyring lost since it was moved, an empty password made into a key, a
-//! keyring started again, and two actions asking for the administrator's
-//! password at once.
+//! The rule.
 
 use crate::keyring::service::{reseal, why};
 use crate::keyring::store::{self, Store};
@@ -36,7 +31,6 @@ fn body<'a>(source: &'a str, signature: &str) -> &'a str {
 
 #[test]
 fn nothing_is_asked_twice() {
-
     let dir = std::env::temp_dir().join(format!("trindle-never-twice-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("keyring");
@@ -48,8 +42,7 @@ fn nothing_is_asked_twice() {
     again.unlock(b"old password").unwrap();
     assert!(reseal(&mut again, new_login.clone()), "typed once, sealed with the login's key");
     let mut next_login = Store::load(&path).unwrap();
-    assert!(next_login.unlock_with_key(new_login.clone()).is_ok(), "the next log in opens it with no asking");
-
+    assert!(next_login.unlock_with_key(new_login.clone()).is_ok(), "the next login opens it with no asking");
     made.lock();
     assert!(!reseal(&mut made, new_login));
     let _ = std::fs::remove_dir_all(&dir);
@@ -61,17 +54,18 @@ fn nothing_is_asked_twice() {
             assert_ne!(a, b);
         }
     }
-    assert!(said[2].contains("You didn't type a password"), "no password at log in is said plainly");
+    assert!(said[2].contains("No password was typed at login"), "no password at login is said plainly");
 
     let helper = body(pam(), "fn leave_key()");
     assert!(helper.contains("password.is_empty()") && helper.contains("remove_file"), "leave_key guards an empty password");
     assert!(body(migrate(), "pub fn at_login()").contains("password.is_empty()"), "at_login guards an empty password");
-
-    assert!(helper.contains("!made"), "a moved person with no keyring has one made at log in");
+    assert!(helper.contains("!made"), "a moved person with no keyring has one made at login");
     assert!(body(migrate(), "pub fn at_login()").contains("backup(&there)"));
 
-    let start = body(service(), "pub fn start_with(");
-    assert!(start.contains("pam::put_back(&key)") && start.contains("pam::clear_key()"));
+    let start = body(service(), "pub fn start_on(");
+    assert!(start.contains("(outside.put_back_key)(&key)") && start.contains("(outside.clear_key)()"));
+    let real = body(service(), "pub fn real()");
+    assert!(real.contains("put_back_key: pam::put_back") && real.contains("clear_key: pam::clear_key") && real.contains("take_key: pam::take_key"));
     assert!(service().matches("k.use_login_key();").count() >= 2, "both ways of typing the password seal with the login's key");
 
     let call = body(polkit(), "fn call(");

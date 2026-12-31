@@ -1,5 +1,5 @@
 #!/bin/sh
-# Build the apt repository that computers running Trindle update from: a plain
+# Build the apt repository that computers running Trindle update from.
 set -eu
 
 repo=${1:?where to write the repository}

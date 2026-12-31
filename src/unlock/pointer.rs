@@ -1,6 +1,4 @@
-//! The mouse, the touchpad and the touchscreen, read straight from the kernel
-//! before anything else has started, so the eye in the password box can be
-//! clicked.
+//! The mouse, the touchpad and the touchscreen, read straight from the kernel before anything else has started, so the eye in the password box can be clicked.
 
 use std::io::Read;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
@@ -28,11 +26,8 @@ pub enum Happened {
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Kind {
-
     Mouse,
-
     Touchpad,
-
     Absolute,
 }
 
@@ -50,12 +45,10 @@ impl Range {
 
 struct Device {
     file: std::fs::File,
-
     number: u64,
     kind: Kind,
     x: Range,
     y: Range,
-
     last: (Option<i32>, Option<i32>),
     touching: bool,
     touch_began: i64,
@@ -64,11 +57,9 @@ struct Device {
 
 pub struct Pointer {
     devices: Vec<Device>,
-
     passed: Vec<u64>,
     width: f32,
     height: f32,
-
     pub at: (f32, f32),
     pub seen: bool,
 }
@@ -79,7 +70,8 @@ fn read_ioc(nr: u64, size: u64) -> u64 {
 
 fn bits(fd: RawFd, request: u64, into: &mut [u8]) -> bool {
     // SAFETY: the kernel writes at most `into.len()` bytes, the size encoded
-
+    // in the request, into a buffer of ours that is that long; the
+    // descriptor is open for the whole call.
     unsafe { libc::ioctl(fd, request as _, into.as_mut_ptr()) >= 0 }
 }
 
@@ -90,7 +82,7 @@ fn has(set: &[u8], bit: u16) -> bool {
 fn range(fd: RawFd, axis: u16) -> Option<Range> {
     let mut info = [0i32; 6];
     // SAFETY: EVIOCGABS fills in a struct input_absinfo, six 32-bit numbers,
-
+    // which is exactly this array; the descriptor is open for the call.
     let ok = unsafe { libc::ioctl(fd, read_ioc(0x40 + axis as u64, 24) as _, info.as_mut_ptr()) } >= 0;
     ok.then_some(Range { min: info[1], max: info[2] })
 }
@@ -148,7 +140,6 @@ impl Pointer {
             let n = match self.devices[i].file.read(&mut buf) {
                 Ok(n) if n > 0 => n,
                 Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => break,
-
                 _ => {
                     self.devices.remove(i);
                     return out;
@@ -202,7 +193,6 @@ impl Pointer {
                     tap.then_some(Happened::Clicked(self.at.0, self.at.1))
                 }
             }
-
             (Kind::Absolute, EV_KEY, BTN_TOUCH) if value == 0 => Some(Happened::Clicked(self.at.0, self.at.1)),
             (_, EV_KEY, BTN_LEFT) if value == 1 => {
                 self.seen = true;
@@ -266,19 +256,16 @@ mod tests {
 
     #[test]
     fn each_kind_of_pointer_is_told_apart_and_keyboards_are_left_alone() {
-
         assert_eq!(kind_of(true, false, false, false, true), Some(Kind::Mouse));
         assert_eq!(kind_of(false, true, true, false, true), Some(Kind::Touchpad));
         assert_eq!(kind_of(false, true, true, true, true), Some(Kind::Absolute));
         assert_eq!(kind_of(false, true, false, false, true), Some(Kind::Absolute));
         assert_eq!(kind_of(false, false, false, false, false), None);
-
         assert_eq!(kind_of(true, false, false, false, false), None);
     }
 
     #[test]
     fn the_ioctl_numbers_are_the_kernels() {
-
         assert_eq!(super::read_ioc(0x20, 4), 0x8004_4520);
         assert_eq!(super::read_ioc(0x40, 24), 0x8018_4540);
     }

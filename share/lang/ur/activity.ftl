@@ -5,7 +5,7 @@
 activity-title = سرگرمی
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = اس صفحے کے بارے میں
+activity-about-page = Activity کے بارے میں
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = دوبارہ کوشش کریں
@@ -14,7 +14,7 @@ activity-try-again = دوبارہ کوشش کریں
 activity-cannot-read = Trindle کمپیوٹر کی سرگرمی کو جانچ نہیں سکا۔
 
 # In place of the room when no program is running.
-activity-no-programs = ابھی کوئی پروگرام نہیں چل رہا۔
+activity-no-programs = کوئی پروگرام نہیں چل رہا
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = جب تک Trindle کمپیوٹر کی سرگرمی جانچ نہ لے، وہ کوئی پروگرام نہیں دکھا سکتا۔
@@ -35,13 +35,16 @@ activity-processor = پروسیسر
 activity-room-spoken = میموری کے استعمال کے مطابق سائز والے پروگرام کے بلبلے
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = یہ دکھاتا ہے کہ آپ کا کمپیوٹر اس وقت کیا کر رہا ہے۔ ہر پروگرام دائرے کے اندر ایک بلبلے کی صورت میں نظر آتا ہے۔ بڑا بلبلہ یعنی زیادہ میموری کا استعمال۔ دائرہ جتنا زیادہ بھرا ہو، اتنی زیادہ میموری استعمال میں ہے۔
+activity-help-1 = Activity دکھاتا ہے کہ کمپیوٹر اس وقت کیا کر رہا ہے۔ ہر پروگرام دائرے کے اندر ایک بلبلے کی صورت میں نظر آتا ہے۔ بڑا بلبلہ یعنی زیادہ میموری کا استعمال۔ دائرہ جتنا زیادہ بھرا ہو، اتنی زیادہ میموری استعمال میں ہے۔
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = کام کے دوران پروگرام کا بلبلہ چمکتا اور دھڑکتا ہے۔ دھڑکن جتنی تیز اور روشن ہو، اتنا زیادہ کام۔ ٹھنڈے رنگ کا مطلب تھوڑا کام ہے، نارنجی کا مطلب بھاری استعمال اور سرخ کا مطلب پورا استعمال ہے۔ کنارے کے گرد ہر پٹی ایک تھریڈ دکھاتی ہے، یعنی پروسیسر کا وہ حصہ جو کام سنبھالتا ہے۔ پٹیاں جتنی لمبی اور رنگ جتنے گرم ہوں، اتنا زیادہ کام۔ جب تمام پٹیاں لمبی اور سرخ ہوں تو کمپیوٹر پوری طاقت سے کام کر رہا ہے۔ سب سے روشن بلبلہ بتاتا ہے کہ کون سا پروگرام سب سے زیادہ کام کر رہا ہے۔
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-activity-help-3 = کسی بلبلے یا فہرست میں کسی پروگرام پر کلک کریں تاکہ سادہ اعداد میں دیکھ سکیں کہ وہ کیا کر رہا ہے۔ جو پروگرام جواب دینا چھوڑ دے اسے آپ روک بھی سکتے ہیں۔ روکنے کا بٹن دو بار دبائیں تو Trindle پروگرام سے بند ہونے کو کہتا ہے۔ اس میں جو کچھ آپ نے محفوظ نہیں کیا وہ ضائع ہو سکتا ہے۔ دو سرمئی بلبلے باقی سب کچھ دکھاتے ہیں۔ Trindle ڈیسک ٹاپ وہ حصہ ہے جو اسکرین، حلقہ، ٹیب اور وال پیپر بناتا ہے۔ Linux اور دیگر پروگرام سے مراد خود Linux اور وہ پروگرام ہیں جو کمپیوٹر کی دیکھ بھال کرتے ہیں۔
+activity-help-3 = کسی بلبلے یا فہرست میں کسی پروگرام پر کلک کریں تاکہ سادہ اعداد میں دیکھیں کہ وہ کیا کر رہا ہے۔ جواب نہ دینے والا پروگرام روکنے کے لیے روکنے کا بٹن دو بار دبائیں۔ پھر Trindle پروگرام سے بند ہونے کو کہتا ہے، اور اس میں جو کچھ محفوظ نہیں وہ ضائع ہو سکتا ہے۔ دو سرمئی بلبلے باقی سب کچھ دکھاتے ہیں۔ Trindle ڈیسک ٹاپ وہ حصہ ہے جو اسکرین، حلقہ، ٹیب اور وال پیپر بناتا ہے۔ Linux اور دیگر پروگرام سے مراد خود Linux اور وہ پروگرام ہیں جو کمپیوٹر کی دیکھ بھال کرتے ہیں۔
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = کسی بلبلے یا فہرست میں کسی پروگرام پر کلک کریں تاکہ سادہ اعداد میں دیکھیں کہ وہ کیا کر رہا ہے۔ جواب نہ دینے والا پروگرام روکنے کے لیے روکنے کا بٹن دو بار دبائیں۔ پھر Trindle پروگرام سے بند ہونے کو کہتا ہے، اور اس میں جو کچھ محفوظ نہیں وہ ضائع ہو سکتا ہے۔ دو سرمئی بلبلے باقی سب کچھ دکھاتے ہیں۔ Trindle ڈیسک ٹاپ وہ حصہ ہے جو اسکرین، بار، ٹیب اور وال پیپر بناتا ہے۔ Linux اور دیگر پروگرام سے مراد خود Linux اور وہ پروگرام ہیں جو کمپیوٹر کی دیکھ بھال کرتے ہیں۔
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle میموری کو احتیاط سے گنتا ہے، بالکل ویسے جیسے smem جیسے ٹولز گنتے ہیں۔ جو میموری دو پروگرام مل کر استعمال کریں وہ ان میں بٹ جاتی ہے، اور سوئپ فائل میں منتقل ہوئی میموری بھی شامل ہوتی ہے، اس لیے کچھ دو بار نہیں گنا جاتا اور نہ چھوٹتا ہے۔ تصویر کے ساتھ والے کارڈ دکھاتے ہیں کہ میموری، پروسیسر، ڈسک اور سوئپ فائل کتنی بھری ہیں۔ حلقہ صرف تب نارنجی، پھر سرخ ہوتا ہے جب وہ تقریباً بھر جائے۔
@@ -56,16 +59,16 @@ activity-looking = دیکھا جا رہا ہے…
 activity-unread = Trindle کمپیوٹر کو جانچ نہیں سکا۔
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = آپ کا کمپیوٹر پوری طاقت سے کام کر رہا ہے: { $a } { $threads } استعمال کر رہا ہے۔
+activity-flat-out-one = کمپیوٹر پوری طاقت سے کام کر رہا ہے: { $a } { $threads } استعمال کر رہا ہے۔
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = آپ کا کمپیوٹر پوری طاقت سے کام کر رہا ہے: { $a } اور { $b } { $threads } استعمال کر رہے ہیں۔
+activity-flat-out-two = کمپیوٹر پوری طاقت سے کام کر رہا ہے: { $a } اور { $b } { $threads } استعمال کر رہے ہیں۔
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = آپ کا کمپیوٹر { $threads } پر پوری طاقت سے کام کر رہا ہے۔ { $a } سب سے مصروف ہے۔
+activity-flat-out-busiest = کمپیوٹر { $threads } پر پوری طاقت سے کام کر رہا ہے۔ { $a } سب سے مصروف ہے۔
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = آپ کا کمپیوٹر { $threads } پر پوری طاقت سے کام کر رہا ہے۔
+activity-flat-out = کمپیوٹر { $threads } پر پوری طاقت سے کام کر رہا ہے۔
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = میموری تقریباً بھر چکی ہے۔ { $b } سب سے زیادہ استعمال کر رہا ہے۔
@@ -89,7 +92,7 @@ activity-doing-most = { $a } اس وقت زیادہ تر کام کر رہا ہے
 activity-two-keeping-busy = { $a } اور { $b } کمپیوٹر کو مصروف رکھے ہوئے ہیں۔
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } سخت کام کر رہا ہے، مگر کمپیوٹر کے پاس بہت گنجائش ہے۔
+activity-plenty-to-spare = { $a } سب سے زیادہ پروسیسر وقت استعمال کر رہا ہے۔
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = کمپیوٹر زیادہ کام نہیں کر رہا، مگر میموری کا استعمال بڑھ رہا ہے۔ { $b } سب سے زیادہ استعمال کر رہا ہے۔
@@ -143,7 +146,7 @@ activity-effort-resting = فارغ
 activity-effort-little = تھوڑا کام کر رہا ہے
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = پورے زور پر
+activity-effort-flat-out = مکمل صلاحیت پر چل رہا ہے
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = سخت کام کر رہا ہے
@@ -202,7 +205,7 @@ activity-linux-itself = خود Linux
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = خود Trindle
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Trindle ڈیسک ٹاپ
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -234,12 +237,6 @@ activity-stop-again = { $title } کو روکنے کے لیے دوبارہ کلک
 # SAFETY: needs a human review before it ships
 activity-stop = { $title } کو روکیں
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 حصہ
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } الگ حصے
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = چل رہا ہے
 
@@ -247,16 +244,13 @@ activity-running-for = چل رہا ہے
 activity-made-of = حصے
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = اسے ابھی پڑھا نہیں جا سکتا۔
+activity-ring-not-read = ابھی پڑھا نہیں جا سکتا
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } استعمال میں ہے۔ خود Trindle { $ours } استعمال کرتا ہے۔
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = پچھلے دو منٹ میں { $threads } کتنے مصروف رہے۔
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } استعمال شدہ اور { $free } خالی۔
+activity-disk-sentence = { $used } استعمال شدہ اور { $free } خالی
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = { $amount } میں سے
@@ -268,20 +262,22 @@ activity-disk = ڈسک
 activity-swap-file = سوئپ فائل
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } استعمال میں ہے۔
+activity-swap-sentence = { $used } استعمال میں
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = درجہ حرارت
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = پروسیسر کا درجہ حرارت
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = 100°C میں سے
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = اس کمپیوٹر میں سوئپ فائل نہیں ہے، اس لیے میموری سے کچھ باہر منتقل نہیں ہوتا۔
-
+activity-no-swap = کمپیوٹر میں سوئپ فائل نہیں ہے، اس لیے میموری سے کچھ باہر منتقل نہیں ہوتا۔
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } نے جواب نہیں دیا، اس لیے Trindle نے اسے زبردستی بند کر دیا
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [one] { $n } حصہ
+       *[other] { $n } الگ حصے
+    }

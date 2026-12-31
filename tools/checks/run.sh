@@ -1,5 +1,5 @@
 #!/bin/sh
-# Repository checks beyond cargo: dead docs/ names, help naming a label no screen has, and the English rules (Vale).
+# Repository checks beyond cargo.
 set -u
 export LC_ALL=C
 here=$(cd "$(dirname "$0")/../.." && pwd)

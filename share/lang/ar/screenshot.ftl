@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = لقطة الشاشة
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = اسحب فوق الجزء الذي تريد الاحتفاظ به
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = الشاشة كلها
 
@@ -101,7 +98,7 @@ screenshot-thickness-thick = سميك
 screenshot-pinned = لقطة شاشة مثبتة
 
 # Title of the window that asks where to save the screenshot.
-screenshot-save-title = احفظ لقطة الشاشة
+screenshot-save-title = حفظ لقطة الشاشة
 
 # Title of the notice that says the screenshot could not be saved.
 screenshot-not-saved = لم تُحفظ لقطة الشاشة
@@ -110,7 +107,7 @@ screenshot-not-saved = لم تُحفظ لقطة الشاشة
 screenshot-not-copied = لم تُنسخ لقطة الشاشة
 
 # Words of that notice.
-screenshot-clipboard-refused = تعذّر على Trindle نسخها.
+screenshot-clipboard-refused = تعذّر على Trindle نسخ لقطة الشاشة.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = تعذّر التقاط لقطة الشاشة.
@@ -122,7 +119,7 @@ screenshot-no-bus = لا يستطيع Trindle السؤال عن مكان الح�
 screenshot-no-chooser = تعذّر فتح أداة اختيار الملفات.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = لا يوجد اسم متاح
+screenshot-no-free-name = تعذّر العثور على اسم ملف متاح.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = أداة انتقاء اللون
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = اضغط على أداة انتقاء اللون، ثم انقر في أي مكان على الشاشة لالتقاط اللون تحت المؤشر. اضغط Escape للإلغاء. يُنسخ كل لون فورًا برمز سداسي عشري ويُضاف إلى القائمة أدناه، الأحدث أولًا، لتتمكن من نسخه مرة أخرى لاحقًا.
+screenshot-eye-help = اضغط أداة انتقاء اللون، ثم انقر على الشاشة لالتقاط اللون تحت المؤشر. اضغط Escape للإلغاء. يُنسخ كل لون برمز سداسي عشري ويُضاف إلى القائمة أدناه، الأحدث أولًا.
 
 # Name of the i button beside the title.
 screenshot-eye-about = عن أداة انتقاء اللون
@@ -139,35 +136,31 @@ screenshot-eye-about = عن أداة انتقاء اللون
 # Name of the main button that takes a colour.
 screenshot-eye-take = التقط لونًا
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = التقط لونًا من الشاشة.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [zero] لم يُلتقط أي لون.
-        [one] التُقط لون واحد: { $newest }.
-        [two] التُقط لونان. الأحدث { $newest }.
-        [few] التُقطت { $n } ألوان. الأحدث { $newest }.
-        [many] التُقط { $n } لونًا. الأحدث { $newest }.
-       *[other] التُقط { $n } لون. الأحدث { $newest }.
+        [zero] لم يُلتقط أي لون
+        [one] التُقط لون واحد: { $newest }
+        [two] التُقط لونان، الأحدث { $newest }
+        [few] التُقطت { $n } ألوان، الأحدث { $newest }
+        [many] التُقط { $n } لونًا، الأحدث { $newest }
+       *[other] التُقط { $n } لون، الأحدث { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = لم يُلتقط أي لون بعد.
+screenshot-eye-latest-empty = لم يُلتقط أي لون بعد
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = آخر لون
 
 # Name of the round button that clears the list of colours.
-# SAFETY: needs a human review before it ships
-screenshot-eye-clear = امسح القائمة
+screenshot-eye-clear = إزالة الكل
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = ألوانك
+screenshot-eye-list = الألوان
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = لم تُلتقط أي ألوان بعد.
+screenshot-eye-list-empty = لم تُلتقط أي ألوان بعد
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -177,16 +170,13 @@ screenshot-eye-remove = إزالة
 screenshot-eye-damaged = ألوان أداة الانتقاء
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = مشاركة شاشتك مع { $app }؟
+screenshot-pick-title = مشاركة الشاشة مع { $app }؟
 
 # Sentence under the title when several things can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-many = اختر واحدًا أو أكثر. لا يُشارَك إلا ما تختاره، حتى يتوقف التطبيق عن المشاركة أو يُغلق.
+screenshot-pick-many = اختر واحدًا أو أكثر. لا يُشارَك إلا المختار حتى يتوقف التطبيق عن المشاركة أو يُغلق.
 
 # Sentence under the title when one thing can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-one = اختر واحدًا. لا يُشارَك إلا ما تختاره، حتى يتوقف التطبيق عن المشاركة أو يُغلق.
+screenshot-pick-one = اختر واحدًا. لا يُشارَك إلا المختار حتى يتوقف التطبيق عن المشاركة أو يُغلق.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = الشاشات
@@ -195,7 +185,7 @@ screenshot-pick-screens = الشاشات
 screenshot-pick-windows = النوافذ
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = لا يوجد ما يمكن مشاركته.
+screenshot-pick-nothing = لا شيء للمشاركة
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = سطح المكتب كله
@@ -211,7 +201,7 @@ screenshot-pick-chosen = { $name }، مختار
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = لا تشارك
+screenshot-pick-refuse = عدم السماح
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -239,15 +229,13 @@ screenshot-portal-save = حفظ
 screenshot-portal-name = الاسم
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = برنامج يطلب معلوماتك
+screenshot-account-asks-unknown = برنامج يطلب تفاصيل الحساب
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } يطلب معلوماتك
+screenshot-account-asks = يطلب { $who } تفاصيل الحساب
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = صورتك
+screenshot-account-picture = صورة الحساب
 
 # Words under the person's name.
 screenshot-account-signed-in = مسجّل الدخول باسم { $id }
@@ -259,13 +247,13 @@ screenshot-apps-search = ابحث عن تطبيقات
 screenshot-apps-none = لا يوجد تطبيق يستطيع فتحه
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = استخدم هذا التطبيق دائمًا لهذا النوع من الملفات
+screenshot-apps-always = الاستخدام دائمًا لنوع الملف
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = افتح { $name } باستخدام
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = اختر تطبيقًا
+screenshot-apps-choose = اختيار تطبيق
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = مشاركة شاشة Trindle
@@ -277,42 +265,38 @@ screenshot-cast-node = شاشة مشاركة مع تطبيق
 screenshot-cast-an-app = تطبيق
 
 # Title of the window that asks what to share.
-# SAFETY: needs a human review before it ships
-screenshot-cast-window = شارك الشاشة
+screenshot-cast-window = مشاركة الشاشة
 
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = احفظ في مجلد
+screenshot-files-save-many = الحفظ في مجلد
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = اختر مجلدًا
+screenshot-files-folder = اختيار مجلد
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = برنامج
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = إضافة هذا إلى تطبيقاتك؟
+screenshot-launcher-ask = إضافة التطبيق؟
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = يريد { $who } إضافة هذا إلى تطبيقاتك
+screenshot-launcher-asks = يريد { $who } إضافة تطبيق
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = أيقونته
+screenshot-launcher-icon = أيقونة التطبيق
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = يفتح { $target }
 
 # Title of the window that asks to add an app.
-screenshot-launcher-title = أضف تطبيقًا
+screenshot-launcher-title = إضافة تطبيق
 
 # Name of the main button that adds the app.
 # SAFETY: needs a human review before it ships
 screenshot-launcher-add = أضف
 
 # Heading when a program that cannot be named offers a wallpaper.
-# SAFETY: needs a human review before it ships
-screenshot-wallpaper-ask = تعيين هذه الصورة خلفية لشاشتك؟
+screenshot-wallpaper-ask = تعيين خلفية؟
 
 # Heading when a program offers a wallpaper.
 # SAFETY: needs a human review before it ships
@@ -332,7 +316,7 @@ screenshot-print-no-printer = لم تُعدّ أي طابعة. أضف واحدة
 screenshot-print-not-answering = الطباعة لا تستجيب.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = الطباعة غير مثبتة على هذا الحاسوب.
+screenshot-print-not-installed = الطباعة غير مثبتة على الحاسوب.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } متوقفة مؤقتًا.
@@ -394,7 +378,7 @@ screenshot-chooser-paste = لصق
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = مجلد جديد
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = انقل إلى سلة المهملات
 
@@ -430,7 +414,7 @@ screenshot-chooser-replace-ask = { $name } موجود بالفعل. لاستبد
 screenshot-chooser-recent-not-folder = الأخيرة ليست مجلدًا. افتح مجلدًا أولًا.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = لم يُختر شيء.
+screenshot-chooser-nothing-picked = لم يُختر شيء
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } موجود بالفعل.
@@ -471,13 +455,13 @@ screenshot-chooser-replace-spoken = استبدال. يُنقل المجلد ال
 screenshot-chooser-merge = دمج
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = افعل هذا لكل مجلد موجود.
+screenshot-chooser-rest-folders = تطبيق الأمر نفسه على كل مجلد موجود.
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = افعل هذا لكل ملف موجود.
+screenshot-chooser-rest-files = تطبيق الأمر نفسه على كل ملف موجود.
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = افعل الشيء نفسه مع الباقي
+screenshot-chooser-same = التطبيق على الباقي
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = جاهز للنقل: { $what }
@@ -486,7 +470,7 @@ screenshot-chooser-was-cut = جاهز للنقل: { $what }
 screenshot-chooser-was-copied = جاهز للنسخ: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = لا شيء مقصوص أو منسوخ.
+screenshot-chooser-nothing-cut = لا شيء مقصوص أو منسوخ
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = ما زال Trindle يلصق.
@@ -513,7 +497,7 @@ screenshot-chooser-not-copied =
        *[other] تعذّر على Trindle نسخ { $n } عنصر: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [zero] لم يتعذّر على Trindle نقل أي عنصر إلى سلة المهملات: { $names }.
@@ -542,7 +526,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = تعذّر إنشاء البريد
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = لم تختر برنامج بريد. اختر واحدًا في الإعدادات، التطبيقات الافتراضية.
+screenshot-mail-no-app = لم يُختر برنامج بريد. اختر واحدًا في الإعدادات، التطبيقات الافتراضية.
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = ملفات كثيرة جدًا للإرفاق.
@@ -554,13 +538,13 @@ screenshot-mail-too-big = الملفات أكبر من أن تُرفق.
 screenshot-mail-bad-file = تعذّر إرفاق ملف.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = عنوان غير صالح.
+screenshot-mail-bad-address = عنوان بريد إلكتروني مكتوب بشكل غير صحيح.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = الموضوع غير صالح.
+screenshot-mail-bad-subject = الموضوع طويل جدًا أو فيه أحرف غير معتادة.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = النص غير صالح.
+screenshot-mail-bad-words = النص طويل جدًا أو فيه أحرف غير معتادة.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = تعذّر حفظ الملفات بأمان.
@@ -578,7 +562,7 @@ screenshot-chooser-delete-ask = هل تحذف نهائياً؟
 screenshot-chooser-copy-location = انسخ الموقع
 
 # Line in the menu on a folder: pin it to Folders' side bar.
-screenshot-chooser-pin = ثبّت في الشريط الجانبي
+screenshot-chooser-pin = التثبيت في الشريط الجانبي
 
 # Line in the menu on a folder pinned already.
 screenshot-chooser-unpin = ألغِ التثبيت

@@ -1,4 +1,4 @@
-//! Steam's own files for the Games page: the games it has, a game's launch option and Windows layer, and a game's Windows setup folder. Written only while Steam is closed, which then does not overwrite them.
+//! Steam's own files for the Games page.
 
 use std::path::{Path, PathBuf};
 
@@ -6,11 +6,9 @@ use super::files;
 use crate::toolkit::t;
 
 pub const STEAM: &str = "com.valvesoftware.Steam";
-
 pub const GE: &str = "com.valvesoftware.Steam.CompatibilityTool.Proton-GE";
 const PRIME: &str = "DRI_PRIME=1";
 const COMMAND: &str = "%command%";
-
 const NOT_GAMES: [&str; 3] = ["Proton", "Steam Linux Runtime", "Steamworks Common Redistributables"];
 
 #[derive(Clone, Debug, PartialEq)]
@@ -135,7 +133,6 @@ pub fn root() -> PathBuf {
 pub struct Game {
     pub id: u32,
     pub name: String,
-
     pub library: PathBuf,
 }
 
@@ -286,6 +283,36 @@ pub(crate) fn set_compat_tool_in(file: &Path, id: u32, tool: Option<&str>) -> Re
     save(file, &all)
 }
 
+const GE_PREFIX: &str = "GE-Proton";
+
+pub fn mend_community(root: &Path, installed: Option<&str>) -> Result<usize, String> {
+    let file = root.join("config/config.vdf");
+    if !file.exists() {
+        return Ok(0);
+    }
+    let mut all = store(&file, "InstallConfigStore")?;
+    let Some((_, Vdf::Keys(top))) = all.iter_mut().find(|(k, _)| k.eq_ignore_ascii_case("InstallConfigStore")) else { return Ok(0) };
+    let map = inside(top, &["Software", "Valve", "Steam", "CompatToolMapping"]);
+    let tools = root.join("compatibilitytools.d");
+    let mut changed = 0;
+    map.retain_mut(|(_, v)| {
+        let Vdf::Keys(one) = v else { return true };
+        let kept = |n: &str| Some(n) == installed || (!n.contains('/') && tools.join(n).is_dir());
+        let stale = word(one, "name").is_some_and(|n| n.starts_with(GE_PREFIX) && !kept(n));
+        if stale {
+            changed += 1;
+            if let Some(name) = installed {
+                set_word(one, "name", Some(name));
+            }
+        }
+        !stale || installed.is_some()
+    });
+    if changed > 0 {
+        save(&file, &all)?;
+    }
+    Ok(changed)
+}
+
 pub fn ge_name(location: &Path) -> Option<String> {
     let mut found = None;
     let mut dirs = vec![location.to_path_buf()];
@@ -413,6 +440,38 @@ mod tests {
         assert_eq!(compat_tool(&root, 289650), None);
         assert_eq!(compat_tool(&root, 0).as_deref(), Some("GE-Proton"));
         assert!(std::fs::read_to_string(root.join("config/config.vdf")).unwrap().contains("AutoUpdateWindowStart"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_community_build_that_is_gone_or_older_is_mended_so_steam_does_not_fail_quietly() {
+        let root = folder("mend");
+        put(&root.join("config/config.vdf"), "\"InstallConfigStore\"\n{\n\t\"Software\"\n\t{\n\t\t\"Valve\"\n\t\t{\n\t\t\t\"Steam\"\n\t\t\t{\n\t\t\t}\n\t\t}\n\t}\n}\n");
+        set_compat_tool(&root, 0, Some("GE-Proton9-20")).unwrap();
+        set_compat_tool(&root, 7, Some("GE-Proton9-27")).unwrap();
+        set_compat_tool(&root, 8, Some("proton_experimental")).unwrap();
+        assert_eq!(mend_community(&root, Some("GE-Proton9-27")).unwrap(), 1);
+        assert_eq!(compat_tool(&root, 0).as_deref(), Some("GE-Proton9-27"));
+        assert_eq!(compat_tool(&root, 8).as_deref(), Some("proton_experimental"));
+        assert_eq!(mend_community(&root, Some("GE-Proton9-27")).unwrap(), 0);
+        assert_eq!(mend_community(&root, None).unwrap(), 2);
+        assert_eq!(compat_tool(&root, 0), None);
+        assert_eq!(compat_tool(&root, 7), None);
+        assert_eq!(compat_tool(&root, 8).as_deref(), Some("proton_experimental"));
+        assert_eq!(mend_community(&root.join("nowhere"), None).unwrap(), 0);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_community_build_still_on_disk_is_never_moved_to_another() {
+        let root = folder("mend-kept");
+        put(&root.join("config/config.vdf"), "\"InstallConfigStore\"\n{\n\t\"Software\"\n\t{\n\t\t\"Valve\"\n\t\t{\n\t\t\t\"Steam\"\n\t\t\t{\n\t\t\t}\n\t\t}\n\t}\n}\n");
+        std::fs::create_dir_all(root.join("compatibilitytools.d/GE-Proton10-4")).unwrap();
+        set_compat_tool(&root, 7, Some("GE-Proton10-4")).unwrap();
+        assert_eq!(mend_community(&root, Some("GE-Proton9-27")).unwrap(), 0);
+        assert_eq!(compat_tool(&root, 7).as_deref(), Some("GE-Proton10-4"));
+        assert_eq!(mend_community(&root, None).unwrap(), 0);
+        assert_eq!(compat_tool(&root, 7).as_deref(), Some("GE-Proton10-4"));
         let _ = std::fs::remove_dir_all(&root);
     }
 

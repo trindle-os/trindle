@@ -2,13 +2,13 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = Na { $by }.
+store-app-line-by = Na { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, na { $by }.
+store-app-line-both = { $said }, na { $by }
 
 # The state beside the dot while the app is being taken off.
 # SAFETY: needs a human review before it ships
@@ -59,7 +59,7 @@ store-app-stop = Simamisha
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = Ondoa
+store-app-remove = Ondoa programu
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Fungua
@@ -80,10 +80,10 @@ store-app-install = Sakinisha
 store-app-website = Tovuti
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = Programu hii haina picha.
+store-app-no-pictures = Hakuna picha
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle haikuweza kupata picha hii.
+store-app-picture-missed = Trindle imeshindwa kupata picha.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Inapata picha…
@@ -134,25 +134,25 @@ store-app-rating-from = { $stars }  kutoka { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = Bado hakuna ukadiriaji.
+store-app-rating-none = Bado hakuna ukadiriaji
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = Hakuna ukadiriaji wa kuonyesha.
+store-app-rating-none-offline = Hakuna ukadiriaji wa kuonyesha
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Inatafuta ukadiriaji…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = Kutoka huduma huria ya maoni ya GNOME.
+store-app-rating-source = Kutoka huduma huria ya maoni ya GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = Kompyuta hii haijaunganishwa na intaneti.
+store-app-rating-offline = Kompyuta haijaunganishwa na intaneti
 
 # Name of the Rating card.
 store-app-rating = Ukadiriaji
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = Programu hii haina maelezo.
+store-app-no-description = Hakuna maelezo
 
 # Name of the About card.
 store-app-about = Kuhusu
@@ -161,7 +161,7 @@ store-app-about = Kuhusu
 store-app-review-no-title = Hakuna kichwa
 
 # Under What people say when nobody has written.
-store-app-people-none = Bado hakuna aliyeandika kuhusu programu hii.
+store-app-people-none = Bado hakuna maoni
 
 # Under What people say when there is no internet.
 store-app-people-offline = Unganisha kwenye intaneti ili kusoma maoni.
@@ -171,6 +171,10 @@ store-app-people-looking = Inapakia maoni…
 
 # Name of the card of reviews.
 store-app-people = Maoni
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = Ilitengenezwa

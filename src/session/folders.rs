@@ -1,5 +1,4 @@
-//! XDG user dirs: writes user-dirs.dirs if absent and creates the listed folders,
-//! and lists them in the file manager's side bar.
+//! XDG user dirs.
 
 use crate::common::files::{config_home, gently, home, read_text, user_folder_for, user_folders, write_text, START_WAIT};
 use std::path::Path;
@@ -19,14 +18,12 @@ pub fn ensure() {
         for (key, name) in FOLDERS {
             text.push_str(&format!("XDG_{key}_DIR=\"$HOME/{name}\"\n"));
         }
-
         for key in ["DESKTOP", "PUBLICSHARE", "TEMPLATES"] {
             text.push_str(&format!("XDG_{key}_DIR=\"$HOME\"\n"));
         }
         let _ = write_text(&dirs, &text);
     }
     let listed = read_text(&dirs);
-
     for folder in to_make(&listed, &home()) {
         let _ = gently(&folder, START_WAIT, |f| std::fs::create_dir_all(f));
     }
@@ -41,7 +38,10 @@ fn to_make(listed: &str, home: &Path) -> Vec<std::path::PathBuf> {
 }
 
 fn side_bar(listed: &str) {
-
+    if !crate::common::flatpak_on::installed() {
+        return;
+    }
+    // written stay as they are, and are looked at again at the next login.
     let _ = side_bar_in(&config_home().join("gtk-3.0").join("bookmarks"), listed);
 }
 
@@ -106,15 +106,12 @@ mod tests {
         assert_eq!(user_folder_for(listed, "DOCUMENTS", home), Some(PathBuf::from("/home/john/Docs")));
         assert_eq!(user_folder_for(listed, "VIDEOS", home), Some(PathBuf::from("/data/films")));
         assert_eq!(user_folder_for(listed, "DESKTOP", home), Some(home.to_path_buf()));
-
         assert_eq!(user_folder_for(listed, "TEMPLATES", home), None);
         assert_eq!(user_folder_for(listed, "DOWNLOAD", home), None);
         assert_eq!(user_folder("\"$HOME//Music\"", home), Some(PathBuf::from("/home/john/Music")));
         assert_eq!(user_folders(listed, home).len(), 5);
-
         assert_eq!(super::to_make(listed, home), [PathBuf::from("/home/john/Docs"), PathBuf::from("/home/john/prove/deadpics")]);
         assert!(super::to_make("XDG_PICTURES_DIR=\"/mnt/share/pics\"\n", home).is_empty());
-
         let top = std::env::temp_dir().join(format!("trindle-user-folders-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&top);
         let (home, far) = (top.join("home/john"), top.join("far/pics"));

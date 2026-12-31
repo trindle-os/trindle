@@ -9,7 +9,7 @@ plugins-check-no-manifest = Trindle이 폴더 맨 위의 { $file } 파일을 읽
 # Red words when plugin.ini has no [Plugin] part. { $file } is the file's name, plugin.ini.
 plugins-check-no-plugin-part = { $file }에 [Plugin] 부분이 없어요.
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = 이 버전의 Trindle은 Interface={ $known }만 지원해요. Interface={ $n }은 지원하지 않아요.
+plugins-check-interface-other = Trindle은 Interface={ $n }이 아니라 Interface={ $known }을(를) 지원해요.
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin]에 Interface={ $known }이 필요해요.
 # Red words when plugin.ini has no usable Id.
@@ -31,12 +31,22 @@ plugins-permission-twice = { $name } 권한이 두 번 적혀 있어요.
 plugins-home-network-or-network = { $home } 또는 network 중 하나만 요청하세요. network는 인터넷뿐 아니라 로컬 네트워크에도 연결돼요.
 # Red words when plugin.ini asks for a permission that does not exist. { $name } is what it asked for; { $list } is the permissions there are, with commas between.
 plugins-check-permission-unknown = { $name } 권한은 없어요. 쓸 수 있는 권한은 { $list }예요.
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring]에 Icon이 필요해요. 플러그인 폴더 안의 SVG 또는 PNG 파일이에요.
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = [Ring] Icon이 { $icon }(으)로 되어 있지만, 플러그인 폴더에 그 파일이 없어요.
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring]에 Label이 필요해요. 포인터를 올리면 보여요.
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }]에 Icon이 필요해요. 플러그인 폴더 안의 SVG 또는 PNG 파일이에요.
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = [{ $part }] Icon이 { $icon }(으)로 되어 있지만, 플러그인 폴더에 그 파일이 없어요.
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }]에 Label이 필요해요. 포인터를 올리면 보여요.
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float]에는 [Plugin] Permissions의 { $word }이(가) 필요해요.
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = [Plugin] Permissions의 { $word }에는 [Float] 부분이 필요해요.
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = 입력은 버튼에서 시작하므로 { $word }에는 [Plugin] Permissions의 { $float }이(가) 필요해요.
+plugins-selection-needs-float = 읽기는 버튼이나 단축키에서 시작하므로 { $word }에는 [Plugin] Permissions의 { $float }이(가) 필요해요.
 # Red words when a part (the Ring, a menu item, a shortcut or the background part) has no Run. { $group } is the part.
 plugins-needs-run = [{ $group }]에 Run이 필요해요. 실행할 명령이에요.
 # Red words when the [Settings] part names no fields.
@@ -63,7 +73,7 @@ plugins-note-needs-textfrom = [{ $group }]은 메모 항목이라서 TextFrom에
 # Red words when a note field has a Default. { $group } is the part.
 plugins-note-default = [{ $group }]은 메모 항목이라서 설정을 저장하지 않으므로 Default를 쓸 수 없어요.
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] Kind가 { $kind }인데, switch, text, choice, note 중 하나여야 해요.
+plugins-field-kind = [{ $group }] Kind가 { $kind }인데, switch, text, choice, note, button, list 중 하나여야 해요.
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }]은 스위치라서 Default는 true 또는 false여야 해요.
 # Red words when the [Background] part is given without the background permission.
@@ -84,21 +94,39 @@ plugins-run-missing = [{ $group }] Run에 { $program }(이)라고 적혀 있지�
 
 ## Ring menu items (src/plugins/mod.rs)
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-       *[other] [Ring] Menu에 항목이 { $n }개 있어요. 최대 { $max }개까지 쓸 수 있어요.
+       *[other] [{ $part }] Menu에 항목이 { $n }개 있어요. 최대 { $max }개까지 쓸 수 있어요.
     }
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = 메뉴 ID { $id }에는 영문자, 숫자, 하이픈, 밑줄만 쓸 수 있어요.
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = [Ring] Menu에 { $id }이 두 번 적혀 있어요.
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = [Ring] Menu에 { $id }이 있지만 [{ $group }] 부분이 없어요.
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = [{ $part }] Menu에 { $id }이 두 번 적혀 있어요.
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = [{ $part }] Menu에 { $id }이 있지만 [{ $group }] 부분이 없어요.
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
        *[other] [{ $group }] Label은 { $max }자 이하의 짧은 한 줄이어야 해요.
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask와 AskLabels의 항목 수가 같아야 해요(Ask는 { $names }개, AskLabels는 { $labels }개).
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask에 이름이 { $n }개 있어요. 최대 { $max }개까지 쓸 수 있어요.
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Ask 이름 { $name }에는 영문자, 숫자, 하이픈, 밑줄만 쓸 수 있어요.
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask에 { $name }이(가) 두 번 적혀 있어요.
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+       *[other] [{ $group }] AskLabels 레이블 { $label }은(는) { $max }자 이하의 짧은 한 줄이어야 해요.
     }
 
 ## The PIN part (src/plugins/mod.rs)
@@ -129,7 +157,7 @@ plugins-showwhen-value =
 # Red words when a ShowWhen names the field it is in. { $group } is the part.
 plugins-showwhen-own = [{ $group }] ShowWhen이 자기 자신의 항목을 가리켜요. 앞에 있는 다른 항목을 적어야 해요.
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] ShowWhen이 { $other } 항목을 가리키지만, 이 플러그인의 Fields에 없어요.
+plugins-showwhen-unknown = [{ $group }] ShowWhen이 { $other } 항목을 가리키지만, 플러그인의 Fields에 없어요.
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] ShowWhen이 { $other } 항목을 가리키는데, Fields에서 그 항목이 뒤에 있어요. 앞에 있는 항목이어야 해요.
 # Red words when a ShowWhen names a field that has a ShowWhen too. { $group } is the part; { $other } is the field named.
@@ -140,6 +168,8 @@ plugins-showwhen-switch = [{ $group }] ShowWhen이 { $other } 스위치를 가�
 plugins-showwhen-not-choice = [{ $group }] ShowWhen의 값 { $value }은 { $other }의 Choices에 없어요.
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] ShowWhen이 메모 { $other }을 가리키는데, 메모는 설정을 저장하지 않아요. 스위치, 선택 또는 텍스트 항목을 쓰세요.
+plugins-showwhen-button = [{ $group }] ShowWhen이 버튼 { $other }을 가리키는데, 버튼은 설정을 저장하지 않아요. 스위치, 선택 또는 텍스트 항목을 쓰세요.
+plugins-showwhen-list = [{ $group }] ShowWhen이 목록 { $other }을 가리키는데, 목록은 설정을 저장하지 않아요. 스위치, 선택 또는 텍스트 항목을 쓰세요.
 
 ## Ports a plugin listens on (src/plugins/mod.rs)
 
@@ -152,7 +182,7 @@ plugins-listen-needs-listen = [Network] Listen을 쓰려면 [Plugin] Permissions
 # Red words when a plugin has the listen permission and names no ports.
 plugins-listen-needs-ports = listen 권한을 쓰려면 [Network] Listen에 플러그인이 연결을 받을 포트를 적어야 해요.
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = 이 플러그인의 plugin.ini는 이 버전의 Trindle이 지원하지 않는 인터페이스를 써요.
+plugins-ports-interface = plugin.ini가 설치된 Trindle 버전이 지원하지 않는 인터페이스를 써요.
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = 연결을 받을 포트가 적혀 있지 않아요.
 # Red words when the ports to open for a plugin are asked and its plugin.ini cannot be read.
@@ -160,23 +190,29 @@ plugins-ports-unreadable = plugin.ini를 읽을 수 없어요.
 # Red words when the ports to open for a plugin are asked and it has not been allowed to listen.
 plugins-ports-not-allowed = 연결을 받도록 허용되지 않았어요.
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-plugins-ports-changed = 적힌 포트가 바뀌었어요. 이 포트의 연결을 다시 허용해야 해요.
+plugins-ports-changed = 적힌 포트가 바뀌었어요. 해당 포트의 연결을 다시 허용하세요.
 
 ## Permissions (src/plugins/mod.rs)
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
 plugins-needs-none =
     { $n ->
-       *[other] { $name }: 작동하려면 허용이 필요해요. 요청한 권한 { $n }개를 아직 하나도 허용하지 않았어요.
+       *[other] { $name }이(가) 작동하려면 권한이 필요해요. 요청한 권한 { $n }개 중 아직 허용된 것이 없어요.
     }
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-plugins-needs-some = { $name }이 요청한 권한 { $n }개 중 { $a }개만 허용했어요.
+plugins-needs-some = { $name }이(가) 요청한 권한 { $n }개 중 { $a }개만 허용되었어요.
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 plugins-settled =
     { $n ->
         [0] 요청하는 권한이 없어요.
        *[other] 요청한 권한 { $n }개가 모두 허용되어 있어요.
     }
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = 플러그인 목록을 가져올 때까지 { $name }은(는) 컴퓨터를 제어할 수 없어요. ‘앱’에서 ‘업데이트 확인’을 누르세요.
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Trindle의 플러그인 목록에서 { $name }의 컴퓨터 제어를 허용하지 않아요.
 # Button that opens the window where a plugin's permissions are allowed.
 plugins-allow = 허용
 # Said among what a newer version of a plugin asks for that the old one did not: other ports to be reached on. It follows words such as "It asks for more than before:".
@@ -209,7 +245,7 @@ plugins-bg-which-session = 어느 데스크톱 세션에 참여할지 알 수 �
 # Error text when a folder is where a plugin's file should be.
 plugins-folder-in-the-way = 파일이 있어야 할 곳에 폴더가 있어요
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = 올바른 ID가 아니에요
+plugins-not-an-id = 쓸 수 있는 ID가 아니에요
 
 ## Keyboard shortcuts of plugins (src/plugins/shortcuts.rs)
 
@@ -227,15 +263,15 @@ plugins-shortcut-no-part = [Plugin] Shortcuts에 { $id }이 있지만 [{ $group 
 # Red words when the keys a plugin asks for are already one of Trindle's shortcuts. { $group } is the part; { $keys } are the keys.
 plugins-shortcut-keys-trindle = [{ $group }] Keys { $keys }은 이미 Trindle의 단축키예요. 다른 키를 고르세요.
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] Keys { $keys }은 이 플러그인의 다른 단축키에서 이미 쓰고 있어요.
+plugins-shortcut-keys-twice = [{ $group }] Keys { $keys }은(는) 플러그인의 다른 단축키에서 이미 쓰고 있어요.
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }]에 Keys가 필요해요. 예: Ctrl+Alt+S. { $why }
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = 올바른 단축키가 아니에요. { $why }
+plugins-shortcut-typed-bad = 그 키 조합은 단축키로 쓸 수 없어요. { $why }
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys }은 이미 Trindle의 단축키예요.
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys }은 이미 내 단축키예요.
+plugins-shortcut-yours = { $keys }은(는) 이미 개인 단축키예요.
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys }은 이미 { $holder }에서 쓰고 있어요.
 # Red words in Settings when a shortcut that is not an installed plugin's is changed.
@@ -252,4 +288,13 @@ plugins-ports-not-closed = 포트를 닫지 못했어요: { $why }.
 # Said when a plugin's ports can't be opened and listening is off again. { $why } is the reason.
 plugins-ports-not-opened = Trindle이 포트를 열지 못해서 연결 받기를 다시 껐어요: { $why }.
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = 포트를 열지 못했고 ({ $why }), 연결 받기도 다시 끄지 못했어요 ({ $kept }). 열려 있는 포트는 없어요. 설정의 권한에서 끄세요.
+plugins-ports-not-opened-kept = Trindle이 포트를 열지 못했어요: { $why }. 연결 받기도 끄지 못했어요: { $kept }. 열려 있는 포트는 없어요. 설정의 권한에서 끄세요.
+plugins-button-default = [{ $group }] 버튼에는 Default가 없어요.
+plugins-list-needs-rowsfrom = [{ $group }] 목록에는 RowsFrom이 필요해요. history.txt 같은 단순한 파일 이름 하나예요.
+plugins-list-default = [{ $group }] 목록에는 Default가 없어요.
+plugins-list-ask-pairing = [{ $group }] Add와 Edit에는 각각 Ask와 AskLabels가 필요하고, Ask와 AskLabels에는 Add 또는 Edit가 필요합니다.
+plugins-button-forgood = [{ $group }] ForGood는 true 또는 false예요.
+plugins-list-window = [{ $group }] Window는 true 또는 false예요.
+plugins-list-with-window = [{ $group }] With에는 Window=true가 필요해요.
+plugins-list-with-most = [{ $group }] With에는 필드를 최대 { $most }개까지 넣을 수 있어요.
+plugins-list-with-field = [{ $group }] With에는 이 플러그인의 스위치와 버튼을 한 번씩 적어요. { $name }은(는) 해당하지 않아요.

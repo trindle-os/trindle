@@ -1,4 +1,4 @@
-//! The chooser as it is drawn. Nothing here looks at the disk.
+//! The chooser as it is drawn.
 
 use crate::common::kinds::{icon_for, parts, shown_name, when_text};
 use crate::toolkit::{t, theme};
@@ -10,21 +10,17 @@ const BUTTON_GAP: f32 = 8.0;
 
 impl Chooser {
     pub(super) fn row(&self, e: &Entry) -> crate::toolkit::widget::Item {
-
         let kind = if e.folder { None } else { self.mime.of(&e.name) };
         let icon = if e.folder { "folder-symbolic" } else { icon_for(kind.as_deref()) };
         let detail = if e.folder { when_text(e.when) } else { format!("{}, {}", crate::disks::size_text(e.size as f64), when_text(e.when)) };
         let row = item(e.name.clone()).icon(icon).detail(detail);
-
         if e.folder { row.folder() } else { row }
     }
 
     pub(super) fn drawn(&self) -> Node<Msg> {
-
         let room = theme::compact_room();
         let places = self.places_panel(room.side_row);
         let work = self.work_panel(room.row, room.gap);
-
         let all = vec![self.top_row(room.gap), row(vec![places, work]).gap(theme::sheet().panel_gap).height(Length::Fill)];
         let all = column(all).gap(theme::sheet().panel_gap / 2.0).padding(theme::sheet().panel_gap).on_escape(Msg::Cancel);
         let all = match &self.menu {
@@ -48,9 +44,9 @@ impl Chooser {
             top.push(button("folder-new-symbolic", t!("screenshot-chooser-new-folder")).on_press(Msg::NewFolder));
         }
         let (eye, eye_tip) = if self.hidden {
-            ("view-conceal-symbolic", t!("screenshot-chooser-hide-hidden"))
+            (crate::common::icons::HIDE_ICON, t!("screenshot-chooser-hide-hidden"))
         } else {
-            ("view-reveal-symbolic", t!("screenshot-chooser-show-hidden"))
+            (crate::common::icons::SHOW_ICON, t!("screenshot-chooser-show-hidden"))
         };
         top.push(button(eye, eye_tip).on_press(Msg::Hidden));
         row(top).gap(2.0 * gap)
@@ -88,9 +84,7 @@ impl Chooser {
         let rows = self.entries.iter().map(|e| self.row(e)).collect();
         let l = list(rows, self.chosen, Msg::Choose).called(t!("screenshot-chooser-files")).row_height(row_height).on_open(Msg::Open).on_menu(Msg::Menu).width(Length::Fill);
         let l = if matches!(self.ask.mode, Mode::Open { many: true, .. }) { l.many(self.picked.clone(), Msg::Pick) } else { l };
-
         let rows = typing_over(l, self.rename_box(row_height));
-
         scroll(format!("folder:{:?}", self.at), column(vec![rows, self.empty_room(row_height)]).gap(0.0).height(Length::Fill)).width(Length::Fill).height(Length::Fill)
     }
 
@@ -109,12 +103,10 @@ impl Chooser {
                 bottom.push(one_of(words, Some(at), p.label.clone(), move |j| Msg::Choice(i, j)));
             }
         }
-
         let taken = self.taken();
         if !self.failed.is_empty() {
             bottom.push(note(self.failed.clone()).tone(Tone::Problem));
         } else if self.late_save {
-
             bottom.push(note(not_answering()));
         } else if !self.said.is_empty() {
             bottom.push(note(self.said.clone()));
@@ -123,8 +115,7 @@ impl Chooser {
         }
         *self.offered.borrow_mut() = taken;
         bottom.push(space());
-        bottom.push(button("window-close-symbolic", t!("screenshot-portal-cancel")).on_press(Msg::Cancel));
-
+        bottom.push(button(crate::common::icons::CLOSE_ICON, t!("screenshot-portal-cancel")).on_press(Msg::Cancel));
         let accept = if matches!(self.ask.mode, Mode::Save) || self.taken().is_some() {
             main_word(self.accept_words())
         } else {
@@ -149,7 +140,7 @@ impl Chooser {
             form_label(t!("screenshot-chooser-delete-ask")),
             row(vec![
                 space(),
-                button("window-close-symbolic", t!("screenshot-cancel")).on_press(Msg::DeleteNo).grab(self.questions),
+                button(crate::common::icons::CLOSE_ICON, t!("screenshot-cancel")).on_press(Msg::DeleteNo).grab(self.questions),
                 main_action(lent::SHRED_ICON, t!("screenshot-chooser-delete")).cannot_be_undone().on_press(Msg::DeleteSure),
             ]).gap(BUTTON_GAP).width(Length::Fill),
         ]).gap(12.0).width(Length::Fill)).width(Length::Fixed(360.0)).on_escape(Msg::DeleteNo)
@@ -162,8 +153,8 @@ impl Chooser {
             t!("screenshot-chooser-clash-file", name = &clash.name)
         };
         let mut quiet = vec![
-            button("media-skip-forward-symbolic", t!("screenshot-chooser-skip")).on_press(Msg::Answer(Answer::Skip)).grab(self.questions),
-            button("edit-copy-symbolic", t!("screenshot-chooser-both")).on_press(Msg::Answer(Answer::Both)),
+            button(crate::common::icons::SKIP_ICON, t!("screenshot-chooser-skip")).on_press(Msg::Answer(Answer::Skip)).grab(self.questions),
+            button(crate::common::icons::KEEP_BOTH_ICON, t!("screenshot-chooser-both")).on_press(Msg::Answer(Answer::Both)),
         ];
         let main = if clash.folders {
             if clash.replace {

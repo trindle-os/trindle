@@ -34,6 +34,12 @@ settings-window-in-folders-name = Folders-এর নিজস্ব সেটি
 settings-window-in-folders-keywords =
     ফোল্ডার ফাইল ফাইল-ম্যানেজার শুরু প্যান হোম সাম্প্রতিক ড্রাইভ পেনড্রাইভ কার্ড খোলা বের-করা তালিকা শেষাংশ নাম টিক বাছাই সারি ঘন স্বাভাবিক খোলামেলা folders files file manager start pane home recent drives usb stick sd card plugged in open eject list endings extensions names tick boxes checkboxes picking selecting rows compact normal roomy
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub অ্যাপ সফটওয়্যার উৎস ইনস্টল সরান সুইচ চালু বন্ধ steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = কোনো পাতা মেলেনি। ছোট শব্দ লিখে দেখুন, বা সহায়তায় খুঁজুন।
 

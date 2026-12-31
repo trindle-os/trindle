@@ -5,10 +5,7 @@
 settings-audio-title = Âm thanh
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = âm thanh âm lượng loa tai nghe micro mic tắt tiếng thử sound volume speakers headphones microphone mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Chọn loa hoặc tai nghe nào phát âm thanh, và micro nào thu tiếng.
+settings-audio-keywords = âm thanh âm lượng loa tai nghe micro mic tắt tiếng thử sound volume speakers headphones microphone mute test tivi truyền hình đầu ra hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Không có âm thanh vì PipeWire chưa được cài.
@@ -53,7 +50,7 @@ settings-audio-in-plug = Hãy cắm micro hoặc tai nghe có micro.
 settings-audio-device = Thiết bị
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Nơi âm thanh phát ra
+settings-audio-out-device-name = Thiết bị phát
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Micro
@@ -74,7 +71,7 @@ settings-audio-mute = Tắt tiếng
 settings-audio-out-mute-name = Tắt tiếng âm thanh
 
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = Tắt tiếng micro
+settings-audio-in-mute-name = Tắt tiếng micrô
 
 # Heading of the line that plays a test sound.
 settings-audio-test = Thử
@@ -82,14 +79,8 @@ settings-audio-test = Thử
 # Name of the button that plays a test sound.
 settings-audio-test-button = Phát âm thanh thử
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Chọn loa hoặc tai nghe nào phát âm thanh. Âm lượng và tắt tiếng ở đây hoạt động giống các phím trên bàn phím và nút âm thanh tròn trong vòng tròn.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Mức
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Chọn micro nào để dùng. Khi trang này đang mở, thanh sẽ cho thấy âm thanh micro thu được. Trindle không ghi âm hay lưu lại gì cả.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Âm thanh
@@ -98,7 +89,7 @@ settings-audio-failed-title = Âm thanh
 settings-audio-failed-heading = PipeWire không phản hồi
 
 # Small words under that line.
-settings-audio-failed-about = Âm thanh có thể chưa khởi động khi bạn đăng nhập.
+settings-audio-failed-about = Âm thanh có thể chưa khởi động khi đăng nhập.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle không đổi được âm lượng. Âm thanh có thể chưa khởi động. Hãy đăng xuất rồi đăng nhập lại, sau đó thử lại.
@@ -113,8 +104,7 @@ settings-audio-no-unmute = Trindle không bật lại được âm thanh. Âm th
 settings-audio-not-chosen = Không chuyển sang thiết bị đó được.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Âm thanh thử không phát được qua thiết bị này.
-
+settings-audio-test-failed = Âm thanh thử không phát được.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = Âm thanh của nó có thể chưa được th
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle không tìm thấy thiết bị âm thanh.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Âm thanh qua HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Phát âm thanh qua HDMI

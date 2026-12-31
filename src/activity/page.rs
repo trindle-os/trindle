@@ -1,4 +1,4 @@
-//! The page: the room and the cards beside it, the list of programs and the words under the i.
+//! The page.
 
 use crate::toolkit::{popup, t, theme};
 use crate::toolkit::tiles::{empty_state, error_state, loading_state, tile_head};
@@ -26,17 +26,16 @@ const LIST_LEAST: f32 = 240.0;
 const FIGURE_WIDE: f32 = 72.0;
 
 pub(super) fn help() -> [&'static str; 4] {
-    [t!("activity-help-1"), t!("activity-help-2"), t!("activity-help-3"), t!("activity-help-4")]
+    [t!("activity-help-1"), t!("activity-help-2"), crate::common::t_ring_or_bar!(t!("activity-help-3"), t!("activity-help-3-bar")), t!("activity-help-4")]
 }
 
 impl Activity {
-
     pub(super) fn page(&self) -> Node<Msg> {
         let b = theme::bento();
         let info = button("dialog-information-symbolic", t!("activity-about-page")).size(theme::sheet().info).hushed()
             .on(self.help).on_press(Msg::Help);
         let mut all = vec![
-            row(vec![page_title(t!("activity-title")), info, space(), note(self.forced.clone())]).gap(12.0).centred(),
+            row(vec![page_title(t!("activity-title")), space(), note(self.forced.clone()), info]).gap(12.0).centred(),
             self.headline(),
             self.room(),
             self.programs(),
@@ -47,7 +46,7 @@ impl Activity {
 
     fn room(&self) -> Node<Msg> {
         let picture = if self.failed && !self.looked {
-            let retry = button("view-refresh-symbolic", t!("activity-try-again")).on_press(Msg::Retry);
+            let retry = button(crate::common::icons::REFRESH_ICON, t!("activity-try-again")).on_press(Msg::Retry);
             error_state(t!("activity-cannot-read"), retry)
         } else if !self.looked {
             loading_state(ROOM_LEAST)
@@ -92,7 +91,6 @@ impl Activity {
                     };
                     line.on_press(Msg::Pick(key.clone()))
                 }).collect();
-
             let head = row(vec![
                 space().width(Length::Fixed(24.0)),
                 column_heading(t!("activity-column-program")).width(Length::Fill),
@@ -118,7 +116,6 @@ impl Activity {
 
     fn headline(&self) -> Node<Msg> {
         let (words, seen) = if self.failed && !self.looked {
-
             (&self.unread, 1.0)
         } else if self.fade < 0.5 {
             (&self.was, 1.0 - 2.0 * self.fade)
@@ -130,13 +127,12 @@ impl Activity {
     }
 
     fn card(&self, key: &str) -> Node<Msg> {
-        let close = button("window-close-symbolic", t!("activity-close")).on_press(Msg::Close);
+        let close = button(crate::common::icons::CLOSE_ICON, t!("activity-close")).on_press(Msg::Close);
         let Some(i) = self.infos.get(key) else {
             let line = vec![label(t!("activity-closed")).width(Length::Fill), close];
             return card(row(line).gap(12.0)).width(Length::Fixed(CARD_WIDTH));
         };
         let picture = icon_picture(i.icon.clone(), 44.0);
-
         let heat = i.heat as f32;
         let working = i.working;
         let mut status = vec![note(i.effort)];
@@ -147,14 +143,13 @@ impl Activity {
             picture,
             column(vec![label(i.title.clone()), row(status).gap(8.0).centred()]).gap(2.0).width(Length::Fill),
         ];
-
         if i.can_stop {
             let tip = if self.armed { t!("activity-stop-again", title = &i.title) } else { t!("activity-stop", title = &i.title) };
             let stop = button(STOP_ICON, tip).key("activity:stop").on_press(Msg::Stop);
-            head.push(if self.armed { stop.filled() } else { stop });
+            head.push(crate::common::no_tick::confirm_look(stop, self.armed));
         }
         head.push(close);
-        let parts = if i.parts == 1 { t!("activity-one-part").to_string() } else { t!("activity-separate-parts", n = i.parts) };
+        let parts = t!("activity-parts", n = i.parts);
         let facts = [
             (t!("activity-processor"), t!("activity-two-parts", a = &i.work.0, b = &i.work.1)),
             (t!("activity-memory"), t!("activity-two-parts", a = &i.holding.0, b = &i.holding.1)),

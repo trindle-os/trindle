@@ -2183,6 +2183,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "d55d956fa96f5ec02be2e13af0e20391a5aa83d6a074e3ad368959d0fab299ea"
 
 [[package]]
+name = "qrcode"
+version = "0.14.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d68782463e408eb1e668cf6152704bd856c78c5b6417adaee3203d8f4c1fc9ec"
+
+[[package]]
 name = "quick-error"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2560,9 +2566,9 @@ dependencies = [
 
 [[package]]
 name = "serde_json"
-version = "1.0.151"
+version = "1.0.157"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
 dependencies = [
  "itoa",
  "memchr",
@@ -3115,7 +3121,7 @@ dependencies = [
 
 [[package]]
 name = "trindle"
-version = "0.9.1-beta.4"
+version = "0.9.5"
 dependencies = [
  "ab_glyph",
  "accesskit",
@@ -3134,6 +3140,7 @@ dependencies = [
  "libc",
  "libdisplay-info",
  "md-5",
+ "qrcode",
  "quick-xml 0.41.0",
  "resvg",
  "ring",
@@ -3152,6 +3159,7 @@ dependencies = [
  "trindle-common",
  "trindle-help",
  "trindle-toolkit",
+ "unicode-segmentation",
  "wayland-client",
  "wayland-protocols",
  "wayland-protocols-misc",
@@ -3167,16 +3175,16 @@ dependencies = [
 
 [[package]]
 name = "trindle-common"
-version = "0.9.1-beta.4"
-source = "git+https://github.com/trindle-os/trindle-toolkit?rev=6cda075f3ce5b00c17343707e06189302281ce06#6cda075f3ce5b00c17343707e06189302281ce06"
+version = "0.9.1-beta.5.1"
+source = "git+https://github.com/trindle-os/trindle-toolkit?rev=5e971723a44844ec6f5002658c436d8b4b989261#5e971723a44844ec6f5002658c436d8b4b989261"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "trindle-help"
-version = "0.9.1-beta.4"
-source = "git+https://github.com/trindle-os/trindle-help?rev=62b05bd7a4f8396aa512724673622c64b2d9216c#62b05bd7a4f8396aa512724673622c64b2d9216c"
+version = "0.9.1-beta.5.23"
+source = "git+https://github.com/trindle-os/trindle-help?rev=0c13e0490183f84a3a97138cc4eafe76afa2bb38#0c13e0490183f84a3a97138cc4eafe76afa2bb38"
 dependencies = [
  "image",
  "libc",
@@ -3187,8 +3195,8 @@ dependencies = [
 
 [[package]]
 name = "trindle-toolkit"
-version = "0.9.1-beta.4"
-source = "git+https://github.com/trindle-os/trindle-toolkit?rev=6cda075f3ce5b00c17343707e06189302281ce06#6cda075f3ce5b00c17343707e06189302281ce06"
+version = "0.9.1-beta.5.1"
+source = "git+https://github.com/trindle-os/trindle-toolkit?rev=5e971723a44844ec6f5002658c436d8b4b989261#5e971723a44844ec6f5002658c436d8b4b989261"
 dependencies = [
  "ab_glyph_rasterizer",
  "accesskit",

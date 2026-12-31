@@ -37,4 +37,20 @@ mod tests {
             }
         }
     }
+
+    #[test]
+    #[ignore]
+    fn time_the_words_a_program_parses_at_its_first_word() {
+        use crate::toolkit::lang::{english, folder_files, Bundle, Catalogue};
+        for tag in ["en", "de"] {
+            let files = folder_files(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("share/lang").join(tag));
+            let files: Vec<(&str, &str)> = files.iter().map(|(a, b)| (a.as_str(), b.as_str())).collect();
+            let ((), took) = crate::common::test_clock::timed(|| {
+                for _ in 0..20 {
+                    drop(Catalogue::new(Bundle::from_files(tag, &files), english()));
+                }
+            });
+            println!("{tag}: {:?} each, {} files", took / 20, files.len());
+        }
+    }
 }

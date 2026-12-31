@@ -15,9 +15,9 @@ ring-updates-none = Todo está al día
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-        [one] Hay { $n } actualización en espera. Usa el botón de actualizaciones junto a Aplicaciones para instalarla.
-        [many] Hay { $n } actualizaciones en espera. Usa el botón de actualizaciones junto a Aplicaciones para instalarlas.
-       *[other] Hay { $n } actualizaciones en espera. Usa el botón de actualizaciones junto a Aplicaciones para instalarlas.
+        [one] Hay { $n } actualización en espera.
+        [many] Hay { $n } actualizaciones en espera.
+       *[other] Hay { $n } actualizaciones en espera.
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -28,7 +28,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = Hay { $n } actualizaciones en espera. Usa el botón de actualizaciones junto a Aplicaciones para instalar { $put } de ellas. { $look }.
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -47,11 +46,11 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-        [one] Instalar { $n } actualización
-        [many] Instalar { $n } actualizaciones
-       *[other] Instalar { $n } actualizaciones
+        [one] Ver { $n } actualización
+        [many] Ver { $n } actualizaciones
+       *[other] Ver { $n } actualizaciones
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -63,11 +62,11 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-        [one] Instalar { $put } actualización; { $look }
-        [many] Instalar { $put } actualizaciones; { $look }
-       *[other] Instalar { $put } actualizaciones; { $look }
+ring-updates-see-and-look =
+    { $n ->
+        [one] Ver { $n } actualización; { $look }
+        [many] Ver { $n } actualizaciones; { $look }
+       *[other] Ver { $n } actualizaciones; { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -132,23 +131,21 @@ ring-tray-bt-on = Bluetooth está activado
 ring-tray-icon = Icono de la bandeja
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = Todos los iconos de bandeja
+ring-tray-all = Más
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = No hay iconos de bandeja
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = Mostrar en el anillo
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = Quitar del anillo
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = Ya hay cuatro iconos en el anillo. Quita uno primero.
-
-
+ring-tray-full = Máximo de cuatro iconos de la bandeja alcanzado.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = Número máximo de iconos de la bandeja alcanzado.
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = La comprobación está desactivada
+ring-updates-off = Comprobación de actualizaciones desactivada
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = Reinicia para terminar de instalar
+ring-updates-restart = Reiniciar para terminar
+

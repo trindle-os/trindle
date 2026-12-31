@@ -1,12 +1,9 @@
-//! Trindle's look as other programs' toolkits ask for it: dark or light, the
-//! icons, pointer, fonts, animations and the rest GTK and libadwaita read.
-//! It comes from Trindle's settings file and the GTK settings files Trindle
-//! writes; what Trindle has no setting for is GNOME's own default, or the
-//! choice Trindle's packaging already makes.
+//! Trindle's look as other programs' toolkits ask for it.
 
 use std::path::PathBuf;
 
 use super::files;
+use super::own_look::{self, Own};
 use crate::toolkit::colour::Colour;
 use crate::toolkit::theme::{mix, Theme};
 
@@ -20,14 +17,9 @@ const MOUSE: &str = "org.gnome.desktop.peripherals.mouse";
 const PRIVACY: &str = "org.gnome.desktop.privacy";
 const SOUND: &str = "org.gnome.desktop.sound";
 const WM: &str = "org.gnome.desktop.wm.preferences";
-
 pub const KDE_GENERAL: &str = "org.kde.kdeglobals.General";
 const KDE_KDE: &str = "org.kde.kdeglobals.KDE";
 
-const ICONS: &str = "Trindle-Circle";
-const CURSOR: &str = "Adwaita";
-const CURSOR_SIZE: i32 = 24;
-const FONT: &str = "Trindle Sans 11";
 const MONOSPACE: &str = "Monospace 11";
 const DOUBLE_CLICK: i32 = super::pointer::DOUBLE_CLICK_MS as i32;
 const DRAG: i32 = super::pointer::DOUBLE_CLICK_SLOP as i32;
@@ -69,22 +61,22 @@ impl Value {
 
 pub type Entry = (&'static str, &'static str, Value);
 
-pub fn gtk_files() -> [PathBuf; 2] {
-    let home = files::config_home();
-    [home.join("gtk-4.0/settings.ini"), home.join("gtk-3.0/settings.ini")]
+pub fn told() -> Own {
+    let mut own = own_look::read();
+    if crate::icons::theme_made() {
+        own.icons = crate::icons::THEME.to_string();
+    }
+    own
 }
 
 pub fn now() -> Vec<Entry> {
-    let light = super::style::kept_light();
-    let ini = files::read_text(&gtk_files()[0]);
-    table(light, &ini, super::graphics::moving(), &super::style::accent())
+    table(super::style::kept_light(), &told(), super::graphics::moving(), &super::style::accent())
 }
 
-pub fn ini_value<'a>(ini: &'a str, key: &str) -> Option<&'a str> {
-    ini.lines().filter_map(|l| l.split_once('='))
-        .find(|(k, _)| k.trim() == key)
-        .map(|(_, v)| v.trim())
-        .filter(|v| !v.is_empty())
+pub fn spread() {
+    write_qt();
+    super::gtk_look::write(&told(), super::style::light());
+    super::dconf::copy_look();
 }
 
 const ACCENTS: [(&str, [u8; 3]); 9] = [
@@ -100,23 +92,19 @@ fn nearest_accent(accent: &str) -> &'static str {
     ACCENTS.iter().min_by(|a, b| away(&a.1).total_cmp(&away(&b.1))).map_or("blue", |a| a.0)
 }
 
-fn table(light: bool, ini: &str, moving: bool, accent: &str) -> Vec<Entry> {
-    let from = |key, default| ini_value(ini, key).unwrap_or(default).to_string();
-    let font = from("gtk-font-name", FONT);
-    let size = from("gtk-cursor-theme-size", "").parse().unwrap_or(CURSOR_SIZE);
+fn table(light: bool, own: &Own, moving: bool, accent: &str) -> Vec<Entry> {
+    let font = own.font.clone();
     vec![
         (INTERFACE, "color-scheme", Value::s(if light { "prefer-light" } else { "prefer-dark" })),
-
         (INTERFACE, "gtk-theme", Value::s("Adwaita")),
-        (INTERFACE, "icon-theme", Value::S(from("gtk-icon-theme-name", ICONS))),
-        (INTERFACE, "cursor-theme", Value::S(from("gtk-cursor-theme-name", CURSOR))),
-        (INTERFACE, "cursor-size", Value::I(size)),
+        (INTERFACE, "icon-theme", Value::S(own.icons.clone())),
+        (INTERFACE, "cursor-theme", Value::S(own.pointer.clone())),
+        (INTERFACE, "cursor-size", Value::I(own.pointer_size)),
         (INTERFACE, "font-name", Value::S(font.clone())),
         (INTERFACE, "document-font-name", Value::S(font)),
         (INTERFACE, "monospace-font-name", Value::s(MONOSPACE)),
         (INTERFACE, "accent-color", Value::s(nearest_accent(accent))),
         (INTERFACE, "text-scaling-factor", Value::D(1.0)),
-
         (INTERFACE, "enable-animations", Value::B(moving)),
         (INTERFACE, "font-antialiasing", Value::s("grayscale")),
         (INTERFACE, "font-hinting", Value::s("slight")),
@@ -141,7 +129,6 @@ fn table(light: bool, ini: &str, moving: bool, accent: &str) -> Vec<Entry> {
         (SOUND, "theme-name", Value::s("freedesktop")),
         (SOUND, "event-sounds", Value::B(true)),
         (SOUND, "input-feedback-sounds", Value::B(false)),
-
         (WM, "button-layout", Value::s(":minimize,maximize,close")),
         (WM, "action-double-click-titlebar", Value::s("toggle-maximize")),
         (WM, "action-middle-click-titlebar", Value::s("none")),
@@ -167,29 +154,28 @@ pub fn qt_folder() -> PathBuf {
 
 pub fn write_qt() -> String {
     let path = qt_folder().join("kdeglobals");
-    let text = qt_globals(&Theme::chosen(), &files::read_text(&gtk_files()[0]));
+    let text = qt_globals(&Theme::chosen(), &told());
     if files::read_text(&path) != text {
         let _ = files::write_text(&path, &text);
     }
     text
 }
 
-fn qt_globals(t: &Theme, ini: &str) -> String {
+fn qt_globals(t: &Theme, own: &Own) -> String {
     let rgb = |c: Colour| {
         let c = mix(t.bg, Colour { a: 1.0, ..c }, c.a);
         let byte = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
         format!("{},{},{}", byte(c.r), byte(c.g), byte(c.b))
     };
-    let font = qt_font(ini_value(ini, "gtk-font-name").unwrap_or(FONT));
+    let font = qt_font(&own.font);
     let mut text = format!(
         "[General]\nColorScheme={}\nfont={font}\nmenuFont={font}\ntoolBarFont={font}\nfixed={}\n\n\
          [Icons]\nTheme={}\n\n\
          [KDE]\nwidgetStyle={QT_STYLE}\nSingleClick=false\nDoubleClickInterval={DOUBLE_CLICK}\nStartDragDistance={DRAG}\n",
-        qt_scheme(t.light), qt_font(MONOSPACE), ini_value(ini, "gtk-icon-theme-name").unwrap_or(ICONS));
+        qt_scheme(t.light), qt_font(MONOSPACE), own.icons);
     let groups = [
         ("Window", t.bg, t.panel, t.fg),
         ("Header", t.bg, t.panel, t.fg),
-
         ("View", t.field, t.bg, t.fg),
         ("Button", t.control, t.raised, t.fg),
         ("Selection", t.accent, t.accent, t.on_accent),
@@ -225,7 +211,6 @@ pub fn dconf_change(values: &[(String, &Value)]) -> Vec<u8> {
     let mut ends = Vec::new();
     for (path, value) in values {
         pad(&mut array, 8);
-
         let mut entry = [path.as_bytes(), &[0]].concat();
         let path_end = entry.len();
         pad(&mut entry, 8);
@@ -260,6 +245,10 @@ fn framed(mut body: Vec<u8>, ends: &[usize]) -> Vec<u8> {
 mod tests {
     use super::*;
 
+    fn default_own() -> Own {
+        own_look::from(&Default::default(), &Default::default(), String::new)
+    }
+
     fn offset_size(n: usize) -> usize {
         match n {
             0 => 0,
@@ -290,7 +279,6 @@ mod tests {
             let size = offset_size(entry.len());
             let key_end = end_at(entry, entry.len() - size, size);
             let key = std::str::from_utf8(&entry[..key_end - 1]).unwrap().to_string();
-
             let maybe = &entry[(key_end + 7) & !7..entry.len() - size];
             assert_eq!(maybe.last(), Some(&0));
             let variant = &maybe[..maybe.len() - 1];
@@ -338,17 +326,17 @@ mod tests {
 
     #[test]
     fn the_look_comes_from_the_files() {
-        let ini = "[Settings]\ngtk-icon-theme-name=Trindle\ngtk-cursor-theme-size=32\ngtk-font-name=Inter 12\n";
-        let look = table(true, ini, false, "");
+        let own = Own { font: "Inter 12".into(), icons: "Trindle".into(), pointer: crate::common::pointer::THEME.into(), pointer_size: 32 };
+        let look = table(true, &own, false, "");
         let get = |ns: &str, key: &str| look.iter().find(|e| e.0 == ns && e.1 == key).unwrap().2.clone();
         assert_eq!(get(INTERFACE, "icon-theme"), Value::s("Trindle"));
         assert_eq!(get(INTERFACE, "cursor-size"), Value::I(32));
-        assert_eq!(get(INTERFACE, "cursor-theme"), Value::s(CURSOR));
+        assert_eq!(get(INTERFACE, "cursor-theme"), Value::s(crate::common::pointer::THEME));
         assert_eq!(get(INTERFACE, "document-font-name"), Value::s("Inter 12"));
         assert_eq!(get(INTERFACE, "color-scheme"), Value::s("prefer-light"));
         assert_eq!(get(APPEARANCE, "color-scheme"), Value::U(2));
         assert_eq!(get(INTERFACE, "enable-animations"), Value::B(false));
-        let dark = table(false, "", true, "");
+        let dark = table(false, &default_own(), true, "");
         assert_eq!(get(KDE_GENERAL, "ColorScheme"), Value::s("TrindleLight"));
         assert_eq!(changed(&look, &dark).len(), 8);
         assert!(changed(&dark, &dark).is_empty());
@@ -365,11 +353,10 @@ mod tests {
             for saved in ["dark", "light", "", "nonsense"] {
                 let light = told_light(css, saved);
                 assert_eq!(light, only.unwrap_or(saved == "light"), "{name} with {saved:?} saved");
-
                 let layers = crate::common::sheet::Layers::themed(CSS, css, "");
                 assert_eq!(light, layers.light(saved == "light"), "{name} with {saved:?} saved");
                 assert_eq!(crate::toolkit::theme::sample(css, saved == "light", "#2196f3").theme.light, light, "{name} with {saved:?} saved");
-                let told = table(light, "", true, "");
+                let told = table(light, &default_own(), true, "");
                 let get = |ns: &str, key: &str| told.iter().find(|e| e.0 == ns && e.1 == key).unwrap().2.clone();
                 assert_eq!(get(INTERFACE, "color-scheme"), Value::s(if light { "prefer-light" } else { "prefer-dark" }), "{name} with {saved:?} saved");
                 assert_eq!(get(APPEARANCE, "color-scheme"), Value::U(if light { 2 } else { 1 }), "{name} with {saved:?} saved");
@@ -380,8 +367,8 @@ mod tests {
 
     #[test]
     fn qt_is_told_the_look_in_kdes_file() {
-        let ini = "[Settings]\ngtk-icon-theme-name=Trindle\ngtk-font-name=Inter Bold 12.5\n";
-        let dark = qt_globals(&Theme::new(false, "#2196f3"), ini);
+        let own = Own { font: "Inter Bold 12.5".into(), icons: "Trindle".into(), ..default_own() };
+        let dark = qt_globals(&Theme::new(false, "#2196f3"), &own);
         assert!(dark.contains("ColorScheme=TrindleDark\n"));
         assert!(dark.contains("font=Inter Bold,12.5,-1,5,50,0,0,0,0,0\n"));
         assert!(dark.contains("fixed=Monospace,11,-1,5,50,0,0,0,0,0\n"));
@@ -389,21 +376,19 @@ mod tests {
         assert!(dark.contains("widgetStyle=Fusion\n"));
         assert!(dark.contains("[Colors:Selection]\nBackgroundNormal=33,150,243\n"));
         assert!(dark.contains("[Colors:Tooltip]\nBackgroundNormal=46,68,104\n"), "{dark}");
-
         for line in dark.lines().filter(|l| l.contains("ground") || l.starts_with("Decoration")) {
             let value = line.split_once('=').unwrap().1;
             let parts: Vec<&str> = value.split(',').collect();
             assert_eq!(parts.len(), 3, "{line}");
             assert!(parts.iter().all(|p| p.parse::<u8>().is_ok()), "{line}");
         }
-
         let lightness = |text: &str, key: &str| -> u32 {
             let group = text.split("[Colors:View]").nth(1).unwrap();
             let line = group.lines().find(|l| l.starts_with(key)).unwrap();
             line.split_once('=').unwrap().1.split(',').map(|p| p.parse::<u32>().unwrap()).sum()
         };
         assert!(lightness(&dark, "ForegroundNormal") > lightness(&dark, "BackgroundNormal"));
-        let light = qt_globals(&Theme::new(true, "#2196f3"), "");
+        let light = qt_globals(&Theme::new(true, "#2196f3"), &default_own());
         assert!(light.contains("ColorScheme=TrindleLight\n"));
         assert!(light.contains("font=Trindle Sans,11,-1,5,50,0,0,0,0,0\n"));
         assert!(lightness(&light, "ForegroundNormal") < lightness(&light, "BackgroundNormal"));
@@ -412,7 +397,7 @@ mod tests {
     #[test]
     fn qt_is_given_every_group_and_key_its_kde_theme_reads() {
         for light in [false, true] {
-            let text = qt_globals(&Theme::new(light, "#2196f3"), "");
+            let text = qt_globals(&Theme::new(light, "#2196f3"), &default_own());
             for group in ["Window", "View", "Button", "Selection", "Tooltip"] {
                 let body = text.split(&format!("[Colors:{group}]\n")).nth(1).unwrap_or_else(|| panic!("no {group} group"));
                 let body = body.split("\n[").next().unwrap();
@@ -424,12 +409,54 @@ mod tests {
     }
 
     #[test]
+    fn without_flatpak_the_choices_still_reach_qt_and_the_portal_and_no_gtk_file_is_made() {
+        use crate::common::flatpak_on::with;
+        use crate::common::files::{set_setting, update_env, user_environment};
+        let Some(home) = crate::common::scratch_home::inside() else {
+            return crate::common::scratch_home::rerun(module_path!(), "without_flatpak_the_choices_still_reach_qt_and_the_portal_and_no_gtk_file_is_made");
+        };
+        set_setting(own_look::FONT_KEY, "Inter 12").unwrap();
+        set_setting(own_look::ICON_KEY, own_look::SQUARES).unwrap();
+        update_env(&user_environment(), &[(own_look::POINTER_KEY, Some("Big")), (own_look::POINTER_SIZE_KEY, Some("32"))]).unwrap();
+        with(false, spread);
+        let qt = std::fs::read_to_string(qt_folder().join("kdeglobals")).unwrap();
+        assert!(qt.contains("font=Inter,12,") && qt.contains("[Icons]\nTheme=Trindle-Square\n"), "{qt}");
+        let told = now();
+        let get = |key: &str| told.iter().find(|e| e.0 == INTERFACE && e.1 == key).unwrap().2.clone();
+        assert_eq!((get("font-name"), get("icon-theme"), get("cursor-theme"), get("cursor-size")),
+                   (Value::s("Inter 12"), Value::s("Trindle-Square"), Value::s("Big"), Value::I(32)));
+        let made = crate::common::scratch_home::files_under(&home.join("config"));
+        assert!(made.iter().all(|f| !f.to_string_lossy().contains("gtk-")), "{made:?}");
+        with(true, || crate::common::gtk_look::write(&own_look::read(), false));
+        assert!(std::fs::read_to_string(home.join("config/gtk-4.0/settings.ini")).unwrap().contains("gtk-font-name=Inter 12\n"));
+    }
+
+    #[test]
+    fn the_old_font_is_copied_into_trindle_conf_once_at_login() {
+        let Some(home) = crate::common::scratch_home::inside() else {
+            return crate::common::scratch_home::rerun(module_path!(), "the_old_font_is_copied_into_trindle_conf_once_at_login");
+        };
+        let ini = home.join("config/gtk-4.0/settings.ini");
+        std::fs::create_dir_all(ini.parent().unwrap()).unwrap();
+        std::fs::write(&ini, "[Settings]\ngtk-font-name=Noto Sans 12\n").unwrap();
+        assert_eq!(own_look::read().font, "Noto Sans 12");
+        own_look::keep_old_font();
+        assert_eq!(crate::common::files::read_env(&crate::common::files::trindle_conf()).get(own_look::FONT_KEY).map(String::as_str), Some("Noto Sans 12"));
+        std::fs::remove_file(&ini).unwrap();
+        assert_eq!(own_look::read().font, "Noto Sans 12", "the choice did not outlive the old file");
+        crate::common::files::set_setting(own_look::FONT_KEY, "Inter 9").unwrap();
+        std::fs::write(&ini, "[Settings]\ngtk-font-name=Old 8\n").unwrap();
+        own_look::keep_old_font();
+        assert_eq!(own_look::read().font, "Inter 9");
+    }
+
+    #[test]
     fn other_programs_are_told_the_nearest_of_the_accents_they_know() {
         for (hex, name) in [("#3584e4", "blue"), ("#e62d42", "red"), ("#ffc006", "yellow"), ("#ff7800", "orange"), ("#a020c0", "purple"), ("rgb(111, 131, 150)", "slate")] {
             assert_eq!(nearest_accent(hex), name, "{hex}");
         }
         assert_eq!(nearest_accent("not a colour"), "blue");
-        let told = table(false, "", true, "#e62d42");
+        let told = table(false, &default_own(), true, "#e62d42");
         assert!(told.iter().any(|(_, k, v)| *k == "accent-color" && matches!(v, Value::S(s) if s == "red")));
     }
 }

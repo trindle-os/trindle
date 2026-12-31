@@ -1,6 +1,4 @@
-//! Buffers on the graphics card, for screen sharing straight from the card:
-//! the compositor draws into them and the asking program reads them, and
-//! the picture never passes through main memory.
+//! Buffers on the graphics card, for screen sharing straight from the card.
 
 use std::ffi::{c_int, c_void, CString};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
@@ -9,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 pub const XRGB8888: u32 = u32::from_le_bytes(*b"XR24");
-
 pub const MOD_INVALID: u64 = 0x00ff_ffff_ffff_ffff;
 const USE_RENDERING: u32 = 1 << 2;
 
@@ -51,7 +48,7 @@ fn lib() -> Option<&'static Lib> {
                     return None;
                 }
                 // SAFETY: the libgbm function of that name, whose C
-
+                // signature the field it goes into copies.
                 unsafe { super::function(p) }
             }};
         }
@@ -108,14 +105,13 @@ pub struct Bo {
 }
 
 impl Device {
-
     pub fn open(device: u64) -> Option<Device> {
         let lib = lib()?;
         let path = render_node(device, Path::new("/dev/dri"), Path::new("/sys/dev/char"))?;
         let file = std::fs::OpenOptions::new().read(true).write(true).open(path).ok()?;
         let fd = OwnedFd::from(file);
         // SAFETY: a device on the open node, which this keeps open until
-
+        // the device is destroyed in Drop.
         let dev = unsafe { (lib.create_device)(fd.as_raw_fd()) };
         (!dev.is_null()).then_some(Device { lib, dev, _fd: fd })
     }
@@ -135,8 +131,9 @@ impl Device {
             return None;
         }
         // SAFETY: the buffer just made; each plane's handle is a new
+        // descriptor owned from here on; the buffer itself is let go of at
+        // the end, its memory kept alive by those handles.
 
-        
         unsafe {
             let count = (self.lib.plane_count)(bo).max(0);
             let mut planes = Vec::new();
@@ -161,7 +158,7 @@ impl Device {
 impl Drop for Device {
     fn drop(&mut self) {
         // SAFETY: made in open, destroyed once; every buffer made from it
-
+        // was already let go of as plain handles.
         unsafe { (self.lib.device_destroy)(self.dev) };
     }
 }
@@ -174,7 +171,6 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         let (dri, sys) = (dir.join("dri"), dir.join("sys"));
         std::fs::create_dir_all(&dri).unwrap();
-
         assert_eq!(super::render_node(libc::makedev(226, 0), &dri, &sys), None);
         std::fs::remove_dir_all(&dir).unwrap();
         assert_eq!(super::XRGB8888, 0x3432_5258);

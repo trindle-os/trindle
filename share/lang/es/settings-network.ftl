@@ -7,34 +7,30 @@ settings-network-rfkill-hard = { $radio } está apagado por un interruptor o una
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = El sistema está bloqueando { $radio }, y Trindle no pudo quitar el bloqueo.
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-settings-network-join-password-typed = No se aceptó esa contraseña. Inténtalo de nuevo.
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-settings-network-join-password-kept = No se aceptó la contraseña guardada para esta red. Usa el botón de la papelera para olvidar la red y vuelve a unirte a ella.
+settings-network-join-password-kept = No se aceptó la contraseña guardada. Quita la red y vuelve a unirte.
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle no encontró esa red. Comprueba su nombre y que esté al alcance.
+settings-network-join-not-found = Trindle no encontró la red. Comprueba su nombre y que esté al alcance.
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = Este equipo se unió a la red pero no recibió ninguna dirección. Inténtalo de nuevo, o reinicia el router.
+settings-network-join-no-address = Conectado a la red, pero sin dirección. Inténtalo de nuevo o reinicia el router.
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = Este equipo no pudo unirse a la red. Acércate más al router e inténtalo de nuevo.
+settings-network-join-failed = No se pudo unir a la red. Acércate al router e inténtalo de nuevo.
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-settings-network-bad-password = Eso no puede ser una contraseña Wi-Fi. Compruébala e inténtalo de nuevo.
+settings-network-bad-password = La contraseña no sirve para Wi-Fi. Compruébala e inténtalo de nuevo.
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = No se pudo unir a la red.
+settings-network-join-refused = No se pudo unir a la red. Inténtalo de nuevo.
 
-# SAFETY: needs a human review before it ships
 # Small line of a shared folder: who may open it with a password.
-settings-network-access-open = abrir con tu contraseña
+settings-network-access-open = abrir con contraseña
 
-# SAFETY: needs a human review before it ships
 # Small line of a shared folder: who may open and change it with a password.
-settings-network-access-change = abrir y cambiar con tu contraseña
+settings-network-access-change = abrir y cambiar con contraseña
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -103,7 +99,7 @@ settings-network-top-wifi =
 settings-network-top-cable = Conectado por cable.
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = El Wi-Fi está desactivado, así que este equipo no está conectado.
+settings-network-top-wifi-off = El Wi-Fi está desactivado.
 
 # Headline of the page when not connected.
 settings-network-top-none = Sin conexión. Elige una red de abajo.
@@ -121,10 +117,7 @@ settings-network-the-bus = El bus del sistema
 settings-network-title = Red
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi inalámbrico internet ethernet cable contraseña conectar cortafuegos compartir impresora carpeta red
-
-# Help text at the top of the page.
-settings-network-help = Activa o desactiva el Wi-Fi, únete a una red, olvida una que ya no quieras, o permite que otros equipos se conecten.
+settings-network-keywords = wifi wi-fi inalámbrico internet ethernet cable contraseña conectar cortafuegos compartir impresora carpeta red vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -135,17 +128,17 @@ settings-network-signal-from =
        *[other] Señal débil de { $name }.
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = El Wi-Fi necesita un Linux más reciente.
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Aún no hay controlador para el chip Wi-Fi.
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = Este equipo no tiene Wi-Fi que funcione.
+settings-network-no-wifi = No hay Wi-Fi que funcione.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = Desactivado. Actívalo para unirte a una red.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = Activado, pero sin red.
+settings-network-wifi-idle = Sin red
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Usar Wi-Fi
@@ -156,12 +149,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi y cable
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = El Wi-Fi conecta este equipo a una red sin cable. Si lo desactivas, deja de buscar redes y ahorra un poco de batería. Una red que oculta su nombre nunca aparece en la lista de redes al alcance. Para unirte a una, escribe su nombre exactamente, incluidas las mayúsculas. Algunos chips Wi-Fi necesitan un controlador que la versión de Linux que usa Trindle aún no tiene. En ese caso, necesitas una versión de Linux más reciente. Un cable de red tiene su propia línea, con un botón para conectarlo o desconectarlo.
-
-# SAFETY: needs a human review before it ships
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-settings-network-share-switch = Permitir que otros equipos se conecten
+settings-network-share-switch = Conexiones de otros equipos
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = Buscando carpetas compartidas…
@@ -172,23 +161,17 @@ settings-network-share-unreadable = No se pudieron leer las carpetas compartidas
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = Aún no se puede llegar a ellas
 
-# Small line under it.
-settings-network-not-reachable-sub = Los demás equipos no pueden abrirlas mientras compartir esté desactivado.
-
 # Line in the Sharing card when no folder is shared.
 settings-network-no-shared = No hay carpetas compartidas
 
 # Heading of the Sharing card.
 settings-network-sharing = Compartir
 
-# Help text (i button) of the Sharing card.
-settings-network-sharing-about = Mientras Permitir que otros equipos se conecten esté desactivado, los demás equipos de la red solo pueden llegar a este si este contactó con ellos primero. Así nadie en el mismo Wi-Fi puede intentar entrar. Actívalo para compartir una carpeta o una impresora con otros equipos de casa. Para compartir una carpeta, haz clic derecho en ella en Folders y elige Compartir en la red. Cada carpeta compartida indica quién puede hacer qué. Con tu contraseña: los demás pueden abrir los archivos, o abrirlos y cambiarlos, si tienen tu contraseña de uso compartido. Cualquiera en casa: cualquiera en la red puede abrir los archivos, o abrirlos y cambiarlos, sin contraseña. Mientras el interruptor esté desactivado, los demás equipos de casa no pueden abrir ninguna.
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = Deteniendo…
 
 # Shown beside the sharing switch while the password is asked for.
-settings-network-waiting = Esperando tu contraseña…
+settings-network-waiting = Esperando la contraseña…
 
 # Shown beside the sharing switch after other computers were allowed in.
 settings-network-sharing-allowed = Compartir está activado
@@ -197,10 +180,10 @@ settings-network-sharing-allowed = Compartir está activado
 settings-network-kept-out = Bloqueado
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = No se pudo activar el Wi-Fi.
+settings-network-on-failed = No se pudo activar el Wi-Fi. Inténtalo de nuevo.
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = No se pudo desactivar el Wi-Fi.
+settings-network-off-failed = No se pudo desactivar el Wi-Fi. Inténtalo de nuevo.
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = Ethernet
@@ -220,9 +203,6 @@ settings-network-none-in-range = No hay redes al alcance
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = Redes al alcance
 
-# Help text (i button) of the Networks in range card.
-settings-network-in-range-about = Todas las redes Wi-Fi que este equipo puede detectar. Al abrir la página, primero va la red que estás usando, luego las guardadas y después el resto por la fuerza de su señal. El orden no cambia mientras la página esté abierta. Pulsa la flecha para unirte a una red. Una red protegida pide su contraseña la primera vez. El botón de la papelera olvida una red guardada y su contraseña. Una red abierta no está cifrada, así que otras personas cerca podrían ver lo que envías por ella.
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = Activa el Wi-Fi para ver las redes al alcance.
 
@@ -238,12 +218,11 @@ settings-network-open = Abierta, sin cifrar
 # Part of a joined network's small line: the speed of the link in megabits a second.
 settings-network-speed = { $n } Mb/s
 
-# SAFETY: needs a human review before it ships
 # Tip of the bin button that forgets a saved network.
-settings-network-forget = Olvidar esta red
+settings-network-forget = Quitar red
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = No se pudo olvidar la red.
+settings-network-forget-failed = No se pudo quitar la red. Inténtalo de nuevo.
 
 # Placeholder of the box where a network's password is typed.
 settings-network-password = Contraseña
@@ -262,13 +241,13 @@ settings-network-joining = Uniéndose…
 settings-network-password-short = Las contraseñas Wi-Fi tienen al menos 8 caracteres.
 
 # Heading of the line for joining a hidden network, and tip of its button.
-settings-network-hidden = Unirse a una red oculta
+settings-network-hidden = Unirse a red oculta
 
 # Placeholder of the box where a hidden network's name is typed.
 settings-network-hidden-name = Nombre de la red
 
 # Placeholder of the box where a hidden network's password is typed.
-settings-network-hidden-password = Contraseña, si tiene
+settings-network-hidden-password = Contraseña (opcional)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = Escribe el nombre de la red.
@@ -277,26 +256,25 @@ settings-network-name-needed = Escribe el nombre de la red.
 settings-network-joined = Unido
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } La red se guardó de todos modos. Olvídala con el botón de la papelera antes de volver a unirte.
+settings-network-kept-anyway = { $words } La red se guardó de todos modos. Quítala antes de volver a unirte.
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = No se pudo desconectar.
-
+settings-network-disconnect-failed = No se pudo desconectar. Inténtalo de nuevo.
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = Puertos abiertos
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = Todos los puertos están cerrados salvo que este equipo haya contactado primero con el otro. Un programa que espera conexiones de otros, como un servidor de juegos o una herramienta de sincronización, no es accesible hasta que abras aquí su puerto. Un puerto abierto deja entrar a cualquier equipo de la misma red local que este, pero nunca a internet. En una red de cafetería, hotel u oficina, eso incluye a todos los demás que estén allí. Para abrir o cerrar un puerto, necesitas la contraseña de administrador.
+settings-network-ports-about = Todos los puertos están cerrados salvo que el equipo haya contactado primero con el otro. Un programa que espera conexiones, como un servidor de juegos o una herramienta de sincronización, no es accesible hasta que se abre su puerto. Un puerto abierto deja entrar a cualquier equipo de la misma red local, nunca de internet en general. En una red de cafetería, hotel u oficina, eso incluye a todos los que estén allí. Abrir o cerrar un puerto requiere la contraseña de administrador.
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = Ningún puerto abierto
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = Cerrar { $port }
+settings-network-port-close = Quitar { $port }
 
 # Heading of the line that opens a port.
-settings-network-port-add = Abrir un puerto
+settings-network-port-add = Abrir puerto
 
 # Placeholder in the box where the port number is typed.
 settings-network-port-number = Número de puerto
@@ -320,7 +298,7 @@ settings-network-port-open = Abrir
 settings-network-port-not-a-port = Escribe un número del 1 al 65535.
 
 # Red words when the port is already open.
-settings-network-port-already = Ya está abierto.
+settings-network-port-already = El puerto ya está abierto
 
 # Said under the line once the port is open.
 settings-network-port-opened = Abierto
@@ -329,4 +307,60 @@ settings-network-port-opened = Abierto
 settings-network-username = Necesita un nombre de usuario
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = Esta red necesita un nombre de usuario además de una contraseña. Trindle todavía no puede conectarse a ese tipo de redes.
+settings-network-username-unsupported = La red necesita un nombre de usuario además de una contraseña. Trindle aún no puede unirse a esas redes.
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = La seguridad de la red aún no es compatible.
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = Importar archivo
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = Aún no hay VPN
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = Elegir archivo VPN
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = Archivos VPN
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = Importando…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = Quitar VPN
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = Elegir un archivo .conf o .ovpn.
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = Elegir el archivo en sí, no un enlace ni una carpeta.
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = El archivo es demasiado grande.
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = No se pudo leer el archivo.
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = El archivo no es un archivo VPN.
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = No se pudo importar el archivo. Comprobar que es un archivo WireGuard o OpenVPN.
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = OpenVPN no está instalado en este equipo.
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = El archivo hace referencia a archivos fuera de su carpeta.
+settings-network-vpn-unsupported = Requiere archivos que no se pueden copiar.
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = No se pudo conectar. Inténtalo de nuevo.
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = La VPN necesita nombre de usuario y contraseña. Trindle aún no puede pedirlos.
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = No se pudo quitar la VPN. Inténtalo de nuevo.

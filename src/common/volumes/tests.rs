@@ -113,14 +113,11 @@ fn memory_cards_and_discs_are_called_what_they_are() {
 
 #[test]
 fn ordinary_system_partitions_never_show() {
-
     let internal = Fake::default().drive("nvme", "", false, "")
         .block("nvmex1", "nvme", "", "filesystem", "ext4", 500_000_000_000, true, vec![Fake::fs(&["/"])]);
     assert!(internal.list().is_empty());
-
     let unhinted = internal.change("nvmex1", |b| { b.insert("HintSystem".into(), val(false)); });
     assert!(unhinted.list().is_empty());
-
     assert!(stick().change("sdx1", |b| { b.insert("HintSystem".into(), val(true)); }).list().is_empty());
 }
 
@@ -140,14 +137,12 @@ fn swap_hidden_parts_and_parts_without_a_filesystem_are_left_out() {
 
 #[test]
 fn the_drive_the_system_runs_from_is_never_offered() {
-
     let live = stick().block("sdx2", "usb", "persistence", "filesystem", "ext4", 4_000_000_000, false, vec![Fake::fs(&[])]);
     assert_eq!(live.list().len(), 2);
     let info = "36 35 8:1 / /run/live/medium ro,relatime shared:1 - iso9660 /dev/sdx1 ro\n";
     let boot = boot_of(&live.0, info, "Filename Type Size Used Priority\n", |w| w.strip_prefix("/dev/").map(String::from), |_| Vec::new());
     assert!(boot.devs.contains("sdx1") && boot.drives.contains(&format!("{D}usb")), "{boot:?}");
     assert!(volumes(&live.0, &boot).is_empty(), "every part of the boot stick is hidden, not only the mounted one");
-
     let other = live.clone().drive("other", "usb", true, "")
         .block("sdy1", "other", "TRAVEL", "filesystem", "vfat", 8_000_000_000, false, vec![Fake::fs(&[])]);
     let v = volumes(&other.0, &boot);
@@ -176,21 +171,16 @@ fn inside() -> Fake {
 fn a_page_of_every_drive_has_the_disks_inside_too_without_the_computers_own_parts() {
     let f = inside().drive("usb", "usb", true, "")
         .block("sdx1", "usb", "HOLIDAY", "filesystem", "vfat", 14_399_000_000, false, vec![Fake::fs(&[])]);
-
     let offered = f.list();
     assert_eq!(offered.iter().map(|v| v.name()).collect::<Vec<_>>(), ["HOLIDAY"]);
     assert!(!offered[0].fixed && !offered[0].system);
-
     let every = all(&f.0, &Boot::default());
     let named: Vec<(String, bool, bool)> = every.iter().map(|v| (v.name(), v.fixed, v.system)).collect();
     assert_eq!(named, [("Trindle".to_string(), true, true), ("Films".to_string(), true, false), ("HOLIDAY".to_string(), false, false)], "{every:?}");
-
     assert!(every.iter().filter(|v| v.fixed).all(|v| !v.can_eject && !v.can_power_off));
-
     let home = inside().block("nvmex7", "nvme", "", "filesystem", "ext4", 300_000_000_000, true, vec![Fake::fs(&["/home"])]);
     let every = all(&home.0, &Boot::default());
     assert!(every.iter().any(|v| v.mounts == ["/home"] && v.fixed && !v.system), "{every:?}");
-
     let live = stick().change("sdx1", |b| { b.insert("IdLabel".into(), val("LIVE")); });
     let mut on = live.clone();
     on.0.get_mut(&format!("{B}sdx1")).unwrap().insert(FILESYSTEM.to_string(), Fake::fs(&["/run/live/medium"]).1);
@@ -224,7 +214,6 @@ fn an_encrypted_part_is_locked_until_opened_and_then_shown_once() {
     assert_eq!(v.len(), 2);
     let l = &v[1];
     assert!(l.locked && l.container.as_deref() == Some(&*format!("{B}sdx2")), "{l:?}");
-
     let open = locked.block("dm-x", "usb", "SECRET", "filesystem", "ext4", 3_900_000_000, false, vec![Fake::fs(&["/run/user/media/SECRET"])])
         .change("dm-x", |b| { b.insert("CryptoBackingDevice".into(), path_val(&format!("{B}sdx2"))); });
     let v = open.list();
@@ -322,7 +311,6 @@ fn plugged(lists: &Rc<RefCell<Vec<Vec<Volume>>>>) -> usize {
 #[test]
 fn a_drive_comes_and_goes_on_a_private_bus_and_is_mounted() {
     let d = own_daemon();
-
     assert!(d.1.starts_with("unix:") && d.1.contains("dbus-"), "{}", d.1);
     assert_ne!(std::env::var("DBUS_SESSION_BUS_ADDRESS").ok().as_deref(), Some(d.1.as_str()));
     let lp = Loop::new();
@@ -400,13 +388,10 @@ fn what_is_hidden_is_left_out_of_every_list_and_comes_back() {
     let whole = BTreeSet::from(["drive:Acme-Stick-usb-0001".to_string()]);
     assert!(unhidden(f.list(), &whole).is_empty());
     assert_eq!(names(&unhidden(all(&f.0, &Boot::default()), &whole)), ["Trindle", "Films"]);
-
     let part = BTreeSet::from(["fs:2222-bbbb".to_string()]);
     assert_eq!(names(&unhidden(f.list(), &part)), ["HOLIDAY"]);
-
     let second = BTreeSet::from(["drive:Acme-Stick-sata-0002".to_string()]);
     assert_eq!(names(&unhidden(all(&f.0, &Boot::default()), &second)), ["Trindle", "HOLIDAY", "WORK"]);
-
     assert_eq!(unhidden(all(&f.0, &Boot::default()), &none), every);
 
     let mut moved = Fake(f.0.clone());
@@ -421,7 +406,6 @@ fn what_is_hidden_is_left_out_of_every_list_and_comes_back() {
 
     let system = BTreeSet::from(["drive:Acme-Stick-nvme-0003".to_string()]);
     assert!(names(&unhidden(all(&f.0, &Boot::default()), &system)).contains(&"Trindle".to_string()));
-
     let nameless = stick().list();
     assert_eq!((nameless[0].key.as_str(), nameless[0].drive_key.as_str()), ("", ""));
     assert_eq!(unhidden(nameless, &BTreeSet::from([String::new()])).len(), 1);
@@ -430,7 +414,6 @@ fn what_is_hidden_is_left_out_of_every_list_and_comes_back() {
 #[test]
 fn the_reader_alone_honours_the_file_of_hidden_drives_as_it_changes() {
     let d = own_daemon();
-
     assert!(d.1.starts_with("unix:") && d.1.contains("dbus-"), "{}", d.1);
     assert_ne!(std::env::var("DBUS_SESSION_BUS_ADDRESS").ok().as_deref(), Some(d.1.as_str()));
     let dir = std::env::temp_dir().join(format!("trindle-volumes-hidden-{}", std::process::id()));
@@ -447,15 +430,12 @@ fn the_reader_alone_honours_the_file_of_hidden_drives_as_it_changes() {
         let l = lists.clone();
         assert!(until(&lp, move || l.borrow().last().is_some_and(|list| names(list) == want)), "{want:?}: {:?}", lists.borrow().last().map(|l| names(l)));
     };
-
     assert!(!file.exists());
     shows(&["Trindle", "Films", "HOLIDAY", "WORK"]);
-
     hidden_drives::set_in(&file, "drive:Acme-Stick-sata-0002", true).unwrap();
     shows(&["Trindle", "HOLIDAY", "WORK"]);
     hidden_drives::set_in(&file, "fs:1111-AAAA", true).unwrap();
     shows(&["Trindle", "WORK"]);
-
     hidden_drives::set_in(&file, "drive:Acme-Stick-sata-0002", false).unwrap();
     shows(&["Trindle", "Films", "WORK"]);
     std::fs::remove_file(&file).unwrap();
@@ -473,4 +453,11 @@ fn only_an_unlock_blames_a_refusal_on_the_passphrase() {
     let open = Failed::new("org.freedesktop.UDisks2.Error.AlreadyMounted", "Device is already mounted");
     assert_eq!(words(&open), t!("common-volumes-already-open"));
     assert_eq!(unlock_words(&open), t!("common-volumes-already-open"));
+}
+
+#[test]
+fn the_drive_fallback_is_a_key() {
+    let code = crate::common::source::code(include_str!("../volumes.rs"));
+    let said = ["\"Dri", "ve\".into()"].concat();
+    assert!(!code.contains(&said), "{said} is written in the code, not in a key");
 }

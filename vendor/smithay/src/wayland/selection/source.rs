@@ -26,6 +26,16 @@ impl SelectionSource {
     pub fn mime_types(&self) -> Vec<String> {
         self.provider.mime_types()
     }
+
+    /// Trindle: the client that offered it, so the compositor can tell a box's copy from the desktop's.
+    pub fn client(&self) -> Option<wayland_server::Client> {
+        match &self.provider {
+            SelectionSourceProvider::DataDevice(source) => source.client(),
+            SelectionSourceProvider::Primary(source) => source.client(),
+            SelectionSourceProvider::WlrDataControl(source) => source.client(),
+            SelectionSourceProvider::ExtDataControl(source) => source.client(),
+        }
+    }
 }
 
 /// Provider of the selection data.

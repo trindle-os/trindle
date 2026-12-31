@@ -7,37 +7,30 @@ settings-network-rfkill-hard = { $radio } ist über einen Schalter oder eine Tas
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = Das System blockiert { $radio }, und Trindle konnte die Sperre nicht aufheben.
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = Dieses Passwort wurde nicht akzeptiert. Versuche es noch einmal.
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = Das gespeicherte Passwort für dieses Netzwerk wurde nicht akzeptiert. Vergiss das Netzwerk mit der Papierkorb-Taste und verbinde dich dann erneut.
+settings-network-join-password-kept = Das gespeicherte Passwort wurde nicht akzeptiert. Das Netzwerk entfernen, dann erneut verbinden.
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle konnte dieses Netzwerk nicht finden. Prüfe den Namen und ob es in Reichweite ist.
+settings-network-join-not-found = Trindle konnte das Netzwerk nicht finden. Namen und Reichweite prüfen.
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = Dieser Computer hat sich mit dem Netzwerk verbunden, aber keine Adresse bekommen. Versuche es noch einmal oder starte den Router neu.
+settings-network-join-no-address = Mit dem Netzwerk verbunden, aber keine Adresse erhalten. Erneut versuchen oder den Router neu starten.
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = Dieser Computer konnte sich nicht mit dem Netzwerk verbinden. Gehe näher an den Router heran und versuche es dann noch einmal.
+settings-network-join-failed = Verbindung mit dem Netzwerk nicht möglich. Näher an den Router gehen, dann erneut versuchen.
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = Das kann kein Wi-Fi-Passwort sein. Prüfe es und versuche es dann noch einmal.
+settings-network-bad-password = Das Passwort ist für Wi-Fi nicht verwendbar. Prüfen, dann erneut versuchen.
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = Die Verbindung mit dem Netzwerk ließ sich nicht herstellen.
+settings-network-join-refused = Verbindung mit dem Netzwerk nicht möglich. Erneut versuchen.
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = mit deinem Passwort zu öffnen
+settings-network-access-open = mit Passwort zu öffnen
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = mit deinem Passwort zu öffnen und zu ändern
+settings-network-access-change = mit Passwort zu öffnen und zu ändern
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -107,7 +100,7 @@ settings-network-top-wifi =
 settings-network-top-cable = Per Kabel verbunden.
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi ist aus, daher ist dieser Computer nicht verbunden.
+settings-network-top-wifi-off = Wi-Fi ist aus.
 
 # Headline of the page when not connected.
 settings-network-top-none = Nicht verbunden. Wähle unten ein Netzwerk.
@@ -125,10 +118,7 @@ settings-network-the-bus = Der Systembus
 settings-network-title = Netzwerk
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi wlan drahtlos internet ethernet kabel passwort verbinden firewall freigabe teilen drucker ordner
-
-# Help text at the top of the page.
-settings-network-help = Schalte Wi-Fi ein oder aus, verbinde dich mit einem Netzwerk, vergiss ein Netzwerk, das du nicht mehr willst, oder lass andere Computer zu.
+settings-network-keywords = wifi wi-fi wlan drahtlos internet ethernet kabel passwort verbinden firewall freigabe teilen drucker ordner vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -139,17 +129,17 @@ settings-network-signal-from =
        *[other] Schwaches Signal von { $name }.
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi braucht ein neueres Linux.
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Noch kein Treiber für den WLAN-Chip.
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = Dieser Computer hat kein funktionierendes Wi-Fi.
+settings-network-no-wifi = Kein funktionierendes Wi-Fi.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = Aus. Schalte es ein, um dich mit einem Netzwerk zu verbinden.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = An, aber mit keinem Netzwerk verbunden.
+settings-network-wifi-idle = Mit keinem Netzwerk verbunden
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Wi-Fi verwenden
@@ -160,13 +150,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi und Kabel
 
-# Help text (i button) of the Wi-Fi card.
-# SAFETY: needs a human review before it ships
-settings-network-wifi-about = Wi-Fi verbindet diesen Computer ohne Kabel mit einem Netzwerk. Wenn du es ausschaltest, sucht es keine Netzwerke mehr und spart etwas Akku. Ein Netzwerk, das seinen Namen verbirgt, erscheint nie in der Liste der Netzwerke in Reichweite. Um dich damit zu verbinden, tippe den Namen genau ein, auch Groß- und Kleinschreibung. Manche Wi-Fi-Chips brauchen einen Treiber, den die Linux-Version von Trindle noch nicht hat. Dafür brauchst du eine neuere Linux-Version. Ein Netzwerkkabel hat eine eigene Zeile mit einer Taste zum Verbinden oder Trennen.
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = Andere Computer zulassen
+settings-network-share-switch = Verbindungen von anderen Computern
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = Freigegebene Ordner werden gesucht …
@@ -178,27 +163,18 @@ settings-network-share-unreadable = Die freigegebenen Ordner konnten nicht geles
 # SAFETY: needs a human review before it ships
 settings-network-not-reachable = Noch nicht erreichbar
 
-# Small line under it.
-# SAFETY: needs a human review before it ships
-settings-network-not-reachable-sub = Andere Computer können diese nicht öffnen, solange die Freigabe aus ist.
-
 # Line in the Sharing card when no folder is shared.
-settings-network-no-shared = Es sind keine Ordner freigegeben
+settings-network-no-shared = Keine freigegebenen Ordner
 
 # Heading of the Sharing card.
 # SAFETY: needs a human review before it ships
 settings-network-sharing = Freigabe
 
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = Solange „Andere Computer zulassen“ aus ist, können andere Computer im Netzwerk diesen nur erreichen, wenn dieser Computer sie zuerst kontaktiert hat. So kann niemand im selben Wi-Fi versuchen, sich Zugang zu verschaffen. Schalte es ein, um einen Ordner oder Drucker mit anderen Computern zu Hause zu teilen. Um einen Ordner freizugeben, klicke in Folders mit der rechten Maustaste darauf und wähle „Im Netzwerk freigeben“. Jeder freigegebene Ordner zeigt, wer was tun darf. Mit deinem Passwort: Andere können die Dateien öffnen oder öffnen und ändern, wenn sie dein Freigabepasswort haben. Jeder zu Hause: Jeder im Netzwerk kann die Dateien ohne Passwort öffnen oder öffnen und ändern. Solange der Schalter aus ist, können andere Computer zu Hause keinen davon öffnen.
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = Wird beendet …
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = Warte auf dein Passwort …
+settings-network-waiting = Warten auf das Passwort …
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -209,10 +185,10 @@ settings-network-sharing-allowed = Freigabe ist an
 settings-network-kept-out = Blockiert
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Wi-Fi ließ sich nicht einschalten.
+settings-network-on-failed = Wi-Fi ließ sich nicht einschalten. Erneut versuchen.
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Wi-Fi ließ sich nicht ausschalten.
+settings-network-off-failed = Wi-Fi ließ sich nicht ausschalten. Erneut versuchen.
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = Ethernet
@@ -232,10 +208,6 @@ settings-network-none-in-range = Keine Netzwerke in Reichweite
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = Netzwerke in Reichweite
 
-# Help text (i button) of the Networks in range card.
-# SAFETY: needs a human review before it ships
-settings-network-in-range-about = Jedes Wi-Fi-Netzwerk, das dieser Computer empfangen kann. Beim Öffnen der Seite steht das Netzwerk, das du benutzt, zuerst, dann die gespeicherten, dann die übrigen nach Signalstärke. Die Reihenfolge ändert sich nicht, solange die Seite geöffnet ist. Drücke den Pfeil, um dich mit einem Netzwerk zu verbinden. Ein gesichertes Netzwerk fragt beim ersten Mal nach seinem Passwort. Die Papierkorb-Taste vergisst ein gespeichertes Netzwerk und sein Passwort. Ein offenes Netzwerk ist nicht verschlüsselt, daher könnten Leute in der Nähe sehen, was du darüber sendest.
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = Schalte Wi-Fi ein, um die Netzwerke in Reichweite zu sehen.
 
@@ -253,11 +225,10 @@ settings-network-open = Offen, nicht verschlüsselt
 settings-network-speed = { $n } Mb/s
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = Dieses Netzwerk vergessen
+settings-network-forget = Netzwerk entfernen
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = Das Netzwerk ließ sich nicht vergessen.
+settings-network-forget-failed = Das Netzwerk ließ sich nicht entfernen. Erneut versuchen.
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -279,14 +250,13 @@ settings-network-joining = Verbindung wird hergestellt …
 settings-network-password-short = Wi-Fi-Passwörter haben mindestens 8 Zeichen.
 
 # Heading of the line for joining a hidden network, and tip of its button.
-settings-network-hidden = Mit einem versteckten Netzwerk verbinden
+settings-network-hidden = Verstecktem Netzwerk beitreten
 
 # Placeholder of the box where a hidden network's name is typed.
 settings-network-hidden-name = Netzwerkname
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = Passwort, falls es eines hat
+settings-network-hidden-password = Passwort (optional)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = Tippe den Namen des Netzwerks ein.
@@ -295,25 +265,25 @@ settings-network-name-needed = Tippe den Namen des Netzwerks ein.
 settings-network-joined = Verbunden
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } Das Netzwerk wurde trotzdem gespeichert. Vergiss es mit der Papierkorb-Taste, bevor du dich erneut verbindest.
+settings-network-kept-anyway = { $words } Das Netzwerk wurde trotzdem gespeichert. Entferne es, bevor du dich erneut verbindest.
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = Die Verbindung ließ sich nicht trennen.
+settings-network-disconnect-failed = Trennen nicht möglich. Erneut versuchen.
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = Offene Ports
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = Jeder Port ist geschlossen, außer dieser Computer hat zuerst den anderen kontaktiert. Ein Programm, das auf Verbindungen von anderen wartet, etwa ein Spieleserver oder ein Sync-Werkzeug, ist erst erreichbar, wenn du hier seinen Port öffnest. Ein offener Port lässt jeden Computer im selben lokalen Netzwerk wie dieser herein, nie das weite Internet. In einem Café-, Hotel- oder Büronetzwerk gehören dazu auch alle anderen dort. Zum Öffnen oder Schließen eines Ports brauchst du das Passwort des Administrators.
+settings-network-ports-about = Jeder Port ist geschlossen, außer der Computer hat zuerst den anderen kontaktiert. Ein Programm, das auf Verbindungen wartet, etwa ein Spieleserver oder ein Sync-Werkzeug, ist erst erreichbar, wenn sein Port geöffnet ist. Ein offener Port lässt jeden Computer im selben lokalen Netzwerk herein, nie das weite Internet. In einem Café-, Hotel- oder Büronetzwerk gehören dazu alle dort. Zum Öffnen oder Schließen eines Ports ist das Passwort des Administrators nötig.
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = Keine Ports geöffnet
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = { $port } schließen
+settings-network-port-close = { $port } entfernen
 
 # Heading of the line that opens a port.
-settings-network-port-add = Einen Port öffnen
+settings-network-port-add = Port öffnen
 
 # Placeholder in the box where the port number is typed.
 settings-network-port-number = Portnummer
@@ -337,11 +307,69 @@ settings-network-port-open = Öffnen
 settings-network-port-not-a-port = Gib eine Zahl von 1 bis 65535 ein.
 
 # Red words when the port is already open.
-settings-network-port-already = Schon offen.
+settings-network-port-already = Port ist bereits offen
 
 # Said under the line once the port is open.
 settings-network-port-opened = Geöffnet
 
+# Part of a network's small line: it signs in with a username as well as a password, as work and university networks do.
 settings-network-username = Braucht einen Benutzernamen
 
-settings-network-username-unsupported = Dieses Netzwerk braucht außer dem Passwort auch einen Benutzernamen. Trindle kann sich noch nicht mit solchen Netzwerken verbinden.
+# Red words when someone tries to join a network that signs in with a username.
+settings-network-username-unsupported = Das Netzwerk braucht außer dem Passwort einen Benutzernamen. Trindle kann sich mit solchen Netzwerken noch nicht verbinden.
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = Die Sicherheit des Netzwerks wird noch nicht unterstützt.
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = Datei importieren
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = Noch keine VPNs
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = VPN-Datei wählen
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN-Dateien
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = Import läuft …
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = VPN entfernen
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = Eine .conf- oder .ovpn-Datei wählen.
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = Die Datei selbst wählen, keinen Link und keinen Ordner.
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = Die Datei ist zu groß.
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = Die Datei konnte nicht gelesen werden.
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = Die Datei ist keine VPN-Datei.
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = Die Datei konnte nicht importiert werden. Prüfen, ob es eine WireGuard- oder OpenVPN-Datei ist.
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = OpenVPN ist auf diesem Computer nicht installiert.
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = Die Datei verweist auf Dateien außerhalb ihres Ordners.
+settings-network-vpn-unsupported = Benötigt Dateien, die nicht kopiert werden können.
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = Verbindung nicht möglich. Erneut versuchen.
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = Das VPN braucht Benutzername und Passwort. Trindle kann sie noch nicht abfragen.
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = Das VPN konnte nicht entfernt werden. Erneut versuchen.

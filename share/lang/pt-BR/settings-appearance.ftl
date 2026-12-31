@@ -7,14 +7,11 @@ settings-appearance-title = Aparência
 # Words a person might type into the Settings search to find the appearance page; separate them with spaces.
 settings-appearance-keywords = cor cores destaque tema temas visual aparência vidro escuro claro modo sol brilho ícones fonte letra cursor ponteiro leitor de tela cego ler em voz alta acessibilidade rótulos dicas nomes apontar
 
-# Introduction under the heading of the appearance page, and the words behind the page i.
-settings-appearance-help = Escolha entre claro ou escuro, cores, ícones, fontes e o ponteiro, ou ative o leitor de tela. Alguns programas só mostram a mudança depois que você os reabre.
-
 # Question along the bottom of the page while a theme is on trial.
-settings-appearance-foot-keep = Manter este visual?
+settings-appearance-foot-keep = Manter o visual?
 
 # Small words beside the question along the bottom while a theme is on trial.
-settings-appearance-foot-escape = Esc desfaz agora.
+settings-appearance-foot-escape = Pressione Escape para desfazer
 
 # Name of the dark look, on a theme's button and in the top sentence.
 settings-appearance-look-dark = Escuro
@@ -32,7 +29,7 @@ settings-appearance-look-light-lower = claro
 settings-appearance-theme-spoken = { $name }, { $look }
 
 # Spoken description of the small picture of a theme; { $name } is the theme and { $look } its look, such as dark.
-settings-appearance-sample-spoken = Como fica o { $name }, { $look }
+settings-appearance-sample-spoken = Prévia de { $name }, { $look }
 
 # Said aloud after Dark or Light was chosen; { $look } is dark or light.
 settings-appearance-aloud-look = O visual { $look }.
@@ -58,9 +55,6 @@ settings-appearance-shape-round = redondos
 # Name of Trindle's own highlight colour, first in the list of colours.
 settings-appearance-trindle-yellow = Amarelo Trindle
 
-# Start of the words behind the i of the reading the screen card.
-settings-appearance-reading-says = O leitor de tela lê em voz alta o que está na tela e o que você digita. Pressione Super, Alt e S juntas para ligá-lo ou desligá-lo.
-
 # Red words under the icon shape line when the icons could not be remade.
 settings-appearance-no-icons = O Trindle não conseguiu atualizar todos os ícones, então alguns mantêm a forma antiga. Escolha o conjunto de novo para tentar outra vez.
 
@@ -70,9 +64,8 @@ settings-appearance-corrected = O Trindle deixou parte do texto mais fácil de l
 # Said aloud when a theme is tried; { $theme } is its name and { $seconds } how long until the old look comes back.
 settings-appearance-aloud-trying =
     { $seconds ->
-        [one] Testando o tema { $theme }. O visual anterior volta em { $seconds } segundo, a menos que você pressione Manter. Pressione Esc para voltar agora.
-        [many] Testando o tema { $theme }. O visual anterior volta em { $seconds } de segundos, a menos que você pressione Manter. Pressione Esc para voltar agora.
-       *[other] Testando o tema { $theme }. O visual anterior volta em { $seconds } segundos, a menos que você pressione Manter. Pressione Esc para voltar agora.
+        [one] Testando o tema { $theme }. O visual anterior volta em { $seconds } segundo, a menos que Manter seja pressionado. Pressione Escape para voltar agora.
+       *[other] Testando o tema { $theme }. O visual anterior volta em { $seconds } segundos, a menos que Manter seja pressionado. Pressione Escape para voltar agora.
     }
 
 # Name of Trindle's own theme when none is named.
@@ -82,7 +75,7 @@ settings-appearance-trindle = Trindle
 settings-appearance-aloud-kept = Tema { $theme } mantido.
 
 # Red words under the Theme line when the old look could not be written back.
-settings-appearance-back-failed = O visual anterior voltará quando o tempo acabar.
+settings-appearance-back-failed = O visual anterior volta quando o tempo acabar.
 
 # Said aloud when the look from before is back.
 settings-appearance-aloud-back = O visual anterior voltou.
@@ -93,19 +86,17 @@ settings-appearance-chooser-title = Escolher um tema
 # Name of the filter in that window that shows only themes.
 settings-appearance-chooser-filter = Temas
 
-# Green words under the Add a theme line after a theme was added; { $name } is its name.
-settings-appearance-added = { $name } agora está na lista acima.
+# Words under the Add a theme line after a theme was added; { $name } is its name.
+settings-appearance-added = { $name } adicionado
 
 # Red words under the Theme line when a theme could not be removed.
-# SAFETY: needs a human review before it ships
-settings-appearance-not-removed = Não foi possível remover o tema.
+settings-appearance-not-removed = Não foi possível remover o tema. Tente de novo.
 
 # Red words under the theme tiles when a theme cannot be used; { $theme } is its name and { $why } the reason.
 settings-appearance-cannot-use = O Trindle não pode usar o tema { $theme }. { $why }
 
 # Name of the bin button that removes one of the person's own themes.
-# SAFETY: needs a human review before it ships
-settings-appearance-remove-theme = Remover este tema
+settings-appearance-remove-theme = Remover tema
 
 # Name of the button that chooses a theme; { $name } is the theme.
 settings-appearance-use-theme = Usar { $name }
@@ -114,7 +105,7 @@ settings-appearance-use-theme = Usar { $name }
 settings-appearance-by = Por { $author }
 
 # Name of the button that adds a theme, and heading of its line.
-settings-appearance-add-theme = Adicionar um tema
+settings-appearance-add-theme = Adicionar tema
 
 # Spoken name of the turning ring shown while themes are being found.
 settings-appearance-looking = Procurando temas
@@ -122,17 +113,11 @@ settings-appearance-looking = Procurando temas
 # Title of the Theme card.
 settings-appearance-theme-card = Tema
 
-# Words behind the i of the Theme card.
-settings-appearance-theme-about = Um tema é um visual completo em um só arquivo: cores, cantos, tamanhos e espaçamento. Pressione um tema para testá-lo. Todas as janelas do Trindle mudam de uma vez. A menos que você pressione Manter, o visual anterior volta sozinho depois de 30 segundos, então você nunca fica preso a um tema que não consegue ler. Se um tema tem um visual escuro e um claro, os botões Escuro e Claro aparecem ao lado da imagem dele. O Claro é mais fácil de ver sob sol forte, e os aplicativos de Aplicativos o usam na próxima vez que abrirem. Um tema com um só visual não tem esses botões. Sua cor de destaque continua sendo sua em todos os temas. O Trindle só lê um tema que você adiciona e nunca o executa, e deixa mais claras as palavras difíceis de ler. Para trazer de volta o visual do próprio Trindle em um terminal, execute trindle-settings --theme default.
-
 # Heading of the line holding the theme tiles.
 settings-appearance-theme-line = Tema
 
-# Small words under the Add a theme line.
-settings-appearance-add-theme-about = Um arquivo .css, como um que alguém compartilhou com você.
-
 # Words of the link that opens help about what a theme file holds.
-settings-appearance-theme-file-help = O que há em um arquivo de tema
+settings-appearance-theme-file-help = Conteúdo do arquivo de tema
 
 # Red words under the colour box when what was typed is not a colour.
 settings-appearance-hex-bad = Use 0-9 e a-f, como #fbc711.
@@ -149,29 +134,20 @@ settings-appearance-hex-spoken = Qualquer cor, como código hex, por exemplo #fb
 # Heading of the line for typing any colour.
 settings-appearance-any-colour = Qualquer cor
 
-# Small words under that line.
-settings-appearance-any-colour-about = Seis ou oito dígitos, como #fbc711.
-
 # Title of the Colour card.
 settings-appearance-colour-title = Cor
-
-# Words behind the i of the Colour card.
-settings-appearance-colour-about = O destaque marca botões, interruptores, o anel enquanto enche e onde você está. As janelas do próprio Trindle mudam na hora, e o anel muda na próxima vez que abrir. Se uma cor é escura demais para ser vista em um cartão, o Trindle a clareia até ficar legível. Em um visual claro, o Trindle escurece uma cor pálida demais. Escolha Escuro ou Claro no cartão do próprio tema, em Tema.
 
 # Heading of the line with the highlight colour swatches.
 settings-appearance-highlight = Destaque
 
 # Heading of the line, and name of its switch, for reading the screen aloud.
-settings-appearance-reader = Ler a tela em voz alta
+settings-appearance-reader = Ler em voz alta
 
 # Heading of the line, and name of its switch, for keeping labels while pointing.
-settings-appearance-labels = Manter rótulos ao apontar
+settings-appearance-labels = Manter rótulos
 
 # Title of the Reading the screen card.
 settings-appearance-reading-title = Leitura da tela
-
-# Words behind the i of that card; { $says } is the first sentences, from the key reading-says.
-settings-appearance-reading-about = { $says } O nome de um botão costuma sumir depois de um segundo e meio. Se você mantiver os rótulos, ele fica enquanto o ponteiro estiver sobre o botão. Enquanto a tela é lida em voz alta, todo botão mostra seu nome embaixo.
 
 # Name of the set of round icons.
 settings-appearance-icons-circles = Círculos
@@ -182,7 +158,7 @@ settings-appearance-icons-squares = Quadrados
 # Words beside the turning ring while the icons are remade.
 settings-appearance-icons-working = Mudando os ícones
 
-# Green words under the shape line after the icons were remade.
+# Words under the shape line after the icons were remade.
 settings-appearance-icons-changed = Alterado
 
 # Name of the button that chooses an icon set; { $name } is the set, such as Circles.
@@ -193,9 +169,6 @@ settings-appearance-shape = Forma
 
 # Title of the Icons card.
 settings-appearance-icons-title = Ícones
-
-# Words behind the i of the Icons card.
-settings-appearance-icons-about = Os Ícones Trindle vêm em versão redonda ou quadrada. Se o Trindle não tem um ícone para um aplicativo, ele faz um para combinar. O anel também usa a nova forma.
 
 # Name of the list of font families, and heading of the font line.
 settings-appearance-font = Fonte
@@ -210,36 +183,32 @@ settings-appearance-font-size = Tamanho da fonte
 settings-appearance-add-fonts = Adicionar fontes
 
 # Words of the link that opens help about what a font file must contain.
-settings-appearance-fonts-help = O que o arquivo deve conter
+settings-appearance-fonts-help = Requisitos do arquivo
 
 # Title of the Text card.
 settings-appearance-text-title = Texto
-
-# Words behind the i of the Text card.
-settings-appearance-text-about = A fonte e o tamanho que os programas usam para suas palavras. As fontes que você adiciona aqui, como arquivos .ttf ou .otf ou um zip deles, entram na lista de fontes só para você. Alguns programas só as mostram depois que você os reabre.
 
 # Title of the window for choosing font files.
 settings-appearance-chooser-fonts = Escolher fontes
 
 # Red words when a font could not be replaced; { $name } is the file name.
-settings-appearance-font-not-replaced = Não foi possível substituir { $name }.
+settings-appearance-font-not-replaced = Não foi possível substituir { $name }. Tente de novo.
 
-# Green words after one font took the place of the one there; { $name } is the file name.
-settings-appearance-font-replaced-one = O Trindle substituiu { $name }. Os programas que você iniciar a partir de agora a usarão.
+# Words after one font took the place of the one there; { $name } is the file name.
+settings-appearance-font-replaced-one = O Trindle substituiu { $name }. Os programas iniciados a partir de agora a usam.
 
-# Green words after several fonts took the place of the ones there; { $n } of { $total } were done.
-settings-appearance-font-replaced-some = O Trindle substituiu { $n } de { $total } fontes. Os programas que você iniciar a partir de agora as usarão.
+# Words after several fonts took the place of the ones there; { $n } of { $total } were done.
+settings-appearance-font-replaced-some = O Trindle substituiu { $n } de { $total } fontes. Os programas iniciados a partir de agora as usam.
 
-# Green words after fonts were added; { $n } is how many.
+# Words after fonts were added; { $n } is how many.
 settings-appearance-fonts-added =
     { $n ->
-        [one] { $n } fonte agora está na lista acima.
-        [many] { $n } de fontes agora estão na lista acima.
-       *[other] { $n } fontes agora estão na lista acima.
+        [one] { $n } fonte adicionada
+       *[other] { $n } fontes adicionadas
     }
 
-# Green words after added fonts were already in the list.
-settings-appearance-fonts-in-list = Essas fontes já estão na lista.
+# Words after added fonts were already in the list.
+settings-appearance-fonts-in-list = Fontes já estão na lista
 
 # Choice in the list of cursor sizes: the normal size.
 settings-appearance-cursor-normal = Normal
@@ -253,8 +222,10 @@ settings-appearance-cursor-larger = Maior
 # Spoken name of a picture of a cursor size; { $size } is its name, such as Large.
 settings-appearance-pointer-spoken = Ponteiro: { $size }
 
-# Name of the standard cursor theme (the one every system has).
+# Name of Trindle's own pointer set in the list of pointer sets: the one every Trindle starts with.
 settings-appearance-cursor-standard = Padrão
+# Name of Trindle's own big pointer set in the list of pointer sets.
+settings-appearance-cursor-big = Ponteiros grandes
 
 # Name of the list of cursor themes, and heading of its line.
 settings-appearance-cursor = Ponteiro

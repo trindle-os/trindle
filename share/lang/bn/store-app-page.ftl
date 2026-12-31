@@ -1,13 +1,13 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }।
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = নির্মাতা: { $by }।
+store-app-line-by = নির্মাতা: { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, নির্মাতা: { $by }।
+store-app-line-both = { $said }, নির্মাতা: { $by }
 
 # The state beside the dot while the app is being taken off.
 # SAFETY: needs a human review before it ships
@@ -58,7 +58,7 @@ store-app-stop = থামান
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = সরান
+store-app-remove = আনইনস্টল করুন
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = খুলুন
@@ -79,10 +79,10 @@ store-app-install = ইনস্টল করুন
 store-app-website = ওয়েবসাইট
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = এই অ্যাপের কোনো ছবি নেই।
+store-app-no-pictures = কোনো ছবি নেই
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle এই ছবিটি আনতে পারেনি।
+store-app-picture-missed = Trindle ছবিটি আনতে পারেনি।
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = ছবি আনা হচ্ছে…
@@ -133,25 +133,25 @@ store-app-rating-from = { $stars }  { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = এখনও কোনো রেটিং নেই।
+store-app-rating-none = এখনও কোনো রেটিং নেই
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = দেখানোর মতো রেটিং নেই।
+store-app-rating-none-offline = দেখানোর মতো রেটিং নেই
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = রেটিং খোঁজা হচ্ছে…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = GNOME-এর খোলা পর্যালোচনা সেবা থেকে।
+store-app-rating-source = GNOME-এর খোলা পর্যালোচনা সেবা থেকে
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = এই কম্পিউটার ইন্টারনেটে সংযুক্ত নয়।
+store-app-rating-offline = কম্পিউটার ইন্টারনেটে সংযুক্ত নয়
 
 # Name of the Rating card.
 store-app-rating = রেটিং
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = এই অ্যাপের কোনো বিবরণ নেই।
+store-app-no-description = কোনো বিবরণ নেই
 
 # Name of the About card.
 store-app-about = পরিচিতি
@@ -160,7 +160,7 @@ store-app-about = পরিচিতি
 store-app-review-no-title = শিরোনাম নেই
 
 # Under What people say when nobody has written.
-store-app-people-none = এই অ্যাপ নিয়ে এখনও কেউ লেখেননি।
+store-app-people-none = এখনও কোনো পর্যালোচনা নেই
 
 # Under What people say when there is no internet.
 store-app-people-offline = রিভিউ পড়তে ইন্টারনেটে সংযুক্ত হন।
@@ -170,6 +170,10 @@ store-app-people-looking = রিভিউ লোড হচ্ছে…
 
 # Name of the card of reviews.
 store-app-people = রিভিউ
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = তৈরি

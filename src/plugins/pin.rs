@@ -1,7 +1,4 @@
-//! The PIN card: Trindle's own box for the four digits that unlock another
-//! computer through Flow. Flow never
-//! sees the card or the keys: the digits are typed here, handed to Flow's
-//! command on its standard input and nowhere else, and wiped.
+//! The PIN card.
 
 use std::cell::RefCell;
 use std::io::{BufRead, Read, Write};
@@ -21,31 +18,22 @@ use crate::toolkit::widget::{button, card, column, drawing, label, Length, main_
 use crate::toolkit::window::{Display, Kind, persons_own};
 
 pub const LENGTH: usize = 4;
-
 pub fn four() -> &'static str {
     t!("plugins-pin-four")
 }
-
 pub fn not_saved() -> &'static str {
     t!("plugins-pin-not-saved")
 }
-
 pub fn no_answer() -> &'static str {
     t!("plugins-pin-no-answer")
 }
-
 pub fn not_unlocked() -> &'static str {
     t!("plugins-pin-not-unlocked")
 }
-
 const LINE_MAX: u64 = 512;
-
 const LINE_SHOWN: usize = 80;
-
 const ANSWER_WAIT: Duration = Duration::from_secs(30);
-
 const SIZE: (u32, u32) = (340, 520);
-
 const SAID_ROOM: f32 = 22.0;
 
 pub struct Digits {
@@ -132,6 +120,8 @@ pub fn answer_of(code: Option<i32>, line: &str) -> Answer {
 pub fn start(mut command: Command, digits: &mut Digits, done: impl FnOnce(Answer) + Send + 'static) {
     use std::os::unix::process::CommandExt;
     command.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).process_group(0);
+    let file = std::path::PathBuf::from(command.get_program());
+    let _handed = crate::common::handed::hand_to(&mut command, &file, "trindle-plugin");
     let mut child = match command.spawn() {
         Ok(child) => child,
         Err(_) => {
@@ -148,7 +138,6 @@ pub fn start(mut command: Command, digits: &mut Digits, done: impl FnOnce(Answer
             Err(no_answer())
         }
     };
-
     drop(input);
     if let Err(why) = sent {
         end(pid);
@@ -185,7 +174,6 @@ fn end(pid: libc::pid_t) {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Msg {
     Digit(u8),
-
     Other,
     Back,
     Send,
@@ -201,9 +189,7 @@ pub struct Card {
     digits: Digits,
     said: Option<String>,
     busy: bool,
-
     turn: u32,
-
     launch: Box<dyn Fn(&mut Digits)>,
     out: Post<Out>,
 }
@@ -241,7 +227,6 @@ impl App for Card {
 
     fn update(&mut self, msg: Msg) {
         match msg {
-
             Msg::Digit(_) | Msg::Other | Msg::Back | Msg::Send if !persons_own(PIN_CARD) => {}
             Msg::Digit(c) => {
                 if !self.busy && self.digits.push(c) {
@@ -316,9 +301,9 @@ impl App for Card {
         let said = column(vec![said]).height(Length::Fixed(SAID_ROOM));
         let digit = |c: u8| word_button((c as char).to_string()).on_press(Msg::Digit(c));
         let pad = |a: u8| row(vec![digit(a), digit(a + 1), digit(a + 2)]).gap(8.0);
-        let last = row(vec![button("edit-clear-symbolic", t!("plugins-pin-delete")).on_press(Msg::Back), digit(b'0')]).gap(8.0);
+        let last = row(vec![button(crate::common::icons::BACKSPACE_ICON, t!("plugins-pin-delete")).on_press(Msg::Back), digit(b'0')]).gap(8.0);
         let send = if self.busy { main_word(t!("plugins-pin-send")).off(true) } else { main_word(t!("plugins-pin-send")).on_press(Msg::Send) };
-        let buttons = row(vec![space(), button("window-close-symbolic", t!("plugins-pin-cancel")).on_press(Msg::Cancel), send]).gap(8.0).width(Length::Fill);
+        let buttons = row(vec![space(), button(crate::common::icons::CLOSE_ICON, t!("plugins-pin-cancel")).on_press(Msg::Cancel), send]).gap(8.0).width(Length::Fill);
         column(vec![card(column(vec![
             tile_head("dialog-password-symbolic", t!("plugins-pin-title"), vec![]),
             note(not_saved()).width(Length::Fill),
@@ -350,7 +335,6 @@ pub fn ask(events: &Loop, display: &Rc<Display>, make: impl Fn() -> Command + 's
     });
     let kind = Kind::Window { title: t!("plugins-pin-title").into(), app_id: "trindle-pin".into() };
     let shown = Rc::new(Shown::open(events, display, kind, SIZE, Card::new(launch, out.clone()))?);
-
     shown.set_look(crate::toolkit::theme::held);
     shown.fit();
     shown.window.on_close(move || {
@@ -364,7 +348,7 @@ pub fn main_for(id: &str, computer: &str) -> i32 {
     let _ = crate::common::renewed::not_traceable();
     let events = Loop::new();
     let gone = events.clone();
-    let Some(display) = Display::connect(&events, move || gone.quit()) else { return 1 };
+    let Some(display) = crate::common::screen::connect(&events, move || gone.quit()) else { return 1 };
     let (id, computer) = (id.to_string(), computer.to_string());
     let Some(shown) = ask(&events, &display, move || unlock_command(&id, &computer)) else { return 1 };
     events.run();
@@ -374,7 +358,6 @@ pub fn main_for(id: &str, computer: &str) -> i32 {
 
 fn unlock_command(id: &str, computer: &str) -> Command {
     use std::os::unix::process::CommandExt;
-
     let mut command = Command::new("/proc/self/exe");
     command.arg0("trindle-plugin").args(["run", id, "unlock", computer]);
     command

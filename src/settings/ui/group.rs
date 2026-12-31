@@ -2,7 +2,7 @@
 
 use super::{Kit, Msg, PAGE_ICON, info};
 use crate::toolkit::t;
-use crate::toolkit::widget::{card as boxed, column, note, Length, Node};
+use crate::toolkit::widget::{card as boxed, column, heading, icon_circle, note, row, space, Length, Node};
 
 pub struct Group {
     name: String,
@@ -73,14 +73,12 @@ impl Group {
 
     pub(super) fn build(self, kit: Option<&Kit>) -> Node<Msg> {
         let icon = self.icon.unwrap_or_else(|| PAGE_ICON.with(|i| i.get()).to_string());
-        let mut end = Vec::new();
+        let mut head = vec![icon_circle(icon), heading(self.name.clone()), space()];
         if let (Some(k), Some(about)) = (kit, &self.about) {
-            end.push(info(k, &format!("card:{}", self.name), &t!("settings-common-about-card", name = self.name.as_str()), about));
+            head.push(info(k, &format!("card:{}", self.name), &t!("settings-common-about-card", name = self.name.as_str()), about));
         }
-
         let key = self.known_as.map(|id| card_key(&id)).or_else(|| (!self.name.is_empty()).then(|| card_key(&self.name)));
-        let mut all = vec![crate::toolkit::tiles::tile_head(icon, self.name, end)];
-
+        let mut all = vec![row(head).gap(crate::toolkit::theme::gaps().roomy)];
         let grey = |n: Node<Msg>, waits: bool| if waits { n.off(true) } else { n };
         let waits = self.waits.is_some();
         all.extend(self.waits.map(note));

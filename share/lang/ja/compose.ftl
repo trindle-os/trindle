@@ -13,6 +13,9 @@ compose-capture-unknown-program = あるプログラム
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = リングが止まりました。Super キーを押すと、もう一度始まります。
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = バーが止まりました。Super キーを押すと、もう一度始まります。
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = スクリーンショットが止まったため、閉じました。
@@ -35,3 +38,9 @@ compose-flow-wrong-pin =
     { $left ->
        *[other] PIN が違います。あと { $left } 回試せます。
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = タッチパッド オン
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = タッチパッド オフ

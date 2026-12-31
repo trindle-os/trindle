@@ -24,8 +24,6 @@ pub struct State {
 
 impl State {
     fn current_state<A: DevPath + ControlDevice>(fd: &A, crtc: crtc::Handle) -> Result<Self, Error> {
-        // Try to enumarate the current state to set the initial state variable correctly.
-        // We need an accurate state to handle `commit_pending`.
         let crtc_info = fd.get_crtc(crtc).map_err(|source| {
             Error::Access(AccessError {
                 errmsg: "Error loading crtc info",
@@ -68,10 +66,6 @@ impl State {
             }
         }
 
-        // If we have no current mode, we create a fake one, which will not match (and thus gets overriden on the commit below).
-        // A better fix would probably be making mode an `Option`, but that would mean
-        // we need to be sure, we require a mode to always be set without relying on the compiler.
-        // So we cheat, because it works and is easier to handle later.
         Ok(State {
             mode: current_mode.unwrap_or_else(|| unsafe { std::mem::zeroed() }),
             connectors: current_connectors,
@@ -198,7 +192,6 @@ impl LegacyDrmSurface {
 
         let mut pending = self.pending.write().unwrap();
 
-        // check the connectors to see if this mode is supported
         for connector in &pending.connectors {
             if !self
                 .fd
@@ -254,14 +247,11 @@ impl LegacyDrmSurface {
                 } else {
                     info!("Removing unknown connector");
                 }
-                // if the connector was mapped to our crtc, we need to ack the disconnect.
-                // the graphics pipeline will not be freed otherwise
                 conn_removed = true;
             }
             set_connector_state(&*self.fd, removed.copied(), false)?;
 
             if conn_removed {
-                // null commit (necessary to trigger removal on the kernel side with the legacy api.)
                 self.fd
                     .set_crtc(self.crtc, None, (0, 0), &[], None)
                     .map_err(|source| {
@@ -288,7 +278,6 @@ impl LegacyDrmSurface {
         }
 
         debug!("Setting screen");
-        // do a modeset and attach the given framebuffer
         self.fd
             .set_crtc(
                 self.crtc,
@@ -312,11 +301,6 @@ impl LegacyDrmSurface {
         *current = pending.clone();
 
         if event {
-            // set crtc does not trigger page_flip events, so we immediately queue a flip
-            // with the same framebuffer.
-            // this will result in wasting a frame, because this flip will need to wait
-            // for `set_crtc`, but is necessary to drive the event loop and thus provide
-            // a more consistent api.
             ControlDevice::page_flip(&*self.fd, self.crtc, framebuffer, PageFlipFlags::EVENT, None).map_err(
                 |source| {
                     Error::Access(AccessError {
@@ -398,13 +382,6 @@ impl LegacyDrmSurface {
             })
     }
 
-    // we use this function to verify, if a certain connector/mode combination
-    // is valid on our crtc. We do this with the most basic information we have:
-    // - is there a matching encoder
-    // - does the connector support the provided Mode.
-    //
-    // Better would be some kind of test commit to ask the driver,
-    // but that only exists for the atomic api.
     fn check_connector(&self, conn: connector::Handle, mode: &Mode) -> Result<bool, Error> {
         let info = self.fd.get_connector(conn, false).map_err(|source| {
             Error::Access(AccessError {
@@ -414,9 +391,7 @@ impl LegacyDrmSurface {
             })
         })?;
 
-        // check if the connector can handle the current mode
         if info.modes().contains(mode) {
-            // check if there is a valid encoder
             let encoders = info
                 .encoders()
                 .iter()
@@ -431,7 +406,6 @@ impl LegacyDrmSurface {
                 })
                 .collect::<Result<Vec<encoder::Info>, _>>()?;
 
-            // and if any encoder supports the selected crtc
             let resource_handles = self.fd.resource_handles().map_err(|source| {
                 Error::Access(AccessError {
                     errmsg: "Error loading resources",
@@ -483,17 +457,11 @@ impl LegacyDrmSurface {
 impl Drop for LegacyDrmSurface {
     fn drop(&mut self) {
         let _guard = self.span.enter();
-        // ignore failure at this point
 
         if !self.active.load(Ordering::SeqCst) {
-            // the device is gone or we are on another tty
-            // old state has been restored, we shouldn't touch it.
-            // if we are on another tty the connectors will get disabled
-            // by the device, when switching back
             return;
         }
 
-        // disable connectors again
         let current = self.state.read().unwrap();
         if set_connector_state(&*self.fd, current.connectors.iter().copied(), false).is_ok() {
             // null commit

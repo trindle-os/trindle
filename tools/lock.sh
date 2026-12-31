@@ -1,5 +1,5 @@
 #!/bin/sh
-# Puts the git sources of the toolkit and Help back into Cargo.lock. A checkout
+# Puts the git sources of the toolkit and Help back into Cargo.lock.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)

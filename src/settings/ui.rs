@@ -1,4 +1,4 @@
-//! The parts every Settings page is built from: the page and its "i", cards, the line with its words and the glow that says a change was kept, the round button that becomes a ring while its job runs, and the button pressed twice.
+//! The parts every Settings page is built from.
 
 mod admin;
 mod clashes;
@@ -31,25 +31,19 @@ use super::Settings;
 use crate::toolkit::widget::Node;
 
 pub use crate::common::ui::SAVE_ICON;
-
-pub const INSTALL_ICON: &str = "folder-download-symbolic";
-
-pub const UPDATE_ICON: &str = "software-update-available-symbolic";
-
-pub const UP_TO_DATE_ICON: &str = "view-refresh-symbolic";
+pub use crate::common::icons::{INSTALL_ICON, UPDATE_ICON};
 
 #[derive(Clone)]
 pub struct Msg(pub(crate) Rc<dyn Fn(&mut Settings)>);
 
 pub(crate) enum Do {
     Then(Box<dyn FnOnce(&mut Settings)>),
-
     Look(Box<dyn FnOnce(&mut Settings) -> bool>),
     Show,
     Open(Vec<String>),
     Tick,
     Conf,
-
+    Screens,
     Say(String),
 }
 
@@ -67,44 +61,35 @@ pub trait Page: AsAny {
     fn id(&self) -> &'static str;
     fn title(&self) -> &'static str;
     fn icon(&self) -> &'static str;
-
     fn keywords(&self) -> &'static str {
         ""
     }
-
     fn help(&self) -> &'static str {
         ""
     }
-
     fn listed(&self) -> bool {
         true
     }
-
     fn relist(&mut self) {}
     fn view(&self, kit: &Kit) -> Node<Msg>;
-
     fn shown(&mut self, _kit: &mut Kit) {}
-
     fn hidden(&mut self, _kit: &mut Kit) {}
-
     fn preload(&mut self, _kit: &mut Kit) {}
-
     fn open_topic(&mut self, _kit: &mut Kit, _id: &str) {}
-
     fn conf_changed(&mut self, _kit: &mut Kit) {}
-
+    fn screens_changed(&mut self, _kit: &mut Kit) {}
     fn second(&mut self, _kit: &mut Kit) -> bool {
         false
     }
-
     fn moving(&self) -> bool {
         false
     }
-
     fn foot(&self, _kit: &Kit) -> Option<Node<Msg>> {
         None
     }
-
+    fn over(&self, _kit: &Kit, _room: (f32, f32)) -> Option<(Node<Msg>, Msg)> {
+        None
+    }
     fn intercept(&self, _input: &crate::toolkit::input::Input) -> Option<Msg> {
         None
     }

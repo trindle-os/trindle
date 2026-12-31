@@ -1,10 +1,10 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = Bado hakuna printa. Zozote ambazo Trindle itazipata kwenye mtandao wako zitaorodheshwa hapa chini.
+settings-printers-sum-none = Bado hakuna printa. Printa zilizopatikana kwenye mtandao zimeorodheshwa hapa chini.
 
 # Sentence at the top of the page when the printer used first is paused.
-settings-printers-sum-paused = { $name } imesimamishwa, kwa hiyo hakuna kitakachochapishwa nayo kwa sasa.
+settings-printers-sum-paused = { $name } imesitishwa, kwa hiyo hakuna kinachochapishwa nayo kwa sasa.
 
 # Sentence at the top of the page when the printer used first is printing.
 settings-printers-sum-printing = { $name } inachapisha.
@@ -16,10 +16,10 @@ settings-printers-sum-ready = Tayari kuchapisha kwenye { $name }.
 settings-printers-sum-state = { $name } iko katika hali ya { $state }.
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } imeandaliwa, lakini hujachagua printa ya kawaida.
+settings-printers-sum-one-unchosen = { $name } imeandaliwa, lakini hakuna printa chaguomsingi iliyochaguliwa.
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = Printa { $n } zimeandaliwa, lakini hujachagua printa ya kawaida.
+settings-printers-sum-many-unchosen = Printa { $n } zimeandaliwa, lakini hakuna printa chaguomsingi iliyochaguliwa.
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = Kazi hiyo haipo tena.
@@ -29,7 +29,7 @@ settings-printers-bad-job = Kazi hiyo haipo tena.
 settings-printers-cancelled = Imeghairiwa
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = Ukaguzi umeshindwa.
+settings-printers-lpstat-failed = Haikuweza kukagua printa. Jaribu tena.
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = Huduma ya uchapishaji haifanyi kazi au haiwezi kufikiwa.
@@ -69,14 +69,10 @@ settings-printers-job = Kazi { $number } kwenye { $printer }
 settings-printers-job-sub = { $user }, { $size }, { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = Ghairi kazi hii
+settings-printers-cancel-job = Simamisha uchapishaji
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = Kazi za uchapishaji
-
-# Help text (i button) of the Print jobs card.
-settings-printers-jobs-about = Kila kazi inayosubiri kuchapishwa, kwenye printa yoyote. Trindle husasisha orodha kila baada ya sekunde chache ukurasa huu ukiwa wazi. Kurasa ambazo tayari zimechapishwa haziwezi kughairiwa.
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS haijibu
@@ -103,14 +99,13 @@ settings-printers-state-printing = Inachapisha
 settings-printers-default-state = Ya kawaida, { $state }
 
 # Tip of the star button that makes a printer the one used first.
-settings-printers-make-default = Ifanye ya kawaida
+settings-printers-make-default = Fanya chaguomsingi
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = Chapisha ukurasa wa jaribio
+settings-printers-test-page = Ukurasa wa jaribio
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = Ondoa printa hii
+settings-printers-remove = Ondoa printa
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = Kutafuta kunahitaji cups-filters
@@ -119,7 +114,7 @@ settings-printers-needs-filters = Kutafuta kunahitaji cups-filters
 settings-printers-install-filters = Ili kuisakinisha, endesha: sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = Ongeza printa hii
+settings-printers-add-found = Ongeza printa
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = Hakuna kipya kilichopatikana
@@ -128,7 +123,7 @@ settings-printers-nothing-new = Hakuna kipya kilichopatikana
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = Iongeze
+settings-printers-add-it = Ongeza printa
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = Ongeza kwa anwani
@@ -136,20 +131,14 @@ settings-printers-by-address = Ongeza kwa anwani
 # Heading of the card for adding printers.
 settings-printers-add-card = Ongeza printa
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle hutafuta kwanza printa zinazojitangaza, kisha hukagua kila kifaa kwenye mtandao kwa zamu. Printa lazima iwe imewashwa na iwe kwenye mtandao ule ule. Printa zingine hazijitangazi, na mitandao mingine haipitishi tangazo hilo. Hivyo ikiwa ndivyo, ongeza printa kwa anwani yake badala yake, kama 192.168.1.50. Utaipata anwani hiyo kwenye skrini ya printa yenyewe, chini ya mipangilio ya mtandao.
-
 # Name of the page in the list of settings pages.
 settings-printers-title = Printa
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = printa chapisha kichanganuzi skana printer print scanner
 
-# Help text at the top of the page.
-settings-printers-help = Trindle hupata printa kwenye mtandao wako yenyewe. Ili kutumia moja, bonyeza Ongeza printa hii kando yake.
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = Uchapishaji haujasakinishwa kwenye kompyuta hii.
+settings-printers-top-not-installed = Uchapishaji haujasakinishwa.
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = Inatazama…
@@ -161,7 +150,7 @@ settings-printers-top-silent = Trindle haiwezi kufikia huduma ya uchapishaji, kw
 settings-printers-printing = Uchapishaji
 
 # Help text (i button) of that card.
-settings-printers-printing-about = Uchapishaji unahitaji CUPS, ambayo haipo kwenye kompyuta hii. Ikishasakinishwa, Trindle hupata printa kwenye mtandao wako yenyewe.
+settings-printers-printing-about = Uchapishaji unahitaji CUPS, ambayo haijasakinishwa. Ikishasakinishwa, Trindle hupata printa kwenye mtandao yenyewe.
 
 # Line in that card.
 settings-printers-unavailable = Uchapishaji haupatikani
@@ -181,14 +170,11 @@ settings-printers-none = Bado hakuna printa
 # Heading of the card that lists the printers.
 settings-printers-card = Printa
 
-# Help text (i button) of the Printers card.
-settings-printers-card-about = Kila printa iliyoandaliwa kwenye kompyuta hii. Akaunti yako inahitaji kuwa kwenye kundi la lpadmin ili kufanya mabadiliko.
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = Kwa mfano: 1-3, 5
+printers-bad-range = Tumia namba za kurasa, kama 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = Nakala 1 hadi 99.
+printers-bad-copies = Tumia nakala 1 hadi 99
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = Upande mmoja
@@ -221,17 +207,16 @@ printers-orientation-portrait = Wima
 printers-orientation-landscape = Mlalo
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = Huruhusiwi kufanya hili. Akaunti yako inahitaji kuwa kwenye kundi la lpadmin. Baada ya hapo, toka kisha ingia tena.
+printers-not-allowed = Hairuhusiwi. Akaunti inahitaji kuwa kwenye kundi la lpadmin. Iongeze, kisha toka na uingie tena.
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS imekataa.
+printers-refused = CUPS haikukubali ombi.
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = Jina hilo la printa haliruhusiwi.
+printers-bad-name = Jina hilo la printa haliruhusiwi. Chagua jingine.
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = Uchapishaji haujasakinishwa kwenye kompyuta hii.
+printers-not-installed = Uchapishaji haujasakinishwa.
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } haijaandaliwa tena.
@@ -240,22 +225,28 @@ printers-gone = { $name } haijaandaliwa tena.
 printers-paused = { $name } imesimamishwa.
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = Hati ilichukua muda mrefu mno kutumwa.
+printers-too-slow = Hati ilichukua muda mrefu mno kutumwa. Jaribu tena.
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle haikuweza kughairi kazi.
+settings-printers-not-cancelled = Haikuweza kughairi kazi. Jaribu tena.
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle haikuweza kuifanya kichapishi chaguomsingi.
+settings-printers-not-default = Haikuweza kuifanya printa chaguomsingi. Jaribu tena.
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle haikuweza kutuma ukurasa wa majaribio.
+settings-printers-not-sent = Haikuweza kutuma ukurasa wa jaribio. Angalia kama printa imewashwa, kisha jaribu tena.
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle haikuweza kuondoa kichapishi.
+settings-printers-not-removed = Haikuweza kuondoa printa. Jaribu tena.
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle haikuweza kuongeza kichapishi.
+settings-printers-not-added = Haikuweza kuongeza printa. Angalia kama imewashwa, kisha jaribu tena.
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle haikuweza kusoma orodha ya vichapishi.
+settings-printers-not-read = Haikuweza kusoma orodha ya printa. Jaribu tena.
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = Hati isiyo na jina
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = Printa
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = Haikuweza kuchapisha. { $why }

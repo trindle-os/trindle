@@ -1,4 +1,20 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The dots in the middle of the top edge that say a program is using the
+//! microphone (orange), the camera (green) or recording the screen (blue).
+//! They are drawn by the compositor itself over everything, full-screen
+//! windows and the lock screen too, take no clicks, and show in screenshots.
+//!
+//! Who is using what is found three ways: PipeWire's streams, through one
+//! `pw-dump --monitor` that says when anything changes; the processes holding
+//! a camera device open, looked for when the kernel says one was opened or
+//! closed; and image capture, for the programs copying the screen over and over.
+//! What was found is left in a small file for the ring's window list.
+//! Resting the pointer on the dots shows, just under them, which program
+//! is using each; the dots still take no clicks.
+//!
+//! The microphone switch in the ring is kept here too: while it is off,
+//! every microphone PipeWire has is muted, and muted again the moment any
+//! program unmutes it or a new one is plugged in.
 
 use std::fmt::Write as _;
 use std::cell::RefCell;
@@ -36,21 +52,16 @@ use crate::in_use::{self, Kind, User};
 use crate::render::CustomRenderElements;
 use crate::shell::ssd::{self, Paint};
 use crate::state::{Compose, Backend};
+use crate::words::{self, Ask};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(crate) struct Metrics {
-
     pub dot: i32,
-
     pub gap: i32,
-
     pub margin: i32,
-
     pub edge: f32,
     pub edge_strength: f32,
-
     pub reach: i32,
-
     pub pad: i32,
 }
 
@@ -61,7 +72,6 @@ impl Default for Metrics {
 }
 
 impl Metrics {
-
     pub fn now() -> Metrics {
         static KEPT: Mutex<Option<(u64, Metrics)>> = Mutex::new(None);
         crate::config::kept_until_reread(&KEPT, || Metrics::from_layers(&crate::common::sheet::layers(), crate::common::sheet::asked_light()))
@@ -87,11 +97,8 @@ const TICK: Duration = Duration::from_millis(500);
 const LINE: f32 = ssd::FONT_PX * 1.6;
 
 static MASK: AtomicU8 = AtomicU8::new(0);
-
 static LINES: Mutex<Vec<String>> = Mutex::new(Vec::new());
-
 static POINTER: Mutex<Option<Point<f64, Logical>>> = Mutex::new(None);
-
 static MICROPHONE_OFF: AtomicBool = AtomicBool::new(false);
 
 type LabelKey = (Vec<String>, u64, [[f32; 4]; 3], i32, Metrics);
@@ -100,7 +107,6 @@ static HOLDER: Mutex<Option<String>> = Mutex::new(None);
 
 pub fn capture_changed(who: Option<String>) {
     let held = who.is_some();
-
     *HOLDER.lock().unwrap_or_else(|e| e.into_inner()) = who;
     match held {
         true => MASK.fetch_or(Kind::Input.bit(), Ordering::Relaxed),
@@ -117,11 +123,8 @@ pub(crate) fn shown_mask(users: &[User], held: bool) -> u8 {
 }
 
 thread_local! {
-
     static PAINTED: RefCell<HashMap<(u8, u64, i32, i32), Overlay>> = RefCell::new(HashMap::new());
-
     static PAINTED_WITH: RefCell<Option<Metrics>> = const { RefCell::new(None) };
-
     static LABEL: RefCell<Option<(LabelKey, Overlay)>> = const { RefCell::new(None) };
 }
 
@@ -141,12 +144,10 @@ pub(crate) struct Overlay {
 }
 
 impl Overlay {
-
     pub(crate) fn new(bytes: &[u8], logical: Size<i32, Logical>, scale: f64) -> Overlay {
         let px: Size<i32, Logical> = pixel_size(logical, scale).into();
         let want = (px.w.max(0) * px.h.max(0) * 4) as usize;
         debug_assert_eq!(bytes.len(), want);
-
         let fitted;
         let bytes = if bytes.len() == want {
             bytes
@@ -167,20 +168,28 @@ impl Overlay {
         R: Renderer + ImportAll + ImportMem,
         R::TextureId: Clone + Send + 'static,
     {
-        MemoryRenderBufferRenderElement::from_buffer(renderer, at, &self.buffer, None, Some(self.src()), Some(self.logical), ElementKind::Unspecified)
+        self.element_faded(renderer, at, 1.0)
+    }
+
+    pub(crate) fn element_faded<R>(&self, renderer: &mut R, at: (f64, f64), alpha: f32) -> Option<CustomRenderElements<R>>
+    where
+        R: Renderer + ImportAll + ImportMem,
+        R::TextureId: Clone + Send + 'static,
+    {
+        MemoryRenderBufferRenderElement::from_buffer(renderer, at, &self.buffer, Some(alpha), Some(self.src()), Some(self.logical), ElementKind::Unspecified)
             .ok()
             .map(CustomRenderElements::Dots)
     }
 }
 
-pub(crate) fn kept<K: PartialEq>(slot: &RefCell<Option<(K, Overlay)>>, key: K, paint: impl FnOnce(&K) -> Overlay) -> Overlay {
+pub(crate) fn kept<K: PartialEq>(slot: &RefCell<Option<(K, Overlay)>>, key: K, paint: impl FnOnce(&K) -> Option<Overlay>) -> Option<Overlay> {
     let mut slot = slot.borrow_mut();
     match slot.as_ref() {
-        Some((k, overlay)) if *k == key => overlay.clone(),
+        Some((k, overlay)) if *k == key => Some(overlay.clone()),
         _ => {
-            let overlay = paint(&key);
+            let overlay = paint(&key)?;
             *slot = Some((key, overlay.clone()));
-            overlay
+            Some(overlay)
         }
     }
 }
@@ -201,7 +210,7 @@ pub(crate) fn outside_round_box(x: f32, y: f32, w: f32, h: f32, r: f32) -> f32 {
     (qx.max(0.0).powi(2) + qy.max(0.0).powi(2)).sqrt() + qx.max(qy).min(0.0) - r
 }
 
-fn paint_label(lines: &[String], w: i32, h: i32, s: f32, m: &Metrics) -> Vec<u8> {
+fn paint_label(lines: &[String], w: i32, h: i32, s: f32, m: &Metrics) -> Option<Vec<u8>> {
     let (theme, radius) = ssd::theme();
     let c = theme.active;
     let (pw, ph) = (w as usize, h as usize);
@@ -216,34 +225,26 @@ fn paint_label(lines: &[String], w: i32, h: i32, s: f32, m: &Metrics) -> Vec<u8>
             px[y * pw + x] = Paint::of(c.background, inner).over(Paint::of(c.border, outer));
         }
     }
-    if let Some(font) = ssd::face(400.0) {
-        let size = ab_glyph::PxScale::from(ssd::FONT_PX * s);
-        for (i, line) in lines.iter().enumerate() {
-            let text: Vec<char> = line.chars().collect();
-            let x = w as f32 - m.pad as f32 * s - ssd::chars_width(&font, size, &text);
-            let middle = (m.pad as f32 + LINE * (i as f32 + 0.5)) * s;
-            let baseline = (middle + 0.36 * size.y).round();
-            ssd::draw_chars(&mut px, pw, ph, &font, size, &text, c.text, x, baseline);
-        }
+    for (i, line) in lines.iter().enumerate() {
+        let words = words::line(&Ask::new(line, false, s, c.text, f32::INFINITY))?;
+        let middle = (m.pad as f32 + LINE * (i as f32 + 0.5)) * s;
+        words.lay(&mut px, pw, w as f32 - m.pad as f32 * s - words.width, ssd::stands_at(middle, s), 0.0..pw as f32);
     }
-    ssd::to_bytes(&px)
+    Some(ssd::to_bytes(&px))
 }
 
-pub(crate) fn label(lines: Vec<String>, scale: f64) -> Overlay {
+pub(crate) fn label(lines: Vec<String>, scale: f64) -> Option<Overlay> {
     let (theme, radius) = ssd::theme();
     let c = theme.active;
     let m = Metrics::now();
     let key: LabelKey = (lines, scale.to_bits(), [c.background, c.border, c.text], radius, m);
     LABEL.with(|l| {
         kept(l, key, |key| {
-            let widest = ssd::face(400.0).map_or(0.0, |font| {
-                let size = ab_glyph::PxScale::from(ssd::FONT_PX);
-                key.0.iter().map(|t| ssd::chars_width(&font, size, &t.chars().collect::<Vec<_>>())).fold(0.0, f32::max)
-            });
+            let widest = key.0.iter().try_fold(0.0, |most: f32, line| words::width(line).map(|w| most.max(w)))?;
             let logical: Size<i32, Logical> = ((widest.ceil() as i32) + 2 * m.pad, (LINE * key.0.len() as f32).ceil() as i32 + 2 * m.pad).into();
             let (w, h) = pixel_size(logical, scale);
-            let bytes = paint_label(&key.0, w, h, scale as f32, &m);
-            Overlay::new(&bytes, logical, scale)
+            let bytes = paint_label(&key.0, w, h, scale as f32, &m)?;
+            Some(Overlay::new(&bytes, logical, scale))
         })
     })
 }
@@ -265,7 +266,6 @@ fn paint(kinds: &[Kind], w: i32, h: i32, s: f32, m: &Metrics) -> Vec<u8> {
         let (cr, cg, cb) = kind.colour();
         let fill = [cr as f32, cg as f32, cb as f32, 1.0];
         let cx = w as f32 - (i as f32 * (m.dot + m.gap) as f32 * s + r);
-
         let cy = 0.0;
         for y in 0..h {
             for x in 0..w {
@@ -293,12 +293,9 @@ const PAINTED_MOST: usize = 64;
 #[derive(Debug, PartialEq)]
 pub(crate) struct Placed {
     pub kinds: Vec<Kind>,
-
     pub logical: Size<i32, Logical>,
-
     pub w: i32,
     pub h: i32,
-
     pub at: (f64, f64),
 }
 
@@ -332,7 +329,6 @@ where
     let mask = MASK.load(Ordering::Relaxed);
     let scale = output.current_scale().fractional_scale();
     let m = Metrics::now();
-
     let mode_width = output.current_mode().map(|mode| output.current_transform().transform_size(mode.size).w);
     let Some(screen_width) = screen_width(mode_width, place.map(|p| p.size.w), scale) else { return Vec::new() };
     let Some(spot) = placed(mask, screen_width, scale, &m) else { return Vec::new() };
@@ -346,7 +342,6 @@ where
         p.entry(key).or_insert_with(|| Overlay::new(&paint(&kinds, w, h, scale as f32, &m), logical, scale)).clone()
     });
     let mut out: Vec<_> = dots.element(renderer, at).into_iter().collect();
-
     let pointer = pointer();
     let Some((place, pointer)) = place.zip(pointer) else { return out };
     if !place.to_f64().contains(pointer) {
@@ -358,7 +353,7 @@ where
     if !pointing || lines.is_empty() {
         return out;
     }
-    let label = label(lines, scale);
+    let Some(label) = label(lines, scale) else { return out };
     out.extend(label.element(renderer, label_at(screen_width, label.logical, scale, &m)));
     out
 }
@@ -371,7 +366,6 @@ struct Found {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub fn watch_in_use(&mut self) {
         if crate::session::launch().greeter {
             return;
@@ -381,7 +375,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             warn!("in use: cannot write {}: {e}", file.display());
         }
         let found = Arc::new(Mutex::new(Found::default()));
-
         MICROPHONE_OFF.store(in_use::microphone_off(), Ordering::Relaxed);
         let (wake, woken) = channel::<()>();
         let (to, tell) = (found.clone(), wake.clone());
@@ -394,7 +387,6 @@ impl<BackendData: Backend> Compose<BackendData> {
         let mut last_off = false;
         crate::session::watch(&self.handle, Timer::from_duration(TICK), move |_, _, state| {
             let off = in_use::microphone_off();
-
             if MICROPHONE_OFF.swap(off, Ordering::Relaxed) != off || off {
                 let _ = wake.send(());
             }
@@ -405,7 +397,6 @@ impl<BackendData: Backend> Compose<BackendData> {
                     u.app_ids = in_use::match_windows(u.pid, &u.name, &owners, in_use::parent_of);
                 }
             }
-
             let held = HOLDER.lock().unwrap_or_else(|e| e.into_inner()).is_some();
             MASK.store(shown_mask(&users, held), Ordering::Relaxed);
             if users != last || off != last_off {
@@ -457,10 +448,17 @@ fn pipewire(found: &Mutex<Found>, wake: &Sender<()>) {
         if let Ok(mut child) = cmd.spawn() {
             if let Some(out) = child.stdout.take() {
                 let mut pw = in_use::Pw::default();
+                let mut sounds = 0u64;
                 for v in serde_json::Deserializer::from_reader(BufReader::new(out)).into_iter::<Value>() {
                     let Ok(v) = v else { break };
                     pw.feed(&v);
                     produced = true;
+                    if in_use::speaks_of_sound(&v) {
+                        sounds = sounds.wrapping_add(1);
+                        if crate::common::files::write_whole(&in_use::sound_count_path(), sounds.to_string().as_bytes()).is_err() {
+                            let _ = std::fs::remove_file(in_use::sound_count_path());
+                        }
+                    }
                     let users = pw.users(|pid| in_use::is_middleman(Path::new("/proc"), pid));
                     {
                         let mut f = found.lock().unwrap_or_else(|e| e.into_inner());
@@ -472,8 +470,8 @@ fn pipewire(found: &Mutex<Found>, wake: &Sender<()>) {
             }
             let _ = child.kill();
             let _ = child.wait();
+            let _ = std::fs::remove_file(in_use::sound_count_path());
         }
-
         if !produced {
             let mut f = found.lock().unwrap_or_else(|e| e.into_inner());
             f.pipewire.clear();
@@ -520,10 +518,10 @@ fn microphone_switch(found: &Mutex<Found>, woken: Receiver<()>) {
     }
 }
 
-fn ends_with_us(cmd: &mut Command) {
+pub(crate) fn ends_with_us(cmd: &mut Command) {
     use std::os::unix::process::CommandExt;
     // SAFETY: between fork and exec the hook only calls prctl, which is safe
-
+    // to call there and touches no memory of ours.
     unsafe {
         cmd.pre_exec(|| {
             libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGTERM);
@@ -554,7 +552,6 @@ fn cameras(found: &Mutex<Found>) {
     watch(Path::new("/dev"), DEVICES);
     let mut buf = [0u8; 4096];
     loop {
-
         for dev in camera_devices() {
             watch(&dev, CAMERA);
         }
@@ -565,17 +562,16 @@ fn cameras(found: &Mutex<Found>) {
             continue;
         };
         // SAFETY: buf is writable for its whole length; the read waits for
-
+        // the kernel's next news.
         let n = unsafe { libc::read(notify.as_raw_fd(), buf.as_mut_ptr().cast(), buf.len()) };
         if n <= 0 {
             std::thread::sleep(SLOW);
             continue;
         }
-
         std::thread::sleep(Duration::from_millis(200));
         let mut ready = libc::pollfd { fd: notify.as_raw_fd(), events: libc::POLLIN, revents: 0 };
         // SAFETY: ready is one pollfd that lives through each call, and the
-
+        // read only happens when poll says it will not wait.
         while unsafe { libc::poll(&mut ready, 1, 0) } > 0 {
             // SAFETY: as above, buf is writable for its whole length.
             if unsafe { libc::read(notify.as_raw_fd(), buf.as_mut_ptr().cast(), buf.len()) } <= 0 {
@@ -604,12 +600,10 @@ mod tests {
         let lines = vec!["Microphone in use by Firefox".to_string()];
         let m = Metrics::default();
         let (w, h) = (220, (LINE.ceil() as i32) + 2 * m.pad);
-        let px = paint_label(&lines, w, h, 1.0, &m);
+        let px = paint_label(&lines, w, h, 1.0, &m).unwrap();
         assert_eq!(px.len(), (w * h * 4) as usize);
-
         assert_eq!(alpha_at(&px, w, 0, 0), 0);
         assert_eq!(alpha_at(&px, w, w / 2, 3), 255);
-
         let plain = &px[((3 * w + w / 2) * 4) as usize..((3 * w + w / 2) * 4 + 3) as usize];
         let row = h / 2;
         let inked = (0..w).filter(|&x| &px[((row * w + x) * 4) as usize..((row * w + x) * 4 + 3) as usize] != plain).count();
@@ -618,11 +612,21 @@ mod tests {
     }
 
     #[test]
+    fn a_label_that_failed_once_has_its_words_all_the_same() {
+        let lines: Vec<String> = TWO_LINES.map(String::from).to_vec();
+        let failed = crate::words::once_failed(|| label(lines.clone(), 1.25));
+        LABEL.set(None);
+        let plain = label(lines, 1.25).unwrap();
+        assert_eq!(failed.logical, plain.logical);
+        let shot = |l: &Overlay| on_screen((600, 200), 1.25, |r| l.element(r, (0.0, 0.0)).into_iter().collect());
+        assert!(shot(&failed) == shot(&plain), "the label is not the one with its words");
+    }
+
+    #[test]
     fn dots_from_the_corner_inwards() {
         assert_eq!(kinds(0), Vec::<Kind>::new());
         assert_eq!(kinds(1 | 4), vec![Kind::Microphone, Kind::Screen]);
         assert_eq!(kinds(8 | 1), vec![Kind::Microphone, Kind::Input]);
-
         let Metrics { dot, gap, .. } = Metrics::default();
         let w = 2 * dot + gap;
         let h = dot / 2;
@@ -632,7 +636,6 @@ mod tests {
         assert!(px[right + 2] > 200 && px[right] < 40, "orange is mostly red and green, no blue");
         let left = ((h / 2 * w + dot / 2) * 4) as usize;
         assert!(px[left] > 200, "the screen dot is blue");
-
         assert_eq!(alpha_at(&px, w, dot + gap / 2, h / 2), 0);
         assert_eq!(alpha_at(&px, w, 0, h - 1), 0);
     }
@@ -717,10 +720,8 @@ mod tests {
         let all = vec![user(Kind::Microphone), user(Kind::Camera), user(Kind::Screen)];
         assert_eq!(shown_mask(&[], false), 0);
         assert_eq!(shown_mask(&mic, false), Kind::Microphone.bit());
-
         assert_eq!(shown_mask(&mic, true), Kind::Microphone.bit() | Kind::Input.bit());
         assert_eq!(shown_mask(&[], true), Kind::Input.bit());
-
         assert_eq!(shown_mask(&[user(Kind::Input)], false), Kind::Input.bit());
         for k in [Kind::Microphone, Kind::Camera, Kind::Screen, Kind::Input] {
             assert_ne!(shown_mask(&all, true) & k.bit(), 0, "{k:?}");
@@ -731,7 +732,7 @@ mod tests {
     fn the_mark_names_the_plugin_that_holds_the_keyboard_for_as_long_as_it_does() {
         capture_changed(Some("org.example.lantern".into()));
         let users: Vec<User> = holder_user().into_iter().collect();
-        assert_eq!(in_use::lines(&users, false), ["org.example.lantern is using your keyboard and mouse"]);
+        assert_eq!(in_use::lines(&users, false), ["org.example.lantern is using the keyboard and mouse"]);
         assert_ne!(shown_mask(&users, true) & Kind::Input.bit(), 0);
         assert_ne!(MASK.load(Ordering::Relaxed) & Kind::Input.bit(), 0, "the dot shows at once");
         capture_changed(None);
@@ -746,7 +747,6 @@ mod tests {
             let screen = 1920;
             let one = placed(Kind::Microphone.bit(), screen, 1.0, &m).unwrap();
             let (left, right) = ((screen - one.logical.w) as f64 / 2.0, (screen + one.logical.w) as f64 / 2.0);
-
             assert!(points_at_dots(screen as f64 / 2.0, (m.margin + dot / 4) as f64, screen, one.logical.w, &m));
             let across = dot + 2 * m.reach;
             assert!(across >= 24, "{across}");
@@ -754,7 +754,6 @@ mod tests {
             assert!(!points_at_dots(right + m.reach as f64 + 1.0, 5.0, screen, one.logical.w, &m));
             assert!(!points_at_dots(screen as f64 / 2.0, (m.margin + dot / 2 + m.reach) as f64 + 1.0, screen, one.logical.w, &m));
         }
-
         let m = Metrics::default();
         let three = placed(7, 1920, 1.0, &m).unwrap();
         let far = (1920 - three.logical.w) as f64 / 2.0 + m.dot as f64 / 2.0;
@@ -771,7 +770,6 @@ mod tests {
                 let cx = p.w - ((i as f64 * (m.dot + m.gap) as f64 + m.dot as f64 / 2.0) * scale).round() as i32;
                 assert_eq!(alpha_at(&px, p.w, cx, p.h / 2), 255, "scale {scale} dot {i}");
             }
-
             let gap_x = p.w - ((m.dot as f64 + m.gap as f64 / 2.0) * scale).round() as i32;
             assert_eq!(alpha_at(&px, p.w, gap_x, p.h / 2), 0, "scale {scale}");
         }
@@ -806,9 +804,9 @@ mod tests {
         let m = Metrics::now();
         let lines: Vec<String> = TWO_LINES.iter().map(|l| l.to_string()).collect();
         for scale in LAPTOP_SCALES {
-            let label = label(lines.clone(), scale);
+            let label = label(lines.clone(), scale).unwrap();
             let (w, h) = (pixels(label.logical.w, scale), pixels(label.logical.h, scale));
-            let painted = paint_label(&lines, w, h, scale as f32, &m);
+            let painted = paint_label(&lines, w, h, scale as f32, &m).unwrap();
             let inked = painted.chunks(4).filter(|p| p[3] != 0).count();
             for sw in [w + 1, w + 7, 2256] {
                 let at = label_at(sw, label.logical, scale, &m);

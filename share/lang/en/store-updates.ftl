@@ -47,19 +47,19 @@ store-upd-firmware-restart = Restart to finish the firmware update.
 # Headline while the check runs.
 store-upd-checking = Checking for updates.
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = Updating { $name }. You can keep working while it installs.
+store-upd-updating-one = Updating { $name }.
 # Headline while all the updates go in.
-store-upd-installing-all = Installing the updates. You can keep working while they install.
+store-upd-installing-all = Installing the updates.
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = Restart the computer to finish installing the updates.
 # Added to the headline when what went in needs a restart.
 store-upd-gone-in-restart = Restart to finish installing.
 # Added to the headline with no internet.
-store-upd-no-more = This computer isn't connected to the internet, so Trindle can't look for more updates.
+store-upd-no-more = Offline, so Trindle can't look for more updates.
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = No updates are ready
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle doesn't know of any waiting updates. It can't look for more while this computer isn't connected to the internet.
+store-upd-nothing-known = No waiting updates are known. Offline, so Trindle can't look for more.
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = the apps
 # Name of Trindle and Debian in the headline's list of what could not be checked.
@@ -81,7 +81,7 @@ store-upd-not-checked = Can't be checked without the internet
 # Red words under a card when a check took too long.
 store-upd-too-long = The check took too long.
 # Tip of the round button that checks again.
-store-upd-check-again = Check again
+store-upd-check-again = Check for updates
 # Main button while the check runs.
 store-upd-checking-main = Checking
 # Main button while the updates go in.
@@ -96,6 +96,13 @@ store-upd-install-n =
 store-upd-restart-now = Restart now
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = Remind me later
+store-upd-remind-none = None
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [one] The reminder appears in 1 hour.
+       *[other] The reminder appears in { $n } hours.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = Couldn't save the reminder: { $why }.
 # One answer in the Remind me later box.
@@ -115,9 +122,9 @@ store-upd-stop = Stop
 # Tip of that button once it has been pressed, while the update ends.
 store-upd-stopping = Stopping
 # Under a row whose update was stopped.
-store-upd-stopped = Stopped. Press Update to carry on.
+store-upd-stopped = Stopped. Press Update to continue.
 # Under the Apps card when Install all was stopped.
-store-upd-stopped-all = Stopped. Install again to carry on.
+store-upd-stopped-all = Stopped. Install again to continue.
 # A card's state while it is being checked.
 store-upd-status-checking = Checking
 # A card's state while its updates go in.
@@ -141,13 +148,8 @@ store-upd-from = From { $from }
 store-upd-shared-part = A shared part, from { $from }
 # Note under the Apps card.
 store-upd-steam-restarts = Steam restarts once no game is running.
-store-upd-yours-alone = These apps are only for you, so they update without a password. An app's update also installs any shared parts it needs.
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = A held back update stays at its current version. It's left out when you install all updates, here and on the ring, until you allow updates again.
 # Heading of the Apps card.
 store-upd-card-apps = Apps
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = Every plugin is up to date.
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
     { $n ->
@@ -163,11 +165,9 @@ store-upd-plugins-have =
 # Heading of the Plugins card.
 store-upd-card-plugins = Plugins
 # Held back card: nothing is held back.
-store-upd-nothing-held = Nothing is held back.
+store-upd-nothing-held = Nothing held back
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = Not held back
-# Note under the Held back card: what releasing does.
-store-upd-release-why = Once you allow updates again, it's installed with the rest, here and on the ring.
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = A device's firmware
 # Tip name of the round button for a device's firmware that is not named now.
@@ -176,30 +176,24 @@ store-upd-device-called = the firmware of device { $id }
 store-upd-card-held = Held back
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } to { $to }
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [one] 1 update, installed on its own
-       *[other] { $n } updates, installed together
-    }
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Showing { $shown } of { $total } Debian updates.
+store-upd-debian-showing = Showing { $shown } of { $total } Debian updates
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = This computer has Trindle { $version }.
+store-upd-has-trindle = Trindle { $version }
 # Heading of the card about the daily security updates.
 store-upd-card-security = Security updates
 # On the security card: its state.
 store-upd-security-on = On, every day
-# On the security card: that holding back never stops these.
-store-upd-never-held = Holding back an update never stops security updates.
+# Heading of the card with the Auto update switch.
+store-upd-card-auto = Auto update
+# On the Auto update card: its state when switched off.
+store-upd-auto-off = Off
 # Firmware card: the computer has no updater.
-store-upd-fw-none = This computer has no firmware updater.
+store-upd-fw-none = No firmware updater
 # Firmware card: restart to finish.
 store-upd-fw-restart = Restart to finish
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = Version { $version }
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = New firmware is installed when the computer restarts.
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = Install fwupd to keep the firmware up to date.
 # Heading of the Firmware card.
@@ -208,6 +202,8 @@ store-upd-card-firmware = Firmware
 store-upd-fw-no-list = fwupd couldn't fetch the newest list.
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub couldn't be reached.
+# Red words on the Plugins card when Check for updates could not reach the plugin catalogue.
+store-upd-no-plugin-catalogue = The plugin catalogue couldn't be reached.
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle couldn't get Debian's lists.
 # Red words when Debian's lists could not be fetched; the reason follows.
@@ -217,11 +213,11 @@ store-upd-not-held-list = Trindle couldn't hold it back, because it couldn't sav
 # The same, for a release.
 store-upd-not-released-list = Trindle couldn't allow updates again, because it couldn't save the list of held back updates: { $why }.
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = It's held back in Apps, but Trindle couldn't change this in Flatpak. Another program that updates apps could still install it.
+store-upd-held-not-told = Held back in Apps, but Trindle couldn't change Flatpak to match. Another program that updates apps could still install it.
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Updates are allowed again in Apps, but Trindle couldn't change this in Flatpak, so Flatpak may still leave it out. Hold it back, then allow updates again.
+store-upd-released-not-told = Updates are allowed again in Apps, but Trindle couldn't change Flatpak to match, so Flatpak may still exclude it. Hold it back, then allow updates again.
 # Red words: the above, then what Flatpak itself said.
-store-upd-flatpak-said = { $words } Flatpak said: { $why }
+store-upd-flatpak-said = { $words } Flatpak reported: { $why }
 # Name of Trindle itself on its row of updates.
 store-upd-trindle = Trindle
 

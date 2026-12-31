@@ -6,7 +6,6 @@ use super::opts::Opts;
 use super::{Do, Store};
 
 impl Store {
-
     pub(super) fn then<T: 'static>(&self, f: impl FnOnce(&mut Store, T) + 'static) -> impl FnOnce(T) + 'static {
         let asks = self.asks.clone();
         move |t| {
@@ -47,7 +46,7 @@ impl Store {
             Do::ThenIf(f) => {
                 f(self);
             }
-            Do::Open(args) => self.apply(Opts::read(&args)),
+            Do::Open(args) => self.moving_on(|s| s.apply(Opts::read(&args))),
             Do::Fade(t) => self.fade_in.shown = t,
             Do::Lit(t) => self.fade_in.lit = t,
             Do::Settings(d) => {
@@ -55,7 +54,7 @@ impl Store {
                     h.handle(d);
                 }
             }
-            Do::Show | Do::Tick | Do::Pulse => {}
+            Do::Show | Do::Pressed(..) | Do::Tick | Do::Pulse => {}
         }
     }
 

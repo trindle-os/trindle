@@ -1,32 +1,30 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = Открыть настройки плагина
+store-plugins-open-settings = Открыть настройки
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = Ошибка: { $why }
+store-plugins-not-done = Не удалось запустить снова: { $why }
 
 # Line of the built-in Pocketkey row.
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = Этому обновлению нужно новое разрешение, поэтому оно ждёт, пока вы его дадите.
+store-plugins-waits-for-you = Обновлению нужно новое разрешение, поэтому оно ждёт подтверждения.
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = Готова версия { $new }. У вас версия { $mine }.
+store-plugins-waiting = Готова версия { $new }. Установлена { $mine }.
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = У вас версия { $mine }. Версии { $new } нужно больше разрешений: { $more }. { $waits }
+store-plugins-waiting-more = Установлена версия { $mine }. Версии { $new } нужно больше разрешений: { $more }. { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = Кнопки здесь вернутся, когда всё закончится.
+store-plugins-come-back = Кнопки вернутся, когда всё закончится.
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = Поиск плагинов…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = Плагинов не установлено, и пока нет доступных.
+store-plugins-none = Плагинов пока нет ни установленных, ни доступных
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -80,11 +78,10 @@ store-plugins-line-updates = { $installed }, и { $have }.
 store-plugins-line-updates-held = { $installed }, и { $have }. { $held }.
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = Ничего не запрашивает.
+store-plugins-asks-nothing = Ничего не запрашивает
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = Что запрашивает: { $list }.
+store-plugins-asks = Запрашивает: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = Плагины
@@ -93,10 +90,10 @@ store-plugins-title = Плагины
 store-plugins-version-ready = Установлена версия { $mine }. Готова версия { $new }.
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = Версия { $version } установлена.
+store-plugins-version-installed = Установлена версия { $version }
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = Версия { $version }.
+store-plugins-version-offered = Версия { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }.
@@ -112,10 +109,7 @@ store-plugins-release = Разрешить обновления для { $name }
 store-plugins-update-to = Обновить до { $version }
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = Откуда берутся плагины
-
-# Information on the card that says where plugins come from.
-store-plugins-come-from = Плагины берутся только из собственного списка Trindle, который Trindle читает с trindle.org при каждом открытии этой страницы. Вы можете предложить плагин для списка. Каждый проверяется до того, как появится в нём.
+store-plugins-where = Источники плагинов
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = Плагин установлен, но его фоновая часть не работает: { $why }
@@ -123,3 +117,20 @@ store-plugins-not-running = Плагин установлен, но его фо�
 # Red words under a plugin that could not be removed; the reason follows.
 # SAFETY: needs a human review before it ships
 store-plugins-not-removed = Не удалось удалить: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = Дополнения по желанию
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = Связь с помощником
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = Позволяет ИИ-помощнику на компьютере смотреть настройки и менять их после получения разрешения.
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = Установить { $name }
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = Деинсталлировать { $name }
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = Плагин не найден

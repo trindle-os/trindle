@@ -1,7 +1,4 @@
-//! Files that came from the internet, opened in a box. A program run by
-//! `trindle-boxed --loose` (or `--appimage`) that is handed such a file runs, that once, with no
-//! network, none of the person's folders and the file read only. The
-//! person can switch it off, or pick file types to open as normal.
+//! Files that came from the internet, opened in a box.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};

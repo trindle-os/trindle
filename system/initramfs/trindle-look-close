@@ -1,0 +1,41 @@
+#!/bin/sh
+# Before the root is mounted.
+PREREQ=""
+prereqs() { echo "$PREREQ"; }
+case "${1:-}" in
+    prereqs) prereqs; exit 0 ;;
+esac
+
+look=/dev/mapper/trindle-look
+dir=/run/trindle-look
+[ -e "$look" ] || exit 0
+umount "$dir" 2>/dev/null
+tries=5
+while [ -e "$look" ] && [ "$tries" -gt 0 ]; do
+    cryptsetup close trindle-look 2>/dev/null || sleep 1
+    tries=$((tries - 1))
+done
+
+root_there() {
+    case "${ROOT:-}" in
+        /*) [ -e "$ROOT" ] ;;
+        *=*) [ -n "$(blkid -l -t "$ROOT" -o device 2>/dev/null)" ] ;;
+        *) false ;;
+    esac
+}
+
+stop() {
+    [ -x /usr/bin/trindle-unlock ] && /usr/bin/trindle-unlock --spin-stop
+    printf '%s\n' "" "$1" \
+        "The computer switches off in 30 seconds. Switch it on again." \
+        "If this shows a second time, switch the security chip off in the" \
+        "computer's start-up settings; the disk password then opens the disk." >&2
+    sleep 30
+    echo o > /proc/sysrq-trigger
+    while :; do sleep 3600 || exit 1; done
+}
+
+[ -e "$look" ] && stop "The disk could not be made safe to start from."
+echo "trindle-look-close: a look at the disk left open was closed" >&2
+root_there && exit 0
+stop "The disk could not be opened."

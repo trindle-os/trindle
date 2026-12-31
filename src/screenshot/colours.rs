@@ -1,7 +1,4 @@
-//! trindle-eye-dropper: the Eye dropper as a program of its own. A button
-//! takes one colour off the screen, with the same held picture and
-//! magnified circle the colour portal uses, and the colours picked are kept
-//! in a list, newest first, each one copied as a hex code with one press.
+//! trindle-eye-dropper.
 
 use std::cell::{Cell, RefCell};
 use std::path::PathBuf;
@@ -14,7 +11,7 @@ use tiny_skia::{FillRule, Paint, PathBuilder, Transform};
 use super::eye_dropper::{parse_colour, ICON_FALLBACK};
 use crate::common::files::home;
 use crate::common::no_tick::SHOWN_SECONDS;
-use crate::toolkit::bus::{Asked, Bus, Offer, Props};
+use crate::toolkit::bus::Bus;
 use crate::toolkit::colour::Colour;
 use crate::toolkit::event::{Loop, Post};
 use crate::toolkit::input::{Input, Keysym};
@@ -30,59 +27,45 @@ use crate::toolkit::window::{Display, Kind};
 fn help() -> &'static str {
     t!("screenshot-eye-help")
 }
-
 const FILE: &str = ".local/share/trindle/eye-dropper";
-
 pub(crate) const TAKE: &str = "--take";
-
 const KEEP: usize = 30;
-
 const HIDE_MS: u64 = 300;
 const SWATCH: f32 = 34.0;
 const SIZE: (u32, u32) = (720, 640);
-
 const HELP_WIDE: f32 = 360.0;
 const CARD_LEAST: f32 = 300.0;
-
 const NAME: &str = "org.trindle.EyeDropperList";
 const PATH: &str = "/org/trindle/EyeDropperList";
-const XML: &str = r#"<interface name="org.trindle.EyeDropperList"><method name="Show"/><method name="Take"/></interface>"#;
+const PART: &str = "trindle-eye-dropper";
 
 #[derive(Clone)]
 enum Msg {
-
     Idle,
     Take,
     Copy(String),
     Remove(String),
     Clear,
-
     Help,
 }
 
 enum Do {
     Hide,
-
     Back(Option<String>),
     Copy(String),
     Uncopy,
     Show,
-
     Take,
 }
 
 struct Dropper {
     colours: Vec<String>,
-
     file: PathBuf,
-
     reset: String,
     taking: bool,
-
     copied: Option<String>,
     events: Loop,
     asks: Post<Do>,
-
     help: bool,
     help_at: Rect,
     pressed_at: Rect,
@@ -116,7 +99,6 @@ impl App for Dropper {
                 self.colours.retain(|c| *c != hex);
                 save_in(&self.file, &self.colours);
             }
-
             Msg::Clear => {
                 self.colours.clear();
                 save_in(&self.file, &self.colours);
@@ -150,19 +132,21 @@ impl App for Dropper {
 }
 
 impl Dropper {
-
     fn page(&self) -> Node<Msg> {
         let info = button("dialog-information-symbolic", t!("screenshot-eye-about")).size(theme::sheet().info).hushed()
             .on(self.help).on_press(Msg::Help);
         let take = main_action(ICON_FALLBACK, t!("screenshot-eye-take")).off(self.taking);
         let take = if self.taking { take } else { take.on_press(Msg::Take) };
-        let head = row(vec![page_title(t!("screenshot-eye-title")), info, space(), take.first()]).gap(12.0);
+        let head = row(vec![page_title(t!("screenshot-eye-title")), space(), take.first(), info]).gap(12.0);
         let words = match self.colours.first() {
-            None if !self.reset.is_empty() => self.reset.clone(),
-            None => t!("screenshot-eye-none").to_string(),
+            None => self.reset.clone(),
             Some(c) => t!("screenshot-eye-taken", n = self.colours.len(), newest = c),
         };
-        let line = column(vec![headline(words).width(Length::Fill), space().height(Length::Fixed(12.0))]).gap(0.0);
+        let line = if words.is_empty() {
+            column(vec![])
+        } else {
+            column(vec![headline(words).width(Length::Fill), space().height(Length::Fixed(12.0))]).gap(0.0)
+        };
         let all = vec![head, line, self.latest(), self.list()];
         scroll("eye-dropper", bento(CARD_LEAST, theme::bento().page_gap, all).padding(theme::sheet().page_padding)).height(Length::Fill)
     }
@@ -173,7 +157,6 @@ impl Dropper {
             Some(hex) => {
                 let fill = colour_of(hex);
                 let blob = drawing((SWATCH, SWATCH), hex.clone(), move |canvas, pen| {
-
                     let (w, h) = (canvas.width() as f32, canvas.height() as f32);
                     let inset = 8.0 * pen.scale;
                     let radius = theme::sheet().corner_of(crate::toolkit::theme::Part::Button) * pen.scale;
@@ -194,7 +177,7 @@ impl Dropper {
 
     fn list(&self) -> Node<Msg> {
         let b = theme::bento();
-        let clear = remove("user-trash-symbolic", t!("screenshot-eye-clear")).key("clear").on_press(Msg::Clear);
+        let clear = remove(crate::common::icons::REMOVE_ICON, t!("screenshot-eye-clear")).key("clear").on_press(Msg::Clear);
         let head = row(vec![icon_circle("view-list-symbolic"), heading(t!("screenshot-eye-list")), space(), clear]).gap(12.0);
         let body = if self.colours.is_empty() {
             empty_state(t!("screenshot-eye-list-empty"), None)
@@ -215,11 +198,9 @@ impl Dropper {
 }
 
 impl Dropper {
-
     fn row(&self, hex: &str, listed: bool) -> Node<Msg> {
         let fill = colour_of(hex);
         let swatch = listed.then(|| drawing((SWATCH, SWATCH), hex, move |canvas, pen| {
-
             let (w, h) = (canvas.width() as f32, canvas.height() as f32);
             let mut paint = Paint { anti_alias: true, ..Paint::default() };
             for (r, colour) in [(w.min(h) / 2.0, pen.theme.bg), (w.min(h) / 2.0 - 8.0 * pen.scale, fill)] {
@@ -230,11 +211,11 @@ impl Dropper {
             }
         }));
         let copied = self.copied.as_deref() == Some(hex);
-        let copy = if copied { word_button(t!("screenshot-copied")).on(true) } else { button("edit-copy-symbolic", t!("screenshot-copy")) };
+        let copy = if copied { word_button(t!("screenshot-copied")).on(true) } else { button(crate::common::icons::COPY_ICON, t!("screenshot-copy")) };
         let mut parts: Vec<Node<Msg>> = swatch.into_iter().collect();
         parts.push(label(hex).width(Length::Fill));
         if listed {
-            parts.push(remove("list-remove-symbolic", t!("screenshot-eye-remove")).key(format!("remove-{hex}")).on_press(Msg::Remove(hex.to_string())));
+            parts.push(remove(crate::common::icons::REMOVE_ICON, t!("screenshot-eye-remove")).key(format!("remove-{hex}")).on_press(Msg::Remove(hex.to_string())));
         }
         parts.push(copy.on_press(Msg::Copy(hex.to_string())));
         let line = row(parts).gap(12.0);
@@ -312,17 +293,19 @@ fn run_limited(mut command: Command, limit: Duration) -> std::io::Result<std::pr
 }
 
 pub fn main(args: Vec<String>) -> i32 {
+    if crate::common::handed::reopened(PART, &args) {
+        return 0;
+    }
     let take = args.iter().any(|a| a == TAKE);
     let events = Loop::new();
     let Some(bus) = Bus::session(&events).ok() else {
         return open(&events, take);
     };
-
     let code = Rc::new(Cell::new(0));
     let (ev, c) = (events.clone(), code.clone());
     let kept = Rc::new(RefCell::new(None));
     let (k, b) = (kept.clone(), bus.clone());
-    let (ev2, b2, ev3) = (ev.clone(), b.clone(), ev.clone());
+    let ev2 = ev.clone();
     crate::toolkit::once::claim(&bus, &events, NAME, PATH, move || {
         match start(&ev, &b, take) {
             Some(running) => *k.borrow_mut() = Some(running),
@@ -332,30 +315,27 @@ pub fn main(args: Vec<String>) -> i32 {
             }
         }
     }, move || {
-        b2.call(NAME, PATH, NAME).method(if take { "Take" } else { "Show" }, &(), false, Some(Duration::from_secs(2)), &ev2, move |_| ev3.quit());
+        let words: Vec<String> = if take { vec![TAKE.to_string()] } else { Vec::new() };
+        crate::common::hand_on::hand_on(PART, &words);
+        ev2.quit();
     });
     events.run();
     drop(kept);
     code.get()
 }
 
-fn start(events: &Loop, bus: &Bus, take: bool) -> Option<(Rc<Shown<Dropper>>, Option<crate::toolkit::bus::Served>, Option<crate::toolkit::bus::Served>)> {
+fn start(events: &Loop, bus: &Bus, take: bool) -> Option<(Rc<Shown<Dropper>>, Option<crate::common::hand_on::Hearing>, Option<crate::toolkit::bus::Served>)> {
     let (shown, asks) = window(events)?;
     if take {
         asks.send(Do::Take);
     }
-    let served = bus.serve(PATH, Offer {
-        name: NAME.into(),
-        xml: XML.into(),
-        call: Box::new(move |asked: Asked| {
-            asks.send(if asked.member() == "Take" { Do::Take } else { Do::Show });
-            asked.reply(&());
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).map_err(|e| eprintln!("{NAME}: cannot be asked to show: {e:?}")).ok();
+    let heard = crate::common::hand_on::hear(events, PART, move |words, unasked, _| {
+        if !unasked {
+            asks.send(if words.iter().any(|w| w == TAKE) { Do::Take } else { Do::Show });
+        }
+    });
     let raise = crate::toolkit::once::serve_window(bus, PATH, &shown.window).map_err(|e| eprintln!("{NAME}: cannot be raised: {e:?}")).ok();
-    Some((shown, served, raise))
+    Some((shown, heard, raise))
 }
 
 fn open(events: &Loop, take: bool) -> i32 {
@@ -434,7 +414,6 @@ pub(crate) fn load_from(file: &std::path::Path) -> Vec<String> {
 }
 
 pub(crate) fn save_in(p: &std::path::Path, colours: &[String]) {
-
     if crate::common::damaged::may_write(p, damaged()).is_err() {
         return;
     }
@@ -495,16 +474,15 @@ mod tests {
     #[test]
     fn the_rings_button_starts_it_taking_and_a_second_start_asks_the_first_to() {
         assert_eq!(TAKE, "--take");
-        assert!(XML.contains(r#"<method name="Take"/>"#));
     }
 
     #[test]
     fn a_program_that_does_not_end_is_ended_and_one_that_does_is_read() {
         let mut slow = Command::new("sleep");
         slow.arg("30");
-        let started = std::time::Instant::now();
-        let out = run_limited(slow, Duration::from_millis(300)).unwrap();
-        assert!(!out.status.success() && started.elapsed() < Duration::from_secs(10));
+        let out = crate::common::test_clock::prompt(10_000, move || run_limited(slow, Duration::from_millis(300)).unwrap())
+            .expect("a program that does not end was waited for");
+        assert!(!out.status.success());
         let mut quick = Command::new("echo");
         quick.arg("#FBC711");
         assert_eq!(String::from_utf8_lossy(&run_limited(quick, Duration::from_secs(10)).unwrap().stdout).trim(), "#FBC711");

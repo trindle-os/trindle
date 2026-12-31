@@ -1,12 +1,64 @@
-//! Files Trindle keeps as copies of the toolkit's, so a clean clone builds and packages without the toolkit's folder beside it; the toolkit's are the ones changed, and these tests hold each copy to its original.
+//! Files Trindle keeps as copies of the toolkit's, so a clean clone builds and packages without the toolkit's folder beside it.
 
 use std::path::Path;
 
-const COPIES: [(&str, &str); 3] = [
+const COPIES: [(&str, &str); 2] = [
     ("share/style.css", "share/style.css"),
     ("src/said.rs", "src/said.rs"),
-    ("src/compose/protocols/own_press.xml", "protocols/own_press.xml"),
 ];
+
+const AHEAD: (&str, &str) = ("src/compose/protocols/own_press.xml", "protocols/own_press.xml");
+
+#[derive(Debug, PartialEq)]
+struct Message {
+    kind: &'static str,
+    name: String,
+    since: u32,
+    ends: bool,
+    args: Vec<[String; 3]>,
+}
+
+fn wire(xml: &str) -> (u32, Vec<Message>) {
+    let of = |tag: &str, name: &str| tag.split(&format!(" {name}=\"")).nth(1).and_then(|rest| rest.split('"').next()).unwrap_or_default().to_string();
+    let (mut version, mut all) = (0, Vec::<Message>::new());
+    for tag in xml.split('<').skip(1).map(|t| t.split('>').next().unwrap_or_default()) {
+        let kind = match tag.split_whitespace().next() {
+            Some("interface") => {
+                version = of(tag, "version").parse().unwrap();
+                continue;
+            }
+            Some("request") => "request",
+            Some("event") => "event",
+            Some("arg") => {
+                all.last_mut().unwrap().args.push([of(tag, "name"), of(tag, "type"), of(tag, "interface")]);
+                continue;
+            }
+            _ => continue,
+        };
+        let since = of(tag, "since");
+        all.push(Message { kind, name: of(tag, "name"), since: if since.is_empty() { 1 } else { since.parse().unwrap() }, ends: of(tag, "type") == "destructor", args: Vec::new() });
+    }
+    (version, all)
+}
+
+fn ahead(ours: &str, theirs: &str) -> Result<(), String> {
+    let ((our_version, ours), (their_version, theirs)) = (wire(ours), wire(theirs));
+    if their_version > our_version {
+        return Err(format!("the toolkit's version {their_version} is above {our_version}"));
+    }
+    for kind in ["request", "event"] {
+        let (ours, theirs): (Vec<_>, Vec<_>) = (ours.iter().filter(|m| m.kind == kind).collect(), theirs.iter().filter(|m| m.kind == kind).collect());
+        for (at, their) in theirs.iter().enumerate() {
+            if ours.get(at) != Some(their) {
+                return Err(format!("{kind} {at} is not the toolkit's {}", their.name));
+            }
+        }
+        if let Some(added) = ours.iter().skip(theirs.len()).find(|m| m.since <= their_version) {
+            return Err(format!("the added {kind} {} is since {}, not above the toolkit's version {their_version}", added.name, added.since));
+        }
+    }
+    Ok(())
+}
 
 fn read(path: &Path) -> String {
     std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))
@@ -18,6 +70,39 @@ fn every_copy_is_the_toolkits_word_for_word() {
     for (copy, original) in COPIES {
         assert!(read(&here.join(copy)) == read(&toolkit.join(original)),
                 "{copy} differs from the toolkit's {original}: copy it again (cp {} {copy})", toolkit.join(original).display());
+    }
+}
+
+#[test]
+fn the_protocol_ahead_of_the_toolkits_keeps_every_number_on_the_wire() {
+    let (here, toolkit) = (crate::common::source::root(), crate::common::source::toolkit_root());
+    let (ours, theirs) = (read(&here.join(AHEAD.0)), read(&toolkit.join(AHEAD.1)));
+    assert!(!wire(&theirs).1.is_empty(), "{} names no request or event", AHEAD.1);
+    ahead(&ours, &theirs).unwrap_or_else(|why| panic!("{} no longer fits the toolkit's {}: {why}", AHEAD.0, AHEAD.1));
+}
+
+#[test]
+fn a_protocol_is_ahead_only_by_what_is_added_after_and_later() {
+    let file = |version: u32, body: &str| format!("<protocol><interface name=\"a\" version=\"{version}\">{body}</interface></protocol>");
+    let one = "<request name=\"one\"><description summary=\"s\">words</description><arg name=\"n\" type=\"uint\" summary=\"s\"/></request>";
+    let told = "<event name=\"told\" since=\"2\"><arg name=\"on\" type=\"object\" interface=\"wl_surface\"/></event>";
+    let two = "<request name=\"two\" since=\"3\"/>";
+    let theirs = file(2, &format!("{one}{told}"));
+    for (ours, fits) in [
+        (theirs.clone(), true),
+        (file(3, &format!("{one}{told}{two}")), true),
+        (file(3, &format!("{}{told}{two}", one.replace("words", "other words").replace("summary=\"s\"/>", "summary=\"t\"/>"))), true),
+        (file(1, &format!("{one}{told}")), false),
+        (file(3, &format!("{two}{one}{told}")), false),
+        (file(3, &format!("{}{told}{two}", one.replace("uint", "int"))), false),
+        (file(3, &format!("{}{told}{two}", one.replace("\"n\"", "\"m\""))), false),
+        (file(3, &format!("{one}{}{two}", told.replace("wl_surface", "wl_seat"))), false),
+        (file(3, &format!("{one}{}{two}", told.replace("since=\"2\"", "since=\"3\""))), false),
+        (file(3, &format!("{one}{told}{}", two.replace(" since=\"3\"", ""))), false),
+        (file(3, &format!("{one}{told}{}", two.replace("since=\"3\"", "since=\"2\""))), false),
+        (file(3, told), false),
+    ] {
+        assert_eq!(ahead(&ours, &theirs).is_ok(), fits, "{ours}: {:?}", ahead(&ours, &theirs));
     }
 }
 

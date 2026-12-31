@@ -14,12 +14,10 @@ settings-tailscale-not-seen = 尚未出现过
 settings-tailscale-last-online = 上次在线：{ $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = 正在等待你输入密码……
+settings-tailscale-waiting = 正在等待输入密码…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = 正在等待你输入密码，然后安装 Tailscale……
+settings-tailscale-waiting-install = 正在等待输入密码，然后安装 Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale 已开启
@@ -28,13 +26,13 @@ settings-tailscale-done-on = Tailscale 已开启
 settings-tailscale-done-off = Tailscale 已关闭
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = 正在浏览器中打开登录页面……
+settings-tailscale-opening = 正在打开登录页面…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = 无法启动 Tailscale。
+settings-tailscale-not-started = 无法启动 Tailscale。请重试。
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = Tailscale 无法退出登录。
+settings-tailscale-sign-out-failed = Tailscale 无法退出登录。请重试。
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = 正在询问 Tailscale…
@@ -55,7 +53,7 @@ settings-tailscale-top-connected = 已连接到 { $network }，本机名称为 {
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale 已开启。请在下方登录，加入你的私人网络。
+settings-tailscale-top-sign-in = Tailscale 已开启。在下方登录即可加入私人网络。
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Tailscale 状态：{ $state }。
@@ -66,45 +64,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn 私人网络 设备 远程 tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale 把你自己的电脑和手机连成一个私人网络，无论它们身在何处。打开开关之前不会安装其中任何内容，关闭时它也不占用内存。
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = 使用 Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-plain = 第一次打开时，Trindle 会从 Tailscale 自己的软件源安装 Tailscale，然后启动它。它的后台服务在运行时会占用内存，所以只有在此开关打开时才运行。此开关关闭时，Tailscale 会停止，也不会随电脑启动。防火墙会允许你自己的 Tailscale 设备进入，其他一切仍和以前一样被挡在外面。
+settings-tailscale-about-plain = 首次开启时，Trindle 会从 Tailscale 自己的软件源安装 Tailscale，然后启动它。Tailscale 的后台服务会占用内存，所以只在开关打开时运行。关闭时，Tailscale 会停止，也不会随电脑启动。防火墙允许所有者自己的 Tailscale 设备进入，其他一切仍和以前一样被挡在外面。
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } 登录会在浏览器中打开 Tailscale 的登录页面。请在你的每台设备上使用同一个账户。
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } 登录会在浏览器中打开 Tailscale 的登录页面。每台设备都使用同一个账户。
 
 # Help text (i button) of the Tailscale card when connected.
-settings-tailscale-about-connected = { settings-tailscale-about-plain } 退出登录会使这台电脑离开你的私人网络，直到你再次登录。
+settings-tailscale-about-connected = { settings-tailscale-about-plain } 退出登录后，电脑会离开私人网络，直到再次登录。
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = 还没有其他设备
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = 打开 Tailscale 即可查看你的设备。
+settings-tailscale-waits-off = 打开 Tailscale 即可查看设备。
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = 正在查找你的设备…
+settings-tailscale-waits-looking = 正在查找设备…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = 登录后即可查看你的设备。
+settings-tailscale-waits-sign-in = 登录后即可查看设备。
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = 连接后即可查看你的设备。
+settings-tailscale-waits-connect = 连接后即可查看设备。
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = 还没有地址。
+settings-tailscale-no-address = 还没有地址
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = 在你的私人网络中的地址：{ $address }。
+settings-tailscale-address = 私人网络中的地址：{ $address }
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = 这台电脑
+settings-tailscale-this-computer = 本机
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = 登录
@@ -113,12 +107,7 @@ settings-tailscale-sign-in = 登录
 settings-tailscale-connect = 连接
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = 你自己的设备可以进入
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = 防火墙仍会挡住其他一切。
+settings-tailscale-firewall = 允许自己的设备
 
 # Heading of the line that signs out, and tip of its button.
 # SAFETY: needs a human review before it ships
@@ -128,7 +117,4 @@ settings-tailscale-sign-out = 退出登录
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = 你的设备
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = 所有登录到你的私人网络的设备，包括它在网络中的地址、运行的系统以及上次在线的时间。要添加设备，请在你的手机或另一台电脑上安装 Tailscale，并用同一个账户登录。
+settings-tailscale-devices = 设备

@@ -1,6 +1,4 @@
-//! How wide words need a place to be, worked out as the toolkit lays them
-//! out, for a place of set width that must hold the longest words of a
-//! language. A test holds each to the toolkit's own layout.
+//! How wide words need a place to be, worked out as the toolkit lays them out, for a place of set width that must hold the longest words of a language.
 
 use crate::toolkit::text::{Fonts, Style};
 use crate::toolkit::theme::sheet;
@@ -46,9 +44,26 @@ pub fn headline_lines(words: &str, room: f32) -> usize {
     FONTS.with(|f| f.layout(words, &Style { weight, ..Style::new(size) }, Some(room)).lines.len())
 }
 
-pub fn note_lines(words: &str, room: f32) -> usize {
+fn quiet() -> Style {
     let (size, weight) = sheet().note;
-    FONTS.with(|f| f.layout(words, &Style { weight, ..Style::new(size) }, Some(room)).lines.len())
+    Style { weight, ..Style::new(size) }
+}
+
+pub fn heading(words: &str) -> f32 {
+    let (size, weight) = sheet().heading;
+    width(words, &Style { weight, ..Style::new(size) })
+}
+
+pub fn text_tall(words: &str, room: f32) -> f32 {
+    FONTS.with(|f| f.layout(words, &plain(), Some(room)).height.ceil())
+}
+
+pub fn note_tall(words: &str, room: f32) -> f32 {
+    FONTS.with(|f| f.layout(words, &quiet(), Some(room)).height.ceil())
+}
+
+pub fn note_lines(words: &str, room: f32) -> usize {
+    FONTS.with(|f| f.layout(words, &quiet(), Some(room)).lines.len())
 }
 
 pub type Stamp = ((String, u64), u64);

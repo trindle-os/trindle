@@ -1,5 +1,4 @@
-//! Installed applications from .desktop files, searched in XDG order so user
-//! entries (including Hidden=true) override system ones.
+//! Installed applications from .desktop files, searched in XDG order so user entries (including Hidden=true) override system ones.
 
 use crate::toolkit::t;
 use std::collections::{HashMap, HashSet};
@@ -31,7 +30,6 @@ pub fn app_dirs() -> Vec<PathBuf> {
         h.join(".local/share/flatpak/exports/share/applications"),
         PathBuf::from("/var/lib/flatpak/exports/share/applications"),
         PathBuf::from("/usr/local/share/applications"),
-
         PathBuf::from("/usr/share/trindle/applications"),
         PathBuf::from("/usr/share/applications"),
     ]
@@ -72,30 +70,21 @@ fn walk(base: &Path, dir: &Path, out: &mut Vec<(String, PathBuf)>) {
     }
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Default)]
 pub struct Entry {
     pub id: String,
     pub name: String,
-
     pub icon: Option<String>,
     pub exec: String,
     pub try_exec: Option<String>,
     pub wm_class: String,
-
     pub program: String,
-
     pub kinds: Vec<String>,
-
     pub path: PathBuf,
-
     pub category: &'static str,
-
     pub keywords: Vec<String>,
-
     pub flatpak: Option<String>,
-
     pub appimage: Option<String>,
-
     pub terminal: bool,
 }
 
@@ -176,18 +165,13 @@ pub(super) fn on_path(program: &str) -> bool {
 }
 
 const FAR_GRACE: std::time::Duration = std::time::Duration::from_millis(40);
-
 const FAR_FRESH: std::time::Duration = std::time::Duration::from_secs(2);
-
 const FAR_SHY: std::time::Duration = std::time::Duration::from_secs(10);
-
 static FAR_LOOKS: super::run::Slots = super::run::Slots::new(8);
 
 #[derive(Clone, Copy)]
 enum Far {
-
     Out,
-
     Seen(bool, std::time::Instant),
 }
 
@@ -221,7 +205,6 @@ fn far_there(path: &Path, grace: std::time::Duration, look: fn(&Path) -> bool) -
         let there = look(&at);
         let Ok(mut fars) = self::fars().lock() else { return };
         fars.known.insert(at, Far::Seen(there, Instant::now()));
-
         if back.send(there).is_err() && there {
             fars.tell.retain(|tell| tell.send(()));
         }
@@ -237,7 +220,6 @@ fn far_there(path: &Path, grace: std::time::Duration, look: fn(&Path) -> bool) -
     if let Some(there) = heard {
         return there;
     }
-
     let Ok(mut fars) = self::fars().lock() else { return false };
     if let Some(Far::Seen(there, _)) = fars.known.get(path) {
         return *there;
@@ -246,12 +228,25 @@ fn far_there(path: &Path, grace: std::time::Duration, look: fn(&Path) -> bool) -
     false
 }
 
-fn entry_from(id: &str, file_path: &Path, file: &super::keyfile::KeyFile, langs: &[String], desktops: &[String],
-              found: impl Fn(&str) -> bool) -> Option<Entry> {
+pub(super) fn entry_from(id: &str, file_path: &Path, file: &super::keyfile::KeyFile, langs: &[String], desktops: &[String],
+                   found: impl Fn(&str) -> bool, openers: bool) -> Option<Entry> {
+    let opens_a_kind = || file.list("Desktop Entry", "MimeType").is_some_and(|k| !k.is_empty());
+    if no_display(file) && !(openers && opens_a_kind()) {
+        return None;
+    }
+    entry_of(id, file_path, file, langs, desktops, found)
+}
+
+fn no_display(file: &super::keyfile::KeyFile) -> bool {
+    file.string("Desktop Entry", "NoDisplay").is_some_and(|v| v == "true")
+}
+
+fn entry_of(id: &str, file_path: &Path, file: &super::keyfile::KeyFile, langs: &[String], desktops: &[String],
+            found: impl Fn(&str) -> bool) -> Option<Entry> {
     const GROUP: &str = "Desktop Entry";
     let get = |key: &str| file.string(GROUP, key);
     let yes = |key: &str| get(key).is_some_and(|v| v == "true");
-    if get("Type").as_deref() != Some("Application") || yes("Hidden") || yes("NoDisplay") {
+    if get("Type").as_deref() != Some("Application") || yes("Hidden") {
         return None;
     }
     let listed = |key: &str| file.list(GROUP, key).map(|l| l.iter().any(|d| desktops.iter().any(|x| x.eq_ignore_ascii_case(d))));
@@ -291,11 +286,32 @@ fn entry_from(id: &str, file_path: &Path, file: &super::keyfile::KeyFile, langs:
 }
 
 pub fn entries() -> Vec<Entry> {
-    let langs = languages();
-    let desktops = current_desktops();
+    load(false)
+}
+
+pub fn entries_with_openers() -> Vec<Entry> {
+    load(true)
+}
+
+fn load(openers: bool) -> Vec<Entry> {
+    let (langs, desktops) = (languages(), current_desktops());
+    read_launchers(app_dirs(), |id, path, file| entry_from(id, path, file, &langs, &desktops, on_path, openers))
+}
+
+fn kept_launchers() -> &'static [Entry] {
+    static KEPT: std::sync::OnceLock<Vec<Entry>> = std::sync::OnceLock::new();
+    KEPT.get_or_init(|| {
+        let (langs, desktops) = (languages(), current_desktops());
+        read_launchers(kept_dirs(), |id, path, file| {
+            no_display(file).then(|| entry_of(id, path, file, &langs, &desktops, on_path)).flatten()
+        })
+    })
+}
+
+fn read_launchers(dirs: Vec<PathBuf>, read: impl Fn(&str, &Path, &super::keyfile::KeyFile) -> Option<Entry>) -> Vec<Entry> {
     let mut seen = HashSet::new();
     let mut all = Vec::new();
-    for base in app_dirs() {
+    for base in dirs {
         let mut found = Vec::new();
         walk(&base, &base, &mut found);
         for (id, path) in found {
@@ -303,7 +319,7 @@ pub fn entries() -> Vec<Entry> {
                 continue;
             }
             let Ok(file) = super::keyfile::KeyFile::load(&path) else { continue };
-            all.extend(entry_from(&id, &path, &file, &langs, &desktops, on_path));
+            all.extend(read(&id, &path, &file));
         }
     }
     all.sort_by_key(|a| a.name.to_lowercase());
@@ -315,9 +331,7 @@ fn program_from(flatpak: Option<&str>, line: &str) -> String {
         return id.to_lowercase();
     }
     let Some(mut argv) = super::keyfile::command_words(line) else { return String::new() };
-
     if let Some(at) = argv.iter().position(|a| a == "trindle-boxed" || a.ends_with("/trindle-boxed")) {
-
         let skip = if argv.get(at + 1).is_some_and(|a| a == "--loose") { 3 } else { 2 };
         argv.drain(..(at + skip).min(argv.len()));
     }
@@ -328,12 +342,23 @@ fn program_from(flatpak: Option<&str>, line: &str) -> String {
 }
 
 pub fn command_of(file: &super::keyfile::KeyFile, path: &Path) -> Option<(Vec<String>, Option<PathBuf>)> {
-    command_with(file, path, &[])
+    command_with(file, path, &[], None)
 }
 
-fn command_with(file: &super::keyfile::KeyFile, path: &Path, files: &[String]) -> Option<(Vec<String>, Option<PathBuf>)> {
+pub const NEW_WINDOW: &str = "new-window";
+
+fn exec_line(file: &super::keyfile::KeyFile, action: Option<&str>) -> Option<String> {
     const ENTRY: &str = "Desktop Entry";
-    let line = file.string(ENTRY, "Exec")?;
+    match action {
+        None => file.string(ENTRY, "Exec"),
+        Some(a) if file.list(ENTRY, "Actions")?.iter().any(|x| x == a) => file.string(&format!("Desktop Action {a}"), "Exec").filter(|l| !l.trim().is_empty()),
+        Some(_) => None,
+    }
+}
+
+pub(crate) fn command_with(file: &super::keyfile::KeyFile, path: &Path, files: &[String], action: Option<&str>) -> Option<(Vec<String>, Option<PathBuf>)> {
+    const ENTRY: &str = "Desktop Entry";
+    let line = exec_line(file, action)?;
     let link = |f: &String| match is_link(f) {
         true => f.clone(),
         false => crate::session::folders::file_uri(Path::new(f)),
@@ -382,8 +407,20 @@ pub fn launch(app: &Entry, files: &[String]) -> bool {
     launch_with(app, files, None)
 }
 
+pub fn launch_new_window(app: &Entry) -> bool {
+    let offered = !app.exec.is_empty() && super::keyfile::KeyFile::load(&app.path).ok().is_some_and(|f| exec_line(&f, Some(NEW_WINDOW)).is_some());
+    match offered {
+        true => launch_inner(app, &[], None, false, &[], Some(NEW_WINDOW)),
+        false => launch(app, &[]),
+    }
+}
+
 pub fn launch_with(app: &Entry, files: &[String], token: Option<String>) -> bool {
-    launch_inner(app, files, token, false)
+    launch_inner(app, files, token, false, &[], None)
+}
+
+pub fn launch_with_env(app: &Entry, env: &[(String, String)]) -> bool {
+    launch_inner(app, &[], None, false, env, None)
 }
 
 pub fn loose_argv(app: &Entry, argv: &[String]) -> Option<Vec<String>> {
@@ -420,14 +457,24 @@ fn dbus_path(name: &str) -> String {
     format!("/{path}")
 }
 
-fn launch_inner(app: &Entry, files: &[String], token: Option<String>, boxed: bool) -> bool {
+fn started_as(argv: &[String]) -> (std::process::Command, Vec<std::os::fd::OwnedFd>) {
+    started_at(argv, crate::plugins::press_asks::Asking::Person)
+}
+
+fn started_at(argv: &[String], asking: crate::plugins::press_asks::Asking) -> (std::process::Command, Vec<std::os::fd::OwnedFd>) {
+    let mut command = std::process::Command::new(&argv[0]);
+    command.args(&argv[1..]);
+    let file = if argv[0].contains('/') { Some(PathBuf::from(&argv[0])) } else { super::run::find(&argv[0]) };
+    let handed = file.map(|file| super::handed::hand_with(&mut command, &file, &argv[0], asking)).unwrap_or_default();
+    (command, handed)
+}
+
+fn launch_inner(app: &Entry, files: &[String], token: Option<String>, boxed: bool, env: &[(String, String)], action: Option<&str>) -> bool {
     let Ok(file) = super::keyfile::KeyFile::load(&app.path) else { return false };
     if app.exec.is_empty() {
-
         let path = dbus_path(app.key());
         return super::run::spawn(&["busctl", "--user", "call", app.key(), &path, "org.freedesktop.Application", "Activate", "a{sv}", "0"]);
     }
-
     let one_each = ["%f", "%u"].iter().any(|c| app.exec.contains(c)) && files.len() > 1;
     let rounds: Vec<&[String]> = match one_each {
         true => files.chunks(1).collect(),
@@ -435,7 +482,7 @@ fn launch_inner(app: &Entry, files: &[String], token: Option<String>, boxed: boo
     };
     let mut started = false;
     for some in rounds {
-        let Some((mut argv, folder)) = command_with(&file, &app.path, some) else { return false };
+        let Some((mut argv, folder)) = command_with(&file, &app.path, some, action) else { return false };
         if app.terminal {
             if let Some((_, inside)) = terminal_argv(&argv) {
                 argv = inside;
@@ -445,17 +492,16 @@ fn launch_inner(app: &Entry, files: &[String], token: Option<String>, boxed: boo
         if boxed || any_downloaded(some) {
             argv = loose_argv(app, &argv).unwrap_or(argv);
         }
-        let (id, name, desktop) = (app.id.clone(), app.name.clone(), app.path.clone());
+        let (id, name, desktop, env) = (app.id.clone(), app.name.clone(), app.path.clone(), env.to_vec());
         let go = move |token: Option<String>| {
-            let mut command = std::process::Command::new(&argv[0]);
-            command.args(&argv[1..]).stdin(std::process::Stdio::null()).env("GIO_LAUNCHED_DESKTOP_FILE", &desktop);
+            let (mut command, _handed) = started_as(&argv);
+            command.stdin(std::process::Stdio::null()).env("GIO_LAUNCHED_DESKTOP_FILE", &desktop).envs(env.iter().map(|(k, v)| (k, v)));
             if let Some(folder) = folder {
                 command.current_dir(folder);
             }
             if let Some(token) = token {
                 command.env("XDG_ACTIVATION_TOKEN", token);
             }
-
             super::run::child(command, move |status| crate::common::crash::app_ended(&id, &name, status));
         };
         match token.clone() {
@@ -469,7 +515,6 @@ fn launch_inner(app: &Entry, files: &[String], token: Option<String>, boxed: boo
 
 pub fn watch(events: &crate::toolkit::event::Loop, changed: impl Fn() + 'static) {
     let changed = std::rc::Rc::new(changed);
-
     let found = changed.clone();
     let tell = events.post(move |()| found());
     if let Ok(mut fars) = fars().lock() {
@@ -493,39 +538,69 @@ pub fn watch(events: &crate::toolkit::event::Loop, changed: impl Fn() + 'static)
         }
     };
     cover();
-    let pending = std::rc::Rc::new(std::cell::Cell::new(false));
+    let burst = std::rc::Rc::new(std::cell::Cell::new(None::<Burst>));
+    let fire: std::rc::Rc<dyn Fn()> = std::rc::Rc::new(move || {
+        cover();
+        changed();
+    });
     let lp = events.clone();
     let fd = watch.borrow().fd();
     events.watch(fd, move |hung_up| {
         if hung_up {
             return crate::toolkit::event::Flow::Stop;
         }
-        if watch.borrow().changed().is_empty() || pending.replace(true) {
+        if watch.borrow().changed().is_empty() {
             return crate::toolkit::event::Flow::Continue;
         }
-        let (pending, changed, cover) = (pending.clone(), changed.clone(), cover.clone());
-        lp.after(std::time::Duration::from_millis(500), move || {
-            pending.set(false);
-            cover();
-            changed();
-        });
+        let now = std::time::Instant::now();
+        match burst.get() {
+            Some(b) => burst.set(Some(Burst { last: now, ..b })),
+            None => {
+                burst.set(Some(Burst { first: now, last: now }));
+                when_quiet(&lp, QUIET, burst.clone(), fire.clone());
+            }
+        }
         crate::toolkit::event::Flow::Continue
     });
 }
 
+const QUIET: std::time::Duration = std::time::Duration::from_millis(500);
+const MOST_HELD: std::time::Duration = std::time::Duration::from_secs(10);
+
+#[derive(Clone, Copy)]
+struct Burst {
+    first: std::time::Instant,
+    last: std::time::Instant,
+}
+
+impl Burst {
+    fn left(self, now: std::time::Instant) -> std::time::Duration {
+        let quiet = (self.last + QUIET).saturating_duration_since(now);
+        quiet.min((self.first + MOST_HELD).saturating_duration_since(now))
+    }
+}
+
+fn when_quiet(lp: &crate::toolkit::event::Loop, wait: std::time::Duration, burst: std::rc::Rc<std::cell::Cell<Option<Burst>>>, fire: std::rc::Rc<dyn Fn()>) {
+    let next = lp.clone();
+    lp.after(wait, move || {
+        let Some(b) = burst.get() else { return };
+        let left = b.left(std::time::Instant::now());
+        if !left.is_zero() {
+            return when_quiet(&next, left, burst, fire);
+        }
+        burst.set(None);
+        fire();
+    });
+}
+
 pub struct Own {
-
     pub key: &'static str,
-
     pub desktop: &'static [&'static str],
-
     pub window: &'static [&'static str],
-
     pub command: &'static [&'static str],
 }
 
 impl Own {
-
     pub fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
         self.desktop.iter().chain(self.window).chain(self.command).copied()
     }
@@ -646,9 +721,49 @@ fn best_tier(apps: &[Entry], wanted: &str) -> Option<usize> {
 pub fn with_existing_icons(mut list: Vec<Entry>) -> Vec<Entry> {
     let icons = shared_icons();
     for a in &mut list {
-        a.icon = Some(a.icon_that_exists(|n| icons.find(n, 32, 1).is_some()));
+        a.icon = Some(a.icon_that_exists(|n| shows(&icons, n, 32, 1)));
     }
     list
+}
+
+type Shown = (Option<PathBuf>, String, Option<(std::time::SystemTime, u64)>, u32, u32);
+
+thread_local! {
+    static BLANK: std::cell::RefCell<HashMap<Shown, bool>> = std::cell::RefCell::new(HashMap::new());
+}
+
+pub fn shows(icons: &crate::toolkit::icon::Icons, name: &str, size: u32, scale: u32) -> bool {
+    shows_by(name, size, scale, || icons.find(name, size, scale), || icons.get(name, size, scale, crate::toolkit::colour::Colour::rgb(0.0, 0.0, 0.0)))
+}
+
+fn shows_by(name: &str, size: u32, scale: u32, find: impl FnOnce() -> Option<PathBuf>, get: impl FnOnce() -> Option<std::rc::Rc<tiny_skia::Pixmap>>) -> bool {
+    let file = if name.starts_with('/') {
+        let Ok(m) = std::fs::metadata(name) else { return false };
+        Some((m.modified().unwrap_or(std::time::UNIX_EPOCH), m.len()))
+    } else {
+        None
+    };
+    let found = find();
+    let key = (found.clone(), name.to_string(), file, size, scale);
+    if let Some(seen) = BLANK.with_borrow(|b| b.get(&key).copied()) {
+        return seen;
+    }
+    let Some(px) = get() else {
+        return file.is_some() && !crate::common::files::own_place(std::path::Path::new(name));
+    };
+    let seen = !trindle_toolkit::icon::is_blank(&px) && !found.as_deref().is_some_and(super::blank_icon::is_old_letter_badge);
+    BLANK.with_borrow_mut(|b| {
+        if b.len() >= 4096 {
+            b.clear();
+        }
+        b.insert(key, seen);
+    });
+    seen
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn draw_first(icons: &crate::toolkit::icon::Icons, canvas: &mut tiny_skia::PixmapMut, names: &[String], x: i32, y: i32, size: u32, scale: u32, ink: crate::toolkit::colour::Colour) -> bool {
+    names.iter().any(|n| shows(icons, n, size, scale) && icons.draw(canvas, n, x, y, size, scale, ink).is_some())
 }
 
 thread_local! {
@@ -673,13 +788,39 @@ pub fn find_for_window<'a>(apps: &'a [Entry], app_id: &str) -> Option<&'a Entry>
     apps.iter().find(|a| tier(a, &wanted) == Some(best))
 }
 
+pub fn kept_for_window(app_id: &str) -> Option<&'static Entry> {
+    let wanted = window_name(app_id);
+    let own = own_windows().iter().find(|e| e.wm_class == wanted);
+    own.or_else(|| find_for_window(kept_launchers(), app_id))
+}
+
+fn own_windows() -> &'static [Entry] {
+    static OWN_WINDOWS: std::sync::OnceLock<Vec<Entry>> = std::sync::OnceLock::new();
+    OWN_WINDOWS.get_or_init(|| {
+        [
+            ("org.trindle.filechooser", t!("screenshot-chooser-files"), "system-file-manager"),
+            ("org.trindle.portal", t!("settings-permissions-title"), "preferences-system-privacy"),
+            ("trindle-keyring", t!("keyring-password"), "security-high"),
+            ("trindle-mcp", t!("mcp-title-ask"), "preferences-system"),
+            ("trindle-pin", t!("plugins-pin-title"), "security-high"),
+            ("trindle-float-ask", t!("settings-plugins-title"), "preferences-system"),
+        ]
+        .into_iter()
+        .map(|(window, name, icon)| Entry {
+            id: format!("{window}.desktop"), name: name.into(), icon: Some(icon.into()), wm_class: window.into(),
+            category: "system", ..Entry::default()
+        })
+        .collect()
+    })
+}
+
 pub fn window_icons(app: Option<&Entry>, app_id: &str) -> Vec<String> {
     app.map(Entry::icons).unwrap_or_else(|| vec![generic_icon_for(app_id, app_id)])
 }
 
 pub fn window_icon(app: Option<&Entry>, app_id: &str) -> String {
     match app {
-        Some(a) => { let icons = shared_icons(); a.icon_that_exists(|n| icons.find(n, 32, 1).is_some()) }
+        Some(a) => { let icons = shared_icons(); a.icon_that_exists(|n| shows(&icons, n, 32, 1)) }
         None => generic_icon_for(app_id, app_id),
     }
 }
@@ -690,7 +831,7 @@ pub fn owns(apps: &[Entry], app: &Entry, app_id: &str) -> bool {
 }
 
 pub fn opener_for(kind: &str) -> Option<Entry> {
-    chosen_of(&entries(), kind)
+    chosen_of(&entries_with_openers(), kind)
 }
 
 pub fn start_file(path: &Path) -> Result<(), String> {
@@ -698,18 +839,34 @@ pub fn start_file(path: &Path) -> Result<(), String> {
 }
 
 pub fn start_file_saying(path: &Path, stderr: std::process::Stdio) -> Result<(), String> {
+    let mut child = start_file_child(path, stderr)?;
+    std::thread::spawn(move || child.wait());
+    Ok(())
+}
+
+pub fn start_file_child(path: &Path, stderr: std::process::Stdio) -> Result<std::process::Child, String> {
+    let (mut command, _handed) = file_command(path)?;
+    command.stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(stderr);
+    command.spawn().map_err(|e| t!("common-app-not-started", program = &command.get_program().to_string_lossy().into_owned(), error = e.to_string()).to_string())
+}
+
+fn file_command(path: &Path) -> Result<(std::process::Command, Vec<std::os::fd::OwnedFd>), String> {
     let file = super::keyfile::KeyFile::load(path).map_err(|e| e.to_string())?;
     let (argv, folder) = command_of(&file, path).ok_or(t!("common-app-no-command"))?;
     let argv = with_own_x11(argv);
-    let mut command = std::process::Command::new(&argv[0]);
-    command.args(&argv[1..]).stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null()).stderr(stderr);
+    let by_name: Vec<String> = argv.iter().enumerate()
+        .map(|(i, w)| if i == 0 { Path::new(w).file_name().map_or_else(|| w.clone(), |n| n.to_string_lossy().into_owned()) } else { w.clone() }).collect();
+    let (mut command, handed) = if super::handed::startable(&by_name) {
+        started_at(&argv, crate::plugins::press_asks::Asking::Program)
+    } else {
+        let mut command = std::process::Command::new(&argv[0]);
+        command.args(&argv[1..]);
+        (command, Vec::new())
+    };
     if let Some(folder) = folder {
         command.current_dir(folder);
     }
-    let mut child = command.spawn().map_err(|e| t!("common-app-not-started", program = &argv[0], error = e.to_string()).to_string())?;
-    std::thread::spawn(move || child.wait());
-    Ok(())
+    Ok((command, handed))
 }
 
 pub fn opens(app: &Entry, kind: &str) -> bool {
@@ -750,16 +907,29 @@ fn lists_in(dirs: &[PathBuf], desktops: &[String]) -> Vec<PathBuf> {
 }
 
 pub fn chosen_of(all: &[Entry], kind: &str) -> Option<Entry> {
-    let found = |id: &str| all.iter().find(|a| a.id == id && opens(a, kind)).cloned();
-    for list in mimeapps_lists() {
-        let file = super::keyfile::KeyFile::load_or_empty(&list);
-        for group in ["Default Applications", "Added Associations"] {
-            if let Some(app) = file.list(group, kind).unwrap_or_default().iter().find_map(|id| found(id)) {
-                return Some(app);
-            }
+    chosen_in(&mimeapps_lists(), all, kind)
+}
+
+pub fn kept_opener(all: &[Entry], kind: &str) -> Option<Entry> {
+    let files: Vec<_> = mimeapps_lists().iter().map(|l| super::keyfile::KeyFile::load_or_empty(l)).collect();
+    listed(&files, "Default Applications", all, kind)
+}
+
+fn listed(files: &[super::keyfile::KeyFile], group: &str, all: &[Entry], kind: &str) -> Option<Entry> {
+    let found = |id: &String| all.iter().find(|a| a.id == *id && opens(a, kind)).cloned();
+    files.iter().find_map(|file| file.list(group, kind).unwrap_or_default().iter().find_map(found))
+}
+
+fn chosen_in(lists: &[PathBuf], all: &[Entry], kind: &str) -> Option<Entry> {
+    let files: Vec<_> = lists.iter().map(|l| super::keyfile::KeyFile::load_or_empty(l)).collect();
+    for group in ["Default Applications", "Added Associations"] {
+        if let Some(app) = listed(&files, group, all, kind) {
+            return Some(app);
         }
     }
-    openers_of(all, kind).into_iter().next()
+    let mut any = openers_of(all, kind);
+    any.sort_by_key(|a| own(a.key()).is_none());
+    any.into_iter().next()
 }
 
 pub fn choose_opener(id: &str, kinds: &[&str]) -> Result<(), String> {
@@ -777,7 +947,6 @@ pub(crate) fn choose_opener_in(path: &std::path::Path, id: &str, kinds: &[&str])
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-
     super::files::write_text(path, &file.text()).map_err(|e| e.to_string())
 }
 
@@ -820,7 +989,7 @@ fn chosen_terminal(found: &[Entry], lists: &[String]) -> Option<Entry> {
 pub fn terminal_argv(command: &[String]) -> Option<(Entry, Vec<String>)> {
     let term = default_terminal(&entries())?;
     let file = super::keyfile::KeyFile::load(&term.path).ok()?;
-    let (argv, _) = command_with(&file, &term.path, &[])?;
+    let (argv, _) = command_with(&file, &term.path, &[], None)?;
     Some((term, with_command(argv, &file, command)))
 }
 
@@ -848,6 +1017,50 @@ pub fn start_terminal(folder: Option<&Path>, command: &[String]) -> bool {
         super::run::child(command, move |status| crate::common::crash::app_ended(&id, &name, status));
     });
     true
+}
+
+pub const TERMINAL_EXEC: &str = "xdg-terminal-exec";
+
+fn terminal_exec_asked(args: &[String]) -> (Option<PathBuf>, &[String]) {
+    let mut folder = None;
+    let mut rest = args;
+    while let Some((first, after)) = rest.split_first() {
+        if first == "--" {
+            rest = after;
+            break;
+        }
+        if !first.starts_with("--") {
+            break;
+        }
+        if let Some(dir) = first.strip_prefix("--dir=").filter(|d| !d.is_empty()) {
+            folder = Some(PathBuf::from(dir));
+        }
+        rest = after;
+    }
+    if rest.first().is_some_and(|a| a == "-e") {
+        rest = &rest[1..];
+    }
+    (folder, rest)
+}
+
+pub fn terminal_exec(args: &[String]) -> i32 {
+    let (folder, command) = terminal_exec_asked(args);
+    let folder = folder.filter(|f| f.is_dir());
+    if start_terminal(folder.as_deref(), command) {
+        return 0;
+    }
+    eprintln!("{TERMINAL_EXEC}: no terminal is installed");
+    1
+}
+
+#[cfg(not(test))]
+fn kept_dirs() -> Vec<PathBuf> {
+    app_dirs()
+}
+
+#[cfg(test)]
+fn kept_dirs() -> Vec<PathBuf> {
+    vec![Path::new(env!("CARGO_MANIFEST_DIR")).join("share/applications")]
 }
 
 #[cfg(test)]

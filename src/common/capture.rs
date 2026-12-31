@@ -1,6 +1,4 @@
-//! Photographs of the screen, asked of Trindle's compositor over
-//! ext-image-copy-capture. Screenshots and the
-//! magnifier come here, so no outside program is needed.
+//! Photographs of the screen, asked of Trindle's compositor over ext-image-copy-capture.
 
 use crate::toolkit::t;
 use std::path::Path;
@@ -58,7 +56,6 @@ pub struct Picture {
 }
 
 impl Picture {
-
     pub fn save_png(&self, path: &Path) -> Result<(), String> {
         let (w, h) = (self.width as u32, self.height as u32);
         let mut rgba = Vec::with_capacity(self.width as usize * self.height as usize * 4);
@@ -78,7 +75,6 @@ impl Picture {
 }
 
 impl Picture {
-
     pub fn rgba_at(&self, x: i32, y: i32) -> Option<[u8; 4]> {
         if x < 0 || y < 0 || x >= self.width || y >= self.height {
             return None;
@@ -91,7 +87,6 @@ impl Picture {
 
 fn unpremultiplied(px: [u8; 4]) -> [u8; 4] {
     let a = u32::from(px[3]);
-
     let c = |x: u8| -> u8 { (u32::from(x) * 255 + a / 2).checked_div(a).map_or(0, |v| v.min(255) as u8) };
     [c(px[0]), c(px[1]), c(px[2]), px[3]]
 }
@@ -123,7 +118,6 @@ struct Desk {
 }
 
 impl Desk {
-
     fn open(conn: &Connection) -> Result<Desk, String> {
         let (globals, mut queue) = registry_queue_init::<State>(conn).map_err(|e| e.to_string())?;
         let qh = queue.handle();
@@ -134,7 +128,7 @@ impl Desk {
             .bind(&qh, 1..=1, ())
             .map_err(|_| t!("common-shot-cannot").to_string())?;
         let shm: wl_shm::WlShm = globals.bind(&qh, 1..=1, ()).map_err(|e| e.to_string())?;
-
+        // position and scale wl_output gives are used instead.
         let places: Option<ZxdgOutputManagerV1> = globals.bind(&qh, 1..=3, ()).ok();
         let mut state = State { shm, displays: Vec::new(), shots: Vec::new() };
         for g in globals.contents().clone_list() {
@@ -216,7 +210,6 @@ fn upright(shot: &Shot) -> Option<Upright> {
     let mut data = Vec::with_capacity(w * h * 4);
     for row in bytes.chunks_exact(stride).take(h) {
         for px in row[..w * 4].chunks_exact(4) {
-
             data.extend_from_slice(&[px[2], px[1], px[0], 255]);
         }
     }
@@ -235,14 +228,12 @@ fn lay_out(area: Area, parts: Vec<(Area, Upright)>) -> Result<Picture, String> {
         let source = IntSize::from_wh(u.width as u32, u.height as u32)
             .and_then(|size| Pixmap::from_vec(u.data, size))
             .ok_or(t!("common-shot-no-size"))?;
-
         let (x, y) = (((b.x - area.x) as f64 * scale).trunc(), ((b.y - area.y) as f64 * scale).trunc());
         let (w, h) = (b.width as f64 * scale, b.height as f64 * scale);
         let mut clip = Mask::new(width as u32, height as u32).ok_or(t!("common-shot-too-big"))?;
         if let Some(rect) = Rect::from_xywh(x as f32, y as f32, w as f32, h as f32) {
             clip.fill_path(&PathBuilder::from_rect(rect), FillRule::Winding, false, tiny_skia::Transform::identity());
         }
-
         let k = (w / u.width as f64) as f32;
         let place = tiny_skia::Transform::from_scale(k, k).post_translate(x as f32, y as f32);
         let paint = PixmapPaint { blend_mode: tiny_skia::BlendMode::Source, quality: FilterQuality::Bilinear, ..PixmapPaint::default() };
@@ -255,12 +246,10 @@ fn lay_out(area: Area, parts: Vec<(Area, Upright)>) -> Result<Picture, String> {
 
 struct Display {
     output: WlOutput,
-
     position: (i32, i32),
     pixels: (i32, i32),
     scale: i32,
     transform: Transform,
-
     place: Option<(i32, i32)>,
     size: Option<(i32, i32)>,
 }
@@ -295,7 +284,6 @@ struct Offer {
 struct Shot {
     display: usize,
     session: Option<ExtImageCopyCaptureSessionV1>,
-
     size: Option<(u32, u32)>,
     readable: bool,
     offer: Option<Offer>,
@@ -312,7 +300,6 @@ struct State {
 }
 
 impl State {
-
     fn ask(&mut self, index: usize, qh: &QueueHandle<Self>) {
         let Some(shot) = self.shots.get_mut(index) else { return };
         if shot.frame.is_some() || shot.outcome.is_some() {
@@ -451,7 +438,6 @@ mod tests {
     #[test]
     fn two_displays_meet_at_the_sharpest_scale() {
         let solid = |w: i32, h: i32, rgb: [u8; 3]| Upright { width: w, height: h, data: (0..w * h).flat_map(|_| [rgb[0], rgb[1], rgb[2], 255]).collect() };
-
         let parts = vec![
             (Area { x: 0, y: 0, width: 4, height: 2 }, solid(4, 2, [255, 0, 0])),
             (Area { x: 4, y: 0, width: 4, height: 2 }, solid(8, 4, [0, 0, 255])),
@@ -467,7 +453,6 @@ mod tests {
 
     #[test]
     fn a_filled_buffer_is_read_blue_first_and_made_solid() {
-
         let mut memory = Memory::new(c"trindle-capture-test", 12).unwrap();
         memory.bytes_mut().copy_from_slice(&[10, 20, 30, 7, 40, 50, 60, 0, 0, 0, 0, 0]);
         let shot = Shot { offer: Some(Offer { width: 2, height: 1, stride: 12 }), memory: Some(memory), ..Shot::default() };

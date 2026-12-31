@@ -1,8 +1,4 @@
-//! What whoever held the screens before (the login screen, the turning mark
-//! while the computer starts, a text console) left lit. Trindle keeps the
-//! picture on each connected screen, so there is no flash of black, but a
-//! cursor or overlay plane left on, or a pipe still driving a screen that has
-//! gone, can make the driver refuse Trindle's first flips (amdgpu does).
+//! What whoever held the screens before (the login screen, the turning mark while the computer starts, a text console) left lit.
 
 use smithay::{
     backend::drm::DrmDevice,
@@ -41,7 +37,6 @@ pub fn clear(drm: &DrmDevice) -> io::Result<()> {
         req.add_property(*crtc, prop(drm, *crtc, "MODE_ID")?, property::Value::Unknown(0));
         changes = true;
     }
-
     if changes {
         drm.atomic_commit(AtomicCommitFlags::ALLOW_MODESET, req)?;
     }
@@ -65,7 +60,6 @@ fn stale_pipes(drm: &DrmDevice, res: &ResourceHandles) -> (HashSet<crtc::Handle>
         }
     }
     stale.retain(|crtc| !lit.contains(crtc));
-
     for crtc in res.crtcs() {
         if !lit.contains(crtc) && drm.get_crtc(*crtc).is_ok_and(|info| info.mode().is_some()) {
             stale.insert(*crtc);

@@ -16,25 +16,17 @@ store-grid-updates-waiting =
 store-grid-home-line = { $apps } untuk dipilih di Flathub; { $more }.
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = semua milik Anda sudah terbaru
+store-grid-home-uptodate = semua sudah terbaru
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = Tidak ada aplikasi yang cocok dengan “{ $text }”.
+store-grid-none-found = Tidak ada aplikasi yang cocok dengan “{ $text }”
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = Belum ada aplikasi di sini.
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = Coba kata yang lebih pendek, atau pilih kategori di sebelah kiri.
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = Cari berdasarkan nama di atas, atau pilih kategori lain di sebelah kiri.
+store-grid-none-here = Belum ada aplikasi di daftar
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = Menampilkan { $shown } dari { $apps }.
+store-grid-showing = Menampilkan { $shown } dari { $apps }
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = Tampilkan { $next } lagi
@@ -46,19 +38,7 @@ store-wait-fetching = Mengambil daftar aplikasi dari Flathub. Pertama kali memak
 store-wait-no-reach = Apps tidak dapat menjangkau Flathub.
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = Komputer ini tidak terhubung ke internet. Apps akan mencoba lagi saat sudah terhubung.
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = Aplikasi yang dapat dipilih berasal dari Flathub, lewat internet.
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } dan pengaturan aplikasi, di sebelah kiri, tetap berfungsi tanpanya.
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } dan pengaturan aplikasi, di sebelah kiri, tetap berfungsi tanpa Flathub.
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } dan pengaturan aplikasi, di sebelah kiri, tetap berfungsi tanpa internet.
+store-wait-offline = Tidak terhubung ke internet. Daftar diambil lagi setelah terhubung.
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = Coba lagi
@@ -71,9 +51,6 @@ store-no-browser = Tidak ada peramban web untuk membuka { $url }. Pasang satu da
 
 # Said in the card or under the title while the lists are being read.
 store-looking = Mencari…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = Sekarang ada di Terpasang dan di ring
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = Dihapus
@@ -103,7 +80,7 @@ store-tab-deb-files = Berkas deb
 store-tab-plugins = Plugin
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = Belum ada yang terpasang. Anda akan menemukan aplikasi untuk dicoba di Temukan.
+store-installed-nothing = Belum ada yang terpasang. Cari aplikasi di Temukan.
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -220,9 +197,6 @@ store-installed-search = Cari yang terpasang
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = AppImage tidak dapat ditambahkan.
 
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = Semua yang Anda pasang muncul di sini: aplikasi dari Temukan atau GitHub, AppImage, program dari berkas .deb, dan plugin.
-
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = Tidak ada yang terpasang yang cocok dengan “{ $find }”.
 
@@ -264,16 +238,16 @@ store-add-no-chooser = Trindle tidak dapat membuka pemilih berkas.
 store-add-adding = Menambahkan…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } sudah terpasang. Anda akan menemukannya di Terpasang.
+store-add-already = { $name } sudah terpasang. Temukan di Terpasang.
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = Sudah ditambahkan. Sekarang ada di daftar Anda.
+store-add-in-ring = Ditambahkan ke daftar.
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = Itu bukan referensi Flatpak yang dapat dipakai komputer ini.
+store-add-bad-ref = Itu bukan referensi Flatpak yang dapat dipakai komputer.
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } terpasang.
+store-add-installed-ref = { $name } terpasang
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak tidak dapat memasangnya.
@@ -283,6 +257,18 @@ store-add-ref-failed = Trindle tidak dapat memasang { $name }. { $why }
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = Mengganti…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Dibuat untuk komputer Intel atau AMD, bukan komputer ini.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = Dibuat untuk komputer ARM, bukan komputer ini.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = Dibuat untuk komputer 32-bit, bukan komputer ini.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = Dibuat untuk jenis komputer lain.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = Bukan AppImage.
+store-add-link = Tautan tidak dibuka. Pilih AppImage-nya langsung.
+store-add-unreadable = Berkas tidak dapat dibaca.
 
 # Heading of the question when an AppImage has the name of one already there.
 # SAFETY: needs a human review before it ships
@@ -295,8 +281,7 @@ store-replace-new = Yang baru
 store-replace-old = Yang sudah ada
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = Lewati dan pertahankan yang lama
+store-replace-skip = Pertahankan yang lama
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -304,7 +289,7 @@ store-replace-do = Ganti
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = Hapus { $name }?
+store-flatpak-ask-head = Copot pemasangan { $name }?
 
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = Data tersimpannya memakai { $size }.
@@ -321,14 +306,12 @@ store-flatpak-ask-undone = Data yang dihapus tidak dapat dikembalikan.
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = Hapus tetapi simpan data
+store-flatpak-keep = Copot pemasangan tetapi simpan data
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = Hapus dan hapus datanya
+store-flatpak-wipe = Copot pemasangan beserta data
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
 store-flatpak-data-only = Hapus datanya saja
 
 # Why Delete its data only is greyed.
@@ -339,7 +322,7 @@ store-flatpak-data-only-none = Tidak ada data tersimpan untuk dihapus.
 store-flatpak-cancel = Batal
 
 # Said under the card or the row once only the data has been deleted.
-store-flatpak-data-gone = Data tersimpannya sudah hilang.
+store-flatpak-data-gone = Data tersimpan dihapus
 
 # Words while only the data is being deleted.
 store-flatpak-data-going = Menghapus data tersimpannya…
@@ -348,31 +331,25 @@ store-flatpak-data-going = Menghapus data tersimpannya…
 store-job-no-reason = Tidak selesai. Tidak ada alasan yang diberikan.
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = Tampilkan letak masalahnya
+store-show-behind = Tampilkan masalah
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = Cari aplikasi (tekan Enter untuk mencari di GitHub juga)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle tidak dapat mencari di GitHub tanpa koneksi internet.
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = Di AppImageHub ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle tidak dapat mencari di GitHub karena komputer ini tidak terhubung ke internet.
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = Memeriksa GitHub…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = Tidak ada lagi di GitHub.
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
        *[other] Mencari berkas AppImage dan Flatpak di { $n } proyek…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = Tidak ada hasil di GitHub yang punya berkas AppImage atau Flatpak untuk komputer ini.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = Tidak ada hasil di GitHub yang punya berkas AppImage atau Flatpak untuk komputer.
 
 # Heading of the card of matches from GitHub.
 store-gh-on = Di GitHub
@@ -380,18 +357,15 @@ store-gh-on = Di GitHub
 # Heading of the card that holds the search box.
 store-gh-search-card = Cari di GitHub
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = Aplikasi di GitHub, sebagai berkas AppImage atau Flatpak. Tidak ada yang memeriksanya, jadi pasang hanya dari orang yang Anda percaya.
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = GitHub tidak dapat dicari selama komputer ini tidak terhubung ke internet.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = GitHub tidak dapat dicari tanpa koneksi internet.
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak dan AppImage
 
 # Tip of the round button that shows or hides a project's files.
-store-gh-see-files = Lihat berkasnya
+store-gh-see-files = Lihat berkas
 
 # Button that installs a GitHub project or file.
 # SAFETY: needs a human review before it ships
@@ -412,12 +386,7 @@ store-gh-key = Kunci GitHub
 store-gh-key-stored = Kunci GitHub tersimpan
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = Anda hampir pasti tidak memerlukannya. Tanpa kunci, GitHub mengizinkan 60 permintaan per jam dari komputer ini. Dengan kunci, 5.000. Kunci hanya menaikkan batas itu. Kunci dipakai untuk melihat berkas publik dan tidak lebih. Kunci tidak memberi Trindle jalan masuk ke akun Anda, dan Anda tidak mencentang izin apa pun saat membuatnya. Kunci disimpan di komputer ini, di gantungan kunci Anda, dan hanya dikirim ke GitHub.
-
-# In the GitHub key's box: how to make a key.
-# SAFETY: needs a human review before it ships
-store-gh-key-how = Buat kunci di GitHub, beri nama apa saja, dan biarkan semua izin apa adanya. Tekan Generate token, lalu tempel yang ditampilkan di sini.
+store-gh-key-words = Kunci hampir pasti tidak diperlukan. Tanpa kunci, GitHub mengizinkan 60 permintaan per jam dari komputer. Dengan kunci, 5.000. Kunci hanya dipakai untuk melihat berkas publik, dan tidak memberi Trindle jalan masuk ke akun GitHub. Kunci disimpan di gantungan kunci dan hanya dikirim ke GitHub.
 
 # Red words under the GitHub key's box when the key could not be removed.
 store-gh-key-not-removed = Tidak berhasil dihapus: { $why }
@@ -429,28 +398,22 @@ store-gh-key-not-kept = Tidak berhasil disimpan: { $why }
 store-gh-key-keep-empty = Kosongkan untuk mempertahankannya
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
-store-gh-key-paste = Tempel kuncinya
+store-gh-key-paste = Tempel kunci
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
-store-gh-key-remove = Hapus kunci
+store-gh-key-remove = Lepas kunci
 
 # Link in the GitHub key's box to the page where a key is made.
 store-gh-key-make = Buat kunci di GitHub
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = Simpan kunci
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = Tidak ada di rilis terbarunya yang dapat dipasang di komputer ini.
+store-gh-nothing-installs = Tidak ada di rilis terbarunya yang dapat dipasang di komputer.
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = Ditambahkan
-
-# Line under the title of the Move your apps page.
-store-bk-line = Aplikasi dan pengaturan Anda, dalam satu berkas untuk dibawa ke mana saja.
 
 # Heading of the card that makes a backup.
 store-bk-card = Cadangkan
@@ -462,7 +425,7 @@ store-bk-making-tip = Membuat cadangan
 store-bk-make = Buat cadangan
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Tampilkan di Folders
+store-bk-show = Buka folder
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = Aplikasi
@@ -470,7 +433,7 @@ store-bk-apps = Aplikasi
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-       *[other] Daftar { $n } aplikasi Flatpak Anda.
+       *[other] Daftar { $n } aplikasi Flatpak.
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -489,27 +452,25 @@ store-bk-settings = Pengaturan Trindle
 store-bk-now = { $sub } Sekarang { $size }.
 
 # Name of the row that says where the backup goes.
-store-bk-where = Tujuannya
+store-bk-where = Lokasi cadangan
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = Folder beranda Anda, sebagai { $name }
+store-bk-where-sub = Folder beranda, sebagai { $name }
 
 # Heading of the card that puts a backup back.
 store-bk-back-card = Pulihkan cadangan
 
 # Tip of the round button, and name of the row, that choose a backup file.
-# SAFETY: needs a human review before it ships
 store-bk-choose = Pilih berkas cadangan
 
 # Note in the card that puts a backup back.
-# SAFETY: needs a human review before it ships
-store-bk-back-note = Pemulihan memasang aplikasinya dan mengembalikan data serta pengaturannya. Dokumen dan gambar Anda tidak ada di cadangan, jadi salin sendiri.
+store-bk-back-note = Pemulihan memasang aplikasi dan mengembalikan data serta pengaturannya. Dokumen dan gambar tidak ada di cadangan, jadi salin secara terpisah.
 
 # Said while a backup is being made.
-store-bk-making = Mencadangkan. Ini bisa memakan beberapa menit.
+store-bk-making = Mencadangkan. Bisa memakan beberapa menit.
 
 # Said when a backup is made: the file and its size.
-store-bk-made = Cadangannya adalah { $path } ({ $size }). Salin ke flashdisk USB atau penyimpanan awan untuk dibawa.
+store-bk-made = Cadangannya adalah { $path } ({ $size }). Salin ke flashdisk USB atau penyimpanan awan untuk dibawa ke tempat lain.
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = Tidak ada cadangan yang dipilih, karena Trindle tidak dapat tersambung ke pemilih berkas.
@@ -552,8 +513,7 @@ store-src-no-program = { $what }. Sumber ditambahkan, tetapi programnya belum te
 store-src-other-way = { $what }. Dipasang cara lain.
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = Hapus program dan sumbernya
+store-src-remove-both = Lepas beserta sumber
 
 # Link to a maker's page, naming the program.
 store-src-open = Buka { $name }
@@ -585,26 +545,23 @@ store-src-key = Kunci penandatangan
 store-src-program = Program yang dipasang
 
 # Placeholder of the program field.
-store-src-program-hint = opsional
+store-src-program-hint = Opsional
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = Tambah sumber ini
+store-src-add-this = Tambah sumber
 
 # Heading of the card that adds another source.
 # SAFETY: needs a human review before it ships
 store-src-another = Tambah sumber lain
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = Sebuah sumber dapat memasang pembaruan untuk seluruh komputer, jadi tambahkan hanya pembuat yang Anda percaya. Masing-masing meminta kata sandi administrator.
+store-src-another-note = Sebuah sumber dapat memasang pembaruan untuk seluruh komputer, jadi tambahkan hanya pembuat tepercaya. Masing-masing meminta kata sandi administrator.
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = Hapus sumber ini
+store-src-remove-this = Lepas sumber
 
 # Heading of the card of sources already on the computer.
-store-src-already = Sudah ada di komputer ini
+store-src-already = Sudah ada di komputer
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = Kedua alamat harus diawali https://
@@ -621,13 +578,10 @@ store-src-starting = Memulai
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Membuka halaman masuk Tailscale…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = Masuk di halaman yang terbuka. Trindle akan melanjutkan sendiri setelah Anda masuk.
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = Terhubung
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = Tautan ke aplikasinya tidak dienkripsi.
 
@@ -636,12 +590,10 @@ store-bk-http-line = Tautan ke aplikasinya tidak dienkripsi.
 store-bk-http-title = Tidak dienkripsi
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = Koneksi ini tidak dienkripsi. Seseorang dapat melihat apa yang dikirim di tengah jalan, atau menukar cadangan dengan yang lain.
+store-bk-http-card = Koneksi tidak dienkripsi. Seseorang dapat melihat apa yang dikirim di tengah jalan, atau menukar cadangan dengan yang lain.
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = Saya mengerti dan menerima risiko ini
+store-bk-http-tick = Terima risiko
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -655,7 +607,8 @@ store-bk-http-cancel = Batal
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = Data tersimpannya tidak dapat diukur.
 
-store-hub-warning = AppImageHub hanya mendaftar proyek. Tidak ada yang meninjau atau memindainya, dan tidak harus ditandatangani. Trindle menjalankan setiap AppImage di dalam kotak dengan folder home pribadinya sendiri. Awalnya ia dapat memakai internet dan suara, tetapi tidak dapat melihat satu pun berkas Anda.
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub hanya mendaftar proyek. Tidak ada yang meninjau atau memindainya, dan proyek tidak harus ditandatangani. Trindle menjalankan setiap AppImage di dalam kotak dengan folder home pribadinya sendiri. Awalnya AppImage dapat memakai internet, suara, serta folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop. Masing-masing dapat dimatikan di Izin.
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = Asal yang dinyatakan sebuah AppImage hanyalah petunjuk. Trindle tidak memeriksanya.
@@ -664,7 +617,10 @@ store-from-hint = Asal yang dinyatakan sebuah AppImage hanyalah petunjuk. Trindl
 store-from-github = Di GitHub: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = Di GitHub: { $repo }, { $stars } bintang
+store-from-github-stars =
+    { $n ->
+       *[other] Di GitHub: { $repo }, { $stars } bintang
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = Bukan di GitHub. Berasal dari { $site }
@@ -673,7 +629,7 @@ store-from-site = Bukan di GitHub. Berasal dari { $site }
 store-from-unknown = Asal tidak diketahui
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = Buka situsnya
+store-from-site-open = Buka situs web
 
 # When an app was last updated.
 store-age-updated = Terakhir diperbarui: { $date }
@@ -694,15 +650,10 @@ store-age-created-unknown = Dibuat: tidak diketahui
 store-age-not-known = Tidak diketahui
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = Sebelum Anda menambahkan satu
+store-browse-about = Sebelum menambahkan
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-       *[other] { $count } AppImage terdaftar di AppImageHub.
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = Mengambil daftar AppImageHub…
@@ -711,38 +662,31 @@ store-browse-fetching = Mengambil daftar AppImageHub…
 store-browse-failed = Trindle tidak dapat mengambil daftar AppImageHub.
 
 # The same with no internet and no copy kept.
-store-browse-offline = Daftar AppImageHub tidak dapat diambil selama komputer ini tidak terhubung ke internet.
+store-browse-offline = Daftar AppImageHub tidak dapat diambil tanpa koneksi internet.
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub tidak punya satu pun dari ini.
+store-browse-none = Tidak ada AppImage yang terdaftar
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = Menampilkan { $shown } dari { $n }.
+store-browse-showing = Menampilkan { $shown } dari { $n }
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Tambahkan ke aplikasi Trindle
+store-browse-add = Tambahkan ke aplikasi
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = Lihat detail dan berkas
-
-
+store-browse-details = Detail dan berkas
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = pemeriksaan pembaruan mati
 
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = ChatGPT akan kembali setelah OpenAI menandatangani unduhannya.
-
-
+store-chatgpt-returns = ChatGPT kembali setelah OpenAI menandatangani unduhannya.
 
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = { $apps } untuk dipilih di Flathub dan AppImageHub; { $more }.
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = { $apps } untuk dipilih di AppImageHub.
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = Keduanya
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -760,13 +704,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage tidak diperiksa. Tidak ada yang meninjau atau memindainya.
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle menjalankan setiap AppImage di dalam kotak dengan folder home pribadinya sendiri. Pada awalnya ia dapat memakai internet dan suara, tetapi tidak dapat melihat satu pun berkas Anda.
+store-appimage-warn-box = Trindle menjalankan setiap AppImage di dalam kotak dengan folder home pribadinya sendiri. Awalnya AppImage dapat memakai internet, suara, serta folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop. Masing-masing dapat dimatikan di Izin.
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = Jangan tampilkan lagi
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = OK
+store-appimage-warn-ok = Lanjutkan
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = Batal
@@ -777,12 +721,85 @@ store-cli-backed-up = dicadangkan ({ $size })
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = Pengaturan Trindle dikembalikan
 
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak)
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Copot pemasangan Flatpak
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage)
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Menghapus Flatpak, semua aplikasi yang dipasang dengannya, dan data aplikasi itu, untuk semua akun. Tidak dapat dikembalikan.
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = Tidak ada koneksi internet. Flatpak dipasang dari internet.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Aplikasi Flatpak sedang terbuka. Tutup dulu.
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = { $apps } untuk dipilih di Flathub dan Debian; { $more }.
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = { $apps } untuk dipilih di AppImageHub dan Debian; { $more }.
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = { $apps } untuk dipilih di Flathub, AppImageHub, dan Debian; { $more }.
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = { $apps } untuk dipilih di Debian.
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Daftar aplikasi Debian belum ada di komputer. Daftarnya datang saat pemeriksaan pembaruan berikutnya.
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = Semua
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } tidak menjawab
+store-source-fetching = Mengambil hasil
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = Pasang { $name }
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = Copot pemasangan { $name }
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = Copot pemasangan { $name } untuk semua orang
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = Aplikasi itu tidak ada dalam daftar aplikasi Debian.
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Daftar aplikasi Debian belum ada di komputer ini. Periksa pembaruan, lalu coba lagi.
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Server Debian tidak dapat dihubungi. Periksa koneksi internet, lalu coba lagi.
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Tidak dapat mengunduh { $name } dari Debian. Coba lagi dalam beberapa menit.
+store-debian-large = { $name } adalah unduhan besar: { $size }. Pasang lagi untuk mengunduhnya.
+
+
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = Unduhan { $name } terhenti di tengah jalan. Coba lagi.
+
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = Berkas yang diterima untuk { $name } bukan berkas yang benar, jadi tidak ada yang dipasang.
+
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = Ruang di disk tidak cukup untuk { $name }. Kosongkan sebagian ruang, lalu coba lagi.
+store-too-many-installs = Hanya { $most } berkas yang dapat menunggu dipasang sekaligus.

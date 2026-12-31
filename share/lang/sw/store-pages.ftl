@@ -18,25 +18,17 @@ store-grid-updates-waiting =
 store-grid-home-line = { $apps } za kuchagua kwenye Flathub; { $more }.
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = kila kitu chako kimesasishwa
+store-grid-home-uptodate = kila kitu kimesasishwa
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = Hakuna programu zinazolingana na “{ $text }”.
+store-grid-none-found = Hakuna programu zinazolingana na “{ $text }”
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = Hakuna programu hapa bado.
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = Jaribu neno fupi zaidi, au chagua aina upande wa kushoto.
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = Tafuta kwa jina hapo juu, au chagua aina nyingine upande wa kushoto.
+store-grid-none-here = Bado hakuna programu kwenye orodha
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = Inaonyesha { $shown } kati ya { $apps }.
+store-grid-showing = Inaonyesha { $shown } kati ya { $apps }
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = Onyesha { $next } zaidi
@@ -48,19 +40,7 @@ store-wait-fetching = Inapakua orodha ya programu kutoka Flathub. Mara ya kwanza
 store-wait-no-reach = Programu hazikuweza kufikia Flathub.
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = Kompyuta hii haijaunganishwa kwenye intaneti. Programu zitajaribu tena itakapounganishwa.
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = Programu za kuchagua hutoka Flathub, kupitia intaneti.
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } na mipangilio ya programu, upande wa kushoto, hufanya kazi bila hiyo.
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } na mipangilio ya programu, upande wa kushoto, hufanya kazi bila Flathub.
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } na mipangilio ya programu, upande wa kushoto, hufanya kazi bila intaneti.
+store-wait-offline = Haijaunganishwa na intaneti. Orodha italetwa tena itakapounganishwa.
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = Jaribu tena
@@ -73,9 +53,6 @@ store-no-browser = Hakuna kivinjari cha kufungua { $url }. Sakinisha kimoja kuto
 
 # Said in the card or under the title while the lists are being read.
 store-looking = Inatafuta…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = Sasa iko kwenye Zilizosakinishwa na kwenye pete
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = Imeondolewa
@@ -105,7 +82,7 @@ store-tab-deb-files = Faili za Deb
 store-tab-plugins = Programu jalizi
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = Hakuna kilichosakinishwa bado. Utapata programu za kujaribu kwenye Gundua.
+store-installed-nothing = Bado hakuna kilichosakinishwa. Tafuta programu kwenye Gundua.
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -225,13 +202,10 @@ store-installed-other-busy = { $who } { $back }
 store-installed-add-appimage = Ongeza AppImage
 
 # Placeholder of the typing box on the Installed page.
-store-installed-search = Tafuta kilichosakinishwa
+store-installed-search = Tafuta zilizosakinishwa
 
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = AppImage haikuweza kuongezwa.
-
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = Kila unachosakinisha huonekana hapa: programu kutoka Gundua au GitHub, AppImage, programu za faili za .deb, na programu jalizi.
 
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = Hakuna kilichosakinishwa kinacholingana na “{ $find }”.
@@ -273,16 +247,16 @@ store-add-no-chooser = Trindle haiwezi kufungua kichaguzi cha faili.
 store-add-adding = Inaongeza…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } tayari imesakinishwa. Utaipata kwenye Zilizosakinishwa.
+store-add-already = { $name } tayari imesakinishwa. Itafute kwenye Zilizosakinishwa.
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = Imeongezwa. Sasa iko kwenye orodha yako.
+store-add-in-ring = Imeongezwa kwenye orodha.
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = Hiyo si rejeleo la Flatpak ambalo kompyuta hii inaweza kutumia.
+store-add-bad-ref = Hilo si rejeleo la Flatpak ambalo kompyuta inaweza kutumia.
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } imesakinishwa.
+store-add-installed-ref = { $name } imesakinishwa
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak haikuweza kuisakinisha.
@@ -292,20 +266,31 @@ store-add-ref-failed = Trindle haikuweza kusakinisha { $name }. { $why }
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = Inabadilisha…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Imetengenezwa kwa kompyuta za Intel au AMD, si hii.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = Imetengenezwa kwa kompyuta za ARM, si hii.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = Imetengenezwa kwa kompyuta za biti 32, si hii.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = Imetengenezwa kwa aina nyingine ya kompyuta.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = Si AppImage.
+store-add-link = Viungo havifunguliwi. Chagua AppImage yenyewe.
+store-add-unreadable = Faili haiwezi kusomwa.
 
 # Heading of the question when an AppImage has the name of one already there.
 # SAFETY: needs a human review before it ships
 store-replace-head = { $name } tayari iko hapo
 
 # Small heading over the AppImage being brought.
-store-replace-new = Ile mpya
+store-replace-new = Mpya
 
 # Small heading over the AppImage already there.
-store-replace-old = Iliyopo tayari
+store-replace-old = Iliyopo
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = Ruka na uweke ya zamani
+store-replace-skip = Weka ya zamani
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -313,7 +298,7 @@ store-replace-do = Badilisha
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = Kuondoa { $name }?
+store-flatpak-ask-head = Kuondoa programu { $name }?
 
 # Under that heading: how much saved data the app has.
 # SAFETY: needs a human review before it ships
@@ -332,15 +317,13 @@ store-flatpak-ask-undone = Data iliyofutwa haiwezi kurejeshwa.
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = Ondoa lakini weka data
+store-flatpak-keep = Ondoa programu lakini weka data
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = Ondoa na ufute data yake
+store-flatpak-wipe = Ondoa programu pamoja na data
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = Futa data yake tu
+store-flatpak-data-only = Futa data tu
 
 # Why Delete its data only is greyed.
 # SAFETY: needs a human review before it ships
@@ -351,8 +334,7 @@ store-flatpak-data-only-none = Haina data iliyohifadhiwa ya kufuta.
 store-flatpak-cancel = Ghairi
 
 # Said under the card or the row once only the data has been deleted.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-gone = Data yake iliyohifadhiwa imetoweka.
+store-flatpak-data-gone = Data iliyohifadhiwa imefutwa
 
 # Words while only the data is being deleted.
 # SAFETY: needs a human review before it ships
@@ -362,32 +344,26 @@ store-flatpak-data-going = Inafuta data yake iliyohifadhiwa…
 store-job-no-reason = Haikukamilika. Sababu haikutolewa.
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = Onyesha tatizo lilipo
+store-show-behind = Onyesha tatizo
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = Tafuta programu (bonyeza Enter kutafuta GitHub pia)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle imeshindwa kutafuta GitHub bila muunganisho wa intaneti.
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = Kwenye AppImageHub ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle haikuweza kutafuta GitHub, kwa sababu kompyuta hii haijaunganishwa kwenye intaneti.
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = Inakagua GitHub…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = Hakuna zaidi kwenye GitHub.
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [one] Inatafuta faili za AppImage na Flatpak katika mradi { $n }…
        *[other] Inatafuta faili za AppImage na Flatpak katika miradi { $n }…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = Hakuna kati ya matokeo kwenye GitHub lenye faili ya AppImage au Flatpak kwa kompyuta hii.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = Hakuna kati ya matokeo kwenye GitHub lenye faili ya AppImage au Flatpak kwa kompyuta.
 
 # Heading of the card of matches from GitHub.
 store-gh-on = Kwenye GitHub
@@ -395,12 +371,9 @@ store-gh-on = Kwenye GitHub
 # Heading of the card that holds the search box.
 store-gh-search-card = Tafuta GitHub
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = Programu kwenye GitHub, kama faili za AppImage au Flatpak. Hakuna anayezikagua, kwa hiyo sakinisha kutoka kwa watu unaowaamini tu.
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = GitHub haiwezi kutafutwa wakati kompyuta hii haijaunganishwa kwenye intaneti.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = GitHub haiwezi kutafutwa bila muunganisho wa intaneti.
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak na AppImage
@@ -426,12 +399,7 @@ store-gh-key = Ufunguo wa GitHub
 store-gh-key-stored = Ufunguo wa GitHub umehifadhiwa
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = Karibu hakika huuhitaji. Bila ufunguo, GitHub huruhusu maombi 60 kwa saa kutoka kompyuta hii. Ukiwa nao, huruhusu 5,000. Ufunguo huongeza kikomo hicho tu. Hutumika kutazama faili za umma na si kingine. Haupi Trindle njia yoyote ya kuingia kwenye akaunti yako, na huweki alama kwenye ruhusa zozote unapoutengeneza. Unatunzwa kwenye kompyuta hii, kwenye hifadhi yako ya funguo, na hutumwa kwa GitHub pekee.
-
-# In the GitHub key's box: how to make a key.
-# SAFETY: needs a human review before it ships
-store-gh-key-how = Tengeneza ufunguo kwenye GitHub, uupe jina lolote na uache kila ruhusa kama ilivyo. Bonyeza Generate token, kisha bandika hapa kinachoonyeshwa.
+store-gh-key-words = Karibu hakika ufunguo hauhitajiki. Bila ufunguo, GitHub huruhusu maombi 60 kwa saa kutoka kompyuta. Kwa ufunguo, huruhusu 5,000. Ufunguo hutumika kutazama faili za umma tu, na hauipi Trindle njia yoyote ya kuingia kwenye akaunti ya GitHub. Huhifadhiwa kwenye keyring na hutumwa kwa GitHub pekee.
 
 # Red words under the GitHub key's box when the key could not be removed.
 # SAFETY: needs a human review before it ships
@@ -446,29 +414,22 @@ store-gh-key-not-kept = Haukuhifadhiwa: { $why }
 store-gh-key-keep-empty = Acha tupu ili kuuweka
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
 store-gh-key-paste = Bandika ufunguo
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = Ondoa ufunguo
 
 # Link in the GitHub key's box to the page where a key is made.
-# SAFETY: needs a human review before it ships
 store-gh-key-make = Tengeneza ufunguo kwenye GitHub
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = Hifadhi ufunguo
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = Hakuna kitu kwenye toleo lake jipya zaidi kinachoweza kusakinishwa kwenye kompyuta hii.
+store-gh-nothing-installs = Hakuna kitu kwenye toleo lake jipya zaidi kinachoweza kusakinishwa kwenye kompyuta.
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = Imeongezwa
-
-# Line under the title of the Move your apps page.
-store-bk-line = Programu na mipangilio yako, katika faili moja ya kwenda nayo popote.
 
 # Heading of the card that makes a backup.
 store-bk-card = Hifadhi nakala
@@ -480,7 +441,7 @@ store-bk-making-tip = Inatengeneza nakala rudufu
 store-bk-make = Tengeneza nakala rudufu
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Ionyeshe kwenye Folders
+store-bk-show = Fungua folda
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = Programu
@@ -488,8 +449,8 @@ store-bk-apps = Programu
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [one] Orodha ya programu yako 1 ya Flatpak.
-       *[other] Orodha ya programu zako { $n } za Flatpak.
+        [one] Orodha ya programu 1 ya Flatpak.
+       *[other] Orodha ya programu { $n } za Flatpak.
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -508,27 +469,25 @@ store-bk-settings = Mipangilio ya Trindle
 store-bk-now = { $sub } Sasa { $size }.
 
 # Name of the row that says where the backup goes.
-store-bk-where = Inakokwenda
+store-bk-where = Mahali pa nakala rudufu
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = Folda yako ya nyumbani, kama { $name }
+store-bk-where-sub = Folda ya nyumbani, kama { $name }
 
 # Heading of the card that puts a backup back.
-# SAFETY: needs a human review before it ships
 store-bk-back-card = Rejesha nakala rudufu
 
 # Tip of the round button, and name of the row, that choose a backup file.
 store-bk-choose = Chagua faili ya nakala rudufu
 
 # Note in the card that puts a backup back.
-# SAFETY: needs a human review before it ships
-store-bk-back-note = Kurejesha husakinisha programu zake na kurudisha data na mipangilio yake. Hati na picha zako haziko kwenye nakala rudufu, kwa hiyo zinakili wewe mwenyewe.
+store-bk-back-note = Kurejesha husakinisha programu na kurudisha data na mipangilio yake. Hati na picha haziko kwenye nakala rudufu, kwa hiyo zinakili kando.
 
 # Said while a backup is being made.
-store-bk-making = Inatengeneza nakala rudufu. Hii inaweza kuchukua dakika chache.
+store-bk-making = Inatengeneza nakala rudufu. Inaweza kuchukua dakika chache.
 
 # Said when a backup is made: the file and its size.
-store-bk-made = Nakala rudufu ni { $path } ({ $size }). Nakili kwenye kijiti cha USB au hifadhi ya wingu ili kwenda nayo.
+store-bk-made = Nakala rudufu ni { $path } ({ $size }). Inakili kwenye kijiti cha USB au hifadhi ya wingu ili kuipeleka mahali pengine.
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = Hakuna nakala rudufu iliyochaguliwa, kwa sababu Trindle haiwezi kuunganishwa na kichaguzi cha faili.
@@ -573,8 +532,7 @@ store-src-no-program = { $what }. Chanzo kimeongezwa, lakini programu haijasakin
 store-src-other-way = { $what }. Imesakinishwa tofauti.
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = Iondoe pamoja na chanzo chake
+store-src-remove-both = Ondoa pamoja na chanzo
 
 # Link to a maker's page, naming the program.
 store-src-open = Fungua { $name }
@@ -606,26 +564,23 @@ store-src-key = Ufunguo wa kusaini
 store-src-program = Programu ya kusakinisha
 
 # Placeholder of the program field.
-store-src-program-hint = hiari
+store-src-program-hint = Hiari
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = Ongeza chanzo hiki
+store-src-add-this = Ongeza chanzo
 
 # Heading of the card that adds another source.
 # SAFETY: needs a human review before it ships
 store-src-another = Ongeza chanzo kingine
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = Chanzo kinaweza kusakinisha masasisho ya kompyuta nzima, kwa hiyo ongeza watengenezaji unaowaamini tu. Kila kimoja huomba nenosiri la msimamizi.
+store-src-another-note = Chanzo kinaweza kusakinisha masasisho ya kompyuta nzima, kwa hiyo ongeza tu watengenezaji wanaoaminika. Kila kimoja huomba nenosiri la msimamizi.
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = Ondoa chanzo hiki
+store-src-remove-this = Ondoa chanzo
 
 # Heading of the card of sources already on the computer.
-store-src-already = Tayari kwenye kompyuta hii
+store-src-already = Tayari kwenye kompyuta
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = Anwani zote mbili lazima zianze na https://
@@ -642,13 +597,10 @@ store-src-starting = Inaanza
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Inafungua ukurasa wa kuingia wa Tailscale…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = Ingia kwenye ukurasa uliofunguliwa. Trindle itaendelea yenyewe ukishaingia.
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = Imeunganishwa
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = Kiungo cha programu hakijasimbwa kwa njia fiche.
 
@@ -657,12 +609,10 @@ store-bk-http-line = Kiungo cha programu hakijasimbwa kwa njia fiche.
 store-bk-http-title = Haijasimbwa kwa njia fiche
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = Muunganisho huu haujasimbwa kwa njia fiche. Mtu anaweza kuona kinachotumwa njiani, au kubadilisha nakala rudufu na nyingine.
+store-bk-http-card = Muunganisho haujasimbwa kwa njia fiche. Mtu anaweza kuona kinachotumwa njiani, au kubadilisha nakala rudufu na nyingine.
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = Naelewa na nakubali hatari hii
+store-bk-http-tick = Kubali hatari
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -676,7 +626,8 @@ store-bk-http-cancel = Ghairi
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = Data yake iliyohifadhiwa haikuweza kupimwa.
 
-store-hub-warning = AppImageHub huorodhesha miradi tu. Hakuna anayeikagua wala kuichanganua, na haihitaji kusainiwa. Trindle huendesha kila AppImage ndani ya boksi lenye folda yake ya nyumbani ya faragha. Mwanzoni inaweza kutumia intaneti na sauti, lakini haiwezi kuona faili zako zozote.
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub huorodhesha miradi tu. Hakuna anayeikagua wala kuichanganua, na haihitaji kusainiwa. Trindle huendesha kila AppImage ndani ya kisanduku chenye folda yake ya nyumbani ya faragha. Mwanzoni inaweza kutumia intaneti, sauti na folda za Nyaraka, Vipakuliwa, Picha, Muziki, Video na Eneo-kazi. Chochote kati ya hivyo kinaweza kuzimwa kwenye Ruhusa.
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = AppImage inapojisema inatoka wapi ni mwongozo tu. Trindle haikagui hilo.
@@ -685,7 +636,11 @@ store-from-hint = AppImage inapojisema inatoka wapi ni mwongozo tu. Trindle haik
 store-from-github = Kwenye GitHub: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = Kwenye GitHub: { $repo }, nyota { $stars }
+store-from-github-stars =
+    { $n ->
+        [one] Kwenye GitHub: { $repo }, nyota { $stars }
+       *[other] Kwenye GitHub: { $repo }, nyota { $stars }
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = Si kutoka GitHub. Inatoka { $site }
@@ -694,7 +649,7 @@ store-from-site = Si kutoka GitHub. Inatoka { $site }
 store-from-unknown = Chanzo hakijulikani
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = Fungua tovuti yake
+store-from-site-open = Fungua tovuti
 
 # When an app was last updated.
 store-age-updated = Imesasishwa mwisho: { $date }
@@ -715,16 +670,10 @@ store-age-created-unknown = Ilitengenezwa: haijulikani
 store-age-not-known = Haijulikani
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = Kabla ya kuongeza moja
+store-browse-about = Kabla ya kuongeza
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [one] AppImage { $count } imeorodheshwa kwenye AppImageHub.
-       *[other] AppImage { $count } zimeorodheshwa kwenye AppImageHub.
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = Inaleta orodha ya AppImageHub…
@@ -733,21 +682,19 @@ store-browse-fetching = Inaleta orodha ya AppImageHub…
 store-browse-failed = Trindle haikuweza kupata orodha ya AppImageHub.
 
 # The same with no internet and no copy kept.
-store-browse-offline = Orodha ya AppImageHub haiwezi kuletwa wakati kompyuta hii haijaunganishwa kwenye intaneti.
+store-browse-offline = Orodha ya AppImageHub haiwezi kuletwa bila muunganisho wa intaneti.
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub haina yoyote kati ya hizi.
+store-browse-none = Hakuna AppImage zilizoorodheshwa
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = Inaonyesha { $shown } kati ya { $n }.
+store-browse-showing = Inaonyesha { $shown } kati ya { $n }
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Ongeza kwenye programu za Trindle
+store-browse-add = Ongeza kwenye programu
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = Angalia maelezo na faili
-
-
+store-browse-details = Maelezo na faili
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = ukaguzi wa masasisho umezimwa
@@ -755,16 +702,11 @@ store-grid-home-unchecked = ukaguzi wa masasisho umezimwa
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
 store-chatgpt-returns = ChatGPT itarudi OpenAI itakapotia saini upakuaji wake.
 
-
-
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = { $apps } za kuchagua kwenye Flathub na AppImageHub; { $more }.
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = { $apps } za kuchagua kwenye AppImageHub.
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = Zote mbili
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -782,13 +724,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage hazikaguliwi. Hakuna anayezihakiki wala kuzichanganua.
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle huendesha kila AppImage ndani ya kisanduku chenye folda yake ya nyumbani ya faragha. Mwanzoni inaweza kutumia intaneti na sauti, lakini haiwezi kuona faili zako zozote.
+store-appimage-warn-box = Trindle huendesha kila AppImage ndani ya kisanduku chenye folda yake ya nyumbani ya faragha. Mwanzoni inaweza kutumia intaneti, sauti na folda za Nyaraka, Vipakuliwa, Picha, Muziki, Video na Eneo-kazi. Chochote kati ya hivyo kinaweza kuzimwa kwenye Ruhusa.
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = Usionyeshe tena
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = Sawa
+store-appimage-warn-ok = Endelea
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = Ghairi
@@ -797,15 +739,87 @@ store-appimage-warn-cancel = Ghairi
 store-cli-backed-up = nakala rudufu imehifadhiwa ({ $size })
 
 # Printed by the command line after Trindle's own settings were put back.
-store-cli-settings-back = mipangilio ya Trindle imerudishwa
+store-cli-settings-back = Mipangilio ya Trindle imerudishwa
+
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
+
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Ondoa programu ya Flatpak
+
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Inafuta Flatpak, kila programu iliyosakinishwa kwa Flatpak, na data ya programu hizo, kwa kila akaunti. Hakuna kinachoweza kuvirudisha.
+
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = Hakuna muunganisho wa intaneti. Flatpak inasakinishwa kutoka intaneti.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Programu za Flatpak zimefunguliwa. Zifunge kwanza.
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = { $apps } za kuchagua kwenye Flathub na Debian; { $more }.
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = { $apps } za kuchagua kwenye AppImageHub na Debian; { $more }.
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = { $apps } za kuchagua kwenye Flathub, AppImageHub na Debian; { $more }.
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = { $apps } za kuchagua kwenye Debian.
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Orodha ya programu za Debian bado haipo kwenye kompyuta. Itakuja na ukaguzi ujao wa masasisho.
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = Zote
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } haikujibu
+store-source-fetching = Inapakua matokeo
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = Sakinisha { $name }
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = Ondoa programu { $name }
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = Ondoa programu { $name } kwa kila mtu
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = Programu hiyo haimo katika orodha ya programu ya Debian.
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Orodha ya programu ya Debian bado haimo kwenye kompyuta hii. Angalia masasisho, kisha ujaribu tena.
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Imeshindwa kufikia seva za Debian. Angalia muunganisho wa intaneti, kisha ujaribu tena.
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Imeshindwa kupakua { $name } kutoka Debian. Jaribu tena baada ya dakika chache.
+store-debian-large = { $name } ni upakuaji mkubwa: { $size }. Sakinisha tena ili kuipakua.
 
 
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = Upakuaji wa { $name } ulikatika kabla ya kukamilika. Jaribu tena.
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak)
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = Faili iliyofika kwa ajili ya { $name } haikuwa sahihi, kwa hivyo hakuna kilichosakinishwa.
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage)
-
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = Hakuna nafasi ya kutosha kwenye diski kwa ajili ya { $name }. Futa baadhi ya vitu ili kupata nafasi, kisha ujaribu tena.
+store-too-many-installs = Faili { $most } pekee zinaweza kusubiri kusakinishwa kwa wakati mmoja.

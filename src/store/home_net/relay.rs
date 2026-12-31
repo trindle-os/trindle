@@ -143,7 +143,6 @@ pub fn host(link: OwnedFd, interface: Option<&str>) {
     let mut buf = vec![0u8; PAYLOAD_MAX + 16];
     let link_fd = link.as_raw_fd();
     loop {
-
         let order: Vec<u16> = ports.keys().copied().collect();
         let fds: Vec<RawFd> = std::iter::once(link_fd).chain(order.iter().filter_map(|p| ports.get(p)).map(|(s, _)| s.as_raw_fd())).collect();
         let ready = wait_readable(&fds, Duration::from_secs(1));
@@ -254,7 +253,6 @@ fn group_socket(group: Ipv4Addr, port: u16) -> std::io::Result<UdpSocket> {
     let s = udp_bound(SocketAddrV4::new(group, port))?;
     s.set_nonblocking(true)?;
     s.join_multicast_v4(&group, &Ipv4Addr::UNSPECIFIED)?;
-
     socket_option(s.as_raw_fd(), libc::IPPROTO_IP, libc::IP_MULTICAST_ALL, &0i32)?;
     Ok(s)
 }

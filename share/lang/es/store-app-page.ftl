@@ -2,13 +2,13 @@
 # machine translated (Spanish), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = De { $by }.
+store-app-line-by = De { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, de { $by }.
+store-app-line-both = { $said }, de { $by }
 
 # SAFETY: needs a human review before it ships
 # The state beside the dot while the app is being taken off.
@@ -59,7 +59,7 @@ store-app-stop = Detener
 
 # SAFETY: needs a human review before it ships
 # Tip and spoken name of the round button that takes the app off.
-store-app-remove = Eliminar
+store-app-remove = Desinstalar
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Abrir
@@ -80,10 +80,10 @@ store-app-install = Instalar
 store-app-website = Sitio web
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = Esta aplicación no tiene imágenes.
+store-app-no-pictures = Sin imágenes
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle no pudo obtener esta imagen.
+store-app-picture-missed = Trindle no pudo obtener la imagen.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Obteniendo la imagen…
@@ -135,25 +135,25 @@ store-app-rating-from = { $stars }  de { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = Aún no hay valoraciones.
+store-app-rating-none = Aún sin valoraciones
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = No hay valoraciones que mostrar.
+store-app-rating-none-offline = Sin valoraciones que mostrar
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Buscando valoraciones…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = Del servicio abierto de reseñas de GNOME.
+store-app-rating-source = Del servicio abierto de reseñas de GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = Este equipo no está conectado a internet.
+store-app-rating-offline = El equipo no está conectado a internet
 
 # Name of the Rating card.
 store-app-rating = Valoración
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = Esta aplicación no tiene descripción.
+store-app-no-description = Sin descripción
 
 # Name of the About card.
 store-app-about = Acerca de
@@ -162,7 +162,7 @@ store-app-about = Acerca de
 store-app-review-no-title = Sin título
 
 # Under What people say when nobody has written.
-store-app-people-none = Nadie ha escrito aún sobre esta aplicación.
+store-app-people-none = Aún sin reseñas
 
 # Under What people say when there is no internet.
 store-app-people-offline = Conéctate a internet para leer las opiniones.
@@ -172,6 +172,10 @@ store-app-people-looking = Cargando opiniones…
 
 # Name of the card of reviews.
 store-app-people = Opiniones
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = Creado

@@ -1,6 +1,4 @@
-//! The Inhibit portal: a program, such as a video player, asking that the
-//! screen not dim, lock or sleep while it is busy, and one watching whether
-//! the screensaver or lock screen is up.
+//! The Inhibit portal.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -10,7 +8,7 @@ use std::time::{Duration, Instant};
 use zbus::zvariant::{OwnedFd, OwnedObjectPath, OwnedValue, Value};
 
 use super::portal::Stay;
-use super::portal_ask::{get, Options, REQUEST, REQUEST_XML};
+use super::portal_ask::{get, serve_request, Options};
 use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
 use crate::toolkit::event::{Flow, Loop};
 use crate::toolkit::t;
@@ -48,9 +46,7 @@ const SESSION_XML: &str = r#"<interface name="org.freedesktop.impl.portal.Sessio
 
 const SUSPEND: u32 = 4;
 const IDLE: u32 = 8;
-
 const RUNNING: u32 = 1;
-
 const LOOK: Duration = Duration::from_secs(2);
 
 pub(super) type Awake = Rc<dyn Fn(&str, bool)>;
@@ -62,7 +58,6 @@ pub(super) fn awake() -> Awake {
 struct Hold {
     tag: String,
     awake: bool,
-
     sleep: Option<OwnedFd>,
     close: Option<Served>,
 }
@@ -76,11 +71,9 @@ struct State {
     events: Loop,
     stay: Rc<Stay>,
     awake: Awake,
-
     system: Option<RefCell<Option<Bus>>>,
     holds: RefCell<HashMap<String, Hold>>,
     watches: RefCell<HashMap<String, Watch>>,
-
     resting: Cell<bool>,
     looking: Cell<bool>,
     next: Cell<u32>,
@@ -113,7 +106,6 @@ fn let_go(state: &Rc<State>, handle: &str) {
     hold.sleep = None;
     let close = hold.close.take();
     state.release();
-
     state.events.after(Duration::ZERO, move || drop(close));
 }
 
@@ -123,6 +115,7 @@ fn inhibit(state: &Rc<State>, asked: Asked) {
     else {
         return asked.fail("org.freedesktop.DBus.Error.InvalidArgs", "Inhibit takes a handle, an app, a window, flags and options");
     };
+    let asker = asked.sender();
     asked.reply(&());
     let handle = handle.as_str().to_string();
     if state.holds.borrow().contains_key(&handle) {
@@ -138,18 +131,11 @@ fn inhibit(state: &Rc<State>, asked: Asked) {
     state.hold();
     let close = {
         let (weak, h) = (Rc::downgrade(state), handle.clone());
-        state.bus.serve(&handle, Offer {
-            name: REQUEST.into(),
-            xml: REQUEST_XML.into(),
-            call: Box::new(move |asked: Asked| {
-                asked.reply(&());
-                if let Some(state) = weak.upgrade() {
-                    let_go(&state, &h);
-                }
-            }),
-            props: Box::new(Props::new),
-            set: None,
-        }).ok()
+        serve_request(&state.bus, &handle, asker, move || {
+            if let Some(state) = weak.upgrade() {
+                let_go(&state, &h);
+            }
+        })
     };
     state.holds.borrow_mut().insert(handle.clone(), Hold { tag, awake, sleep: None, close });
     if flags & SUSPEND == 0 {
@@ -163,7 +149,6 @@ fn inhibit(state: &Rc<State>, asked: Asked) {
         .method("Inhibit", &("sleep", who.as_str(), reason.as_str(), "block"), false, Some(Duration::from_secs(5)), &state.events, move |r| {
             let Some(fd) = r.ok().and_then(|m| m.body().deserialize::<OwnedFd>().ok()) else { return };
             let Some(state) = weak.upgrade() else { return };
-
             let mut holds = state.holds.borrow_mut();
             if let Some(hold) = holds.get_mut(&handle) {
                 hold.sleep = Some(fd);
@@ -180,7 +165,7 @@ fn resting() -> bool {
 }
 
 fn locked() -> bool {
-    crate::common::locked::path().exists()
+    crate::common::locked::now()
 }
 
 fn tell(state: &State, session: &str) {
@@ -235,7 +220,7 @@ fn monitor(state: &Rc<State>, asked: Asked) {
     }
     let served = {
         let (weak, s) = (Rc::downgrade(state), session.clone());
-        state.bus.serve(&session, Offer {
+        state.bus.serve(&session, crate::common::caller::only_from(asked.sender(), Offer {
             name: SESSION.into(),
             xml: SESSION_XML.into(),
             call: Box::new(move |asked: Asked| {
@@ -249,7 +234,7 @@ fn monitor(state: &Rc<State>, asked: Asked) {
             }),
             props: Box::new(|| Props::from([("version".to_string(), OwnedValue::from(1u32))])),
             set: None,
-        })
+        }))
     };
     let Ok(served) = served else { return asked.reply(&2u32) };
     state.hold();
@@ -258,7 +243,6 @@ fn monitor(state: &Rc<State>, asked: Asked) {
     }
     state.watches.borrow_mut().insert(session.clone(), Watch { served: Some(served) });
     asked.reply(&0u32);
-
     let weak = Rc::downgrade(state);
     state.events.after(Duration::ZERO, move || {
         if let Some(state) = weak.upgrade() {
@@ -291,7 +275,6 @@ pub fn offer(bus: &Bus, events: &Loop, stay: &Rc<Stay>, awake: Awake, logind: bo
             match asked.member().as_str() {
                 "Inhibit" => inhibit(&state, asked),
                 "CreateMonitor" => monitor(&state, asked),
-
                 "QueryEndResponse" => asked.reply(&()),
                 _ => asked.fail("org.freedesktop.DBus.Error.UnknownMethod", "Not part of Inhibit"),
             }
@@ -306,6 +289,7 @@ mod tests {
     use super::*;
     use super::super::portal::PATH;
     use super::super::portal_ask::testkit::{call, Rig};
+    use super::super::portal_ask::REQUEST;
     use crate::toolkit::bus::testing::until;
 
     #[test]
@@ -329,11 +313,18 @@ mod tests {
         assert!(r.is_some());
         assert_eq!(*said.borrow(), vec![("portal1".to_string(), true)]);
         assert_eq!(rig.stay.busy.get(), 1);
-
         let other = OwnedObjectPath::try_from("/org/freedesktop/portal/desktop/request/1_1/t2").expect("path");
         let _: Option<()> = call(&rig, INTERFACE, "Inhibit", &(&other, "org.example.Editor", "", 1u32, &options));
         assert_eq!(said.borrow().len(), 1);
         assert_eq!(rig.stay.busy.get(), 2);
+
+        let other = Bus::at(&rig.lp, &rig._daemon.1).expect("another program's connection");
+        let closed: Rc<RefCell<Option<bool>>> = Rc::default();
+        let s = closed.clone();
+        other.call(&rig.a.unique_name(), handle.as_str(), REQUEST).method("Close", &(), false, None, &rig.lp, move |r| *s.borrow_mut() = Some(r.is_ok()));
+        let s = closed.clone();
+        assert!(until(&rig.lp, move || s.borrow().is_some()));
+        assert_eq!((*closed.borrow(), rig.stay.busy.get()), (Some(false), 2), "only who asked may take it back");
 
         let got: Rc<Cell<bool>> = Rc::new(Cell::new(false));
         let g = got.clone();

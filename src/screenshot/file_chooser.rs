@@ -12,7 +12,6 @@ mod places;
 mod update;
 #[cfg(test)]
 mod tests;
-
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
@@ -32,7 +31,6 @@ use places::first_places;
 pub enum Mode {
     Open { many: bool, folder: bool },
     Save,
-
     SaveMany(Vec<String>),
 }
 
@@ -80,76 +78,44 @@ pub enum Msg {
     Filter(usize),
     Choice(usize, usize),
     Toggle(usize, bool),
-
     Accept,
-
     Submit,
     Cancel,
     Changed,
     Hidden,
-
     NewFolder,
-
     Menu(usize, f32, f32),
-
     RoomMenu(bool),
-
     Pop(PopupMsg),
-
     Rename,
     RenameText(String),
-
     RenameDone,
-
     RenameStop,
-
     RenameLeft,
-
     Pasted(Option<(Vec<PathBuf>, bool)>, PathBuf),
-
     Worked(Vec<String>, Verb),
-
     Began(PathBuf),
-
     Candidates(Vec<Place>),
-
     Checked(usize, Place),
-
     Late(Waited),
-
     Listed(Vec<Entry>, Option<i32>, Where, bool),
-
     Seen(bool, PathBuf),
-
     Target(Found, PathBuf, bool),
-
     Named(Vec<PathBuf>, PathBuf),
-
     Made(Result<PathBuf, String>),
-
     Renamed(Result<PathBuf, String>, Renaming, bool),
-
     Asked(Clash),
-
     Answer(Answer),
-
     SameForRest(bool),
-
     AskStop,
-
     Key(Act),
-
     DeleteSure,
-
     DeleteNo,
-
     Still,
 }
 
 enum On {
-
     Menu(Option<PathBuf>),
-
     Keys,
 }
 
@@ -179,11 +145,8 @@ pub struct Renaming {
     path: PathBuf,
     text: String,
     folder: bool,
-
     fresh: bool,
-
     why: Option<String>,
-
     out: bool,
 }
 
@@ -195,11 +158,8 @@ pub enum Where {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Waited {
-
     Place(Where, bool),
-
     Start,
-
     Save(PathBuf),
 }
 
@@ -213,7 +173,6 @@ pub fn not_answering() -> &'static str {
 pub struct Place {
     label: String,
     icon: &'static str,
-
     folder: bool,
     at: Where,
 }
@@ -229,11 +188,8 @@ pub struct Entry {
 
 #[derive(Clone, Copy, Debug)]
 pub struct Found {
-
     folder: bool,
-
     parent: bool,
-
     there: bool,
 }
 
@@ -247,80 +203,46 @@ pub struct Chooser {
     chosen: Option<usize>,
     picked: Vec<usize>,
     name: String,
-
     armed: Option<PathBuf>,
-
     offered: std::cell::RefCell<Option<PathBuf>>,
-
     kept: PathBuf,
     said: String,
     done: Option<Box<dyn FnOnce(Outcome)>>,
-
     watching: Option<crate::toolkit::watch::Watch>,
     watched: HashSet<PathBuf>,
-
     hidden: bool,
-
     menu: Option<(Popup, Vec<Act>)>,
-
     menu_on: Option<PathBuf>,
-
     renaming: Option<Renaming>,
-
     asked_rename: u32,
-
     clip: Option<(Vec<PathBuf>, bool)>,
-
     failed: String,
-
     post: Option<Post<Msg>>,
-
     pointer: std::cell::Cell<(f32, f32)>,
-
     bin: Option<lent::Bin>,
-
     pins: PathBuf,
-
     deleting: Option<(Vec<PathBuf>, Vec<lent::Asked>)>,
-
     began: bool,
-
     start_out: bool,
-
     found: Vec<(usize, Place)>,
-
     moved: bool,
-
     listed: bool,
-
     looks: Vec<(Where, bool)>,
-
     again: bool,
-
     late_place: bool,
-
     late_save: bool,
-
     pick_next: Option<PathBuf>,
-
     seen: Option<(PathBuf, bool)>,
-
     seen_old: bool,
-
     seen_out: Vec<PathBuf>,
-
     accepting: Vec<PathBuf>,
-
     asking: Option<Clash>,
     reply: Option<std::sync::mpsc::Sender<(Answer, bool)>>,
-
     same: bool,
-
     questions: u32,
 }
 
 impl Chooser {
-
     pub fn new(mut ask: Ask, done: impl FnOnce(Outcome) + 'static) -> Chooser {
         let home = home();
         if ask.filter.is_none() && !ask.filters.is_empty() {
@@ -345,7 +267,6 @@ impl Chooser {
     pub fn saw(&self) -> bool {
         let Some(w) = &self.watching else { return false };
         let changed = w.changed();
-
         let early = w.unplaced();
         match &self.at {
             Where::Folder(f) => early || changed.iter().any(|p| p.parent() == Some(f.as_path()) || p == f),
@@ -380,7 +301,6 @@ impl Chooser {
             self.at = at;
             self.chosen = None;
             self.picked.clear();
-
             self.entries.clear();
             self.listed = false;
             self.again = false;
@@ -428,7 +348,5 @@ pub fn wire(events: &crate::toolkit::event::Loop, shown: &std::rc::Rc<crate::too
 }
 
 pub const SIZE: (u32, u32) = (900, 640);
-
 const SIDEBAR: f32 = 230.0;
-
 const NAME_BOX: f32 = 340.0;

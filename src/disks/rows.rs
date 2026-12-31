@@ -1,4 +1,4 @@
-//! The rows of a drive's card where a change is chosen: label, folder, startup, resize, room, check, format and delete.
+//! The rows of a drive's card where a change is chosen.
 
 use super::plan::size_text;
 use crate::toolkit::t;
@@ -18,7 +18,7 @@ impl Drives {
         let controls = vec![
             self.enter(entry(self.texts.get(&k).cloned().unwrap_or_else(|| v.label.clone()), t!("disks-name"), move |t| Msg::Text(kc.clone(), t))
                 .key(k.clone()).width(Length::Fixed(180.0)), rename.clone()),
-            button(super::SAVE_ICON, t!("disks-rename-tip")).on_press(rename).off_because(self.shut()),
+            button(crate::common::icons::EDIT_ICON, t!("disks-rename-tip")).on_press(rename).off_because(self.shut()),
         ];
         self.line(&d.path, &k, label(t!("disks-name")), "", controls, None)
     }
@@ -60,7 +60,7 @@ impl Drives {
             slider(gb, min as f32 / GB as f32, max as f32 / GB as f32, 0.1, t!("disks-size-gb"), move |g| Msg::Gb(kc.clone(), g))
                 .key(k.clone()).width(Length::Fixed(200.0)),
             label(plan::gb_text(gb)),
-            button("view-fullscreen-symbolic", t!("disks-resize-tip")).on_press(Msg::Act(Act::Resize { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut()),
+            self.sure(&format!("resize:{}", v.path), button("view-fullscreen-symbolic", t!("disks-resize-tip")).on_press(Msg::Act(Act::Resize { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut())),
         ];
         let (name, drive, from, to) = (v.name(), d.words(), size_text(v.size as f64), plan::gb_text(gb));
         let warning = if f64::from(gb) * GB < v.size as f64 {
@@ -76,7 +76,7 @@ impl Drives {
             return None;
         }
         let (facts, _) = self.room_facts(v, false);
-        let k = format!("{}:room", v.path);
+        let k = format!("{}{}", v.path, super::actions::ROOM_ROW);
         let head = label(t!("disks-room-label"));
         match room::offer(&facts) {
             room::Offer::Nothing => None,
@@ -89,7 +89,7 @@ impl Drives {
                     slider(gb, least as f32 / GB as f32, most as f32 / GB as f32, 0.1, t!("disks-room-gb"), move |g| Msg::Gb(kc.clone(), g))
                         .key(k.clone()).width(Length::Fixed(200.0)),
                     label(plan::gb_text(gb)),
-                    button("view-fullscreen-symbolic", t!("disks-room-tip")).on_press(Msg::Act(Act::Room { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut()),
+                    self.sure(&format!("room:{}", v.path), button("view-fullscreen-symbolic", t!("disks-room-tip")).on_press(Msg::Act(Act::Room { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut())),
                 ];
                 let warning = t!("disks-room-warning", name = v.name(), drive = d.words(), size = plan::gb_text(gb));
                 Some(self.line(&d.path, &k, head, "", controls, Some((format!("room:{}", v.path), warning))))
@@ -101,12 +101,12 @@ impl Drives {
         let k = format!("{}:faults", v.path);
         let mut controls = Vec::new();
         if caps.check {
-            controls.push(button("edit-find-symbolic", t!("disks-check-tip"))
+            controls.push(button(crate::common::icons::CHECK_FAULTS_ICON, t!("disks-check-tip"))
                 .on_press(Msg::Act(Act::Check { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut()));
         }
         if caps.repair {
-            controls.push(button("applications-engineering-symbolic", t!("disks-repair-tip"))
-                .on_press(Msg::Act(Act::Repair { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut()));
+            controls.push(self.sure(&format!("repair:{}", v.path), button("applications-engineering-symbolic", t!("disks-repair-tip"))
+                .on_press(Msg::Act(Act::Repair { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut())));
         }
         let warning = t!("disks-repair-warning", name = v.name(), drive = d.words());
         self.line(&d.path, &k, label(t!("disks-faults")), "", controls, Some((format!("repair:{}", v.path), warning)))
@@ -131,15 +131,13 @@ impl Drives {
                 .key(nk.clone()).width(Length::Fixed(140.0)),
             choice(kinds.iter().map(|k| k.1.clone()).collect(), self.picks.get(&kk).copied().unwrap_or(0), t!("disks-kind"),
                 move |i| Msg::Pick(kkc.clone(), i)).key(kk.clone()),
-            main_word(t!("disks-format")).spoken(if whole { t!("disks-erase-whole") } else { t!("disks-format-tip") })
-                .on_press(Msg::Act(Act::Format { drive: d.path.clone(), target: target.to_string(), whole })).off_because(self.shut()),
+            self.sure(&fk, main_word(t!("disks-format")).spoken(if whole { t!("disks-erase-whole") } else { t!("disks-format-tip") })
+                .on_press(Msg::Act(Act::Format { drive: d.path.clone(), target: target.to_string(), whole })).off_because(self.shut())),
         ];
         let at = if whole { String::new() } else { fk.clone() };
         let warning = t!("disks-format-warning", words = &words);
-
         let shown = if whole { "\u{0}" } else { at.as_str() };
         let sub = self.kind_note(&kk, kinds);
-
         column(vec![
             note(t!("disks-format-erases", words = &words)).tone(Tone::Problem),
             self.line(&d.path, shown, label(head), sub.trim(), controls, Some((fk, warning))),
@@ -147,9 +145,8 @@ impl Drives {
     }
 
     pub(super) fn delete_row(&self, d: &Drive, v: &Vol) -> Node<Msg> {
-
         let name = t!("disks-delete-name", name = v.name(), size = size_text(v.size as f64), drive = d.words());
-        let controls = vec![crate::toolkit::widget::remove("user-trash-symbolic", name).key(format!("delete:{}", v.path))
+        let controls = vec![crate::toolkit::widget::remove(crate::common::icons::DELETE_ICON, name).key(format!("delete:{}", v.path))
             .on_press(Msg::Act(Act::Delete { drive: d.path.clone(), vol: v.path.clone() })).off_because(self.shut())];
         self.line(&d.path, "\u{0}", label(t!("disks-delete-label")), "", controls, None)
     }
@@ -161,7 +158,7 @@ impl Drives {
     pub(super) fn gap_line(&self, d: &Drive, offset: u64, size: u64, kinds: &[(&'static str, String)]) -> Node<Msg> {
         let mut controls = Vec::new();
         if self.gap_able(d, kinds) {
-            controls.push(self.toggle("list-add-symbolic", t!("disks-new-part-tip"), format!("{}:{offset}", d.path)));
+            controls.push(self.toggle(crate::common::icons::ADD_ICON, t!("disks-new-part-tip"), format!("{}:{offset}", d.path)));
         }
         let name = label(t!("disks-free-space"));
         let name = if self.drive_hidden(d) { name.opacity(hidden_share()) } else { name };
@@ -182,7 +179,7 @@ impl Drives {
             slider(gb, 0.1f32.min(gb_all), gb_all, 0.1, t!("disks-size-gb"), move |g| Msg::Gb(bkc.clone(), g))
                 .key(bk.clone()).width(Length::Fixed(160.0)),
             label(plan::gb_text(gb)),
-            button("list-add-symbolic", t!("disks-make-tip")).on_press(Msg::Act(Act::Make { drive: d.path.clone(), offset, size })).off_because(self.shut()),
+            self.sure(&format!("make:{gk}"), button(crate::common::icons::ADD_ICON, t!("disks-make-tip")).on_press(Msg::Act(Act::Make { drive: d.path.clone(), offset, size })).off_because(self.shut())),
         ];
         let warning = t!("disks-make-warning", size = plan::gb_text(gb), drive = d.words());
         self.line(&d.path, "\u{0}", label(t!("disks-new-part")), "",

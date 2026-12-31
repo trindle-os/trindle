@@ -1,8 +1,4 @@
-//! Tests of the home network room. Nothing here touches this computer's real
-//! network: the box under test runs in a private network of its own, made
-//! for the test inside a user namespace, where a second network namespace
-//! stands for the house (a router, a scanner and an address that is on the
-//! internet) and the first stands for this computer.
+//! Tests of the home network room.
 
 use super::*;
 use crate::store::boxed::walls::{walls, Gates};
@@ -33,14 +29,11 @@ fn the_rules_are_made_from_that_one_list_and_drop_everything_else() {
     for (a, b) in HOME_V4.iter().chain(HOME_V6) {
         assert!(r.contains(&format!("{a}/{b}")), "{a}/{b} is in the rules: {r}");
     }
-
     assert_eq!(r.matches("policy drop;").count(), 2, "{r}");
     assert!(r.contains("hook output") && r.contains("hook input"), "{r}");
-
     assert!(r.contains("th dport { 53, 853 } drop"), "{r}");
     let names = r.find("th dport").unwrap();
     assert!(names < r.find("ip daddr @home4 accept").unwrap(), "names are refused before any address is let through: {r}");
-
     let accepts: Vec<&str> = r.lines().map(str::trim).filter(|l| l.ends_with("accept")).collect();
     assert_eq!(accepts, ["oifname \"lo\" accept", "ip daddr @home4 accept", "ip6 daddr @home6 accept",
                          "iifname \"lo\" accept", "ip saddr @home4 accept", "ip6 saddr @home6 accept"]);
@@ -58,7 +51,6 @@ fn pasta_is_told_to_forward_nothing_and_to_keep_to_one_interface() {
     assert!(v4.contains("--ipv4-only") && !v4.contains("--outbound-if6"), "{v4}");
     let v6 = pasta_args(1, Path::new("/p"), None, Some("eth0")).join(" ");
     assert!(v6.contains("--ipv6-only") && !v6.contains("--outbound-if4"), "{v6}");
-
     assert_eq!(pasta_args(4242, Path::new("/p"), Some("eth0"), None).last().unwrap(), "4242");
 }
 
@@ -98,12 +90,10 @@ fn the_box_in_the_room_is_a_user_namespace_of_its_own_with_no_powers() {
     };
     let shut = "--share-net --unshare-user --disable-userns --uid 1000 --gid 1000 --cap-drop ALL";
     assert!(line(&["home-network"], &gates_for_room()).contains(shut));
-
     for (allowed, gates) in [(&[][..], gates_for_room()), (&["usb-devices"][..], gates_for_room()), (&["home-network"][..], Gates::default())] {
         let l = line(allowed, &gates);
         assert!(!l.contains("--share-net") && !l.contains("--cap-drop") && !l.contains("--uid"), "{allowed:?}: {l}");
     }
-
     let l = line(&["network", "home-network"], &gates_for_room());
     assert!(l.contains("--share-net") && !l.contains("--cap-drop") && !l.contains("--uid"), "{l}");
 }
@@ -127,6 +117,8 @@ const P_INTERNET: u16 = 38082;
 const P_ROUTER: u16 = 38083;
 const P_LOCALHOST: u16 = 38084;
 const P_EVERYWHERE: u16 = 38085;
+
+const MOST_SECONDS: &str = "240";
 
 fn run_ok(program: &str, args: &[&str]) {
     let out = Command::new(program).args(args).output().unwrap_or_else(|e| panic!("{program}: {e}"));
@@ -158,13 +150,7 @@ fn answer_questions(group: Ipv4Addr, port: u16, who: &'static str) {
 }
 
 fn wait_for(path: &Path) {
-    for _ in 0..400 {
-        if path.exists() {
-            return;
-        }
-        std::thread::sleep(Duration::from_millis(25));
-    }
-    panic!("{} did not appear", path.display());
+    assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || path.exists()), "{} did not appear", path.display());
 }
 
 #[test]
@@ -172,12 +158,7 @@ fn the_room_lan_entry() {
     let Ok(dir) = std::env::var(LAN) else { return };
     let dir = PathBuf::from(dir);
     std::fs::write(dir.join("lan-alive"), "").unwrap();
-    for _ in 0..400 {
-        if Command::new("ip").args(["link", "show", "l0"]).output().is_ok_and(|o| o.status.success()) {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(25));
-    }
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || Command::new("ip").args(["link", "show", "l0"]).output().is_ok_and(|o| o.status.success()));
     for args in [&["link", "set", "lo", "up"][..], &["link", "set", "l0", "up"], &["addr", "add", "192.168.77.1/24", "dev", "l0"],
                  &["addr", "add", "192.168.77.50/32", "dev", "l0"], &["addr", "add", "203.0.113.9/32", "dev", "lo"]] {
         run_ok("ip", args);
@@ -186,12 +167,13 @@ fn the_room_lan_entry() {
     serve(ROUTER, P_ROUTER, "the router");
     serve(ON_THE_INTERNET, P_INTERNET, "the internet");
     serve(SCANNER, 53, "a name server");
-
     for (group, port, who) in [(relay::GROUPS[0].0, relay::GROUPS[0].1, "mdns"), (relay::GROUPS[1].0, relay::GROUPS[1].1, "wsd")] {
         answer_questions(group, port, who);
     }
     std::fs::write(dir.join("lan-ready"), "").unwrap();
-    std::thread::sleep(Duration::from_secs(120));
+    loop {
+        std::thread::park();
+    }
 }
 
 #[test]
@@ -227,15 +209,15 @@ fn reach(addr: &str, port: u16) -> String {
 fn ask(group: Ipv4Addr, port: u16, question: &str) -> String {
     let s = UdpSocket::bind("0.0.0.0:0").unwrap();
     s.set_multicast_ttl_v4(255).unwrap();
-    s.set_read_timeout(Some(Duration::from_millis(600))).unwrap();
-    let began = Instant::now();
+    s.set_nonblocking(true).unwrap();
     let mut heard = Vec::new();
     let _ = s.send_to(question.as_bytes(), (group, port));
     let mut buf = [0u8; 2000];
-    while began.elapsed() < Duration::from_secs(3) {
-        if let Ok((n, from)) = s.recv_from(&mut buf) {
+    for _ in 0..3000 {
+        while let Ok((n, from)) = s.recv_from(&mut buf) {
             heard.push(format!("{from}:{}", String::from_utf8_lossy(&buf[..n])));
         }
+        crate::common::test_clock::let_pass(1);
     }
     heard.sort();
     heard.join(" ")
@@ -267,7 +249,6 @@ fn the_room_probe_entry() {
     r.push(format!("udp_scanner={}", send(SCANNER, 5353)));
     r.push(format!("heard_mdns={}", ask(relay::GROUPS[0].0, relay::GROUPS[0].1, "who-is-there")));
     r.push(format!("heard_wsd={}", ask(relay::GROUPS[1].0, relay::GROUPS[1].1, "probe-please")));
-
     let status = std::fs::read_to_string("/proc/self/status").unwrap_or_default();
     let caps = status.lines().find_map(|l| l.strip_prefix("CapEff:")).map(|c| c.trim().to_string()).unwrap_or_default();
     r.push(format!("capabilities={caps}"));
@@ -308,9 +289,10 @@ fn results(text: &str) -> std::collections::HashMap<String, String> {
 }
 
 fn try_in_house(label: &str, allowed: &[&str], exe: &Path, tools: Option<&Tools>) -> (std::collections::HashMap<String, String>, bool) {
-    let base = PathBuf::from(format!("/var/tmp/trindle-room-{}-{label}", std::process::id()));
+    let base = crate::common::test_tmp::var_tmp().join(format!("room-{label}"));
     let _ = std::fs::remove_dir_all(&base);
-    let (at, shared, run) = (base.join("plugin"), base.join("out"), base.join("run"));
+    let run = std::env::temp_dir().join(format!("room-{label}-run"));
+    let (at, shared) = (base.join("plugin"), base.join("out"));
     for d in [at.join("app"), at.join("home"), shared.clone(), run.clone()] {
         std::fs::create_dir_all(d).unwrap();
     }
@@ -342,18 +324,35 @@ fn try_in_house(label: &str, allowed: &[&str], exe: &Path, tools: Option<&Tools>
     };
     assert_eq!(code, 0, "{label}: the box ran and ended well");
     let said = std::fs::read_to_string(shared.join("result")).unwrap_or_else(|e| panic!("{label}: nothing was written: {e}"));
-
     if let Some(pid) = pasta_pid {
-        for _ in 0..120 {
-            if !Path::new(&format!("/proc/{pid}")).exists() {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(25));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || !Path::new(&format!("/proc/{pid}")).exists());
         assert!(!Path::new(&format!("/proc/{pid}")).exists(), "{label}: pasta ended with the room");
     }
     let _ = std::fs::remove_dir_all(&base);
+    let _ = std::fs::remove_dir_all(&run);
     (results(&said), started)
+}
+
+struct House(std::process::Child);
+
+impl House {
+    fn start(exe: &Path, dir: &Path) -> House {
+        use std::os::unix::process::CommandExt;
+        let mut c = Command::new("unshare");
+        c.args(["--net", "--"]).arg(exe).args(["--exact", LAN_ENTRY, "--nocapture", "--test-threads=1"]).env(LAN, dir);
+        // SAFETY: one system call, async-signal-safe: the house is ended with this program, however it ends.
+        unsafe {
+            c.pre_exec(|| if libc::prctl(libc::PR_SET_PDEATHSIG, libc::SIGKILL) == 0 { Ok(()) } else { Err(std::io::Error::last_os_error()) });
+        }
+        House(c.spawn().unwrap())
+    }
+}
+
+impl Drop for House {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
 }
 
 #[test]
@@ -363,11 +362,9 @@ fn the_room_outer_entry() {
     let exe = std::env::current_exe().unwrap();
     std::env::set_var(KEEPER_ENV, "1");
     run_ok("ip", &["link", "set", "lo", "up"]);
-    let mut house = Command::new("unshare").args(["--net", "--"]).arg(&exe).args(["--exact", LAN_ENTRY, "--nocapture", "--test-threads=1"])
-        .env(LAN, &dir).spawn().unwrap();
-
+    let house = House::start(&exe, &dir);
     wait_for(&dir.join("lan-alive"));
-    run_ok("ip", &["link", "add", "h0", "type", "veth", "peer", "name", "l0", "netns", &house.id().to_string()]);
+    run_ok("ip", &["link", "add", "h0", "type", "veth", "peer", "name", "l0", "netns", &house.0.id().to_string()]);
     for args in [&["addr", "add", "192.168.77.2/24", "dev", "h0"][..], &["link", "set", "h0", "up"], &["route", "add", "default", "via", ROUTER, "dev", "h0"],
                  &["link", "add", "d1", "type", "dummy"], &["addr", "add", "172.17.0.1/16", "dev", "d1"], &["link", "set", "d1", "up"]] {
         run_ok("ip", args);
@@ -376,8 +373,8 @@ fn the_room_outer_entry() {
     serve("127.0.0.1", P_LOCALHOST, "this computer's localhost");
     serve("0.0.0.0", P_EVERYWHERE, "a service on every address of this computer");
     let tools = Tools {
-        unshare: program("unshare").unwrap(),
-        pasta: program("pasta").unwrap(),
+        unshare: installed(UNSHARE).unwrap(),
+        pasta: installed(PASTA).unwrap(),
         keeper: [exe.to_string_lossy().as_ref(), "--exact", KEEPER_ENTRY, "--nocapture", "--test-threads=1"].map(String::from).into(),
     };
     let mut all: Vec<String> = Vec::new();
@@ -386,7 +383,6 @@ fn the_room_outer_entry() {
         assert!(started, "{label}: the keeper started the box");
         all.extend(r.into_iter().map(|(k, v)| format!("{label}.{k}={v}")));
     }
-
     let missing = Tools { pasta: PathBuf::from("/nonexistent/pasta"), unshare: tools.unshare.clone(), keeper: tools.keeper.clone() };
     let run = dir.join("missing-run");
     match Room::prepare_on(&missing, &run, Some("h0"), None) {
@@ -394,8 +390,7 @@ fn the_room_outer_entry() {
         Err(other) => all.push(format!("missing.refused={other:?}")),
         Ok(_) => all.push("missing.refused=made a room".into()),
     }
-
-    let _ = house.kill();
+    drop(house);
     std::fs::write(&out, all.join("\n")).unwrap();
     std::process::exit(0);
 }
@@ -403,18 +398,17 @@ fn the_room_outer_entry() {
 #[test]
 fn a_box_allowed_the_home_network_reaches_the_house_and_nothing_else() {
     crate::common::needs::programs(&["unshare", "pasta", "nft", "bwrap", "ip"]);
-    let dir = PathBuf::from(format!("/var/tmp/trindle-room-main-{}", std::process::id()));
+    let dir = crate::common::test_tmp::var_tmp().join("room-main");
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let out = dir.join("results");
     let me = std::env::current_exe().unwrap();
-    let ran = Command::new("unshare").args(["-Urn", "--"]).arg(&me).args(["--exact", OUTER_ENTRY, "--nocapture", "--test-threads=1"])
+    let ran = Command::new("timeout").args(["--kill-after=5", MOST_SECONDS, "unshare", "-Urn", "--"]).arg(&me).args(["--exact", OUTER_ENTRY, "--nocapture", "--test-threads=1"])
         .env(OUT, &out).output().unwrap();
     let text = std::fs::read_to_string(&out).unwrap_or_default();
     assert!(ran.status.success() && !text.is_empty(), "the house ran: {}{}", String::from_utf8_lossy(&ran.stdout), String::from_utf8_lossy(&ran.stderr));
     let r = results(&text);
     let mut wrong: Vec<String> = Vec::new();
-
     let shut = |v: &str| matches!(v, "blocked" | "timeout");
     let mut is = |k: &str, ok: &dyn Fn(&str) -> bool, wanted: &str| {
         let v = r.get(k).map(String::as_str).unwrap_or("not reported");
@@ -422,35 +416,27 @@ fn a_box_allowed_the_home_network_reaches_the_house_and_nothing_else() {
             wrong.push(format!("{k} is {v:?}, and should be {wanted}"));
         }
     };
-
     for what in ["scanner", "router", "internet", "localhost", "this_computer", "docker_bridge"] {
         is(&format!("network.{what}"), &|v| v == "reached", "reached");
     }
-
     for what in ["scanner", "router", "internet", "localhost", "this_computer", "docker_bridge", "name_server"] {
         is(&format!("none.{what}"), &|v| v != "reached", "not reached");
     }
-
     is("room.scanner", &|v| v == "reached", "reached");
     is("room.router", &|v| v == "reached", "reached: a home range includes the router");
-
     is("room.internet", &shut, "dropped");
     is("room.localhost", &|v| v == "refused", "refused: the room's own loopback holds nothing of this computer's");
     is("room.this_computer", &|v| v == "refused", "refused: the computer's own address is the room's own");
     is("room.docker_bridge", &|v| v != "reached", "not reached: an address this computer has on another interface");
-
     is("room.name_server", &shut, "dropped");
     for k in ["udp_name_server", "udp_name_server_dot", "udp_internet"] {
         is(&format!("room.{k}"), &|v| v == "blocked", "blocked");
     }
-
     for k in ["udp_mdns", "udp_wsd", "udp_scanner"] {
         is(&format!("room.{k}"), &|v| v == "sent", "sent");
     }
-
     is("room.heard_mdns", &|v| v == "192.168.77.50:5353:mdns-answer:who-is-there", "the scanner's one answer");
     is("room.heard_wsd", &|v| v == "192.168.77.50:3702:wsd-answer:probe-please", "the scanner's one answer");
-
     is("room.capabilities", &|v| v == "0000000000000000", "no capabilities");
     is("room.new_network", &|v| v == "refused", "refused");
     is("room.new_user_namespace", &|v| v == "refused", "refused");
@@ -459,4 +445,30 @@ fn a_box_allowed_the_home_network_reaches_the_house_and_nothing_else() {
     is("missing.refused", &|v| v == "true", "true");
     assert!(wrong.is_empty(), "{wrong:#?}\nall of it:\n{text}");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_room_that_cannot_be_made_is_refused_with_a_reason_and_never_given_more_network() {
+    let tools = |unshare: &str, pasta: &str| Tools { unshare: PathBuf::from(unshare), pasta: PathBuf::from(pasta), keeper: vec!["/bin/true".into()] };
+    let run = std::env::temp_dir().join(format!("trindle-room-missing-{}", std::process::id()));
+    for t in [tools("/bin/true", "/nonexistent/pasta"), tools("/nonexistent/unshare", "/bin/true")] {
+        match Room::prepare_on(&t, &run, Some("h0"), None) {
+            Err(Refused::Because(why)) => assert!(!why.is_empty()),
+            Err(other) => panic!("{other:?}"),
+            Ok(_) => panic!("a room was made without its tools"),
+        }
+    }
+    assert!(!run.exists(), "nothing was made on the way");
+}
+
+#[test]
+fn the_nft_reasons_are_keys() {
+    let code = crate::common::source::code(include_str!("../home_net.rs"));
+    for said in [
+            ["\"nft is", " not installed\""].concat(),
+            ["\"nft took", " nothing\""].concat(),
+            ["\"nft refused", " the rules\""].concat(),
+    ] {
+        assert!(!code.contains(&said), "{said} is written in the code, not in a key");
+    }
 }

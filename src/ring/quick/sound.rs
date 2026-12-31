@@ -1,4 +1,4 @@
-//! The sound panel: volume, mute, the output and input devices and the level meter.
+//! The sound panel.
 
 use std::time::{Duration, Instant};
 
@@ -80,7 +80,7 @@ impl Quick {
             ]).gap(ROW_GAP));
             if l.out {
                 out.push(row(vec![
-                    button("media-playback-start-symbolic", t!("ring-quick-test-speakers")).on_press(m(|_| meter::beep())).well(),
+                    button(crate::common::icons::TEST_SOUND_ICON, t!("ring-quick-test-speakers")).on_press(m(|_| meter::beep())).well(),
                     label(t!("ring-quick-test-speakers")),
                 ]).gap(ROW_GAP));
             } else if self.meter.is_some() {
@@ -91,7 +91,6 @@ impl Quick {
                 out.push(choice(short_names(&names), l.chosen, l.name, move |k| m(move |q| q.choose_device(i, k))));
             }
         }
-
         vec![scroll("quick:sound", column(out).gap(BODY_GAP)).height(Length::Shrink)]
     }
 

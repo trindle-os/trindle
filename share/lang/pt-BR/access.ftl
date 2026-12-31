@@ -1,120 +1,110 @@
-## What an app can be allowed to do, and what goes wrong without it. Each
-## permission has a name (said after "asks for", as in "Weather asks for
-## the internet and sound"), the line under its switch, and for some a warning.
+## What an app can be allowed to do. Each permission has a name (said after
+## "asks for", as in "Weather asks for the internet and sound"), a title, and
+## for some a warning.
 
 access-network-name = a internet
-access-network-without = Ele não vai conseguir acessar a internet nem outros computadores próximos.
 access-sound-name = som
-access-sound-without = Ele não vai emitir som.
-access-microphone-name = o seu microfone
-access-microphone-without = Ele não vai conseguir ouvir você.
-access-sound-and-microphone-name = som e o seu microfone
-access-sound-and-microphone-without = Ele não vai emitir som nem conseguir ouvir você.
-access-files-name = as suas pastas Documentos, Downloads, Imagens, Música, Vídeos e Área de trabalho
-access-files-without = Ele não vai conseguir abrir seus arquivos nem salvar nas suas pastas.
-access-home-name = tudo na sua pasta pessoal, inclusive os arquivos ocultos de configuração
-access-home-without = Ele não vai conseguir abrir seus arquivos nem salvar nas suas pastas.
-access-devices-name = a sua câmera e outros dispositivos conectados
-access-devices-without = Ele não vai conseguir ver você nem usar o que você conecta.
-access-bluetooth-name = dispositivos Bluetooth, como fones de ouvido
-access-bluetooth-without = Ele não vai conseguir se conectar a nada por Bluetooth.
-access-notifications-name = notificações
-access-notifications-without = Ele não vai conseguir avisar você quando algo acontecer.
-access-background-name = iniciar quando você entrar
-access-background-without = Ele só vai funcionar enquanto você o mantiver aberto.
-access-screen-name = imagens da sua tela, o que você copia e digitação por você, como se fosse o seu teclado
-access-screen-without = Ele não vai conseguir ver outras janelas nem ler o que você copia quando quiser.
-access-x11-name = desenhar as janelas dele do jeito antigo, o que o deixa observar outros programas antigos e o que é digitado neles
-access-x11-without = As janelas dele não vão abrir.
-access-computer-name = trabalhar fora da caixa dele, com tudo o que você mesmo pode acessar
-access-computer-without = O que você digita nele fica preso na caixa dele, então o sudo e os seus arquivos não funcionam lá.
-access-control-name = controle do seu teclado, mouse e área de transferência
-access-control-without = Ele não vai conseguir mover o ponteiro, digitar nem compartilhar o que você copia.
-access-capture-name = compartilhar seu mouse e teclado com outro computador
-access-capture-without = O ponteiro não vai conseguir passar para outro computador.
-access-copied-name = os arquivos que você copia
-access-copied-without = Ele não vai conseguir ler os arquivos que você copia, então não pode levá-los a outro computador.
-access-summon-name = abrir o anel sobre uma janela em tela cheia, como se você apertasse a tecla
-access-summon-without = As teclas e os cliques dele vão abrir o anel só na área de trabalho, nunca sobre uma janela em tela cheia.
-access-listen-name = ser acessado por outros computadores da sua rede local
-access-listen-without = Outros computadores da sua rede local não vão conseguir encontrá-lo nem se conectar a ele.
-access-home-network-name = só dispositivos da sua rede local
-access-home-network-without = Ele não vai conseguir encontrar impressoras, scanners ou outros dispositivos da rede local, nem se conectar a eles.
-access-usb-devices-name = scanners e dispositivos USB
-access-usb-devices-without = Ele não vai conseguir usar um scanner conectado a este computador.
-access-expand-name = expandir códigos curtos enquanto você digita
-access-expand-without = Os códigos curtos dele não vão ser expandidos enquanto você digita.
-access-accessibility-name = ler todas as janelas em voz alta
-access-accessibility-without = Ele não vai conseguir ler suas janelas em voz alta.
-access-unnamed-name = algo que ele não especificou
+access-microphone-name = o microfone
+access-camera-name = a câmera
+access-sound-and-microphone-name = som e o microfone
+access-files-name = as pastas Documentos, Downloads, Imagens, Música, Vídeos e Área de trabalho
 
-access-control-warning = Ele pode digitar, clicar e ler o que você copia como se fosse você. Permita isso só para um plugin em que você confia.
-access-capture-warning = Enquanto o ponteiro está no outro computador, tudo o que você digita e clica vai para este plugin. Permita isso só para um plugin em que você confia.
-access-copied-warning = Ele pode ler exatamente os arquivos que você copia enquanto está permitido, e mais nada. Permita isso só para um plugin em que você confia.
-access-summon-warning = Ele pode colocar o anel, que recebe tudo o que você digita, sobre um jogo ou um filme sem você apertar uma tecla. Permita isso só para um plugin em que você confia.
-access-home-network-warning = Ele pode se comunicar com todos os dispositivos da sua rede local, inclusive o roteador, mas não com a internet. Permita isso só para um plugin em que você confia.
-access-usb-devices-warning = Ele pode usar os scanners e dispositivos de imagem que estão conectados quando ele inicia, e nenhum outro dispositivo USB. Permita isso só para um plugin em que você confia.
-access-expand-warning = O Trindle observa o que você digita para encontrar os códigos dele e digita as palavras por você. O plugin nunca vê o que você digita. Permita isso só para um plugin em que você confia.
-access-accessibility-warning = Ele pode ler tudo o que está na sua tela. Como qualquer leitor de tela, também pode apertar botões e digitar texto em outras janelas, embora não tenha teclado nem mouse próprios. Permita isso só para um plugin em que você confia.
+access-home-name = tudo na pasta pessoal, inclusive os arquivos ocultos de configuração
+access-devices-name = a câmera e outros dispositivos conectados
+access-bluetooth-name = dispositivos Bluetooth, como fones de ouvido
+access-notifications-name = notificações
+access-background-name = iniciar ao entrar
+access-screen-name = imagens da tela, o que é copiado e digitação como se fosse o teclado
+access-x11-name = desenhar as janelas dele do jeito antigo, o que o deixa observar outros programas antigos e o que é digitado neles
+access-computer-name = trabalhar fora da caixa dele, com tudo o que a conta pode acessar
+access-control-name = controle do teclado, mouse e área de transferência
+access-capture-name = compartilhar o mouse e o teclado com outro computador
+access-copied-name = os arquivos copiados
+access-summon-name = abrir o anel sobre uma janela em tela cheia, como se a tecla fosse pressionada
+# Shown instead of access-summon-name when the desktop has the bar.
+access-summon-name-bar = abrir o menu da barra sobre uma janela em tela cheia, como se a tecla fosse pressionada
+access-listen-name = ser acessado por outros computadores da rede local
+access-home-network-name = só dispositivos da rede local
+access-usb-devices-name = scanners e dispositivos USB
+access-expand-name = expandir códigos curtos durante a digitação
+access-accessibility-name = ler todas as janelas em voz alta
+access-float-name = manter um botão na tela, acima das janelas
+access-type-name = digitar as palavras dele na janela em uso e copiá-las depois que o botão ou o atalho dele é pressionado
+access-selection-name = ler uma vez o texto destacado, logo depois que o atalho ou o botão dele é pressionado
+access-unnamed-name = algo sem nome
+access-flathub-everything-name = tudo o que o Flatpak pode permitir
+access-flathub-everything-warning = Com tudo o que o Flatpak pode permitir, ele pode ler, alterar e apagar tudo nesta conta, e mudar o que é permitido a outros aplicativos. Não é o mesmo que não ter sandbox.
+access-sandbox-off-name = abrir com o sandbox desligado
+access-sandbox-off-warning = Com o sandbox desligado, ele pode ler, alterar e apagar tudo nesta conta, e mudar o que é permitido a outros aplicativos. Nesse caso, as configurações dele ficam na pasta pessoal, não no sandbox dele.
+
+access-control-warning = Digita, clica e lê o que é copiado como se fosse a pessoa ao teclado. Permitir só para um plugin confiável.
+# Said under control in the permission window for a plugin with a part that runs from login.
+# SAFETY: needs a human review before it ships
+access-control-background = A parte dele em segundo plano pode mover o mouse e digitar a qualquer momento.
+access-capture-warning = Enquanto o ponteiro está no outro computador, tudo o que é digitado e clicado vai para o plugin. Permitir só para um plugin confiável.
+access-copied-warning = Lê exatamente os arquivos copiados enquanto tem permissão, e mais nada. Permitir só para um plugin confiável.
+access-summon-warning = Coloca o anel, que recebe tudo o que é digitado, sobre um jogo ou um filme sem que nenhuma tecla seja tocada. Permitir só para um plugin confiável.
+# Shown instead of access-summon-warning when the desktop has the bar.
+access-summon-warning-bar = Coloca o menu da barra, que recebe tudo o que é digitado, sobre um jogo ou um filme sem que nenhuma tecla seja tocada. Permitir só para um plugin confiável.
+access-home-network-warning = Comunica-se com todos os dispositivos da rede local, inclusive o roteador, mas não com a internet. Permitir só para um plugin confiável.
+access-usb-devices-warning = Usa os scanners e dispositivos de imagem conectados na inicialização, e nenhum outro dispositivo USB. Permitir só para um plugin confiável.
+access-expand-warning = O Trindle observa o que é digitado em busca dos códigos do plugin e digita as palavras no lugar deles. O plugin nunca vê o que é digitado. Permitir só para um plugin confiável.
+access-accessibility-warning = Lê tudo o que está na tela. Como qualquer leitor de tela, também aperta botões e digita texto em outras janelas, embora não tenha teclado nem mouse próprios. Permitir só para um plugin confiável.
+# SAFETY: needs a human review before it ships
+access-type-warning = Por dez minutos depois que o botão ou o atalho é pressionado, digita na janela em uso e substitui o que está copiado. Nunca vê o que é digitado ou copiado. Permitir só para um plugin confiável.
+# SAFETY: needs a human review before it ships
+access-selection-warning = A cada vez que o botão ou o atalho é pressionado, em até cinco segundos, lê uma vez o texto destacado em qualquer janela, que pode ser privado. Não pode alterá-lo. Permitir só para um plugin confiável.
 
 ## Titles (for a tooltip) and the line under a switch, which says what switching it off means.
 access-network-title = A internet
-access-network-off = Desligado significa que ele não consegue acessar a internet nem outros computadores próximos.
 access-sound-title = Reproduzir som
-access-sound-off = Desligado significa sem som.
-access-microphone-title = O seu microfone
-access-microphone-off = Desligado significa que ele não consegue ouvir você.
-access-sound-and-microphone-title = Reproduzir som e usar o seu microfone
-access-sound-and-microphone-off = Desligado significa que ele não emite som e não consegue ouvir você.
-access-files-title = Suas pastas Documentos, Downloads, Imagens, Música, Vídeos e Área de trabalho
-access-files-off = Desligado significa que ele não consegue abrir seus arquivos nem salvar nas suas pastas.
-access-home-title = Tudo na sua pasta pessoal, inclusive os arquivos ocultos de configuração
-access-home-off = Desligado significa que ele não consegue abrir seus arquivos nem salvar nas suas pastas.
-access-devices-title = Sua câmera e outros dispositivos conectados
-access-devices-off = Desligado significa que ele não consegue usar sua câmera nem nada que você conecte.
-access-bluetooth-title = Bluetooth, para fones de ouvido e outras coisas por perto
-access-bluetooth-off = Desligado significa que ele não consegue se conectar a nada por Bluetooth.
+access-microphone-title = O microfone
+access-camera-title = A câmera
+access-sound-and-microphone-title = Reproduzir som e usar o microfone
+access-files-title = As pastas Documentos, Downloads, Imagens, Música, Vídeos e Área de trabalho
+access-home-title = Tudo na pasta pessoal, inclusive os arquivos ocultos de configuração
+access-devices-title = Câmera e outros dispositivos
+access-bluetooth-title = Dispositivos Bluetooth
 access-notifications-title = Mostrar notificações
-access-notifications-off = Desligado significa que ele não consegue avisar você quando algo acontece.
-access-background-title = Iniciar sozinho quando você entrar
-access-background-off = Desligado significa que ele só funciona enquanto você o mantém aberto.
-access-screen-title = Tirar capturas da sua tela, ler o que você copia e digitar como se fosse o seu teclado
-access-screen-off = Desligado significa que ele não consegue ver outras janelas nem ler o que você copia quando quiser.
+access-background-title = Iniciar ao entrar
+access-screen-title = Capturar a tela, ler o que é copiado e digitar como se fosse o teclado
 access-x11-title = Desenhar as janelas dele do jeito antigo, o que o deixa observar outros aplicativos antigos e o que é digitado neles
-access-x11-off = Desligado impede que as janelas dele abram.
-access-computer-title = Trabalhar fora da caixa dele, com tudo o que você mesmo pode acessar
-access-computer-off = Desligado significa que o que você digita nele fica preso na caixa dele, então o sudo e os seus arquivos não funcionam lá.
-access-control-title = Controlar seu teclado, mouse e área de transferência
-access-control-off = Desligado significa que ele não consegue mover o ponteiro, digitar nem compartilhar o que você copia.
-access-capture-title = Compartilhar seu mouse e teclado com outro computador
-access-capture-off = Desligado significa que o ponteiro não consegue passar para outro computador.
-access-copied-title = Ler os arquivos que você copia
-access-copied-off = Desligado significa que ele não consegue ler os arquivos que você copia nem enviá-los a outro computador.
-access-summon-title = Abrir o anel sobre uma janela em tela cheia, como se você apertasse a tecla
-access-summon-off = Desligado significa que as teclas e os cliques dele abrem o anel só na área de trabalho, nunca sobre uma janela em tela cheia.
-access-listen-title = Deixar outros computadores da sua rede local se conectarem a ele
-access-listen-off = Desligado significa que outros computadores da sua rede local não conseguem encontrá-lo nem se conectar a ele.
-access-home-network-title = Acessar só dispositivos da sua rede local
-access-home-network-off = Desligado significa que ele não consegue encontrar impressoras, scanners ou outros dispositivos da rede local, nem se conectar a eles.
+access-computer-title = Trabalhar fora da caixa dele, com tudo o que a conta pode acessar
+access-sandbox-off-title = Abrir com o sandbox desligado
+access-flathub-everything-title = Tudo o que o Flatpak pode permitir
+access-control-title = Controlar o teclado, o mouse e a área de transferência
+access-capture-title = Compartilhar mouse e teclado
+access-copied-title = Ler arquivos copiados
+access-summon-title = Abrir o anel sobre uma janela em tela cheia, como se a tecla fosse pressionada
+# Shown instead of access-summon-title when the desktop has the bar.
+access-summon-title-bar = Abrir o menu da barra sobre uma janela em tela cheia, como se a tecla fosse pressionada
+access-listen-title = Acessível na rede local
+access-home-network-title = Acessar a rede local
 access-usb-devices-title = Usar scanners e dispositivos USB
-access-usb-devices-off = Desligado significa que ele não consegue usar um scanner conectado a este computador.
-access-expand-title = Expandir seus códigos curtos enquanto você digita
-access-expand-off = Desligado significa que o Trindle não vai expandir os códigos curtos dele enquanto você digita.
-access-accessibility-title = Ler o que cada janela mostra e dizer em voz alta
-access-accessibility-off = Desligado significa que ele não consegue ler suas janelas em voz alta.
-access-unnamed-title = Algo que ele não especificou
+access-expand-title = Expandir códigos curtos
+access-accessibility-title = Ler janelas em voz alta
+# SAFETY: needs a human review before it ships
+access-float-title = Manter um botão na tela
+# SAFETY: needs a human review before it ships
+access-type-title = Digitar palavras na janela em uso e copiá-las
+# SAFETY: needs a human review before it ships
+access-selection-title = Ler o texto destacado
+access-unnamed-title = Acesso sem nome
 
 ## The few words on a plugin's row of the Permissions page.
-access-note-acts-as-you = pode agir como você
-access-note-home-network = pode acessar todos os dispositivos da sua rede local
-access-note-usb-devices = pode usar scanners e dispositivos de imagem
-access-note-expand = pode digitar nas suas janelas
-access-note-accessibility = pode ler tudo o que está na sua tela
+access-note-acts-as-you = age como a pessoa ao teclado
+access-note-home-network = acessa todos os dispositivos da rede local
+access-note-usb-devices = usa scanners e dispositivos de imagem
+access-note-expand = digita nas janelas
+access-note-sandbox-off = Sandbox desligado
+access-note-flathub-everything = Tudo o que o Flatpak pode permitir
+access-note-selection = lê texto destacado
+access-note-accessibility = lê tudo o que está na tela
 
-access-listen-detail = { $ports }, só de computadores da sua rede local. Também é preciso permitir a internet.
+access-listen-detail = { $ports }, só de computadores da rede local. Também é preciso permitir a internet.
 
 ## A request that is unusual for the kind of app that makes it.
-access-unusual = Isso é incomum para { $kind }. Permita só se você confia na origem deste aplicativo.
+access-unusual = Incomum para { $kind }. Permitir só se a origem do aplicativo for confiável.
 access-kind-terminal = um terminal
 access-kind-calculator = uma calculadora
 access-kind-photo = um aplicativo de fotos
@@ -126,4 +116,4 @@ access-kind-game = um jogo
 access-kind-sound-video = um aplicativo de som e vídeo
 access-kind-programming = uma ferramenta de programação
 access-kind-utility = um utilitário
-access-kind-other = um aplicativo como este
+access-kind-other = um aplicativo desse tipo

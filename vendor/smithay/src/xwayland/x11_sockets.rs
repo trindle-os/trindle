@@ -7,7 +7,6 @@ use tracing::{debug, info, warn};
 
 use rustix::{io::Errno, net::SocketAddrUnix};
 
-/// Find a free X11 display slot and setup
 pub(crate) fn prepare_x11_sockets(
     display: Option<u32>,
     open_abstract_socket: bool,
@@ -15,7 +14,6 @@ pub(crate) fn prepare_x11_sockets(
     match display {
         Some(d) => {
             if let Ok(lock) = X11Lock::grab(d) {
-                // we got a lockfile, try and create the socket
                 match open_x11_sockets_for_display(d, open_abstract_socket) {
                     Ok(sockets) => return Ok((lock, sockets)),
                     Err(err) => return Err(std::io::Error::from(err)),
@@ -24,17 +22,13 @@ pub(crate) fn prepare_x11_sockets(
         }
         None => {
             for d in 0..33 {
-                // if fails, try the next one
                 if let Ok(lock) = X11Lock::grab(d) {
-                    // we got a lockfile, try and create the socket
                     match open_x11_sockets_for_display(d, open_abstract_socket) {
                         Ok(sockets) => return Ok((lock, sockets)),
                         Err(err) => warn!(display = d, "Failed to create sockets: {}", err),
                     }
                 }
             }
-            // If we reach here, all values from 0 to 32 failed
-            // we need to stop trying at some point
         }
     }
 
@@ -50,7 +44,6 @@ pub(crate) struct X11Lock {
 }
 
 impl X11Lock {
-    /// Try to grab a lockfile for given X display number
     fn grab(number: u32) -> Result<X11Lock, ()> {
         debug!(display = number, "Attempting to aquire an X11 display lock");
         let filename = format!("/tmp/.X{}-lock", number);
@@ -60,29 +53,21 @@ impl X11Lock {
             .open(&filename);
         match lockfile {
             Ok(mut file) => {
-                // we got it, write our PID in it and we're good
                 let ret = file.write_fmt(format_args!(
                     "{:>10}\n",
                     rustix::process::Pid::as_raw(Some(rustix::process::getpid()))
                 ));
                 if ret.is_err() {
-                    // write to the file failed ? we abandon
                     ::std::mem::drop(file);
                     let _ = ::std::fs::remove_file(&filename);
                     Err(())
                 } else {
                     debug!(display = number, "X11 lock acquired");
-                    // we got the lockfile and wrote our pid to it, all is good
                     Ok(X11Lock { display: number })
                 }
             }
             Err(_) => {
                 debug!(display = number, "Failed to acquire lock");
-                // we could not open the file, now we try to read it
-                // and if it contains the pid of a process that no longer
-                // exist (so if a previous x server claimed it and did not
-                // exit gracefully and remove it), we claim it
-                // if we can't open it, give up
                 let mut file = ::std::fs::File::open(&filename).map_err(|_| ())?;
                 let mut spid = [0u8; 11];
                 file.read_exact(&mut spid).map_err(|_| ())?;
@@ -96,8 +81,6 @@ impl X11Lock {
                 )
                 .ok_or(())?;
                 if let Err(Errno::SRCH) = rustix::process::test_kill_process(pid) {
-                    // no process whose pid equals the contents of the lockfile exists
-                    // remove the lockfile and try grabbing it again
                     if let Ok(()) = ::std::fs::remove_file(filename) {
                         debug!(
                             display = number,
@@ -105,11 +88,9 @@ impl X11Lock {
                         );
                         return X11Lock::grab(number);
                     } else {
-                        // we could not remove the lockfile, abort
                         return Err(());
                     }
                 }
-                // if we reach here, this lockfile exists and is probably in use, give up
                 Err(())
             }
         }
@@ -123,7 +104,6 @@ impl X11Lock {
 impl Drop for X11Lock {
     fn drop(&mut self) {
         info!("Cleaning up X11 lock.");
-        // Cleanup all the X11 files
         if let Err(e) = ::std::fs::remove_file(format!("/tmp/.X11-unix/X{}", self.display)) {
             warn!(error = ?e, "Failed to remove X11 socket");
         }
@@ -133,9 +113,6 @@ impl Drop for X11Lock {
     }
 }
 
-/// Open the two unix sockets an X server listens on
-///
-/// Should only be done after the associated lockfile is acquired!
 #[cfg(target_os = "linux")]
 fn open_x11_sockets_for_display(
     display: u32,
@@ -143,7 +120,6 @@ fn open_x11_sockets_for_display(
 ) -> rustix::io::Result<Vec<UnixStream>> {
     let path = format!("/tmp/.X11-unix/X{}", display);
     let _ = ::std::fs::remove_file(&path);
-    // We know this path is not too long, these unwrap cannot fail
     let fs_addr = SocketAddrUnix::new(path.as_bytes()).unwrap();
     let mut sockets = vec![open_socket(fs_addr)?];
     if open_abstract_socket {
@@ -153,9 +129,6 @@ fn open_x11_sockets_for_display(
     Ok(sockets)
 }
 
-/// Open the two unix sockets an X server listens on
-///
-/// Should only be done after the associated lockfile is acquired!
 #[cfg(not(target_os = "linux"))]
 fn open_x11_sockets_for_display(
     display: u32,
@@ -163,24 +136,18 @@ fn open_x11_sockets_for_display(
 ) -> rustix::io::Result<Vec<UnixStream>> {
     let path = format!("/tmp/.X11-unix/X{}", display);
     let _ = ::std::fs::remove_file(&path);
-    // We know this path is not too long, these unwrap cannot fail
     let fs_addr = SocketAddrUnix::new(path.as_bytes()).unwrap();
     Ok(vec![open_socket(fs_addr)?])
 }
 
-/// Open an unix socket for listening and bind it to given path
 fn open_socket(addr: SocketAddrUnix) -> rustix::io::Result<UnixStream> {
-    // create an unix stream socket
     let fd = rustix::net::socket_with(
         rustix::net::AddressFamily::UNIX,
         rustix::net::SocketType::STREAM,
         rustix::net::SocketFlags::CLOEXEC,
         None,
     )?;
-    // bind it to requested address
     rustix::net::bind(&fd, &addr)?;
-    // Trindle: room for many programs connecting at once while Xwayland
-    // is still starting, rather than 1.
     rustix::net::listen(&fd, 64)?;
     Ok(UnixStream::from(fd))
 }

@@ -1,26 +1,15 @@
-//! Which page of Help explains which failure in Drives. Red words in Drives
-//! get a quiet More beside them (`common::more`); the messages are grouped
-//! by cause, so one page covers several of them. The pages are the sections
-//! of site/content/drives.md (in the trindle-help repository) named below, and the test in `common::more`
-//! fails for an address with no section there.
+//! Which page of Help explains which failure in Drives.
 
 use crate::common::more::fixed_part as fixed;
 use crate::toolkit::t;
 
 pub const SERVICE: &str = "drives#the-drive-service-did-not-answer";
-
 pub const PASSWORD: &str = "drives#a-change-was-not-made-without-a-password";
-
 pub const STOPPED: &str = "drives#a-change-did-not-finish";
-
 pub const ROOM: &str = "drives#room-could-not-be-made";
-
 pub const NAMES: &str = "drives#a-name-or-size-was-not-accepted";
-
 pub const HEALTH: &str = "drives#a-drive-needs-attention";
-
 pub const FULL: &str = "drives#the-computer-is-nearly-full";
-
 pub const HIDE: &str = "drives#hiding-a-drive-was-not-kept";
 
 pub fn of_outcome(row: &str, words: &str) -> &'static str {
@@ -60,13 +49,11 @@ pub const PAGES: &[&str] = &[SERVICE, PASSWORD, STOPPED, ROOM, NAMES, HEALTH, FU
 
 #[cfg(test)]
 pub const MESSAGES: &[crate::common::more::Entry] = &[
-
     ("disks-cannot-read", SERVICE),
     ("disks-missing", SERVICE),
     ("disks-no-service", SERVICE),
     ("disks-service-unreachable", SERVICE),
     ("disks-service-not-asked", SERVICE),
-
     ("disks-no-password", PASSWORD),
     ("disks-no-password-part-way", PASSWORD),
     ("disks-one-at-a-time", PASSWORD),
@@ -75,7 +62,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("disks-nothing-changed", PASSWORD),
     ("disks-part-way", PASSWORD),
     ("disks-put-back-password", PASSWORD),
-
     ("disks-failed-part-way", STOPPED),
     ("disks-closed", STOPPED),
     ("disks-left-unmounted", STOPPED),
@@ -87,7 +73,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("disks-no-room", STOPPED),
     ("disks-new-part-missing", STOPPED),
     ("disks-uuid-unread", STOPPED),
-
     ("disks-room-files-missing", ROOM),
     ("disks-snapshot-missing", ROOM),
     ("disks-snapshot-failed", ROOM),
@@ -118,7 +103,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("disks-room-range", ROOM),
     ("disks-room-stopped", ROOM),
     ("disks-room-gone", ROOM),
-
     ("disks-name-empty", NAMES),
     ("disks-name-too-long", NAMES),
     ("disks-name-letters", NAMES),
@@ -128,7 +112,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("disks-label-fat-marks", NAMES),
     ("disks-resize-mount-first", NAMES),
     ("disks-resize-cannot", NAMES),
-
     ("disks-headline-failing", HEALTH),
     ("disks-headline-look", HEALTH),
     ("disks-health-failing", HEALTH),
@@ -143,9 +126,7 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("disks-faults-found", HEALTH),
     ("disks-no-answer", HEALTH),
     ("disks-no-answer-help", HEALTH),
-
     ("disks-headline-full", FULL),
-
     ("disks-hide-failed", HIDE),
 ];
 

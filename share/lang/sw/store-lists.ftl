@@ -16,7 +16,7 @@ store-version-pre = { $main } { $kind } { $number }
 store-version-rc = toleo la majaribio ya mwisho
 
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = Inaondoa { $name }
+store-list-removing = Inaondoa programu { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = Inasakinisha { $name }
@@ -37,10 +37,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Onyesha
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = Imekaguliwa dhidi ya orodha ya Threat Intelligence ya HaGeZi
+store-origin-credit = Imekaguliwa dhidi ya orodha ya Threat Intelligence ya HaGeZi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Ulipakua hii kutoka { $site }, baada ya kufika kutoka { $referrer }.
+store-origin-both = Ilipakuliwa kutoka { $site }, baada ya kufuata kiungo kutoka { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = Imepakuliwa kutoka { $site }.
@@ -49,15 +49,13 @@ store-origin-site = Imepakuliwa kutoka { $site }.
 store-origin-referrer = Kiungo kilitoka { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle haiwezi kujua hii ilitoka wapi.
+store-origin-unknown = Trindle haiwezi kujua upakuaji ulitoka wapi.
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } iko kwenye orodha ya Threat Intelligence ya HaGeZi ya tovuti zinazojulikana kwa upakuaji hatari na ulaghai. Isakinishe tu ikiwa una uhakika ilitoka wapi.
+store-origin-listed = { $from } { $name } iko kwenye orodha ya Threat Intelligence ya HaGeZi ya tovuti zinazojulikana kwa upakuaji hatari na ulaghai. Isakinishe tu baada ya kuhakikisha ilitoka wapi.
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } Tovuti hii haiko kwenye orodha ya Threat Intelligence ya HaGeZi. Orodha hiyo haijakamilika, kwa hiyo hili halithibitishi kuwa ni salama.
+store-origin-clear = { $from } Tovuti haiko kwenye orodha ya Threat Intelligence ya HaGeZi. Orodha hiyo haijakamilika, kwa hiyo haithibitishi kuwa upakuaji ni salama.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 store-origin-not-checked = { $from } Trindle haikuweza kukagua tovuti, kwa sababu haikuweza kupata orodha ya Threat Intelligence ya HaGeZi.

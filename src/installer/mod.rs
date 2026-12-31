@@ -1,8 +1,8 @@
-//! trindle-installer: puts Trindle on a disk. The window runs as the live
-//! user; `--run` is the same program as root, reading the plan on stdin.
+//! trindle-installer.
 
 mod actions;
 mod brand;
+mod carried;
 mod look;
 mod pages;
 mod plan;
@@ -25,12 +25,13 @@ use crate::toolkit::colour::Colour;
 use crate::toolkit::event::{Loop, Post};
 use crate::toolkit::t;
 use crate::toolkit::ui::{App, Shown};
-use crate::toolkit::widget::{column, drawing, scroll, Length, Node};
+use crate::toolkit::widget::{column, drawing, scroll, Length, Node, SecretText};
 use crate::toolkit::window::{Display, Kind};
 use actions::plain;
 use plan::{Disk, Lock, Plan, Where};
 
 pub(crate) const SIZE: (u32, u32) = (920, 600);
+pub(crate) const SMALLEST: u32 = 360;
 
 pub fn main(args: Vec<String>) -> i32 {
     match args.get(1).map(String::as_str) {
@@ -48,8 +49,7 @@ pub fn main(args: Vec<String>) -> i32 {
     let (r, g, b) = brand.accent;
     let app = Installer::new(brand.name.clone(), Colour::rgb(r as f32, g as f32, b as f32), this_machine(),
                              events.clone(), asks, wake);
-
-    let height = display.places().first().map_or(SIZE.1 as i32, |p| (SIZE.1 as i32).min((p[3] - 90).max(360)));
+    let height = display.places().first().map_or(SIZE.1 as i32, |p| (SIZE.1 as i32).min((p[3] - 90).max(SMALLEST as i32)));
     let kind = Kind::Window { title: t!("installer-window-title", name = &brand.name), app_id: "org.trindle.Installer".into() };
     let Some(shown) = Shown::open(&events, &display, kind, (SIZE.0, height as u32), app) else { return 1 };
     let shown = Rc::new(shown);
@@ -73,12 +73,10 @@ fn run_plan() -> i32 {
             return 1;
         }
     };
-
     crate::common::live_language::switch(crate::common::live_language::for_locale(plan.words_in()));
     let (answers, wait) = std::sync::mpsc::channel();
     std::thread::spawn(move || loop {
         let mut line = String::new();
-
         match std::io::stdin().read_line(&mut line) {
             Ok(n) if n > 0 => {
                 let _ = answers.send(line);
@@ -95,7 +93,6 @@ fn run_plan() -> i32 {
     }
     match (outcome, steps::refusal()) {
         (Ok(()), _) => 0,
-
         (Err(e), Some(code)) => {
             eprintln!("{e}");
             code
@@ -139,6 +136,7 @@ fn this_machine() -> Machine {
         memory: plan::memory_gib(),
         short_of_memory: plan::short_of_memory(),
         uefi: plan::uefi(),
+        small_firmware: steps::small_firmware(),
     }
 }
 
@@ -147,50 +145,52 @@ fn pages() -> [&'static str; PAGE_COUNT] {
      t!("installer-stop-ready"), t!("installer-stop-you"), t!("installer-stop-installing"), t!("installer-stop-done")]
 }
 const PAGE_COUNT: usize = 8;
-
 const LANGUAGE: usize = 0;
 const KEYBOARD: usize = 1;
 const TIME: usize = 2;
 const TONGUE: usize = 3;
 const FIELDS: usize = 4;
-
 const SHORT_WINDOW: f32 = 760.0;
 const LEAST_LISTS: f32 = 300.0;
-
 const DISK_PASSWORD: usize = 3;
 const READY: usize = 4;
-
 const ABOUT_YOU: usize = 5;
 const RUNNING: usize = 6;
 const DONE: usize = 7;
-
 const BESIDE_WIDTH: f32 = 304.0;
-
 const SWAP_WIDTH: f32 = 300.0;
-
 const FRAME: Duration = Duration::from_millis(16);
-
 const SLIDE: Duration = Duration::from_secs(11);
-
 const MARKS: usize = 5;
 const MARK: (f32, f32) = (34.0, 6.0);
 const MARK_GAP: f32 = 5.0;
 
 struct Machine {
     locales: Vec<(String, String)>,
-
     tongues: Vec<(String, String)>,
-
     keyboards: Vec<(String, String)>,
     zones: Vec<(String, String)>,
     disks: Vec<Disk>,
     chip: bool,
     secure_boot: bool,
     memory: u64,
-
     short_of_memory: bool,
-
     uefi: bool,
+    small_firmware: bool,
+}
+
+impl Machine {
+    fn chip_off(&self) -> Option<&'static str> {
+        if !self.chip {
+            Some(t!("installer-privacy-chip-off"))
+        } else if !self.uefi {
+            Some(t!("installer-privacy-chip-bios"))
+        } else if self.small_firmware {
+            Some(t!("installer-privacy-chip-32"))
+        } else {
+            None
+        }
+    }
 }
 
 #[derive(Clone)]
@@ -198,44 +198,38 @@ enum Msg {
     Back,
     Next,
     Restart,
+    Feedback,
     Install,
-
-    Terms(bool),
-
-    ReadTerms(bool),
     Disarm(u32),
-
     Find(usize, String),
-
     Pick(usize, usize),
     Try(String),
     Erase(String),
     Beside(String),
     Leave(String, f32),
     Swap(bool),
-
     SwapSize(u64),
     Lock(Lock),
-    DiskOne(Zeroizing<String>),
-    DiskTwo(Zeroizing<String>),
+    DiskOne(SecretText),
+    DiskTwo(SecretText),
+    PinOne(SecretText),
+    PinTwo(SecretText),
     Suggest,
     Full(String),
     User(String),
     Host(String),
-    One(Zeroizing<String>),
-    Two(Zeroizing<String>),
-
+    Bar(bool),
+    Flatpak(bool),
+    One(SecretText),
+    Two(SecretText),
     Line(String),
     Finished(Result<(), String>),
-
     Stop,
-
     Stopped(bool),
-
     Refused(i32, String),
-
     Disks(Vec<Disk>),
     NextSlide,
+    SlideSeen(f32),
 }
 
 struct Installer {
@@ -245,67 +239,51 @@ struct Installer {
     page: usize,
     machine: Machine,
     find: [String; FIELDS],
-
     tall: f32,
     tried: String,
     disk_one: Zeroizing<String>,
     disk_two: Zeroizing<String>,
-
+    pin_one: Zeroizing<String>,
+    pin_two: Zeroizing<String>,
     suggested: u32,
-
     suggest_failed: bool,
     full: String,
     user: String,
     host: String,
     one: Zeroizing<String>,
     two: Zeroizing<String>,
-
+    bar: Option<bool>,
+    flatpak: Option<bool>,
     user_theirs: bool,
-
     leave: HashMap<String, u64>,
-
     doing: String,
     share: f32,
     failed: bool,
-
     problems: Vec<String>,
-
     refusal: Option<(String, String)>,
-
     helper: Option<Sender<Zeroizing<String>>>,
     stopping: bool,
-
     stuck: bool,
-
     armed: bool,
     arms: u32,
-
-    terms: bool,
-
     rereading: bool,
     read_disks: fn() -> Vec<Disk>,
-
-    reading_terms: bool,
+    read_machine: fn() -> Machine,
+    launch: fn(&[&str]) -> bool,
     roll_at: Rc<Cell<f32>>,
     roll_to: Rc<Cell<f32>>,
     rolling: Rc<Cell<bool>>,
     slide: usize,
+    slide_seen: f32,
     touring: Rc<Cell<bool>>,
     cache: Rc<tour::Cache>,
     events: Loop,
     asks: Post<Msg>,
     wake: Post<()>,
-
     retitle: Cell<bool>,
 }
 
 impl Installer {
-    fn tick_terms(&mut self, on: bool) {
-        self.terms = on;
-        self.plan.terms = on;
-        self.armed &= on;
-    }
-
     fn disarm(&mut self, n: u32) {
         if n == self.arms {
             self.armed = false;
@@ -329,9 +307,10 @@ impl App for Installer {
             Msg::Restart => {
                 let _ = run::spawn(&["systemctl", "reboot"]);
             }
+            Msg::Feedback => {
+                (self.launch)(&[crate::common::combos::REPORT_COMMAND]);
+            }
             Msg::Install => self.install(),
-            Msg::Terms(on) => self.tick_terms(on),
-            Msg::ReadTerms(open) => self.reading_terms = open,
             Msg::Disarm(n) => self.disarm(n),
             Msg::Find(at, t) => self.set_find(at, t),
             Msg::Pick(at, i) => self.pick(at, i),
@@ -344,13 +323,25 @@ impl App for Installer {
             }
             Msg::Swap(on) => self.plan.swap = on,
             Msg::SwapSize(gib) => self.plan.swap_gib = gib,
-            Msg::Lock(lock) => self.plan.lock = lock,
+            Msg::Lock(lock) if lock.chip() && self.machine.chip_off().is_some() => {}
+            Msg::Lock(lock) => {
+                self.plan.lock = lock;
+                self.disk_typed();
+            }
+            Msg::PinOne(t) => {
+                self.pin_one = Zeroizing::new(t.to_string());
+                self.disk_typed();
+            }
+            Msg::PinTwo(t) => {
+                self.pin_two = Zeroizing::new(t.to_string());
+                self.disk_typed();
+            }
             Msg::DiskOne(t) => {
-                self.disk_one = t;
+                self.disk_one = Zeroizing::new(t.to_string());
                 self.disk_typed();
             }
             Msg::DiskTwo(t) => {
-                self.disk_two = t;
+                self.disk_two = Zeroizing::new(t.to_string());
                 self.disk_typed();
             }
             Msg::Suggest => self.suggest(),
@@ -360,12 +351,20 @@ impl App for Installer {
                 self.host = t;
                 self.you_typed();
             }
+            Msg::Bar(bar) => {
+                self.bar = Some(bar);
+                self.plan.bar = bar;
+            }
+            Msg::Flatpak(on) => {
+                self.flatpak = Some(on);
+                self.plan.flatpak = on;
+            }
             Msg::One(t) => {
-                self.one = t;
+                self.one = Zeroizing::new(t.to_string());
                 self.you_typed();
             }
             Msg::Two(t) => {
-                self.two = t;
+                self.two = Zeroizing::new(t.to_string());
                 self.you_typed();
             }
             Msg::Line(line) => self.progress(&line),
@@ -378,7 +377,13 @@ impl App for Installer {
             Msg::Stopped(free) => self.stopped(free),
             Msg::Refused(code, e) => self.refused(code, &e),
             Msg::Disks(disks) => self.got_disks(disks),
-            Msg::NextSlide => self.slide = (self.slide + 1) % tour::COUNT,
+            Msg::NextSlide => {
+                self.slide = (self.slide + 1) % tour::count();
+                self.slide_seen = 0.0;
+                let asks = self.asks.clone();
+                crate::toolkit::motion::fade(&self.events, move |k| { asks.send(Msg::SlideSeen(k)); }, || {});
+            }
+            Msg::SlideSeen(k) => self.slide_seen = k,
         }
     }
 

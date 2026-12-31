@@ -1,5 +1,4 @@
-
-use std::time::Instant;
+// The one check every round i's words go through, so each program's i shuts the same way.
 
 use crate::toolkit::input::{Button, Input, Keysym};
 use crate::toolkit::theme::Theme;
@@ -19,7 +18,7 @@ pub fn escape() -> Input {
 fn pressed<M: Clone + 'static>(view: Node<M>, at: (f32, f32)) -> Vec<M> {
     let mut ui = Ui::new(view, Theme::new(false, "#fbc711"));
     ui.lay_at(WINDOW.0, WINDOW.1);
-    let now = Instant::now();
+    let now = crate::common::test_clock::origin();
     ui.input(&Input::PointerIn { x: at.0, y: at.1 }, now);
     let sent = ui.input(&Input::Press { button: Button::Left, x: at.0, y: at.1 }, now).messages;
     ui.input(&Input::Release { button: Button::Left, x: at.0, y: at.1 }, now);

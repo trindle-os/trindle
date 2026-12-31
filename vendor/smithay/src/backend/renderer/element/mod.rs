@@ -241,7 +241,12 @@ impl PrimaryScanoutOutput {
                 element_state.as_ref().unwrap(),
             )
             .clone();
-            *primary_scanout_output = Some((updated.downgrade(), element_state.unwrap()));
+            // Trindle: the state kept beside the output is that output's own. Upstream wrote the
+            // other output's state here even when the current output was kept, so the next
+            // compare weighed the kept output by the other's area and the choice flipped.
+            if &updated == output {
+                *primary_scanout_output = Some((updated.downgrade(), element_state.unwrap()));
+            }
             return Some(updated);
         }
 

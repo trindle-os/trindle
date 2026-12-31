@@ -14,7 +14,6 @@ impl App for Chooser {
 
     fn update(&mut self, msg: Msg) {
         self.act_on(msg);
-
         self.look_taken();
     }
 
@@ -24,12 +23,9 @@ impl App for Chooser {
                 self.pointer.set((*x, *y));
                 None
             }
-
             Input::Key { sym, .. } if self.menu.is_some() => Some(Msg::Pop(popup::key(*sym))),
             Input::Key { sym: Keysym::F2, .. } if !at.text && self.renaming.is_none() => Some(Msg::Rename),
-
             Input::Key { sym, mods, .. } if !at.text && self.renaming.is_none() && self.asking.is_none() && self.deleting.is_none() && act_key(*sym, *mods).is_some() => act_key(*sym, *mods).map(Msg::Key),
-
             Input::Key { sym, mods, .. } if !at.text && self.chosen.is_none() && self.renaming.is_none()
                 && (*sym == Keysym::Menu || (*sym == Keysym::F10 && mods.shift && !mods.ctrl)) => Some(Msg::RoomMenu(true)),
             _ => None,
@@ -55,7 +51,6 @@ fn act_key(sym: Keysym, mods: crate::toolkit::input::Mods) -> Option<Act> {
 }
 
 impl Chooser {
-
     fn act_on(&mut self, msg: Msg) {
         match msg {
             Msg::Place(i) => self.go_to_place(i),
@@ -186,7 +181,6 @@ impl Chooser {
         let Some((menu, acts)) = &mut self.menu else { return };
         match menu.update(m) {
             Done::Open => {}
-
             Done::Closed | Done::PickedIn(..) => {
                 self.menu = None;
                 self.menu_on = None;

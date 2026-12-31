@@ -1,10 +1,4 @@
-//! Where a downloaded .deb came from. Browsers write the address a file was
-//! downloaded from, and the page that led to it, into the file's extended
-//! attributes (user.xdg.origin.url and user.xdg.referrer.url). Apps
-//! shows the site, and checks it and its parent domains against HaGeZi's
-//! Threat Intelligence list (medium), fetched only when a .deb is opened and
-//! the copy kept is over a day old. Nothing about the download is sent
-//! anywhere: the whole list is fetched and searched here.
+//! Where a downloaded .deb came from.
 
 use crate::toolkit::t;
 use std::io::{BufRead, BufReader};
@@ -15,14 +9,11 @@ pub const HOME: &str = "https://github.com/hagezi/dns-blocklists";
 pub fn credit() -> &'static str {
     t!("store-origin-credit")
 }
-
 const FRESH: Duration = Duration::from_secs(24 * 60 * 60);
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Origin {
-
     pub site: Option<String>,
-
     pub referrer: Option<String>,
 }
 
@@ -34,13 +25,9 @@ impl Origin {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Verdict {
-
     Unknown,
-
     Clear,
-
     Listed(String),
-
     NotChecked,
 }
 
@@ -50,7 +37,7 @@ pub fn xattr(path: &Path, name: &str) -> Option<String> {
     let n = std::ffi::CString::new(name).ok()?;
     let mut buf = vec![0u8; 4096];
     // SAFETY: both names are NUL-terminated CStrings that live across the
-
+    // call, and buf is a writable buffer of exactly the length passed.
     let got = unsafe { libc::getxattr(p.as_ptr(), n.as_ptr(), buf.as_mut_ptr().cast(), buf.len()) };
     if got <= 0 {
         return None;
@@ -99,7 +86,6 @@ pub fn search(list: &Path, hosts: &[String]) -> std::io::Result<Option<String>> 
             continue;
         }
         if let Some(w) = wanted.iter().find(|w| w.as_str() == d) {
-
             if found.as_ref().is_none_or(|f| w.len() > f.len()) {
                 found = Some(w.clone());
             }
@@ -149,7 +135,6 @@ pub fn check_with(origin: &Origin, list: &Path, fetch: impl FnOnce(&Path) -> boo
         return Verdict::Unknown;
     }
     if stale(list) {
-
         fetch(list);
     }
     match search(list, &hosts) {
@@ -215,10 +200,8 @@ mod tests {
         assert_eq!(check_with(&origin("https://cdn.files.bad-downloads.example/x.deb"), &list, never),
                    Verdict::Listed("bad-downloads.example".into()));
         assert_eq!(check_with(&origin("https://worse.example/x.deb"), &list, never), Verdict::Listed("worse.example".into()));
-
         let o = Origin { site: Some("mirror.example.net".into()), referrer: Some("www.bad-downloads.example".into()) };
         assert_eq!(check_with(&o, &list, never), Verdict::Listed("bad-downloads.example".into()));
-
         assert_eq!(check_with(&origin("https://notbad-downloads.example/x.deb"), &list, never), Verdict::Clear);
         let (said, warn) = words(&o, &check_with(&o, &list, never));
         assert!(warn && said.contains("bad-downloads.example is on HaGeZi"));
@@ -237,7 +220,7 @@ mod tests {
         let v = check_with(&of(&deb), &d.join("list.txt"), |_| { fetched.set(true); true });
         assert_eq!(v, Verdict::Unknown);
         assert!(!fetched.get(), "nothing is fetched for a file that names no site");
-        assert_eq!(words(&Origin::default(), &v), ("Trindle can't tell where this came from.".to_string(), false));
+        assert_eq!(words(&Origin::default(), &v), ("Trindle can't tell where the download came from.".to_string(), false));
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -248,9 +231,8 @@ mod tests {
         let o = origin("https://example.org/x.deb");
         assert_eq!(check_with(&o, &list, |_| false), Verdict::NotChecked);
         assert!(words(&o, &Verdict::NotChecked).0.contains("couldn't check the site"));
-
         std::fs::write(&list, "example.org\n").unwrap();
-        let old = SystemTime::now() - Duration::from_secs(3 * 24 * 60 * 60);
+        let old = crate::common::test_clock::wall() - Duration::from_secs(3 * 24 * 60 * 60);
         std::fs::File::options().write(true).open(&list).unwrap().set_modified(old).unwrap();
         let tried = std::cell::Cell::new(false);
         assert_eq!(check_with(&o, &list, |_| { tried.set(true); false }), Verdict::Listed("example.org".into()));
@@ -268,10 +250,9 @@ mod tests {
             let p = std::ffi::CString::new(deb.as_os_str().as_bytes()).unwrap();
             let n = std::ffi::CString::new(name).unwrap();
             // SAFETY: NUL-terminated names that outlive the call, and a value
-
+            // buffer of the length given.
             unsafe { libc::setxattr(p.as_ptr(), n.as_ptr(), value.as_ptr().cast(), value.len(), 0) }
         };
-
         assert_eq!(set("user.xdg.origin.url", "https://dl.example.com/pkg/x.deb"), 0,
                    "{} keeps no user attributes, so there is nothing for this test to read: set TMPDIR to a folder on a disk", d.display());
         set("user.xdg.referrer.url", "https://www.example.org/download");

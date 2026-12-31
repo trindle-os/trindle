@@ -1,8 +1,9 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Pointer moves, clicks and scrolling, and the pointer held by a game.
 
 use std::convert::TryInto;
 
-use super::BTN_LEFT;
+use super::{edges::Hand, BTN_LEFT};
 use crate::{focus::PointerFocusTarget, screen_edge, state::Backend, Compose};
 
 use smithay::{
@@ -33,6 +34,9 @@ impl<BackendData: Backend> Compose<BackendData> {
 
         let state = wl_pointer::ButtonState::from(evt.state());
 
+        if wl_pointer::ButtonState::Pressed == state && self.ring.by_hand {
+            self.drop_quiet_touches(time);
+        }
         if self.button_kept_back(button, state, serial, time) {
             return;
         }
@@ -43,10 +47,9 @@ impl<BackendData: Backend> Compose<BackendData> {
             self.hold_on_layer(button, serial);
         }
         let pointer = self.pointer.clone();
-
         let to = pointer.current_focus().and_then(|f| f.wl_surface().map(|s| s.into_owned()));
         let placed = self.pointer_put_by_hand();
-        self.own_press(serial.into(), to.as_ref(), placed);
+        self.own_press(serial.into(), to.as_ref(), placed, true);
         pointer.button(
             self,
             &ButtonEvent {
@@ -65,58 +68,56 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     fn button_kept_back(&mut self, button: u32, state: wl_pointer::ButtonState, serial: Serial, time: u32) -> bool {
-
         if wl_pointer::ButtonState::Pressed == state {
             self.expander.clear();
         }
         if wl_pointer::ButtonState::Pressed == state && self.modal_keeps_back(self.pointer.current_location()) {
             return true;
         }
-
         if wl_pointer::ButtonState::Released == state {
             if let Some(i) = self.plugged.kept.iter().position(|b| *b == button) {
                 self.plugged.kept.remove(i);
                 return true;
             }
-        } else if self.is_locked() {
+        } else {
             let targets = [self.surface_under(self.pointer.current_location()).map(|u| u.0), self.pointer.current_focus()];
             match self.press_on_question(&targets, true) {
                 Some(false) => {
-                    info!("a press on Pocketkey's unlock question was kept back");
+                    info!("a press on root's question was kept back: no plugged-in device made it where such a device left the pointer");
                     self.plugged.kept.push(button);
                     return true;
                 }
-                Some(true) => {
+                Some(true) if self.is_locked() => {
                     let pointer = self.pointer.clone();
                     if pointer.is_grabbed() {
                         pointer.unset_grab(self, serial, time);
                     }
                     self.refresh_pointer_focus();
                 }
-                None => {}
+                _ => {}
             }
         }
         false
     }
 
     fn press_taken_by_the_desktop(&mut self, button: u32, serial: Serial, time: u32) -> bool {
-
         self.release_key = None;
-
         let at = self.pointer.current_location();
-
         if button == BTN_LEFT && !self.is_locked() && self.try_again_at(at) {
             return true;
         }
         if button == BTN_LEFT {
-
-            if self.desktop_double(at, time, crate::pointer::DOUBLE_CLICK_SLOP, self.pointer.is_grabbed(), true) {
+            if self.desktop_double(at, time, self.pointer.is_grabbed(), Hand::Mouse) {
+                self.say_double(at, "click");
                 if let Some(cmd) = self.config.desktop_double_click.clone() {
                     self.spawn_for_click(&cmd);
                 }
             }
         } else {
-            self.desktop_tap = None;
+            self.desktop_taps.mouse = None;
+        }
+        if self.press_holds_window(button, serial) {
+            return false;
         }
         if self.is_locked() || !self.press_on_edge(button, serial) {
             self.update_keyboard_focus(at, serial);
@@ -152,9 +153,35 @@ impl<BackendData: Backend> Compose<BackendData> {
         pointer.set_grab(self, grab, serial, smithay::input::pointer::Focus::Keep);
     }
 
+    fn desktop_scroll<B: InputBackend>(&mut self, evt: &B::PointerAxisEvent) -> bool {
+        let Some(keyboard) = self.seat.get_keyboard() else { return false };
+        let mods = keyboard.modifier_state();
+        if !mods.logo || mods.ctrl || mods.alt || self.workspaces < 2 || self.is_locked() || self.shortcuts_kept() || self.pointer.is_grabbed() {
+            self.desktop_wheel = Default::default();
+            return false;
+        }
+        let (amount, v120) = (evt.amount(Axis::Vertical), evt.amount_v120(Axis::Vertical));
+        if !(amount.is_some_and(|a| a != 0.0) || v120.is_some_and(|a| a != 0.0)) {
+            self.desktop_wheel.turn(evt.source(), amount, v120);
+            let across = (evt.amount(Axis::Horizontal), evt.amount_v120(Axis::Horizontal));
+            if across.0.is_some_and(|a| a != 0.0) || across.1.is_some_and(|a| a != 0.0) {
+                self.release_key = None;
+            }
+            return false;
+        }
+        self.release_key = None;
+        if let Some(forward) = self.desktop_wheel.turn(evt.source(), amount, v120) {
+            let along = if mods.shift { self.focused_window() } else { None };
+            self.step_desktop(forward, along);
+        }
+        true
+    }
+
     pub(super) fn on_pointer_axis<B: InputBackend>(&mut self, evt: B::PointerAxisEvent) {
         self.expander.clear();
-
+        if self.desktop_scroll::<B>(&evt) {
+            return;
+        }
         let factor = crate::scroll::factor(&self.config.pointer, evt.source());
         let horizontal = self.scroll_scaler.scale(0, factor, evt.amount(input::Axis::Horizontal),
                                                   evt.amount_v120(input::Axis::Horizontal));
@@ -225,7 +252,6 @@ impl<BackendData: Backend> Compose<BackendData> {
 
     pub fn refresh_pointer_focus(&mut self) {
         let pointer = self.pointer.clone();
-
         if pointer.is_grabbed() || self.capture.is_active() {
             return;
         }
@@ -291,7 +317,6 @@ impl<BackendData: Backend> Compose<BackendData> {
 
     fn pointer_arrived(&mut self, new_under: Option<(PointerFocusTarget, Point<f64, Logical>)>, arrived: &MotionEvent, tried: Point<f64, Logical>, confined: bool) {
         let pointer = self.pointer.clone();
-
         pointer.motion(self, new_under.clone(), arrived);
         pointer.frame(self);
         self.update_edge_cursor(arrived.location, new_under.is_some());
@@ -378,7 +403,6 @@ fn pointer_hold(
     let Some((surface, surface_loc)) = under.and_then(|(target, l)| Some((target.wl_surface()?, l))) else { return held };
     with_pointer_constraint(&surface, pointer, |constraint| match constraint {
         Some(constraint) if constraint.is_active() => {
-
             if !constraint.region().is_none_or(|x| {
                 x.contains((pointer_location - *surface_loc).to_i32_round())
             }) {

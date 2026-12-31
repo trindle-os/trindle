@@ -4,10 +4,7 @@
 settings-audio-title = Áudio
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = som volume alto-falantes caixas de som fones de ouvido microfone mic mudo silenciar teste
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Escolha quais alto-falantes ou fones tocam o som e qual microfone usar.
+settings-audio-keywords = som volume alto-falantes caixas de som fones de ouvido microfone mic mudo silenciar teste hdmi displayport tv televisão televisor saída
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Não há som porque o PipeWire não está instalado.
@@ -52,7 +49,7 @@ settings-audio-in-plug = Conecte um microfone ou headset.
 settings-audio-device = Dispositivo
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Onde o som toca
+settings-audio-out-device-name = Dispositivo de saída
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Microfone
@@ -70,25 +67,19 @@ settings-audio-in-volume-name = Volume do microfone
 settings-audio-mute = Silenciar
 
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = Silenciar o som
+settings-audio-out-mute-name = Silenciar som
 
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = Silenciar o microfone
+settings-audio-in-mute-name = Silenciar microfone
 
 # Heading of the line that plays a test sound.
 settings-audio-test = Teste
 
 # Name of the button that plays a test sound.
-settings-audio-test-button = Tocar um som de teste
-
-# Words behind the i of the speakers card.
-settings-audio-out-about = Escolha quais alto-falantes ou fones tocam o som. O volume e o mudo aqui funcionam do mesmo jeito que as teclas do teclado e o círculo de som no anel.
+settings-audio-test-button = Tocar som de teste
 
 # Heading of the line with the microphone level bar.
 settings-audio-level = Nível
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Escolha qual microfone usar. Enquanto esta página estiver aberta, a barra mostra o som que ele capta. O Trindle não grava nem guarda nada.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Som
@@ -97,7 +88,7 @@ settings-audio-failed-title = Som
 settings-audio-failed-heading = O PipeWire não está respondendo
 
 # Small words under that line.
-settings-audio-failed-about = O som pode não ter iniciado quando você entrou.
+settings-audio-failed-about = O som pode não ter iniciado no login.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = O Trindle não conseguiu alterar o volume. O som pode não ter iniciado. Saia da sessão, entre de novo e tente outra vez.
@@ -112,8 +103,7 @@ settings-audio-no-unmute = O Trindle não conseguiu reativar o som. O som pode n
 settings-audio-not-chosen = Não foi possível mudar para esse dispositivo.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = O som de teste não tocou neste dispositivo.
-
+settings-audio-test-failed = O som de teste não tocou.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -147,3 +137,9 @@ settings-audio-bt-silent-about = O som dele pode não estar configurado. Descone
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = O Trindle não achou os dispositivos de som.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Som pelo HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Reproduzir som pelo HDMI

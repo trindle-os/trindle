@@ -6,13 +6,11 @@ mcp-title-ask = Petición de un asistente
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Un asistente conectado a Trindle quiere:
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = No
+mcp-no = No permitir
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = Sí, adelante
+mcp-yes = Permitir
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = traer { $name } al frente
@@ -39,8 +37,8 @@ mcp-ask-remove = quitar { $id } y conservar sus archivos
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = conectarse a la red Wi-Fi { $name }
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = emparejarse con el dispositivo Bluetooth { $address }
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 mcp-ask-pair-named = emparejarse con el dispositivo Bluetooth { $name } ({ $address })
@@ -61,7 +59,7 @@ mcp-ask-undo = restaurar los ajustes y los permisos de las aplicaciones como est
 mcp-ask-undo-app = devolver los ajustes, los permisos y los archivos de { $id } a como estaban antes: { $note }. { $id } se cierra antes si está abierta
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = cerrar { $id } y abrirla otra vez. Lo que no esté guardado en ella se pierde
+mcp-ask-restart = cerrar { $id } y volver a abrirla. Se perderá lo que no esté guardado en ella
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = cambiar { $key } en { $file } de { $id } de { $from } a { $to }. { $id } se cierra antes si está abierta

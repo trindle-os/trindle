@@ -12,6 +12,9 @@ compose-capture-unknown-program = ایک پروگرام
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = حلقہ رک گیا۔ دوبارہ شروع کرنے کے لیے Super دبائیں۔
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = بار رک گئی۔ دوبارہ شروع کرنے کے لیے Super دبائیں۔
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = اسکرین شاٹ رک گیا اور بند کر دیا گیا۔
@@ -40,3 +43,9 @@ compose-flow-wrong-pin =
         [one] PIN غلط ہے۔ 1 کوشش باقی ہے۔
        *[other] PIN غلط ہے۔ { $left } کوششیں باقی ہیں۔
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = ٹچ پیڈ چالو
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = ٹچ پیڈ بند

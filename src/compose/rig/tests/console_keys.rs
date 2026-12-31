@@ -20,7 +20,6 @@ fn a_console_key_is_never_handed_to_a_panel_holding_the_keyboard() {
         rig.key_by_hand_only(KEY_LEFTALT, false);
         rig.key_by_hand_only(KEY_LEFTCTRL, false);
         assert!(!rig.pressed(who).contains(&KEY_F2), "the ring was handed the console key: {:?}", rig.pressed(who));
-
         rig.key_by_hand(KEY_F2);
         assert!(rig.pressed(who).contains(&KEY_F2), "{:?}", rig.pressed(who));
     });

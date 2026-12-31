@@ -5,16 +5,16 @@
 # Said after what the updates button will do or what waits: plugin updates that ask for more permission than before and need a look in Apps.
 ring-updates-look =
     { $n ->
-        [one] 1 plugin update needs a look in Apps
-       *[other] { $n } plugin updates need a look in Apps
+        [one] 1 plugin update needs attention in Apps
+       *[other] { $n } plugin updates need attention in Apps
     }
 # Answer to a spoken question about updates when none wait.
 ring-updates-none = Everything is up to date
-# Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
+# Answer to a spoken question about updates when updates wait.
 ring-updates-spoken-all =
     { $n ->
-        [one] { $n } update is waiting. Use the updates button beside Apps to install it.
-       *[other] { $n } updates are waiting. Use the updates button beside Apps to install them.
+        [one] { $n } update is waiting.
+       *[other] { $n } updates are waiting.
     }
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
 ring-updates-spoken-look =
@@ -22,8 +22,6 @@ ring-updates-spoken-look =
         [one] { $n } update is waiting. { $look }.
        *[other] { $n } updates are waiting. { $look }.
     }
-# Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = { $n } updates are waiting. Use the updates button beside Apps to install { $put } of them. { $look }.
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
     { $n ->
@@ -36,11 +34,11 @@ ring-updates-see-among =
         [one] See { $n } update, including firmware
        *[other] See { $n } updates, including firmware
     }
-# Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+# Name and tip of the updates button when updates wait: the button takes the person to them.
+ring-updates-see =
     { $n ->
-        [one] Install { $n } update
-       *[other] Install { $n } updates
+        [one] See { $n } update
+       *[other] See { $n } updates
     }
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
 ring-updates-see-plugin =
@@ -48,18 +46,18 @@ ring-updates-see-plugin =
         [one] See the plugin update, which asks for more permissions than before
        *[other] See { $n } plugin updates, which ask for more permissions than before
     }
-# Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-        [one] Install { $put } update; { $look }
-       *[other] Install { $put } updates; { $look }
+# Name and tip of the updates button when updates wait and some plugin updates need a look; the clause after the semicolon says which.
+ring-updates-see-and-look =
+    { $n ->
+        [one] See { $n } update; { $look }
+       *[other] See { $n } updates; { $look }
     }
 # Name of the updates button when nothing waits.
 ring-updates-up-to-date = Up to date
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = Checking is off
+ring-updates-off = Update checks off
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = Restart to finish installing
+ring-updates-restart = Restart to finish
 
 ## Tray (src/ring/tray.rs)
 
@@ -108,12 +106,11 @@ ring-tray-bt-on = Bluetooth is on
 # Screen reader name of another program's tray icon that has no name of its own.
 ring-tray-icon = Tray icon
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = All tray icons
+ring-tray-all = More
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = No tray icons
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = Show in the ring
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = Remove from the ring
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = Four icons are already in the ring. Take one out first.
+ring-tray-full = Maximum of four tray icons reached.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = Maximum number of tray icons reached.

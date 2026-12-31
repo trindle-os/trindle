@@ -5,14 +5,10 @@
 settings-snap-title = Instantáneas
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = instantáneas instantánea snapshots snapshot restaurar deshacer revertir volver atrás copia de seguridad actualización se rompió btrfs snapper menú de arranque grub versiones anteriores versión antigua archivo eliminado recuperar inicio copias
+settings-snap-keywords = instantáneas instantánea snapshots snapshot restaurar deshacer revertir volver atrás copia de seguridad actualización se rompió btrfs snapper menú de arranque grub versiones anteriores versión antigua archivo eliminado recuperar inicio copias carpeta personal diaria ocultos archivos con punto
 
-# SAFETY: needs a human review before it ships
-# Help line at the foot of the Snapshots page.
-settings-snap-help = Una instantánea es una copia del sistema tal como estaba antes y después de cada cambio de software, y siempre que hagas una. Al restaurar una instantánea, el sistema vuelve a como estaba la próxima vez que reinicies. Tus propios archivos se quedan como están si tu carpeta personal tiene su propia parte del disco, como la crea el instalador de Trindle. Si el equipo no arranca, elige las instantáneas de Trindle en el menú de arranque. Versiones anteriores guarda una copia diaria de los archivos de cada persona, aparte de las instantáneas del sistema.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle no hizo la copia porque el disco está casi lleno.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Trindle no hizo la instantánea porque el disco está casi lleno.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = hoy a las { $time }
@@ -24,7 +20,10 @@ settings-snap-yesterday = ayer a las { $time }
 settings-snap-on = el { $date }
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = El equipo no se reinició. Reinícialo desde el anillo.
+settings-snap-not-restart = No se pudo reiniciar el equipo. Reinícialo desde el anillo.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = No se pudo reiniciar el equipo. Reinícialo desde la barra.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Haciendo una instantánea
@@ -39,9 +38,8 @@ settings-snap-freed = Liberado
 # Said beside a snapshot while it is restored.
 settings-snap-restoring = Restaurando
 
-# SAFETY: needs a human review before it ships
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-settings-snap-restored = La próxima vez que reinicies, el sistema estará como en la instantánea { $n }. Todo lo cambiado desde entonces se aparta, no se pierde.
+settings-snap-restored = Tras el próximo reinicio, el sistema vuelve a la instantánea { $n }. Los cambios desde entonces se apartan, no se pierden.
 
 # SAFETY: needs a human review before it ships
 # Said beside a snapshot while it is deleted.
@@ -51,67 +49,61 @@ settings-snap-deleting = Eliminando
 # Said beside a snapshot once it is deleted.
 settings-snap-deleted = Eliminada
 
-# SAFETY: needs a human review before it ships
 # Said beside a setting while the administrator's password is awaited.
-settings-snap-waiting = Esperando tu contraseña…
+settings-snap-waiting = Esperando la contraseña…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Se hace una copia cada día
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Se hace una instantánea cada día
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = No se hacen más copias
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = No se hacen más instantáneas
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Conservada
 
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
-# Said beside the earlier copies while they are cleared.
-settings-snap-clearing = Vaciando
+settings-snap-clearing = Eliminando
 
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
-# Said beside the earlier copies once they are cleared.
-settings-snap-cleared = Vaciado
+settings-snap-cleared = Eliminado
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Aún no hay copias
-        [one] Una copia
-       *[other] { $n } copias
-       [many] { $n } copias
+        [0] Aún no hay instantáneas
+        [one] Una instantánea
+       *[other] { $n } instantáneas
+        [many] { $n } instantáneas
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = La primera se hace en menos de un día.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = Ocupan { $size }, medido { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Su espacio se mide a diario.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Eliminar todo
 
-# SAFETY: needs a human review before it ships
-# Tip of the button that clears all earlier copies, and its label while working.
-settings-snap-clear-all = Vaciarlas todas ahora
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Instantáneas de la carpeta personal
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Versiones anteriores
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Hace una instantánea al día de toda la carpeta personal de cada persona del equipo, incluidas las carpetas ocultas como .config. Cada instantánea se conserva los días elegidos y después se elimina. Folders puede recuperar una versión anterior de cualquier archivo, o uno eliminado por error: haz clic derecho en él y elige Versiones anteriores. Cada persona solo ve lo que podía ver ese día, así que las carpetas personales privadas siguen siendo privadas. Un archivo que otros podían abrir sigue abierto para ellos en esa instantánea hasta que se elimina. No se incluye una carpeta personal que esté en un disco propio. Estas instantáneas son aparte de las del sistema. Usan espacio en el disco: un archivo eliminado o cambiado ocupa espacio hasta que se elimina la última instantánea que lo contiene. Eliminarlas libera el espacio de inmediato para todos y no se puede deshacer. No se hace ninguna instantánea mientras el disco está casi lleno. Cambiar cualquier cosa aquí requiere la contraseña de un administrador.
 
-# SAFETY: needs a human review before it ships
-# Help text of the Earlier versions card (the information button).
-settings-snap-earlier-about = Trindle puede guardar una copia diaria de los archivos de todos. Así puedes abrir una versión más antigua de un archivo, o recuperar uno que eliminaste por error, desde Folders. En una copia, cada persona solo ve lo que podía ver ese día, así que las carpetas personales privadas siguen siendo privadas. Un archivo que otros podían abrir seguirá abierto para ellos en esa copia hasta que la copia se elimine. Estas copias son aparte de las instantáneas del sistema, y ninguna cambia a la otra. Sí usan espacio en el disco. Un archivo que eliminas o cambias sigue ocupando espacio hasta que se elimina la última copia que lo contiene. Vaciar las copias libera el espacio de inmediato para todos, y no se puede deshacer. No se hace ninguna copia mientras el disco está casi lleno. Necesitas la contraseña de un administrador para cambiar cualquiera de estos ajustes.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Instantánea diaria de la carpeta personal
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Conservar versiones anteriores de tus archivos
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Cada carpeta personal completa, también las carpetas ocultas, una vez al día. Se conserva { $time }.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = Los archivos eliminados se conservan durante { $time } y luego se libera su espacio.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Conservar instantáneas durante
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Conservar la copia de cada día durante
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Cuánto tiempo se conserva la copia de cada día
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Tiempo de conservación
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Comprobando las instantáneas…
@@ -119,15 +111,14 @@ settings-snap-looking = Comprobando las instantáneas…
 # Headline of the Snapshots page when the snapshots could not be read.
 settings-snap-not-read = No se pudieron leer las instantáneas.
 
-# SAFETY: needs a human review before it ships
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = Arrancaste desde la instantánea { $n }, así que nada de lo que hagas ahora se conserva.
+settings-snap-started-from = Arrancado desde la instantánea { $n }, así que no se conserva nada de lo que se haga ahora.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-        [one] Puedes volver a { $n } instantánea, de { $when }.
-       *[other] Puedes volver a { $n } instantáneas. La más reciente es de { $when }.
+        [one] { $n } instantánea, hecha { $when }.
+       *[other] { $n } instantáneas. La más reciente se hizo { $when }.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -136,13 +127,11 @@ settings-snap-none-yet = Aún no hay instantáneas. Se hace una antes de cada ca
 # Under a snapshot's number and date when it is kept until deleted: { $what } is what it was taken for.
 settings-snap-kept-until-deleted = { $what }, conservada hasta que se elimine
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that restores the system to a snapshot, and its label while working.
-settings-snap-restore-this = Restaurar esta instantánea
+settings-snap-restore-this = Restaurar instantánea
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that deletes a snapshot.
-settings-snap-delete-this = Eliminar esta instantánea
+settings-snap-delete-this = Eliminar instantánea
 
 # SAFETY: needs a human review before it ships
 # Tip of the button that restarts the computer after a restore.
@@ -158,19 +147,19 @@ settings-snap-not-set-up-about = Las instantáneas no están configuradas. Reins
 settings-snap-another-kind = otro tipo
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Las instantáneas necesitan Btrfs. Este equipo usa { $fs }.
+settings-snap-need-btrfs = Las instantáneas necesitan Btrfs. El sistema usa { $fs }.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Las instantáneas necesitan que el sistema esté en Btrfs, y este equipo usa { $fs }. Para tenerlas, elige Btrfs para el sistema al instalar Debian.
+settings-snap-need-btrfs-about = Las instantáneas necesitan Btrfs. El sistema usa { $fs }. Elige Btrfs para el sistema al instalar Debian.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = No hay instantáneas en este equipo.
+settings-snap-no-snapshots = No hay instantáneas
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Sin instantáneas
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Sin instantáneas en este equipo
+settings-snap-no-snapshots-line = Sin instantáneas
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Cargando…
@@ -181,16 +170,11 @@ settings-snap-not-read-line = No se pudieron leer las instantáneas
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Aún ninguna
 
-# SAFETY: needs a human review before it ships
-# Help text of the Snapshots card (the information button).
-settings-snap-list-about = Cada instantánea puede devolver todo el sistema a como estaba, la próxima vez que reinicies. Necesitas la contraseña de un administrador para restaurar o eliminar una.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
-settings-snap-take-now = Hacer una instantánea ahora
+settings-snap-take-now = Hacer instantánea ahora
 
-# SAFETY: needs a human review before it ships
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Reinicia con normalidad para hacer esto.
+settings-snap-not-while = Reinicia primero con normalidad.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -199,15 +183,11 @@ settings-snap-set-aside =
        *[other] { $n } sistemas antiguos apartados tras restauraciones
     }
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that frees the space the set aside systems use.
-settings-snap-free-them = Liberar el espacio que usan
+settings-snap-free-them = Eliminar
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Hacer una
-
-# Help text of the Take one card (the information button).
-settings-snap-take-about = Haz una instantánea antes de probar algo que quizá quieras deshacer. Las instantáneas que hagas se conservan hasta que las elimines. Si arrancaste desde una instantánea, reinicia con normalidad primero, o tu instantánea nueva no se conservará. Cada restauración aparta el sistema tal como estaba justo antes, así que no se pierde nada. Con los archivos del sistema bloqueados, solo las instalaciones y actualizaciones pueden cambiarlos, y cada una recibe una instantánea antes y después. Necesitas la contraseña de un administrador para cambiar el bloqueo.
+settings-snap-take-one = Nueva instantánea
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = Se arrancó desde la instantánea { $n }
@@ -216,27 +196,19 @@ settings-snap-started-line = Se arrancó desde la instantánea { $n }
 settings-snap-nothing-kept = Los cambios no se conservarán.
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = Tus archivos también están en las instantáneas
-
-# SAFETY: needs a human review before it ships
-# Under the Your files are in the snapshots too heading.
-settings-snap-files-back = Restaurar también devuelve tus archivos.
+settings-snap-files-too = Archivos personales en las instantáneas
 
 # SAFETY: needs a human review before it ships
 # Heading of the card about what to know before restoring.
 settings-snap-before = Antes de restaurar
 
-# SAFETY: needs a human review before it ships
 # Help text of the Before restoring card (the information button).
-settings-snap-before-about = Como arrancaste desde una instantánea, nada de lo que hagas ahora se conserva. Para dejar el sistema así, pulsa Restaurar esta instantánea junto a ella en la lista y luego reinicia. En este equipo la carpeta personal puede ser parte del sistema. Si es así, restaurar una instantánea también devuelve tus archivos a como estaban entonces, así que antes copia todo lo nuevo a un lugar seguro.
-
-
+settings-snap-before-about = Arrancado desde una instantánea, así que no se conserva nada de lo que se haga ahora. Para dejar el sistema así, pulsa Restaurar instantánea junto a ella en la lista y luego reinicia. La carpeta personal puede formar parte del sistema. Si es así, restaurar también devuelve los archivos personales a como estaban, así que antes copia todo lo nuevo a un lugar seguro.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = Archivos del sistema bloqueados
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Solo las instalaciones y las actualizaciones los desbloquean.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Bloqueados

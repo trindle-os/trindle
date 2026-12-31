@@ -1,12 +1,6 @@
 # What opens what on a Trindle desktop, when nobody has chosen otherwise.
-# Read only in a Trindle session (the name before -mimeapps.list is the
-# desktop's), so it overrides no other desktop's defaults and no other
-# package's file; a person's own choices in Settings, Default apps, still win.
 [Default Applications]
-# Folders opens folders.
 inode/directory=trindle-folders.desktop
-# And archives, which it opens like folders: zip, 7z, tar, RAR, disc images
-# and the rest, each under every name the system knows it by.
 application/zip=trindle-folders.desktop
 application/x-7z-compressed=trindle-folders.desktop
 application/x-tar=trindle-folders.desktop
@@ -41,16 +35,10 @@ application/x-lz4=trindle-folders.desktop
 application/x-lzma=trindle-folders.desktop
 application/x-lzip=trindle-folders.desktop
 application/x-compress=trindle-folders.desktop
-# The installer opens a .deb, which is a program to install.
 application/vnd.debian.binary-package=trindle-deb.desktop
 application/x-deb=trindle-deb.desktop
-# An AppImage is added to Trindle's apps; Open with offers the others.
-application/vnd.appimage=trindle-appimage.desktop
-application/x-iso9660-appimage=trindle-appimage.desktop
-# A Flatpak reference or bundle shows what the program will reach, then installs on Install.
-application/vnd.flatpak.ref=trindle-flatpak.desktop
-application/vnd.flatpak=trindle-flatpak.desktop
-# Text opens plain text, Markdown, logs, notes and source code.
+application/vnd.appimage=trindle-apps.desktop
+application/x-iso9660-appimage=trindle-apps.desktop
 text/plain=trindle-text.desktop
 text/markdown=trindle-text.desktop
 text/x-markdown=trindle-text.desktop

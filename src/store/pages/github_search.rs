@@ -1,56 +1,27 @@
-//! Searching GitHub and AppImageHub, looking up a project, and installing what it holds.
+//! Searching GitHub, looking up a project, and installing what it holds.
 
+use crate::store::boxed::unboxed::Source;
 use crate::store::came_from::CameFrom;
-use crate::store::{hub, github, GITHUB_CHECKS, Store, View};
+use crate::store::{github, Store, View};
 use crate::toolkit::t;
 use crate::toolkit::widget::Tone;
 use super::add_file::{add_appimage_file};
 use super::appimage_warning::before;
-use super::github_key::{close_key_box, look_for_key};
+use super::github_key::look_for_key;
 use super::job_rows::{begin, settle};
 
-pub(super) fn github_typed(s: &mut Store, text: String) {
+pub(crate) fn github_typed(s: &mut Store, text: String) {
     if text == s.github.text {
         return;
     }
     let g = &mut s.github;
     g.text = text;
     g.turn += 1;
-    g.asked = false;
+    (g.asked, g.waiting, g.error, g.checking, g.left) = (false, false, None, 0, 0);
     g.found.clear();
-    let words = super::mixed::words_of(&g.text);
-    g.hub_found = if g.with_hub { hub::search(&s.appimagehub.list.clone().unwrap_or_default(), &words) } else { Vec::new() };
-    crate::store::browse::fetch_icons(s);
 }
 
-pub(super) fn tick_place(s: &mut Store, place: Place, on: bool) {
-    match place {
-        Place::Flathub => s.github.no_flathub = !on,
-        Place::Hub => s.github.with_hub = on,
-        Place::GitHub => s.github.with_github = on,
-    }
-    let words = super::mixed::words_of(&s.github.text);
-    let g = &mut s.github;
-    g.hub_found = if g.with_hub { hub::search(&s.appimagehub.list.clone().unwrap_or_default(), &words) } else { Vec::new() };
-    if !g.with_github {
-        g.turn += 1;
-        (g.asked, g.waiting, g.error, g.checking, g.left) = (false, false, None, 0, 0);
-        g.found.clear();
-    }
-    crate::store::browse::fetch_icons(s);
-}
-
-#[derive(Clone, Copy)]
-pub(super) enum Place {
-    Flathub,
-    Hub,
-    GitHub,
-}
-
-pub(super) fn ask_github(s: &mut Store) {
-    if !s.github.with_github {
-        return;
-    }
+pub(crate) fn ask_github(s: &mut Store) {
     let words = super::mixed::words_of(&s.github.text);
     if words.is_empty() {
         return;
@@ -61,8 +32,6 @@ pub(super) fn ask_github(s: &mut Store) {
     (g.asked, g.waiting, g.error, g.problem, g.checking, g.left) = (true, true, None, None, 0, 0);
     (g.half, g.unread, g.unread_why) = (None, 0, String::new());
     g.found.clear();
-    let already: Vec<String> = g.hub_found.iter().map(|f| f.repo.clone()).collect();
-
     look_for_key(s);
     github::search_github(&words, s.then(move |s: &mut Store, res: Result<github::Searched, String>| {
         if s.github.turn != turn {
@@ -72,12 +41,11 @@ pub(super) fn ask_github(s: &mut Store) {
         let list = match res {
             Err(e) => return s.github.error = Some(e),
             Ok(searched) => {
-
                 s.github.half = searched.missed;
                 searched.found
             }
         };
-        let list: Vec<_> = list.into_iter().filter(|f| !already.contains(&f.repo)).take(GITHUB_CHECKS).collect();
+        let list: Vec<_> = list.into_iter().take(github::PLAIN_LOOKS + github::HINTED_LOOKS).collect();
         (s.github.checking, s.github.left) = (list.len(), list.len());
         for f in list {
             let repo = f.repo.clone();
@@ -91,6 +59,7 @@ pub(super) fn ask_github(s: &mut Store) {
                     Ok(rel) => {
                         g.releases.insert(f.repo.clone(), rel);
                         g.found.push(f);
+                        github::by_stars(&mut g.found);
                     }
                     Err(e) => g.release_failed(e),
                 }
@@ -141,13 +110,8 @@ pub(crate) fn look_up(s: &mut Store, repo: &str) {
     let r = repo.to_string();
     github::project(repo, s.then(move |s: &mut Store, res: Result<github::Project, String>| match res {
         Ok(p) => { s.github.projects.insert(r, p); }
-
         Err(_) => { s.github.looked_up.remove(&r); }
     }));
-}
-
-pub(crate) fn github_hub_found(s: &Store) -> &[github::Found] {
-    &s.github.hub_found
 }
 
 pub(crate) fn project<'a>(s: &'a Store, repo: &str) -> Option<&'a github::Project> {
@@ -220,12 +184,16 @@ fn fetch_file(s: &mut Store, key: &str, file: &github::Download, from: CameFrom)
     let (k, k2) = (key.to_string(), key.to_string());
     let heard = s.heard_if(move |s, line| s.dials.get_mut(&k).is_some_and(|d| d.hear(line)));
     let (kind, shown) = (file.kind.clone(), file.name.clone());
+    let source = match &from {
+        CameFrom::GitHub(repo) => Source::GitHub(repo.clone()),
+        _ => Source::File,
+    };
     github::install(file, heard, s.then(move |s: &mut Store, res: Result<Option<std::path::PathBuf>, String>| {
         s.job_over();
         settle(s, &k2, res.is_ok(), "");
         match res {
-
             Ok(Some(bundle)) if kind == github::Kind::Flatpak => super::flatpak_page::offer_bundle(s, bundle, shown),
+            Ok(Some(deb)) if kind == github::Kind::Deb => super::add_file::open_deb(s, deb, source),
             Ok(fetched) => {
                 s.say(&k2, t!("store-added"), Tone::Plain);
                 if let Some(file) = fetched {
@@ -234,27 +202,5 @@ fn fetch_file(s: &mut Store, key: &str, file: &github::Download, from: CameFrom)
             }
             Err(e) => failed(s, &k2, e),
         }
-    }));
-}
-
-pub fn github_opened(s: &mut Store) {
-
-    close_key_box(s);
-    look_for_key(s);
-    let pending = s.opening.github.take();
-    let search = move |s: &mut Store| {
-        if let Some(words) = pending {
-            github_typed(s, words);
-            ask_github(s);
-        }
-    };
-    if s.appimagehub.list.is_some() {
-        return search(s);
-    }
-    hub::fetch(s.then(move |s: &mut Store, found: Vec<github::Found>| {
-        crate::store::browse::hub_here(s, found);
-        let text = std::mem::take(&mut s.github.text);
-        github_typed(s, text);
-        search(s);
     }));
 }

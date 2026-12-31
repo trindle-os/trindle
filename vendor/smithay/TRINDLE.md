@@ -153,5 +153,71 @@ the event loop, a pass over every window even while only the pointer moved.
 With the count the compositor looks at its windows only on a turn when the
 space, or a window itself, changed.
 
+Change 14, in `src/backend/renderer/element/mod.rs`:
+`PrimaryScanoutOutput::update_from_render_element_states` keeps the stored
+render state when the compare keeps the current output, and stores the new
+state only when the output changes.
+
+Why: the stored state is read as the current output's at the next compare.
+Upstream stored the other output's state every time, so a window mostly on
+one screen with a sliver (a shadow) on a second was weighed by the sliver's
+area after one frame of the second screen, a second such frame in a row
+moved it there, and the first screen's next frame moved it back. With two
+screens of different scales the window was told a new scale each time: its
+text shifted and the pointer's shape was lost, many times a second.
+
+Change 15, in `src/xwayland/xwm/surface.rs`: `X11Surface::client_base()`, the
+resource base of the X client that made the window, read from the window's id
+with the server's resource id mask, with no request to the server.
+
+Why: a new window of an older program the person is not using opens behind
+the window in use rather than taking the keyboard from it, and the compositor
+tells one program's windows from another's by their client.
+
+Change 16, in `src/desktop/wayland/layer.rs`: the layer map's output size is
+rounded up to whole points, as `Space::output_geometry` rounds it.
+
+Why: at a fractional scale the two disagreed (1504 pixels at 1.75 are 859.43
+points: 859 here, 860 there), so a wallpaper, a panel and a maximised window
+all stopped a pixel short of the screen's far edges.
+
+Change 17, in `src/backend/renderer/element/surface.rs`: a buffer up to one
+pixel bigger than the place it is drawn on loses that pixel instead of being
+scaled down by it.
+
+Why: a program that rounds its size at a fractional scale up, where the
+compositor rounds to the nearest, had its whole picture squeezed by one pixel,
+which blurs its text.
+
+Change 18, in `src/wayland/selection/seat_data.rs` (`SeatData::refuse`) and
+the four `device.rs` files beside it: a copy, a selection or a drag that is
+refused has its source told `cancelled`, unless that source is the selection
+already, and a refused copy is said in the compositor's log without its
+words, once until a copy is taken (`refusal_said`).
+
+Why: upstream refuses a copy from a program without the keyboard in silence.
+A browser holds that it owns the clipboard until it is told otherwise and
+ignores every later copy by other programs meanwhile, so nothing could be
+pasted into it until it was opened again. Said once, as a program copying
+over and over filled the session's log.
+
+Change 19, in `src/wayland/selection/data_device/device.rs` (`StartDrag`): a
+drag begins only for the program whose surface the held press began on.
+
+Why: a drag is the person's, begun on the window they pressed.
+
+Change 20, in `src/wayland/idle_notify/mod.rs`: `IdleNotifierState::new_with_filter`
+offers the idle notifier only to the clients a filter allows; `new` allows all.
+
+Why: a program in a box has no need to learn when the person is away from
+the computer. Keeping the screen awake (idle inhibit) is a separate global
+and stays offered to boxes.
+
+Change 21, in `src/wayland/selection/source.rs`: `SelectionSource::client` names
+the client that offered a selection.
+
+Why: the compositor says whether each new copy came from a program in a box, so
+a box is never handed the files a list it put on the clipboard names.
+
 Besides the code, `README.md` lacks one line of upstream's list of compositors
 built with Smithay (a desktop whose name Trindle's shipped files may not carry).

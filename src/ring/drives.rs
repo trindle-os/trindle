@@ -1,9 +1,4 @@
-//! A drive plugged in. The ring hears of it from UDisks, says so once in its
-//! own notification with Open to press, takes the notice back when the drive
-//! is unplugged, and opens it when asked: mounted as the person (a locked
-//! part asks for its passphrase first, in the small password window), then
-//! shown in Files. Files lists the drives itself from the same source
-//! (common::volumes); nothing here is a program of its own.
+//! A drive plugged in.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet};
@@ -20,11 +15,8 @@ const RECHECK: Duration = Duration::from_secs(2);
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Change {
-
     pub arrived: Vec<String>,
-
     pub gone: Vec<String>,
-
     pub held: bool,
 }
 
@@ -34,7 +26,6 @@ pub struct Roll {
 }
 
 impl Roll {
-
     pub fn update(&mut self, list: &[Volume], locked: bool) -> Change {
         let mut now: Vec<&str> = Vec::new();
         for v in list {
@@ -65,9 +56,7 @@ pub struct Drives {
     me: Weak<Drives>,
     roll: RefCell<Roll>,
     list: RefCell<Vec<Volume>>,
-
     notes: RefCell<HashMap<String, u32>>,
-
     waiting: Cell<bool>,
     watching: RefCell<Option<Watching>>,
 }
@@ -95,11 +84,10 @@ pub fn start(ctx: &Rc<Ctx>) -> Option<Rc<Drives>> {
 }
 
 fn locked() -> bool {
-    crate::common::locked::path().exists()
+    crate::common::locked::now()
 }
 
 impl Drives {
-
     fn settle(&self) {
         let list = self.list.borrow().clone();
         let change = self.roll.borrow_mut().update(&list, locked());
@@ -127,14 +115,12 @@ impl Drives {
         let Some(v) = volumes::best(&parts).cloned() else { return };
         let id = notify::say_drive(&v.notice(), drive);
         self.notes.borrow_mut().insert(drive.to_string(), id);
-
-        if opens_drives() && !v.locked {
+        if opens_by_itself(opens_drives(), &v) {
             self.open(drive);
         }
     }
 
     pub fn open(&self, drive: &str) {
-
         if locked() {
             return;
         }
@@ -158,16 +144,18 @@ impl Drives {
 fn opened(name: &str, got: Result<String, String>) {
     match got {
         Ok(at) => {
-
             if let Some(files) = crate::common::apps::own_key("files") {
                 super::windows::Windows::raise_key("files");
                 crate::common::run::spawn(&[files.start_with(), &at]);
             }
         }
-
         Err(why) if why.is_empty() => {}
         Err(why) => notify::say_here(&t!("ring-drive-not-opened", name = name), &why),
     }
+}
+
+fn opens_by_itself(on: bool, part: &Volume) -> bool {
+    on && !part.locked
 }
 
 fn opens_drives() -> bool {
@@ -191,6 +179,14 @@ mod tests {
     }
 
     #[test]
+    fn a_locked_part_is_never_opened_by_itself() {
+        let (open, locked) = (vol("usb-1", "sdb1"), Volume { locked: true, ..vol("usb-2", "sdc1") });
+        assert!(opens_by_itself(true, &open), "an open part is opened when Folders is set to");
+        assert!(!opens_by_itself(false, &open), "and not when it is not");
+        assert!(!opens_by_itself(true, &locked), "a locked part waits for the person, whatever Folders is set to");
+    }
+
+    #[test]
     fn what_was_plugged_in_already_is_not_news() {
         let mut roll = Roll::default();
         assert_eq!(roll.update(&[vol("/d/a", "sda1")], false), Change::default());
@@ -207,7 +203,6 @@ mod tests {
         assert_eq!(roll.update(&two, false), Change::default());
         let c = roll.update(&[], false);
         assert_eq!(c.gone, vec!["/d/a".to_string()]);
-
         assert_eq!(roll.update(&two, false).arrived.len(), 1);
     }
 
@@ -220,7 +215,6 @@ mod tests {
         assert!(c.arrived.is_empty() && c.held, "{c:?}");
         let c = roll.update(&one, true);
         assert!(c.arrived.is_empty() && c.held);
-
         let c = roll.update(&one, false);
         assert_eq!(c.arrived, vec!["/d/b".to_string()]);
         assert!(!c.held);
@@ -240,7 +234,6 @@ mod tests {
         let c = roll.update(&listed, false);
         assert_eq!(c.arrived, vec!["/d/a".to_string()], "only the other drive is told of");
         assert!(volumes::best(&listed.iter().filter(|v| v.drive == "/d/h").collect::<Vec<_>>()).is_none(), "there is nothing of it to open");
-
         let c = roll.update(&volumes::unhidden(plugged, &BTreeSet::new()), false);
         assert_eq!(c.arrived, vec!["/d/h".to_string()]);
     }

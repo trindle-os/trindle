@@ -1,4 +1,4 @@
-//! A plugin's settings rows: the plain file it ships, read defensively, and the few lines main may send its socket.
+//! A plugin's settings rows.
 
 use std::collections::HashSet;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -18,7 +18,6 @@ const OPTIONS_MOST: usize = 16;
 const ARGS_MOST: usize = 4;
 const FILES_MOST: usize = 16;
 const WAIT: Duration = Duration::from_secs(2);
-
 const RUN_WAIT: Duration = Duration::from_secs(120);
 
 #[derive(Clone, Debug)]
@@ -35,7 +34,7 @@ pub fn roots() -> Roots {
         share: "/nonexistent/share".into(), run: "/nonexistent/run".into(), lib: "/nonexistent/lib".into(), pkexec: "/nonexistent/pkexec".into(),
     });
     #[cfg(not(test))]
-    Roots { share: "/usr/share/trindle".into(), run: "/run".into(), lib: "/usr/lib".into(), pkexec: "pkexec".into() }
+    Roots { share: "/usr/share/trindle".into(), run: "/run".into(), lib: "/usr/lib".into(), pkexec: crate::common::system_programs::PKEXEC.into() }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -66,7 +65,6 @@ pub struct Opt {
 
 #[derive(Clone, Debug)]
 pub enum Kind {
-
     Switch { field: String, on: String, off: String, run_off: Option<Run> },
     Choice { field: String, template: String, options: Vec<Opt>, run: Option<Run> },
     Send { line: String },
@@ -106,11 +104,8 @@ pub enum Act {
 #[derive(Debug, PartialEq)]
 pub enum Done {
     Kept,
-
     Refused,
-
     Silent,
-
     Cancelled,
     Failed(Option<String>),
 }
@@ -374,7 +369,6 @@ impl Rows {
                 }
             }
         };
-
         let said = first.and_then(|line| line.recv_timeout(Duration::from_secs(1)).ok()).unwrap_or_default();
         let said = said.trim();
         match (said, code) {
@@ -489,7 +483,6 @@ pub struct Words {
 }
 
 impl Words {
-
     pub fn say(&self, key: &str, name: Option<String>) -> Option<String> {
         self.known.contains(key).then(|| match name {
             Some(n) => self.cat.with(key, &[("name", Arg::from(n))]),
@@ -500,11 +493,10 @@ impl Words {
 
 pub fn ask_at(path: &Path, line: &str) -> Option<String> {
     let mut s = std::os::unix::net::UnixStream::connect(path).ok()?;
-    s.set_read_timeout(Some(WAIT)).ok()?;
     s.set_write_timeout(Some(WAIT)).ok()?;
     s.write_all(line.as_bytes()).ok()?;
     let mut answer = String::new();
-    BufReader::new(s.take(4096)).read_line(&mut answer).ok()?;
+    BufReader::new(crate::common::within::Until::new(&s, WAIT).take(4096)).read_line(&mut answer).ok()?;
     answer.strip_suffix('\n').map(str::to_owned)
 }
 
@@ -512,7 +504,6 @@ pub fn ask_at(path: &Path, line: &str) -> Option<String> {
 mod tests {
     use super::*;
     use std::cell::RefCell;
-    use std::os::unix::fs::PermissionsExt;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
     #[test]
@@ -521,7 +512,7 @@ mod tests {
             .stdout(Stdio::piped()).spawn().unwrap();
         let line = first_line(child.stdout.take().unwrap());
         assert!(child.wait().unwrap().success(), "it finished instead of stalling on a full pipe");
-        assert_eq!(line.recv_timeout(Duration::from_secs(5)).unwrap().trim(), "ok");
+        assert_eq!(crate::common::test_clock::heard(&line, 5000).unwrap().trim(), "ok");
     }
 
     thread_local! {
@@ -584,16 +575,14 @@ run = "/usr/lib/trindle-thing/pairing"
         }
         std::fs::write(top.join("share/lang/en/thing.ftl"), "t-off = Off.\nt-on = Paired with { $name }.\nt-on-label = On\n").unwrap();
         let wrapper = top.join("pkexec");
-        std::fs::write(&wrapper, "#!/bin/sh\nexec \"$@\"\n").unwrap();
-        std::fs::set_permissions(&wrapper, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(&wrapper, "#!/bin/sh\nexec \"$@\"\n");
         let roots = Roots { share: top.join("share"), run: top.join("run"), lib: top.join("lib"), pkexec: wrapper };
         World { roots, top }
     }
 
     fn program(w: &World, name: &str, body: &str) {
         let p = w.top.join("lib/trindle-thing").join(name);
-        std::fs::write(&p, format!("#!/bin/sh\n{body}\n")).unwrap();
-        std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(&p, format!("#!/bin/sh\n{body}\n"));
     }
 
     fn daemon(w: &World, replies: Vec<&'static str>) -> std::thread::JoinHandle<Vec<String>> {
@@ -629,7 +618,6 @@ run = "/usr/lib/trindle-thing/pairing"
         assert_eq!(r.sentence(&status, &words).as_deref(), Some("Paired with John's phone."));
         let off: Status = serde_json::from_str(r#"{"on":false}"#).unwrap();
         assert_eq!(r.sentence(&off, &words).as_deref(), Some("Off."));
-
         assert_eq!(words.say("t-ten", None), None);
         assert_eq!(words.say("t-on-label", None).as_deref(), Some("On"));
     }
@@ -665,7 +653,6 @@ run = "/usr/lib/trindle-thing/pairing"
         let r = rows(&w);
         assert!(r.status().is_none() && r.act(0, Act::Switch(true)) == Done::Silent);
         assert!(listener.accept().is_err(), "nothing was ever connected to");
-
         std::fs::remove_dir_all(w.top.join("run/trindle-thing")).unwrap();
         let away = w.top.join("away");
         std::fs::create_dir(&away).unwrap();
@@ -682,7 +669,6 @@ run = "/usr/lib/trindle-thing/pairing"
             let hostile = FILE.replace("/usr/lib/trindle-thing/set {}", run);
             assert!(Rows::parse("thing", &hostile, &w.roots).is_none(), "{run}");
         }
-
         std::os::unix::fs::symlink("/bin/sh", w.top.join("lib/trindle-thing/pairing")).unwrap();
         assert_eq!(rows(&w).act(4, Act::Press), Done::Failed(None));
     }
@@ -707,7 +693,6 @@ run = "/usr/lib/trindle-thing/pairing"
         assert_eq!(r.act(0, Act::Switch(false)), Done::Kept);
         assert_eq!(r.act(1, Act::Pick(1)), Done::Kept);
         assert_eq!(r.act(3, Act::Press), Done::Kept);
-
         assert_eq!(r.act(1, Act::Pick(2)), Done::Failed(None));
         assert_eq!(r.act(9, Act::Press), Done::Failed(None));
         assert_eq!(r.act(1, Act::Switch(true)), Done::Failed(None));
@@ -738,7 +723,6 @@ run = "/usr/lib/trindle-thing/pairing"
         assert_eq!(r.act(2, Act::Pick(1)), Done::Kept);
         assert_eq!(std::fs::read_to_string(&out).unwrap().trim(), "60");
         assert_eq!(d.join().unwrap(), ["more 60\n"]);
-
         program(&w, "set", "echo 'failed wrong password'");
         let d = daemon_again(&w, vec!["none\n"]);
         assert_eq!(r.act(2, Act::Pick(0)), Done::Failed(Some("wrong password".into())));
@@ -747,7 +731,6 @@ run = "/usr/lib/trindle-thing/pairing"
         let d = daemon_again(&w, vec!["none\n"]);
         assert_eq!(r.act(2, Act::Pick(0)), Done::Cancelled);
         d.join().unwrap();
-
         let d = daemon_again(&w, vec!["none\n"]);
         assert_eq!(r.act(1, Act::Pick(0)), Done::Refused);
         d.join().unwrap();
@@ -784,12 +767,7 @@ run = "/usr/lib/trindle-thing/pairing"
         let out = w.top.join("started");
         program(&w, "pairing", &format!("touch {}", out.display()));
         assert_eq!(r.act(4, Act::Press), Done::Kept);
-        for _ in 0..100 {
-            if out.exists() {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(20));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || out.exists());
         assert!(out.exists());
     }
 

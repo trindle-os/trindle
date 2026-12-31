@@ -1,4 +1,4 @@
-//! The battery and brightness panels: charge, the power profile and the screen's light.
+//! The battery and brightness panels.
 
 use std::time::Duration;
 

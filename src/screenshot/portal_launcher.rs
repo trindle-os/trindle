@@ -1,5 +1,4 @@
-//! The DynamicLauncher portal: a launcher a program wants to add is shown
-//! with its name and icon, and agreed to only after a press.
+//! The DynamicLauncher portal.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -34,7 +33,6 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.DynamicLaunche
 
 const TYPES: u32 = 1 | 2;
 const WEB: u32 = 2;
-
 const ICON: f32 = 64.0;
 
 fn icon_bytes(v: &Value) -> Option<Vec<u8>> {
@@ -88,7 +86,6 @@ fn prepare(kit: &Kit, asked: Asked) {
             let icon = icon.try_clone().map(Value::from).unwrap_or_else(|_| Value::from(""));
             answer(DONE, HashMap::from([
                 ("name", Value::from(name_of(parts))),
-
                 ("icon", Value::Value(Box::new(icon))),
             ]))
         })
@@ -102,7 +99,6 @@ pub fn offer(kit: &Kit) -> Offer {
         xml: XML.into(),
         call: Box::new(move |asked: Asked| match asked.member().as_str() {
             "PrepareInstall" => prepare(&kit, asked),
-
             "RequestInstallToken" => asked.reply(&(2u32,)),
             _ => asked.fail("org.freedesktop.DBus.Error.UnknownMethod", "Not part of DynamicLauncher"),
         }),

@@ -25,8 +25,13 @@ settings-window-in-folders-name = Folders' own settings
 # Words the Settings search matches the Folders settings row by, in lower case, separated by spaces.
 settings-window-in-folders-keywords =
     folders files file manager start pane home recent drives usb stick sd card plugged in open eject list endings extensions names tick boxes checkboxes picking selecting rows compact normal roomy
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords =
+    flathub apps software sources install remove switch on off steam
 # Quiet line in the side bar when a search finds no page.
-settings-window-no-page = No page matches. Try a shorter word, or look in Help.
+settings-window-no-page = No page matches. Try a shorter word, or open Help.
 
 ## Command line (src/settings/mod.rs)
 
@@ -41,8 +46,8 @@ settings-window-theme-own = Trindle's own
 # Printed in a terminal when the theme could not be chosen; error says why and ends with a full stop.
 settings-window-themes-list = { $error } Run trindle-settings --themes to see the list.
 # Printed in a terminal when trindle-settings --keys is not given the word default.
-settings-window-keys-how = To put every key and button back to normal, run: trindle-settings --keys default
+settings-window-keys-how = To restore every key and button to normal, run: trindle-settings --keys default
 # Printed in a terminal after every key and button was put back.
-settings-window-keys-back = Every key and button is back to normal.
+settings-window-keys-back = Every key and button has been restored.
 # Printed in a terminal when the keys could not be put back; error says why.
-settings-window-keys-failed = Trindle couldn't put the keys back: { $error }
+settings-window-keys-failed = Trindle couldn't restore the keys: { $error }

@@ -7,10 +7,6 @@ settings-datetime-title = Tanggal dan waktu
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = zona waktu jam tanggal
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Mengubah zona waktu atau waktu otomatis memerlukan kata sandi administrator.
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = Waktu sekarang
 
@@ -66,13 +62,13 @@ settings-datetime-not-real = Itu bukan tanggal yang sebenarnya.
 settings-datetime-it-is = Sekarang pukul { $time } pada { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Layanan waktu tidak merespons, jadi Anda tidak bisa mengubah waktu di sini.
+settings-datetime-service-down = Layanan waktu tidak merespons. Waktu tidak dapat diubah di Pengaturan.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Sekarang pukul { $time } pada { $date }. Jam menyesuaikan diri secara otomatis.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Sekarang pukul { $time } pada { $date }. Jam akan menyesuaikan diri setelah komputer terhubung ke internet.
+settings-datetime-it-is-checks = Sekarang pukul { $time } pada { $date }. Jam menyesuaikan diri setelah komputer terhubung ke internet.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Sekarang pukul { $time } pada { $date }. Jam diatur secara manual.
@@ -86,9 +82,6 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Sekarang pukul { $time } pada { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = Jam di tengah cincin dapat menampilkan 24 atau 12 jam, dengan atau tanpa detik. Ini hanya mengubah jam cincin. Tanggal dan waktu di program mengikuti format yang Anda pilih di Wilayah dan bahasa.
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = Jam
 
@@ -99,7 +92,7 @@ settings-datetime-service-down-line = Layanan waktu tidak merespons
 settings-datetime-needs-timesyncd = Pasang systemd-timesyncd dulu.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Atur waktu secara otomatis
+settings-datetime-set-auto = Waktu otomatis
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Zona waktu
@@ -108,21 +101,16 @@ settings-datetime-time-zone = Zona waktu
 settings-datetime-set-date-time = Atur tanggal dan waktu
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Atur waktu secara manual
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Jika waktu otomatis menyala, jam mencocokkan diri dengan server waktu di internet setiap kali komputer terhubung. Jika dimatikan, Anda mengetik tanggal dan waktu secara manual. Zona waktu juga memberi tahu cahaya malam kapan matahari terbenam. Keduanya memerlukan kata sandi administrator. Jam di tengah cincin dapat menampilkan 24 atau 12 jam, dengan atau tanpa detik. Ini hanya mengubah jam cincin. Tanggal dan waktu di program mengikuti format yang Anda pilih di Wilayah dan bahasa.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Jika waktu otomatis menyala, jam mencocokkan diri dengan server waktu di internet setiap kali komputer terhubung. Jika dimatikan, Anda mengetik tanggal dan waktu secara manual. Zona waktu juga memberi tahu cahaya malam kapan matahari terbenam. Keduanya memerlukan kata sandi administrator. Untuk mengatur waktu dari internet, Anda memerlukan systemd-timesyncd: sudo apt install systemd-timesyncd. Jam di tengah cincin dapat menampilkan 24 atau 12 jam, dengan atau tanpa detik. Ini hanya mengubah jam cincin. Tanggal dan waktu di program mengikuti format yang Anda pilih di Wilayah dan bahasa.
+settings-datetime-by-hand = Atur manual
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Tampilkan sebagai
+settings-datetime-show-as = Format jam
 
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = Jam cincin
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Jam Bilah

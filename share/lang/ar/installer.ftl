@@ -17,7 +17,7 @@ installer-stop-privacy = الخصوصية
 installer-stop-password = كلمة المرور
 
 # Name of the fifth stop on that line, the page about the person.
-installer-stop-you = أنت
+installer-stop-you = الحساب
 
 # Name of the sixth stop on that line, the page that says what is about to happen.
 installer-stop-ready = الجاهزية
@@ -60,7 +60,7 @@ installer-restart = إعادة التشغيل الآن
 installer-try-keyboard = جرّب لوحة المفاتيح
 
 # Name of the box on the first page where the person types to try the keyboard.
-installer-try-keyboard-box = اكتب هنا لتجربة لوحة المفاتيح
+installer-try-keyboard-box = اكتب لتجربة لوحة المفاتيح
 
 # SAFETY: needs a human review before it ships
 # Note beside Install after one press, when the second press writes beside another system.
@@ -82,34 +82,34 @@ installer-missing-keyboard = اختر لوحة مفاتيح
 installer-missing-time = اختر منطقة زمنية
 
 # Note beside Next on the disk page while no disk is chosen.
-installer-missing-disk = اختر مكان Trindle
+installer-missing-disk = اختر قرصًا
 
 # Note beside Next on the disk page while the disks are read again, after one turned out not to be the disk shown.
 installer-disks-rereading = جارٍ قراءة الأقراص مجددًا
 
-# SAFETY: needs a human review before it ships
 # Note beside Next on the disk password page while no password has been typed twice.
-installer-missing-disk-password = اكتب كلمة مرور القرص مرتين. يجب أن تكون نفسها في المرتين
+installer-missing-disk-password = اكتب كلمة مرور القرص نفسها مرتين
 
 # Note beside Next on the account page while the sign-in name is not good.
 installer-missing-username = أدخل اسم تسجيل الدخول
 
 # Note beside Next on the account page while the computer's name is not good.
-installer-missing-hostname = أعطِ هذا الحاسوب اسمًا
+installer-missing-hostname = أدخل اسمًا للحاسوب
 
-# SAFETY: needs a human review before it ships
 # Note beside Next on the account page while no password has been typed twice.
-installer-missing-password = اكتب كلمة مرورك مرتين. يجب أن تكون نفسها في المرتين
+installer-missing-password = اكتب كلمة المرور مرتين
+
+# Note beside Next on the account page while neither Ring nor Bar is chosen.
+installer-missing-ring-or-bar = اختر الحلقة أو الشريط
+
+installer-flatpak-no-browser = لن يُثبَّت أي متصفح ويب
 
 # Title of the first page.
 installer-welcome-title = مرحبًا بك في { $name }
 
-# Sentence under the title of the first page.
-installer-welcome-help = اختر لغتك، وسيطابق Trindle بقية الإعدادات معها.
-
 # Head of the card for choosing the computer's language (dates, spelling, other programs), and the name of its search box.
 installer-language = لغتك
-# Label beside the box at the right of the first page's sentence, for choosing the language of Trindle's own words (only those Trindle has).
+# Head of the card for choosing the language of Trindle's own words (only those Trindle has), and the name of its search box.
 installer-trindle-language = لغة Trindle
 
 # Head of the card for choosing the keyboard, and the name of its search box.
@@ -122,22 +122,19 @@ installer-time = الوقت
 installer-select = اختر
 
 # Title of the disk page.
-installer-disks-title = مكان { $name }
+installer-disks-title = قرص { $name }
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title of the disk page.
-installer-disks-help = يُستبدل كل ما على القرص الذي تختاره، إلا إذا اخترت التثبيت بجانب ما هو موجود عليه.
+installer-disks-help = يُستبدل كل ما على القرص المختار، إلا إذا اختير التثبيت بجانب ما هو موجود عليه.
 
-# Shown on the disk page when no disk is big enough.
+# Shown when the chosen disk is too small for the install.
 installer-disks-none = لم يجد Trindle قرصًا كبيرًا بما يكفي. يحتاج إلى 20 GB.
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to erase a whole disk.
-installer-disks-whole = استخدام القرص كله، مع استبدال كل ما عليه
+installer-disks-whole = مسح القرص كله
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to keep a partition and share the disk; it says which one.
-installer-disks-share = الإبقاء على { $what } ومشاركة القرص
+installer-disks-share = مشاركة القرص مع { $what }
 
 # Under the slider that decides how much of a shared partition is kept: the size each side gets.
 installer-disks-split = { $kept } تبقى لما هو موجود الآن، و{ $mine } لـ Trindle
@@ -167,112 +164,100 @@ installer-disk-empty = فارغ
 installer-disk-has-files = عليه ملفات، لكن لا نظام يعرفه Trindle
 
 # Head of the card with the choice about a swap file, with the size of this computer's memory.
-installer-swap-title = ملف تبادل بحجم { $gb } GB
+installer-swap-title = ملف التبادل، { $gb } GB
 
 # Name of the switch that makes a swap file.
 installer-swap-switch = إنشاء ملف تبادل
 
+# Name of the card on the account page that asks whether to put Flatpak on; Yes and No follow it. Nothing is chosen at first.
+installer-flatpak = تثبيت Flatpak
+
+# The two answers to that card's question.
+installer-flatpak-yes = نعم
+installer-flatpak-no = لا
+
+# An answer's whole name for a screen reader, for either question on the account page: { $question } is the card's name, { $answer } is Yes or No.
+installer-answer-said = { $question }: { $answer }
+
 # Under the swap file's head when Secure Boot is on.
-installer-swap-secure-boot = الإقلاع الآمن (Secure Boot) مفعّل، لذلك لا يستطيع هذا الحاسوب الإسبات، لكن ملف التبادل ما زال مفيدًا حين تنفد الذاكرة. لا ينشئه Trindle إلا إذا كان في القرص مساحة وفيرة فائضة.
+installer-swap-secure-boot = الإقلاع الآمن (Secure Boot) مفعّل، لذلك لا يمكن الإسبات، لكن ملف التبادل يفيد حين تنفد الذاكرة. لا يُنشأ إلا إذا كان في القرص مساحة وفيرة.
 
-# Under the swap file's head when the computer can hibernate.
-installer-swap-note = يتيح ملف التبادل للحاسوب الإسبات، أي إبقاء كل شيء مفتوحًا مع إطفاء الطاقة. ويمنح الحاسوب أيضًا مساحة إضافية حين تنفد الذاكرة. بدونه لا يستطيع الحاسوب الإسبات. لا ينشئ Trindle ملفًا منه إلا إذا كان في القرص مساحة وفيرة فائضة.
-
-# SAFETY: needs a human review before it ships
 # Title of the page about encrypting the disk.
 installer-privacy-title = تشفير القرص
 
-# SAFETY: needs a human review before it ships
-# Sentence under the title of that page.
-installer-privacy-help = لا يستطيع أحد قراءة القرص المشفّر إذا أخرجه من هذا الحاسوب.
-
-# SAFETY: needs a human review before it ships
 # Head of the card with the three choices.
-installer-privacy-locked = كيف يُقفل القرص
+installer-privacy-locked = قفل القرص
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice not to encrypt the disk.
-installer-privacy-none = عدم تشفير القرص
+installer-privacy-none = بلا تشفير
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to encrypt the disk with a password typed at start-up.
-installer-privacy-password = تشفيره، وطلب كلمة المرور عند بدء تشغيل الحاسوب
+installer-privacy-password = تشفير، وطلب كلمة المرور عند بدء التشغيل
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to encrypt the disk and let the computer's TPM chip unlock it.
-installer-privacy-chip-choice = تشفيره، والسماح لشريحة TPM في هذا الحاسوب بفتحه
+installer-privacy-chip-choice = تشفير، والفتح بشريحة TPM
 
 # Head of the card about the TPM chip.
-installer-privacy-about = عن الشريحة
+installer-privacy-about = شريحة TPM
 
-# SAFETY: needs a human review before it ships
 # In the card about the chip, on a computer that has one.
-installer-privacy-chip = في هذا الحاسوب شريحة TPM. عند أول إقلاع بعد التثبيت، يطلب الحاسوب كلمة المرور مرة واحدة أثناء إعداد الشريحة. وبعد ذلك تفتح الشريحة القرص ولا تكتب شيئًا. احتفظ بكلمة المرور، لأنك ستحتاج إليها إذا استُبدلت الشريحة أو نُقل القرص إلى حاسوب آخر.
+installer-privacy-chip = في الحاسوب شريحة TPM. أول تشغيل بعد التثبيت يطلب كلمة المرور مرة واحدة أثناء إعداد الشريحة. بعد ذلك تفتح الشريحة القرص. احتفظ بكلمة المرور. ستلزم إذا استُبدلت الشريحة أو نُقل القرص إلى حاسوب آخر.
 
-# SAFETY: needs a human review before it ships
 # In the card about the chip, on a computer that has none Trindle can use.
-installer-privacy-no-chip = ليس في هذا الحاسوب شريحة TPM يستطيع Trindle استخدامها، لذلك ستُطلب كلمة المرور عند كل إقلاع. وفي الحاسوب الذي يملك واحدة يمكن للشريحة فتح القرص بنفسها.
+installer-privacy-no-chip = ليس في الحاسوب شريحة TPM يستطيع Trindle استخدامها، لذلك تُطلب كلمة المرور عند كل تشغيل.
 
-# SAFETY: needs a human review before it ships
 # Title of the disk password page.
 installer-disk-title = كلمة مرور القرص
-
-# SAFETY: needs a human review before it ships
-# Sentence under the title of the disk password page.
-installer-disk-help = تكتبها قبل أي شيء آخر عند بدء تشغيل الحاسوب.
 
 # SAFETY: needs a human review before it ships
 # Head of the card with the disk password boxes, and the name of the first box.
 installer-disk-password = كلمة مرور القرص
 
-# SAFETY: needs a human review before it ships
 # Name of the round button that makes up a passphrase.
 installer-disk-suggest = اقتراح عبارة مرور
 
-# SAFETY: needs a human review before it ships
 # Label and name of the second box of a password, where it is typed again.
-installer-same-again = اكتبها مرة أخرى
+installer-same-again = تكرار كلمة المرور
 
 # SAFETY: needs a human review before it ships
 # Red line under the password boxes when the two do not match.
 installer-mismatch = كلمتا المرور غير متطابقتين.
 
-# SAFETY: needs a human review before it ships
 # Head of the card that tells the person to write the password down.
-installer-disk-write-down = دوّنها
+installer-disk-write-down = نسخة ورقية
 
-# SAFETY: needs a human review before it ships
 # Words in that card.
-installer-disk-write-down-text = دوّن كلمة المرور هذه على ورقة واحتفظ بها في مكان آمن بعيدًا عن الحاسوب. بدونها لن يستطيع أحد فتح القرص، ولا حتى أنت. ولا طريق للعودة. عبارة مرور من أربع كلمات عادية يسهل كتابتها ويصعب تخمينها.
+installer-disk-write-down-text = دوّن كلمة المرور على ورقة واحتفظ بها في مكان آمن بعيدًا عن الحاسوب. بدونها لن يستطيع أحد فتح القرص أبدًا. ولا طريق للعودة. عبارة مرور من أربع كلمات عادية يسهل كتابتها ويصعب تخمينها.
 
 # Title of the account page.
-installer-you-title = عنك
-
-# Sentence under the title of the account page.
-installer-you-help = هذا هو الحساب الذي تسجّل الدخول به.
+installer-you-title = حساب المستخدم
 
 # Head of the card with the name boxes.
-installer-account = حسابك
+installer-account = الأسماء
 
 # Label and name of the box for the person's name.
-installer-your-name = اسمك
+installer-your-name = الاسم الكامل
+
+# Grey example words in the empty Full name, Login name and Computer name boxes: a made-up person's name, then a login name in a-z.
+installer-your-name-example = محمد أحمد
+installer-user-name-example = mohamed
+installer-host-name-example = laptop
 
 # Label and name of the box for the sign-in name.
 installer-user-name = اسم تسجيل الدخول
 
 # Label and name of the box for the computer's name.
-installer-host-name = اسم هذا الحاسوب
+installer-host-name = اسم الحاسوب
 
-# SAFETY: needs a human review before it ships
 # Head of the card with the password boxes.
-installer-your-password = كلمة مرورك
+installer-your-password = كلمة المرور
 
 # SAFETY: needs a human review before it ships
 # Label and name of the first password box.
 installer-password = كلمة المرور
 
 # Label of the strength meter and the name a screen reader gives it.
-installer-strength = مدى صعوبة تخمينها
+installer-strength = قوة كلمة المرور
 
 # Red line under the account boxes: the sign-in name is empty.
 installer-user-needed = أدخل اسم تسجيل الدخول.
@@ -290,72 +275,70 @@ installer-user-letters = استخدم a-z و0-9 و- و_ فقط.
 installer-user-taken = هذا الاسم يستخدمه النظام بالفعل.
 
 # Red line under the account boxes: the computer's name is empty.
-installer-host-needed = أعطِ هذا الحاسوب اسمًا.
+installer-host-needed = أدخل اسمًا للحاسوب.
 
 # Red line under the account boxes: the computer's name uses letters it may not.
-installer-host-letters = حروف وأرقام و- فقط.
+installer-host-letters = استخدم الحروف والأرقام و- فقط.
 
 # Under the strength meter: how long a computer would take to guess the password, when it is at once.
-installer-guess-now = سيخمّن الحاسوب هذا فورًا.
+installer-guess-now = تُخمَّن فورًا.
 
 # Under the strength meter: how long a computer would take to guess the password, in minutes.
 installer-guess-minutes =
     { $n ->
-        [zero] سيخمّن الحاسوب هذا في أقل من دقيقة.
-        [one] سيخمّن الحاسوب هذا في نحو دقيقة واحدة.
-        [two] سيخمّن الحاسوب هذا في نحو دقيقتين.
-        [few] سيخمّن الحاسوب هذا في نحو { $n } دقائق.
-        [many] سيخمّن الحاسوب هذا في نحو { $n } دقيقة.
-       *[other] سيخمّن الحاسوب هذا في نحو { $n } دقيقة.
+        [zero] تُخمَّن في أقل من دقيقة.
+        [one] تُخمَّن في نحو دقيقة واحدة.
+        [two] تُخمَّن في نحو دقيقتين.
+        [few] تُخمَّن في نحو { $n } دقائق.
+        [many] تُخمَّن في نحو { $n } دقيقة.
+       *[other] تُخمَّن في نحو { $n } دقيقة.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in hours.
 installer-guess-hours =
     { $n ->
-        [zero] سيخمّن الحاسوب هذا في أقل من ساعة.
-        [one] سيخمّن الحاسوب هذا في نحو ساعة واحدة.
-        [two] سيخمّن الحاسوب هذا في نحو ساعتين.
-        [few] سيخمّن الحاسوب هذا في نحو { $n } ساعات.
-        [many] سيخمّن الحاسوب هذا في نحو { $n } ساعة.
-       *[other] سيخمّن الحاسوب هذا في نحو { $n } ساعة.
+        [zero] تُخمَّن في أقل من ساعة.
+        [one] تُخمَّن في نحو ساعة واحدة.
+        [two] تُخمَّن في نحو ساعتين.
+        [few] تُخمَّن في نحو { $n } ساعات.
+        [many] تُخمَّن في نحو { $n } ساعة.
+       *[other] تُخمَّن في نحو { $n } ساعة.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in days.
 installer-guess-days =
     { $n ->
-        [zero] سيخمّن الحاسوب هذا في أقل من يوم.
-        [one] سيخمّن الحاسوب هذا في نحو يوم واحد.
-        [two] سيخمّن الحاسوب هذا في نحو يومين.
-        [few] سيخمّن الحاسوب هذا في نحو { $n } أيام.
-        [many] سيخمّن الحاسوب هذا في نحو { $n } يومًا.
-       *[other] سيخمّن الحاسوب هذا في نحو { $n } يوم.
+        [zero] تُخمَّن في أقل من يوم.
+        [one] تُخمَّن في نحو يوم واحد.
+        [two] تُخمَّن في نحو يومين.
+        [few] تُخمَّن في نحو { $n } أيام.
+        [many] تُخمَّن في نحو { $n } يومًا.
+       *[other] تُخمَّن في نحو { $n } يوم.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in years.
 installer-guess-years =
     { $n ->
-        [zero] سيخمّن الحاسوب هذا في أقل من سنة.
-        [one] سيحتاج الحاسوب إلى نحو سنة واحدة لتخمين هذا.
-        [two] سيحتاج الحاسوب إلى نحو سنتين لتخمين هذا.
-        [few] سيحتاج الحاسوب إلى نحو { $n } سنوات لتخمين هذا.
-        [many] سيحتاج الحاسوب إلى نحو { $n } سنة لتخمين هذا.
-       *[other] سيحتاج الحاسوب إلى نحو { $n } سنة لتخمين هذا.
+        [zero] يستغرق تخمينها أقل من سنة.
+        [one] يستغرق تخمينها نحو سنة واحدة.
+        [two] يستغرق تخمينها نحو سنتين.
+        [few] يستغرق تخمينها نحو { $n } سنوات.
+        [many] يستغرق تخمينها نحو { $n } سنة.
+       *[other] يستغرق تخمينها نحو { $n } سنة.
     }
 
 # Under the strength meter: the password is too strong to guess in any time worth saying.
-installer-guess-never = سيستغرق الحاسوب وقتًا أطول من كل التاريخ المدوَّن لتخمين هذا.
+installer-guess-never = يستغرق تخمينها أطول من كل التاريخ المدوَّن.
 
 # Title of the Ready page.
 installer-ready-title = جاهز للتثبيت
-
-# Head of the card that lists what will happen.
-installer-ready-nothing-changed = لم يتغير شيء بعد
 
 # Head of the card about security updates.
 installer-ready-security = تحديثات الأمان
 
 # In the card about security updates.
-installer-ready-security-text = يثبّت { $name } إصلاحات الأمان من Debian بنفسه كل يوم. يمكنك إيقاف هذا من الإعدادات، ثم عن هذا الحاسوب.
+installer-ready-security-text = يثبّت { $name } إصلاحات الأمان من Debian كل يوم. للإيقاف: الإعدادات، عن الحاسوب.
+installer-ready-notice = برنامج مجاني مفتوح المصدر بموجب GNU GPL الإصدار 3، دون أي ضمان.
 
 # SAFETY: needs a human review before it ships
 # Sentence under the title when a whole disk will be replaced.
@@ -366,7 +349,7 @@ installer-ready-replaced = سيُستبدل كل ما على { $disk }.
 installer-ready-kept = يبقى كل ما على { $part }، لكن انسخه احتياطيًا أولًا. قد يؤدي انقطاع الكهرباء أثناء التصغير إلى فقدان الملفات.
 
 # Sentence under the title when no disk has been chosen.
-installer-ready-none = لم يُختر قرص بعد.
+installer-ready-none = لم يُختر قرص
 
 # SAFETY: needs a human review before it ships
 # Name of a row in the list: the whole disk will be used.
@@ -380,9 +363,8 @@ installer-ready-whole-text = يُستبدل كل ما عليه بـ { $name }.
 # Name of a row in the list: the install goes beside a partition.
 installer-ready-beside = بجانب { $part }
 
-# SAFETY: needs a human review before it ships
 # Words of that row.
-installer-ready-beside-text = يُصغَّر { $part } إلى { $size }، ويُثبَّت { $name } في المساحة التي تتحرر بذلك.
+installer-ready-beside-text = يُصغَّر { $part } إلى { $size }، ويُثبَّت { $name } في المساحة المحرَّرة.
 
 # Name of a row in the list when no disk is chosen.
 installer-ready-no-disk = لا قرص
@@ -402,13 +384,11 @@ installer-ready-plain-text = يستطيع أي شخص يُخرج القرص أن
 # Name of a row in the list: the disk will be encrypted.
 installer-ready-locked = مشفّر
 
-# SAFETY: needs a human review before it ships
 # Words of that row when a password is typed at each start.
-installer-ready-locked-password = تكتب كلمة مروره في كل مرة يبدأ فيها الحاسوب.
+installer-ready-locked-password = تُكتب كلمة المرور عند كل تشغيل.
 
-# SAFETY: needs a human review before it ships
 # Words of that row when the TPM chip unlocks the disk.
-installer-ready-locked-chip = تكتب كلمة المرور مرة واحدة، ثم تفتح شريحة TPM في هذا الحاسوب القرص.
+installer-ready-locked-chip = تُكتب كلمة المرور مرة واحدة، ثم تفتح شريحة TPM القرص.
 
 # Added to the end of the disk's row on the last page when a swap file is to be made, with its size in GB.
 installer-ready-swap = مع ملف تبديل بحجم { $gb } غيغابايت.
@@ -417,10 +397,10 @@ installer-ready-swap = مع ملف تبديل بحجم { $gb } غيغابايت.
 installer-privacy-chip-off = يحتاج إلى شريحة TPM يستطيع Trindle استخدامها.
 
 # In the card about the chip when the disk is not being encrypted, on a computer that has a chip.
-installer-privacy-chip-none = في هذا الحاسوب شريحة TPM، يمكنها فتح قرص مشفّر.
+installer-privacy-chip-none = في الحاسوب شريحة TPM يمكنها فتح قرص مشفّر.
 
 # In the card about the chip when the disk is not being encrypted, on a computer with no chip Trindle can use.
-installer-privacy-no-chip-none = ليس في هذا الحاسوب شريحة TPM يستطيع Trindle استخدامها.
+installer-privacy-no-chip-none = ليس في الحاسوب شريحة TPM يستطيع Trindle استخدامها.
 
 # Words of the language row: Trindle's language (its own name), the keyboard and the time zone chosen.
 installer-ready-language = Trindle بلغة { $trindle }، ولوحة مفاتيح { $keyboard }، وتوقيت { $zone }.
@@ -434,44 +414,44 @@ installer-tour = جولة قصيرة
 # Title of the last page.
 installer-done-title = تم تثبيت { $name }
 
-# Sentence under the title of the last page.
-installer-done-help = أخرج عصا USB ثم أعد التشغيل.
-
-# SAFETY: needs a human review before it ships
 # Head of the card that repeats the warning about the disk password.
-installer-done-keep = احتفظ بكلمة مرور القرص بأمان
+installer-done-keep = كلمة مرور القرص
 
-# SAFETY: needs a human review before it ships
 # In that card when the TPM chip unlocks the disk.
-installer-keep-chip = القرص مشفّر. عند أول إقلاع للحاسوب، يطلب كلمة مرور القرص مرة واحدة أثناء إعداد الشريحة. وبعد ذلك يُفتح القرص من تلقاء نفسه. دوّن كلمة المرور هذه على ورقة واحتفظ بها في مكان آمن بعيدًا عن هذا الحاسوب. بدونها لن يستطيع أحد فتح القرص، ولا حتى أنت.
+installer-keep-chip = القرص مشفّر. أول تشغيل يطلب كلمة مرور القرص مرة واحدة أثناء إعداد الشريحة، ثم يُفتح القرص تلقائيًا. دوّن كلمة المرور على ورقة واحتفظ بها في مكان آمن بعيدًا عن الحاسوب. بدونها لن يستطيع أحد فتح القرص أبدًا.
 
-# SAFETY: needs a human review before it ships
 # In that card when the password is typed at each start.
-installer-keep-password = القرص مشفّر. إن لم تكن قد فعلت، دوّن كلمة مرور القرص على ورقة الآن واحتفظ بها في مكان آمن بعيدًا عن هذا الحاسوب. بدونها لن يستطيع أحد فتح القرص، ولا حتى أنت.
+installer-keep-password = القرص مشفّر. إن لم يتم ذلك بعد، دوّن كلمة مرور القرص على ورقة واحتفظ بها في مكان آمن بعيدًا عن الحاسوب. بدونها لن يستطيع أحد فتح القرص أبدًا.
 
 # Title of the first slide.
 installer-slide-ring = كل شيء في دائرة واحدة
+# Title of the first slide.
+# Shown instead of installer-slide-ring when the desktop has the bar.
+installer-slide-ring-bar = كل شيء في قائمة واحدة
 
 # Words of the first slide.
-installer-slide-ring-text = حرّك المؤشر إلى حافة الشاشة وانقر نقرًا مزدوجًا لفتح الحلقة. برامجك على الحافة الخارجية، والوقت والمفاتيح في الوسط.
+installer-slide-ring-text = حرّك المؤشر إلى حافة الشاشة وانقر لفتح الحلقة. البرامج على الحافة الخارجية، والوقت والمفاتيح في الوسط.
+# Words of the first slide.
+# Shown instead of installer-slide-ring-text when the desktop has the bar.
+installer-slide-ring-text-bar = اضغط الزر في الطرف الأيمن من الشريط، أو مفتاح Super، لفتح القائمة. البرامج في القائمة، مع منزلقَي الصوت والسطوع والمفاتيح بجانبها.
 
 # Title of the second slide.
 installer-slide-snapshots = تراجع عن تحديث سيئ
 
 # Words of the second slide.
-installer-slide-snapshots-text = يأخذ Trindle لقطة للنظام قبل كل تغيير في البرمجيات وبعده. وفي الإعدادات يمكنك إعادة النظام كله إلى أي منها. وإذا لم يبدأ الحاسوب، يمكنك فعل ذلك من قائمة الإقلاع.
+installer-slide-snapshots-text = يأخذ Trindle لقطة للنظام قبل كل تغيير في البرمجيات وبعده. أعد النظام إلى أي منها من الإعدادات، أو من قائمة الإقلاع إذا لم يبدأ الحاسوب.
 
 # Title of the third slide.
 installer-slide-apps = تطبيقات لا تعيق طريقك
 
 # Words of the third slide.
-installer-slide-apps-text = تطبيقات Flathub وتطبيقات Debian نفسها وAppImage ومصادر البرمجيات في مكان واحد، مع نسخ احتياطية يمكنك حملها إلى حاسوب آخر.
+installer-slide-apps-text = تطبيقات Flathub وتطبيقات Debian نفسها وAppImage ومصادر البرمجيات كلها في مكان واحد، مع نسخ احتياطية يمكن نقلها إلى حاسوب آخر.
 
 # Title of the fourth slide.
-installer-slide-yours = اجعله على ذوقك
+installer-slide-yours = لمسة شخصية
 
 # Words of the fourth slide.
-installer-slide-yours-text = اختر الفاتح أو الداكن، واختر أصواتك الخاصة، واستخدم حافظة تتذكر ما نسخته.
+installer-slide-yours-text = اختر الفاتح أو الداكن، واختر الأصوات، واستخدم حافظة تتذكر ما نُسخ.
 
 # Title of the fifth slide.
 installer-slide-small = صغير وهادئ
@@ -483,37 +463,31 @@ installer-slide-small-text = يستهلك سطح المكتب القليل من 
 installer-tour-ring = الحلقة هي سطح المكتب كله
 
 # Note on the ring picture, at the corner of the screen.
-installer-tour-ring-corner = ضع المؤشر في هذه الزاوية فتُفتح الحلقة
+installer-tour-ring-corner = انقر عند حافة الشاشة فتُفتح الحلقة
 
 # Note on the ring picture, at the time.
 installer-tour-ring-time = الوقت والتاريخ في الوسط
 
 # Note on the ring picture, at the programs.
-installer-tour-ring-programs = برامجك على الحافة الخارجية
+installer-tour-ring-programs = البرامج على الحافة الخارجية
 
 # Note on the ring picture, at the switches.
-installer-tour-ring-switches = مفاتيح للصوت والشاشة وكل تطبيقاتك وإبقاء الجهاز مستيقظًا وإيقاف التشغيل
+installer-tour-ring-switches = مفاتيح للصوت والشاشة وكل التطبيقات وإبقاء الجهاز مستيقظًا وإيقاف التشغيل
 
 # Title of the tour slide about Settings.
 installer-tour-settings = الإعدادات، بكلمات بسيطة
 
-# Note on the Settings picture, at the search box.
-installer-tour-settings-search = اكتب هنا لتجد إعدادًا
-
 # Note on the Settings picture, at Network.
-installer-tour-settings-network = في الشبكة تنضم إلى شبكة Wi-Fi
+installer-tour-settings-network = الانضمام إلى شبكة Wi-Fi من الشبكة
 
 # Note on the Settings picture, at the light or dark choice.
-installer-tour-settings-dark = فاتح أو داكن، متى شئت
+installer-tour-settings-dark = فاتح أو داكن، في أي وقت
 
 # Note on the Settings picture, at the colours.
-installer-tour-settings-colours = عشرون لونًا، أو اكتب لونك
+installer-tour-settings-colours = عشرون لونًا، أو اكتب لونًا آخر
 
 # Title of the tour slide about Apps.
 installer-tour-apps = التطبيقات، لكل شيء آخر
-
-# Note on the Apps picture, at the search box.
-installer-tour-apps-search = ابحث عن برنامج باسمه أو بما يفعله
 
 # Note on the Apps picture, at the list.
 installer-tour-apps-many = آلاف البرامج المجانية، من Flathub وDebian
@@ -522,19 +496,25 @@ installer-tour-apps-many = آلاف البرامج المجانية، من Flath
 installer-tour-apps-updates = تحديثات لكل شيء، بما في ذلك Trindle نفسه
 
 # Title of the tour slide about voice control.
-installer-tour-voice = تحدّث إلى حاسوبك
+installer-tour-voice = التحدث إلى الحاسوب
 
 # Note on the voice picture, at where voice control lives.
 installer-tour-voice-where = التحكم الصوتي في الإعدادات، ثم الحلقة
+# Note on the voice picture, at where voice control lives.
+# Shown instead of installer-tour-voice-where when the desktop has the bar.
+installer-tour-voice-where-bar = التحكم الصوتي في الإعدادات، ثم الشريط
 
 # Note on the voice picture, at the button that adds voice.
 installer-tour-voice-add = اضغط «أضف التحكم الصوتي» مرة واحدة. حجم التنزيل نحو 150 MB ويستغرق بضع دقائق
 
 # Note on the voice picture, about what to say.
 installer-tour-voice-say = ثم اضغط على وسط الحلقة وقل اسم تطبيق، أو «أعلى»، أو «إعدادات Wi-Fi»
+# Note on the voice picture, about what to say.
+# Shown instead of installer-tour-voice-say when the desktop has the bar.
+installer-tour-voice-say-bar = ثم اضغط مع الاستمرار على زر القائمة وقل اسم تطبيق، أو «أعلى»، أو «إعدادات Wi-Fi»
 
 # Note on the voice picture, about where speech is understood.
-installer-tour-voice-private = يفهم Trindle كلامك على هذا الحاسوب، ولا يُرسَل إلى أي مكان آخر أبدًا
+installer-tour-voice-private = يُفهم الكلام على الحاسوب ولا يُرسَل إلى أي مكان آخر أبدًا
 
 # Title of the tour slide about snapshots.
 installer-tour-snapshots = ارجع إلى ما قبل التغيير
@@ -543,37 +523,28 @@ installer-tour-snapshots = ارجع إلى ما قبل التغيير
 installer-tour-snapshots-before = يأخذ Trindle لقطة قبل كل تحديث
 
 # Note on the snapshots picture, about going back.
-installer-tour-snapshots-back = إذا تعطل شيء، يمكنك العودة إلى ما كان عليه من قائمة الإقلاع
+installer-tour-snapshots-back = إذا تعطل شيء، ارجع من قائمة الإقلاع
 
 # Name of the picture of the ring, and the head of its card.
 installer-live-caption = الحلقة، وفيها كل شيء
-
-# Sentence under the title of the welcome from a stick.
-installer-live-help = أنت تعمل من العصا، لذلك لم يتغير شيء على هذا الحاسوب.
+# Name of the picture of the bar with its menu open, and the head of its card, when the bar is chosen.
+installer-live-caption-bar = الشريط، وفيه قائمته
 
 # Head of the card with the three first things to do.
-installer-live-begin = للبدء
+installer-live-begin = البدء
 
 # Name of the first thing to do.
 installer-live-open = افتح الحلقة
-
-# Line under it.
-installer-live-open-line = انقر نقرًا مزدوجًا عند حافة الشاشة، أو اضغط Super.
+# Name of the first thing to do when the bar is chosen: its menu.
+installer-live-open-bar = افتح القائمة
 
 # Name of the second thing to do.
-installer-live-speak = استخدم صوتك
-
-# Line under it when voice control is there.
-installer-live-speak-line = اضغط على وسط الحلقة وقل ما تريد.
-
-# Line under it when voice control has to be added.
-installer-live-speak-add = بعد تثبيت Trindle، أضف التحكم الصوتي في الإعدادات، تحت الحلقة.
+installer-live-speak = استخدام التحكم الصوتي
 
 # Name of the third thing to do.
 installer-live-tab = كل شيء في الحلقة
-
-# Line under it.
-installer-live-tab-line = ستجد هناك ما هو مفتوح وإشعاراتك والحافظة.
+# Name of the third thing to do when the bar is chosen.
+installer-live-tab-bar = كل شيء في القائمة
 
 # The choice of the dark look.
 installer-live-dark = داكن
@@ -582,9 +553,9 @@ installer-live-dark = داكن
 installer-live-light = فاتح
 
 # Name the screen reader gives to the choice between dark and light.
-installer-live-look = فاتح أو داكن، لسطح المكتب كله
+installer-live-look = فاتح أو داكن
 
-# Name of the round button that closes this window and opens the ring.
+# Name of the round button that closes this window and, with the ring, opens it.
 installer-live-around = تجوّل أولًا
 
 # SAFETY: needs a human review before it ships
@@ -592,13 +563,13 @@ installer-live-around = تجوّل أولًا
 installer-live-install = تثبيت { $name }
 
 # Foot of the install page while room is made on the disk.
-installer-step-room = جارٍ إفساح المجال
+installer-step-room = جارٍ تقسيم القرص
 
 # Foot of the install page while the disk is prepared.
 installer-step-prepare = جارٍ تحضير القرص
 
 # Foot of the install page while a place is made beside another system.
-installer-step-place = جارٍ تهيئة مساحة لـ Trindle
+installer-step-place = جارٍ إنشاء أقسام لـ Trindle
 
 # Foot of the install page while the disk is looked at.
 installer-step-check = جارٍ فحص ما هو موجود على القرص
@@ -619,10 +590,13 @@ installer-step-copy = جارٍ نسخ Trindle إلى القرص
 installer-step-settings = جارٍ كتابة الإعدادات
 
 # Foot of the install page while the person's account is made.
-installer-step-account = جارٍ إنشاء حسابك
+installer-step-account = جارٍ إنشاء الحساب
 
 # Foot of the install page while the stick's own parts are taken out.
-installer-step-live-parts = جارٍ إزالة إضافات العصا
+installer-step-live-parts = جارٍ إزالة الملفات المطلوبة لعصا USB فقط
+
+# Foot of the install page while Flatpak is put in from the stick, when it was chosen.
+installer-step-flatpak = إضافة Flatpak
 
 # Foot of the install page while the start-up files are made.
 installer-step-startup = جارٍ إنشاء ملفات بدء التشغيل
@@ -649,7 +623,7 @@ installer-write-failed = تعذّرت كتابة { $path }: { $why }
 installer-not-a-disk = { $dev } ليس قرصًا.
 
 # Red line at the foot: something given as a disk is not on this computer.
-installer-not-a-disk-here = { $dev } ليس قرصًا في هذا الحاسوب.
+installer-not-a-disk-here = { $dev } ليس قرصًا.
 
 # Red line at the foot: no disk was chosen.
 installer-no-disk-chosen = لم يُختر قرص.
@@ -680,7 +654,7 @@ installer-bad-password = لا يمكن أن تحتوي كلمة المرور ع�
 installer-needs-root = يحتاج الجزء الثاني من المثبّت إلى العمل بصلاحيات root.
 
 # Red line at the foot: there is no boot partition to share.
-installer-no-boot-partition = ليس في هذا القرص قسم إقلاع للمشاركة، لذلك لا يمكن تثبيت Trindle بجانب ما هو موجود عليه.
+installer-no-boot-partition = ليس في القرص قسم إقلاع للمشاركة، لذلك لا يمكن تثبيت Trindle بجانب ما هو موجود عليه.
 
 # Red line at the foot: the partition just made cannot be found.
 installer-new-part-missing = تعذّر على Trindle العثور على القسم الجديد.
@@ -696,9 +670,10 @@ installer-cannot-shrink = لا يستطيع Trindle تصغير أقسام { $fs 
 # Red line at the foot: a partition of a kind that is not known cannot be made smaller.
 installer-cannot-shrink-unknown = لا يستطيع Trindle تصغير قسم من نوع غير معروف.
 
-# SAFETY: needs a human review before it ships
 # Red line at the foot: encrypting needs a password and there is none.
-installer-disk-password-needed = تحتاج إلى كلمة مرور لتشفير القرص.
+installer-disk-password-needed = تلزم كلمة مرور لتشفير القرص.
+# Red line under the disk password boxes, and at the foot: with the chip and PIN, a password of 4 to 12 digits would be taken for the PIN at start-up.
+installer-disk-password-like-pin = كلمة مرور من 4 إلى 12 رقمًا فقط ستُقرأ على أنها رمز PIN.
 
 # Red line at the foot: the copy of the system could not start.
 installer-copy-no-start = تعذّر نسخ النظام: { $why }
@@ -707,10 +682,10 @@ installer-copy-no-start = تعذّر نسخ النظام: { $why }
 installer-copy-failed = تعذّر نسخ النظام. { $why }
 
 # Red line at the foot: there is not enough room for a swap file.
-installer-swap-no-room = لا توجد مساحة لملف التبديل.
+installer-swap-no-room = لا توجد مساحة كافية لملف التبديل.
 
 # Under the swap file switch when the chosen disk or space is too small for one; the switch is then off and cannot be turned on.
-installer-swap-too-small = هذه المساحة أصغر من أن تتسع لملف التبديل.
+installer-swap-too-small = المساحة أصغر من أن تتسع لملف تبادل.
 
 # Red line at the foot: the swap file's place on the disk cannot be read.
 installer-swap-unreadable = تعذّر على Trindle قراءة موضع ملف التبادل على القرص.
@@ -722,15 +697,13 @@ installer-fstab-unidentified = تعذّر على Trindle التعرف على ا�
 installer-timezone-failed = تعذّر ضبط المنطقة الزمنية: { $why }
 
 # Red line at the foot: the boot menu could not be installed.
-installer-boot-failed = تعذّر على Trindle تثبيت قائمة الإقلاع على هذا الحاسوب.
+installer-boot-failed = تعذّر على Trindle تثبيت قائمة الإقلاع.
 
 # Name of that button after one press, when a second press goes ahead.
-installer-sure = متأكد؟
-
-
+installer-sure = تأكيد التثبيت
 
 # Note on the ring picture, at the tab at the edge.
-installer-tour-ring-foot = اعرض ما هو مفتوح، واستخدم الحافظة، وامسح الشاشة بزر واحد
+installer-tour-ring-foot = اعرض ما هو مفتوح، واستخدم الحافظة، وأظهر سطح المكتب بزر واحد
 
 # Red line at the foot: the chosen disk is the stick Trindle started from.
 installer-disk-is-stick = { $dev } هو الذاكرة المحمولة التي يعمل منها Trindle.
@@ -754,18 +727,15 @@ installer-halting = جارٍ الإيقاف
 installer-halt-stuck = تعذّر على Trindle تحرير القرص. أعد تشغيل الحاسوب لتحاول مرة أخرى.
 
 # The copy is done and the person is still answering.
-installer-step-waiting = تم النسخ. بانتظار إجاباتك.
+installer-step-waiting = تم النسخ. بانتظار الإجابات.
 
-
-
-installer-already-running = برنامج تثبيت آخر يعمل بالفعل على هذا الحاسوب.
-
+installer-already-running = برنامج تثبيت آخر يعمل بالفعل.
 
 # Shown beside the disabled Next button on the first page, and as the reason the install will not start, when the computer has under 1 GB of memory.
-installer-memory-short = يحتاج Trindle إلى 1 GB من الذاكرة على الأقل، وذاكرة هذا الحاسوب أقل من ذلك.
+installer-memory-short = يحتاج Trindle إلى 1 GB من الذاكرة على الأقل، وذاكرة الحاسوب أقل من ذلك.
 
 # Shown beside the disabled Next button on the privacy page, and as the reason the install will not start, when the disk is to be encrypted on a computer that did not start by UEFI.
-installer-lock-needs-uefi = لا يمكن تشفير القرص إلا على حاسوب يبدأ عبر UEFI، وهذا الحاسوب لا يبدأ بهذه الطريقة.
+installer-lock-needs-uefi = تشفير القرص يحتاج إلى بدء التشغيل عبر UEFI، والحاسوب لا يستخدمه.
 
 # Red words when the Windows partition chosen to share the disk was hibernated or left in Windows' fast start-up; { $part } is the partition.
 installer-windows-asleep = كان نظام Windows على { $part } في السبات أو أُغلق مع البدء السريع. قد يؤدي تصغيره الآن إلى فقدان ملفاته. شغّل Windows، واختر إعادة التشغيل، ثم حاول مرة أخرى.
@@ -779,27 +749,38 @@ installer-snapshots-menu-failed = تم تثبيت Trindle، لكنه لم يست
 # Head of the card on the last page that lists what could not be done.
 installer-done-problems = لم يكتمل إعداد كل شيء
 
-installer-suggest-failed = تعذّر على Trindle إنشاء عبارة مرور. اكتب عبارتك الخاصة.
+# Red line under the disk password boxes: the computer gave no random numbers, so no passphrase could be made.
+installer-suggest-failed = تعذّر على Trindle إنشاء عبارة مرور. اكتب واحدة بدلًا من ذلك.
 
 # Red words on the disk page: the disk was swapped for another after the list was read.
 installer-disk-changed = { $dev } ليس القرص الذي ظهر لك. اختر القرص مرة أخرى.
 
+# Note under a disk, and the red line at the foot if it is tried anyway: the computer's firmware is 32-bit, which starts only one system by itself, so Trindle cannot share a disk there.
+installer-whole-disk-only = البرنامج الثابت بمعمارية 32 بت، لذا يحتاج Trindle إلى القرص كله.
+
+# Red line at the foot: a disk with an old-style partition table cannot be shared with.
 installer-no-gpt = { $dev } لا يستخدم جدول أقسام GPT، لذلك لا يمكن تثبيت Trindle بجانب ما هو موجود عليه.
 
-installer-boot-partition-small = قسم الإقلاع في هذا القرص أصغر من أن يُشارَك، لذلك لا يمكن تثبيت Trindle بجانب ما هو موجود عليه.
+# Red line at the foot: the boot partition on the disk is too small to share.
+installer-boot-partition-small = قسم الإقلاع في القرص أصغر من أن يُشارَك، لذلك لا يمكن تثبيت Trindle بجانب ما هو موجود عليه.
 
+# Note on the last page: the swap file was not made, with why.
 installer-swap-failed = ثُبّت Trindle، لكنه لم يتمكن من إنشاء ملف التبادل: { $why }
 
+# Red line at the foot: a partition's identity could not be read after it was made.
 installer-uuid-missing = تعذّر على Trindle التعرّف على { $dev } بعد إعداده.
 
+# Words on the last page: the disk that will be replaced, with what it holds.
 installer-ready-replaced-known = سيُستبدل كل ما على { $disk } ({ $holds }).
 
+# A disk named with its model and size, then its place such as /dev/sda.
 installer-disk-named = { $what }، { $dev }
 
-installer-run-stopped = توقف { $program } قبل أن يحصل على كل ما يحتاجه: { $why }
+# Red line at the foot: a program the installer runs stopped before it had all it was given.
+installer-run-stopped = توقف { $program } قبل أن ينتهي: { $why }
 
 # Red words on the last page: the TPM chip could not be set up to open the disk, so the disk password is asked for at every start.
-installer-chip-not-set-up = تعذّر إعداد شريحة TPM، لذلك سيطلب القرص كلمة المرور في كل مرة يبدأ فيها الحاسوب.
+installer-chip-not-set-up = تعذّر إعداد شريحة TPM، لذلك يطلب القرص كلمة المرور في كل مرة يبدأ فيها الحاسوب.
 
 # Red words on the last page: the keyboard for the disk password screen could not be set, so it may be the American one.
 installer-start-keyboard-failed = تم تثبيت Trindle، لكن شاشة كلمة مرور القرص قد تستخدم لوحة مفاتيح أمريكية.
@@ -807,11 +788,17 @@ installer-start-keyboard-failed = تم تثبيت Trindle، لكن شاشة كل
 # Red words on the last page: the login screen could not be switched on; { $why } is the reason.
 installer-login-screen-failed = تم تثبيت Trindle، لكنه لم يستطع تشغيل شاشة تسجيل الدخول: { $why }
 
+# Red words on the last page: Flatpak was chosen and could not be put in; { $why } is the reason. It can be switched on later in Apps.
+installer-flatpak-failed = تم تثبيت Trindle، لكن تعذّرت إضافة Flatpak: { $why }
+
+# Red words on the last page: Flatpak is on, but its parts could not be marked to go with it when it is switched off; { $why } is the reason.
+installer-flatpak-parts-kept = تمت إضافة Flatpak، لكن أجزاءه ستبقى عند إيقافه: { $why }
+
 # Red words on the last page: Trindle could not be set to take its own updates; { $why } is the reason.
 installer-updates-held = تم تثبيت Trindle، لكنه لن يتلقى تحديثاته بنفسه بعد: { $why }
 
-# Red words on the last page: earlier versions of people's files (home snapshots) could not be switched on.
-installer-home-snapshots-failed = تم تثبيت Trindle، لكن النسخ السابقة من ملفاتك متوقفة. يمكنك تشغيلها من الإعدادات، اللقطات.
+# Red words on the last page: daily snapshots of the home folder could not be switched on.
+installer-home-snapshots-failed = ثُبّت Trindle، لكن اللقطات اليومية للمجلد الرئيسي متوقفة. شغّلها من الإعدادات، اللقطات.
 
 # Red words on the last page: Trindle could not be added to the computer's own start-up list; { $why } is the reason.
 installer-firmware-entry-failed = تم تثبيت Trindle، لكنه لم يستطع إضافة نفسه إلى قائمة الإقلاع في الحاسوب: { $why }
@@ -820,7 +807,7 @@ installer-firmware-entry-failed = تم تثبيت Trindle، لكنه لم يست
 installer-live-account-left = تعذّرت إزالة حساب الفلاشة { $user } من النظام الجديد.
 
 # Under the swap file's switch when a size smaller than memory is chosen.
-installer-swap-no-hibernate = أصغر من ذاكرة هذا الحاسوب، لذلك لن يستطيع الإسبات.
+installer-swap-no-hibernate = أصغر من ذاكرة الحاسوب، لذلك لا يمكنه الإسبات.
 
 # In the swap size list: the size of the computer's memory, which hibernating needs.
 installer-swap-size-hibernate = { $gb } GB، يكفي للإسبات
@@ -833,3 +820,61 @@ installer-swap-size-tip = حجم ملف التبادل
 
 # Why logind holds off sleep and shutting down while the installer changes the disk (shown by systemd-inhibit --list).
 installer-power-held = يجري تثبيت Trindle
+
+# Shown on the disk page when no disk can be used: none was found, or none is big enough.
+installer-disks-hidden = لم يجد Trindle قرصاً يستطيع استخدامه. يحتاج إلى 20 غيغابايت. بعض الحواسيب المحمولة تخفي القرص: اضبط وضع التخزين في BIOS على AHCI. وإذا كان Windows عليه، فأعدّ Windows لـ AHCI أولاً، وإلا فلن يعمل.
+
+# Red words on the last page: Flatpak's packages on the stick could not be read.
+installer-flatpak-list-bad = تعذّرت قراءة حزم Flatpak الموجودة على الذاكرة
+
+# Red words on the last page: the stick's copy of Flatpak's packages could not be taken off the new system; { $why } is the reason.
+installer-flatpak-copy-kept = تم تثبيت Trindle، لكن نسخة Flatpak من الذاكرة ما زالت على القرص: { $why }
+
+
+# Name of the choice to encrypt the disk and let the computer's TPM chip unlock it once a PIN is typed at start-up.
+installer-privacy-chip-pin-choice = تشفير، والفتح بشريحة TPM ورمز PIN
+
+# In the card about the chip, on a computer that has one, when the chip and PIN is chosen.
+installer-privacy-chip-pin = في الحاسوب شريحة TPM. أول تشغيل بعد التثبيت يطلب كلمة المرور مرة واحدة أثناء إعداد الشريحة. بعد ذلك تفتح الشريحة القرص عند كتابة رمز PIN، وتقفل نفسها بعد عدة رموز PIN غير صحيحة. احتفظ بكلمة المرور. ستلزم إذا نُسي رمز PIN أو استُبدلت الشريحة أو نُقل القرص إلى حاسوب آخر.
+
+# Label and name of the box for the PIN the chip asks for at start-up.
+installer-pin = رمز PIN
+
+# Label and name of the second box, where the PIN is typed again.
+installer-pin-again = أعد كتابة رمز PIN
+
+# Red line under the PIN boxes when the PIN is not 6 to 12 digits.
+installer-pin-digits = يجب أن يتكون رمز PIN من 6 إلى 12 رقمًا.
+
+# Red line under the PIN boxes when the two do not match.
+installer-pin-mismatch = رمزا PIN غير متطابقين.
+
+# Note beside Next on the disk password page while no PIN has been typed twice.
+installer-missing-pin = اكتب رمز PIN نفسه مرتين
+
+# Red line at the foot: the chip and PIN was chosen and there is no PIN of 6 to 12 digits.
+installer-pin-needed = يلزم رمز PIN من 6 إلى 12 رقمًا للشريحة.
+
+# Words of the encryption row on the last page when the TPM chip unlocks the disk once the PIN is typed.
+installer-ready-locked-chip-pin = تُكتب كلمة المرور مرة واحدة، ثم تفتح شريحة TPM القرص برمز PIN.
+
+# In the card on the last page when the TPM chip unlocks the disk with a PIN.
+installer-keep-chip-pin = القرص مشفّر. أول تشغيل يطلب كلمة مرور القرص مرة واحدة أثناء إعداد الشريحة، ثم تفتح الشريحة القرص برمز PIN. دوّن كلمة المرور على ورقة واحتفظ بها في مكان آمن بعيدًا عن الحاسوب. بدونها لن يستطيع أحد فتح القرص أبدًا.
+
+# Words of the desktop row on the last page (its name is Ring or Bar) when Flatpak is to be added.
+installer-ready-flatpak = مع Flatpak.
+
+# Words of the desktop row on the last page when Flatpak is not to be added.
+installer-ready-no-flatpak = بدون Flatpak.
+
+## Beta note on the first page
+
+# Heading of the beta note on the first page, above the line asking for feedback.
+installer-beta-title = Trindle بيتا
+# Line under the beta heading.
+installer-beta-line = ملاحظاتك موضع ترحيب كبير.
+# Button in the beta note that opens the report window.
+installer-beta-send = الإبلاغ عن مشكلة أو إرسال ملاحظات
+installer-privacy-chip-bios = يتطلب بدء تشغيل UEFI.
+installer-privacy-chip-32 = يتطلب بدء تشغيل UEFI بإصدار 64 بت.
+installer-chip-needs-64 = تتطلب شريحة TPM بدء تشغيل UEFI بإصدار 64 بت، وهو غير متوفر في الحاسوب.

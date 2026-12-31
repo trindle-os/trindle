@@ -1,15 +1,13 @@
 //! Tests of the WS-Discovery finder.
 
-use std::thread;
 use std::net::Ipv4Addr;
 use std::sync::{Arc, Mutex};
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::time::Duration;
 
 use super::{clear_socket, DISCOVERY_TO, GET, WSD};
 use super::host::{lasting_urn, wants_us, Host};
 use super::http::{http_reply, read_request};
-use super::limits::spawn_within;
+use crate::common::places::spawn_within;
 use super::message::envelope;
 use super::xml::{metadata_of, MOST_DEPTH, Node};
 
@@ -53,7 +51,6 @@ fn hello_says_who_and_where() {
     assert!(about.text_of("Types").contains("pub:Computer"));
     let bye = Node::parse(h.bye().as_bytes()).unwrap();
     assert_eq!(bye.path(&["Header", "Action"]).unwrap().text, format!("{WSD}/Bye"));
-
     assert!(h.bye().contains("MessageNumber=\"3\""));
 }
 
@@ -81,7 +78,6 @@ fn its_description_reads_back_as_a_computer_in_its_workgroup() {
     assert_eq!(props.get("BelongsTo").map(String::as_str), Some("Workgroup:HOME"));
     assert_eq!(types, Some(vec!["pub:Computer".to_string()]));
     assert!(reply.contains("<wsa:RelatesTo>urn:uuid:ask</wsa:RelatesTo>"));
-
     assert!(h.reply_to("/someone-else", get.as_bytes()).is_none());
     assert!(h.reply_to("/11111111-2222-4333-8444-555555555555", envelope("urn:uuid:other", GET, "x", "", "").as_bytes()).is_none());
     assert!(h.reply_to("/11111111-2222-4333-8444-555555555555", b"not xml").is_none());
@@ -97,6 +93,26 @@ fn requests_are_read_to_their_length() {
     assert_eq!(read_request(&mut huge), None);
     assert!(http_reply(None).starts_with("HTTP/1.1 400"));
     assert!(http_reply(Some("abc")).contains("Content-Length: 3\r\n"));
+}
+
+#[test]
+fn a_request_has_one_time_to_arrive_in_however_it_is_sent() {
+    use std::io::Write;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use crate::common::within::Until;
+    const WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+    static ASKED: AtomicU32 = AtomicU32::new(0);
+    fn now() -> std::time::Instant {
+        crate::common::test_clock::origin() + WAIT / 2 * ASKED.fetch_add(1, Ordering::Relaxed)
+    }
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let mut far = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (near, _) = listener.accept().unwrap();
+    far.write_all(b"POST / HTTP/1.1\r\n").unwrap();
+    let got = crate::common::test_clock::prompt(10_000, move || read_request(&mut Until::counted_by(&near, WAIT, now)));
+    assert_eq!(got, Some(None), "a request half sent was still waited for");
+    assert_eq!(ASKED.load(Ordering::Relaxed), 3, "made, read once, then out of time");
+    drop(far);
 }
 
 #[test]
@@ -123,10 +139,7 @@ fn a_flood_starts_no_more_threads_than_the_most() {
     for _ in 0..4 {
         go.send(()).unwrap();
     }
-    let until = std::time::Instant::now() + Duration::from_secs(10);
-    while COUNT.load(Ordering::SeqCst) > 0 && std::time::Instant::now() < until {
-        thread::sleep(Duration::from_millis(10));
-    }
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || COUNT.load(Ordering::SeqCst) == 0);
     assert_eq!(COUNT.load(Ordering::SeqCst), 0);
 }
 
@@ -135,10 +148,7 @@ fn a_job_that_panics_gives_its_place_back() {
     static COUNT: AtomicUsize = AtomicUsize::new(0);
     for _ in 0..8 {
         assert!(spawn_within(&COUNT, 1, || panic!("a job that fails")));
-        let until = std::time::Instant::now() + Duration::from_secs(10);
-        while COUNT.load(Ordering::SeqCst) > 0 && std::time::Instant::now() < until {
-            thread::sleep(Duration::from_millis(5));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || COUNT.load(Ordering::SeqCst) == 0);
         assert_eq!(COUNT.load(Ordering::SeqCst), 0);
     }
 }

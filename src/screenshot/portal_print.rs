@@ -1,8 +1,4 @@
-//! The Print portal. A program that wants to print asks PreparePrint, which
-//! shows Trindle's own print window above it and answers with what was
-//! chosen, a page setup and a token; nothing is sent yet. Print then takes
-//! the document and the token and sends the document to CUPS as one job on
-//! the printer chosen.
+//! The Print portal.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -47,12 +43,9 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.Print">
   </interface>"#;
 
 const SIZE: (u32, u32) = (480, 600);
-
 const TOKEN_LIFE: Duration = Duration::from_secs(10 * 60);
 const MOST_TOKENS: usize = 16;
-
 const MARGIN_MM: f64 = 6.35;
-
 const HELD: &str = "\u{a0}";
 
 fn no_printer() -> &'static str {
@@ -83,7 +76,6 @@ impl Tokens {
         while self.held.len() >= MOST_TOKENS {
             self.held.remove(0);
         }
-
         let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(1);
         loop {
             self.last = self.last.wrapping_add(nanos | 1).max(1);
@@ -167,7 +159,6 @@ impl Why {
 pub(super) struct PrintWindow {
     heading: String,
     printers: Vec<Printer>,
-
     unread: Option<&'static str>,
     chosen: Option<usize>,
     copies: String,
@@ -182,7 +173,6 @@ pub(super) struct PrintWindow {
 }
 
 impl PrintWindow {
-
     pub(super) fn new(heading: String, listing: Result<(Vec<Printer>, Option<String>), &'static str>, before: &Choices, done: Done,
                       give: impl Fn(Choices) -> Answer + 'static) -> PrintWindow {
         let (printers, default, unread) = match listing {
@@ -381,7 +371,6 @@ fn print(kit: &Kit, tokens: &Rc<RefCell<Tokens>>, asked: Asked) {
     };
     let document: OwnedFd = fd.into();
     let Some(token) = get::<u32>(&options, "token") else {
-
         let kit2 = kit.clone();
         let held = RefCell::new(Some((doc.clone(), document)));
         let heading = heading_of(&doc, &app_id);
@@ -484,7 +473,6 @@ mod tests {
         assert_eq!(f64::try_from(setup["Width"].try_clone().expect("w")).expect("a size"), 297.0, "sideways swaps the sides");
         assert_eq!(f64::try_from(setup["Height"].try_clone().expect("h")).expect("a size"), 210.0);
         assert_eq!(String::try_from(setup["Orientation"].try_clone().expect("o")).expect("text"), "landscape");
-
         assert_eq!(over_the_wire(&cancelled()).1.len(), 0);
         assert_eq!(over_the_wire(&failed()).0, FAILED);
     }
@@ -504,7 +492,7 @@ mod tests {
     #[test]
     fn a_token_works_once_for_the_program_it_was_given_to() {
         let mut t = Tokens::default();
-        let now = Instant::now();
+        let now = crate::common::test_clock::origin();
         let a = t.give("org.example.A", chosen(), now);
         assert_ne!(a, 0);
         assert!(t.take(a, "org.example.B", now).is_none(), "another program cannot use it");
@@ -523,7 +511,6 @@ mod tests {
     #[test]
     fn a_print_that_cannot_be_made_says_why_and_stays_shut() {
         let (mut w, said) = window(two());
-
         assert_eq!(w.why().printer.as_deref(), Some("Old is paused."));
         w.update(Msg::Print);
         assert!(said.borrow().is_empty());

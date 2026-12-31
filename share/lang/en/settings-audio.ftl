@@ -5,9 +5,7 @@
 # Name of the Settings page about sound, in the list and as its heading.
 settings-audio-title = Audio
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = sound volume speakers headphones microphone mic mute test
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Choose which speakers or headphones play sound, and which microphone to use.
+settings-audio-keywords = sound volume speakers headphones microphone mic mute test hdmi tv television displayport output
 
 ## Top sentence
 
@@ -22,7 +20,7 @@ settings-audio-top-listening = Checking for sound…
 # Warning at the top of the page when sound is muted; { $device } is the speakers or headphones.
 settings-audio-top-muted = { $device } is muted.
 # Warning at the top of the page when the volume is at nothing; { $device } is the speakers or headphones.
-settings-audio-top-down = The volume for { $device } is all the way down.
+settings-audio-top-down = The volume for { $device } is at minimum.
 # Sentence at the top of the page when all is well; { $device } is the speakers or headphones and { $percent } the volume.
 settings-audio-top-playing = Sound is playing through { $device } at { $percent }%.
 
@@ -43,7 +41,7 @@ settings-audio-in-plug = Plug in a microphone or headset.
 # Heading of the line with the list of devices.
 settings-audio-device = Device
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Where sound plays
+settings-audio-out-device-name = Output device
 # Name of the list of microphones.
 settings-audio-in-device-name = Microphone
 # Heading of the volume line.
@@ -55,25 +53,21 @@ settings-audio-in-volume-name = Microphone volume
 # Heading of the mute line.
 settings-audio-mute = Mute
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = Mute the sound
+settings-audio-out-mute-name = Mute sound
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = Mute the microphone
+settings-audio-in-mute-name = Mute microphone
 # Heading of the line that plays a test sound.
 settings-audio-test = Test
 # Name of the button that plays a test sound.
-settings-audio-test-button = Play a test sound
-# Words behind the i of the speakers card.
-settings-audio-out-about = Pick which speakers or headphones play sound. The volume and mute here work the same as the keys on your keyboard and the sound circle in the ring.
+settings-audio-test-button = Play test sound
 # Heading of the line with the microphone level bar.
 settings-audio-level = Level
-# Words behind the i of the microphone card.
-settings-audio-in-about = Choose which microphone to use. While this page is open, the bar shows the sound it picks up. Trindle doesn't record or keep anything.
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Sound
 # Heading of the line in that card.
 settings-audio-failed-heading = PipeWire isn't responding
 # Small words under that line.
-settings-audio-failed-about = Sound may not have started when you logged in.
+settings-audio-failed-about = Sound may not have started at login.
 
 ## Red words
 
@@ -82,11 +76,11 @@ settings-audio-no-volume = Trindle couldn't change the volume. Sound may not hav
 # Red words under the mute line when the sound could not be muted.
 settings-audio-no-mute = Trindle couldn't mute the sound. Sound may not have started. Log out and back in, then try again.
 # Red words under the mute line when the sound could not be turned back on.
-settings-audio-no-unmute = Trindle couldn't turn the sound back on. Sound may not have started. Log out and back in, then try again.
+settings-audio-no-unmute = Trindle couldn't unmute the sound. Sound may not have started. Log out and back in, then try again.
 # Red words under the device line when the device could not be chosen.
 settings-audio-not-chosen = Couldn't switch to that device.
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = The test sound didn't play through this device.
+settings-audio-test-failed = The test sound didn't play.
 
 ## Where sound goes
 
@@ -103,7 +97,7 @@ settings-audio-kind-headphones = headphones
 # Kind of output: the computer's own speakers.
 settings-audio-kind-speakers = speakers
 # Heading of the line shown while Bluetooth plays the sound.
-settings-audio-bt-now = Sound is going to Bluetooth
+settings-audio-bt-now = Sound is playing through Bluetooth
 # Tooltip of the button that moves the sound to the speakers; { $device } is the speakers, kind included.
 settings-audio-use-speakers = Play through { $device }
 # Heading of the line when Bluetooth devices are connected but have no sound output; { $names } lists them.
@@ -112,3 +106,7 @@ settings-audio-bt-silent = { $names } is connected, but sound can't play through
 settings-audio-bt-silent-about = Its sound may not be set up. Disconnect it, then connect it again.
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle couldn't find the sound devices.
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Sound through HDMI
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Play sound through HDMI

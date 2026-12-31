@@ -1,7 +1,4 @@
-//! Trindle Pocketkey is a plugin the person downloads; it lets a paired phone
-//! stand in for the password, which always works too. Nothing here shows or
-//! does anything until its daemon is installed, running and switched on, and
-//! only a root-owned socket is believed.
+//! Trindle Pocketkey is a plugin the person downloads.
 
 use std::ffi::CStr;
 
@@ -39,13 +36,10 @@ pub struct Status {
     pub paired_at: u64,
     pub lock_delay_secs: u32,
     pub near: bool,
-
     #[serde(default)]
     pub on: bool,
-
     #[serde(default)]
     pub reauth_secs: u32,
-
     #[serde(default)]
     pub password_due: bool,
 }
@@ -130,7 +124,6 @@ mod tests {
         assert!(!s.password_due && s.reauth_secs == 0, "never, and not due, unless the daemon says");
         let s: Status = serde_json::from_str(r#"{"paired":true,"phone_name":"P","paired_at":5,"lock_delay_secs":30,"near":true,"on":true,"reauth_secs":3600,"password_due":true}"#).unwrap();
         assert!(s.password_due && s.reauth_secs == 3600);
-
         assert!(!on() && on_for("root").is_none());
     }
 
@@ -141,11 +134,20 @@ mod tests {
             assert_eq!(reauth_words(*secs), said);
         }
         assert_eq!(REAUTH[0], 0, "Never is first");
-        assert_eq!(due_words(3600), "It has been more than 1 hour, so you need to type your password again.");
-        assert_eq!(due_words(1800), "It has been more than 30 minutes, so you need to type your password again.");
-        assert_eq!(due_words(21600), "It has been more than 6 hours, so you need to type your password again.");
-        assert_eq!(due_words(604800), "It has been more than 1 week, so you need to type your password again.");
+        assert_eq!(due_words(3600), "More than 1 hour has passed. Type the password again.");
+        assert_eq!(due_words(1800), "More than 30 minutes has passed. Type the password again.");
+        assert_eq!(due_words(21600), "More than 6 hours has passed. Type the password again.");
+        assert_eq!(due_words(604800), "More than 1 week has passed. Type the password again.");
         assert_eq!(parse_due("yes 14400"), Some(14400), "an older stored choice is still read");
+    }
+
+    #[test]
+    fn the_older_stored_times_are_read_but_never_offered() {
+        for old in OLD_REAUTH {
+            assert!(!REAUTH.contains(&old), "{old} is offered");
+            assert_eq!(parse_due(&format!("yes {old}")), Some(old), "{old} is no longer read");
+            assert!(!reauth_words(old).is_empty());
+        }
     }
 
     #[test]
@@ -157,6 +159,17 @@ mod tests {
         for bad in ["yes 0", "yes 7", "yes", "yes -1", "yes 3600 x", "yes  3600", "YES 3600", "", "maybe 3600", "yes 99999999999"] {
             assert_eq!(parse_due(bad), None, "{bad}");
         }
+    }
+
+    #[test]
+    fn the_password_is_asked_again_never_unless_the_person_chose_a_time() {
+        let first = r#"{"paired":true,"phone_name":"P","paired_at":5,"lock_delay_secs":30,"near":true,"on":true}"#;
+        let s: Status = serde_json::from_str(first).unwrap();
+        assert_eq!((s.reauth_secs, s.password_due), (0, false), "a phone paired before the choice existed was given a time");
+        assert_eq!(Status::default().reauth_secs, 0);
+        assert_eq!((REAUTH[0], reauth_words(REAUTH[0])), (0, "Never".to_string()));
+        assert_eq!(parse_due("yes 0"), None, "never counted as a time that had passed");
+        assert_eq!(gate(true, parse_due("yes 0")), (true, None), "with never chosen the phone button was hidden");
     }
 
     #[test]
@@ -219,7 +232,6 @@ mod tests {
 
     #[test]
     fn the_login_screen_asks_the_second_question_only_when_the_first_was_answered() {
-
         assert_eq!(on_for("root"), None);
         let d = daemon(&["no\n", "yes 3600\n"]);
         assert_eq!(on_for("root"), Some(false));

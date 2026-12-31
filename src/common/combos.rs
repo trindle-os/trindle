@@ -1,7 +1,4 @@
-//! Key combinations, as the compositor's shortcuts and a plugin's shortcuts
-//! write them. Shared by the compositor and the rest of Trindle, so the
-//! keys Trindle keeps for itself are listed in one place, and a plugin's
-//! typed "Ctrl+Alt+S" means what the compositor's "C-A-s" means.
+//! Key combinations, as the compositor's shortcuts and a plugin's shortcuts write them.
 
 use std::path::PathBuf;
 
@@ -12,13 +9,10 @@ pub const BUILT_IN: &[&str] =
     &["A-Tab", "A-S-Tab", "A-F4", "W-a", "W-Left", "W-Right", "W-Up", "W-Down", "F11"];
 
 pub const SETTING_KEYS: &[&str] = &["restart-parts-keys", "restart-all-keys", SCREENSHOT_KEYS, LIST_KEYS, REPORT_KEYS];
-
 pub const SCREENSHOT_KEYS: &str = "screenshot-keys";
 pub const SCREENSHOT_COMMAND: &str = "trindle-screenshot";
-
 pub const LIST_KEYS: &str = "shortcut-list-keys";
 pub const LIST_COMMAND: &str = "trindle-ring --shortcuts";
-
 pub const REPORT_KEYS: &str = "report-keys";
 pub const REPORT_COMMAND: &str = "trindle-report";
 
@@ -42,7 +36,6 @@ pub struct Combo {
     pub alt: bool,
     pub ctrl: bool,
     pub shift: bool,
-
     pub key: String,
 }
 
@@ -56,7 +49,6 @@ impl PartialEq for Combo {
 impl Eq for Combo {}
 
 impl Combo {
-
     pub fn typed(text: &str) -> Result<Combo, String> {
         let mut c = Combo::default();
         if text.chars().any(char::is_control) {
@@ -96,7 +88,6 @@ impl Combo {
                 _ => return None,
             }
         }
-
         if key.is_empty() {
             return None;
         }
@@ -116,14 +107,14 @@ impl Combo {
     }
 
     pub fn shown(&self) -> String {
-        let mut words: Vec<String> = Vec::new();
-        for (on, m) in [(self.ctrl, "Ctrl"), (self.alt, "Alt"), (self.shift, "Shift"), (self.logo, "Super")] {
-            if on {
-                words.push(m.into());
-            }
-        }
+        let mut words = self.held();
         words.push(if self.key.chars().count() == 1 { self.key.to_uppercase() } else { self.key.clone() });
         words.join("+")
+    }
+
+    pub fn held(&self) -> Vec<String> {
+        [(self.ctrl, "Ctrl"), (self.alt, "Alt"), (self.shift, "Shift"), (self.logo, "Super")]
+            .into_iter().filter(|(on, _)| *on).map(|(_, m)| m.to_string()).collect()
     }
 }
 
@@ -133,7 +124,6 @@ fn key_named(word: &str) -> Option<String> {
         return Some(lower);
     }
     if let Some(n) = lower.strip_prefix('f').and_then(|n| n.parse::<u32>().ok()).filter(|n| (1..=24).contains(n)) {
-
         if lower == format!("f{n}") {
             return Some(format!("F{n}"));
         }
@@ -151,6 +141,14 @@ pub struct Bind {
 }
 
 pub fn binds(text: &str) -> Vec<Bind> {
+    read(text, b"keybind", "key")
+}
+
+pub fn drags(text: &str) -> Vec<Bind> {
+    read(text, b"mousebind", "button")
+}
+
+fn read(text: &str, tag: &[u8], key: &str) -> Vec<Bind> {
     let mut reader = Reader::from_str(text);
     reader.config_mut().trim_text(true);
     let mut found: Vec<Bind> = Vec::new();
@@ -162,8 +160,9 @@ pub fn binds(text: &str) -> Vec<Bind> {
     loop {
         match reader.read_event() {
             Ok(Event::Eof) | Err(_) => break,
-            Ok(Event::Start(e)) if e.name().as_ref() == b"keybind" => {
-                open = attr(&e, "key").map(|key| Bind { key, list: attr(&e, "list"), ..Bind::default() });
+            Ok(Event::Start(e)) if e.name().as_ref() == tag => {
+                let drag = tag != b"mousebind" || attr(&e, "action").as_deref() == Some("Drag");
+                open = attr(&e, key).filter(|_| drag).map(|key| Bind { key, list: attr(&e, "list"), ..Bind::default() });
             }
             Ok(Event::Start(e) | Event::Empty(e)) if e.name().as_ref() == b"action" => {
                 if let Some(b) = open.as_mut().filter(|b| b.action.is_empty()) {
@@ -171,7 +170,7 @@ pub fn binds(text: &str) -> Vec<Bind> {
                     b.command = attr(&e, "command").unwrap_or_default();
                 }
             }
-            Ok(Event::End(e)) if e.name().as_ref() == b"keybind" => found.extend(open.take()),
+            Ok(Event::End(e)) if e.name().as_ref() == tag => found.extend(open.take()),
             _ => {}
         }
     }
@@ -246,10 +245,8 @@ mod tests {
         assert_eq!(found.len(), 2, "{found:?}");
         assert!(found.contains(&Combo::from_rc("C-A-t").unwrap()));
         assert!(!found.contains(&Combo::from_rc("C-q").unwrap()));
-
         let odd = rc_combos("<keyboard><keybind key='C-A-y'><action name=\"Close\"/></keybind>\n<keybind\n  key=\"C-A-z\">\n<action name=\"Close\"/></keybind></keyboard>");
         assert_eq!(odd, [Combo::from_rc("C-A-y").unwrap(), Combo::from_rc("C-A-z").unwrap()]);
-
         let own = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("config/desktop/shortcuts.xml");
         let all = kept(&[own]);
         assert!(all.contains(&Combo::typed("Ctrl+Alt+T").unwrap()) && all.contains(&Combo::typed("Super+L").unwrap()));

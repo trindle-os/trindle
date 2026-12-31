@@ -1,0 +1,11 @@
+# Before the compositor hears of any Bluetooth keyboard or mouse (udev runs
+# this before telling anyone), through BlueZ's uhid node or the kernel's
+# own HID, and as any adapter's link to a device comes or goes, root
+# removes every bond its own pairing did not make and drops from every
+# record any bond its step did not make or whose key BlueZ no longer
+# keeps. A bond needs a link, so none outlives one unchecked, and none
+# reaches the compositor unchecked. Until a check has put everything
+# right no Bluetooth device counts, nor after one that fails or never ends.
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", DEVPATH=="/devices/virtual/misc/uhid/*", RUN+="/usr/lib/trindle/libexec/trindle-admin bt-bonds"
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="event*", DEVPATH=="*/bluetooth/hci*", RUN+="/usr/lib/trindle/libexec/trindle-admin bt-bonds"
+ACTION=="add|remove", SUBSYSTEM=="bluetooth", KERNEL=="hci*:*", RUN+="/usr/lib/trindle/libexec/trindle-admin bt-bonds"

@@ -1,18 +1,13 @@
-//! How loud the sound is and how bright the screen is, read the one way
-//! everywhere: the volume keys' level display (compose/level.rs) and the
-//! brightness keys' command (session/brightness.rs) both come here.
-//! Nothing in this file uses the rest of the program.
+//! How loud the sound is and how bright the screen is, read the one way everywhere.
 
 use std::path::Path;
 use std::process::{Command, Stdio};
 
 pub const SPEAKERS: &str = "@DEFAULT_AUDIO_SINK@";
-
 pub const MICROPHONE: &str = "@DEFAULT_AUDIO_SOURCE@";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sound {
-
     pub share: f32,
     pub muted: bool,
 }
@@ -53,6 +48,21 @@ fn backlight_in(folder: &Path) -> Option<(String, u32, u32)> {
     Some((name.clone(), read("brightness")?, read("max_brightness")?))
 }
 
+pub fn keyboard_light() -> Option<(String, u32, u32)> {
+    keyboard_light_in(Path::new("/sys/class/leds"))
+}
+
+fn keyboard_light_in(folder: &Path) -> Option<(String, u32, u32)> {
+    let mut names: Vec<String> = std::fs::read_dir(folder).ok()?.flatten().map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| n.ends_with("kbd_backlight")).collect();
+    names.sort();
+    names.into_iter().find_map(|name| {
+        let read = |f: &str| std::fs::read_to_string(folder.join(&name).join(f)).ok()?.trim().parse::<u32>().ok();
+        let (now, max) = (read("brightness")?, read("max_brightness")?);
+        (max > 0).then_some((name, now, max))
+    })
+}
+
 pub fn brightness() -> Option<f32> {
     let (_, now, max) = backlight()?;
     (max > 0).then(|| now as f32 / max as f32)
@@ -88,6 +98,21 @@ mod tests {
         assert_eq!(backlight_in(&dir).map(|b| b.0), Some("amdgpu_bl1".to_string()), "else by name, the same each time");
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(backlight_in(&dir), None);
+    }
+
+    #[test]
+    fn the_keyboard_light_is_the_led_the_kernel_names_for_it() {
+        let dir = std::env::temp_dir().join(format!("trindle-leds-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for (name, now, max) in [("input3::capslock", "0", "1"), ("tpacpi::kbd_backlight", "1", "2"), ("a::kbd_backlight", "x", "3"), ("zero::kbd_backlight", "0", "0")] {
+            let at = dir.join(name);
+            std::fs::create_dir_all(&at).unwrap();
+            std::fs::write(at.join("brightness"), now).unwrap();
+            std::fs::write(at.join("max_brightness"), max).unwrap();
+        }
+        assert_eq!(keyboard_light_in(&dir), Some(("tpacpi::kbd_backlight".to_string(), 1, 2)), "not a lock light, not one that cannot be read or has no steps");
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(keyboard_light_in(&dir), None, "no such folder");
     }
 
     #[test]

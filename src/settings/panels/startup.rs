@@ -1,13 +1,13 @@
-//! Apps started at login, each with an optional delay; can be disabled without removal.
+//! Apps started at login, each with an optional delay.
 
 use std::path::{Path, PathBuf};
 
 use crate::common::apps;
-use crate::common::autostart::{self, DELAYS};
+use crate::common::autostart::{self, Reason, DELAYS};
 use crate::settings::ui::{app_icon, confirm, dropdown, group, headline, line, on, page, Kit, Msg, Page, not_saved, no_chooser};
-use crate::toolkit::bus::Listen;
-use crate::toolkit::chooser::{self, Ask};
-use crate::toolkit::widget::{button, column, entry, row, scroll, switch, Length, Node};
+use crate::common::file_ask::Asking;
+use crate::common::file_ask::{self as chooser, Ask};
+use crate::toolkit::widget::{button, column, entry, note, row, scroll, switch, Length, Node, Tone};
 use crate::toolkit::t;
 
 fn not_added() -> &'static str {
@@ -63,14 +63,12 @@ enum Adding {
 #[derive(Default)]
 pub struct Startup {
     entries: Vec<autostart::Entry>,
+    failed: Vec<(String, Reason)>,
     adding: Adding,
-
     apps: Vec<apps::Entry>,
     find: String,
     command: String,
-
-    chooser: Option<Listen>,
-
+    chooser: Option<Asking>,
     turn: u32,
 }
 
@@ -78,8 +76,9 @@ impl Startup {
     fn read(&mut self) {
         let icons = crate::common::apps::shared_icons();
         self.entries = autostart::list();
+        self.failed = autostart::failed();
         for e in &mut self.entries {
-            if !e.icon.is_empty() && icons.find(&e.icon, 32, 1).is_none() {
+            if !e.icon.is_empty() && !crate::common::apps::shows(&icons, &e.icon, 32, 1) {
                 e.icon.clear();
             }
         }
@@ -94,18 +93,12 @@ impl Startup {
     fn top(&self) -> Node<Msg> {
         let on: Vec<&autostart::Entry> = self.entries.iter().filter(|e| e.enabled).collect();
         let off = self.entries.len() - on.len();
-        let mut words = match on.as_slice() {
-            [] => t!("settings-startup-top-none").to_string(),
-            [one] => t!("settings-startup-top-one", name = &one.name),
-            many => t!("settings-startup-top-many", n = many.len()),
+        let (state, name) = match on.as_slice() {
+            [] => ("none", ""),
+            [one] => ("one", one.name.as_str()),
+            _ => ("many", ""),
         };
-        match off {
-            0 => {}
-            n => {
-                words.push(' ');
-                words.push_str(&t!("settings-startup-top-off", n = n));
-            }
-        }
+        let words = t!("settings-startup-top", on = state, name = name, count = on.len(), off = off);
         headline(words)
     }
 
@@ -120,13 +113,26 @@ impl Startup {
                 me.read();
             })
         });
-
         let (sub, controls) = if e.system {
             (t!("settings-startup-system", command = cut(&e.exec, 30)), vec![starts])
         } else {
             (cut(&e.exec, 40), vec![self.delay_list(e, &key), starts, self.stop_button(e, &key)])
         };
-        with_icon(app_icon(vec![icon], 28.0), line(e.name.clone()).sub(sub).controls(controls).key(key).node(kit))
+        let mut shown = line(e.name.clone()).sub(sub).controls(controls).key(key);
+        if let Some(why) = self.failed_words(e) {
+            shown = shown.below(note(why).tone(Tone::Problem));
+        }
+        with_icon(app_icon(vec![icon], 28.0), shown.node(kit))
+    }
+
+    fn failed_words(&self, e: &autostart::Entry) -> Option<String> {
+        let name = e.path.file_name()?.to_string_lossy();
+        let (_, why) = self.failed.iter().find(|(n, _)| *n == name)?;
+        Some(match why {
+            Reason::Exit(code) => t!("settings-startup-failed-exit", code = *code),
+            Reason::Signal(_) => t!("settings-startup-failed-signal").into(),
+            Reason::Missing => t!("settings-startup-failed-missing").into(),
+        })
     }
 
     fn delay_list(&self, e: &autostart::Entry, key: &str) -> Node<Msg> {
@@ -137,7 +143,6 @@ impl Startup {
             let (p, k, d) = (p.clone(), k.clone(), DELAYS[i]);
             on::<Startup>(move |me, kit| {
                 kit.settle(&k, autostart::set_delay(&p, d), not_saved());
-
                 me.read();
             })
         })
@@ -145,10 +150,9 @@ impl Startup {
 
     fn stop_button(&self, e: &autostart::Entry, key: &str) -> Node<Msg> {
         let p = e.path.clone();
-        confirm::<Startup>(&format!("stop:{}", e.path.display()), "user-trash-symbolic", t!("settings-startup-stop"), {
+        confirm::<Startup>(&format!("stop:{}", e.path.display()), crate::common::icons::REMOVE_ICON, t!("settings-startup-stop"), {
             let k = key.to_string();
             move |me, kit| {
-
                 kit.settle_quietly(&k, autostart::remove(&p), t!("settings-startup-not-removed"));
                 me.read();
             }
@@ -162,7 +166,7 @@ impl Startup {
         let rows = self.apps.iter().filter(|a| a.name.to_lowercase().contains(&words)).map(|a| {
             let key = format!("app:{}", a.id);
             let (id, k) = (a.id.clone(), key.clone());
-            let add = button("list-add-symbolic", t!("settings-startup-add-this")).on_press(on::<Startup>(move |me, kit| {
+            let add = button(crate::common::icons::ADD_ICON, t!("settings-startup-add-this")).on_press(on::<Startup>(move |me, kit| {
                 let Some(path) = desktop_file(&id) else {
                     kit.say(&k, t!("settings-startup-gone"), false, false);
                     return;
@@ -182,9 +186,9 @@ impl Startup {
                           |t| on::<Startup>(move |me, _| me.command = t.clone()))
             .on_submit(on::<Startup>(|me, kit| me.add_command(kit)))
             .grab(self.turn);
-        let browse = button("document-open-symbolic", t!("settings-startup-browse"))
+        let browse = button(crate::common::icons::OPEN_ICON, t!("settings-startup-browse"))
             .on_press(on::<Startup>(|me, kit| me.choose_program(kit)));
-        let add = button("list-add-symbolic", t!("settings-startup-add-this")).on_press(on::<Startup>(|me, kit| me.add_command(kit)));
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-startup-add-this")).on_press(on::<Startup>(|me, kit| me.add_command(kit)));
         line(t!("settings-startup-command"))
             .controls(vec![browse, add]).below(typed).key("command").node(kit)
     }
@@ -202,7 +206,9 @@ impl Startup {
     }
 
     fn choose_program(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for("command") else { return };
+        if kit.session_for("command").is_none() {
+            return;
+        }
         let ask = Ask { title: t!("settings-startup-chooser-title").into(), ..Default::default() };
         let chosen = kit.then::<Startup, Option<PathBuf>>(|me, k, picked| {
             me.chooser = None;
@@ -216,7 +222,7 @@ impl Startup {
                 }
             }
         });
-        self.chooser = chooser::open(&bus, &kit.events, ask, chosen);
+        self.chooser = chooser::open(&kit.events, ask, chosen);
         kit.started("command", self.chooser.is_some(), no_chooser());
     }
 }
@@ -250,9 +256,6 @@ impl Page for Startup {
     fn keywords(&self) -> &'static str {
         t!("settings-startup-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-startup-help")
-    }
 
     fn shown(&mut self, _kit: &mut Kit) {
         self.read();
@@ -261,20 +264,15 @@ impl Page for Startup {
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let mut items = vec![self.top()];
         let rows: Vec<Node<Msg>> = crate::toolkit::widget::banded_list(self.entries.iter().map(|e| self.row(kit, e)).collect());
-
-        let mut about = t!("settings-startup-about")
-            .to_string();
-        for e in self.entries.iter().filter(|e| e.exec.chars().count() > 40) {
-            about.push(' ');
-            about.push_str(&t!("settings-startup-runs", name = &e.name, command = &e.exec));
-        }
-
+        let about = self.entries.iter().filter(|e| e.exec.chars().count() > 40)
+            .map(|e| t!("settings-startup-runs", name = &e.name, command = &e.exec)).collect::<Vec<_>>().join(" ");
         let rows = if rows.is_empty() {
             vec![line(t!("settings-startup-none-title")).node(kit)]
         } else {
             rows
         };
-        items.push(group(t!("settings-startup-list-title")).icon("system-run-symbolic").about(about).span(5, 8).rows(rows).grows().node(kit));
+        let list = group(t!("settings-startup-list-title")).icon("system-run-symbolic").span(5, 8).rows(rows).grows();
+        items.push(if about.is_empty() { list } else { list.about(about) }.node(kit));
         let open_apps = button("view-app-grid-symbolic", t!("settings-startup-open-apps")).on(self.adding == Adding::Apps)
             .on_press(on::<Startup>(|me, _| {
                 me.apps = apps::entries();
@@ -297,8 +295,7 @@ impl Page for Startup {
         if self.adding == Adding::Command {
             add.push(self.command_line(kit));
         }
-        let adding = t!("settings-startup-add-about");
-        items.push(group(t!("settings-startup-add-title")).icon("list-add-symbolic").about(adding).rows(add).node(kit));
+        items.push(group(t!("settings-startup-add-title")).icon(crate::common::icons::ADD_ICON).rows(add).node(kit));
 
         page(kit, self.title(), self.help(), items)
     }
@@ -306,7 +303,6 @@ impl Page for Startup {
 
 #[cfg(test)]
 impl Startup {
-
     pub(crate) fn flipped() -> Vec<Startup> {
         let none = Startup { entries: Vec::new(), ..Startup::made_up() };
         let mut one = Startup::made_up();
@@ -338,5 +334,42 @@ mod quoting_tests {
             let want = p.replace("%%", "%");
             assert_eq!(command_words(&line.replace("%%", "%")), Some(vec![want.clone()]), "{p} became {line}");
         }
+    }
+}
+
+#[cfg(test)]
+mod failed_tests {
+    use super::*;
+
+    #[test]
+    fn a_program_that_did_not_start_has_a_red_line_and_the_others_none() {
+        let events = crate::toolkit::event::Loop::new();
+        let asks = events.post(|_: crate::settings::ui::Do| {});
+        let kit = Kit::new(events, asks, None, None);
+        let mut page = Startup::made_up();
+        let words = |page: &Startup| page.view(&kit).said().join("\n");
+        assert!(!words(&page).contains("Did not start"), "nothing recorded, nothing said");
+        page.failed = vec![("Sync.desktop".into(), Reason::Exit(1)), ("Gone.desktop".into(), Reason::Missing)];
+        let said = words(&page);
+        assert_eq!(said.matches("Did not start at the last login").count(), 1, "{said}");
+        assert!(said.contains("it ended immediately with error 1."), "{said}");
+        let one = page.entries.iter().find(|e| e.name == "Sync").unwrap();
+        assert!(page.failed_words(one).is_some() && page.failed_words(page.entries.iter().find(|e| e.name == "Notes").unwrap()).is_none());
+        page.failed = vec![("Notes.desktop".into(), Reason::Signal(9))];
+        assert!(words(&page).contains("it was stopped immediately."));
+        page.failed = vec![("Chat.desktop".into(), Reason::Missing)];
+        assert!(words(&page).contains("its program was not found."));
+    }
+}
+
+#[cfg(test)]
+mod top_tests {
+    use crate::toolkit::t;
+
+    #[test]
+    fn the_top_sentence_is_one_whole_key() {
+        assert_eq!(t!("settings-startup-top", on = "none", name = "", count = 0, off = 0), "No apps start at login.");
+        assert_eq!(t!("settings-startup-top", on = "one", name = "Mail", count = 1, off = 1), "Mail starts at login. One more is switched off.");
+        assert_eq!(t!("settings-startup-top", on = "many", name = "", count = 3, off = 2), "3 apps start at login. 2 more are switched off.");
     }
 }

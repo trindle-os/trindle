@@ -2,13 +2,7 @@
 # machine translated (Brazilian Portuguese), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Suas próprias palavras
-
-# Under the heading.
-settings-words-about = Mude qualquer palavra que o Trindle mostra, em qualquer idioma, e compartilhe suas mudanças.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Mude só a última coluna. Se você mudar qualquer outra coisa, ou se a planilha não for do Trindle, o Trindle não a aceitará.
+settings-words-heading = Palavras próprias
 
 # The line that picks which language the boxes are for.
 settings-words-language = Idioma
@@ -16,23 +10,21 @@ settings-words-language = Idioma
 # The name of the language list for the screen reader.
 settings-words-language-tip = Idioma da planilha
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Salvar a planilha
-
-# Under the export line.
-settings-words-export-sub = Inglês à esquerda, seu idioma ao lado. Altere o lado direito.
+settings-words-export = Exportar planilha
 
 # Title of the window that asks where to save the sheet.
-settings-words-export-title = Salvar a planilha de palavras
+settings-words-export-title = Salvar planilha de palavras
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = Abrir uma planilha
-
-# Under the import line.
-settings-words-import-sub = Se algo nela estiver errado, nada é instalado.
+settings-words-import = Abrir planilha
 
 # Title of the window that asks which sheet to open.
-settings-words-import-title = Abrir uma planilha de palavras
+settings-words-import-title = Abrir planilha de palavras
 
 # Under the import button when a sheet was installed.
 settings-words-imported = Instalada
@@ -92,29 +84,22 @@ settings-words-placeholders = Os marcadores de { $key } não conferem com o ingl
 settings-words-not-sheet = O Trindle não conseguiu ler o arquivo.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = As Configurações mostram suas palavras na hora; os outros programas, na próxima vez que iniciarem.
+settings-words-next-start = As Configurações mostram as palavras na hora. Os outros programas as mostram na próxima vez que iniciarem.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = O código de verificação não confere.
 
-settings-words-reset = Voltar às palavras da Trindle
-
-settings-words-reset-sub = Devolve as palavras originais do Trindle. As suas ficam guardadas como backup.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Restaurar palavras
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Compartilhar sua planilha
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Abre uma página para você mesmo enviá-la. O Trindle nunca a envia.
+settings-words-offer = Enviar planilha
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Criar seu próprio idioma
-
-# Under the start line.
-settings-words-start-sub = Dê o nome que quiser. Ele começa como uma cópia do inglês.
+settings-words-start = Novo idioma
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Nome do seu idioma
+settings-words-name-tip = Nome do idioma
 
 # Beside the start line when the language was made.
 settings-words-started = Criado
@@ -126,10 +111,7 @@ settings-words-name-length = Use de 1 a 30 letras
 settings-words-name-plain = Use só letras, sem formatação, caminhos ou caracteres ocultos.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Você já tem um idioma com esse nome.
+settings-words-name-taken = Já existe um idioma com esse nome.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (seu)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Remove o seu idioma e guarda um backup das palavras dele.
+settings-words-own-label = { $name } (próprio)

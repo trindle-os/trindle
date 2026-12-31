@@ -1,15 +1,4 @@
-//! trindle-report: "Report a problem", opened from a ring button;
-//! "Something went wrong. Send a report?", opened by the ring after one of
-//! Trindle's programs crashes (`trindle-report --crash <program>`). The person
-//! sees the exact text a report is before anything is done with it; Send
-//! posts that very text, once, to Buildmorphic's tester report API (the
-//! one address in `send`), and only after the server said it is taking
-//! reports.
-//! A report that cannot be posted waits in a private file and goes by
-//! itself when the computer is next online (`flush`). Nothing is sent,
-//! kept or copied until a button is pressed. Opening the window does make
-//! one status request to Buildmorphic, to ask whether it is taking reports,
-//! and with the master switch on a crash opens the window by itself.
+//! trindle-report.
 
 use std::path::{Path, PathBuf};
 
@@ -39,50 +28,33 @@ use scrub::{scrub, Who};
 use send::{Answer, Backoff, Server};
 
 pub const LOG_LINES: usize = 200;
-
+const SESSION_MOST: u64 = 16 * 1024 * 1024;
 const WORDS_MOST: usize = 2000;
-
 pub const HARDWARE_MOST: usize = 20000;
 const LINE_MOST: usize = 1000;
 pub const TRACE_MOST: usize = 30000;
 const VERSION_MOST: usize = 40;
 const PROGRAM_MOST: usize = 120;
 const SIGNAL_MOST: usize = 40;
-
 const NOTE_LEAST: usize = 10;
-
 const NAME_MOST: usize = 39;
-
 const BM_NAME: std::ops::RangeInclusive<usize> = 2..=31;
 const SIZE: (u32, u32) = (640, 1000);
-
 const WRITING_LINES: usize = 10;
-
 const WRITING_LINES_LEAST: usize = 3;
-
 const WRITING_LINES_DETAILS_LEAST: usize = 1;
-
 const DETAILS_HIGH: f32 = 160.0;
 const DETAILS_LEAST: f32 = 16.0;
-
 const CARD_GAP: f32 = 12.0;
 const PAGE_GAP: f32 = 16.0;
 const GAP_TIGHT: f32 = 4.0;
-
 const ROW_GAP: f32 = CARD_GAP;
-
 const PAGE_PADDING_TIGHT: f32 = 8.0;
 const NAME: &str = "org.trindle.report";
 const PATH: &str = "/org/trindle/report";
-const XML: &str = r#"<interface name="org.trindle.report"><method name="Show"><arg type="b" name="crash" direction="in"/><arg type="s" name="program" direction="in"/><arg type="b" name="taken" direction="out"/></method></interface>"#;
-const CANCEL_ICON: &str = "window-close-symbolic";
-const COPY_ICON: &str = "edit-copy-symbolic";
-const SEND_ICON: &str = "mail-send-symbolic";
-const DETAILS_ICON: &str = "view-reveal-symbolic";
+use crate::common::icons::{CLOSE_ICON as CANCEL_ICON, COPY_ICON, SEND_ICON, SHOW_ICON as DETAILS_ICON};
 const PICTURE_ICON: &str = "image-x-generic-symbolic";
 const SHOT_ICON: &str = "camera-photo-symbolic";
-const REMOVE_ICON: &str = "list-remove-symbolic";
-
 const PICTURE_HIGH: f32 = 72.0;
 const PICTURE_HIGH_TIGHT: f32 = 36.0;
 const PICTURE_WIDE: f32 = 128.0;
@@ -185,7 +157,6 @@ pub fn flush_in(dir: &Path, on: bool, backoff: &mut Backoff, now: u64, accepting
     }
     files.sort();
     let mut sent = 0;
-
     let mut asked: Vec<(String, bool)> = Vec::new();
     for f in files {
         let Ok(body) = std::fs::read_to_string(&f) else { continue };
@@ -209,9 +180,7 @@ pub fn flush_in(dir: &Path, on: bool, backoff: &mut Backoff, now: u64, accepting
                 backoff.worked(&slug);
                 true
             }
-
             Answer::Refused(_) => false,
-
             Answer::Later(_) => {
                 backoff.failed(&slug, now);
                 if let Some(entry) = asked.iter_mut().find(|(s, _)| *s == slug) {
@@ -234,13 +203,36 @@ pub fn flush() -> usize {
 }
 
 fn programs() -> Vec<&'static str> {
-    crate::NAMES.iter().copied().filter(|n| !matches!(*n, "trindle-disks" | "trindle-store" | "trindle-files")).collect()
+    crate::NAMES.iter().copied().filter(|n| n.starts_with("trindle") && !matches!(*n, "trindle-disks" | "trindle-store" | "trindle-files")).collect()
 }
 
 fn read_log() -> String {
     let n = LOG_LINES.to_string();
     let own = crate::common::run::text(&own_log_argv(&n));
-    first_with_lines(own, || crate::common::run::text(&unit_log_argv(&n)))
+    with_input_counts(first_with_lines(own, || crate::common::run::text(&unit_log_argv(&n))))
+}
+
+fn with_input_counts(log: String) -> String {
+    let file = crate::common::files::state_home().join("trindle/session.log");
+    // SAFETY: getuid has no preconditions.
+    let session = crate::common::files::read_theirs(&file, unsafe { libc::getuid() }, SESSION_MOST);
+    match session.as_deref().and_then(input_counts_in) {
+        Some(line) => format!("{line}\n{log}"),
+        None => log,
+    }
+}
+
+fn input_counts_in(session: &str) -> Option<String> {
+    use crate::common::input_counts::{MARK, NAMES};
+    session.lines().rev().find_map(|line| {
+        let mut words = line.split_once(MARK)?.1.split_whitespace();
+        let mut out = MARK.to_string();
+        for name in NAMES {
+            let n: u64 = words.next()?.strip_prefix(name)?.strip_prefix('=')?.parse().ok()?;
+            out.push_str(&format!(" {name}={n}"));
+        }
+        words.next().is_none().then_some(out)
+    })
 }
 
 fn own_log_argv(n: &str) -> Vec<&str> {
@@ -274,9 +266,7 @@ pub fn log_lines(raw: &str, who: &Who) -> Vec<String> {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Mode {
-
     Note,
-
     Crash,
 }
 
@@ -366,7 +356,6 @@ fn document_in(p: &Parts, who: &Who, project: &str) -> String {
         }
     };
     put("version", cut(p.version, VERSION_MOST));
-
     put("words", cut(untagged(&plain(p.words).replace('\n', " ")).trim(), WORDS_MOST));
     put("hardware", cut(&hardware_field(p.hardware, who), HARDWARE_MOST));
     put("username", p.username.trim().to_string());
@@ -377,7 +366,6 @@ fn document_in(p: &Parts, who: &Who, project: &str) -> String {
     loop {
         let mut whole = doc.clone();
         if let Some((program, signal, trace)) = &crash {
-
             let parts: serde_json::Map<String, Value> = [("program", program), ("signal", signal), ("trace", trace)].into_iter()
                 .filter(|(_, v)| !v.trim().is_empty()).map(|(k, v)| (k.to_string(), json!(v))).collect();
             whole.insert("crash".into(), Value::Object(parts));
@@ -390,7 +378,6 @@ fn document_in(p: &Parts, who: &Who, project: &str) -> String {
             return text;
         }
         if log.len() > 1 {
-
             log.truncate(log.len() - log.len().div_ceil(4));
         } else if let Some((_, _, trace)) = crash.as_mut().filter(|c| !c.2.is_empty()) {
             *trace = trace.chars().take(trace.chars().count() / 2).collect();
@@ -405,13 +392,10 @@ fn document_in(p: &Parts, who: &Who, project: &str) -> String {
 #[derive(Clone)]
 pub enum Msg {
     Typed(String),
-
     App(usize),
     Username(String),
     Details,
-
     PicturePick,
-
     PictureShot,
     PictureRemove,
     Send,
@@ -421,31 +405,23 @@ pub enum Msg {
 }
 
 enum Do {
-
     Who(Who),
     Log(String),
     Hardware(Option<String>),
     Crash(Crash, String),
     Copy(String),
     Post(String),
-
     Chosen(Option<PathBuf>),
-
     Shoot,
-
     Picture(Result<picture::Loaded, picture::Fault>),
-
     Status(bool),
-
     Fit,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Gate {
-
     Asking,
     Open,
-
     Shut,
 }
 
@@ -458,25 +434,19 @@ struct Picked {
 struct Reporter {
     mode: Mode,
     picture: Option<Picked>,
-
     picture_fault: Option<String>,
-
     picture_busy: bool,
-
     chooser: Option<Listen>,
     bus: Option<Bus>,
-
     lines: usize,
     tight: bool,
-
     box_high: Option<f32>,
     details_high: f32,
-
+    wide: f32,
+    scrolls: bool,
     program: String,
     typed: String,
-
     app: Option<String>,
-
     plugins: Vec<(String, String)>,
     username: String,
     log: Option<Vec<String>>,
@@ -484,46 +454,34 @@ struct Reporter {
     crash: Option<Crash>,
     who: Who,
     model: String,
-    version: &'static str,
-
+    version: String,
     dir: PathBuf,
-
     waiting_dir: PathBuf,
-
     switch: bool,
-
     keeps_username: bool,
     gate: Gate,
     github: String,
-
     rejected: bool,
     details: bool,
     saved: Option<String>,
-
     sent: bool,
-
     posted: String,
-
     sending: bool,
-
     delivered: bool,
     bug: Option<u64>,
-
     waiting: Option<String>,
     refusal: String,
     events: Option<Loop>,
     asks: Option<Post<Do>>,
-
     outbox: Vec<String>,
-
     shown: std::cell::RefCell<Option<(u64, String)>>,
 }
 
 impl Reporter {
     fn new(who: Who, model: String, dir: PathBuf) -> Reporter {
         Reporter {
-            picture: None, picture_fault: None, picture_busy: false, chooser: None, bus: None, lines: WRITING_LINES, tight: false, box_high: None, details_high: DETAILS_HIGH, mode: Mode::Note, program: String::new(), typed: String::new(), app: None, plugins: Vec::new(), username: String::new(), log: None, hardware: None,
-            crash: None, who, model, version: env!("CARGO_PKG_VERSION"), waiting_dir: dir.join("waiting"), dir, switch: false, keeps_username: false,
+            picture: None, picture_fault: None, picture_busy: false, chooser: None, bus: None, lines: WRITING_LINES, tight: false, box_high: None, details_high: DETAILS_HIGH, wide: SIZE.0 as f32, scrolls: false, mode: Mode::Note, program: String::new(), typed: String::new(), app: None, plugins: Vec::new(), username: String::new(), log: None, hardware: None,
+            crash: None, who, model, version: crate::common::version::own(), waiting_dir: dir.join("waiting"), dir, switch: false, keeps_username: false,
             gate: Gate::Asking, github: String::new(), rejected: false, details: false, saved: None, sent: false, posted: String::new(), sending: false,
             delivered: false, bug: None, waiting: None, refusal: String::new(), events: None, asks: None, outbox: Vec::new(), shown: Default::default(),
         }
@@ -550,7 +508,7 @@ impl Reporter {
         let app = self.app_picked();
         let words = format!("{}{}", which::line(&app).unwrap_or_default(), self.typed);
         document_in(&Parts {
-            mode: self.mode, version: self.version, words: &words, hardware: &self.hardware_text(),
+            mode: self.mode, version: &self.version, words: &words, hardware: &self.hardware_text(),
             crash: crash.as_ref(), log, username: &self.username, github: &self.github,
         }, &self.who, &send::slug_for(&app.program))
     }
@@ -703,7 +661,7 @@ impl Reporter {
     }
 
     fn remove_button(&self) -> Node<Msg> {
-        button(REMOVE_ICON, t!("report-picture-remove")).on_press(Msg::PictureRemove).off(self.sent || self.picture_busy)
+        button(crate::common::icons::REMOVE_ICON, t!("report-picture-remove")).on_press(Msg::PictureRemove).off(self.sent || self.picture_busy)
     }
 
     fn picture_shown(&self) -> Option<Node<Msg>> {
@@ -755,7 +713,6 @@ impl Reporter {
                 return;
             }
             Answer::Refused(why) => {
-
                 if self.picture.is_some() {
                     self.sent = false;
                 } else {
@@ -899,11 +856,10 @@ impl App for Reporter {
         }
         bottom.push(space());
         bottom.push(button(CANCEL_ICON, self.leave_word()).on_press(Msg::Cancel));
-
         if off.is_none() {
             bottom.push(button(SEND_ICON, t!("report-send")).on_press(Msg::Send));
         }
-        let mut inner = vec![label(t!("report-beta")), self.app_row(), self.writing(), entry(self.username.clone(), t!("report-username-box"), Msg::Username)];
+        let mut inner = vec![self.app_row(), self.writing(), entry(self.username.clone(), t!("report-username-box"), Msg::Username)];
         inner.extend(self.picture_shown());
         inner.extend([below, label(summary()), self.controls_row()]);
         if self.details {
@@ -911,10 +867,15 @@ impl App for Reporter {
             inner.push(row(vec![space(), button(COPY_ICON, t!("report-copy")).on_press(Msg::Copy),
                                 main_word(t!("report-save")).on_press(Msg::Save).off(self.saved.is_some())]).gap(ROW_GAP));
         }
-        inner.push(row(bottom).gap(ROW_GAP));
+        let foot = row(bottom).gap(ROW_GAP);
         let padding = theme::sheet().page_padding;
         let (card_gap, page_gap, padding) = if self.tight { (GAP_TIGHT, GAP_TIGHT, padding.min(PAGE_PADDING_TIGHT)) } else { (CARD_GAP, PAGE_GAP, padding) };
-        column(vec![page_title(title), card(column(inner).gap(card_gap))]).gap(page_gap).padding(padding)
+        if !self.scrolls {
+            inner.push(foot);
+            return column(vec![page_title(title), card(column(inner).gap(card_gap))]).gap(page_gap).padding(padding);
+        }
+        let middle = column(vec![page_title(title), card(column(inner).gap(card_gap))]).gap(page_gap);
+        column(vec![scroll("report-page", middle).height(Length::Fill), foot]).gap(page_gap).padding(padding)
     }
 
     fn intercept(&self, input: &Input, _keys: bool) -> Option<Msg> {
@@ -946,20 +907,33 @@ fn same_window(mode: Mode, program: &str, crash: bool, wanted: &str) -> bool {
     }
 }
 
+const APART: &str = "--apart";
+const PART: &str = "trindle-report";
+
 pub fn main(args: Vec<String>) -> i32 {
     let (mode, program) = mode_of(&args);
-
     if opens_by_itself(mode) && !offered() {
         return 0;
     }
+    if crate::common::handed::reopened(PART, &args) {
+        return 0;
+    }
     let events = Loop::new();
-
-    let Ok(bus) = Bus::session(&events) else {
+    let bus = Bus::session(&events).ok().filter(|_| !args.iter().any(|a| a == APART));
+    let Some(bus) = bus else {
         let Some(_shown) = window::open(&events, mode, program) else { return 1 };
         events.run();
         return 0;
     };
-    window::share(&events, &bus, mode, program)
+    window::share(&events, &bus, mode, program, args.get(1..).unwrap_or_default().to_vec())
+}
+
+fn second_start(mode: Mode, program: &str, words: &[String]) -> Option<Vec<String>> {
+    let (crash, wanted) = mode_of(words);
+    if same_window(mode, program, crash == Mode::Crash, &wanted) {
+        return None;
+    }
+    Some(std::iter::once(PART.to_string()).chain(words.iter().filter(|w| *w != APART).cloned()).chain(std::iter::once(APART.to_string())).collect())
 }
 
 #[cfg(test)]

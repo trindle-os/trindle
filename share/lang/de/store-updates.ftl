@@ -62,10 +62,10 @@ store-upd-firmware-restart = Starte neu, um das Firmware-Update abzuschließen.
 store-upd-checking = Es wird nach Updates gesucht.
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = { $name } wird aktualisiert. Du kannst weiterarbeiten, während es installiert wird.
+store-upd-updating-one = { $name } wird aktualisiert.
 
 # Headline while all the updates go in.
-store-upd-installing-all = Die Updates werden installiert. Du kannst weiterarbeiten, während sie installiert werden.
+store-upd-installing-all = Die Updates werden installiert.
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = Starte den Computer neu, um die Installation der Updates abzuschließen.
@@ -74,13 +74,13 @@ store-upd-restart = Starte den Computer neu, um die Installation der Updates abz
 store-upd-gone-in-restart = Starte neu, um die Installation abzuschließen.
 
 # Added to the headline with no internet.
-store-upd-no-more = Dieser Computer ist nicht mit dem Internet verbunden, deshalb kann Trindle nicht nach weiteren Updates suchen.
+store-upd-no-more = Offline, daher kann Trindle nicht nach weiteren Updates suchen.
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = Keine Updates bereit
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle kennt keine wartenden Updates. Es kann nicht nach weiteren suchen, solange dieser Computer nicht mit dem Internet verbunden ist.
+store-upd-nothing-known = Keine wartenden Updates bekannt. Offline, daher kann Trindle nicht nach weiteren suchen.
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = die Apps
@@ -107,7 +107,7 @@ store-upd-not-checked = Ohne Internet nicht prüfbar
 store-upd-too-long = Die Prüfung hat zu lange gedauert.
 
 # Tip of the round button that checks again.
-store-upd-check-again = Erneut prüfen
+store-upd-check-again = Nach Updates suchen
 
 # Main button while the check runs.
 store-upd-checking-main = Wird geprüft
@@ -127,6 +127,13 @@ store-upd-install-n =
 store-upd-restart-now = Jetzt neu starten
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = Später erinnern
+store-upd-remind-none = Keine
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [one] Die Erinnerung kommt in 1 Stunde.
+       *[other] Die Erinnerung kommt in { $n } Stunden.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = Die Erinnerung konnte nicht gespeichert werden: { $why }.
 # One answer in the Remind me later box.
@@ -175,17 +182,9 @@ store-upd-from = Von { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = Ein gemeinsamer Teil, von { $from }
 
-# Note under the Apps card.
-store-upd-yours-alone = Diese Apps gehören nur dir, daher werden sie ohne Passwort aktualisiert. Beim Update einer App werden auch die gemeinsamen Teile installiert, die sie braucht.
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = Ein zurückgehaltenes Update bleibt bei der aktuellen Version. Es wird übersprungen, wenn du alle Updates installierst, hier und am Ring, bis du Updates wieder erlaubst.
-
 # Heading of the Apps card.
 store-upd-card-apps = Apps
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = Alle Plugins sind auf dem neuesten Stand.
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -205,13 +204,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = Plugins
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = Nichts wird zurückgehalten.
+store-upd-nothing-held = Nichts zurückgehalten
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = Nicht zurückgehalten
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = Sobald du Updates wieder erlaubst, wird es mit den anderen installiert, hier und am Ring.
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = Die Firmware eines Geräts
@@ -225,39 +221,29 @@ store-upd-card-held = Zurückgehalten
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } auf { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [one] 1 Update, das für sich installiert wird
-       *[other] { $n } Updates, die zusammen installiert werden
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Es werden { $shown } von { $total } Debian-Updates angezeigt.
+store-upd-debian-showing = { $shown } von { $total } Debian-Updates angezeigt
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = Dieser Computer hat Trindle { $version }.
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = Sicherheitsupdates
 
 # On the security card: its state.
 store-upd-security-on = An, jeden Tag
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = Das Zurückhalten eines Updates stoppt Sicherheitsupdates nie.
+store-upd-card-auto = Automatisch aktualisieren
+store-upd-auto-off = Aus
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = Dieser Computer hat kein Firmware-Update-Programm.
+store-upd-fw-none = Kein Firmware-Update-Programm
 
 # Firmware card: restart to finish.
 store-upd-fw-restart = Zum Abschluss neu starten
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = Version { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = Neue Firmware wird beim Neustart des Computers installiert.
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = Installiere fwupd, um die Firmware aktuell zu halten.
@@ -270,6 +256,7 @@ store-upd-fw-no-list = fwupd konnte die neueste Liste nicht abrufen.
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub war nicht erreichbar.
+store-upd-no-plugin-catalogue = Der Plugin-Katalog war nicht erreichbar.
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle konnte die Listen von Debian nicht abrufen.
@@ -284,10 +271,10 @@ store-upd-not-held-list = Trindle konnte es nicht zurückhalten, weil es die Lis
 store-upd-not-released-list = Trindle konnte Updates nicht wieder erlauben, weil es die Liste der zurückgehaltenen Updates nicht speichern konnte: { $why }.
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = Es ist in Apps zurückgehalten, aber Trindle konnte das in Flatpak nicht ändern. Ein anderes Programm, das Apps aktualisiert, könnte es trotzdem installieren.
+store-upd-held-not-told = In Apps zurückgehalten, aber Trindle konnte Flatpak nicht entsprechend ändern. Ein anderes Programm, das Apps aktualisiert, könnte es trotzdem installieren.
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Updates sind in Apps wieder erlaubt, aber Trindle konnte das in Flatpak nicht ändern, daher lässt Flatpak es vielleicht weiterhin aus. Halte es zurück und erlaube dann Updates erneut.
+store-upd-released-not-told = Updates sind in Apps wieder erlaubt, aber Trindle konnte Flatpak nicht entsprechend ändern, daher lässt Flatpak es vielleicht weiterhin aus. Zurückhalten und dann Updates wieder erlauben.
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak meldete: { $why }
@@ -321,4 +308,3 @@ store-upd-stopped-all = Angehalten. Installiere noch einmal, um weiterzumachen.
 
 # Note under the Apps card.
 store-upd-steam-restarts = Steam startet neu, sobald kein Spiel läuft.
-

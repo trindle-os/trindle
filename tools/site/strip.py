@@ -49,13 +49,13 @@ def markers():
         found |= set(re.findall(r'"((?:/\*|<!--)[^"]*)"', rs.read_text()))
     return found
 
-
 MARKERS = markers()
 
-# Files that are text but not code: left exactly as they are.
 UNTOUCHED = {".md", ".txt", ".lock", ".rgba", ".binary", ".gpg", ".svg"}
+LICENSED = "system/alsa/"
 UNTOUCHED_NAMES = {"LICENSE", "favourites"}
-
+KEPT_WHOLE = {"share/style.css", "src/said.rs", "src/compose/protocols/own_press.xml", "tools/deb/postinst", "tools/deb/prerm", "tools/catalogue-release.sh",
+              "system/systemd/trindle-auto-update-end.service"}
 
 def first_sentence(lines):
     """The opening comment, joined and cut to its first sentence."""
@@ -63,12 +63,8 @@ def first_sentence(lines):
     m = re.match(r"(.+?[.:;])(\s|$)", text)
     return (m.group(1) if m else text).rstrip(":;").rstrip() + ("" if (m and m.group(1).endswith(".")) else ".")
 
-
-# Rust
-
 RAW = re.compile(r'b?r(#*)"')
 CHAR = re.compile(r"'(\\u\{[0-9a-fA-F]+\}|\\x[0-9a-fA-F]{2}|\\.|[^\\'\n])'")
-
 
 def rust_pieces(src):
     """Splits Rust into ('code', text) and ('comment', text) pieces."""
@@ -124,12 +120,9 @@ def rust_pieces(src):
     flush()
     return out
 
-
 def strip_rust(src):
     pieces = rust_pieces(src)
-    # The opening block of comments, before any code.
     top, k = [], 0
-    # A /// line documents the item below it, not the file, so it ends the block.
     while k < len(pieces) and not pieces[k][1].startswith("///") and (pieces[k][0] == "comment" or not pieces[k][1].strip()):
         if pieces[k][0] == "comment":
             top.append(pieces[k][1])
@@ -143,7 +136,8 @@ def strip_rust(src):
             prefix = "//!" if top[0].startswith("//!") else "//"
             header = [f"{prefix} {first_sentence(body[:body.index('') if '' in body else len(body)])}"]
     text, keep_safety = [], False
-    for kind, t in pieces[k:]:
+    rest = pieces[k:]
+    for at, (kind, t) in enumerate(rest):
         if kind == "code":
             text.append(t)
             if t.strip():
@@ -153,13 +147,22 @@ def strip_rust(src):
             text.append(t)
         elif LICENCE.search(t) and re.search(r"copyright|spdx", t, re.I):
             text.append(t)
+        elif t.startswith("//") and thrown_below(rest, at):
+            text.append(t)
         else:
             text.append(GONE)
     head = "\n".join(header) + ("\n\n" if header else "")
     return head + tidy("".join(text)).lstrip("\n")
 
-
-# CSS and JavaScript
+def thrown_below(pieces, at):
+    """A line comment saying why the result on the next code line is thrown away: admin/kept.rs asks for one."""
+    for kind, t in pieces[at + 1:]:
+        if kind == "comment":
+            return False
+        if t.strip():
+            line = t.lstrip("\n").split("\n", 1)[0]
+            return "let _ =" in line or ".ok();" in line
+    return False
 
 def strip_css(src, keep_header=True):
     out, i, n, header = [], 0, len(src), []
@@ -188,9 +191,7 @@ def strip_css(src, keep_header=True):
     body = tidy("".join(out)).lstrip("\n")
     return (header[0] + "\n\n" + body) if header and keep_header else body
 
-
 REGEX_BEFORE = set("(,=:[!&|?{};+-*%<>~^")
-
 
 def strip_js(src, keep_header=True):
     out, i, n, header = [], 0, len(src), []
@@ -232,9 +233,7 @@ def strip_js(src, keep_header=True):
             i += 1
     return tidy("".join(out))
 
-
 GONE = "\x00"
-
 
 def tidy(text):
     """A line that held only a comment goes altogether; trailing spaces off,
@@ -251,7 +250,6 @@ def tidy(text):
             blank = False
     return "\n".join(out).strip("\n") + "\n"
 
-
 def strip_html(src):
     def section(m):
         tag, attrs, body = m.group(1), m.group(2), m.group(3)
@@ -263,12 +261,8 @@ def strip_html(src):
                  lambda m: section(m) if m.group(3).strip() else m.group(0), src, flags=re.S)
     return tidy(src)
 
-
 def strip_xml(src):
     return tidy(re.sub(r"<!--.*?-->", GONE, src, flags=re.S))
-
-
-# Python
 
 def strip_python(src):
     tokens = list(tokenize.generate_tokens(io.StringIO(src).readline))
@@ -286,9 +280,6 @@ def strip_python(src):
         lines[row - 1] = line[:col].rstrip()
     out = [l for i, l in enumerate(lines) if l.strip() or not src.split("\n")[i].strip()]
     return tidy("\n".join(out))
-
-
-# shell and configuration
 
 def strip_hash(src, marker="#"):
     """Whole-line comments only: a comment after code on the same line stays,
@@ -325,14 +316,12 @@ def strip_hash(src, marker="#"):
         out.append(line)
     return tidy("\n".join(out))
 
-
 SHELLISH = {".sh", ".chroot", ".conf", ".service", ".path", ".cfg", ".desktop", ".ini", ".list",
             ".sources", ".toml", ".gitignore"}
 
-
 def kind_of(path, text):
     ext = path.suffix
-    if path.name in UNTOUCHED_NAMES or ext in UNTOUCHED:
+    if path.relative_to(OUT).as_posix() in KEPT_WHOLE or path.relative_to(OUT).as_posix().startswith(LICENSED) or path.name in UNTOUCHED_NAMES or ext in UNTOUCHED:
         return None
     if ext == ".rs":
         return "rust"
@@ -354,10 +343,8 @@ def kind_of(path, text):
         return "shell"
     return None
 
-
 STRIP = {"rust": strip_rust, "css": strip_css, "js": strip_js, "html": strip_html, "xml": strip_xml,
          "python": strip_python, "shell": strip_hash, "apt": lambda s: strip_hash(s, "//")}
-
 
 def check(path, kind):
     """None when the file still works, otherwise why not."""
@@ -374,23 +361,37 @@ def check(path, kind):
             return str(e)
     return None
 
-
 def committed(rel):
     """A file as it is in the last commit."""
     return subprocess.run(["git", "show", f"HEAD:{rel.as_posix()}"], cwd=ROOT, capture_output=True,
                           check=True).stdout
 
-
 def rust_check():
     """Builds and tests the copy; the files named in any error, or None."""
-    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "target" / "publish-check"))
-    r = subprocess.run(["sh", "-c", "cargo build --release 2>&1 && cargo test --release 2>&1"],
-                       cwd=OUT, env=env, capture_output=True, text=True)
+    env = dict(os.environ, CARGO_TARGET_DIR=str(ROOT / "target" / "publish-check-cache"))
+    for name in ("DISPLAY", "WAYLAND_DISPLAY", "DBUS_SESSION_BUS_ADDRESS"):
+        env.pop(name, None)
+    cache = pathlib.Path(os.environ.get("XDG_CACHE_HOME") or pathlib.Path.home() / ".cache")
+    copy = cache / "trindle-publish-check"
+    shutil.rmtree(copy, ignore_errors=True)
+    shutil.copytree(OUT, copy, symlinks=True)
+    subprocess.run(["sh", "-c", "git init -q && git add -A"], cwd=copy, check=True)
+    r = subprocess.run(["sh", "-c", "cargo build --release --locked 2>&1 && cargo test --release --locked 2>&1"],
+                       cwd=copy, env=env, capture_output=True, text=True)
+    shutil.rmtree(copy, ignore_errors=True)
     if r.returncode == 0:
         return None, r.stdout
-    files = set(re.findall(r"-->\s+(\S+?\.rs):\d+", r.stdout)) | set(re.findall(r"panicked at (\S+?\.rs):", r.stdout))
+    found = set(re.findall(r"-->\s+(\S+?\.rs):\d+", r.stdout)) | set(re.findall(r"panicked at (\S+?\.rs):", r.stdout))
+    files = set()
+    for name in found:
+        rel = pathlib.Path(name)
+        if rel.is_absolute():
+            if not rel.is_relative_to(copy):
+                continue
+            rel = rel.relative_to(copy)
+        if (OUT / rel).is_file():
+            files.add(rel)
     return files, r.stdout
-
 
 def main():
     quick = "--quick" in sys.argv
@@ -414,7 +415,7 @@ def main():
             continue
         try:
             new = STRIP[kind](text)
-        except Exception as e:  # a file the stripper cannot follow stays as it was
+        except Exception as e:
             skipped.append(f"{name}: {e}")
             continue
         if text.startswith("#!") and not new.startswith("#!"):
@@ -430,7 +431,6 @@ def main():
     readme = OUT / "README.md"
     body = readme.read_text()
     if LINE not in body:
-        # After the centred block at the top, where the text begins.
         at = body.find("</div>")
         at = body.find("\n", at) + 1 if at >= 0 else 0
         readme.write_text(f"{body[:at]}\n{LINE}\n{body[at:]}")
@@ -443,13 +443,12 @@ def main():
             if not broken:
                 print(log[-3000:])
                 sys.exit("The clean copy does not build or pass its tests, and no one file is to blame.")
-            for name in broken:
-                rel = pathlib.Path(name)
-                rel = rel.relative_to(OUT) if rel.is_absolute() else rel
+            for rel in broken:
                 (OUT / rel).write_bytes(committed(rel))
                 skipped.append(f"{rel}: the build or a test needed its comments")
                 stripped -= 1
         else:
+            print(log[-3000:])
             sys.exit("The clean copy still fails after putting five files back.")
 
     print(f"{copied} files copied to .publish/, comments taken out of {stripped}.")
@@ -458,7 +457,6 @@ def main():
         print("Left with their comments:")
         for s in skipped:
             print(f"  {s}")
-
 
 if __name__ == "__main__":
     main()

@@ -1,8 +1,4 @@
-//! Trindle's own settings and desktop files. Everything else about files
-//! and folders (the person's folders, the rules for writing and for opening
-//! what was named, `KEY=value` files and where Trindle's settings folder
-//! is) is the toolkit's, in its common/files.rs, and is used from here
-//! under the same names. The compositor builds this file in too.
+//! Trindle's own settings and desktop files.
 
 pub use trindle_toolkit::common::files::*;
 
@@ -17,7 +13,6 @@ pub const SYSTEM_DESKTOP: &str = "/usr/share/trindle/desktop";
 
 pub fn system_desktop(name: &str) -> PathBuf {
     let installed = Path::new(SYSTEM_DESKTOP).join(name);
-
     #[cfg(any(test, debug_assertions))]
     if !installed.is_file() {
         return PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap_or_default()).join("config/desktop").join(name);
@@ -35,10 +30,8 @@ pub fn report_offer_for(version: &str) -> &'static str {
 
 pub fn default_setting(key: &str) -> &'static str {
     match key {
-
         "restart-parts-keys" => "Ctrl+Alt+Escape",
         "restart-all-keys" => "Ctrl+Alt+Shift+Escape",
-
         "screenshot-keys" => "Ctrl+Alt+Shift+S",
         "shortcut-list-keys" => "Super+K",
         "report-keys" => "Ctrl+Alt+R",
@@ -48,16 +41,17 @@ pub fn default_setting(key: &str) -> &'static str {
         "dim_after" => "5",
         "lock_after" => "10",
         "lock_on_suspend" => "yes",
-
         "ring_window_names" => "yes",
-
+        "ring_style" => crate::ring_or_bar::RING,
+        "bar_window_names" => "yes",
+        "bar_start" => "first",
+        "bar_screens" => "every",
         "check_updates_by_itself" => "yes",
-
         "security_updates" => "yes",
+        "auto_update" => "yes",
         "lock" => "off",
         "blank_after" => "10",
         "suspend_after" => "30",
-
         "dim_after_battery" => "2",
         "screensaver_after" => "5",
         "lid_close" => "suspend",
@@ -68,23 +62,21 @@ pub fn default_setting(key: &str) -> &'static str {
         "wallpaper_every" => "300",
         "wallpaper_order" => "shuffle",
         "wallpaper_fit" => "fill",
-
-        "icon_source" => "Trindle-Circle",
-
+        "icon_source" => super::own_look::CIRCLES,
+        "font" => super::own_look::FONT,
         "older_programs" => "yes",
-
         "outside_files" | "downloads_boxed" => "yes",
         "outside_network" => "no",
-
         pointer::SPEED => "0",
-
         pointer::SCROLL => "4",
         pointer::TOUCHPAD_SCROLL => "1.5",
         pointer::MOUSE_NATURAL => "no",
         pointer::LEFT_HANDED => "no",
         pointer::TAP => "yes",
+        pointer::TAP_DRAG => "no",
         pointer::TOUCHPAD_NATURAL => "yes",
         pointer::QUIET_TYPING => "yes",
+        pointer::TOUCHPAD_ON => "yes",
         _ => "",
     }
 }
@@ -92,6 +84,30 @@ pub fn default_setting(key: &str) -> &'static str {
 pub fn state_home() -> PathBuf {
     std::env::var_os("XDG_STATE_HOME").map(PathBuf::from).filter(|p| p.is_absolute())
         .unwrap_or_else(|| home().join(".local/state"))
+}
+
+pub fn read_theirs(path: &Path, uid: u32, most: u64) -> Option<String> {
+    use std::io::Read;
+    use std::os::fd::FromRawFd;
+    use std::os::unix::ffi::OsStrExt;
+    use std::os::unix::fs::MetadataExt;
+    let name = std::ffi::CString::new(path.as_os_str().as_bytes()).ok()?;
+    // SAFETY: open_how is plain numbers; zero is "nothing asked" for each, and the fields wanted are set below.
+    let mut how: libc::open_how = unsafe { std::mem::zeroed() };
+    how.flags = (libc::O_RDONLY | libc::O_NONBLOCK | libc::O_CLOEXEC | libc::O_NOFOLLOW) as u64;
+    how.resolve = libc::RESOLVE_NO_SYMLINKS | libc::RESOLVE_NO_MAGICLINKS;
+    // SAFETY: openat2 reads the name and the open_how it is given, of the size given, and returns a new descriptor or -1.
+    let fd = unsafe { libc::syscall(libc::SYS_openat2, libc::AT_FDCWD, name.as_ptr(), &how, std::mem::size_of::<libc::open_how>()) };
+    let fd = i32::try_from(fd).ok().filter(|fd| *fd >= 0)?;
+    // SAFETY: a descriptor openat2 just gave, owned by nothing else.
+    let f = unsafe { std::fs::File::from_raw_fd(fd) };
+    let m = f.metadata().ok()?;
+    if !m.is_file() || m.uid() != uid || m.len() > most {
+        return None;
+    }
+    let mut text = String::new();
+    f.take(most).read_to_string(&mut text).ok()?;
+    Some(text)
 }
 
 pub fn setting(key: &str) -> String {
@@ -110,7 +126,6 @@ const SETTLED: Duration = Duration::from_secs(2);
 struct ReadConf {
     path: PathBuf,
     stamp: Option<(u64, u64, u64, i64, i64, i64, i64)>,
-
     sure: bool,
     keys: BTreeMap<String, String>,
     #[cfg(test)]
@@ -160,7 +175,7 @@ mod read_conf_tests {
     #[test]
     fn trindle_conf_is_read_again_only_when_it_has_changed() {
         let path = conf("settled", "accent=#112233\n");
-        let later = SystemTime::now() + Duration::from_secs(10);
+        let later = crate::common::test_clock::wall() + Duration::from_secs(10);
         let mut kept = ReadConf::default();
         for _ in 0..50 {
             assert_eq!(kept.keys(&path, later).get("accent").map(String::as_str), Some("#112233"));
@@ -183,9 +198,9 @@ mod read_conf_tests {
     fn a_file_changed_just_now_is_read_every_time() {
         let path = conf("racy", "accent=#111111\n");
         let mut kept = ReadConf::default();
-        assert_eq!(kept.keys(&path, SystemTime::now()).get("accent").map(String::as_str), Some("#111111"));
+        assert_eq!(kept.keys(&path, crate::common::test_clock::wall()).get("accent").map(String::as_str), Some("#111111"));
         std::fs::write(&path, "accent=#222222\n").unwrap();
-        assert_eq!(kept.keys(&path, SystemTime::now()).get("accent").map(String::as_str), Some("#222222"));
+        assert_eq!(kept.keys(&path, crate::common::test_clock::wall()).get("accent").map(String::as_str), Some("#222222"));
         assert_eq!(kept.reads, 2);
         std::fs::remove_dir_all(path.parent().unwrap()).unwrap();
     }

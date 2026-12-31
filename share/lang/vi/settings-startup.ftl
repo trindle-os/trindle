@@ -6,26 +6,18 @@ settings-startup-title = Khởi động cùng đăng nhập
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot automatically launch delay tự khởi động khởi động đăng nhập tự động chạy chờ
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = Các ứng dụng tự mở khi bạn đăng nhập. Bạn có thể thêm độ trễ để ứng dụng chờ mạng hoặc một ứng dụng khác sẵn sàng trước.
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = Không có ứng dụng nào tự khởi động khi bạn đăng nhập.
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = { $name } tự khởi động khi bạn đăng nhập.
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-       *[other] { $n } ứng dụng tự khởi động khi bạn đăng nhập.
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-       *[other] { $n } ứng dụng khác đang tắt.
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] Không có ứng dụng nào khởi động khi đăng nhập.
+        [one] { $name } khởi động khi đăng nhập.
+       *[many]
+            { $count ->
+               *[other] { $count } ứng dụng khởi động khi đăng nhập.
+            }
+    }{ $off ->
+        [0] { "" }
+       *[other] { " " }{ $off } ứng dụng khác đang tắt.
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -47,11 +39,10 @@ settings-startup-delay-seconds =
 settings-startup-delay-for = Độ trễ cho { $name }
 
 # Name of the switch on an app's line that keeps it from starting at login without removing it.
-settings-startup-switch = Khởi động cùng đăng nhập
+settings-startup-switch = Khởi động khi đăng nhập
 
 # Name of the bin button on an app's line that stops it starting at login.
-# SAFETY: needs a human review before it ships
-settings-startup-stop = Không khởi động khi đăng nhập
+settings-startup-stop = Gỡ bỏ
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle không gỡ được, nên nó vẫn khởi động khi đăng nhập.
@@ -59,14 +50,23 @@ settings-startup-not-removed = Trindle không gỡ được, nên nó vẫn kh�
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = Đi kèm hệ thống: { $command }
 
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = Không khởi động được ở lần đăng nhập trước: đã thoát ngay với lỗi { $code }.
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = Không khởi động được ở lần đăng nhập trước: đã bị dừng ngay.
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = Không khởi động được ở lần đăng nhập trước: không tìm thấy chương trình.
+
 # Red words under the add card when something could not be added.
 settings-startup-not-added = Không thêm được.
 
 # Placeholder of the search box above the list of installed apps.
-settings-startup-find = Tìm một ứng dụng
+settings-startup-find = Tìm ứng dụng
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = Khởi động mục này cùng đăng nhập
+settings-startup-add-this = Thêm vào khởi động
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Trindle không thêm được, vì ứng dụng không còn được cài.
@@ -84,22 +84,19 @@ settings-startup-command = Lệnh
 settings-startup-command-empty = Hãy gõ một lệnh, hoặc chọn một chương trình.
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = Chọn chương trình khởi động cùng đăng nhập
+settings-startup-chooser-title = Chọn chương trình
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = Không có gì tự khởi động
+settings-startup-none-title = Không có gì khởi động
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = Khởi động khi đăng nhập
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = Mỗi ứng dụng có thể chờ một lúc sau khi bạn đăng nhập, để mạng hoặc một ứng dụng khác sẵn sàng trước.
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } chạy: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = Chọn từ các ứng dụng đã cài
+settings-startup-open-apps = Chọn ứng dụng đã cài
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = Gõ một lệnh, hoặc chọn một chương trình
@@ -108,10 +105,7 @@ settings-startup-open-command = Gõ một lệnh, hoặc chọn một chương t
 settings-startup-app-heading = Một ứng dụng đã cài
 
 # Heading of the line for adding a command or a program.
-settings-startup-cmd-heading = Một lệnh hoặc một chương trình
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = Chọn một trong các ứng dụng đã cài, hoặc gõ một lệnh để chạy, như bạn gõ trong Terminal. Bạn cũng có thể chọn một chương trình trên ổ đĩa. Nó khởi động ở lần đăng nhập tiếp theo. Sau khi nó vào danh sách, bạn có thể chọn độ trễ cho nó.
+settings-startup-cmd-heading = Lệnh hoặc chương trình
 
 # Title of the card for adding an app.
 settings-startup-add-title = Thêm một ứng dụng

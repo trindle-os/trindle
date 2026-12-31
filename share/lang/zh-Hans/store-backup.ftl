@@ -13,7 +13,7 @@ store-refusal-part = Trindle 只恢复了备份的一部分，因为{ $why }。
 store-because-outside = 备份中包含一个链接或其他内容，会指向它所要放入的文件夹之外
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = 这台电脑上已有东西占着备份中某一部分要放的位置
+store-because-in-the-way = 电脑上已有东西占着备份中某一部分要放的位置
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = 没有可以解包备份的地方
@@ -47,13 +47,13 @@ store-because-none = 未给出原因
 store-because-permission = Trindle 无权写入那里
 
 # The reason when the disk is full.
-store-because-space = 这台电脑上没有剩余空间了
+store-because-space = 电脑没有剩余空间了
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = 这台电脑的那一部分是只读的
+store-because-read-only = 电脑的那一部分是只读的
 
 # The reason when the person's disk quota is used up.
-store-because-quota = 这个账户允许使用的空间已用完
+store-because-quota = 账户允许使用的空间已用完
 
 # The reason when a file or program is missing.
 store-because-missing = 缺少它所需的文件或程序
@@ -74,10 +74,10 @@ store-because-too-big = 它太大，无法读取
 store-because-checksum = 备份中它的设置已损坏或被更改
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = 除了你的账户头像，其他内容都已恢复。{ $why }
+store-refusal-picture-only = 除账户头像外，其他内容都已恢复。{ $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle 也没有恢复你的账户头像。{ $why }
+store-refusal-picture-too = { $words } 账户头像也没有恢复。{ $why }
 
 # Said when the pkexec program could not be started.
 # SAFETY: needs a human review before it ships
@@ -99,28 +99,28 @@ store-backup-about = 约 { $size }
 store-backup-step-trindle = 正在恢复 Trindle 的设置和 AppImage……
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle 已恢复你的设置和数据，但 Flatpak 无法安装这些应用：{ $failed }。
+store-not-installed-failed = 设置和数据已恢复，但 Flatpak 无法安装这些应用：{ $failed }。
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle 已恢复你的设置和数据，但没有安装这些应用：{ $refused }。
+store-not-installed-refused = 设置和数据已恢复，但这些应用没有安装：{ $refused }。
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-       *[other] Trindle 跳过了 { $n } 个应用，因为它们的名称无效。
+       *[other] Trindle 跳过了 { $n } 个应用，因为其名称无法使用。
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = { $name } 软件源没有加密，所以 Trindle 没有使用它
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = { $name } 软件源不在这台电脑上，备份中也没有说明它在哪里
+store-flat-no-address = { $name } 软件源不在电脑上，备份中也没有说明它在哪里
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = { $name } 的设置（因为备份中的副本没有通过检查）
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name }（因为它的来源名称无效）
+store-flat-source-name = { $name }（因为其软件源名称无法使用）
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what }（因为{ $why }）
@@ -130,6 +130,9 @@ store-flat-flatpak-refused = { $name }（Flatpak 无法安装它：{ $why }）
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = 全部内容（因为没有可以解包备份的地方）
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = 所有 Flatpak 应用（因为未安装 Flatpak）
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = 每个应用的权限
@@ -165,8 +168,7 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = 遗漏：{ $list }
-
+store-flat-summary-failed = 未恢复：{ $list }。
 
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }：Trindle 只恢复了会收回访问权限的权限。

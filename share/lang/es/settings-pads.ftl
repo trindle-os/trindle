@@ -1,12 +1,7 @@
 # machine translated (Spanish), not yet reviewed by a person.
 
-
-
 # The page's name in the side bar.
 settings-pads-title = Mandos de juego
-
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = Pulsa un botón del mando para cambiarlo.
 
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = Ahora pulsa la tecla para { $name }.
@@ -15,25 +10,19 @@ settings-pads-top-picked = Ahora pulsa la tecla para { $name }.
 settings-pads-none = No hay ninguno conectado
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = Qué mando
-
-# What the picture is, for the screen reader.
-settings-pads-picture = Imagen de { $title }. Cada botón se ilumina al pulsarlo.
+settings-pads-which = Mando
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = Botones
-
-# Words behind the i of that card.
-settings-pads-buttons-about = Cada botón y gatillo, y cada dirección de las palancas y de la cruceta. El que pulsaste en último lugar está arriba. Si conviertes un botón en una tecla, escribe esa tecla en un juego que no admite mandos.
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = Convertir { $name } en una tecla
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = Dejar de cambiar { $name }
+settings-pads-stop = Cancelar
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = Qué hace { $name }
+settings-pads-choose = Acción de { $name }
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = Pulsa una tecla o elige un botón
@@ -69,11 +58,6 @@ settings-pads-quick-title = Cambios habituales
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = Otros cambios
 
-# Words behind the i of that card.
-settings-pads-other-about = Invierte o intercambia las palancas, o define una zona muerta. Escribe un cambio así: Left Stick dead zone = 10%, o Right Stick Y = inverted.
-
-
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = Teclado: { $what }
 
@@ -88,13 +72,8 @@ settings-pads-right-click = Clic derecho
 
 settings-pads-middle-click = Clic central
 
-
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = Perfiles
-
-# Words behind the i of that card.
-settings-pads-profiles-about = Un perfil es un conjunto de cambios. Estándar no cambia nada, así que los juegos con soporte propio para mandos ven el mando tal como es. Todos los juegos de Steam usan Estándar salvo que elijas aquí un perfil para ellos. Trindle cambia a ese perfil cuando el juego arranca. Cualquier otro juego significa cualquier juego que Steam no haya iniciado.
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = Cambios del mando
@@ -140,10 +119,34 @@ settings-pads-top-standard = Usando Estándar, sin cambios.
 
 settings-pads-top-off = Los cambios del mando están desactivados.
 
-
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle no pudo leer tus botones cambiados
+settings-pads-unread = No se pudieron leer los botones cambiados
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = Hasta entonces, todos los botones funcionan con normalidad y no se guarda nada. { $why }
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = No se guardó. No se pudo leer el archivo de botones cambiados, así que se dejó como estaba.
+settings-pads-not-saved-unread = No se pudo guardar el cambio porque no se pudieron leer los botones cambiados. No se cambió nada.
+settings-pads-button-south = Sur
+settings-pads-button-east = Este
+settings-pads-button-north = Norte
+settings-pads-button-west = Oeste
+settings-pads-button-left-shoulder = Botón superior izquierdo
+settings-pads-button-right-shoulder = Botón superior derecho
+settings-pads-button-left-trigger = Botón del gatillo izquierdo
+settings-pads-button-right-trigger = Botón del gatillo derecho
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = Pulsar joystick izquierdo
+settings-pads-button-right-stick = Pulsar joystick derecho
+settings-pads-axis-left-stick-x = Joystick izquierdo X
+settings-pads-axis-left-stick-y = Joystick izquierdo Y
+settings-pads-axis-left-trigger = Gatillo izquierdo
+settings-pads-axis-right-stick-x = Joystick derecho X
+settings-pads-axis-right-stick-y = Joystick derecho Y
+settings-pads-axis-right-trigger = Gatillo derecho
+settings-pads-axis-dpad-x = Cruceta X
+settings-pads-axis-dpad-y = Cruceta Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = Botón { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = Eje { $axis }

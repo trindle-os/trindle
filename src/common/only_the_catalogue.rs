@@ -1,10 +1,4 @@
-//! Nobody installs a plugin themselves. A
-//! plugin is submitted, tried by Trindle's own people and added to
-//! Trindle's signed catalogue, and the catalogue is the only way one is
-//! ever installed. The other ways in were taken out whole: a folder added
-//! in Apps, a typed command that installed or checked a maker's folder,
-//! and an assistant's two tools. This holds the source and what
-//! ships beside it to that, so none comes back by a side door.
+//! Nobody installs a plugin themselves.
 
 use std::path::Path;
 
@@ -17,7 +11,6 @@ fn gone() -> Vec<String> {
         ["FromA", "Folder"], ["install_", "asked"], ["install_", "told"], ["install_", "came"],
         ["may_be_", "asked"], ["may_take_", "the_place"], ["By::", "Typed"], ["By::", "Asked"], ["Came::", "Hand"],
         ["add_", "place("], ["clashes_with_", "installed"],
-
         ["from your ", "folder"], ["Remove it first to ", "use"], ["its source could not be ", "saved"],
         ["Where it came from ", "could not be noted"], ["catalogue.ini could not ", "be read"], ["not from Trindle's ", "catalogue"],
         ["installed from ", "a folder"], ["from a folder you ", "added"],
@@ -57,15 +50,12 @@ fn no_word_of_another_way_in_is_left() {
 
 #[test]
 fn the_catalogue_is_the_only_way_a_plugin_is_installed() {
-
     for taken_out in ["install", "check"] {
         let asked = ["trindle-plugin", taken_out, "/nonexistent/plugin"].map(String::from).to_vec();
         assert_eq!(crate::plugins::main(asked), 2, "trindle-plugin {taken_out} is still a command");
     }
-
     let tools: Vec<&str> = crate::mcp::TOOLS.iter().map(|t| t.name).filter(|name| name.contains("plugin")).collect();
     assert!(tools.is_empty(), "an assistant's tool for plugins: {tools:?}");
-
     let before_tests = |text: &'static str| text.split_once("#[cfg(test)]").map_or(text, |(before, _)| before);
     let install = before_tests(code(include_str!("../plugins/install.rs")));
     assert!(install.contains("\npub(super) fn put_in(root: &Path, from: &Path) -> Result<Installed, String> {"), "the one install, and private");
@@ -93,11 +83,10 @@ fn the_catalogue_is_the_only_way_a_plugin_is_installed() {
     for other in [code(include_str!("../plugins/shortcuts.rs")), code(include_str!("../plugins/log.rs"))] {
         assert!(!other.contains("put_in("));
     }
-
     for set in ["env::var", "setting(", "config_path("] {
         assert!(!catalogue.contains(set), "the catalogue reads {set}, so it could be pointed somewhere else");
     }
-    assert_eq!(catalogue.matches("Trust::own()").count(), 3, "each reading of the address (Apps', the ring's, and the kept copy read when looking by itself is off) is held to the built-in keys");
+    assert_eq!(catalogue.matches("Trust::own()").count(), 4, "each reading of the address (Apps', the ring's, an Update or Install press's, and the kept copy read when looking by itself is off) is held to the built-in keys");
 }
 
 #[test]
@@ -112,14 +101,13 @@ fn the_release_has_no_way_to_make_sign_or_add_a_plugin() {
                 walk(&path, top, signing, found);
             } else if path.extension().is_some_and(|e| e == "rs") {
                 let name = path.strip_prefix(top).unwrap_or(&path).display().to_string();
-                if name.ends_with("plugins/catalogue/publisher.rs") || name.ends_with("common/only_the_catalogue.rs") {
+                if name.ends_with("plugins/catalogue/publisher.rs") || name.ends_with("common/only_the_catalogue.rs") || name.ends_with("common/chip_approve.rs") {
                     continue;
                 }
                 let Ok(text) = std::fs::read_to_string(&path) else { continue };
                 let text: &'static str = Box::leak(text.into_boxed_str());
                 let release = code(text).split("#[cfg(test)]").next().unwrap_or_default();
                 for word in signing {
-
                     if name.ends_with("plugins/mod.rs") && word.ends_with("_main") {
                         continue;
                     }

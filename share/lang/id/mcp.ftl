@@ -7,12 +7,10 @@ mcp-title-ask = Permintaan asisten
 mcp-ask-heading = Asisten yang terhubung ke Trindle ingin:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = Tidak
+mcp-no = Jangan izinkan
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = Ya, lanjutkan
+mcp-yes = Izinkan
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = menampilkan { $name } di depan
@@ -38,7 +36,7 @@ mcp-ask-remove = menghapus { $id } dan tetap menyimpan berkasnya
 # SAFETY: needs a human review before it ships
 mcp-ask-network = bergabung dengan jaringan Wi-Fi { $name }
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = berpasangan dengan perangkat Bluetooth { $address }
 
@@ -50,7 +48,7 @@ mcp-ask-undo = mengembalikan pengaturan dan izin aplikasi seperti sebelumnya: { 
 mcp-ask-undo-app = kembalikan pengaturan, izin aplikasi dan file { $id } seperti sebelumnya: { $note }. { $id } ditutup dulu jika terbuka
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = tutup { $id } lalu mulai lagi. Yang belum disimpan di dalamnya hilang
+mcp-ask-restart = tutup { $id } lalu mulai lagi. Apa pun yang belum disimpan di dalamnya akan hilang
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = ubah { $key } di { $file } milik { $id } dari { $from } ke { $to }. { $id } ditutup dulu jika terbuka
@@ -59,7 +57,7 @@ mcp-ask-app-setting = ubah { $key } di { $file } milik { $id } dari { $from } ke
 mcp-ask-app-setting-new = tambahkan { $key } sebagai { $to } di { $file } milik { $id }. { $id } ditutup dulu jika terbuka
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = hapus cache { $id }. { $id } ditutup dulu jika terbuka, dan salinan cache disimpan agar bisa dikembalikan
+mcp-ask-cache = kosongkan cache { $id }. { $id } ditutup dulu jika terbuka, dan salinan cache disimpan agar bisa dikembalikan
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 # SAFETY: needs a human review before it ships

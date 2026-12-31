@@ -6,9 +6,6 @@ settings-sounds-title = الأصوات
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = sound sounds chime startup start up login log in logout shut down shutdown charger plugged unplugged battery alert beep off quiet own custom add file wav ogg mp3 صوت أصوات نغمة بدء تسجيل الدخول تسجيل الخروج إيقاف التشغيل الشاحن البطارية تنبيه صامت ملف
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = اختر صوتًا لكل لحظة، مثل تسجيل الدخول. ويمكنك أيضًا إضافة أصواتك الخاصة.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = إيقاف
 
@@ -83,9 +80,6 @@ settings-sounds-moment-logout-short = تسجيل الخروج
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = الإشعارات
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = وعند إعادة التشغيل وإيقاف التشغيل أيضًا.
-
 # Heading and slider name for the volume of the logging in and out sounds.
 settings-sounds-volume-coming = مستوى صوت تسجيل الدخول والخروج
 
@@ -96,41 +90,40 @@ settings-sounds-volume-notifications = مستوى صوت الإشعارات
 settings-sounds-volume-power = مستوى صوت الطاقة
 
 # Name of the round button that plays the sound chosen for a moment, or an added sound.
-settings-sounds-hear = شغّله
+settings-sounds-hear = تشغيل
 
 # Name of the button that opens a window to add sound files.
 settings-sounds-add = أضف ملفات صوتية
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = افتح مجلد الأصوات المضافة
+settings-sounds-open-folder = فتح مجلد الأصوات
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = تعذّر فتح المجلد.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = لم يتمكن Trindle من إنشاء مجلد أصواتك.
+settings-sounds-folder-not-made = تعذّر إنشاء مجلد الأصوات المضافة.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
-settings-sounds-hear-new = شغّل الصوت الجديد
+settings-sounds-hear-new = تشغيل الصوت الجديد
 
 # Name of the button that plays the sound already there, when one of the same name is being added.
-settings-sounds-hear-old = شغّل الصوت الموجود
+settings-sounds-hear-old = تشغيل الصوت الموجود
 
 # Heading of the line for adding sounds.
 settings-sounds-add-heading = أضف أصواتًا
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = أزل هذا الصوت
+settings-sounds-remove = إزالة الصوت
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = لم يُضف أي صوت بعد
+settings-sounds-none-yet = لا أصوات مضافة
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = هذا الصوت لم يعد موجودًا على هذا الحاسوب. اختر غيره.
+settings-sounds-gone = ذلك الصوت لم يعد موجودًا على الحاسوب. اختر صوتًا آخر.
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = لم يعمل الصوت. تحقق من مكبرات الصوت في الصوت.
+settings-sounds-would-not-play = لم يعمل الصوت. تحقق من مكبرات الصوت في صفحة الصوت.
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = اختر ملفات صوتية
@@ -144,25 +137,25 @@ settings-sounds-not-playable = لا يستطيع Trindle تشغيل { $name } ل
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = تعذّر نسخ { $name }.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-        [one] أُضيف صوت واحد. يمكنك الآن اختياره لأي لحظة أعلاه.
-        [two] أُضيف صوتان. يمكنك الآن اختيارهما لأي لحظة أعلاه.
-        [few] أُضيفت { $n } أصوات. يمكنك الآن اختيارها لأي لحظة أعلاه.
-        [many] أُضيف { $n } صوتًا. يمكنك الآن اختيارها لأي لحظة أعلاه.
-        [zero] أُضيف { $n } صوت. يمكنك الآن اختيارها لأي لحظة أعلاه.
-       *[other] أُضيف { $n } صوت. يمكنك الآن اختيارها لأي لحظة أعلاه.
+        [zero] أُضيف { $n } صوت
+        [one] أُضيف صوت واحد
+        [two] أُضيف صوتان
+        [few] أُضيفت { $n } أصوات
+        [many] أُضيف { $n } صوتًا
+       *[other] أُضيف { $n } صوت
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 settings-sounds-not-replaced = تعذّر استبدال { $name }.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-settings-sounds-replaced-one = تم استبدال { $name }.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = استُبدل { $name }
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-settings-sounds-replaced-some = استُبدل { $n } من { $total }.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = استُبدل { $n } من { $total }
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = تعذّرت إزالته.
@@ -173,17 +166,8 @@ settings-sounds-not-set-back = أزال Trindle الصوت، لكنه لم يت�
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = تسجيل الدخول والخروج
 
-# Words behind the i of that card.
-settings-sounds-coming-about = يتدرج كل مستوى صوت من 0 إلى 100 بخطوات من عشرة. وتسمع الصوت مرة واحدة عندما تتركه.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = الطاقة
 
-# Words behind the i of that card.
-settings-sounds-power-about = أصوات توصيل الشاحن وفصله، وانخفاض شحن البطارية. يتدرج مستوى الصوت من 0 إلى 100 بخطوات من عشرة. وتسمع الصوت مرة واحدة عندما تتركه.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = أصواتك الخاصة
-
-# Words behind the i of that card.
-settings-sounds-own-about = WAV أو OGG أو Opus أو FLAC أو MP3. ينسخها Trindle إلى مجلدك الخاص، فيمكنك نقل الأصول أو حذفها. ثم يمكنك اختيارها لأي لحظة كغيرها. وإذا أزلت صوتًا، تعود أي لحظة كانت تستخدمه إلى صوتها المعتاد.
+settings-sounds-own-title = الأصوات الخاصة

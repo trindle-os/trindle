@@ -7,9 +7,6 @@ settings-keyboard-title = لوحة المفاتيح والفأرة
 # Words a person might type into the Settings search to find the keyboard page; separate them with spaces.
 settings-keyboard-keywords = تخطيط لغة كتابة caps lock لوحة مفاتيح على الشاشة زر حلقة فأرة لوحة اللمس سرعة المؤشر نقر تمرير عجلة أبطأ أسرع طبيعي أعسر إضافة اختصار مفاتيح إعادة تعيين تغيير تبديل ctrl escape super alt mac أزرار جانبية ضغطة خفيفة مطوّلة صنعتها برامج keyd
 
-# Introduction under the heading of the keyboard page, and the words behind the page i.
-settings-keyboard-help = كل ما هنا يتغير فورًا. يمكنك التبديل إلى تخطيط ثانٍ بالضغط على Alt وShift معًا.
-
 # First sentence at the top of the page; { $layout } is the name of the layout in use.
 settings-keyboard-top-typing = الكتابة بتخطيط { $layout }.
 
@@ -32,7 +29,7 @@ settings-keyboard-caps-as-escape = Escape
 settings-keyboard-caps-as-backspace = Backspace
 
 # Sentence at the top of the page when the list of keyboard layouts is missing.
-settings-keyboard-no-list = هذا الحاسوب لا يحتوي على قائمة تخطيطات لوحة المفاتيح.
+settings-keyboard-no-list = قائمة تخطيطات لوحة المفاتيح مفقودة.
 
 # Title of the card shown when the list of keyboard layouts is missing.
 settings-keyboard-no-list-title = لوحة المفاتيح
@@ -46,12 +43,12 @@ settings-keyboard-no-list-about = لتثبيتها، شغّل الأمر: sudo a
 # Sentence at the end of the top words when keys or buttons have been changed; { $n } is how many.
 settings-keyboard-top-changed =
     { $n ->
-        [zero] لم تغيّر أي مفتاح.
-        [one] غيّرتَ مفتاحًا أو زرًا واحدًا.
-        [two] غيّرتَ مفتاحين أو زرين.
-        [few] غيّرتَ { $n } مفاتيح وأزرار.
-        [many] غيّرتَ { $n } مفتاحًا وزرًا.
-       *[other] غيّرتَ { $n } مفتاح وزر.
+        [zero] لم يتغيّر أي مفتاح أو زر.
+        [one] تغيّر مفتاح أو زر واحد.
+        [two] تغيّر مفتاحان أو زران.
+        [few] تغيّرت { $n } مفاتيح وأزرار.
+        [many] تغيّر { $n } مفتاحًا وزرًا.
+       *[other] تغيّر { $n } مفتاح وزر.
     }
 
 # Title of the card with the keyboard layout.
@@ -72,10 +69,7 @@ settings-keyboard-none = بلا
 # Heading of the line, and the name of its list, for a second layout.
 settings-keyboard-switch-to = التبديل إلى
 
-# Words behind the i of the layout card.
-settings-keyboard-layout-about = هذا يحدد ما يكتبه كل مفتاح. يمكنك اختيار تخطيط وصيغة منه. اضغط Alt وShift معًا للتبديل إلى تخطيط ثانٍ، وكرر ذلك للعودة. تحدث التغييرات فورًا.
-
-# Green words under a layout line once the new layout is in use.
+# Words under a layout line once the new layout is in use.
 settings-keyboard-in-use = قيد الاستخدام الآن
 
 # Choice in the Caps Lock list: Caps Lock does its own job.
@@ -94,26 +88,25 @@ settings-keyboard-caps-backspace = Backspace
 settings-keyboard-caps-nothing = لا شيء
 
 # Heading of the line, and the name of its list, for what Caps Lock acts as.
-settings-keyboard-caps-acts-as = استخدم Caps Lock بوصفه
+settings-keyboard-caps-acts-as = مفتاح Caps Lock
 
 # Heading of the line, and name of its switch, for the keyboard button in the ring.
 settings-keyboard-ring-button = زر لوحة المفاتيح في الحلقة
+# Heading of the line, and name of its switch, for the keyboard button in the ring.
+# Shown instead of settings-keyboard-ring-button when the desktop has the bar.
+settings-keyboard-ring-button-bar = زر لوحة المفاتيح في الشريط
 
 # Title of the card with Caps Lock and the ring keyboard button.
 settings-keyboard-other-title = مفاتيح أخرى
 
-# Words behind the i of that card.
-settings-keyboard-other-about = يمكن أن يعمل Caps Lock بوصفه مفتاحًا آخر، مثل Ctrl ثانٍ أو Escape. زر لوحة المفاتيح موجود في وسط الحلقة ويفتح لوحة مفاتيح على الشاشة. يمكنك استخدامه للكتابة بالفأرة أو بشاشة اللمس. يظهر في المرة التالية التي تُفتح فيها الحلقة.
-
 # Words under a line when a press that was not the person's own changed nothing.
-# SAFETY: needs a human review before it ships
-settings-keyboard-only-yours = لا يستطيع أي برنامج تغيير هذا.
+settings-keyboard-only-yours = لا يستطيع أي برنامج تغييره.
 
 # Words under the change a key line while it waits for a key or mouse button to be pressed.
 settings-keyboard-press-now = اضغط المفتاح أو زر الفأرة المراد تغييره.
 
 # Words under the change a key line when nothing was pressed in time.
-settings-keyboard-nothing-pressed = لم تضغط على أي شيء، لذلك لم يُضف شيء.
+settings-keyboard-nothing-pressed = لم يُضغط أي مفتاح، لذلك لم يُضف شيء.
 
 # Words under a changed key's line asking for what it becomes; the examples are names a person types.
 settings-keyboard-type-it = اكتب المفتاح الذي تريد استخدامه بدلًا منه، مثل Escape أو Ctrl+C، أو اكتب Nothing.
@@ -125,7 +118,7 @@ settings-keyboard-not-told = تعذّر على Trindle معرفة أي مفتا�
 settings-keyboard-every-device = كل لوحة مفاتيح وفأرة
 
 # Small words under a ready-made swap that the person's own change overrides.
-settings-keyboard-swap-over = غيّرتَ هذا المفتاح بنفسك أدناه، ويُستخدم ذلك التغيير.
+settings-keyboard-swap-over = يلغيه تغيير أدناه
 
 # Name of the list of keyboards for one changed key; { $key } is the key.
 settings-keyboard-which-device = غيّر { $key } على
@@ -134,7 +127,7 @@ settings-keyboard-which-device = غيّر { $key } على
 settings-keyboard-becomes = غيّر { $key } إلى
 
 # Name of the bin button that takes a change away.
-settings-keyboard-take-away = أزِل هذا التغيير
+settings-keyboard-take-away = إزالة التغيير
 
 # Small words under a line of a file that was not understood; { $n } is its number and { $why } the reason.
 settings-keyboard-line-unused = تم تجاهل السطر { $n }: { $why }
@@ -143,25 +136,25 @@ settings-keyboard-line-unused = تم تجاهل السطر { $n }: { $why }
 settings-keyboard-keys-unread = تعذّرت قراءة المفاتيح المغيّرة
 
 # Small words under that line; { $why } is the reason.
-settings-keyboard-keys-unread-about = تعمل مفاتيحك كالمعتاد إلى أن يستطيع Trindle قراءة التغييرات. { $why }
+settings-keyboard-keys-unread-about = تعمل المفاتيح كالمعتاد إلى أن يستطيع Trindle قراءة التغييرات. { $why }
 
 # Name of the list from which a key or button to change is chosen.
-settings-keyboard-keys-list = اختر المفتاح أو الزر المراد تغييره
+settings-keyboard-keys-list = المفتاح أو الزر
 
 # Name of the button that waits for a key or button to be pressed.
-settings-keyboard-keys-press = اضغط المفتاح أو الزر المراد تغييره
+settings-keyboard-keys-press = اضغط مفتاحًا أو زرًا
 
 # Heading of the line for changing a key or button.
-settings-keyboard-keys-add = غيّر مفتاحًا أو زرًا
+settings-keyboard-keys-add = تغيير مفتاح
 
 # Words under the change a key line when the key chosen is already changed; { $key } is the key.
-settings-keyboard-already = لقد غيّرتَ { $key } بالفعل.
+settings-keyboard-already = سبق تغيير { $key }.
 
 # Title of the card with changed keys and buttons.
 settings-keyboard-keys-title = المفاتيح والأزرار
 
 # Words behind the i of the keys and buttons card; the examples are names a person types.
-settings-keyboard-keys-about = يمكن لأي مفتاح أو زر فأرة أن يفعل شيئًا آخر. يمكن أن يصبح مفتاحًا أو زرًا آخر، أو مفاتيح تُضغط معًا مثل Ctrl+C، أو مفاتيح تُضغط واحدًا بعد الآخر مثل H, I. ويمكنه أيضًا ألا يفعل شيئًا، أو أن يفعل شيئًا عند النقر الخفيف وشيئًا آخر عند الإبقاء، مثل Escape عند النقر الخفيف وCtrl عند الإبقاء. يعمل هذا في كل مكان بدءًا من شاشة تسجيل الدخول. تفتح Ctrl وAlt ومفتاح F دائمًا طرفية نصية، وكتابة trindle-settings --keys default هناك تعيد كل مفتاح إلى حاله.
+settings-keyboard-keys-about = يمكن لأي مفتاح أو زر فأرة أن يفعل شيئًا آخر. يمكن أن يصبح مفتاحًا أو زرًا آخر، أو مفاتيح تُضغط معًا مثل Ctrl+C، أو مفاتيح تُضغط واحدًا بعد الآخر مثل H, I. ويمكنه أيضًا ألا يفعل شيئًا، أو أن يفعل شيئًا عند النقر الخفيف وشيئًا آخر عند الإبقاء، مثل Escape عند النقر الخفيف وCtrl عند الإبقاء. يعمل ذلك في كل مكان بدءًا من شاشة تسجيل الدخول. تفتح Ctrl وAlt ومفتاح F دائمًا طرفية نصية، وكتابة trindle-settings --keys default هناك تعيد كل مفتاح إلى حاله.
 
 # Name of a ready-made swap of keys, as the heading and switch name of its line.
 settings-keyboard-swap-ctrl-caps = بدّل بين Ctrl وCaps Lock
@@ -186,11 +179,10 @@ settings-keyboard-made-switch = ثق بـ { $name }
 settings-keyboard-made-none = لا شيء حتى الآن
 
 # Title of the card about keyboards and mice made by programs.
-settings-keyboard-made-title = لوحات المفاتيح والفئران التي تصنعها البرامج
+settings-keyboard-made-title = أجهزة تصنعها البرامج
 
 # Words behind the i of that card.
-# SAFETY: needs a human review before it ships
-settings-keyboard-made-about = يمكن لأدوات إعادة التعيين ومشغّلات الألعاب أن تصنع لوحة مفاتيح أو فأرة خاصة بها. يمكن لمفاتيحها ونقراتها أن تكتب وتلعب، لكنها لا تستطيع الضغط على الأزرار المحمية، مثل إيقاف التشغيل أو السماح، ولا الإجابة عن سؤال موجّه إليك. شغّل واحدًا هنا لتسمح له بأن يُحسب بوصفك.
+settings-keyboard-made-about = يمكن لأدوات إعادة التعيين ومشغّلات الألعاب أن تصنع لوحة مفاتيح أو فأرة خاصة بها. يمكن لمفاتيحها ونقراتها أن تكتب وتلعب، لكنها لا تستطيع الضغط على الأزرار المحمية، مثل إيقاف التشغيل أو السماح، ولا الإجابة عن سؤال موجّه إلى الشخص الجالس أمام الحاسوب. شغّل أحدها ليتمكن من الضغط على الأزرار المحمية أيضًا. أما الأسئلة التي تطلب كلمة مرور أو موافقة من هاتف فلا تزال تقبل فقط لوحة مفاتيح الحاسوب نفسه أو فأرته أو لوحة اللمس، سلكية أو عبر Bluetooth.
 
 # Name of a game controller that has no name; { $vendor } and { $product } are numbers that identify it.
 settings-keyboard-pad-unnamed = وحدة تحكم { $vendor }:{ $product }
@@ -199,7 +191,7 @@ settings-keyboard-pad-unnamed = وحدة تحكم { $vendor }:{ $product }
 settings-keyboard-pad-swap-switch = { $name } على { $title }
 
 # Name of the box for what a controller's button does; { $title } is the controller.
-settings-keyboard-pad-does = ما تفعله { $title }
+settings-keyboard-pad-does = إجراءات { $title }
 
 # Name of a ready-made swap of a game controller's buttons.
 settings-keyboard-pad-swap-a-b = بدّل بين A وB
@@ -208,7 +200,7 @@ settings-keyboard-pad-swap-a-b = بدّل بين A وB
 settings-keyboard-pad-swap-x-y = بدّل بين X وY
 
 # Name of a ready-made swap of a game controller's buttons.
-settings-keyboard-pad-swap-stick = اعكس اتجاه الأعلى والأسفل في العصا اليمنى
+settings-keyboard-pad-swap-stick = عكس العصا اليمنى
 
 # Title of the card with the shortcuts plugins ask for.
 settings-keyboard-plugin-title = اختصارات الإضافات
@@ -219,17 +211,8 @@ settings-keyboard-plugin-refused = { $plugin } غير مستخدم: { $why }
 # Name of the box for a plugin shortcut's keys; { $label } is the shortcut.
 settings-keyboard-plugin-keys-name = مفاتيح { $label }
 
-# Said in green under a plugin shortcut after the keys were kept.
-settings-keyboard-plugin-saved = تم الحفظ
-
-# Small words under the pointer speed slider when there is a touchpad.
-settings-keyboard-both = ولوحة اللمس أيضًا.
-
 # Title of the mouse card.
 settings-keyboard-mouse-title = الفأرة
-
-# Words behind the i of the mouse card.
-settings-keyboard-mouse-about = سرعة المؤشر هي المسافة التي يتحركها المؤشر عند تحريك الفأرة، وتنطبق على لوحة اللمس أيضًا. وسرعة التمرير هي المسافة التي تتحركها الصفحة مع كل دورة للعجلة. اختر أبطأ أو عادية أو أسرع، أو اضبطها في أي نقطة على الشريط. ومع التمرير الطبيعي تتحرك الصفحة في اتجاه دوران العجلة، كما في الهاتف. وخيار اليد اليسرى يبدّل الزرين الأيسر والأيمن.
 
 # Heading and slider name for the pointer speed.
 settings-keyboard-pointer-speed = سرعة المؤشر
@@ -246,18 +229,12 @@ settings-keyboard-left-handed = اليد اليسرى
 # Heading and switch name for the clicking helper.
 settings-keyboard-clicker = مساعد النقر
 
-# Small words under the clicking helper line.
-# SAFETY: needs a human review before it ships
-settings-keyboard-clicker-about = نقرات أداة النقر بالتوقف أو بالمفتاح تُحسب نقراتك أنت.
-
 # Title of the touchpad card.
 settings-keyboard-touchpad-title = لوحة اللمس
 
-# Words behind the i of the touchpad card.
-settings-keyboard-touchpad-about = سرعة التمرير هي المسافة التي تتحركها الصفحة عندما تمرّر بإصبعين. والنقر بالطرق يجعل الطرقة الخفيفة تُحسب نقرة. ومع التمرير الطبيعي تتحرك الصفحة في اتجاه حركة أصابعك، كما في الهاتف. والإيقاف أثناء الكتابة يمنع راحة يدك من تحريك المؤشر وأنت تكتب.
-
 # Heading of the switch that makes a light tap count as a click.
 settings-keyboard-tap = النقر بالطرق
+settings-keyboard-tap-drag = السحب بعد النقر
 
 # Heading of the switch that stops the touchpad moving the pointer while typing.
 settings-keyboard-quiet = إيقاف أثناء الكتابة
@@ -274,14 +251,92 @@ settings-keyboard-pace-faster = أسرع
 # Title of the card about USB ports that were switched off and on.
 settings-keyboard-usb-title = منافذ USB
 
-# Words behind the i of that card.
-settings-keyboard-usb-about = إذا فشل منفذ USB في البدء، يطفئه Trindle ثم يشغّله مرة واحدة لإعادة المحاولة. ولا يفعل ذلك أكثر من مرة واحدة لكل منفذ.
-
 # Red words under the keyboard button switch when it could not be kept and its mark could not be taken away again; { $error } is the first problem and { $undo } the second.
 settings-keyboard-button-and-mark = { $error } وتعذّر على Trindle أيضًا التراجع عن التغيير: { $undo }
-
-
-
+settings-keyboard-key-escape = Escape
+settings-keyboard-key-minus = ناقص
+settings-keyboard-key-equals = يساوي
+settings-keyboard-key-backspace = Backspace
+settings-keyboard-key-tab = Tab
+settings-keyboard-key-left-bracket = القوس المربع الأيسر
+settings-keyboard-key-right-bracket = القوس المربع الأيمن
+settings-keyboard-key-enter = Enter
+settings-keyboard-key-ctrl = Ctrl
+settings-keyboard-key-semicolon = الفاصلة المنقوطة
+settings-keyboard-key-apostrophe = الفاصلة العليا
+settings-keyboard-key-grave = علامة النبر
+settings-keyboard-key-shift = Shift
+settings-keyboard-key-backslash = الشرطة المائلة العكسية
+settings-keyboard-key-comma = الفاصلة
+settings-keyboard-key-full-stop = النقطة
+settings-keyboard-key-slash = الشرطة المائلة
+settings-keyboard-key-right-shift = Shift الأيمن
+settings-keyboard-key-keypad-star = النجمة في لوحة الأرقام
+settings-keyboard-key-alt = Alt
+settings-keyboard-key-space = المسافة
+settings-keyboard-key-caps-lock = Caps Lock
+settings-keyboard-key-num-lock = Num Lock
+settings-keyboard-key-scroll-lock = Scroll Lock
+settings-keyboard-key-keypad-minus = ناقص في لوحة الأرقام
+settings-keyboard-key-keypad-plus = زائد في لوحة الأرقام
+settings-keyboard-key-keypad-full-stop = النقطة في لوحة الأرقام
+settings-keyboard-key-extra-backslash = شرطة مائلة عكسية إضافية
+settings-keyboard-key-keypad-enter = Enter في لوحة الأرقام
+settings-keyboard-key-right-ctrl = Ctrl الأيمن
+settings-keyboard-key-keypad-slash = الشرطة المائلة في لوحة الأرقام
+settings-keyboard-key-print-screen = Print Screen
+settings-keyboard-key-right-alt = Alt الأيمن
+settings-keyboard-key-home = Home
+settings-keyboard-key-up = سهم الأعلى
+settings-keyboard-key-page-up = Page Up
+settings-keyboard-key-left = سهم اليسار
+settings-keyboard-key-right = سهم اليمين
+settings-keyboard-key-end = End
+settings-keyboard-key-down = سهم الأسفل
+settings-keyboard-key-page-down = Page Down
+settings-keyboard-key-insert = Insert
+settings-keyboard-key-delete = Delete
+settings-keyboard-key-mute = كتم الصوت
+settings-keyboard-key-volume-down = خفض الصوت
+settings-keyboard-key-volume-up = رفع الصوت
+settings-keyboard-key-power = الطاقة
+settings-keyboard-key-keypad-equals = يساوي في لوحة الأرقام
+settings-keyboard-key-pause = Pause
+settings-keyboard-key-super = Super
+settings-keyboard-key-right-super = Super الأيمن
+settings-keyboard-key-menu = القائمة
+settings-keyboard-key-stop = إيقاف
+settings-keyboard-key-undo = تراجع
+settings-keyboard-key-copy = نسخ
+settings-keyboard-key-paste = لصق
+settings-keyboard-key-find = بحث
+settings-keyboard-key-cut = قص
+settings-keyboard-key-help = مساعدة
+settings-keyboard-key-calculator = الآلة الحاسبة
+settings-keyboard-key-sleep = سكون
+settings-keyboard-key-mail = البريد
+settings-keyboard-key-back = رجوع
+settings-keyboard-key-forward = تقدّم
+settings-keyboard-key-next-track = المقطع التالي
+settings-keyboard-key-play-pause = تشغيل أو إيقاف مؤقت
+settings-keyboard-key-previous-track = المقطع السابق
+settings-keyboard-key-stop-playing = إيقاف المقطع
+settings-keyboard-key-home-page = الصفحة الرئيسية
+settings-keyboard-key-brightness-down = خفض السطوع
+settings-keyboard-key-brightness-up = رفع السطوع
+settings-keyboard-key-left-click = نقرة يسرى
+settings-keyboard-key-right-click = نقرة يمنى
+settings-keyboard-key-middle-click = نقرة وسطى
+settings-keyboard-key-back-button = زر الرجوع
+settings-keyboard-key-forward-button = زر التقدّم
+# Name of a number key on the keypad; { $digit } is the number.
+settings-keyboard-key-keypad-digit = { $digit } في لوحة الأرقام
+# Name of an extra mouse button; { $n } is its number.
+settings-keyboard-key-button = الزر { $n }
+# Name of a key or button the list does not know; { $code } is its number.
+settings-keyboard-key-unknown = المفتاح { $code }
+# What a key becomes when it is one thing tapped and another held; { $tap } and { $hold } are the keys.
+settings-keyboard-tap-hold = { $tap } عند النقر الخفيف، { $hold } عند الإبقاء
 # Title of the card with the keys that take a screenshot and show the shortcut list.
 settings-keyboard-shortcuts-title = لقطات الشاشة والتقارير والاختصارات
 
@@ -289,7 +344,7 @@ settings-keyboard-shortcuts-title = لقطات الشاشة والتقارير �
 settings-keyboard-shortcuts-screenshot = التقاط صورة للشاشة
 
 # Name of the shortcut and its line that shows every shortcut in a list.
-settings-keyboard-shortcuts-list = إظهار قائمة الاختصارات
+settings-keyboard-shortcuts-list = إظهار الاختصارات
 
 # Tip of the round button that starts the screenshot now.
 settings-keyboard-shortcuts-screenshot-tip = التقاط صورة للشاشة الآن
@@ -302,6 +357,9 @@ settings-keyboard-restart-title = إعادة تشغيل سطح المكتب
 
 # Name of the shortcut and its line that restarts the ring and the helper parts only.
 settings-keyboard-restart-parts = إعادة تشغيل الحلقة والأجزاء المساعدة
+# Name of the shortcut and its line that restarts the ring and the helper parts only.
+# Shown instead of settings-keyboard-restart-parts when the desktop has the bar.
+settings-keyboard-restart-parts-bar = إعادة تشغيل الشريط والأجزاء المساعدة
 
 # Name of the shortcut and its line that restarts everything, the compositor too.
 settings-keyboard-restart-all = إعادة تشغيل كل شيء
@@ -310,7 +368,7 @@ settings-keyboard-restart-all = إعادة تشغيل كل شيء
 settings-keyboard-restart-keys-name = مفاتيح { $label }
 
 # Tip of the round button that restarts the ring and the helper parts now; open windows are left as they are.
-settings-keyboard-restart-parts-tip = إعادة التشغيل الآن. تبقى النوافذ المفتوحة كما هي.
+settings-keyboard-restart-parts-tip = إعادة التشغيل الآن مع إبقاء النوافذ المفتوحة
 
 # Tip of the round button that asks whether to restart everything now.
 settings-keyboard-restart-all-tip = يسأل ثم يعيد تشغيل كل شيء
@@ -322,14 +380,13 @@ settings-keyboard-restart-parts-done = أُعيد التشغيل
 settings-keyboard-restart-clash = اختصار آخر يستخدم { $keys } بالفعل.
 
 # Said in red under a restart shortcut that could not be kept; { $why } is the reason.
-settings-keyboard-restart-not-saved = لم يُحفظ. { $why }
-
+settings-keyboard-restart-not-saved = تعذّر الحفظ. { $why }
 
 # Name of the shortcut and its line that opens the window to report a problem.
-settings-keyboard-shortcuts-report = الإبلاغ عن مشكلة
+settings-keyboard-shortcuts-report = الإبلاغ عن مشكلة أو إرسال ملاحظات
 
 # Tip of the round button that opens the report window now.
-settings-keyboard-shortcuts-report-tip = الإبلاغ عن مشكلة الآن
+settings-keyboard-shortcuts-report-tip = الإبلاغ عن مشكلة أو إرسال ملاحظات الآن
 
 # Shown beside a change that was not saved because the file of changed keys could not be read.
-settings-keyboard-keys-not-saved-unread = لم يُحفظ. تعذّرت قراءة ملف المفاتيح المغيّرة، فتُرك كما هو.
+settings-keyboard-keys-not-saved-unread = تعذّر حفظ التغيير لتعذّر قراءة المفاتيح المغيّرة. لم يتغيّر شيء.

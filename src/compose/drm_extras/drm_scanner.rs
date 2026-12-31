@@ -1,4 +1,10 @@
 // Origin: smithay-drm-extras (MIT, Copyright (c) Bartłomiej Maryńczak), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! # Drm Scanner
+//!
+//! - [`ConnectorScanner`] is responsible for tracking connected/disconnected events.
+//! - [`CrtcMapper`] trait and [`SimpleCrtcMapper`] are meant for mapping crtc to connector.
+//! - [`DrmScanner`] combines two above into single abstraction.
+//!   If it does not fit your needs you can always drop down to using [`ConnectorScanner`] alone.
 
 use std::{
     collections::HashMap,
@@ -26,7 +32,6 @@ impl<M> DrmScanner<M>
 where
     M: CrtcMapper + Default,
 {
-
     pub fn new() -> Self {
         Self::new_with_mapper(Default::default())
     }
@@ -36,7 +41,6 @@ impl<M> DrmScanner<M>
 where
     M: CrtcMapper,
 {
-
     pub fn new_with_mapper(mapper: M) -> Self {
         Self {
             connectors: Default::default(),
@@ -93,26 +97,18 @@ type DrmScanItem = (connector::Info, Option<crtc::Handle>);
 
 #[derive(Debug, Default, Clone)]
 pub struct DrmScanResult {
-
     pub connected: Vec<DrmScanItem>,
-
     pub disconnected: Vec<DrmScanItem>,
 }
 
 #[derive(Debug, Clone)]
 pub enum DrmScanEvent {
-
     Connected {
-
         connector: connector::Info,
-
         crtc: Option<crtc::Handle>,
     },
-
     Disconnected {
-
         connector: connector::Info,
-
         crtc: Option<crtc::Handle>,
     },
 }

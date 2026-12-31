@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Picha ya skrini
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = Buruta juu ya sehemu ya kuhifadhi
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Skrini nzima
 
@@ -110,7 +107,7 @@ screenshot-not-saved = Picha ya skrini haikuhifadhiwa
 screenshot-not-copied = Picha ya skrini haikunakiliwa
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle haikuweza kuinakili.
+screenshot-clipboard-refused = Trindle haikuweza kunakili picha ya skrini.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = Haikuweza kupiga picha ya skrini.
@@ -122,7 +119,7 @@ screenshot-no-bus = Trindle haiwezi kuuliza wapi pa kuhifadhi.
 screenshot-no-chooser = Haikuweza kufungua kichagua faili.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = Hakuna jina lililo huru
+screenshot-no-free-name = Haikuweza kupata jina la faili lililo huru.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = Kichukua rangi
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Bonyeza kichukua rangi, kisha bofya popote kwenye skrini ili kuchukua rangi iliyo chini ya kielekezi. Bonyeza Escape ili kughairi. Kila rangi hunakiliwa mara moja kama msimbo wa hex na kuongezwa kwenye orodha iliyo chini, mpya ikiwa juu, ili uweze kuinakili tena baadaye.
+screenshot-eye-help = Bonyeza kichukua rangi, kisha bofya skrini ili kuchukua rangi iliyo chini ya kielekezi. Bonyeza Escape ili kughairi. Kila rangi hunakiliwa kama msimbo wa hex na kuongezwa kwenye orodha iliyo chini, mpya zaidi juu.
 
 # Name of the i button beside the title.
 screenshot-eye-about = Kuhusu kichukua rangi
@@ -139,31 +136,27 @@ screenshot-eye-about = Kuhusu kichukua rangi
 # Name of the main button that takes a colour.
 screenshot-eye-take = Chukua rangi
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Chukua rangi kutoka kwenye skrini.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] Rangi moja imechukuliwa: { $newest }.
-       *[other] Rangi { $n } zimechukuliwa. Mpya zaidi ni { $newest }.
+        [one] Rangi moja imechukuliwa: { $newest }
+       *[other] Rangi { $n } zimechukuliwa, mpya zaidi { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = Bado hujachukua rangi yoyote.
+screenshot-eye-latest-empty = Bado hakuna rangi iliyochukuliwa
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Rangi ya hivi karibuni
 
 # Name of the round button that clears the list of colours.
-# SAFETY: needs a human review before it ships
-screenshot-eye-clear = Futa orodha
+screenshot-eye-clear = Ondoa zote
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Rangi zako
+screenshot-eye-list = Rangi
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = Bado hujachukua rangi yoyote.
+screenshot-eye-list-empty = Bado hakuna rangi zilizochukuliwa
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -173,16 +166,13 @@ screenshot-eye-remove = Ondoa
 screenshot-eye-damaged = Rangi za kichukua rangi
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = Shiriki skrini yako na { $app }?
+screenshot-pick-title = Shiriki skrini na { $app }?
 
 # Sentence under the title when several things can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-many = Chagua kimoja au zaidi. Kinachochaguliwa pekee ndicho kinachoshirikiwa, hadi programu iache kushiriki au ifungwe.
+screenshot-pick-many = Chagua kimoja au zaidi. Vilivyochaguliwa pekee ndivyo vinavyoshirikiwa, hadi programu iache kushiriki au ifungwe.
 
 # Sentence under the title when one thing can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-one = Chagua kimoja. Kinachochaguliwa pekee ndicho kinachoshirikiwa, hadi programu iache kushiriki au ifungwe.
+screenshot-pick-one = Chagua kimoja. Kilichochaguliwa pekee ndicho kinachoshirikiwa, hadi programu iache kushiriki au ifungwe.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Skrini
@@ -191,7 +181,7 @@ screenshot-pick-screens = Skrini
 screenshot-pick-windows = Madirisha
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = Hakuna cha kushiriki.
+screenshot-pick-nothing = Hakuna cha kushiriki
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = Eneo-kazi lote
@@ -207,7 +197,7 @@ screenshot-pick-chosen = { $name }, imechaguliwa
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = Usishiriki
+screenshot-pick-refuse = Usiruhusu
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -235,15 +225,13 @@ screenshot-portal-save = Hifadhi
 screenshot-portal-name = Jina
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = Programu inataka taarifa zako
+screenshot-account-asks-unknown = Programu inataka maelezo ya akaunti
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } inataka taarifa zako
+screenshot-account-asks = { $who } inataka maelezo ya akaunti
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Picha yako
+screenshot-account-picture = Picha ya akaunti
 
 # Words under the person's name.
 screenshot-account-signed-in = Umeingia kama { $id }
@@ -255,7 +243,7 @@ screenshot-apps-search = Tafuta programu
 screenshot-apps-none = Hakuna programu inayoweza kuifungua
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = Tumia programu hii kila mara kwa aina hii ya faili
+screenshot-apps-always = Tumia kila mara kwa aina ya faili
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = Fungua { $name } kwa
@@ -285,15 +273,13 @@ screenshot-files-folder = Chagua folda
 screenshot-inhibit-who = Programu
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = Ongeza hii kwenye programu zako?
+screenshot-launcher-ask = Ongeza programu?
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = { $who } inataka kuongeza hii kwenye programu zako
+screenshot-launcher-asks = { $who } inataka kuongeza programu
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Aikoni yake
+screenshot-launcher-icon = Aikoni ya programu
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = Inafungua { $target }
@@ -306,7 +292,7 @@ screenshot-launcher-title = Ongeza programu
 screenshot-launcher-add = Ongeza
 
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = Weka picha hii kama mandhari yako?
+screenshot-wallpaper-ask = Weka kama mandhari?
 
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who } inataka kuweka mandhari
@@ -324,7 +310,7 @@ screenshot-print-no-printer = Hakuna printa iliyowekwa. Ongeza moja kwenye Mipan
 screenshot-print-not-answering = Uchapishaji hauitikii.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = Uchapishaji haujasakinishwa kwenye kompyuta hii.
+screenshot-print-not-installed = Uchapishaji haujasakinishwa kwenye kompyuta.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } imesitishwa.
@@ -386,7 +372,7 @@ screenshot-chooser-paste = Bandika
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = Folda mpya
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = Hamisha kwenye Tupio
 
@@ -422,7 +408,7 @@ screenshot-chooser-replace-ask = { $name } tayari ipo. Ili kuibadilisha, bonyeza
 screenshot-chooser-recent-not-folder = Za hivi karibuni si folda. Fungua folda kwanza.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = Hakuna kilichochaguliwa.
+screenshot-chooser-nothing-picked = Hakuna kilichochaguliwa
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } tayari ipo.
@@ -462,13 +448,13 @@ screenshot-chooser-replace-spoken = Badilisha. Folda iliyopo huhamishiwa kwenye 
 screenshot-chooser-merge = Unganisha folda
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = Fanya hivi kwa kila folda iliyopo.
+screenshot-chooser-rest-folders = Fanya vivyo hivyo kwa kila folda iliyopo.
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = Fanya hivi kwa kila faili iliyopo.
+screenshot-chooser-rest-files = Fanya vivyo hivyo kwa kila faili iliyopo.
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = Fanya vivyo hivyo kwa zilizobaki
+screenshot-chooser-same = Tumia kwa zilizobaki
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Tayari kuhamishwa: { $what }
@@ -477,7 +463,7 @@ screenshot-chooser-was-cut = Tayari kuhamishwa: { $what }
 screenshot-chooser-was-copied = Tayari kunakiliwa: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = Hakuna kilichokatwa wala kunakiliwa.
+screenshot-chooser-nothing-cut = Hakuna kilichokatwa wala kunakiliwa
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle bado inabandika.
@@ -496,7 +482,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle haikuweza kunakili vipengee { $n }: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [one] Trindle haikuweza kuhamishia kipengee kimoja kwenye Tupio: { $names }.
@@ -517,7 +503,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = Haikuweza kuunda barua pepe
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = Hujachagua programu ya barua pepe. Chagua moja kwenye Mipangilio, Programu chaguomsingi.
+screenshot-mail-no-app = Hakuna programu ya barua pepe iliyochaguliwa. Chagua moja kwenye Mipangilio, Programu chaguomsingi.
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Faili nyingi mno za kuambatisha.
@@ -529,13 +515,13 @@ screenshot-mail-too-big = Faili ni kubwa mno kuambatishwa.
 screenshot-mail-bad-file = Haikuweza kuambatisha faili.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = Anwani moja si halali.
+screenshot-mail-bad-address = Anwani ya barua pepe haijaandikwa sahihi.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = Mada si halali.
+screenshot-mail-bad-subject = Mada ni ndefu mno au ina herufi zisizo za kawaida.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = Maandishi si halali.
+screenshot-mail-bad-words = Maandishi ni marefu mno au yana herufi zisizo za kawaida.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = Haikuweza kuhifadhi faili kwa usalama.

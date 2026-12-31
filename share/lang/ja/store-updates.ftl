@@ -46,19 +46,19 @@ store-upd-firmware-restart = ファームウェアの更新を終えるには、
 # Headline while the check runs.
 store-upd-checking = 更新を確認しています。
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = { $name } を更新しています。インストール中も作業を続けられます。
+store-upd-updating-one = { $name } を更新しています。
 # Headline while all the updates go in.
-store-upd-installing-all = 更新をインストールしています。インストール中も作業を続けられます。
+store-upd-installing-all = 更新をインストールしています。
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = 更新のインストールを終えるには、コンピューターを再起動してください。
 # Added to the headline when what went in needs a restart.
 store-upd-gone-in-restart = インストールを終えるには、再起動してください。
 # Added to the headline with no internet.
-store-upd-no-more = このコンピューターはインターネットにつながっていないため、Trindle は新しい更新を探せません。
+store-upd-no-more = オフラインのため、Trindle はほかの更新を探せません。
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = 準備ができた更新はありません
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle が知っている待機中の更新はありません。このコンピューターがインターネットにつながっていない間は、新しい更新を探せません。
+store-upd-nothing-known = 待機中の更新は見つかっていません。オフラインのため、Trindle はほかの更新を探せません。
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = アプリ
 # Name of Trindle and Debian in the headline's list of what could not be checked.
@@ -80,7 +80,7 @@ store-upd-not-checked = インターネットがないと確認できません
 # Red words under a card when a check took too long.
 store-upd-too-long = 確認に時間がかかりすぎました。
 # Tip of the round button that checks again.
-store-upd-check-again = もう一度確認
+store-upd-check-again = 更新を確認
 # Main button while the check runs.
 store-upd-checking-main = 確認中
 # Main button while the updates go in.
@@ -94,6 +94,12 @@ store-upd-install-n =
 store-upd-restart-now = 今すぐ再起動
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = あとで通知
+store-upd-remind-none = なし
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+       *[other] { $n } 時間後にお知らせします。
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = リマインダーを保存できませんでした: { $why }。
 # One answer in the Remind me later box.
@@ -137,13 +143,8 @@ store-upd-from = 入手元: { $from }
 store-upd-shared-part = 共有パーツ、入手元: { $from }
 # Note under the Apps card.
 store-upd-steam-restarts = Steam は、ゲームが動いていないときに再起動します。
-store-upd-yours-alone = これらのアプリはあなた専用なので、パスワードなしで更新されます。アプリを更新すると、必要な共有パーツも一緒にインストールされます。
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = 保留した更新は、今のバージョンのままです。再び許可するまで、ここでもリングでも、すべての更新をインストールするときに除かれます。
 # Heading of the Apps card.
 store-upd-card-apps = アプリ
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = すべてのプラグインが最新です。
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
     { $n ->
@@ -157,11 +158,9 @@ store-upd-plugins-have =
 # Heading of the Plugins card.
 store-upd-card-plugins = プラグイン
 # Held back card: nothing is held back.
-store-upd-nothing-held = 保留中のものはありません。
+store-upd-nothing-held = 保留中のものはありません
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = 保留を解除しました
-# Note under the Held back card: what releasing does.
-store-upd-release-why = 更新を再び許可すると、ここでもリングでも、ほかの更新と一緒にインストールされます。
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = デバイスのファームウェア
 # Tip name of the round button for a device's firmware that is not named now.
@@ -170,29 +169,22 @@ store-upd-device-called = デバイス { $id } のファームウェア
 store-upd-card-held = 保留中
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } から { $to }
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-       *[other] 更新 { $n } 件、まとめてインストール
-    }
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Debian の更新 { $total } 件のうち { $shown } 件を表示しています。
+store-upd-debian-showing = Debian の更新 { $total } 件のうち { $shown } 件を表示
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = このコンピューターには Trindle { $version } が入っています。
+store-upd-has-trindle = Trindle { $version }
 # Heading of the card about the daily security updates.
 store-upd-card-security = セキュリティ更新
 # On the security card: its state.
 store-upd-security-on = オン、毎日
-# On the security card: that holding back never stops these.
-store-upd-never-held = 更新を保留しても、セキュリティ更新は止まりません。
+store-upd-card-auto = 自動更新
+store-upd-auto-off = オフ
 # Firmware card: the computer has no updater.
-store-upd-fw-none = このコンピューターにはファームウェアの更新ツールがありません。
+store-upd-fw-none = ファームウェアの更新ツールなし
 # Firmware card: restart to finish.
 store-upd-fw-restart = 再起動して完了
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = バージョン { $version }
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = 新しいファームウェアは、コンピューターの再起動時にインストールされます。
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = ファームウェアを最新に保つには、fwupd をインストールしてください。
 # Heading of the Firmware card.
@@ -201,6 +193,7 @@ store-upd-card-firmware = ファームウェア
 store-upd-fw-no-list = fwupd は最新の一覧を取得できませんでした。
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub に接続できませんでした。
+store-upd-no-plugin-catalogue = プラグインのカタログに接続できませんでした。
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle は Debian の一覧を取得できませんでした。
 # Red words when Debian's lists could not be fetched; the reason follows.
@@ -222,4 +215,3 @@ store-upd-trindle = Trindle
 store-patch-not-fetched = Trindle は { $package } { $version } をダウンロードできませんでした。
 # Said when a security fix for a boxed app was downloaded but isn't there to use.
 store-patch-not-found = Trindle はダウンロードしたパッケージを見つけられませんでした。
-

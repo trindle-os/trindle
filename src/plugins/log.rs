@@ -1,8 +1,4 @@
-//! What a plugin's background part prints, kept where its author and the
-//! person can read it: `~/.local/state/trindle/plugins/ID.log`, with the
-//! one before it beside it as `ID.log.1`. A plugin is not trusted, so the
-//! log is capped: it can never fill the disk, and it is written by
-//! Trindle, outside the plugin's box, never by the plugin itself.
+//! What a plugin's background part prints, kept where its author and the person can read it.
 
 use std::fs::File;
 use std::io::{Read, Write};
@@ -42,7 +38,6 @@ fn add(at: &Path, file: Option<File>, bytes: &[u8], most: u64) -> Option<File> {
         let _ = std::fs::rename(at, &old);
         file = open(at)?;
     }
-
     let cut = bytes.len().saturating_sub(most as usize);
     let _ = file.write_all(&bytes[cut..]);
     Some(file)
@@ -57,10 +52,10 @@ pub fn keep(at: &Path) -> Option<Kept> {
         return None;
     }
     // SAFETY: both descriptors were just made by pipe2 and are owned by
-
+    // nothing else; each is wrapped once.
     let (mut read, write) = unsafe { (File::from_raw_fd(ends[0]), File::from_raw_fd(ends[1])) };
     // SAFETY: dup2 only makes descriptors 1 and 2 name the pipe's writing
-
+    // end, which is open; the copies are inherited by what is started.
     let joined = unsafe { libc::dup2(write.as_raw_fd(), 1) >= 0 && libc::dup2(write.as_raw_fd(), 2) >= 0 };
     drop(write);
     if !joined {
@@ -80,10 +75,9 @@ pub fn keep(at: &Path) -> Option<Kept> {
 }
 
 impl Kept {
-
     pub fn finish(self) {
         // SAFETY: descriptors 1 and 2 are this program's own, pointed at
-
+        // the pipe by `keep`; nothing prints after this.
         unsafe {
             libc::close(1);
             libc::close(2);
@@ -110,11 +104,9 @@ mod tests {
         let old = dir.join("org.example.One.log.1");
         assert!(std::fs::metadata(&at).unwrap().len() <= 100 && std::fs::metadata(&old).unwrap().len() <= 100);
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 2, "never more than the log and the one before it");
-
         let big: Vec<u8> = (0..250u32).map(|i| (i % 250) as u8).collect();
         drop(add(&at, None, &big, 100));
         assert_eq!(std::fs::read(&at).unwrap(), &big[150..]);
-
         let other = dir.join("elsewhere");
         std::fs::write(&other, "mine").unwrap();
         std::fs::remove_file(&at).unwrap();

@@ -14,8 +14,8 @@ use crate::store::screen::{rows_tile, small};
 use super::install::{update_app, update_part, update_plugin};
 use super::rows::{Own, app_name, held_row_key, hold_button, red_words, update_line};
 use super::view::checking;
-use super::words::{from_words, held_with_nothing_newer, held_words, hold_why, nothing_held, release_why, released, size_words, status, with_held};
-use super::{APPS, APPS_ROW, Flat, HOLD_ICON, PART_ICON, app_key, app_ring, flat_held, going_under, job_ring, newer_version, part_name, unchecked};
+use super::words::{from_words, held_with_nothing_newer, held_words, nothing_held, released, size_words, status, with_held};
+use super::{APPS, APPS_ROW, PLUGINS, Flat, HOLD_ICON, PART_ICON, app_key, app_ring, flat_held, going_under, job_ring, newer_version, part_name, unchecked};
 
 pub(super) fn apps_card(s: &Store) -> Node<Msg> {
     let parts: Vec<&Flat> = s.upd.flats.iter().filter(|f| !f.app).collect();
@@ -26,21 +26,17 @@ pub(super) fn apps_card(s: &Store) -> Node<Msg> {
     let kept = s.updatable.len() + parts.len() - waiting;
     let (d, words) = status(s, APPS, going_under(s, &["up:app", "up:part:"]), waiting, bytes, kept);
     let mut items = vec![look::status_line(s, d, words, crate::store::help::UPDATE)];
-
     let all = s.dials.get(APPS_ROW).is_some_and(|d| d.running());
     let size = theme::apps_list().row_icon;
     for id in &s.updatable {
         items.push(app_line(s, id, all, size));
     }
-
     for f in parts {
         items.push(part_line(s, f, all, size));
     }
     if s.upd.steam_waits {
         items.push(note(t!("store-upd-steam-restarts")));
     }
-    items.push(note(t!("store-upd-yours-alone")));
-    items.push(note(hold_why()));
     if s.upd.stopped.contains(APPS_ROW) {
         items.push(note(t!("store-upd-stopped-all")));
     }
@@ -56,7 +52,6 @@ fn app_line(s: &Store, id: &String, all: bool, size: f32) -> Node<Msg> {
     let from = from_words(flat.map_or("", |f| f.origin.as_str()));
     let have = s.installed.get(id).map(|(_, v)| v.clone()).filter(|v| !v.is_empty());
     let to = newer_version(s, id);
-
     let detail = match updating::change_words(have.as_deref(), to) {
         Some(change) => t!("store-upd-from-change", from = from, change = change),
         None => t!("store-upd-from", from = from),
@@ -87,13 +82,16 @@ pub(super) fn plugins_card(s: &Store) -> Node<Msg> {
     let waiting = plugin_page::waiting(s);
     let kept = waiting.iter().filter(|(mine, _)| s.held.plugin(&mine.id)).count();
     let ready = waiting.len() - kept;
+    let failed = s.upd.failed.get(PLUGINS).filter(|_| s.online);
     let words = match (ready, kept) {
+        _ if s.upd.checking.contains(PLUGINS) => t!("store-upd-status-checking").to_string(),
+        _ if failed.is_some() => t!("store-upd-status-failed", why = failed.map_or("", |w| w.as_str())),
         (0, 0) if unchecked(s) => t!("store-upd-not-looked").to_string(),
-        (0, 0) => t!("store-upd-plugins-current").to_string(),
+        (0, 0) => t!("store-upd-up-to-date").to_string(),
         (0, n) => t!("store-upd-plugins-held", n = n),
         (n, _) => t!("store-upd-sentence", text = with_held(t!("store-upd-plugins-have", n = n), kept)),
     };
-    let d = if ready > 0 { Dot::Waiting } else if kept > 0 || unchecked(s) { Dot::Quiet } else { Dot::UpToDate };
+    let d = if s.upd.checking.contains(PLUGINS) { Dot::Checking } else if failed.is_some() { Dot::Failed } else if ready > 0 { Dot::Waiting } else if kept > 0 || unchecked(s) { Dot::Quiet } else { Dot::UpToDate };
     let mut items = vec![dot_line(s, d, words)];
     for (mine, offer) in waiting {
         let key = format!("pl:{}", mine.id);
@@ -104,7 +102,7 @@ pub(super) fn plugins_card(s: &Store) -> Node<Msg> {
                                 hold: Thing::plugin(&mine.id), called: None };
         items.push(update_line(s, None, mine.name.clone(), detail, kept, String::new(), own));
     }
-    rows_tile("application-x-addon-symbolic", t!("store-upd-card-plugins"), Vec::new(), items, small())
+    rows_tile("application-x-addon-symbolic", t!("store-upd-card-plugins"), checking(s, PLUGINS), items, small())
 }
 
 const DEVICE_ICON: &str = "drive-harddisk-symbolic";
@@ -120,7 +118,6 @@ pub(super) fn held_card(s: &Store) -> Node<Msg> {
     let size = theme::apps_list().row_icon;
     for thing in &s.upd.held_rows {
         let id = thing.id();
-
         let (picture, name, called, have, waits): (Node<Msg>, String, Option<String>, Option<String>, Option<Option<String>>) = match thing.kind() {
             Kind::App => {
                 let picture = s.apps.get(id).map_or_else(|| crate::store::pages::pictures::own_icon(id.to_string(), size), |a| crate::store::pages::pictures::app_icon(a, size));
@@ -135,7 +132,6 @@ pub(super) fn held_card(s: &Store) -> Node<Msg> {
                 (crate::store::pages::pictures::icon(PART_ICON.into(), size), name, Some(called), None, flat.map(|f| Some(f.version.clone())))
             }
             Kind::Firmware => {
-
                 let device = s.firmware.iter().find(|f| f.id == id);
                 let name = device.map_or_else(|| t!("store-upd-device-firmware").to_string(), |f| f.name.clone());
                 let called = device.is_none().then(|| t!("store-upd-device-called", id = id));
@@ -157,6 +153,5 @@ pub(super) fn held_card(s: &Store) -> Node<Msg> {
         let end = vec![hold_button(s, thing, called.as_deref().unwrap_or(&name), &key)];
         items.push(listing::row_of(Some(picture), name, listing::row_line(line), red_words(s, &key).into_iter().collect(), end));
     }
-    items.push(note(release_why()));
     rows_tile(HOLD_ICON, t!("store-upd-card-held"), Vec::new(), items, small())
 }

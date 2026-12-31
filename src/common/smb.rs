@@ -1,8 +1,4 @@
-//! Windows and Samba shares, mounted by the kernel's cifs so every program
-//! can open the files on them. What Files and trindle-admin must agree on:
-//! which names are let through, where a share is mounted and with what
-//! options, how a login travels to the helper, and what the complaints of
-//! mount.cifs and smbclient mean in plain words.
+//! Windows and Samba shares, mounted by the kernel's cifs so every program can open the files on them.
 
 use std::net::IpAddr;
 use std::path::{Path, PathBuf};
@@ -10,15 +6,12 @@ use std::path::{Path, PathBuf};
 use zeroize::Zeroizing;
 
 pub const MEDIA: &str = "/run/media";
-
 pub const KINDS: &[&str] = &["cifs", "smb3"];
-
 pub const NFS_KINDS: &[&str] = &["nfs", "nfs4"];
 const MAX_EXPORT: usize = 255;
 const MAX_SERVER: usize = super::dns::NAME_MOST;
 const MAX_SHARE: usize = 80;
 const MAX_LOGIN: usize = 256;
-
 const MAX_SHOWN_SERVER: usize = 100;
 
 pub fn valid_server(s: &str) -> bool {
@@ -53,7 +46,6 @@ pub fn user_folder(user: &str) -> PathBuf {
 pub fn folder_name(server: &str, share: &str) -> String {
     let server: String = server.chars().take(MAX_SHOWN_SERVER).collect();
     let name = format!("{share} on {server}");
-
     match name.strip_prefix('.') {
         Some(rest) => format!("_{rest}"),
         None => name,
@@ -70,11 +62,44 @@ pub fn in_user_folder(at: &Path, user: &str) -> bool {
     name != "." && name != ".." && !name.contains('/') && at.as_os_str() == user_folder(user).join(name).as_os_str()
 }
 
-pub fn options(uid: u32, gid: u32, ip: Option<IpAddr>, login: Option<&Path>) -> String {
+pub fn own_network(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => v4.is_private() || v4.is_link_local(),
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => own_network(IpAddr::V4(v4)),
+            None => (v6.segments()[0] & 0xfe00) == 0xfc00 || (v6.segments()[0] & 0xffc0) == 0xfe80,
+        },
+    }
+}
+
+pub const TAILSCALE_CARD: &str = "tailscale0";
+
+pub fn tailnet(ip: IpAddr) -> bool {
+    let v4 = match ip {
+        IpAddr::V4(v4) => v4,
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => v4,
+            None => return false,
+        },
+    };
+    v4.octets()[0] == 100 && v4.octets()[1] & 0xc0 == 64
+}
+
+pub const NO_SEAL: &str = "mount error(95)";
+
+pub const UNENCRYPTED: &str = "unencrypted";
+
+pub fn options(uid: u32, gid: u32, ip: Option<&str>, login: Option<&Path>, dfs: bool, seal: bool) -> String {
     let mut o = vec![format!("uid={uid}"), format!("gid={gid}"), "forceuid".into(), "forcegid".into(), "file_mode=0600".into(),
                      "dir_mode=0700".into(), "nosuid".into(), "nodev".into(), "iocharset=utf8".into()];
+    if !dfs {
+        o.push("nodfs".into());
+    }
     match login {
-        Some(file) => o.push(format!("credentials={}", file.display())),
+        Some(file) => {
+            o.extend([format!("credentials={}", file.display()), "sec=ntlmssp".into()]);
+            o.push(if seal { "seal" } else { "sign" }.into());
+        }
         None => o.extend(["guest".to_string(), "username=guest".to_string()]),
     }
     if let Some(ip) = ip {
@@ -105,7 +130,6 @@ pub struct Mounted {
 }
 
 impl Mounted {
-
     #[cfg(test)]
     pub fn name(&self) -> String {
         if self.is_nfs() {
@@ -133,7 +157,6 @@ pub fn mounted(mounts: &str, folder: &Path) -> Vec<Mounted> {
         }
         let source = unescape(source);
         if nfs {
-
             let (server, export) = source.split_once(":/")?;
             if !valid_server(server) {
                 return None;
@@ -164,7 +187,6 @@ fn unescape(field: &str) -> String {
 #[derive(Clone, Default, PartialEq, Eq)]
 pub struct Login {
     pub user: String,
-
     pub domain: String,
     pub password: Zeroizing<String>,
 }
@@ -176,7 +198,6 @@ impl std::fmt::Debug for Login {
 }
 
 impl Login {
-
     #[cfg(test)]
     pub fn typed(user: &str, password: &str) -> Login {
         let user = user.trim();
@@ -195,7 +216,7 @@ impl Login {
         if !name_ok(&self.domain) {
             return Err("That is not a domain a share can take.".into());
         }
-        if self.password.len() > MAX_LOGIN || self.password.chars().any(|c| matches!(c, '\n' | '\r' | '\0')) {
+        if self.password.len() > MAX_LOGIN || self.password.chars().any(char::is_control) {
             return Err("A share's password cannot hold a line break.".into());
         }
         Ok(())
@@ -282,19 +303,46 @@ mod tests {
         let login = Login::typed("WORKGROUP\\jo", "s3cret, pass");
         assert_eq!((login.user.as_str(), login.domain.as_str()), ("jo", "WORKGROUP"));
         let file = Path::new("/run/trindle-admin/cifs-1");
-        let o = options(1000, 1000, Some("192.168.1.20".parse().unwrap()), Some(file));
+        let o = options(1000, 1000, Some("192.168.1.20"), Some(file), true, true);
         assert_eq!(o, "uid=1000,gid=1000,forceuid,forcegid,file_mode=0600,dir_mode=0700,nosuid,nodev,iocharset=utf8,\
-                       credentials=/run/trindle-admin/cifs-1,ip=192.168.1.20");
+                       credentials=/run/trindle-admin/cifs-1,sec=ntlmssp,seal,ip=192.168.1.20");
+        let own = options(1000, 1000, Some("fe80::1%3"), Some(file), false, false);
+        assert!(own.contains(",nodfs,") && own.contains(",sec=ntlmssp,") && !own.contains("seal") && own.contains(",sec=ntlmssp,sign,"), "never unsigned: {own}");
+        assert!(own.ends_with(",ip=fe80::1%3"), "{own}");
+        for o in [&o, &own] {
+            assert!(!o.contains("krb5") && !o.contains("cruid") && !o.contains("multiuser"), "no kept login is sent: {o}");
+        }
         let argv = mount_argv("NAS", "My Photos", Path::new("/run/media/jo/My Photos on NAS"), &o);
         assert_eq!(argv[..4], ["mount.cifs", "//NAS/My Photos", "/run/media/jo/My Photos on NAS", "-o"]);
         for a in &argv {
             assert!(!a.contains("s3cret") && !a.contains("jo\\") && !a.contains("username=jo") && !a.contains("password"), "{a}");
         }
-        let guest = options(1000, 100, None, None);
-        assert!(guest.ends_with(",guest,username=guest") && !guest.contains("credentials"));
+        let guest = options(1000, 100, None, None, true, true);
+        assert!(guest.ends_with(",guest,username=guest") && !guest.contains("credentials") && !guest.contains("sec=") && !guest.contains("seal"));
         let creds = login.credentials();
         assert_eq!(creds.as_str(), "username=jo\npassword=s3cret, pass\ndomain=WORKGROUP\n");
         assert_eq!(tidy_unit(1000), "trindle-shares@1000.service");
+    }
+
+    #[test]
+    fn only_a_network_of_the_persons_own_is_their_own() {
+        for ip in ["192.168.1.20", "10.0.0.2", "172.31.0.1", "169.254.3.4", "fd00::2", "fe80::1", "::ffff:192.168.1.2"] {
+            assert!(own_network(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["8.8.8.8", "100.128.0.1", "172.32.0.1", "127.0.0.1", "::1", "2001:db8::1", "0.0.0.0", "::ffff:8.8.8.8", "224.0.0.1",
+                   "100.64.0.1", "100.127.255.254"] {
+            assert!(!own_network(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["100.64.0.1", "100.127.255.254", "::ffff:100.101.1.1"] {
+            assert!(tailnet(ip.parse().unwrap()), "{ip}");
+        }
+        for ip in ["100.63.255.255", "100.128.0.1", "10.0.0.1", "fd7a:115c:a1e0::1"] {
+            assert!(!tailnet(ip.parse().unwrap()), "{ip}");
+        }
+        for bad in ["pa\x1bss", "pa\tss", "pa\u{7f}ss"] {
+            assert!(Login::typed("jo", bad).check().is_err(), "{bad:?}");
+        }
+        assert!(Login::typed("jo", "s3cret, pass").check().is_ok());
     }
 
     #[test]

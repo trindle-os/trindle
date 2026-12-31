@@ -35,6 +35,12 @@ settings-window-in-folders-name = Mipangilio ya Folders yenyewe
 settings-window-in-folders-keywords =
     folders folda faili meneja wa faili kuanza kidirisha nyumbani karibuni diski usb kijiti kadi sd imechomekwa fungua toa orodha viendelezi majina visanduku vya kuweka alama kuchagua safu ndogo kawaida pana
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub programu vyanzo sakinisha ondoa swichi washa zima steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = Hakuna ukurasa unaolingana. Jaribu neno fupi zaidi, au angalia kwenye Msaada.
 

@@ -1,4 +1,4 @@
-//! How old an app is, as its page and each result say it: when it was last updated, with a warning past six months, and when it was made.
+//! How old an app is, as its page and each result say it.
 
 use crate::toolkit::lang::format::{date, Pattern};
 use crate::toolkit::t;

@@ -8,18 +8,12 @@ greeter-window-title = 로그인
 greeter-welcome-back = 다시 오신 것을 환영해요.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = 환영해요.
-# Under the boxes, while there is nothing else to say.
-greeter-ready = 비밀번호를 입력하고 Enter를 누르세요.
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = 비밀번호를 입력하거나, Enter를 눌러 휴대폰으로 로그인하세요.
-# Under the boxes, before a name is in.
-greeter-ready-name = 이름과 비밀번호를 입력하고 Enter를 누르세요.
 # Red line under the boxes after the phone did not log the person in.
 greeter-phone-failed = 휴대폰으로 로그인하지 못했어요. 비밀번호를 입력하세요.
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = 휴대폰으로 로그인
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = 로그인이 안 되나요? Ctrl+Alt+F2를 눌러 텍스트 로그인을 쓰세요.
+greeter-trouble = 로그인이 안 되면 Ctrl+Alt+F2를 눌러 텍스트 로그인을 쓰세요.
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle이 그래픽 칩을 찾지 못해서, 데스크톱이 빠르게 반응하도록 더 단순한 그래픽을 쓰고 있어요.
 # The main button's name (a round button with an arrow) that logs in.
@@ -29,9 +23,9 @@ greeter-no-match = 이름과 비밀번호가 맞지 않아요.
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = 너무 많이 시도했어요. 1분 기다렸다가 다시 시도하세요.
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = 이 계정은 만료되었어요.
+greeter-pam-account-expired = 계정이 만료되었어요.
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = 이 비밀번호는 만료되었어요. 텍스트 콘솔(Ctrl+Alt+F2)에서 로그인해 바꾸세요.
+greeter-pam-password-expired = 비밀번호가 만료되었어요. 텍스트 콘솔(Ctrl+Alt+F2)에서 로그인해 바꾸세요.
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = 로그인하지 못했어요.
 # Red line under the name box when Enter is pressed with no name.
@@ -77,10 +71,10 @@ greeter-service-no-talk = 로그인 서비스에 연결하지 못했어요.
 # Red line under the boxes when the login service was too slow.
 greeter-service-timeout = 로그인 서비스가 너무 오래 걸렸어요.
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd가 연결을 닫았어요.
+greeter-service-closed = greetd 연결이 닫혔어요.
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = 로그인 서비스가 너무 커서 읽을 수 없는 응답을 보냈어요.
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK이 설정되지 않아서 greetd가 이 로그인 화면을 시작하지 않았어요.
+greeter-service-not-started = GREETD_SOCK이 설정되지 않아서 greetd가 로그인 화면을 시작하지 않았어요.
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = 연결 없음

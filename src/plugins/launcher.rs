@@ -1,4 +1,4 @@
-//! A plugin with a ring entry is a regular app: it has a launcher in the person's applications folder, so it is listed and right-clicked like any other.
+//! A plugin with a ring entry is a regular app.
 
 use std::path::{Path, PathBuf};
 
@@ -46,7 +46,6 @@ fn sync_in(at: &Path, root: &Path, all: &[Plugin]) {
     let _ = std::fs::create_dir_all(at);
     for (name, body) in wanted {
         let path = at.join(&name);
-
         let mine = std::fs::read_to_string(&path).map(|t| (t == body, t.lines().any(|l| l.starts_with(MARK))));
         match mine {
             Ok((true, _)) | Ok((false, false)) => {}
@@ -64,9 +63,7 @@ mod tests {
         std::fs::create_dir_all(app.join("bin")).unwrap();
         std::fs::create_dir_all(app.join("icons")).unwrap();
         std::fs::write(app.join("icons/i.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>").unwrap();
-        std::fs::write(app.join("bin/go"), "#!/bin/sh\n").unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(app.join("bin/go"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(app.join("bin/go"), "#!/bin/sh\n");
         let more = if menu { "Menu=m\n\n[Menu m]\nLabel=Do it\nRun=bin/go\n" } else { "" };
         std::fs::write(app.join("plugin.ini"), format!(
             "[Plugin]\nInterface=1\nId={id}\nName=Thing\nVersion=1\n\n[Ring]\nIcon=icons/i.svg\nLabel=Thing\nRun=bin/go\n{more}")).unwrap();
@@ -92,6 +89,22 @@ mod tests {
         sync_in(&apps, &plugs, &[]);
         assert!(!apps.join("org.example.Scan.desktop").exists(), "removed with the plugin");
         assert!(apps.join("theirs.desktop").exists());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn a_plugin_launcher_never_replaces_another_programs_launcher_of_the_same_name() {
+        let root = std::env::temp_dir().join(format!("trindle-launch-same-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (apps, plugs) = (root.join("applications"), root.join("plugins"));
+        let scan = plugin(&plugs, "org.example.Scan", false);
+        std::fs::create_dir_all(&apps).unwrap();
+        let theirs = "[Desktop Entry]\nName=Their scanner\nExec=their-scan\n";
+        std::fs::write(apps.join("org.example.Scan.desktop"), theirs).unwrap();
+        sync_in(&apps, &plugs, &[scan]);
+        assert_eq!(std::fs::read_to_string(apps.join("org.example.Scan.desktop")).unwrap(), theirs);
+        sync_in(&apps, &plugs, &[]);
+        assert!(apps.join("org.example.Scan.desktop").exists(), "and it is not taken away with the plugin either");
         let _ = std::fs::remove_dir_all(&root);
     }
 }

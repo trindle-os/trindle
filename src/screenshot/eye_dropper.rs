@@ -1,6 +1,4 @@
-//! `trindle-screenshot --eye-dropper`: the Eye dropper, one colour off the
-//! screen for a program that asked the portal for it, as the Eyedropper
-//! Flatpak does.
+//! `trindle-screenshot --eye-dropper`.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -19,26 +17,18 @@ use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel, Window};
 pub const CHOSEN: i32 = 0;
 pub const GAVE_UP: i32 = 1;
 pub const FAILED: i32 = 2;
-
-pub(crate) const ICON_FALLBACK: &str = "color-select-symbolic";
-
+pub(crate) const ICON_FALLBACK: &str = crate::common::icons::EYE_DROPPER_ICON;
 const LOUPE: f32 = 120.0;
 const ZOOM: f32 = 10.0;
 const OFFSET: f32 = 24.0;
-
 pub(super) const PILL_HEIGHT: f32 = 24.0;
-
 const TAP_SLOP: f32 = 12.0;
-
 const TAP_TIME: Duration = Duration::from_millis(300);
-
 const DOUBLE_TIME: Duration = Duration::from_millis(400);
 const TAP_NEAR: f32 = 48.0;
 
 thread_local! {
-
     static LOOK: crate::toolkit::theme::Theme = crate::toolkit::theme::Theme::chosen();
-
     static SHADOWS: crate::toolkit::shadow::Shadows = crate::toolkit::shadow::Shadows::default();
 }
 
@@ -66,7 +56,6 @@ pub fn main() -> i32 {
     };
     let code = Rc::new(Cell::new(GAVE_UP));
     let size = (picture.width as f64, picture.height as f64);
-
     let shown = Rc::new(Cell::new(Rect { x: 0.0, y: 0.0, w: size.0, h: size.1 }));
     let pointer: Rc<Cell<Option<(f32, f32)>>> = Rc::new(Cell::new(None));
     let Some(window) = open_window(&display, still, &picture, &shown, &pointer) else { return FAILED };
@@ -195,7 +184,6 @@ pub(super) fn view(size: &(u32, u32), shown: Rect) -> View {
 fn paint(canvas: &mut PixmapMut, scale: f32, still: &Pixmap, picture: &Picture, shown: Rect, pointer: Option<(f32, f32)>, fonts: &Fonts) {
     let points = ((canvas.width() as f32 / scale) as u32, (canvas.height() as f32 / scale) as u32);
     let view = view(&points, shown);
-
     let k = scale / view.scale() as f32;
     let photo = Transform::from_scale(k, k).pre_translate(-shown.x as f32, -shown.y as f32);
     let good = PixmapPaint { quality: FilterQuality::Bicubic, ..PixmapPaint::default() };
@@ -208,7 +196,6 @@ fn paint(canvas: &mut PixmapMut, scale: f32, still: &Pixmap, picture: &Picture, 
 fn loupe(canvas: &mut PixmapMut, scale: f32, still: &Pixmap, picture: &Picture, view: &View, p: (f32, f32), fonts: &Fonts) {
     let screen = (canvas.width() as f32 / scale, canvas.height() as f32 / scale);
     let r = LOUPE / 2.0;
-
     let mut c = (p.0 + OFFSET + r, p.1 + OFFSET + r);
     if c.0 + r + 40.0 > screen.0 {
         c.0 = p.0 - OFFSET - r;
@@ -228,12 +215,10 @@ fn loupe(canvas: &mut PixmapMut, scale: f32, still: &Pixmap, picture: &Picture, 
 
     let Some(circle) = PathBuilder::from_circle(c.0, c.1, r) else { return };
     let Some(mut clip) = Mask::new(canvas.width(), canvas.height()) else { return };
-
     float_shadow(canvas, scale, (c.0 - r, c.1 - r, LOUPE, LOUPE), r, crate::toolkit::theme::sheet().label_shadow);
     let (dark, light) = LOOK.with(|t| (t.bg, t.fg));
     clip.fill_path(&circle, FillRule::Winding, true, to_px);
     canvas.fill_path(&circle, &paint(dark), FillRule::Winding, to_px, Some(&clip));
-
     let zoom = to_px.pre_translate(c.0 - (px + 0.5) * ZOOM, c.1 - (py + 0.5) * ZOOM).pre_scale(ZOOM, ZOOM);
     let sharp = PixmapPaint { quality: FilterQuality::Nearest, ..PixmapPaint::default() };
     canvas.draw_pixmap(0, 0, still.as_ref(), &sharp, zoom, Some(&clip));
@@ -241,7 +226,6 @@ fn loupe(canvas: &mut PixmapMut, scale: f32, still: &Pixmap, picture: &Picture, 
     let half = ZOOM / 2.0;
     if let Some(square) = Box::from_xywh(c.0 - half, c.1 - half, ZOOM, ZOOM).map(PathBuilder::from_rect) {
         let line = |width: f32| Stroke { width, ..Stroke::default() };
-
         canvas.stroke_path(&square, &paint(dark), &line(2.0), to_px, None);
         canvas.stroke_path(&square, &paint(light), &line(1.0), to_px, None);
     }
@@ -288,9 +272,7 @@ pub fn parse_colour(text: &str) -> Option<(f64, f64, f64)> {
 
 #[derive(Default)]
 struct Finger {
-
     down: Option<(i32, (f32, f32), (f32, f32), Instant, bool)>,
-
     tapped: Option<(Instant, (f32, f32))>,
 }
 
@@ -307,7 +289,6 @@ impl Finger {
             if (at.0 - start.0).hypot(at.1 - start.1) < TAP_SLOP {
                 return None;
             }
-
             *past = true;
             *last = at;
             return None;
@@ -339,7 +320,7 @@ mod tests {
 
     #[test]
     fn a_finger_moves_the_cross_by_its_own_movement_and_a_double_tap_takes_it() {
-        let t0 = Instant::now();
+        let t0 = crate::common::test_clock::origin();
         let ms = |n: u64| t0 + Duration::from_millis(n);
         let mut f = Finger::default();
         f.down(1, (500.0, 500.0), t0);
@@ -379,7 +360,6 @@ mod tests {
 
     #[test]
     fn a_pixel_reads_straight_and_off_the_edge_is_none() {
-
         let data = vec![0x12, 0x34, 0x56, 0xFF, 0x80, 0x80, 0x80, 0x80];
         let p = Picture { width: 2, height: 1, stride: 8, data };
         assert_eq!(p.rgba_at(0, 0), Some([0x12, 0x34, 0x56, 0xFF]));

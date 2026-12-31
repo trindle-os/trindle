@@ -5,7 +5,6 @@
 keyring-title-start = کی رنگ شروع کریں
 
 # Window title when the keyring is there and needs its password to open.
-# SAFETY: needs a human review before it ships
 keyring-title-unlock = کی رنگ کھولیں
 
 # Heading over the password box, and the tip shown in the box while it is empty.
@@ -20,46 +19,36 @@ keyring-unlock = کھولیں
 # SAFETY: needs a human review before it ships
 keyring-cancel = منسوخ کریں
 
-# Shown under the password box when Unlock is pressed with the box empty.
-# SAFETY: needs a human review before it ships
-keyring-type-first = پہلے پاس ورڈ لکھیں
 
 # Shown under the password box while the password is being checked.
 keyring-checking = جانچ ہو رہی ہے…
 
 # Under the title when no keyring exists yet and a program wants to keep a password.
-# SAFETY: needs a human review before it ships
-keyring-why-none = ایک پروگرام پاس ورڈ محفوظ رکھنا چاہتا ہے۔ کی رنگ شروع کرنے کے لیے اپنا لاگ ان پاس ورڈ لکھیں؛ اس کے بعد یہ لاگ ان کرتے وقت خود کھل جائے گی۔
+keyring-why-none = ایک پروگرام پاس ورڈ محفوظ رکھنا چاہتا ہے۔ کی رنگ شروع کرنے کے لیے لاگ ان پاس ورڈ لکھیں۔ اس کے بعد یہ لاگ ان پر خود کھل جاتی ہے۔
 
 # Under the title when the keyring was made with a different password from the login one.
-# SAFETY: needs a human review before it ships
-keyring-why-old = آپ کا لاگ ان پاس ورڈ وہ نہیں ہے جس سے یہ کی رنگ بنائی گئی تھی۔ پرانا پاس ورڈ ایک بار لکھیں؛ اس کے بعد یہ لاگ ان پر خود کھل جائے گی۔
+keyring-why-old = لاگ ان پاس ورڈ وہ نہیں جس سے کی رنگ بنائی گئی تھی۔ پرانا پاس ورڈ ایک بار لکھیں۔ اس کے بعد کی رنگ لاگ ان پر خود کھل جاتی ہے۔
 
 # Under the title when no password was typed at log in, for example with a fingerprint or automatic log in.
-# SAFETY: needs a human review before it ships
-keyring-why-no-login = لاگ ان کے وقت کوئی پاس ورڈ نہیں لکھا گیا (فنگر پرنٹ یا خودکار لاگ ان)، اس لیے کی رنگ خود نہیں کھل سکی۔ اپنا لاگ ان پاس ورڈ لکھیں۔
+keyring-why-no-login = لاگ ان کے وقت کوئی پاس ورڈ نہیں لکھا گیا (فنگر پرنٹ یا خودکار لاگ ان)، اس لیے کی رنگ خود نہیں کھل سکی۔ لاگ ان پاس ورڈ لکھیں۔
 
 # Under the title when a program asks for a saved password and the keyring is shut.
-# SAFETY: needs a human review before it ships
-keyring-why-wanted = ایک پروگرام کو محفوظ شدہ پاس ورڈ چاہیے۔ کی رنگ کھولنے کے لیے اپنا لاگ ان پاس ورڈ لکھیں۔
+keyring-why-wanted = ایک پروگرام کو محفوظ شدہ پاس ورڈ چاہیے۔ کی رنگ کھولنے کے لیے لاگ ان پاس ورڈ لکھیں۔
 
 # Shown under the box when the keyring has stopped before it could check the password.
 keyring-stopped = کی رنگ رک گئی ہے
 
 # Shown under the box when the password does not open the keyring.
-# SAFETY: needs a human review before it ships
-keyring-not-the-keyring-password = یہ کی رنگ کا پاس ورڈ نہیں ہے
+keyring-not-the-keyring-password = کی رنگ کا پاس ورڈ غلط ہے
 
 # Shown under the box when the keyring file is damaged and has been left as it is.
 keyring-damaged-left = کی رنگ کی فائل خراب ہے، اس لیے Trindle نے اسے نہیں بدلا
 
 # Shown under the box when the password is not the person's login password.
-# SAFETY: needs a human review before it ships
-keyring-not-login-password = یہ آپ کا لاگ ان پاس ورڈ نہیں ہے
+keyring-not-login-password = لاگ ان پاس ورڈ غلط ہے
 
 # Shown in Settings when the password typed there is not the person's password.
-# SAFETY: needs a human review before it ships
-keyring-not-your-password = یہ آپ کا پاس ورڈ نہیں ہے۔
+keyring-not-your-password = پاس ورڈ غلط ہے۔
 
 # Shown in Settings when the old keyring is still running after its time to stop has run out.
 keyring-would-not-stop = پرانی کی رنگ بند نہیں ہوئی۔
@@ -70,7 +59,7 @@ keyring-error-locked = کی رنگ مقفل ہے
 
 # Said when the password given does not open the keyring.
 # SAFETY: needs a human review before it ships
-keyring-error-wrong-password = یہ پاس ورڈ کی رنگ نہیں کھولتا
+keyring-error-wrong-password = کی رنگ کا پاس ورڈ درست نہیں ہے
 
 # Said when the collection or item asked for is not there.
 keyring-error-no-such = وہ آئٹم موجود نہیں
@@ -89,4 +78,23 @@ keyring-starting = کی رنگ شروع ہو رہی ہے۔ دوبارہ کوشش
 keyring-named-itself = ایک پروگرام جو خود کو { $name } کہتا ہے
 
 # Said to a program that gave a password with letters the keyring can't read, so no keyring is made with it.
-keyring-password-unreadable = اس پاس ورڈ میں ایسے حروف ہیں جو کی رنگ نہیں پڑھ سکتی
+keyring-password-unreadable = کی رنگ اس پاس ورڈ کے کچھ حروف استعمال نہیں کر سکتی۔
+
+# Said when the keyring file was made by a newer Trindle, which this one leaves as it is.
+keyring-error-newer = کی رنگ Trindle کے نئے ورژن نے بنائی ہے، اس لیے اسے بدلا نہیں گیا
+
+# Said when the keyring could not be written because the disk is full.
+keyring-error-full = ڈسک بھر گئی ہے، اس لیے کی رنگ نہیں بدلی گئی
+
+# Said when the keyring could not be written because the home folder is read-only.
+keyring-error-read-only = ہوم فولڈر میں لکھا نہیں جا سکتا، اس لیے کی رنگ نہیں بدلی گئی
+
+# Said when the keyring written did not read back whole, so the old one was kept.
+keyring-error-not-written = کی رنگ لکھی نہیں جا سکی، اس لیے وہ پہلے جیسی ہے
+# Said when the keyring's place has no folder to keep it in, so it wasn't written.
+keyring-error-no-folder = کی رنگ کو رکھنے کے لیے کوئی فولڈر نہیں ہے
+# Said when the keyring could not be locked up for writing, so it wasn't changed.
+keyring-error-not-sealed = کی رنگ کو مقفل نہیں کیا جا سکا، اس لیے وہ پہلے جیسی ہے
+
+# Said when another program was writing the keyring for too long.
+keyring-error-busy = کوئی اور پروگرام کی رنگ لکھ رہا ہے۔ دوبارہ کوشش کریں۔

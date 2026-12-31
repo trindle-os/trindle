@@ -50,13 +50,13 @@ text-go-to-line-key = انتقل إلى سطر (Ctrl+G)
 text-finished-key = معاينة (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = تصدير كصفحة ويب
+text-export-html = تصدير صفحة ويب
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = تصدير بصيغة PDF
+text-export-pdf = تصدير PDF
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = التفاف الأسطر الطويلة
+text-wrap = التفاف الأسطر
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = أرقام الأسطر
@@ -74,7 +74,7 @@ text-close-bar = إغلاق الشريط
 text-finished-look = معاينة
 
 # Menu item that copies everything in the text.
-text-copy-all = نسخ كل النص
+text-copy-all = نسخ الكل
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = قص
@@ -135,7 +135,7 @@ text-windows-endings = نهايات أسطر Windows
 text-encoding = الترميز: { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = ليس لهذا النص ملف بعد.
+text-no-file = لا ملف بعد
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = بحث
@@ -159,13 +159,13 @@ text-replace-with = استبدال بـ
 text-replace = استبدال
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = استبدال الكلمة التي وُجدت
+text-replace-spoken = استبدال المطابقة
 
 # Button on the replace bar that replaces every word found.
 text-replace-all = استبدال الكل
 
 # The words a screen reader gives the Replace all button.
-text-replace-all-spoken = استبدال كل كلمة وُجدت
+text-replace-all-spoken = استبدال كل المطابقات
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = لا نتائج
@@ -187,7 +187,7 @@ text-replaced = { $n ->
     }
 
 # Words on the go to line bar when the number typed is not a line number.
-text-type-line = اكتب رقم سطر
+text-type-line = أدخل رقم سطر
 
 # Placeholder of the go to line box: the range of lines that can be typed. $lines is the number of lines.
 text-goto-placeholder = من 1 إلى { $lines }
@@ -205,29 +205,28 @@ text-go-to-line = انتقل إلى سطر
 text-back = العودة إلى النص
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = أُضيفت إلى كلماتك
+text-spell-added = أُضيفت إلى القاموس
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = ليست في القاموس، ولا توجد اقتراحات
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = ليست في القاموس. هل تقصد إحدى هذه؟
+text-spell-offers = ليست في القاموس
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = استخدم هذا الإملاء
+text-use-spelling = استخدم الاقتراح
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = أضف إلى كلماتي
+text-add-word = أضف إلى القاموس
 
 # Heading over the list of suggested spellings.
 text-suggestions = إملاءات مقترحة
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = تظهر هنا الملفات التي تفتحها أو تحفظها.
+text-files-here = لم تُفتح أو تُحفظ ملفات بعد
 
 # Button that clears the list of recent files.
-# SAFETY: needs a human review before it ships
-text-clear-list = امسح القائمة
+text-clear-list = إزالة الكل
 
 # Heading of the Text settings page.
 text-settings-title = إعدادات النص
@@ -236,16 +235,13 @@ text-settings-title = إعدادات النص
 text-starting = البدء
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = عند فتح النص
+text-when-opens = عند الفتح
 
 # First choice: Text opens the files it had open last time.
-text-reopen = أعد فتح الملفات السابقة
+text-reopen = أعد فتح الملفات
 
 # Second choice: Text opens with an empty page.
 text-start-blank = ابدأ من جديد
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = يبقى عملك غير المحفوظ ويُسترجع أيًّا كان الخيار الذي تختاره.
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = مظهر النص
@@ -260,7 +256,7 @@ text-text-size = حجم النص
 text-spelling = الإملاء
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = لا توجد قواميس Hunspell مثبّتة.
+text-no-hunspell = لا قواميس Hunspell مثبّتة
 
 # Label of the list of spelling languages.
 text-language = اللغة
@@ -278,19 +274,16 @@ text-font = الخط
 text-own-font = خط Trindle الخاص
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = اقرأ الملف بوصفه
+text-read-as = القراءة بترميز
 
 # Heading over the encodings a file is saved in.
 text-save-in = احفظ بترميز
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = سيستخدم الملف هذا الترميز في المرة القادمة التي تحفظه فيها.
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-text-changes-not-saved = في { $name } تغييرات غير محفوظة.
+text-changes-not-saved = تغييرات غير محفوظة في { $name }
 
 # Words saying the text has changes and no file yet.
-text-not-saved = هذا النص غير محفوظ في ملف.
+text-not-saved = غير محفوظ في ملف
 
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 text-save-named = هل تحفظ { $name }؟
@@ -298,12 +291,12 @@ text-save-named = هل تحفظ { $name }؟
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-        [one] علامة تبويب أخرى للحفظ.
-        [two] علامتا تبويب أخريان للحفظ.
-        [few] { $left } علامات تبويب أخرى للحفظ.
-        [many] { $left } علامة تبويب أخرى للحفظ.
-        [zero] { $left } علامة تبويب أخرى للحفظ.
-       *[other] { $left } علامة تبويب أخرى للحفظ.
+        [zero] { $left } علامة تبويب أخرى للحفظ
+        [one] علامة تبويب أخرى للحفظ
+        [two] علامتا تبويب أخريان للحفظ
+        [few] { $left } علامات تبويب أخرى للحفظ
+        [many] { $left } علامة تبويب أخرى للحفظ
+       *[other] { $left } علامة تبويب أخرى للحفظ
     }
 
 # Button in the question before closing that closes the tab without saving it.
@@ -311,7 +304,7 @@ text-more-after =
 text-close-no-save = إغلاق دون حفظ
 
 # Button in the question before closing that keeps the tab open.
-text-keep-open = أبقِه مفتوحًا
+text-keep-open = إلغاء
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -320,7 +313,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } مجلد.
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } أكبر من أن يُفتح هنا.
+text-too-big = { $name } أكبر من أن يُفتح.
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = تعذّر على Trindle فتح { $name }: { $reason }
@@ -335,16 +328,16 @@ text-cannot-save = تعذّر على Trindle حفظ { $name }: { $reason }
 text-cannot-read = تعذّرت قراءة { $name }: { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = تعذّر على Trindle حفظ عملك في { $folder }: { $reason }
+text-work-not-kept = تعذّر على Trindle حفظ العمل في { $folder }: { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = تعذّر حفظ الإعدادات: { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = تعذّر على Trindle إضافة { $word } إلى قاموسك: { $reason }
+text-word-not-added = تعذّر على Trindle إضافة { $word } إلى القاموس: { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = تعذّر على Trindle مسح القائمة: { $reason }
+text-list-not-cleared = تعذّر على Trindle إزالة القائمة: { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = تعذّر فتح منتقي الملفات.
@@ -382,10 +375,8 @@ text-untitled-file = بلا عنوان.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = تغيّر هذا الملف منذ فتحته.
+text-changed-elsewhere = تغيّر الملف بعد فتحه.
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = احفظ على أي حال
@@ -393,4 +384,7 @@ text-save-anyway = احفظ على أي حال
 # Button beside that line: read the file again from disk and drop the unsaved changes here.
 text-reload = إعادة التحميل
 
-text-link-not-opened = لا تُفتح من هنا إلا عناوين الويب.
+# Shown when a link in the finished look is pressed and is not a web address, or no browser started.
+text-link-not-opened = لا يمكن فتح إلا عناوين الويب.
+text-too-many = الحد الأقصى للمستندات المفتوحة في آن واحد: { $most }.
+text-not-opened = ملفات كثيرة جداً في آن واحد. عدد الملفات التي لم تُفتح: { $count }.

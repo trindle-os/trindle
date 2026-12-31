@@ -1,10 +1,4 @@
-//! The files a plugin allowed "copied" may be given: exactly the ones the
-//! person has just copied, found by Trindle itself and never named by the
-//! plugin. This file is the judging: which addresses count, which paths may
-//! be opened, how a folder is walked and how often and how long after a
-//! copy a plugin may ask. The socket that carries the answer is in
-//! src/store/copied_guard.rs. Every limit here is one constant, tried by the
-//! tests.
+//! The files a plugin allowed "copied" may be given.
 
 use std::ffi::{CStr, CString, OsStr, OsString};
 use std::io;
@@ -14,17 +8,11 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 pub const MAX_ENTRIES: usize = 5000;
-
 pub const MAX_DEPTH: usize = 16;
-
 pub const MAX_BYTES: u64 = 64 << 30;
-
 pub const GAP: Duration = Duration::from_secs(2);
-
 pub const RECENT: Duration = Duration::from_secs(120);
-
 pub const LIST_MAX: u64 = 1 << 20;
-
 pub const URI_MAX: usize = 4096;
 pub const REL_MAX: usize = 1024;
 pub const NAME_MAX: usize = 255;
@@ -110,7 +98,6 @@ fn percent_decode(s: &str) -> Result<Vec<u8>, &'static str> {
 }
 
 pub struct Roots {
-
     places: Vec<(PathBuf, PathBuf)>,
     home: PathBuf,
 }
@@ -152,7 +139,6 @@ impl Roots {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Top {
-
     pub name: String,
     pub root: PathBuf,
     pub rest: Vec<OsString>,
@@ -161,9 +147,7 @@ pub struct Top {
 #[derive(Debug, Default, PartialEq)]
 pub struct Plan {
     pub tops: Vec<Top>,
-
     pub refused: usize,
-
     pub cut: bool,
 }
 
@@ -177,7 +161,6 @@ pub fn plan(clip: &[(String, Vec<u8>)], roots: &Roots) -> Plan {
     };
     let mut lines = text.lines();
     if *kind == KINDS[0] {
-
         match lines.next().map(str::trim) {
             Some("cut") => plan.cut = true,
             Some("copy") => {}
@@ -219,9 +202,7 @@ fn unique(base: &str, taken: &[Top]) -> String {
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Stop {
-
     TooBig,
-
     Gone,
 }
 
@@ -230,7 +211,6 @@ pub struct Tally {
     pub files: usize,
     pub dirs: usize,
     pub bytes: u64,
-
     pub skipped: usize,
 }
 
@@ -248,14 +228,14 @@ fn owned(fd: RawFd) -> io::Result<OwnedFd> {
         return Err(io::Error::last_os_error());
     }
     // SAFETY: the call that made this number has just returned it as a new
-
+    // descriptor that nothing else owns.
     Ok(unsafe { OwnedFd::from_raw_fd(fd) })
 }
 
 fn open_at(dir: RawFd, name: &OsStr, flags: i32) -> io::Result<OwnedFd> {
     let c = cstr(name)?;
     // SAFETY: `c` is a NUL-terminated string that lives through the call and
-
+    // `dir` is a descriptor the caller holds open.
     owned(unsafe { libc::openat(dir, c.as_ptr(), flags | libc::O_CLOEXEC | libc::O_NOFOLLOW | libc::O_NOCTTY) })
 }
 
@@ -264,7 +244,6 @@ fn open_folder_at(dir: RawFd, name: &OsStr) -> io::Result<OwnedFd> {
 }
 
 fn open_file_at(dir: RawFd, name: &OsStr) -> io::Result<OwnedFd> {
-
     open_at(dir, name, libc::O_RDONLY | libc::O_NONBLOCK)
 }
 
@@ -272,7 +251,7 @@ fn stat_at(dir: RawFd, name: &OsStr) -> io::Result<libc::stat> {
     let c = cstr(name)?;
     let mut st = std::mem::MaybeUninit::<libc::stat>::zeroed();
     // SAFETY: `c` is a NUL-terminated string that lives through the call,
-
+    // `st` has room for one stat and `dir` is held open by the caller.
     let r = unsafe { libc::fstatat(dir, c.as_ptr(), st.as_mut_ptr(), libc::AT_SYMLINK_NOFOLLOW) };
     if r != 0 {
         return Err(io::Error::last_os_error());
@@ -298,7 +277,7 @@ fn names_in(fd: &OwnedFd, limit: usize) -> io::Result<Vec<OsString>> {
         return Err(io::Error::last_os_error());
     }
     // SAFETY: `copy` is a folder descriptor made just above; on success the
-
+    // stream owns it and closedir below closes it.
     let dir = unsafe { libc::fdopendir(copy) };
     if dir.is_null() {
         let e = io::Error::last_os_error();
@@ -316,7 +295,7 @@ fn names_in(fd: &OwnedFd, limit: usize) -> io::Result<Vec<OsString>> {
             break;
         }
         // SAFETY: a non-null entry's d_name is a NUL-terminated string that
-
+        // stays valid until the next readdir; it is copied out at once.
         let name = unsafe { CStr::from_ptr((*e).d_name.as_ptr()) }.to_bytes();
         if name == b"." || name == b".." {
             continue;
@@ -380,7 +359,6 @@ impl Walk<'_> {
             self.skip();
             return Ok(());
         };
-
         let Ok(now) = fstat(fd.as_raw_fd()) else {
             self.skip();
             return Ok(());
@@ -425,7 +403,6 @@ impl Walk<'_> {
                     self.entry(fd.as_raw_fd(), &n, child, depth + 1, Some(now.st_dev))?;
                 }
                 None => {
-
                     self.entries += 1;
                     if self.entries > self.limits.entries {
                         return Err(Stop::TooBig);
@@ -544,27 +521,21 @@ mod tests {
     #[test]
     fn hostile_addresses_are_refused() {
         let refused = [
-
             "http://example.com/a", "ftp:///a", "/home/a/b", "home/a", "file:home/a", "file:/home/a", "",
             "file://host/home/a", "file://192.168.1.2/share/a", "file://localhost.evil/home/a", "file://",
             "file:///home/a?x=1", "file:///home/a#frag",
-
             "file:///home/a/../b", "file:///home/a/%2e%2e/b", "file:///home/a/%2E%2e/b", "file:///home/a/./b",
             "file:///home/a/%2e/b", "file:///home/a/..", "file:///../etc/passwd", "file:///home/a/%2e%2E",
             "file:///home/a/..%2fb", "file:///home/a%2f..%2fb",
-
             "file:///", "file:////", "file:///home//a", "file:///home/a//", "file:///%2f",
-
             "file:///home/a/b%00c", "file:///home/a/b%0Ac", "file:///home/a/b%0d%0ac", "file:///home/a/b%09c",
             "file:///home/a/b%1bc", "file:///home/a/b%7fc", "file:///home/a/b\nc", "file:///home/a/b\tc",
             "file:///home/a/b%c2%85c", "file:///home/a/b%e2%80%a8c",
-
             "file:///home/a/%ff%fe", "file:///home/a/%c3", "file:///home/a/%", "file:///home/a/%g0", "file:///home/a/%0",
         ];
         for r in refused {
             assert!(uri_path(r).is_err(), "{r:?} was taken as {:?}", uri_path(r));
         }
-
         assert!(uri_path(&format!("file:///{}", "a/".repeat(3000))).is_err());
         assert!(uri_path(&format!("file:///home/{}", "a".repeat(256))).is_err());
         assert!(uri_path(&format!("file:///home/{}", "%41".repeat(2000))).is_err());
@@ -583,7 +554,6 @@ mod tests {
         assert!(ok(media.join("disk/a.txt")).is_ok());
         let (root, parts) = ok(home.join("Documents/a.txt")).unwrap();
         assert_eq!((root, parts), (home.clone(), vec![OsString::from("Documents"), OsString::from("a.txt")]));
-
         assert_eq!(ok(home.join(".ssh/id_ed25519")), Err("a hidden file or folder"));
         assert_eq!(ok(home.join("Documents/.hidden")), Err("a hidden file or folder"));
         assert_eq!(ok(home.join(".local/share/trindle/plugins")), Err("a hidden file or folder"));
@@ -592,7 +562,6 @@ mod tests {
         for p in ["/etc/shadow", "/proc/self/environ", "/dev/mem", "/sys/kernel", "/usr/bin/sudo", "/root/x", "/tmp/x"] {
             assert_eq!(ok(PathBuf::from(p)), Err("outside your own folders"), "{p}");
         }
-
         std::fs::create_dir_all(media.join("home/me")).unwrap();
         let inner = Roots::new(&media.join("home/me"), &[&media]);
         assert_eq!(inner.locate(&media.join("home/me")), Err("it holds the home folder"));
@@ -610,7 +579,6 @@ mod tests {
         symlink(&real, &link).unwrap();
         std::fs::write(real.join("a.txt"), b"x").unwrap();
         let roots = Roots::new(&link, &[]);
-
         for p in [link.join("a.txt"), real.join("a.txt")] {
             let (root, parts) = roots.locate(&p).unwrap();
             assert_eq!(root, real);
@@ -636,23 +604,19 @@ mod tests {
         assert_eq!((p.refused, p.cut), (2, false));
         let cut = plan(&clip(KINDS[0], &format!("cut\n{}", uri(&home.join("a.txt")))), &roots);
         assert!(cut.cut && cut.tops.len() == 1);
-
         let list = plan(&clip(KINDS[1], &format!("# a note\r\n{}\r\n\r\n", uri(&home.join("a.txt")))), &roots);
         assert_eq!((list.tops.len(), list.refused), (1, 0));
-
         assert!(plan(&clip(KINDS[0], &uri(&home.join("a.txt"))), &roots).tops.is_empty());
         assert!(plan(&clip("text/plain", &uri(&home.join("a.txt"))), &roots).tops.is_empty());
         assert!(plan(&[], &roots).tops.is_empty());
-
         let bad = vec![(KINDS[1].to_string(), vec![0xff, 0xfe, b'\n'])];
         assert_eq!(plan(&bad, &roots), Plan { tops: vec![], refused: 1, cut: false });
-
         std::fs::create_dir_all(home.join("B")).unwrap();
         std::fs::write(home.join("B/a.txt"), b"y").unwrap();
         let twice = format!("{}\n{}\n{}", uri(&home.join("a.txt")), uri(&home.join("a.txt")), uri(&home.join("B/a.txt")));
         let p = plan(&clip(KINDS[1], &twice), &roots);
         assert_eq!(p.tops.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["a.txt", "a.txt (2)"]);
-
+        // Thousands of lines are read to a limit.
         let many: String = (0..MAX_ENTRIES + 50).fold(String::new(), |mut s, i| { let _ = writeln!(s, "{}", uri(&home.join(format!("n{i}")))); s });
         let p = plan(&clip(KINDS[1], &many), &roots);
         assert_eq!(p.tops.len(), MAX_ENTRIES);
@@ -694,7 +658,6 @@ mod tests {
         std::fs::write(outside.join("secret"), b"top secret").unwrap();
         std::fs::create_dir_all(home.join("Folder")).unwrap();
         std::fs::write(home.join("Folder/real"), b"ok").unwrap();
-
         symlink(outside.join("secret"), home.join("Folder/to-file")).unwrap();
         symlink(&outside, home.join("Folder/to-dir")).unwrap();
         symlink(&home, home.join("Folder/loop")).unwrap();
@@ -702,17 +665,14 @@ mod tests {
         symlink("/etc/shadow", home.join("link.txt")).unwrap();
         symlink(&outside, home.join("Link")).unwrap();
         let roots = roots_for(&home);
-
         let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join("Folder"))), &roots), &Limits::default());
         assert_eq!(all.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(), ["Folder", "Folder/real"]);
         assert_eq!(t.unwrap().skipped, 4);
-
         for p in ["link.txt", "Link"] {
             let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join(p))), &roots), &Limits::default());
             assert!(all.is_empty(), "{p}: {all:?}");
             assert_eq!(t.unwrap().skipped, 1);
         }
-
         let through = plan(&clip(KINDS[1], &uri(&home.join("Link/secret"))), &roots);
         let (t, all) = found(&through, &Limits::default());
         assert!(all.is_empty());
@@ -734,11 +694,9 @@ mod tests {
         let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join("Folder"))), &roots), &Limits::default());
         assert_eq!(all.iter().map(|(r, _)| r.as_str()).collect::<Vec<_>>(), ["Folder", "Folder/real"]);
         assert_eq!(t.unwrap().skipped, 2);
-
         let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join("Folder/pipe"))), &roots), &Limits::default());
         assert!(all.is_empty());
         assert_eq!(t.unwrap().skipped, 1);
-
         let p = Plan { tops: vec![Top { name: "null".into(), root: PathBuf::from("/dev"), rest: vec!["null".into()] }], ..Plan::default() };
         let (t, all) = found(&p, &Limits::default());
         assert!(all.is_empty());
@@ -758,20 +716,16 @@ mod tests {
             std::fs::write(home.join(format!("Wide/f{i:02}")), vec![b'x'; 100]).unwrap();
         }
         let roots = roots_for(&home);
-
         let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join("Deep"))), &roots), &Limits::default());
         let t = t.unwrap();
         assert_eq!(all.len(), 1 + MAX_DEPTH, "{all:?}");
         assert!(all.iter().all(|(_, size)| size.is_none()), "no file is as deep as the twentieth folder");
         assert_eq!(t.skipped, 1);
-
         let wide = plan(&clip(KINDS[1], &uri(&home.join("Wide"))), &roots);
         assert!(found(&wide, &Limits { entries: 31, ..Limits::default() }).0.is_ok());
         assert_eq!(found(&wide, &Limits { entries: 30, ..Limits::default() }).0.unwrap_err(), Stop::TooBig);
-
         assert!(found(&wide, &Limits { bytes: 3000, ..Limits::default() }).0.is_ok());
         assert_eq!(found(&wide, &Limits { bytes: 2999, ..Limits::default() }).0.unwrap_err(), Stop::TooBig);
-
         let d = Limits::default();
         assert_eq!((d.entries, d.depth, d.bytes), (5000, 16, 64 * 1024 * 1024 * 1024));
         let _ = std::fs::remove_dir_all(&home);
@@ -829,7 +783,6 @@ mod tests {
         std::fs::set_permissions(home.join("locked"), std::fs::Permissions::from_mode(0o000)).unwrap();
         let roots = roots_for(&home);
         let (t, all) = found(&plan(&clip(KINDS[1], &uri(&home.join("locked"))), &roots), &Limits::default());
-
         // SAFETY: geteuid only reads this process's own user number.
         if unsafe { libc::geteuid() } != 0 {
             assert!(all.is_empty());
@@ -840,15 +793,13 @@ mod tests {
 
     #[test]
     fn the_rate_limit_and_the_recent_copy_window() {
-        let t0 = Instant::now();
+        let t0 = crate::common::test_clock::origin();
         let mut gate = Gate::new();
         let copied = t0;
         assert_eq!(gate.admit(t0 + Duration::from_millis(500), Some(copied)), Ok(()));
-
         assert_eq!(gate.admit(t0 + Duration::from_millis(1500), Some(copied)), Err("slow_down"));
         assert_eq!(gate.admit(t0 + Duration::from_millis(2400), Some(copied)), Err("slow_down"));
         assert_eq!(gate.admit(t0 + Duration::from_millis(2500), Some(copied)), Ok(()));
-
         let mut let_in = 0;
         let mut gate = Gate::new();
         for ms in (0..20_000).step_by(100) {
@@ -857,16 +808,13 @@ mod tests {
             }
         }
         assert_eq!(let_in, 10);
-
         let mut gate = Gate::new();
         assert_eq!(gate.admit(copied + Duration::from_secs(120), Some(copied)), Ok(()));
         let mut gate = Gate::new();
         assert_eq!(gate.admit(copied + Duration::from_millis(120_001), Some(copied)), Err("too_old"));
-
         let mut gate = Gate::new();
         assert_eq!(gate.admit(copied + Duration::from_secs(500), Some(copied + Duration::from_secs(450))), Ok(()));
         assert_eq!(Gate::new().admit(copied, None), Err("too_old"));
-
         assert_eq!(Gate::new().admit(copied, Some(copied + Duration::from_secs(5))), Ok(()));
     }
 }

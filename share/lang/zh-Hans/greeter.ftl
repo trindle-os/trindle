@@ -10,27 +10,14 @@ greeter-welcome-back = 欢迎回来。
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = 欢迎。
 
-# SAFETY: needs a human review before it ships
-# Under the boxes, while there is nothing else to say.
-greeter-ready = 输入你的密码，然后按 Enter。
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = 输入你的密码，或按 Enter 使用你的手机。
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, before a name is in.
-greeter-ready-name = 输入你的名字和密码，然后按 Enter。
-
-# SAFETY: needs a human review before it ships
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = 你的手机没有让你登录。请输入你的密码。
+greeter-phone-failed = 无法用手机登录。请输入密码。
 
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = 用手机登录
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = 登录有困难？按 Ctrl+Alt+F2 进入文字登录。
+greeter-trouble = 如果登录失败，请按 Ctrl+Alt+F2 进入文字登录。
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle 找不到图形芯片，所以使用更简单的图形，让桌面保持流畅。
@@ -39,30 +26,27 @@ greeter-no-chip = Trindle 找不到图形芯片，所以使用更简单的图形
 # The main button's name (a round button with an arrow) that logs in.
 greeter-sign-in = 登录
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-greeter-no-match = 该名字和密码不匹配。
+greeter-no-match = 名字和密码不匹配。
 
 # SAFETY: needs a human review before it ships
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = 尝试次数过多。请等待一分钟，然后再试。
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = 此账户已过期。
+greeter-pam-account-expired = 账户已过期。
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = 此密码已过期。请在文字控制台（Ctrl+Alt+F2）登录以更改密码。
+greeter-pam-password-expired = 密码已过期。请在文字控制台（Ctrl+Alt+F2）登录以更改密码。
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = 登录没有成功。
+greeter-login-failed = 无法登录。
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = 请先输入你的名字。
+greeter-name-first = 请先输入名字。
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = 正在询问你的手机…
+greeter-asking-phone = 正在询问手机…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = 正在登录…
@@ -128,13 +112,13 @@ greeter-service-no-talk = 无法连接登录服务。
 greeter-service-timeout = 登录服务响应时间太长。
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd 关闭了连接。
+greeter-service-closed = 与 greetd 的连接已关闭。
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = 登录服务发来的回复太大，无法读取。
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = 未设置 GREETD_SOCK：登录界面不是由 greetd 启动的。
+greeter-service-not-started = 未设置 GREETD_SOCK，所以登录界面不是由 greetd 启动的。
 
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = 没有连接

@@ -2,10 +2,10 @@
 # machine translated (French), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = En dessous de tout
+settings-thanks-kind-underneath-it-all = Fondations
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
-settings-thanks-kind-the-desktop = Le bureau
+settings-thanks-kind-the-desktop = Bureau
 
 # Heading of a card on the Thanks page that groups projects: "Drawing and letters".
 settings-thanks-kind-drawing-and-letters = Graphismes et polices
@@ -74,7 +74,7 @@ settings-thanks-project-smithay = Les briques Rust du système de fenêtres de T
 settings-thanks-project-alacritty = Le Terminal, écrit en Rust
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = Démarre l'ordinateur, vous connecte et le met en veille
+settings-thanks-project-systemd = Démarre l'ordinateur, connecte les utilisateurs et le met en veille
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = Fait fonctionner la puce graphique
@@ -146,13 +146,11 @@ settings-thanks-project-udisks = Les disques et les clés USB
 settings-thanks-project-cups = L'impression
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = Demande votre mot de passe avant les changements du système
+settings-thanks-project-polkit = Demande un mot de passe avant les changements du système
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Fait fonctionner les anciens programmes X11
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = Le clavier à l'écran, pour le tactile
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = Les instantanés
@@ -163,8 +161,6 @@ settings-thanks-project-btrfs = Le format de disque qui rend les instantanés po
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Les mises à jour du micrologiciel
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Permet aux autres programmes d'utiliser les partages réseau et les téléphones
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Formate et vérifie les disques que Windows et les appareils photo savent lire
@@ -179,7 +175,7 @@ settings-thanks-project-avahi = Trouve les imprimantes sur le réseau
 settings-thanks-project-hplip = Les imprimantes et scanners HP
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = La commande vocale sur cet ordinateur
+settings-thanks-project-whisper-cpp = Commande vocale sur l'ordinateur
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Dessine les lettres des barres de titre et de l'écran de démarrage, et dessine la forme de chaque lettre que Trindle affiche
@@ -254,7 +250,7 @@ settings-thanks-included-voice-control-name = Commande vocale
 settings-thanks-included-voice-control = whisper.cpp (MIT) et le modèle Whisper.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = Les deux ne sont téléchargés sur cet ordinateur que lorsque vous activez la commande vocale. Leurs licences sont dans le dossier où ils sont téléchargés.
+settings-thanks-included-voice-control-where = Les deux ne sont téléchargés que lorsque la commande vocale est activée. Leurs licences sont dans le dossier de téléchargement.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Icônes Papirus
@@ -282,13 +278,13 @@ settings-thanks-keywords = remerciements crédits projets open source logiciel l
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Merci à toutes les personnes qui construisent ces projets. Si l'un d'eux compte pour vous, cliquez sur le cœur pour voir où vous pouvez faire un don.
+    Merci à toutes les personnes qui construisent les projets de la liste.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle repose sur { $n } projet libre, fait par des bénévoles. Merci.
-       *[other] Trindle repose sur { $n } projets libres, pour la plupart faits par des bénévoles. Merci.
+        [one] Trindle repose sur { $n } projet libre, fait par des bénévoles.
+       *[other] Trindle repose sur { $n } projets libres, pour la plupart faits par des bénévoles.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -313,7 +309,7 @@ settings-thanks-where = { $name } : { $where_read }
 settings-thanks-rust = Les bibliothèques Rust
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Lecture de la liste.
+settings-thanks-rust-reading = Lecture de la liste
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -323,10 +319,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle n'a pas trouvé la liste sur cet ordinateur.
+settings-thanks-rust-missing = Liste introuvable sur l'ordinateur.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Ouvrir la liste complète en texte
+settings-thanks-open-list = Ouvrir la liste en texte
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Impossible d'ouvrir la liste.

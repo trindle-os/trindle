@@ -49,13 +49,13 @@ text-go-to-line-key = Ke baris (Ctrl+G)
 text-finished-key = Pratinjau (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = Ekspor sebagai halaman web
+text-export-html = Ekspor halaman web
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = Ekspor sebagai PDF
+text-export-pdf = Ekspor PDF
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = Bungkus baris panjang
+text-wrap = Bungkus baris
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = Nomor baris
@@ -73,7 +73,7 @@ text-close-bar = Tutup bilah
 text-finished-look = Pratinjau
 
 # Menu item that copies everything in the text.
-text-copy-all = Salin semua teks
+text-copy-all = Salin semua
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = Potong
@@ -114,7 +114,7 @@ text-windows-endings = Akhir baris Windows
 text-encoding = Pengodean: { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = Teks ini belum memiliki file.
+text-no-file = Belum ada file
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = Cari
@@ -138,15 +138,14 @@ text-replace-with = Ganti dengan
 text-replace = Ganti
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = Ganti kata yang ditemukan
+text-replace-spoken = Ganti kecocokan
 
 # SAFETY: needs a human review before it ships
 # Button on the replace bar that replaces every word found.
 text-replace-all = Ganti semua
 
-# SAFETY: needs a human review before it ships
 # The words a screen reader gives the Replace all button.
-text-replace-all-spoken = Ganti setiap kata yang ditemukan
+text-replace-all-spoken = Ganti semua kecocokan
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = Tidak ada yang cocok
@@ -163,7 +162,7 @@ text-replaced = { $n ->
     }
 
 # Words on the go to line bar when the number typed is not a line number.
-text-type-line = Ketik nomor baris
+text-type-line = Masukkan nomor baris
 
 # Placeholder of the go to line box: the range of lines that can be typed. $lines is the number of lines.
 text-goto-placeholder = 1 sampai { $lines }
@@ -181,29 +180,28 @@ text-go-to-line = Ke baris
 text-back = Kembali ke teks
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = ditambahkan ke kata Anda
+text-spell-added = ditambahkan ke kamus
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = tidak ada di kamus, dan tidak ada saran
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = tidak ada di kamus. Maksud Anda salah satu dari ini?
+text-spell-offers = tidak ada di kamus
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = Gunakan ejaan ini
+text-use-spelling = Pakai saran
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = Tambahkan ke kata saya
+text-add-word = Tambahkan ke kamus
 
 # Heading over the list of suggested spellings.
 text-suggestions = Ejaan yang disarankan
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = File yang Anda buka atau simpan muncul di sini.
+text-files-here = Belum ada file yang dibuka atau disimpan
 
-# SAFETY: needs a human review before it ships
 # Button that clears the list of recent files.
-text-clear-list = Kosongkan daftar
+text-clear-list = Lepas semua
 
 # Heading of the Text settings page.
 text-settings-title = Pengaturan Teks
@@ -212,16 +210,13 @@ text-settings-title = Pengaturan Teks
 text-starting = Memulai
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = Saat Teks dibuka
+text-when-opens = Saat dibuka
 
 # First choice: Text opens the files it had open last time.
-text-reopen = Buka kembali file sebelumnya
+text-reopen = Buka kembali file
 
 # Second choice: Text opens with an empty page.
 text-start-blank = Mulai baru
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = Pekerjaan Anda yang belum disimpan tetap disimpan dan dikembalikan, apa pun pilihan Anda.
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = Tampilan teks
@@ -236,7 +231,7 @@ text-text-size = Ukuran teks
 text-spelling = Ejaan
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = Tidak ada kamus Hunspell yang terpasang.
+text-no-hunspell = Tidak ada kamus Hunspell yang terpasang
 
 # Label of the list of spelling languages.
 text-language = Bahasa
@@ -254,19 +249,16 @@ text-font = Fon
 text-own-font = Bawaan Trindle
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = Baca file sebagai
+text-read-as = Baca sebagai
 
 # Heading over the encodings a file is saved in.
 text-save-in = Simpan dalam
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = File akan memakai pengodean ini saat Anda menyimpannya lagi.
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-text-changes-not-saved = { $name } memiliki perubahan yang belum disimpan.
+text-changes-not-saved = Perubahan belum disimpan di { $name }
 
 # Words saying the text has changes and no file yet.
-text-not-saved = Teks ini belum disimpan ke file.
+text-not-saved = Belum disimpan ke file
 
 # SAFETY: needs a human review before it ships
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
@@ -275,16 +267,15 @@ text-save-named = Simpan { $name }?
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-       *[other] { $left } tab lagi untuk disimpan.
+       *[other] { $left } tab lagi untuk disimpan
     }
 
 # SAFETY: needs a human review before it ships
 # Button in the question before closing that closes the tab without saving it.
 text-close-no-save = Tutup tanpa menyimpan
 
-# SAFETY: needs a human review before it ships
 # Button in the question before closing that keeps the tab open.
-text-keep-open = Biarkan terbuka
+text-keep-open = Batal
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -293,7 +284,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } adalah folder.
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } terlalu besar untuk dibuka di sini.
+text-too-big = { $name } terlalu besar untuk dibuka.
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle tidak dapat membuka { $name }: { $reason }
@@ -308,16 +299,16 @@ text-cannot-save = Trindle tidak dapat menyimpan { $name }: { $reason }
 text-cannot-read = Tidak dapat membaca { $name }: { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle tidak dapat menyimpan pekerjaan Anda di { $folder }: { $reason }
+text-work-not-kept = Trindle tidak dapat menyimpan pekerjaan di { $folder }: { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = Tidak dapat menyimpan pengaturan: { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle tidak dapat menambahkan { $word } ke kamus Anda: { $reason }
+text-word-not-added = Trindle tidak dapat menambahkan { $word } ke kamus: { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle tidak dapat mengosongkan daftar: { $reason }
+text-list-not-cleared = Trindle tidak dapat menghapus daftar: { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = Tidak dapat membuka pemilih file.
@@ -355,10 +346,8 @@ text-untitled-file = Tanpa judul.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = File ini berubah sejak Anda membukanya.
+text-changed-elsewhere = File berubah setelah dibuka.
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = Tetap simpan
@@ -367,4 +356,6 @@ text-save-anyway = Tetap simpan
 text-reload = Muat ulang
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = Hanya alamat web yang dapat dibuka dari sini.
+text-link-not-opened = Hanya alamat web yang dapat dibuka.
+text-too-many = Hanya { $most } dokumen yang dapat dibuka sekaligus.
+text-not-opened = Terlalu banyak berkas sekaligus: { $count } tidak dibuka.

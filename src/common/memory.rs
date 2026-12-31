@@ -9,6 +9,6 @@ pub fn few_heaps() {
 
 pub fn give_back() {
     // SAFETY: asks the allocator to release free memory; nothing of ours is
-
+    // touched and it is safe at any time.
     unsafe { libc::malloc_trim(0) };
 }

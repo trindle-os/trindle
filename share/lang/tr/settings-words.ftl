@@ -1,34 +1,26 @@
 # machine translated (Turkish), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Kendi sözcükleriniz
-
-# Under the heading.
-settings-words-about = Trindle'ın gösterdiği her sözcüğü istediğiniz dilde değiştirin ve değişikliklerinizi paylaşın.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Yalnızca son sütunu değiştirin. Başka bir yeri değiştirirseniz ya da tablo bir Trindle tablosu değilse Trindle onu kabul etmez.
+settings-words-heading = Özel sözcükler
 
 # The line that picks which language the boxes are for.
 settings-words-language = Dil
 
 # The name of the language list for the screen reader.
-settings-words-language-tip = Tablonun dili
+settings-words-language-tip = Tablo dili
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Sayfayı kaydet
-
-# Under the export line.
-settings-words-export-sub = Solda İngilizce, yanında sizin diliniz. Sağ tarafı değiştirin.
+settings-words-export = Tabloyu dışa aktar
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Sözcük tablosunu kaydet
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = Sayfa aç
-
-# Under the import line.
-settings-words-import-sub = İçinde bir şey yanlışsa hiçbir şey kurulmaz.
+settings-words-import = Tablo aç
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Sözcük tablosu aç
@@ -91,29 +83,22 @@ settings-words-placeholders = { $key } yer tutucuları İngilizcedekiyle eşleş
 settings-words-not-sheet = Trindle dosyayı okuyamadı.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Ayarlar sözcüklerinizi hemen gösterir, diğer programlar bir sonraki açılışta.
+settings-words-next-start = Ayarlar sözcükleri hemen gösterir. Diğer programlar bir sonraki açılışta gösterir.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Denetim kodu eşleşmiyor.
 
-settings-words-reset = Trindle'ın sözcüklerine dön
-
-settings-words-reset-sub = Trindle'ın sözcüklerini geri getirir. Sizinkiler yedek olarak saklanır.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Sözcükleri geri yükle
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Sayfanızı paylaşın
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Kendiniz göndermeniz için bir sayfa açar. Trindle onu asla göndermez.
+settings-words-offer = Tabloyu gönder
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Kendi dilinizi başlatın
-
-# Under the start line.
-settings-words-start-sub = Ona istediğiniz adı verin. İngilizcenin bir kopyası olarak başlar.
+settings-words-start = Yeni dil
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Dilinizin adı
+settings-words-name-tip = Dil adı
 
 # Beside the start line when the language was made.
 settings-words-started = Başlatıldı
@@ -125,10 +110,7 @@ settings-words-name-length = 1 ile 30 arasında harf kullanın
 settings-words-name-plain = Yalnızca harf kullanın; biçimlendirme, yol ya da gizli karakter olmasın.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Bu adda zaten bir diliniz var.
+settings-words-name-taken = Aynı adda bir dil zaten var.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (kendi diliniz)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Kendi dilinizi kaldırır ve sözcüklerinin bir yedeğini saklar.
+settings-words-own-label = { $name } (özel)

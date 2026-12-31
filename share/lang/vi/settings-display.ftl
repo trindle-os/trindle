@@ -7,11 +7,10 @@ settings-display-title = Màn hình
 settings-display-keywords = màn hình độ phân giải kích thước tỷ lệ phóng to thu nhỏ xoay tần số quét ánh sáng đêm ấm ánh sáng xanh buổi tối mắt
 
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = Thay đổi có hiệu lực ngay. Nếu màn hình bị lỗi, bạn không cần làm gì. Sau 15 giây nó sẽ tự quay về như cũ, trừ khi bạn nhấn Giữ lại. Ánh sáng đêm làm màn hình ấm hơn vào buổi tối.
+settings-display-help = Thay đổi có hiệu lực ngay. Nếu màn hình bị lỗi, không cần làm gì: sau 15 giây màn hình tự quay về như cũ, trừ khi nhấn Giữ lại.
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-# SAFETY: needs a human review before it ships
-settings-display-foot-keep = Giữ cách sắp xếp này?
+settings-display-foot-keep = Giữ cách sắp xếp?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = Đang kiểm tra các màn hình…
@@ -101,19 +100,16 @@ settings-display-size = Kích thước
 settings-display-rotation = Hướng xoay
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = Dùng màn hình này
+settings-display-use = Dùng màn hình
 
 # Small words under that line for the only display in use.
-settings-display-use-only = Bạn không thể tắt màn hình duy nhất đang dùng.
-
-# Words behind the i of a display's card.
-settings-display-card-about = Thay đổi có hiệu lực ngay. Nếu màn hình bị lỗi, bạn không cần làm gì. Sau 15 giây nó sẽ tự quay về như cũ, trừ khi bạn nhấn Giữ lại. Độ phân giải khuyên dùng là độ phân giải gốc mà màn hình được làm ra để dùng. Kích thước chuẩn là kích thước Trindle đã chọn cho màn hình này.
+settings-display-use-only = Không thể tắt màn hình duy nhất đang dùng.
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = Đặt { $display }
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = Đặt nó
+settings-display-place-it = Vị trí
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display } so với { $other }
@@ -121,41 +117,32 @@ settings-display-relative = { $display } so với { $other }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = Sắp xếp
 
-# Words behind the i of that card.
-settings-display-arrangement-about = Đặt vị trí các màn hình cạnh nhau, để con trỏ có thể di chuyển qua cạnh chung của chúng.
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = Bạn cần có hai màn hình để đặt cái này cạnh cái kia.
+settings-display-arrangement-waits = Cần hai màn hình để sắp đặt màn hình.
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = Không thay đổi được.
+settings-display-refused = Không thay đổi được màn hình. Thử lại.
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
-       *[other] Các màn hình đã thay đổi. Chúng sẽ quay về như cũ sau { $seconds } giây trừ khi bạn nhấn Giữ lại.
+       *[other] Các màn hình đã thay đổi. Chúng quay về như cũ sau { $seconds } giây trừ khi nhấn Giữ lại.
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = Không hoàn tác được thay đổi. { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = Cách sắp xếp đang được dùng, nhưng Trindle không lưu được cho lần đăng nhập sau.
+settings-display-not-kept = Cách sắp xếp đang được dùng, nhưng không lưu được cho lần đăng nhập sau. Thử lại.
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = Chưa thay đổi gì
 
 # Small words under that line.
-settings-display-refused-change = Không thực hiện được thay đổi đó.
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = Thay đổi có hiệu lực ngay
+settings-display-refused-change = Không thay đổi được màn hình. Thử lại.
 
 # Title of the night light card.
 settings-display-night-title = Ánh sáng đêm
-
-# Words behind the i of that card.
-settings-display-night-about = Màn hình ấm hơn vào buổi tối, dễ chịu hơn cho mắt. Nó theo giờ mặt trời lặn và mọc, tính từ múi giờ của bạn, hoặc theo giờ bạn tự đặt. Nếu Trindle không xác định được bạn ở đâu từ múi giờ, nó dùng giờ bạn đã đặt.
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = Ánh sáng đêm
@@ -173,7 +160,7 @@ settings-display-when-sun = Từ lúc mặt trời lặn đến lúc mọc
 settings-display-when-times = Giờ đã đặt
 
 # Heading of the When line, and name of its list.
-settings-display-when = Khi nào
+settings-display-when = Lịch
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = Từ
@@ -209,7 +196,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = Không có màn hình
 
 # Name of the large picture of the displays.
-settings-display-your-displays = Các màn hình của bạn
+settings-display-your-displays = Các màn hình
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle không tìm thấy màn hình nào.
@@ -224,13 +211,37 @@ settings-display-none-heading = Không tìm thấy màn hình
 settings-display-graphics-title = Đồ họa
 
 # Words behind the i of that card.
-settings-display-graphics-about = Máy này có card đồ họa NVIDIA dùng trình điều khiển mở. Máy vẫn chạy được, nhưng card từ khoảng năm 2022 trở đi sẽ cảm thấy chậm, vì trình điều khiển mở không nâng được tốc độ của card. Bạn có thể cài trình điều khiển riêng của NVIDIA.
+settings-display-graphics-about = Card đồ họa NVIDIA dùng trình điều khiển mở. Card vẫn chạy được, nhưng card từ khoảng năm 2022 trở đi sẽ chậm, vì trình điều khiển mở không nâng được tốc độ của card. Có thể cài trình điều khiển riêng của NVIDIA thay thế.
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = Card NVIDIA, dùng trình điều khiển mở
-
-# Small words under that line.
-settings-display-nvidia-about = Card từ 2022 trở đi có thể chạy chậm.
+settings-display-nvidia = Trình điều khiển mở NVIDIA
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = Nên làm gì
+settings-display-nvidia-help = Trợ giúp về trình điều khiển
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = Giống nhau trên cả hai
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = Màn hình chính
+
+# Name of the list of screens apps open on.
+settings-display-main = Màn hình cho ứng dụng
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = Màn hình có con trỏ
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = Cảm ứng và bút
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = Tự động
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = Tự động xoay
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = Phím độ sáng
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = Màn hình ngoài

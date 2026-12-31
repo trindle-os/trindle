@@ -7,7 +7,7 @@ common-removal-trindle = Bagian dari Trindle, jadi tetap ada.
 
 # SAFETY: needs a human review before it ships
 # Said instead of an Uninstall button on an app that the computer cannot work without.
-common-removal-needed = Komputer memerlukannya, jadi tetap ada.
+common-removal-needed = Diperlukan oleh sistem. Tidak dapat dihapus.
 
 # SAFETY: needs a human review before it ships
 # Said instead of an Uninstall button on an app whose removal would take a part of Trindle with it.
@@ -41,19 +41,22 @@ common-updating-short-system = Debian sedang memperbarui
 common-updating-short-unknown = Memperbarui di tempat lain
 
 # Headline of an updates page while the ring is installing updates.
-common-updating-sentence-ring = Pembaruan sedang dipasang dari ring.
+common-updating-sentence-ring = Memasang pembaruan dari ring.
+# Headline of an updates page while the ring is installing updates.
+# Shown instead of common-updating-sentence-ring when the desktop has the bar.
+common-updating-sentence-ring-bar = Memasang pembaruan dari Bilah.
 
 # Headline of an updates page while Apps is installing updates.
-common-updating-sentence-apps = Pembaruan sedang dipasang dari Aplikasi.
+common-updating-sentence-apps = Memasang pembaruan dari Aplikasi.
 
 # Headline of an updates page while the daily security fixes are going into the apps' boxes.
-common-updating-sentence-boxes = Perbaikan keamanan sedang dipasang untuk aplikasi Anda.
+common-updating-sentence-boxes = Memasang perbaikan keamanan untuk aplikasi.
 
 # Headline of an updates page while Debian's installer is at work (the daily security updates, apt in a terminal, or another person).
 common-updating-sentence-system = Pemasang Debian sedang berjalan, seperti setiap hari untuk pembaruan keamanan.
 
 # Headline of an updates page while something not named is installing updates.
-common-updating-sentence-unknown = Pembaruan sedang dipasang di tempat lain.
+common-updating-sentence-unknown = Memasang pembaruan di tempat lain.
 
 # Beside an app in a list of updates, when what waits is a newer build of the version already installed. { $version } is the version.
 common-updating-newer-build-of = build yang lebih baru dari versi { $version }
@@ -76,26 +79,6 @@ common-updating-version-waiting = versi { $version } menunggu
 # Beside a thing whose own version is shown, when the new version is not known.
 common-updating-update-waiting = pembaruan menunggu
 
-# SAFETY: needs a human review before it ships
-# Said in the password box when Debian's and Trindle's updates are put in together.
-common-updating-reason-all = Pembaruan Debian dan Trindle mengubah seluruh komputer untuk semua orang yang memakainya, jadi memerlukan kata sandi administrator. Aplikasi yang Anda pasang sendiri diperbarui tanpa itu.
-
-# SAFETY: needs a human review before it ships
-# Said in the password box when only Debian's updates are put in.
-common-updating-reason-debian = Pembaruan Debian mengubah seluruh komputer untuk semua orang yang memakainya, jadi memerlukan kata sandi administrator.
-
-# SAFETY: needs a human review before it ships
-# Said in the password box when only Trindle's own update is put in.
-common-updating-reason-trindle = Pembaruan Trindle mengubah seluruh komputer untuk semua orang yang memakainya, jadi memerlukan kata sandi administrator.
-
-# SAFETY: needs a human review before it ships
-# Said in the password box when new firmware is put in.
-common-updating-reason-firmware = Firmware baru mengubah komputer itu sendiri, jadi memerlukan kata sandi administrator.
-
-# SAFETY: needs a human review before it ships
-# Said in the password box when the lists of the whole computer's updates are fetched away from the computer's own screen.
-common-updating-reason-refresh = Anda memerlukan kata sandi administrator untuk memeriksa pembaruan seluruh komputer, kecuali Anda memintanya dari layar komputer itu sendiri.
-
 # The end of a sentence saying why nothing was installed. { $why } is the reason, such as "no administrator's password was given".
 common-updating-because = karena { $why }.
 
@@ -116,17 +99,15 @@ common-refused-why-cancelled = kata sandi administrator tidak diberikan
 # End of a sentence saying why a step was refused: the password was asked for and not accepted. It follows "because".
 common-refused-why-wrong = kata sandi administrator tidak diterima
 
-# SAFETY: needs a human review before it ships
 # End of a sentence saying why a step was refused: this login may never do it. It follows "because".
-common-refused-why-not-allowed = akun Anda tidak diizinkan melakukan itu, meskipun kata sandinya benar
+common-refused-why-not-allowed = akun tidak diizinkan melakukan itu, meskipun kata sandinya benar
 
 # SAFETY: needs a human review before it ships
 # End of a sentence saying why a step was refused: nothing was there to ask for the password. It follows "because".
 common-refused-why-unasked = kotak kata sandi tidak pernah muncul
 
-# SAFETY: needs a human review before it ships
 # End of a sentence saying why a step was refused: it is not known which of the two reasons it was. It follows "because".
-common-refused-why-unclear = kata sandi administrator tidak diterima, atau akun Anda tidak diizinkan melakukan itu
+common-refused-why-unclear = kata sandi administrator tidak diterima, atau akun tidak diizinkan melakukan itu
 
 # SAFETY: needs a human review before it ships
 # Sentence of its own saying a step was refused: the password box was closed.
@@ -136,17 +117,15 @@ common-refused-sentence-cancelled = Kata sandi administrator tidak diberikan
 # Sentence of its own saying a step was refused: the password was not accepted.
 common-refused-sentence-wrong = Kata sandi administrator tidak diterima
 
-# SAFETY: needs a human review before it ships
 # Sentence of its own saying a step was refused: this login may never do it.
-common-refused-sentence-not-allowed = Akun Anda tidak diizinkan melakukan itu, meskipun kata sandinya benar
+common-refused-sentence-not-allowed = Akun tidak diizinkan melakukan itu, meskipun kata sandinya benar
 
 # SAFETY: needs a human review before it ships
 # Sentence of its own saying a step was refused: nothing was there to ask for the password.
 common-refused-sentence-unasked = Kotak kata sandi tidak pernah muncul
 
-# SAFETY: needs a human review before it ships
 # Sentence of its own saying a step was refused: it is not known which of the two reasons it was.
-common-refused-sentence-unclear = Kata sandi administrator tidak diterima, atau akun Anda tidak diizinkan melakukan itu
+common-refused-sentence-unclear = Kata sandi administrator tidak diterima, atau akun tidak diizinkan melakukan itu
 
 # SAFETY: needs a human review before it ships
 # Red words when a step was refused because the password box was closed.
@@ -156,17 +135,15 @@ common-refused-not-done-cancelled = Itu tidak dilakukan karena kata sandi admini
 # Red words when a step was refused because the password was not accepted.
 common-refused-not-done-wrong = Itu tidak dilakukan karena kata sandi administrator tidak diterima.
 
-# SAFETY: needs a human review before it ships
 # Red words when a step was refused because this login may never do it; the last sentence says what may help.
-common-refused-not-done-not-allowed = Itu tidak dilakukan. Akun Anda tidak diizinkan melakukannya, meskipun kata sandinya benar. Keluar lalu masuk kembali, kemudian coba lagi.
+common-refused-not-done-not-allowed = Itu tidak dilakukan. Akun tidak diizinkan melakukannya, meskipun kata sandinya benar. Keluar lalu masuk kembali, kemudian coba lagi.
 
 # SAFETY: needs a human review before it ships
 # Red words when a step was refused because nothing was there to ask for the password; the last sentence says what may help.
 common-refused-not-done-unasked = Itu tidak dilakukan karena kotak kata sandi tidak pernah muncul. Keluar lalu masuk kembali, kemudian coba lagi.
 
-# SAFETY: needs a human review before it ships
 # Red words when a step was refused and it is not known why; the last sentence says what may help.
-common-refused-not-done-unclear = Itu tidak dilakukan. Kata sandi administrator tidak diterima, atau akun Anda tidak diizinkan melakukannya. Jika kotak kata sandi tidak muncul, keluar lalu masuk kembali, kemudian coba lagi.
+common-refused-not-done-unclear = Itu tidak dilakukan. Kata sandi administrator tidak diterima, atau akun tidak diizinkan melakukannya. Jika kotak kata sandi tidak muncul, keluar lalu masuk kembali, kemudian coba lagi.
 
 # Red words when a step behind the administrator's password failed and said nothing of why.
 common-refused-no-reason = Itu tidak dilakukan. Ada yang gagal, dan tidak ada alasan yang diberikan.
@@ -176,7 +153,7 @@ common-refused-no-reason = Itu tidak dilakukan. Ada yang gagal, dan tidak ada al
 common-keyring-locked = Gantungan kunci terkunci. Keluar lalu masuk lagi, atau buka kuncinya, kemudian coba lagi.
 
 # Red words when this computer has no keyring to keep a login or key in.
-common-keyring-missing = Tidak ada gantungan kunci di komputer ini untuk menyimpannya.
+common-keyring-missing = Tidak ada gantungan kunci di komputer untuk menyimpannya.
 
 # Red words when the keyring is there and gives no answer in time.
 common-keyring-silent = Gantungan kunci tidak menjawab tepat waktu.
@@ -190,8 +167,8 @@ common-keyring-turn-failed = Trindle tidak dapat mengakses gantungan kunci ({ $w
 # Line shown while the keyring has not answered whether it kept or removed a login or key. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
 common-keyring-waiting =
     { $action ->
-        [removing] Gantungan kunci belum menjawab, jadi { $what } belum dihapus. Jika gantungan kunci akhirnya menghapusnya, pesan ini akan memberi tahu.
-       *[other] Gantungan kunci belum menjawab, jadi { $what } belum disimpan. Jika gantungan kunci akhirnya menyimpannya, pesan ini akan memberi tahu.
+        [removing] Gantungan kunci belum menjawab, jadi { $what } belum dihapus.
+       *[other] Gantungan kunci belum menjawab, jadi { $what } belum disimpan.
     }
 
 # Line shown when the keyring answered late and did what was asked. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
@@ -217,6 +194,9 @@ common-keyring-late-refused =
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
 common-renewed-ring = ring
+# Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
+# Shown instead of common-renewed-ring when the desktop has the bar.
+common-renewed-ring-bar = Bilah
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the window that opens and saves files for other programs.
 common-renewed-portal = jendela buka dan simpan
@@ -255,10 +235,10 @@ common-renewed-join = { $first }, { $next }
 common-renewed-join-last = { $most } dan { $last }
 
 # Sentence on Settings and Apps after an update, when some parts stay the old program until the next log out. { $list } is the names of the parts.
-common-renewed-sentence = Pembaruan ini sudah dipakai, kecuali { $list }, yang akan beralih ke versi baru setelah Anda keluar berikutnya.
+common-renewed-sentence = Pembaruan sudah dipakai, kecuali { $list }, yang beralih ke versi baru setelah keluar berikutnya.
 
 # Sentence on Settings and Apps after an update, when some parts may still be the old program and will change at the next safe moment or the next log out. { $list } is the names of the parts.
-common-renewed-sentence-latest = Pembaruan ini sudah dipakai, kecuali { $list }, yang akan beralih ke versi baru paling lambat saat Anda keluar berikutnya.
+common-renewed-sentence-latest = Pembaruan sudah dipakai, kecuali { $list }, yang beralih ke versi baru paling lambat saat keluar berikutnya.
 
 # Title of the notice, and red words in Apps, when the older-programs display for a box would not start.
 common-x11-would-not-start = Xwayland tidak dimulai
@@ -294,13 +274,13 @@ common-in-use-screen-by = Layar sedang direkam oleh { $who }
 common-in-use-input = Mouse dan papan ketik sibuk
 
 # Line on pointing at the dots, and its screen reader name, when programs have taken the mouse and keyboard. { $who } is the programs' names.
-common-in-use-input-by = { $who } sedang menggunakan papan ketik dan mouse Anda
+common-in-use-input-by = { $who } sedang memakai papan ketik dan mouse
 
 # Screen reader name of the copied files dot and its row, and the line shown on pointing at the dots, when no program is named.
-common-in-use-files = File yang Anda salin sedang dibaca
+common-in-use-files = File yang disalin sedang dibaca
 
 # Line on pointing at the dots, and its screen reader name, when programs read the files the person just copied. { $who } is the programs' names.
-common-in-use-files-by = { $who } sedang membaca file yang Anda salin
+common-in-use-files-by = { $who } sedang membaca file yang disalin
 
 # The ring's who-is-using-what row while a plugin reaches devices on the local network.
 common-in-use-home-network = Jaringan lokal dipakai
@@ -321,7 +301,10 @@ common-in-use-microphone-off = Mikrofon dimatikan
 common-in-use-microphone-off-by = Mikrofon dimatikan. { $who } mencoba memakainya.
 
 # Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
-common-in-use-microphone-off-note = Anda mematikannya untuk semua program dengan tombol mikrofon di ring.
+common-in-use-microphone-off-note = Dimatikan untuk semua program dengan tombol mikrofon di ring.
+# Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
+# Shown instead of common-in-use-microphone-off-note when the desktop has the bar.
+common-in-use-microphone-off-note-bar = Dimatikan untuk semua program dengan tombol mikrofon di menu Bilah.
 
 # Said where the person is working when a file of their own was damaged, was put aside beside itself and a new one begun. { $what } names what the file keeps, such as "Launch counts".
 common-damaged-reset = { $what } diatur ulang karena filenya rusak. File yang rusak disimpan di sampingnya.
@@ -354,7 +337,7 @@ common-no-driver-known-driver = { $chip } belum memiliki driver di sini. Linux {
 common-no-driver-known-firmware = { $chip } tidak memiliki firmware, yang tersedia di { $package } { $version }.
 
 # Said of a chip nothing is known about that has no driver. The class is Wi-Fi, Bluetooth, sound or graphics; the id is two hex numbers.
-common-no-driver-generic = Tidak ada driver untuk chip { $class } ini ({ $id }).
+common-no-driver-generic = Tidak ada driver untuk chip { $class } ({ $id }).
 
 # Said of a chip nothing is known about whose firmware file could not be loaded.
 common-no-driver-generic-firmware = Firmware { $class } hilang: { $file }.
@@ -363,7 +346,7 @@ common-no-driver-generic-firmware = Firmware { $class } hilang: { $file }.
 common-no-driver-stick = Stik Wi-Fi USB dapat dipakai untuk sementara.
 
 # Tip of the small round i button that opens Help.
-common-no-driver-more = Selengkapnya tentang ini
+common-no-driver-more = Selengkapnya
 
 common-no-driver-class-wifi = Wi-Fi
 
@@ -380,8 +363,7 @@ common-no-driver-device-none = { $name } tidak memiliki driver.
 # about it. Its tip, and the name a screen reader says.
 common-more = Selengkapnya
 
-common-more-spoken = Selengkapnya tentang ini, membuka Bantuan
-
+common-more-spoken = Selengkapnya, membuka Bantuan
 
 # First choice of "Ask for the password again after": the phone stays good for as long as it likes.
 common-pocketkey-never = Tidak pernah
@@ -405,41 +387,40 @@ common-pocketkey-weeks =
     }
 
 # On the lock and login screens, when the time chosen has passed and the phone is not accepted: { $time } is such as "1 hour".
-# SAFETY: needs a human review before it ships
-common-pocketkey-due = Sudah lebih dari { $time }, jadi Anda perlu mengetik kata sandi lagi.
+common-pocketkey-due = Sudah lebih dari { $time }. Ketik kata sandi lagi.
 
-# Said under the greyed Earlier versions card.
-common-snap-no-snapper = Versi sebelumnya memerlukan snapper, yang tidak terpasang di komputer ini.
+# Said under the greyed Home folder snapshots card.
+common-snap-no-snapper = Snapshot folder beranda memerlukan snapper, yang tidak terpasang di komputer.
 
-# Said under the greyed Earlier versions card.
-common-snap-from-snapshot = Tidak saat komputer dijalankan dari snapshot.
+# Said under the greyed Home folder snapshots card.
+common-snap-from-snapshot = Snapshot folder beranda tidak dapat dipakai saat komputer dinyalakan dari sebuah snapshot.
 
-# Said under the greyed Earlier versions card.
-common-snap-part-of-system = Folder beranda di komputer ini adalah bagian dari sistem, bukan partisi tersendiri, jadi versi sebelumnya tidak dapat disimpan terpisah dari sistem.
+# Said under the greyed Home folder snapshots card.
+common-snap-part-of-system = Folder beranda adalah bagian dari sistem, jadi Trindle tidak dapat mengambil snapshot-nya terpisah dari sistem.
 
-# Said under the greyed Earlier versions card.
-common-snap-network = Folder beranda disimpan di komputer lain, jadi versi sebelumnya tidak dapat disimpan di sini.
+# Said under the greyed Home folder snapshots card.
+common-snap-network = Folder beranda disimpan di komputer lain, jadi snapshot-nya tidak dapat diambil di sini.
 
-# Said under the greyed Earlier versions card: { $fs } is the kind of file system, such as ext4.
-common-snap-not-btrfs = Versi sebelumnya memerlukan folder beranda di Btrfs, dan di sini folder itu ada di { $fs }.
+# Said under the greyed Home folder snapshots card: { $fs } is the kind of file system, such as ext4.
+common-snap-not-btrfs = Snapshot folder beranda memerlukan folder beranda di Btrfs, dan di sini folder itu ada di { $fs }.
 
-# Said under the greyed Earlier versions card.
-common-snap-not-whole = Folder rumahmu berada di dalam bagian lain dari disk, bukan di bagian tersendiri, jadi Trindle tidak dapat menyimpan versi sebelumnya darinya.
+# Said under the greyed Home folder snapshots card.
+common-snap-not-whole = Folder beranda berada di dalam bagian lain disk, jadi Trindle tidak dapat mengambil snapshot-nya.
 
-# Said under the greyed Earlier versions card.
-common-snap-read-only = Folder beranda saat ini tidak dapat ditulisi, jadi tidak ada yang dapat disimpan.
+# Said under the greyed Home folder snapshots card.
+common-snap-read-only = Folder beranda tidak dapat ditulisi saat ini, jadi Trindle tidak dapat mengambil snapshot.
 
-# Said under the greyed Earlier versions card.
-common-snap-locked-files = Folder beranda di sini disimpan sebagai satu berkas terkunci, dan salinannya setiap hari akan memenuhi disk.
+# Said under the greyed Home folder snapshots card.
+common-snap-locked-files = Folder beranda disimpan sebagai satu file terkunci, dan snapshot-nya setiap hari akan memenuhi disk.
 
-# Said under the greyed Earlier versions card.
-common-snap-elsewhere = Folder beranda Anda tidak berada di dalam /home, tempat salinan dibuat.
+# Said under the greyed Home folder snapshots card.
+common-snap-elsewhere = Folder beranda tidak berada di dalam /home, tempat snapshot diambil.
 
-# Said under the greyed Earlier versions card.
-common-snap-apart = Folder beranda Anda terkunci atau disimpan terpisah dari yang lain, jadi salinan tidak dapat memuatnya.
+# Said under the greyed Home folder snapshots card.
+common-snap-apart = Folder beranda terkunci atau disimpan terpisah dari yang lain, jadi snapshot tidak dapat memuatnya.
 
-# Said under the greyed Earlier versions card.
-common-snap-own-part = Folder beranda Anda adalah partisi tersendiri, yang tidak termasuk dalam salinan /home.
+# Said under the greyed Home folder snapshots card.
+common-snap-own-part = Folder beranda ada di bagian disk tersendiri, jadi snapshot /home tidak memuatnya.
 
 # Why a plugin's port line in plugin.ini is refused. { $text } is what was written.
 common-firewall-not-protocol-port = "{ $text }" tidak ditulis sebagai protokol:port, misalnya tcp:24810.
@@ -481,25 +462,37 @@ common-firewall-too-low = { $port } di bawah { $lowest }. Port itu disimpan untu
 common-firewall-reserved = Port { $port } dipakai oleh Trindle atau layanan umum, jadi plugin tidak dapat memintanya.
 
 # Why a plugin's port can't be opened. { $port } is such as TCP 24810, { $plugin } is the other plugin's name.
-common-firewall-taken = { $port } sudah dipakai oleh { $plugin }, jadi tidak dapat dibuka juga untuk plugin ini.
+common-firewall-taken = { $port } sudah dipakai oleh { $plugin }, jadi tidak dapat dibuka juga untuk plugin.
 
 # Why a plugin cannot open another port: { $max } is how many may be open.
-common-firewall-full = Jumlah port terbanyak yang boleh terbuka untuk plugin, yaitu { $max }, sudah terbuka.
+common-firewall-full = Plugin sudah memakai jumlah port terbuka terbanyak yang diizinkan ({ $max }).
 
 # Told by a notice when the ring has been started again.
 common-ring-held-back = Cincin berhenti beberapa kali berturut-turut, jadi Trindle menjedanya sebentar. Sekarang sudah berjalan lagi.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-held-back when the desktop has the bar.
+common-ring-held-back-bar = Bilah berhenti beberapa kali berturut-turut, jadi Trindle menjedanya sebentar. Sekarang sudah berjalan lagi.
 
 # Told by a notice when the ring has been started again.
-common-ring-not-started = Cincin tidak dapat dijalankan untuk sementara. Sekarang sudah berjalan lagi.
+common-ring-not-started = Trindle tidak dapat menjalankan cincin untuk sementara. Sekarang sudah berjalan lagi.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-started when the desktop has the bar.
+common-ring-not-started-bar = Trindle tidak dapat menjalankan Bilah untuk sementara. Sekarang sudah berjalan lagi.
 
 # Told by a notice when the ring has been started again.
-common-ring-not-ended = Cincin berhenti merespons dan tidak dapat diakhiri untuk sementara. Sekarang sudah berjalan lagi.
+common-ring-not-ended = Cincin berhenti merespons, dan Trindle tidak dapat menutupnya untuk sementara. Sekarang sudah berjalan lagi.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-ended when the desktop has the bar.
+common-ring-not-ended-bar = Bilah berhenti merespons, dan Trindle tidak dapat menutupnya untuk sementara. Sekarang sudah berjalan lagi.
 
 # Told by a notice.
 common-ring-not-done = Komputer diminta untuk menangguhkan, memulai ulang, atau mati, tetapi tidak melakukannya.
 
 # Told by a notice; the ring is what the round menu is called.
-common-ring-by-name = Desktop tidak dapat menjalankan cincin ini sendiri, jadi cincin tidak dapat terbuka di atas jendela layar penuh dan pemberitahuannya tidak selalu di atas. Keluar lalu masuk lagi mungkin memperbaikinya.
+common-ring-by-name = Desktop tidak menjalankan cincin, jadi cincin tidak dapat terbuka di atas jendela layar penuh dan pemberitahuannya tidak dapat tetap di atas. Keluar lalu masuk lagi untuk mencoba kembali.
+# Told by a notice; the ring is what the round menu is called.
+# Shown instead of common-ring-by-name when the desktop has the bar.
+common-ring-by-name-bar = Desktop tidak menjalankan Bilah, jadi menunya tidak dapat terbuka di atas jendela layar penuh dan pemberitahuannya tidak dapat tetap di atas. Keluar lalu masuk lagi untuk mencoba kembali.
 
 # A group of apps in the ring.
 common-category-internet = Internet
@@ -546,29 +539,26 @@ common-drive-arrived-disc = Cakram dimasukkan
 # The ring's notice when something is plugged in (as above).
 common-drive-arrived-other = Drive tersambung
 
-# Said in the password box after what the password is for.
-common-drive-every-time = Anda akan ditanya setiap kali drive diubah. Jika Anda menutup kotak ini, tidak ada yang berubah.
-
 # Said in the password box: { $rest } is what is being done, such as "format this drive".
 common-drive-password-needed-to = Kata sandi administrator diperlukan untuk { $rest }
 
 # Said in the password box when the action is not named.
-common-drive-password-needed = Kata sandi administrator diperlukan untuk mengubah drive ini
+common-drive-password-needed = Kata sandi administrator diperlukan untuk mengubah drive
 
 # Why a folder cannot be shared.
-common-share-not-yours = Hanya folder milik Anda yang dapat dibagikan.
+common-share-not-yours = Hanya folder milik pengguna yang masuk yang dapat dibagikan.
 
 # Why a share cannot have the name asked for.
-common-share-name-is-login = Nama itu adalah nama login seseorang di komputer ini, jadi folder bersama tidak boleh memakainya. Pilih nama lain.
+common-share-name-is-login = Nama itu sudah menjadi nama login di komputer. Pilih nama lain untuk folder bersama.
 
 # Why a share cannot have the name asked for.
 common-share-bad-name = Nama folder bersama tidak boleh memuat salah satu dari % < > * ? | / \ + = ; : " atau koma.
 
 # Why a folder cannot be shared.
-common-share-no-guests = Pengaturan Samba di komputer ini tidak mengizinkan folder bersama tanpa kata sandi.
+common-share-no-guests = Pengaturan Samba di komputer tidak mengizinkan folder bersama tanpa kata sandi.
 
 # Why a folder cannot be shared.
-common-share-most = Komputer ini sudah membagikan folder sebanyak yang diizinkan.
+common-share-most = Komputer sudah membagikan folder sebanyak yang diizinkan.
 
 # Why a folder cannot be shared.
 common-share-gone = Folder itu sudah tidak ada.
@@ -577,19 +567,19 @@ common-share-gone = Folder itu sudah tidak ada.
 common-share-no-reason = Samba tidak menyebutkan alasannya.
 
 # Why a folder cannot be shared: { $said } is what the sharing program said.
-common-share-said = Kata Samba: { $said }
+common-share-said = Pesan dari Samba: { $said }
 
 # Why a screenshot could not be taken.
-common-shot-no-desktop = Tidak ada desktop untuk difoto.
+common-shot-no-desktop = Trindle tidak dapat mengambil tangkapan layar karena tidak ada desktop.
 
 # Why a screenshot could not be taken.
-common-shot-no-display = Tidak ada layar untuk difoto.
+common-shot-no-display = Trindle tidak dapat mengambil tangkapan layar karena tidak ada layar.
 
 # Why a screenshot could not be taken.
 common-shot-no-display-there = Tidak ada layar di bagian desktop itu.
 
 # Why a screenshot could not be taken.
-common-shot-cannot = Desktop ini tidak dapat difoto.
+common-shot-cannot = Trindle tidak dapat mengambil tangkapan layar di desktop.
 
 # Why a screenshot could not be taken.
 common-shot-too-big = Tangkapan layar terlalu besar.
@@ -598,52 +588,52 @@ common-shot-too-big = Tangkapan layar terlalu besar.
 common-shot-no-size = Sebuah layar mengembalikan gambar kosong, jadi Trindle tidak dapat mengambil tangkapan layar.
 
 # Why a screenshot could not be taken.
-common-shot-unreadable = Desktop tidak menawarkan gambar yang dapat dibaca.
+common-shot-unreadable = Trindle tidak dapat membaca tangkapan layar itu.
 
 # Why a screenshot could not be taken.
-common-shot-no-memory = Tidak ada memori untuk gambar itu.
+common-shot-no-memory = Memori tidak cukup untuk mengambil tangkapan layar.
 
 # Why a screenshot could not be taken.
-common-shot-stopped = Desktop berhenti memotret layar.
+common-shot-stopped = Tangkapan layar berhenti sebelum selesai.
 
 # Why a screenshot could not be taken.
-common-shot-failed = Desktop tidak dapat memotret layar.
+common-shot-failed = Trindle tidak dapat mengambil tangkapan layar.
 
 # Said where the person is working when no screen reader is installed.
-common-reader-none-yet = Belum ada pembaca layar yang terpasang.
+common-reader-none-yet = Tidak ada pembaca layar terpasang
 
 # Said wherever hiding a drive is offered or shown.
-common-drive-not-a-lock = Menyembunyikan tidak mengunci atau melindungi drive. Kembarannya, yang menyebut dirinya persis sama, ikut disembunyikan.
+common-drive-not-a-lock = Menyembunyikan drive tidak mengunci atau melindunginya. Drive yang tampak sama persis dengannya ikut disembunyikan.
 
 # Said when typed words are not a change to a key.
-common-remap-not-a-key = Bukan tombol yang dikenal Trindle. Coba Escape, Ctrl+C, atau Klik Kiri.
+common-remap-not-a-key = Trindle tidak mengenal tombol itu. Coba Escape, Ctrl+C, atau Klik Kiri.
 
 # Said when typed words are not a change to a key.
-common-remap-too-long = Itu lebih banyak tombol daripada yang dapat dimuat satu perubahan.
+common-remap-too-long = Itu terlalu banyak tombol untuk satu perubahan.
 
 # Said when typed words are not a change to a key or a button.
-common-no-equals = Satu perubahan memerlukan apa yang ditekan, tanda sama dengan, dan menjadi apa.
+common-no-equals = Tulis apa yang ditekan, lalu tanda sama dengan, lalu menjadi apa.
 
 # Said when typed words are not a change to a key.
-common-remap-tapped-held = Sebutkan apa yang diketuk dan apa yang ditahan, misalnya Escape diketuk, Ctrl ditahan.
+common-remap-tapped-held = Sebutkan apa yang dilakukannya saat diketuk dan saat ditahan, misalnya Escape diketuk, Ctrl ditahan.
 
 # Said when typed words are not a change to a controller button.
-common-pads-not-a-button = Bukan tombol yang dikenal Trindle. Coba South, Left Trigger, atau Escape.
+common-pads-not-a-button = Trindle tidak mengenal tombol itu. Coba South, Left Trigger, atau Escape.
 
 # Said when typed words are not a change to a controller.
-common-pads-not-a-zone = Zona mati adalah dari 0% sampai 50%.
+common-pads-not-a-zone = Zona mati harus antara 0% dan 50%.
 
 # Said of a line in the controllers file that is not understood.
-common-pads-not-a-heading = Trindle tidak mengenali judul pengontrol ini.
+common-pads-not-a-heading = Trindle tidak mengenali judul pengontrol itu.
 
 # Said of a line in the controllers file that is not understood.
-common-pads-no-heading = Baris ini tidak berada di bawah judul pengontrol mana pun.
+common-pads-no-heading = Baris tidak berada di bawah judul pengontrol.
 
 # What a theme's tile says when its file holds more than a theme may.
-common-theme-too-big = Berkas ini terlalu besar untuk menjadi tema, jadi tidak dipakai. Tema paling besar 64 KB.
+common-theme-too-big = File terlalu besar untuk menjadi tema. Tema paling besar 64 KB.
 
 # What a theme's tile says when it is not an ordinary file.
-common-theme-not-a-sheet = Ini bukan berkas teks biasa, jadi tidak dapat menjadi tema dan tidak dipakai.
+common-theme-not-a-sheet = File bukan file teks, jadi Trindle tidak dapat memakainya sebagai tema.
 
 # What is said of a theme that was chosen and whose file has since gone.
 common-theme-gone = Berkasnya sudah tidak ada.
@@ -655,22 +645,22 @@ common-theme-too-slow = Berkasnya terlalu lama dibaca, jadi Trindle tidak memaka
 common-theme-list-slow = Folder tema terlalu lama dibaca, jadi hanya tampilan bawaan Trindle yang didaftar.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-big = Lembar gaya Anda sendiri, style.css, lebih dari 256 KB, jadi tidak dipakai.
+common-theme-own-too-big = Lembar gaya style.css lebih dari 256 KB, jadi tidak dipakai.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-not-a-sheet = Lembar gaya Anda sendiri, style.css, bukan berkas teks biasa, jadi tidak dipakai.
+common-theme-own-not-a-sheet = Lembar gaya style.css bukan file teks, jadi Trindle tidak memakainya.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-slow = Lembar gaya Anda sendiri, style.css, terlalu lama dibaca, jadi tidak dipakai.
+common-theme-own-too-slow = Lembar gaya style.css terlalu lama dibaca, jadi tidak dipakai.
 
 # What is said when colours in the person's own style sheet fall short of what can be read.
 common-theme-own-hard-to-read = Beberapa warna sulit dibaca.
 
 # What is said under the tiles when a folder holds more themes than are shown.
-common-theme-not-all = Folder tema mungkin memuat lebih banyak daripada yang didaftar: hanya empat puluh tema pertama di sebuah folder yang ditampilkan, dan hanya 400 berkas pertamanya yang diperiksa.
+common-theme-not-all = Hanya 40 tema pertama di sebuah folder yang ditampilkan, dari 400 file pertama.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-no-target = Lembar gaya Anda sendiri, style.css, adalah tautan ke berkas yang tidak ada, jadi tidak dipakai.
+common-theme-own-no-target = Lembar gaya style.css adalah tautan ke berkas yang tidak ada, jadi tidak dipakai.
 
 # The name of a file set aside when damaged, said in a sentence: Clipboard history.
 common-damaged-clipboard = Riwayat papan klip
@@ -682,7 +672,7 @@ common-damaged-last-used = Aplikasi yang terakhir dipakai
 common-vm-qemu = mesin virtual QEMU (GNOME Boxes, virt-manager, dan sejenisnya)
 
 # What kind of virtual machine this is, said in a sentence.
-common-vm-apple = mesin virtual Mac
+common-vm-apple = mesin virtual Apple
 
 # What kind of virtual machine this is, said in a sentence: { $name } is the name systemd gives it.
 common-vm-other = mesin virtual ({ $name })
@@ -691,13 +681,13 @@ common-vm-other = mesin virtual ({ $name })
 common-source-claude = Aplikasi Claude dari Anthropic: chat, Cowork, dan Claude Code
 
 # What a program offered in Software sources is for, in a line.
-common-source-tailscale = Jaringan pribadi di antara perangkat Anda sendiri
+common-source-tailscale = Jaringan pribadi di antara perangkat seseorang
 
 # What a program offered in Software sources is for, in a line.
-common-source-syncthing = Menjaga folder tetap sama di komputer Anda, tanpa cloud. Versi Debian sendiri lebih lama.
+common-source-syncthing = Menjaga folder tetap sama di beberapa komputer, tanpa cloud. Versi Debian sendiri lebih lama.
 
 # What a program offered in Software sources is for, in a line.
-common-source-jellyfin = Server film, musik, dan foto milik Anda sendiri, untuk layar mana pun di rumah
+common-source-jellyfin = Server film, musik, dan foto untuk layar mana pun di rumah
 
 # What a program offered in Software sources is for, in a line.
 common-source-nodejs = Node.js versi dukungan jangka panjang terbaru, untuk pengembang. Versi Debian sendiri adalah versi 20.
@@ -714,20 +704,20 @@ common-volumes-passphrase-for = Frasa sandi untuk { $name }
 # The title of the box that asks for a drive's passphrase.
 common-volumes-unlock-title = Buka kunci drive
 
-# What a snapshot is, in the Earlier versions list: made just before software was changed.
+# What a snapshot is, in the snapshots list: made just before software was changed.
 common-snap-before-change = Sebelum perubahan perangkat lunak
 
-# What a snapshot is, in the Earlier versions list: made just after software was changed.
+# What a snapshot is, in the snapshots list: made just after software was changed.
 common-snap-after-change = Setelah perubahan perangkat lunak
 
-# What a snapshot is, in the Earlier versions list: made when the computer started.
-common-snap-boot = Saat komputer dinyalakan
+# What a snapshot is, in the snapshots list: made when the computer started.
+common-snap-boot = Waktu mulai
 
-# What a snapshot is, in the Earlier versions list: one taken on a schedule.
+# What a snapshot is, in the snapshots list: one taken on a schedule.
 common-snap-regular = Salinan berkala
 
-# What a snapshot is, in the Earlier versions list, when it has no note.
-common-snap-plain = Sebuah snapshot
+# What a snapshot is, in the snapshots list, when it has no note.
+common-snap-plain = Snapshot
 
 # Said when a font file can't be added. { $name } is the file's name, { $error } the system's reason.
 common-pack-not-copied = Trindle tidak dapat menyalin { $name }: { $error }
@@ -736,13 +726,13 @@ common-pack-not-copied = Trindle tidak dapat menyalin { $name }: { $error }
 common-pack-not-fonts = { $name } bukan font atau arsip font.
 
 # Said when a drive can't be hidden because it has no name of its own to remember it by.
-common-hidden-no-name = Trindle tidak dapat mengingat drive ini, karena drive ini tidak punya nama sendiri.
+common-hidden-no-name = Trindle tidak dapat mengingat drive, karena drive tidak punya nama sendiri.
 
 # Said when the list of hidden drives can't be read. { $error } is the system's reason.
-common-hidden-left = Daftar drive tersembunyi dibiarkan seperti semula: { $error }
+common-hidden-left = Trindle tidak dapat mengubah daftar drive tersembunyi: { $error }
 
 # Said when a drive can't be released because your login session can't be found.
-common-leave-no-session = Trindle tidak dapat menemukan sesi login Anda, jadi tidak ada yang diubah.
+common-leave-no-session = Trindle tidak dapat menemukan sesi login, jadi tidak ada yang diubah.
 
 # Said under the sound choices when PipeWire gives no answer and says nothing about why.
 common-audio-no-answer = PipeWire tidak menjawab.
@@ -772,8 +762,7 @@ common-app-not-started = Trindle tidak dapat menjalankan { $program }: { $error 
 common-keyfile-too-big = Berkas itu terlalu besar untuk dibaca.
 
 # Said when a file Trindle was about to write at login isn't yours.
-common-login-file-not-yours = Berkas di sana bukan milik Anda.
-
+common-login-file-not-yours = Berkas di sana milik pengguna lain.
 
 # Said when only an app's saved data is to go and the app is running.
 # SAFETY: needs a human review before it ships
@@ -783,7 +772,6 @@ common-removal-data-running = Datanya tidak dihapus karena aplikasi sedang berja
 # SAFETY: needs a human review before it ships
 common-removal-data-not-folder = Datanya tidak dihapus karena Trindle menemukan berkas di tempat yang seharusnya berisi foldernya.
 
-
 # A choice of "Ask for the password again after", and the time in the screen's label: { $n } minutes.
 common-pocketkey-minutes =
     { $n ->
@@ -791,25 +779,28 @@ common-pocketkey-minutes =
     }
 
 # Said where the person is working when one of Steam's own settings files is there but cannot be read, so it is left as it is.
-common-steam-unreadable = Pengaturan Steam tidak dapat dibaca, jadi tidak ada yang diubah.
+common-steam-unreadable = Trindle tidak dapat membaca pengaturan Steam, jadi tidak ada yang diubah.
 
 # Said when a permission is asked to be changed for something that is not an app's name.
 common-flatpak-not-an-app = Itu bukan nama aplikasi.
+
+# Said when a permission of a Flatpak app is asked to be changed on a computer where Flatpak is not installed.
+common-flatpak-not-installed = Flatpak belum terpasang.
 
 # Said when a permission is asked for that Trindle doesn't know.
 common-flatpak-not-a-permission = Itu bukan izin yang dapat diubah Trindle.
 
 # Said where fonts are being added when the file chosen holds far more than a set of fonts is, so none of it was unpacked.
-common-fonts-too-big = File itu terlalu besar untuk berisi satu set font, jadi tidak ada yang diekstrak.
+common-fonts-too-big = File itu terlalu besar untuk berisi satu set font, jadi Trindle tidak mengekstraknya.
 
 # Said where fonts are being added when the file chosen could not be unpacked.
-common-fonts-unpack-failed = File itu tidak dapat diekstrak. Mungkin rusak, atau bukan jenis file yang diakuinya.
+common-fonts-unpack-failed = Trindle tidak dapat mengekstrak file itu. Mungkin rusak, atau bukan jenis file yang disebut namanya.
 
 # Said where fonts are being added when the program that unpacks files could not run. { $error } is the system's reason.
-common-fonts-unpack-error = File itu tidak dapat diekstrak: { $error }
+common-fonts-unpack-error = Trindle tidak dapat mengekstrak file itu: { $error }
 
 # Said where fonts are being added when the file chosen holds no fonts. Help has a section on adding fonts.
-common-fonts-none = Tidak ada font di file itu. Lihat Bantuan, menambah font Anda sendiri.
+common-fonts-none = Tidak ada font di file itu. Untuk tahu lebih lanjut, lihat "Menambah font" di Bantuan.
 
 # Said where displays are set when the desktop refused the change and gave no reason.
 common-displays-refused = Desktop tidak dapat mengatur layar seperti itu.
@@ -824,28 +815,28 @@ common-displays-kept-changing = Layar terus berubah, jadi tidak ada yang diubah.
 common-displays-no-desktop = Trindle tidak menemukan desktop.
 
 # Said where displays are set when the desktop has no way to list its displays.
-common-displays-cannot-say = Desktop ini tidak dapat memberi tahu layar apa saja yang ada.
+common-displays-cannot-say = Trindle tidak dapat mengetahui layar apa saja yang dimiliki desktop.
 
 # Said where displays are set when the desktop gave no list of its displays.
-common-displays-did-not-say = Desktop tidak memberi tahu layar apa saja yang ada.
+common-displays-did-not-say = Trindle tidak dapat mengetahui layar apa saja yang terhubung.
 
 # Said where displays are set when the change would switch every display off.
 common-displays-none-on = Itu akan membuat tidak ada layar yang menyala.
 
 # Said where displays are set when the desktop gave no answer within a few seconds, or went away.
-common-displays-stopped-answering = Desktop berhenti menjawab.
+common-displays-stopped-answering = Desktop berhenti merespons.
 
 # Said where the lock screen PIN is set when what was typed is not the right length. { $n } is how many digits a PIN has.
-common-pin-digits = PIN terdiri dari { $n } digit.
+common-pin-digits = PIN harus terdiri dari { $n } digit.
 
 # Said where the lock screen PIN is set when it could not be turned into the secret form it is kept in.
-common-pin-not-hashed = PIN tidak dapat disimpan.
+common-pin-not-hashed = Trindle tidak dapat menyimpan PIN.
 
 # Said where a theme is chosen when no theme has the name asked for.
 common-themes-no-such = Tidak ada tema dengan nama itu.
 
 # Said where a theme is saved when it could not be kept. { $error } is the system's reason.
-common-themes-not-kept = Tema tidak dapat disimpan: { $error }.
+common-themes-not-kept = Trindle tidak dapat menyimpan tema: { $error }.
 
 # Said where a theme file is added, when its name doesn't end in .css. { $name } is the file's name.
 common-theme-add-not-css = { $name } bukan tema. Tema adalah satu berkas dengan nama berakhiran .css.
@@ -863,7 +854,7 @@ common-theme-add-not-a-sheet = { $name } bukan lembar gaya. Isinya lebih dari te
 common-theme-add-too-slow = { $name } terlalu lama dibaca.
 
 # Said where a drive is unlocked when the passphrase did not open it.
-common-volumes-wrong-passphrase = Frasa sandi itu tidak membukanya.
+common-volumes-wrong-passphrase = Frasa sandi salah.
 
 # Said where a drive is opened when it is open already.
 common-volumes-already-open = Sudah terbuka.
@@ -872,22 +863,7 @@ common-volumes-already-open = Sudah terbuka.
 common-volumes-needs-passphrase = Frasa sandi diperlukan untuk membukanya.
 
 # Said where a drive is opened when the small window that asks for its passphrase could not be shown.
-common-volumes-window-failed = Jendela frasa sandi tidak mau terbuka.
-
-# Under Trindle's own look on Settings, Appearance: a few words about it.
-common-theme-trindle-about = Tampilan khas Trindle: malam biru tua dengan tepi yang lembut.
-
-# Under the Bold theme on Settings, Appearance.
-common-theme-bold-about = Hitam putih dengan tepi jelas, tulisan dan tombol lebih besar. Untuk penglihatan lemah.
-
-# Under the Midnight theme on Settings, Appearance.
-common-theme-midnight-about = Gelap dan datar, dalam tingkat abu-abu: hitam dan abu-abu, tanpa tepi, sudut kecil.
-
-# Under the Paper theme on Settings, Appearance.
-common-theme-paper-about = Kertas putih hangat di atas meja krem, untuk ruangan terang. Tampilan terang.
-
-# Under the Snug theme on Settings, Appearance.
-common-theme-snug-about = Lebih kecil dan lebih rapat, kotak dan abu-abu dingin. Lebih banyak muat di layar kecil.
+common-volumes-window-failed = Tidak dapat membuka jendela frasa sandi.
 
 # What the security updates switch says on a hover while it is on.
 common-auto-updates-on = Pembaruan otomatis menyala
@@ -896,4 +872,33 @@ common-auto-updates-on = Pembaruan otomatis menyala
 common-auto-updates-off = Pembaruan otomatis mati
 
 # Said when polkit's list of the passwords it is keeping for this login couldn't be read, so Trindle can't make sure a password given for a drive is forgotten.
-common-leave-list-unread = Tidak dapat membaca kata sandi mana yang masih disimpan.
+common-leave-list-unread = Trindle tidak dapat memeriksa kata sandi mana yang masih disimpan.
+# The separator between names in a row, such as Firefox, GIMP, Thunderbird.
+common-list-comma = { ", " }
+# Puts one whole sentence after another; { $before } is what comes first and { $next } the sentence added.
+common-sentences-next = { $before } { $next }
+# A percentage; { $n } is the number, so each language places the sign.
+common-percent = { $n }%
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and this computer has no copy of it. The chip is the device's name; the package is the driver's; it is fetched over a wired or phone connection.
+common-no-driver-wl = { $chip } membutuhkan driver Broadcom, { $package }. Sambungkan kabel, atau ponsel lewat USB, lalu buka Selengkapnya.
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and a copy is already on this computer, so no connection is needed.
+common-no-driver-wl-ready = { $chip } membutuhkan driver Broadcom. Driver ada di komputer, siap dipasang.
+
+# Said when Broadcom's driver is installed but would not build for the kernel the computer now runs.
+common-no-driver-wl-failed = Driver Broadcom untuk { $chip } tidak dapat dibangun untuk kernel, jadi Wi-Fi mati sampai pembaruan memperbaikinya. Pembaruan tetap terpasang.
+
+# Said when a known Wi-Fi chip has its driver but needs firmware that isn't on the image. The package is the firmware's name; it is fetched over a wired or phone connection.
+common-no-driver-known-addon-firmware = { $chip } membutuhkan firmware tambahan { $package }. Sambungkan kabel, atau ponsel lewat USB, lalu buka Selengkapnya.
+
+# Said of a chip whose firmware only exists for a newer kernel than Trindle's. The class is Wi-Fi, Bluetooth, sound or graphics.
+common-no-driver-newer-kernel = Chip { $class } membutuhkan kernel yang lebih baru daripada milik Trindle.
+# Said and heard when a key's plugin is not installed; { $name } is the plugin's name, such as the one below.
+common-on-demand-missing = { $name } belum terpasang. Membuka Aplikasi.
+# The screen reader's name, said when its key is pressed and it is not installed.
+common-on-demand-reader = Pembaca layar
+# Shown under the password box when Unlock is pressed with the box empty.
+common-password-first = Ketik kata sandi terlebih dahulu
+
+common-wifi-wrong-password = Kata sandi salah.

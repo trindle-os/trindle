@@ -25,7 +25,6 @@ pub(super) fn keep_held(s: &mut Store, thing: &Thing, hold: bool, key: &str) -> 
         Err(e) => {
             let words = if hold { t!("store-upd-not-held-list", why = e.to_string()) } else { t!("store-upd-not-released-list", why = e.to_string()) };
             match plugin {
-
                 Some(id) => plugin_page::say(s, &id, words),
                 None => s.say_on(key, words, crate::store::help::HELD),
             }
@@ -44,9 +43,11 @@ pub(crate) fn set_held(s: &mut Store, thing: &Thing, hold: bool, key: &str) {
         argv.push("--remove");
     }
     argv.push(&pattern);
+    if run::flatpak_off(&argv) {
+        return;
+    }
     let row = key.to_string();
     let back = s.then(move |s: &mut Store, (ok, err): (bool, String)| {
-
         if ok || (!hold && err.contains("No current mask")) {
             return;
         }

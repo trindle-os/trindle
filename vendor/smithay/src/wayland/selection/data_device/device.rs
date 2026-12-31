@@ -68,8 +68,10 @@ where
                 serial,
             } => {
                 let serial = Serial::from(serial);
+                // Trindle: only the program whose surface was pressed begins the drag.
+                let pressed = |focus: Option<&D::PointerFocus>| focus.is_some_and(|f| f.same_client_as(&resource.id()));
                 if let Some(pointer) = seat.get_pointer() {
-                    if pointer.has_grab(serial) {
+                    if pointer.has_grab(serial) && pressed(pointer.grab_start_data().as_ref().and_then(|d| d.focus.as_ref()).map(|(f, _)| f)) {
                         if let Some(ref icon) = icon {
                             if compositor::give_role(icon, DND_ICON_ROLE).is_err() {
                                 resource.post_error(
@@ -92,7 +94,8 @@ where
                     }
                 }
                 if let Some(touch) = seat.get_touch() {
-                    if touch.has_grab(serial) {
+                    let touched = touch.grab_start_data().and_then(|d| d.focus).is_some_and(|(f, _)| f.same_client_as(&resource.id()));
+                    if touch.has_grab(serial) && touched {
                         if let Some(ref icon) = icon {
                             if compositor::give_role(icon, DND_ICON_ROLE).is_err() {
                                 resource.post_error(
@@ -114,6 +117,9 @@ where
                     }
                 }
                 debug!(serial = ?serial, client = ?client, "denying drag from client without implicit grab");
+                if let Some(source) = source {
+                    source.cancelled();
+                }
             }
             wl_data_device::Request::SetSelection { source, .. } => {
                 let seat_data = match seat.get_keyboard() {
@@ -126,6 +132,12 @@ where
                             client = ?client,
                             "denying setting selection by a non-focused client"
                         );
+                        if let Some(seat_data) = seat.user_data().get::<RefCell<SeatData<D::SelectionUserData>>>() {
+                            seat_data.borrow().refuse(
+                                SelectionTarget::Clipboard,
+                                source.map(SelectionSourceProvider::DataDevice),
+                            );
+                        }
                         return;
                     }
                 };

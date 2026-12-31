@@ -5,7 +5,6 @@
 keyring-title-start = Schlüsselbund starten
 
 # Window title when the keyring is there and needs its password to open.
-# SAFETY: needs a human review before it ships
 keyring-title-unlock = Schlüsselbund entsperren
 
 # Heading over the password box, and the tip shown in the box while it is empty.
@@ -20,46 +19,36 @@ keyring-unlock = Entsperren
 # SAFETY: needs a human review before it ships
 keyring-cancel = Abbrechen
 
-# Shown under the password box when Unlock is pressed with the box empty.
-# SAFETY: needs a human review before it ships
-keyring-type-first = Gib zuerst das Passwort ein
 
 # Shown under the password box while the password is being checked.
 keyring-checking = Wird geprüft …
 
 # Under the title when no keyring exists yet and a program wants to keep a password.
-# SAFETY: needs a human review before it ships
-keyring-why-none = Ein Programm möchte ein Passwort sicher aufbewahren. Gib dein Anmeldepasswort ein, um den Schlüsselbund zu starten. Künftig öffnet er sich bei der Anmeldung von selbst.
+keyring-why-none = Ein Programm möchte ein Passwort sicher aufbewahren. Anmeldepasswort eingeben, um den Schlüsselbund zu starten. Danach öffnet er sich bei der Anmeldung von selbst.
 
 # Under the title when the keyring was made with a different password from the login one.
-# SAFETY: needs a human review before it ships
-keyring-why-old = Dein Anmeldepasswort ist nicht das, mit dem dieser Schlüsselbund angelegt wurde. Gib einmal das alte ein. Danach öffnet er sich bei der Anmeldung von selbst.
+keyring-why-old = Das Anmeldepasswort ist nicht das, mit dem der Schlüsselbund angelegt wurde. Einmal das alte eingeben. Danach öffnet sich der Schlüsselbund bei der Anmeldung von selbst.
 
 # Under the title when no password was typed at log in, for example with a fingerprint or automatic log in.
-# SAFETY: needs a human review before it ships
-keyring-why-no-login = Du hast bei der Anmeldung kein Passwort eingegeben (Fingerabdruck oder automatische Anmeldung), darum konnte sich der Schlüsselbund nicht von selbst öffnen. Gib dein Anmeldepasswort ein.
+keyring-why-no-login = Bei der Anmeldung wurde kein Passwort eingegeben (Fingerabdruck oder automatische Anmeldung), daher konnte sich der Schlüsselbund nicht von selbst öffnen. Anmeldepasswort eingeben.
 
 # Under the title when a program asks for a saved password and the keyring is shut.
-# SAFETY: needs a human review before it ships
-keyring-why-wanted = Ein Programm möchte ein gespeichertes Passwort. Gib dein Anmeldepasswort ein, um den Schlüsselbund zu entsperren.
+keyring-why-wanted = Ein Programm möchte ein gespeichertes Passwort. Anmeldepasswort eingeben, um den Schlüsselbund zu entsperren.
 
 # Shown under the box when the keyring has stopped before it could check the password.
 keyring-stopped = Der Schlüsselbund wurde angehalten
 
 # Shown under the box when the password does not open the keyring.
-# SAFETY: needs a human review before it ships
-keyring-not-the-keyring-password = Das ist nicht das Passwort des Schlüsselbunds
+keyring-not-the-keyring-password = Falsches Schlüsselbund-Passwort
 
 # Shown under the box when the keyring file is damaged and has been left as it is.
 keyring-damaged-left = Die Schlüsselbund-Datei ist beschädigt, deshalb hat Trindle sie nicht verändert
 
 # Shown under the box when the password is not the person's login password.
-# SAFETY: needs a human review before it ships
-keyring-not-login-password = Das ist nicht dein Anmeldepasswort
+keyring-not-login-password = Falsches Anmeldepasswort
 
 # Shown in Settings when the password typed there is not the person's password.
-# SAFETY: needs a human review before it ships
-keyring-not-your-password = Das ist nicht dein Passwort.
+keyring-not-your-password = Falsches Passwort.
 
 # Shown in Settings when the old keyring is still running after its time to stop has run out.
 keyring-would-not-stop = Der alte Schlüsselbund ließ sich nicht beenden.
@@ -70,7 +59,7 @@ keyring-error-locked = Der Schlüsselbund ist gesperrt
 
 # Said when the password given does not open the keyring.
 # SAFETY: needs a human review before it ships
-keyring-error-wrong-password = Dieses Passwort öffnet den Schlüsselbund nicht
+keyring-error-wrong-password = Falsches Schlüsselbund-Passwort
 
 # Said when the collection or item asked for is not there.
 keyring-error-no-such = Das Element gibt es nicht
@@ -89,4 +78,23 @@ keyring-starting = Der Schlüsselbund startet. Versuche es noch einmal.
 keyring-named-itself = ein Programm, das sich { $name } nennt
 
 # Said to a program that gave a password with letters the keyring can't read, so no keyring is made with it.
-keyring-password-unreadable = Das Passwort enthält Zeichen, die der Schlüsselbund nicht lesen kann
+keyring-password-unreadable = Der Schlüsselbund kann einige Zeichen in diesem Passwort nicht verwenden.
+
+# Said when the keyring file was made by a newer Trindle, which this one leaves as it is.
+keyring-error-newer = Ein neueres Trindle hat den Schlüsselbund erstellt, daher wurde er nicht geändert
+
+# Said when the keyring could not be written because the disk is full.
+keyring-error-full = Der Datenträger ist voll, darum wurde der Schlüsselbund nicht geändert
+
+# Said when the keyring could not be written because the home folder is read-only.
+keyring-error-read-only = In den Home-Ordner kann nicht geschrieben werden, daher wurde der Schlüsselbund nicht geändert
+
+# Said when the keyring written did not read back whole, so the old one was kept.
+keyring-error-not-written = Der Schlüsselbund ließ sich nicht schreiben, darum ist er, wie er war
+# Said when the keyring's place has no folder to keep it in, so it wasn't written.
+keyring-error-no-folder = Für den Schlüsselbund gibt es keinen Ordner zum Aufbewahren
+# Said when the keyring could not be locked up for writing, so it wasn't changed.
+keyring-error-not-sealed = Der Schlüsselbund ließ sich nicht sperren, darum ist er, wie er war
+
+# Said when another program was writing the keyring for too long.
+keyring-error-busy = Etwas anderes schreibt gerade den Schlüsselbund. Versuche es noch einmal.

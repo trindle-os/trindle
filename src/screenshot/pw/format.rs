@@ -8,14 +8,11 @@ use super::pod::{CHOICE_ENUM, FORMAT_MEDIA_SUBTYPE, FORMAT_MEDIA_TYPE, FORMAT_VI
 pub struct VideoFormat {
     pub width: u32,
     pub height: u32,
-
     pub modifier: Option<u64>,
-
     pub rate: (u32, u32),
 }
 
 impl VideoFormat {
-
     pub fn frame_gap(&self) -> Duration {
         let (num, denom) = if self.rate.0 > 0 && self.rate.1 > 0 { self.rate } else { RATE };
         let gap = Duration::from_secs(u64::from(denom)) / num;
@@ -70,7 +67,6 @@ fn longs_of(kind: u32, body: &[u8]) -> Option<Vec<u64>> {
         return None;
     }
     let all: Vec<u64> = body.get(16..)?.chunks_exact(8).filter_map(long).collect();
-
     Some(match word_at(body, 0)? {
         CHOICE_ENUM if all.len() > 1 => all[1..].to_vec(),
         _ => all,
@@ -112,9 +108,7 @@ pub fn parse_format(pod: &[u8]) -> Option<(VideoFormat, Option<Vec<u64>>)> {
         return None;
     }
     let (width, height) = size?;
-
     format?;
-
     let rate = if most.0 > 0 && most.1 > 0 { most } else { rate };
     Some((VideoFormat { width, height, modifier, rate }, open))
 }

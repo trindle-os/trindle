@@ -1,4 +1,4 @@
-//! Which apps stand where: the middle ring, the pieces of All apps and the matches for what is typed, and the change between the two levels.
+//! Which apps stand where.
 
 use std::rc::Rc;
 
@@ -6,15 +6,11 @@ use crate::common::apps::{self, CATEGORIES};
 use crate::ring::open_windows;
 use crate::ring::ctx::Program;
 use crate::ring::layout::layout;
-use crate::toolkit::motion::{Ease, tween};
+use crate::toolkit::motion;
 
-use super::{ALL, Face, FADE_MS, FAVOURITES};
+use super::{ALL, Face, FAVOURITES};
 
 const TYPED_MOST: usize = 200;
-
-fn in_centre(id: &str) -> bool {
-    apps::own(id).is_some_and(|o| matches!(o.key, "settings" | "store" | "activity" | "drives"))
-}
 
 pub(super) fn less_word(typed: &str) -> String {
     let kept = typed.trim_end();
@@ -77,43 +73,23 @@ pub(super) fn quick_side(disc_radius: f64) -> f64 {
     disc_radius * 2.0 - 16.0
 }
 
-fn words_in(text: &str) -> Vec<String> {
-    text.to_lowercase().split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect()
-}
-
 pub(super) fn rank_found(typed: &str, apps: &[(impl AsRef<str>, &[String])]) -> Vec<usize> {
-    let want = typed.trim().to_lowercase();
-    let tokens = words_in(&want);
-    if tokens.is_empty() {
-        return Vec::new();
-    }
-    let starts = |words: &[String]| tokens.iter().all(|t| words.iter().any(|w| w.starts_with(t.as_str())));
-    let mut hits: Vec<(usize, usize, String, usize)> = apps.iter().enumerate().filter_map(|(i, (name, keywords))| {
-        let name = name.as_ref().to_lowercase();
-        let in_name = words_in(&name);
-        let tier = if name.starts_with(&want) {
-            0
-        } else if starts(&in_name) {
-            1
-        } else if starts(&[in_name, keywords.iter().flat_map(|k| words_in(k)).collect()].concat()) {
-            2
-        } else {
-            return None;
-        };
-        Some((tier, name.split_whitespace().count(), name, i))
+    use crate::common::search_rank::{grade, rank};
+    let hits = apps.iter().enumerate().filter_map(|(i, (name, keywords))| {
+        let name = name.as_ref();
+        let words: Vec<&str> = keywords.iter().map(String::as_str).collect();
+        Some((grade(typed, name, &words, "")?, (name.split_whitespace().count(), name.to_lowercase()), i))
     }).collect();
-    hits.sort();
-    hits.into_iter().map(|(.., i)| i).collect()
+    rank(hits)
 }
 
 impl Face {
-
     fn rings(&self) -> (Vec<usize>, Vec<(String, Vec<usize>)>) {
         let all = self.all();
         let first: Vec<usize> = self
             .favourites
             .iter()
-            .filter(|id| !in_centre(id))
+            .filter(|id| !crate::common::favourites::in_centre(id))
             .filter_map(|id| all.iter().position(|a| &a.id == id)
                 .or_else(|| all.iter().position(|a| apps::same_name(&a.id, id))))
             .collect();
@@ -138,7 +114,6 @@ impl Face {
             let found = found(&self.all(), &self.typed);
             self.best_match = found.first().copied();
             if found.is_empty() {
-
                 let (first, groups) = self.rings();
                 self.first_len = first.len();
                 self.lay = Rc::new(layout(&first, &groups, self.size.0, self.size.1));
@@ -169,7 +144,7 @@ impl Face {
             self.level_k = 0.0;
             let ctx = self.ctx.clone();
             let end = self.ctx.clone();
-            self.level_tween = Some(tween(&self.ctx.lp, FADE_MS, Ease::Out, move |k| ctx.face(move |f| f.level_k = k),
+            self.level_tween = Some(motion::fade(&self.ctx.lp, move |k| ctx.face(move |f| f.level_k = k),
                                           move || end.face(|f| {
                                               f.level_k = 1.0;
                                               f.level_tween = None;
@@ -191,7 +166,7 @@ impl Face {
     pub(super) fn set_typed(&mut self, text: String) {
         if text != self.typed {
             self.typed = text;
-            self.typed_turn += 1;
+            self.typed_turn = crate::ring::next_turn();
             self.relayout();
         }
     }

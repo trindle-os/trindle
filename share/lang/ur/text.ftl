@@ -50,13 +50,13 @@ text-go-to-line-key = سطر پر جائیں (Ctrl+G)
 text-finished-key = پیش منظر (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = ویب صفحے کے طور پر برآمد کریں
+text-export-html = ویب صفحہ برآمد کریں
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = PDF کے طور پر برآمد کریں
+text-export-pdf = PDF برآمد کریں
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = لمبی سطریں لپیٹیں
+text-wrap = سطریں لپیٹیں
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = سطر کے نمبر
@@ -74,7 +74,7 @@ text-close-bar = پٹی بند کریں
 text-finished-look = پیش منظر
 
 # Menu item that copies everything in the text.
-text-copy-all = سارا متن کاپی کریں
+text-copy-all = سب کاپی کریں
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = کاٹیں
@@ -119,7 +119,7 @@ text-windows-endings = Windows سطر کے اختتام
 text-encoding = انکوڈنگ: { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = اس متن کی ابھی کوئی فائل نہیں۔
+text-no-file = ابھی کوئی فائل نہیں
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = تلاش
@@ -185,29 +185,28 @@ text-go-to-line = سطر پر جائیں
 text-back = متن پر واپس
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = آپ کے الفاظ میں شامل کر دیا گیا
+text-spell-added = لغت میں شامل کر دیا گیا
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = لغت میں نہیں ہے، اور کوئی تجویز نہیں
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = لغت میں نہیں ہے۔ کیا آپ کا مطلب ان میں سے کوئی تھا؟
+text-spell-offers = لغت میں نہیں ہے
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = یہ ہجے استعمال کریں
+text-use-spelling = تجویز استعمال کریں
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = میرے الفاظ میں شامل کریں
+text-add-word = لغت میں شامل کریں
 
 # Heading over the list of suggested spellings.
 text-suggestions = تجویز کردہ ہجے
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = جو فائلیں آپ کھولیں یا محفوظ کریں وہ یہاں دکھائی دیتی ہیں۔
+text-files-here = ابھی کوئی فائل کھولی یا محفوظ نہیں کی گئی
 
 # Button that clears the list of recent files.
-# SAFETY: needs a human review before it ships
-text-clear-list = فہرست صاف کریں
+text-clear-list = سب ہٹائیں
 
 # Heading of the Text settings page.
 text-settings-title = متن کی ترتیبات
@@ -216,16 +215,13 @@ text-settings-title = متن کی ترتیبات
 text-starting = آغاز
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = جب متن کھلے
+text-when-opens = کھلنے پر
 
 # First choice: Text opens the files it had open last time.
-text-reopen = پہلے کی فائلیں دوبارہ کھولیں
+text-reopen = فائلیں دوبارہ کھولیں
 
 # Second choice: Text opens with an empty page.
 text-start-blank = نئے سرے سے شروع کریں
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = آپ کا غیر محفوظ کام رکھا جاتا ہے اور آپ جو بھی انتخاب کریں، واپس آ جاتا ہے۔
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = متن کی ظاہری شکل
@@ -240,7 +236,7 @@ text-text-size = متن کا سائز
 text-spelling = ہجے
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = کوئی Hunspell لغت انسٹال نہیں۔
+text-no-hunspell = کوئی Hunspell لغت انسٹال نہیں
 
 # Label of the list of spelling languages.
 text-language = زبان
@@ -258,21 +254,16 @@ text-font = فونٹ
 text-own-font = Trindle کا اپنا
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = فائل کو اس طرح پڑھیں
+text-read-as = اس طرح پڑھیں
 
 # Heading over the encodings a file is saved in.
 text-save-in = اس میں محفوظ کریں
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = اگلی بار محفوظ کرنے پر فائل اسی انکوڈنگ میں ہو گی۔
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-# SAFETY: needs a human review before it ships
-text-changes-not-saved = { $name } میں غیر محفوظ شدہ تبدیلیاں ہیں۔
+text-changes-not-saved = { $name } میں غیر محفوظ شدہ تبدیلیاں
 
 # Words saying the text has changes and no file yet.
-# SAFETY: needs a human review before it ships
-text-not-saved = یہ متن کسی فائل میں محفوظ نہیں ہوا۔
+text-not-saved = کسی فائل میں محفوظ نہیں
 
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 # SAFETY: needs a human review before it ships
@@ -281,8 +272,8 @@ text-save-named = { $name } محفوظ کریں؟
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-        [one] محفوظ کرنے کے لیے { $left } ٹیب اور ہے۔
-       *[other] محفوظ کرنے کے لیے { $left } ٹیبز اور ہیں۔
+        [one] محفوظ کرنے کے لیے { $left } ٹیب اور
+       *[other] محفوظ کرنے کے لیے { $left } ٹیبز اور
     }
 
 # Button in the question before closing that closes the tab without saving it.
@@ -290,8 +281,7 @@ text-more-after =
 text-close-no-save = بغیر محفوظ کیے بند کریں
 
 # Button in the question before closing that keeps the tab open.
-# SAFETY: needs a human review before it ships
-text-keep-open = کھلا رہنے دیں
+text-keep-open = منسوخ کریں
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -300,7 +290,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } ایک فولڈر ہے۔
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } یہاں کھولنے کے لیے بہت بڑا ہے۔
+text-too-big = { $name } کھولنے کے لیے بہت بڑا ہے۔
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle { $name } کھول نہیں سکا: { $reason }
@@ -315,16 +305,16 @@ text-cannot-save = Trindle { $name } محفوظ نہیں کر سکا: { $reason 
 text-cannot-read = { $name } پڑھا نہیں جا سکا: { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle آپ کا کام { $folder } میں محفوظ نہیں کر سکا: { $reason }
+text-work-not-kept = Trindle کام { $folder } میں محفوظ نہیں کر سکا: { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = ترتیبات محفوظ نہیں ہو سکیں: { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle { $word } کو آپ کی لغت میں شامل نہیں کر سکا: { $reason }
+text-word-not-added = Trindle { $word } کو لغت میں شامل نہیں کر سکا: { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle فہرست صاف نہیں کر سکا: { $reason }
+text-list-not-cleared = Trindle فہرست ہٹا نہیں سکا: { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = فائل منتخب کرنے والی ونڈو کھل نہیں سکی۔
@@ -362,10 +352,8 @@ text-untitled-file = بے نام.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = آپ کے کھولنے کے بعد یہ فائل بدل گئی ہے۔
+text-changed-elsewhere = کھولنے کے بعد فائل بدل گئی ہے۔
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = پھر بھی محفوظ کریں
@@ -374,4 +362,6 @@ text-save-anyway = پھر بھی محفوظ کریں
 text-reload = دوبارہ لوڈ کریں
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = یہاں سے صرف ویب ایڈریس کھلتے ہیں۔
+text-link-not-opened = صرف ویب ایڈریس کھولے جا سکتے ہیں۔
+text-too-many = ایک وقت میں صرف { $most } دستاویزات کھلی رہ سکتی ہیں۔
+text-not-opened = ایک ساتھ بہت زیادہ فائلیں: { $count } نہیں کھلیں۔

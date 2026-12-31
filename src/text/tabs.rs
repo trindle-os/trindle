@@ -61,7 +61,6 @@ impl Text {
 
     pub(super) fn drop_tab(&mut self, i: usize) {
         self.tabs.remove(i);
-
         if self.tabs.is_empty() {
             self.add_tab(None, Form::default(), Doc::new(String::new()));
         }
@@ -129,13 +128,11 @@ impl Text {
                     self.drop_tab(i);
                     self.next_close();
                 } else if self.tabs[i].path.is_some() {
-
                     if self.tabs[i].changed {
                         self.switch_to(i);
                     }
                     self.stop_closing();
                 } else {
-
                     self.choosing = true;
                 }
             }
@@ -163,7 +160,6 @@ impl Text {
                 match store::keep_text(&self.dir, t.id, pane.doc.text()) {
                     Ok(()) => t.kept = pane.doc.version,
                     Err(e) => {
-
                         if !self.written.iter().any(|w| w.id == t.id && w.unsaved) {
                             unkept.push(t.id);
                         }

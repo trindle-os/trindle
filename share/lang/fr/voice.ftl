@@ -24,6 +24,9 @@ voice-updates = Recherche de mises à jour
 
 # Said under the ring when nothing was heard at all.
 voice-nothing-heard = Trindle n'a rien entendu. Touchez le milieu de l'anneau et parlez.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle n'a rien entendu. Maintenez le bouton du menu appuyé et parlez.
 
 # Said under the ring when the volume goes up.
 voice-louder = Plus fort
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle n'a pas reconnu la commande « { $heard } »
 
 # Said in the ring when voice has not been added yet.
 voice-optional = La voix est un extra facultatif. Ajoutez-la dans Réglages, sur la page Anneau.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = La voix est un extra facultatif. Ajoutez-la dans Réglages, sur la page Barre.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = La voix est désactivée. Activez-la dans Réglages, sur la page Anneau.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = La voix est désactivée. Activez-la dans Réglages, sur la page Barre.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle n'a pas pu accéder au microphone : { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle n'a pas pu accéder au microphone : { $why }
 voice-mic-not-started = Trindle n'a pas pu accéder au microphone car le programme d'enregistrement n'a pas démarré
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = Rien n'a été enregistré.
+voice-nothing-recorded = Rien d'enregistré
 
 # Said in the ring when the recording had no speech in it.
 voice-nothing-heard-after = Trindle n'a rien entendu. Touchez le milieu de l'anneau et parlez.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle n'a rien entendu. Maintenez le bouton du menu appuyé et parlez.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper a échoué
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper a échoué
 voice-installing-tools = Installation temporaire des outils de compilation : { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = Compilation de whisper.cpp { $version } pour la commande vocale. Cela prend une minute ou deux.
+voice-building = Compilation de whisper.cpp { $version } pour la commande vocale. Compter une minute ou deux.
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = Téléchargement du modèle de parole (148 Mo)
@@ -123,9 +135,12 @@ voice-removing-tools = Suppression des outils de compilation
 
 # Said once voice is added and ready to use.
 voice-ready = La commande vocale est prête. Ouvrez l'anneau, touchez le milieu, et parlez.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = La commande vocale est prête. Maintenez le bouton du menu appuyé, et parlez.
 
 # Said once voice is removed.
-voice-removed = Commande vocale supprimée.
+voice-removed = Commande vocale supprimée
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Appuyez sur Entrée pour fermer.
@@ -134,7 +149,7 @@ voice-press-enter = Appuyez sur Entrée pour fermer.
 voice-usage = utilisation : trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } n'a pas fonctionné.
+voice-step-failed = { $program } a échoué.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = Le téléchargement de whisper.cpp n'est pas celui que Trindle attendait, il n'a donc pas été compilé.

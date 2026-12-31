@@ -1,0 +1,9 @@
+#!/bin/sh
+# Waking from hibernation is a fresh start for the chip, and the start-up image wakes the saved system before its own close runs.
+[ "$1" = post ] || exit 0
+case "$2" in
+    hibernate|hybrid-sleep|suspend-then-hibernate) ;;
+    *) exit 0 ;;
+esac
+rm -f /run/trindle-chip-closed
+exec /usr/lib/trindle/libexec/trindle-chip-close --system

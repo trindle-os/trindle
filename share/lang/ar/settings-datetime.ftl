@@ -6,10 +6,6 @@ settings-datetime-title = التاريخ والوقت
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = time zone clock date المنطقة الزمنية ساعة تاريخ وقت
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = تغيير المنطقة الزمنية أو الوقت التلقائي يحتاج إلى كلمة مرور المسؤول.
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = الوقت الآن
 
@@ -65,13 +61,13 @@ settings-datetime-not-real = هذا ليس تاريخًا صحيحًا.
 settings-datetime-it-is = الوقت { $time }، التاريخ { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = خدمة الوقت لا تستجيب، لذا لا يمكنك تغيير الوقت هنا.
+settings-datetime-service-down = خدمة الوقت لا تستجيب. لا يمكن تغيير الوقت من الإعدادات.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = الوقت { $time }، التاريخ { $date }. الساعة تضبط نفسها تلقائيًا.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = الوقت { $time }، التاريخ { $date }. ستضبط الساعة نفسها عندما يتصل الحاسوب بالإنترنت.
+settings-datetime-it-is-checks = الوقت { $time }، التاريخ { $date }. تضبط الساعة نفسها حين يتصل الحاسوب بالإنترنت.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = الوقت { $time }، التاريخ { $date }. الساعة مضبوطة يدويًا.
@@ -85,9 +81,6 @@ settings-datetime-city-region-offset = { $city }، { $region }، { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = الوقت { $time }، التاريخ { $date }، { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = يمكن أن تعرض الساعة في وسط الحلقة نظام 24 أو 12 ساعة، مع الثواني أو بدونها. هذا يغيّر ساعة الحلقة فقط. أما التواريخ والأوقات في البرامج فتتبع الصيغ التي تختارها في المنطقة واللغة.
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = الساعة
 
@@ -98,30 +91,25 @@ settings-datetime-service-down-line = خدمة الوقت لا تستجيب
 settings-datetime-needs-timesyncd = ثبّت systemd-timesyncd أولًا.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = اضبط الوقت تلقائيًا
+settings-datetime-set-auto = الوقت التلقائي
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = المنطقة الزمنية
 
 # Tip of the button that sets the date and time typed by hand.
-settings-datetime-set-date-time = اضبط التاريخ والوقت
+settings-datetime-set-date-time = ضبط التاريخ والوقت
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = اضبط الوقت يدويًا
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = عندما يكون الوقت التلقائي مفعّلًا، تتحقق الساعة من نفسها بمقارنتها بخوادم الوقت على الإنترنت كلما اتصل الحاسوب. وعندما يكون متوقفًا، تكتب التاريخ والوقت يدويًا. والمنطقة الزمنية تخبر الإضاءة الليلية أيضًا بوقت غروب الشمس. كلاهما يحتاج إلى كلمة مرور المسؤول. يمكن أن تعرض الساعة في وسط الحلقة نظام 24 أو 12 ساعة، مع الثواني أو بدونها. هذا يغيّر ساعة الحلقة فقط. أما التواريخ والأوقات في البرامج فتتبع الصيغ التي تختارها في المنطقة واللغة.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = عندما يكون الوقت التلقائي مفعّلًا، تتحقق الساعة من نفسها بمقارنتها بخوادم الوقت على الإنترنت كلما اتصل الحاسوب. وعندما يكون متوقفًا، تكتب التاريخ والوقت يدويًا. والمنطقة الزمنية تخبر الإضاءة الليلية أيضًا بوقت غروب الشمس. كلاهما يحتاج إلى كلمة مرور المسؤول. لضبط الوقت من الإنترنت، تحتاج إلى systemd-timesyncd: sudo apt install systemd-timesyncd. يمكن أن تعرض الساعة في وسط الحلقة نظام 24 أو 12 ساعة، مع الثواني أو بدونها. هذا يغيّر ساعة الحلقة فقط. أما التواريخ والأوقات في البرامج فتتبع الصيغ التي تختارها في المنطقة واللغة.
+settings-datetime-by-hand = الضبط يدويًا
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = اعرضها بصيغة
+settings-datetime-show-as = صيغة الساعة
 
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = ساعة الحلقة
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = ساعة الشريط

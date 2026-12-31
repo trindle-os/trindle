@@ -49,7 +49,6 @@ impl TryFrom<&CStr> for GlVersion {
 
         let prefix = b"OpenGL ES ";
         if bytes.starts_with(prefix) {
-            // Strip the prefix
             bytes = &bytes[prefix.len()..];
         }
 
@@ -66,7 +65,6 @@ impl TryFrom<&CStr> for GlVersion {
             } else if *v == b'.' {
                 break;
             } else {
-                // Neither digit nor '.', so let's assume invalid string
                 return Err(GlVersionParseError(value.to_owned()));
             }
         }

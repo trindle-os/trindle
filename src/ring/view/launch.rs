@@ -30,7 +30,7 @@ impl Face {
             return self.say(t!("ring-could-not-open"), REFUSED_SECONDS);
         }
         self.close();
-        self.ctx.lp.after(crate::ring::RING_GONE, move || {
+        self.ctx.lp.after(crate::ring::ring_gone(), move || {
             spawn(argv);
         });
     }
@@ -59,7 +59,6 @@ impl Face {
     pub(super) fn activate(&mut self, i: usize) {
         let all = self.all();
         let Some(app) = all.get(i) else { return };
-
         self.launch(app);
     }
 
@@ -67,20 +66,24 @@ impl Face {
         if favourites::is_path(&app.id) {
             return self.open_path(&app.id);
         }
-
         if let (Some(ws), Some(w)) = (self.windows.clone(), self.windows_of(app).last().cloned()) {
             ws.activate(&w);
             self.close();
             return;
         }
-        self.launch_new(app);
+        self.start(app, false);
     }
 
     pub(super) fn launch_new(&mut self, app: &Program) {
+        self.start(app, true)
+    }
+
+    fn start(&mut self, app: &Program, new_window: bool) {
         if favourites::is_path(&app.id) {
             return self.open_path(&app.id);
         }
-        if apps::launch(app, &[]) {
+        let started = if new_window { apps::launch_new_window(app) } else { apps::launch(app, &[]) };
+        if started {
             self.close();
         } else {
             self.say(t!("ring-could-not-open"), REFUSED_SECONDS);
@@ -88,6 +91,9 @@ impl Face {
     }
 
     pub(super) fn set_favourite(&mut self, id: &str, on: bool) {
+        if !on && self.kept().iter().any(|k| k == id) {
+            self.keep_on_bar(id, false);
+        }
         self.favourites.retain(|f| f != id);
         if on {
             self.favourites.push(id.to_string());
@@ -97,18 +103,17 @@ impl Face {
         self.relayout();
     }
 
-    pub(super) fn use_tool(&mut self, key: &str) {
+    pub(super) fn use_tool(&mut self, key: &'static str) {
         match key {
             "screenshot" => self.run_after_closing(&["trindle-screenshot"]),
             "magnifier" => self.toggle_magnifier(),
             "eye-dropper" => self.run(&["trindle-eye-dropper", crate::screenshot::colours::TAKE]),
             "settings" => self.settings(None),
-
             "store" => self.open_own("store", &[]),
             "activity" => self.open_own("activity", &[]),
             "drives" => self.open_own("drives", &[]),
             "report" => self.open_own("report", &[]),
-            other => self.quick.show(other),
+            other => self.open_quick(other),
         }
     }
 
@@ -124,7 +129,7 @@ impl Face {
     }
 
     pub fn quick_done(&mut self) {
-        if self.quick.shows("shortcuts") {
+        if self.quick.shows("shortcuts") || self.bar.popup {
             self.close();
         } else {
             self.quick.hide();

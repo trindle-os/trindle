@@ -1,14 +1,82 @@
 // Fetching apt's lists changes nothing on the computer, so the person at it
 // may do that without a password, the same as asking for firmware updates.
-// Opening and closing a Windows or Samba share from Folders is like plugging
-// in a USB stick: the person at the computer may do it without the
-// administrator's password, as udisks allows for drives. trindle-admin
-// itself only ever mounts a cifs share in that person's own folder under
-// /run/media, owned by them, and only closes their own.
+// Opening a Windows or Samba share on the person's own network or over
+// Tailscale from Folders is like plugging in a USB stick: the person at the
+// computer may do it without the administrator's password, as udisks allows
+// for drives, at an address an administrator has agreed to for them before.
+// trindle-admin itself asks for the administrator's password at a new one
+// (org.trindle.admin.smb-new), and at any address outside asks every time. trindle-admin mounts from the
+// address that is the last word of its command line, refuses a share name
+// that ends in one when no address is given, only ever mounts a cifs share
+// in that person's own folder under /run/media, owned by them, and only
+// closes their own.
 // Closing the ports a plugin had open for the local network only keeps more
 // out, so it asks for nothing either; trindle-admin closes only the asking
 // person's own plugin. Opening them still asks for the password.
+// Taking read aloud, the on-screen keyboard, a made keyboard or mouse or a
+// Bluetooth pairing out of root's record of the person's own hands only
+// takes away, so it asks for nothing; only the password ask puts them in.
+// Switching Bluetooth on or off and hiding the computer from devices
+// nearby pair nothing, so they ask for nothing either (off is refused while
+// a Bluetooth keyboard is the only one, admin/bluetooth.rs); the system bus lets
+// only root set the adapter's settings (trindle-bluez.conf), so these steps
+// are the only way to them, and making the computer visible still asks.
+// Taking the system's block off Bluetooth only switches it back on, so it
+// asks for nothing; only root may write the radios' switch
+// (72-trindle-rfkill.rules), so no program can block it.
+// Taking a .deb file that holds a driver only copies the file handed over, up
+// to a set size, into the helper's own folder, one for each person, to be shown
+// from there. Nothing is installed by it: that asks every time.
 // Everything else trindle-admin does still asks.
+// Whether an address is on the person's own network (the private and
+// link-local IPv4 ranges and fc00::/7, Tailscale's fd7a:115c:a1e0::/48 among
+// them) or in Tailscale's 100.64.0.0/10. Only the plain written forms count:
+// four whole numbers 0 to 255 with no leading zeros, or IPv6 whose first
+// group is written out in full, so the helper reads the same address polkit
+// judged. The helper checks again before it mounts, and asks for the
+// administrator's password unless the address is on the person's own
+// network, or in 100.64.0.0/10 and reached through Tailscale's own card.
+function near(at) {
+    var parts = at.split(".");
+    if (parts.length == 4) {
+        for (var i = 0; i < 4; i++) {
+            if (!/^(0|[1-9][0-9]{0,2})$/.test(parts[i]) || Number(parts[i]) > 255) {
+                return false;
+            }
+        }
+        var nets = [[10, 0, 8], [169, 254, 16], [172, 16, 12], [192, 168, 16], [100, 64, 10]];
+        var high = Number(parts[0]) * 256 + Number(parts[1]);
+        for (var j = 0; j < nets.length; j++) {
+            var bits = 16 - nets[j][2];
+            if ((high >> bits) == ((nets[j][0] * 256 + nets[j][1]) >> bits)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    if (!/^f[cd][0-9a-f]{2}:[0-9a-f:]*$/i.test(at)) {
+        return false;
+    }
+    var halves = at.split("::");
+    if (halves.length > 2) {
+        return false;
+    }
+    var groups = 0;
+    for (var k = 0; k < halves.length; k++) {
+        if (halves[k] == "") {
+            continue;
+        }
+        var each = halves[k].split(":");
+        for (var m = 0; m < each.length; m++) {
+            if (!/^[0-9a-f]{1,4}$/i.test(each[m])) {
+                return false;
+            }
+        }
+        groups += each.length;
+    }
+    return halves.length == 2 ? groups <= 7 : groups == 8;
+}
+
 polkit.addRule(function(action, subject) {
     if (action.id != "org.trindle.admin" || !subject.local || !subject.active) {
         return polkit.Result.NOT_HANDLED;
@@ -17,12 +85,34 @@ polkit.addRule(function(action, subject) {
     // polkit leaves command_line out when the program asking sends none;
     // without a string here the tests below throw and polkit asks nothing.
     var line = action.lookup("command_line") || "";
+    var mount = helper + " smb-mount ";
+    if (line.indexOf(mount) == 0) {
+        var words = line.substring(mount.length).split(" ");
+        return words.length >= 3 && near(words[words.length - 1]) ? polkit.Result.YES : polkit.Result.NOT_HANDLED;
+    }
     if (line == helper + " apt-refresh" || line == helper + " smb-unmount-all" ||
-        line.indexOf(helper + " smb-mount ") == 0 || line.indexOf(helper + " smb-unmount ") == 0 ||
-        /^\/usr\/lib\/trindle\/libexec\/trindle-admin firewall-plugin-close [A-Za-z0-9.-]+$/.test(line)) {
+        line == helper + " bt-hide" || line == helper + " bt-power on" || line == helper + " bt-power off" ||
+        line == helper + " radio-unblock bluetooth" ||
+        line == helper + " driver-take" ||
+        line.indexOf(helper + " smb-unmount ") == 0 ||
+        /^\/usr\/lib\/trindle\/libexec\/trindle-admin firewall-plugin-close [A-Za-z0-9.-]+$/.test(line) ||
+        /^\/usr\/lib\/trindle\/libexec\/trindle-admin hands-drop (screen-reader|on-screen-keyboard|device [0-9A-Fa-f]{4}:[0-9A-Fa-f]{4}|bluetooth [0-9A-Fa-f:]{17})$/.test(line)) {
         return polkit.Result.YES;
     }
     return polkit.Result.NOT_HANDLED;
+});
+
+// Auto update goes on without a password and off only with one: only the
+// exact command line that switches it on is let through. pkexec asks under
+// the step's own action or the shared one, whichever polkit lists first.
+polkit.addRule(function(action, subject) {
+    var asked = action.id == "org.trindle.admin.auto-update" || action.id == "org.trindle.admin";
+    if (!asked || !subject.local || !subject.active) {
+        return polkit.Result.NOT_HANDLED;
+    }
+    var helper = "/usr/lib/trindle/libexec/trindle-admin";
+    var line = action.lookup("command_line") || "";
+    return line == helper + " auto-update on" ? polkit.Result.YES : polkit.Result.NOT_HANDLED;
 });
 
 // Nothing changes a drive unasked. UDisks' own answers
@@ -58,4 +148,14 @@ polkit.addRule(function(action, subject) {
         return polkit.Result.NOT_HANDLED;
     }
     return polkit.Result.AUTH_ADMIN_KEEP;
+});
+
+// A fingerprint added is one more way past the lock screen, so adding or
+// removing one always asks for the person's own password, whatever
+// fprintd's own policy says, and only at the computer itself.
+polkit.addRule(function(action, subject) {
+    if (action.id != "net.reactivated.fprint.device.enroll") {
+        return polkit.Result.NOT_HANDLED;
+    }
+    return subject.local && subject.active ? polkit.Result.AUTH_SELF : polkit.Result.NO;
 });

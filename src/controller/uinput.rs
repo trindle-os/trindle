@@ -1,4 +1,4 @@
-//! The kernel's side: one /dev/uinput descriptor per made controller; closing it takes the controller away.
+//! The kernel's side.
 
 use super::Kernel;
 use crate::common::controller_wire::{Event, Pad, EV_ABS, EV_KEY, NAME};

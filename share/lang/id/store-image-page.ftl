@@ -14,7 +14,7 @@ store-image-files = File
 store-image-files-looking = Mencari file-nya…
 
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = Tidak ada file untuk komputer ini yang terdaftar.
+store-image-files-none = Tidak ada file yang terdaftar untuk komputer
 
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = File-nya ada di situs webnya.

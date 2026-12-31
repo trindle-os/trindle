@@ -1,4 +1,4 @@
-//! trindle-thunder: asks before a Thunderbolt or USB4 device connects.
+//! trindle-thunder.
 
 pub mod allowed;
 pub mod ask;
@@ -11,21 +11,15 @@ use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 use std::os::unix::fs::PermissionsExt;
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::Arc;
 use std::time::Duration;
 
 use allowed::Allowed;
 use sysfs::{Device, Domain, How, Level};
 
 pub const SOCKET: &str = "/run/trindle-thunder/socket";
-
 const CLIENTS: usize = 16;
-
 const LINE: usize = 512;
-
 const OUTSIDERS: usize = CLIENTS / 2;
-
 const IDLE: Duration = Duration::from_secs(30);
 
 #[derive(Clone, Debug)]
@@ -33,10 +27,8 @@ pub struct Places {
     pub sys: PathBuf,
     pub state: PathBuf,
     pub socket: PathBuf,
-
     pub seat: PathBuf,
-
-    pub run_user: PathBuf,
+    pub locked: crate::common::locked::Where,
 }
 
 impl Places {
@@ -46,7 +38,7 @@ impl Places {
             state: "/var/lib/trindle-thunder".into(),
             socket: SOCKET.into(),
             seat: "/run/systemd/seats/seat0".into(),
-            run_user: "/run/user".into(),
+            locked: crate::common::locked::Where::system(),
         }
     }
 }
@@ -84,7 +76,6 @@ pub struct Question {
     pub name: String,
     pub level: Level,
     pub iommu: bool,
-
     pub doubt: bool,
 }
 
@@ -109,11 +100,8 @@ impl Question {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
     Ok,
-
     Locked,
-
     Unknown,
-
     Failed,
 }
 
@@ -132,11 +120,8 @@ pub struct Guard {
     places: Places,
     allowed: Vec<Allowed>,
     waiting: Vec<(Question, Device)>,
-
     refused: HashSet<String>,
-
     doubted: HashSet<String>,
-
     pub news: Vec<String>,
 }
 
@@ -170,7 +155,6 @@ impl Guard {
         let present: HashSet<&str> = devices.iter().map(|d| d.unique_id.as_str()).collect();
         self.refused.retain(|id| present.contains(id.as_str()));
         self.doubted.retain(|id| present.contains(id.as_str()));
-
         let mut gone = Vec::new();
         self.waiting.retain(|(q, dev)| {
             let still = devices.iter().any(|d| d.unique_id == q.id && d.kernel == dev.kernel && d.authorized == 0);
@@ -292,7 +276,7 @@ impl Guard {
 
     pub fn locked(&self) -> bool {
         match active_uid(&self.places.seat) {
-            Some(uid) => crate::common::locked::of(&self.places.run_user, uid),
+            Some(uid) => crate::common::locked::of(&self.places.locked, uid),
             None => true,
         }
     }
@@ -355,7 +339,6 @@ fn uevents() -> io::Result<OwnedFd> {
     // SAFETY: sockaddr_nl is plain numbers; all zero is a valid start.
     let mut addr: libc::sockaddr_nl = unsafe { std::mem::zeroed() };
     addr.nl_family = libc::AF_NETLINK as libc::sa_family_t;
-
     addr.nl_groups = 1;
     // SAFETY: addr is a whole sockaddr_nl that lives through the call.
     let r = unsafe {
@@ -374,7 +357,6 @@ fn heard_thunderbolt(fd: RawFd) -> bool {
         // SAFETY: buf is writable for its whole length.
         let n = unsafe { libc::recv(fd, buf.as_mut_ptr().cast(), buf.len(), 0) };
         if n < 0 && !matches!(io::Error::last_os_error().kind(), io::ErrorKind::WouldBlock | io::ErrorKind::Interrupted) {
-
             return true;
         }
         if n <= 0 {
@@ -391,7 +373,6 @@ struct Client {
     uid: Option<u32>,
     got: Vec<u8>,
     watching: bool,
-
     last: std::time::Instant,
 }
 
@@ -406,40 +387,16 @@ impl Client {
     }
 }
 
-pub struct Opts {
-
-    pub uevents: bool,
-
-    pub every: Option<Duration>,
-
-    pub stop: Option<Arc<AtomicBool>>,
-}
-
-pub fn serve(places: Places, opts: Opts) -> io::Result<()> {
+pub fn serve(places: Places) -> io::Result<()> {
     let listener = bind(&places)?;
-    let news = if opts.uevents {
-        uevents().map_err(|e| eprintln!("trindle-thunder: cannot hear the kernel, so looking every two seconds: {e}")).ok()
-    } else {
-        None
-    };
-    let every = match (&news, opts.every) {
-        (None, None) => Some(Duration::from_secs(2)),
-        (_, e) => e,
-    };
-    let wake = match (every, &opts.stop) {
-        (Some(e), Some(_)) => Some(e.min(Duration::from_millis(100))),
-        (None, Some(_)) => Some(Duration::from_millis(100)),
-        (e, None) => e,
-    };
-    let wake = Some(wake.map_or(IDLE, |w| w.min(IDLE)));
+    let news = uevents().map_err(|e| eprintln!("trindle-thunder: cannot hear the kernel, so looking every two seconds: {e}")).ok();
+    let every = news.is_none().then_some(Duration::from_secs(2));
+    let wake = Some(every.map_or(IDLE, |w| w.min(IDLE)));
     let mut guard = Guard::new(places);
     guard.rescan();
     let mut clients: Vec<Client> = Vec::new();
     let mut last = std::time::Instant::now();
     loop {
-        if opts.stop.as_ref().is_some_and(|s| s.load(Ordering::Relaxed)) {
-            return Ok(());
-        }
         send_news(&mut guard, &mut clients);
         let Some((fds, first_client)) = wait(&listener, news.as_ref(), &clients, wake)? else { continue };
         if every.is_some_and(|e| last.elapsed() >= e) {
@@ -480,7 +437,6 @@ fn bind(places: &Places) -> io::Result<UnixListener> {
     }
     let _ = fs::remove_file(&places.socket);
     let listener = UnixListener::bind(&places.socket)?;
-
     fs::set_permissions(&places.socket, fs::Permissions::from_mode(0o666))?;
     listener.set_nonblocking(true)?;
     Ok(listener)
@@ -585,7 +541,6 @@ pub fn ask_service(line: &str) -> io::Result<Vec<String>> {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Listing {
     pub domains: Vec<Domain>,
-
     pub devices: Vec<(String, String, String)>,
 }
 
@@ -639,7 +594,7 @@ pub fn main(args: Vec<String>) -> i32 {
             }
         };
     }
-    match serve(Places::system(), Opts { uevents: true, every: None, stop: None }) {
+    match serve(Places::system()) {
         Ok(()) => 0,
         Err(e) => {
             eprintln!("trindle-thunder: {e}");

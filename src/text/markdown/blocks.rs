@@ -1,4 +1,4 @@
-//! Reading the lines of a text into blocks: headings, quotes, lists, code, tables and paragraphs.
+//! Reading the lines of a text into blocks.
 
 use super::marks::inline;
 use super::{Align, Block, Item, Refs};
@@ -81,7 +81,6 @@ pub(super) fn fence(line: &str) -> Option<(char, usize, &str)> {
 struct Marker<'a> {
     number: Option<u64>,
     bullet: char,
-
     width: usize,
     rest: &'a str,
 }
@@ -289,7 +288,6 @@ fn list(lines: &[&str], i: &mut usize, refs: &Refs, first: &Marker) -> Block {
         let task = task_mark(&mut body[0]);
         let refs_in: Vec<&str> = body.iter().map(String::as_str).collect();
         items.push(Item { task, blocks: blocks(&refs_in, refs) });
-
         let mut j = *i;
         while j < lines.len() && blank(lines[j]) {
             j += 1;
@@ -308,7 +306,6 @@ fn item_lines(lines: &[&str], i: &mut usize, m: &Marker) -> Vec<String> {
     while *i < lines.len() {
         let l = lines[*i];
         if blank(l) {
-
             let run = lines[*i..].iter().take_while(|l| blank(l)).count();
             if lines.get(*i + run).is_some_and(|n| indent(n) >= width) {
                 body.extend(std::iter::repeat_n(String::new(), run));

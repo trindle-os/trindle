@@ -34,6 +34,12 @@ settings-window-in-folders-name = Pengaturan Folders sendiri
 settings-window-in-folders-keywords =
     folders folder berkas file manajer pengelola mulai panel beranda terbaru drive usb flashdisk kartu sd dicolokkan buka keluarkan daftar akhiran ekstensi nama kotak centang memilih baris ringkas normal lapang
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub aplikasi perangkat lunak sumber pasang hapus nyalakan matikan steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = Tidak ada halaman yang cocok. Coba kata yang lebih pendek, atau lihat di Bantuan.
 

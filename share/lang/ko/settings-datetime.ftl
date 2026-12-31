@@ -8,8 +8,6 @@
 settings-datetime-title = 날짜 및 시간
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = 시간대 시계 날짜 시간 time zone clock date
-# Help line at the foot of the Date and time page.
-settings-datetime-help = 시간대나 자동 시간을 바꾸려면 관리자 비밀번호가 필요해요.
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = 현재 시각
 # Name of a way to write the ring's clock: hours 00 to 23.
@@ -47,11 +45,11 @@ settings-datetime-not-real = 존재하지 않는 날짜예요.
 # Headline of the page before the time service has answered: { $time } is the time and { $date } the date.
 settings-datetime-it-is = { $date } { $time }예요.
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = 시간 서비스가 응답하지 않아서 여기서 시간을 바꿀 수 없어요.
+settings-datetime-service-down = 시간 서비스가 응답하지 않아요. 설정에서 시간을 바꿀 수 없어요.
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = { $date } { $time }예요. 시계가 자동으로 맞춰져요.
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = { $date } { $time }예요. 컴퓨터가 인터넷에 연결되면 시계가 자동으로 맞춰져요.
+settings-datetime-it-is-checks = { $date } { $time }예요. 컴퓨터가 온라인이 되면 시계가 저절로 맞춰져요.
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = { $date } { $time }예요. 시계를 직접 설정했어요.
 # A city and how far its time is from Greenwich.
@@ -60,8 +58,6 @@ settings-datetime-city-offset = { $city }, { $offset }
 settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = { $zone }, { $date } { $time }예요.
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = 가운데 링의 시계는 24시간제나 12시간제로, 초를 넣거나 빼고 보여 줄 수 있어요. 링의 시계만 바뀌어요. 프로그램의 날짜와 시간은 지역 및 언어에서 고른 형식을 따라요.
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = 시계
 # Heading of the line shown when the time service is not answering.
@@ -69,20 +65,19 @@ settings-datetime-service-down-line = 시간 서비스가 응답하지 않아요
 # Under Set the time automatically when the time service is not installed.
 settings-datetime-needs-timesyncd = 먼저 systemd-timesyncd를 설치하세요.
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = 시간을 자동으로 설정
+settings-datetime-set-auto = 자동 시간
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = 시간대
 # Tip of the button that sets the date and time typed by hand.
 settings-datetime-set-date-time = 날짜와 시간 설정
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = 시간을 직접 설정
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = 자동 시간을 켜면 컴퓨터가 연결될 때마다 인터넷의 시간 서버로 시계를 맞춰요. 끄면 날짜와 시간을 직접 입력해요. 시간대는 야간 모드가 해가 지는 때를 아는 데도 쓰여요. 둘 다 관리자 비밀번호가 필요해요. 가운데 링의 시계는 24시간제나 12시간제로, 초를 넣거나 빼고 보여 줄 수 있어요. 링의 시계만 바뀌어요. 프로그램의 날짜와 시간은 지역 및 언어에서 고른 형식을 따라요.
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = 자동 시간을 켜면 컴퓨터가 연결될 때마다 인터넷의 시간 서버로 시계를 맞춰요. 끄면 날짜와 시간을 직접 입력해요. 시간대는 야간 모드가 해가 지는 때를 아는 데도 쓰여요. 둘 다 관리자 비밀번호가 필요해요. 인터넷으로 시간을 맞추려면 systemd-timesyncd가 필요해요: sudo apt install systemd-timesyncd. 가운데 링의 시계는 24시간제나 12시간제로, 초를 넣거나 빼고 보여 줄 수 있어요. 링의 시계만 바뀌어요. 프로그램의 날짜와 시간은 지역 및 언어에서 고른 형식을 따라요.
+settings-datetime-by-hand = 직접 설정
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = 표시 형식
+settings-datetime-show-as = 시계 형식
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = 링의 시계
+settings-datetime-rings-clock = 링 시계
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = 바 시계

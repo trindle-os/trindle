@@ -1,9 +1,4 @@
-//! The screen reader's keys. While the person switched the reader on themselves and it listens
-//! on its socket, Caps Lock and Insert, and every key pressed while one is
-//! held, go to the reader as lines and never to a window. Written without
-//! waiting: a reader that is slow loses a line, the desktop never stops.
-//! The reader may answer on the same socket (`caps\ttoggle`, and
-//! `state\tlearn\ton|off`); the compositor tells it Caps Lock's state.
+//! The screen reader's keys.
 
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
@@ -14,11 +9,8 @@ use smithay::input::keyboard::{xkb, Keysym, ModifiersState};
 
 pub const FOLDER: &str = "trindle-screen-reader";
 pub const SOCKET: &str = "keys.sock";
-
 const LOOK_EVERY: Duration = Duration::from_secs(1);
-
 const MOST_PER_LOOK: usize = 4096;
-
 const LEARN_ANSWER: Duration = Duration::from_secs(3);
 
 pub fn is_reader_key(sym: Keysym) -> bool {
@@ -36,15 +28,12 @@ pub struct Press<'a> {
     pub down: bool,
     pub mods: ModifiersState,
     pub real: bool,
-
     pub private: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Fate {
-
     Taken(Vec<String>),
-
     Pass,
 }
 
@@ -64,14 +53,11 @@ fn line(p: &Press, reader: bool) -> String {
 }
 
 impl Held {
-
     pub fn fate(&mut self, p: &Press, linked: bool, learn: bool) -> Fate {
         if p.down {
-
             if p.name == "Insert" && (p.mods.shift || p.mods.ctrl) && self.reader_down.is_empty() {
                 return Fate::Pass;
             }
-
             if p.name == "Escape" && self.reader_down.is_empty() {
                 if !(linked && learn && p.real) {
                     return Fate::Pass;
@@ -81,7 +67,6 @@ impl Held {
                 }
                 return Fate::Taken(vec![line(p, false)]);
             }
-
             if p.reader_key && self.reader_down.is_empty() && !(linked && p.real) {
                 return Fate::Pass;
             }
@@ -130,34 +115,25 @@ pub struct ReaderKeys {
     link: Option<UnixStream>,
     looked: Option<Instant>,
     held: Held,
-
     learn: bool,
-
     browse: bool,
-
     browsed: Vec<u32>,
     heard: Vec<u8>,
-
     watched: bool,
-
     escape_sent: Option<Instant>,
-
     switch_checked: Option<Instant>,
-
     caps_told: Option<bool>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Ask {
     CapsToggle,
-
     Pass(String, Vec<&'static str>),
 }
 
 const LONGEST_LINE: usize = 256;
 
 impl ReaderKeys {
-
     fn link(&mut self) -> bool {
         if !crate::own_helpers::on(crate::own_helpers::Helper::Reader) {
             self.drop_link();
@@ -173,7 +149,6 @@ impl ReaderKeys {
         self.switch_checked = Some(Instant::now());
         self.link = socket().and_then(own_socket).and_then(|path| connect_without_waiting(&path))
             .filter(|s| peer_is_us(s) && peer_is_reader(s));
-
         if self.link.is_some() && !self.send(&["state\tplainkeys\tavailable\n".to_string()]) {
             return false;
         }
@@ -301,7 +276,6 @@ impl ReaderKeys {
         for l in lines {
             match link.write(l.as_bytes()) {
                 Ok(n) if n == l.len() => {}
-
                 _ => {
                     self.drop_link();
                     return false;
@@ -344,7 +318,6 @@ impl ReaderKeys {
                     self.escape_sent.get_or_insert_with(Instant::now);
                 }
                 if !self.send(&lines) && starting {
-
                     self.looked = None;
                     if !(self.link() && self.send(&lines)) {
                         self.held.undo(p.code);
@@ -372,7 +345,6 @@ fn peer_is_us(s: &UnixStream) -> bool {
 
 #[cfg(not(test))]
 const READER_EXE: &str = "trindle/plugins/org.trindle.ScreenReader/bin/trindle-screen-reader";
-
 #[cfg(not(test))]
 const READER_SYSTEM_EXE: &str = "/usr/lib/trindle/plugins/org.trindle.ScreenReader/bin/trindle-screen-reader";
 
@@ -402,7 +374,6 @@ fn peer_is_reader(s: &UnixStream) -> bool {
 }
 
 fn reader_is(pid: i32, pidfd: &std::os::fd::OwnedFd, expected: &Path) -> bool {
-
     let Some(exe) = exe_of(pid) else {
         return false;
     };
@@ -513,7 +484,6 @@ mod tests {
         shifted.mods.shift = true;
         assert_eq!(taken(h.fate(&shifted, true, false)), ["key\tr\tdown\tshift,reader\treal\n"]);
         assert_eq!(taken(h.fate(&p(58, "Caps_Lock", false), true, false)), ["key\tCaps_Lock\tup\t-\treal\n"], "no tap after another key");
-
         let mut made = p(19, "r", false);
         made.real = false;
         assert_eq!(taken(h.fate(&made, true, false)), ["key\tr\tup\t-\tmade\n"]);
@@ -571,7 +541,6 @@ mod tests {
         let n = (&b).read(&mut got).unwrap();
         assert_eq!(String::from_utf8_lossy(&got[..n]), "state\tcaps\ton\nstate\tcaps\toff\n");
         k.learn = true;
-
         b.shutdown(std::net::Shutdown::Both).unwrap();
         drop(b);
         assert_eq!(k.hear(), []);
@@ -614,7 +583,6 @@ mod tests {
         esc.real = false;
         assert_eq!(h.fate(&esc, true, true), Fate::Pass, "a made-up Escape was taken in learn mode");
         assert!(h.idle());
-
         taken(h.fate(&p(58, "Caps_Lock", true), true, false));
         let mut made = p(19, "r", true);
         made.real = false;
@@ -624,7 +592,6 @@ mod tests {
     #[test]
     fn a_reader_that_writes_without_end_is_cut_off_and_never_read_for_long() {
         switched_on("flood", || {
-
             let (a, mut b) = UnixStream::pair().unwrap();
             a.set_nonblocking(true).unwrap();
             b.set_nonblocking(true).unwrap();
@@ -633,7 +600,6 @@ mod tests {
             assert_eq!(k.hear(), []);
             assert!(k.link.is_none(), "a reader writing no line end kept its link");
             assert!(k.heard.is_empty());
-
             let (a, mut b) = UnixStream::pair().unwrap();
             a.set_nonblocking(true).unwrap();
             b.set_nonblocking(true).unwrap();
@@ -667,7 +633,6 @@ mod tests {
     fn switched_off_in_settings_the_link_goes_and_learn_mode_lapses_without_an_answer() {
         let (a, _b) = UnixStream::pair().unwrap();
         a.set_nonblocking(true).unwrap();
-
         let mut k = ReaderKeys { link: Some(a), learn: true, ..Default::default() };
         assert_eq!(k.hear(), []);
         assert!(k.link.is_none() && !k.learn, "a reader switched off kept its link");
@@ -678,14 +643,12 @@ mod tests {
             assert!(k.take(&p(1, "Escape", true)), "Escape is the reader's in learn mode");
             assert!(k.escape_sent.is_some());
             k.take(&p(1, "Escape", false));
-
             b.write_all(b"state\tlearn\ton\n").unwrap();
             k.hear();
             assert!(k.learn && k.escape_sent.is_none());
-
             assert!(k.take(&p(1, "Escape", true)));
             k.take(&p(1, "Escape", false));
-            k.escape_sent = Some(Instant::now() - LEARN_ANSWER);
+            k.escape_sent = Some(crate::rig::before(LEARN_ANSWER));
             assert!(!k.take(&p(1, "Escape", true)), "a reader that hung kept Escape from the window");
             assert!(!k.learn);
         });
@@ -760,7 +723,6 @@ mod tests {
         let at = |evdev: u32| name(&map, 0, (evdev + 8).into()).unwrap();
         assert_eq!((at(76), at(19), at(51), at(58), at(110)), ("KP_5".into(), "r".into(), "comma".into(), "Caps_Lock".into(), "Insert".into()));
     }
-
     #[test]
     fn a_socketpair_peer_is_checked_by_its_program() {
         let (a, _b) = UnixStream::pair().unwrap();
@@ -818,7 +780,6 @@ mod tests {
                 const INSERT: u32 = 110;
                 const R: u32 = 19;
                 const A: u32 = 30;
-
                 let mut rig = Rig::new(dir);
                 let run = std::path::PathBuf::from(format!("/tmp/trd-{}", std::process::id()));
                 let _ = std::fs::remove_dir_all(&run);
@@ -831,7 +792,6 @@ mod tests {
                 let app = rig.join(ClientState::default());
                 rig.window(app, false);
                 rig.onto_the_window_in_front();
-
                 rig.key_by_hand(CAPS);
                 rig.key_by_hand(CAPS);
                 assert_eq!(rig.pressed(app), [CAPS, CAPS]);
@@ -849,16 +809,13 @@ mod tests {
                 let mut got = vec![0; want.len()];
                 link.read_exact(&mut got).unwrap();
                 assert_eq!(String::from_utf8_lossy(&got), want);
-
                 rig.key_by_hand(A);
                 assert_eq!(rig.pressed(app), [CAPS, CAPS, A]);
-
                 rig.made_up_key(INSERT);
                 assert_eq!(rig.pressed(app), [CAPS, CAPS, A, INSERT], "a made-up reader key was kept from the window");
                 link.set_nonblocking(true).unwrap();
                 assert!(link.read(&mut [0u8; 8]).is_err(), "the reader was told of a made-up reader key");
                 link.set_nonblocking(false).unwrap();
-
                 drop(link);
                 drop(listener);
                 std::fs::remove_file(folder.join(SOCKET)).unwrap();
@@ -873,7 +830,6 @@ mod tests {
         const INSERT: u32 = 110;
         const SHIFT: u32 = 42;
         const CTRL: u32 = 29;
-
         for held in [SHIFT, CTRL] {
             let before = rig.pressed(app).len();
             rig.key_by_hand_only(held, true);
@@ -885,18 +841,17 @@ mod tests {
 
     fn the_reader_toggles_caps_lock_and_is_answered(rig: &mut crate::rig::Rig, mut link: &std::os::unix::net::UnixStream) {
         use std::io::Read;
-
         let caps = |rig: &crate::rig::Rig| rig.state.seat.get_keyboard().unwrap().modifier_state().caps_lock;
         assert!(!caps(rig));
         link.write_all(b"caps\ttoggle\n").unwrap();
-        std::thread::sleep(Duration::from_millis(50));
+        crate::test_clock::let_pass(50);
         rig.state.reader_listen();
         assert!(caps(rig), "Caps Lock was not toggled");
         let mut got = vec![0; "state\tcaps\ton\n".len()];
         link.read_exact(&mut got).unwrap();
         assert_eq!(String::from_utf8_lossy(&got), "state\tcaps\ton\n");
         link.write_all(b"caps\ttoggle\n").unwrap();
-        std::thread::sleep(Duration::from_millis(50));
+        crate::test_clock::let_pass(50);
         rig.state.reader_listen();
         assert!(!caps(rig));
         let mut got = vec![0; "state\tcaps\toff\n".len()];
@@ -907,10 +862,9 @@ mod tests {
     fn escape_goes_to_the_reader_only_in_learn_mode(rig: &mut crate::rig::Rig, app: usize, mut link: &std::os::unix::net::UnixStream) {
         use std::io::Read;
         const ESC: u32 = 1;
-
         let before = rig.pressed(app).len();
         link.write_all(b"state\tlearn\ton\n").unwrap();
-        std::thread::sleep(Duration::from_millis(50));
+        crate::test_clock::let_pass(50);
         rig.state.reader_listen();
         rig.key_by_hand(ESC);
         assert_eq!(rig.pressed(app).len(), before, "Escape reached the window in learn mode");
@@ -919,7 +873,7 @@ mod tests {
         link.read_exact(&mut got).unwrap();
         assert_eq!(String::from_utf8_lossy(&got), want);
         link.write_all(b"state\tlearn\toff\n").unwrap();
-        std::thread::sleep(Duration::from_millis(50));
+        crate::test_clock::let_pass(50);
         rig.key_by_hand(ESC);
         assert_eq!(rig.pressed(app)[before..], [ESC], "Escape was kept from the window with learn mode off");
     }
@@ -961,7 +915,7 @@ mod tests {
                 escape_goes_to_the_reader_only_in_learn_mode(&mut rig, app, &link);
                 let before = rig.pressed(app).len();
                 link.write_all(b"pass\tq\tshift\n").unwrap();
-                std::thread::sleep(Duration::from_millis(50));
+                crate::test_clock::let_pass(50);
                 rig.state.reader_listen();
                 rig.pump();
                 assert_eq!(rig.pressed(app)[before..], [42, 16], "a passed Shift+q did not reach the window");

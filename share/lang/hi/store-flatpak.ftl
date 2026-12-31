@@ -8,10 +8,10 @@ store-fp-headline-from = { $host } से { $name } इंस्टॉल कर
 store-fp-headline = { $name } इंस्टॉल करें?
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = यह किन चीज़ों तक पहुँच सकेगा
+store-fp-card = पहुँच
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = इंस्टॉल न करें
+store-fp-cancel = रद्द करें
 
 # The main button.
 store-fp-install = इंस्टॉल करें
@@ -32,32 +32,32 @@ store-fp-have = { $name } पहले से इंस्टॉल है।
 store-fp-none = अपने डिब्बे के बाहर कुछ नहीं।
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = इंटरनेट और आपका स्थानीय नेटवर्क
+store-fp-network = इंटरनेट और स्थानीय नेटवर्क
 
-store-fp-x11 = दूसरे ऐप की विंडो, और उनमें आप जो टाइप करते हैं
+store-fp-x11 = दूसरे ऐप की विंडो, और उनमें जो टाइप होता है
 
-store-fp-sound = आवाज़, और आपका माइक्रोफ़ोन
+store-fp-sound = आवाज़ और माइक्रोफ़ोन
 
-store-fp-devices = आपका कैमरा और जुड़ा हुआ हर दूसरा डिवाइस
+store-fp-devices = कैमरा और जुड़े हुए सभी डिवाइस
 
 store-fp-input = गेम कंट्रोलर और दूसरे इनपुट डिवाइस
 
 store-fp-kvm = तेज़ वर्चुअल मशीनें
 
-store-fp-shm = दूसरे ऐप के साथ साझा मेमोरी
+store-fp-shm = साझा मेमोरी
 
 store-fp-usb = USB डिवाइस
 
 store-fp-canbus = CAN बस डिवाइस
 
-store-fp-cups = आपके प्रिंटर
+store-fp-cups = प्रिंटर
 
 store-fp-multiarch = 32-बिट प्रोग्राम चलाना
 
-store-fp-escape = इस कंप्यूटर पर कोई भी प्रोग्राम चलाना
+store-fp-escape = कंप्यूटर पर कोई भी प्रोग्राम चलाना
 
 # A reference that also adds a second place to get apps from, named by its address.
-store-fp-adds-source = अपने ऐप स्रोतों में { $host } जोड़ें
+store-fp-adds-source = ऐप स्रोतों में { $host } जोड़ें
 
 # Last line, when the program asks for more than the lines above say.
 store-fp-other = साथ में दूसरी सेटिंग
@@ -66,15 +66,15 @@ store-fp-bluetooth = Bluetooth डिवाइस
 
 store-fp-smartcard = स्मार्ट कार्ड
 
-store-fp-ssh = आपकी SSH कुंजियाँ
+store-fp-ssh = SSH कुंजियाँ
 
-store-fp-gpg = आपकी GPG कुंजियाँ
+store-fp-gpg = GPG कुंजियाँ
 
 store-fp-devel = डीबग करने के औज़ार, जिनसे यह अपने शुरू किए प्रोग्राम को देख और चला सकता है
 
-store-fp-session-bus = आपके सत्र में चल रहा हर प्रोग्राम
+store-fp-session-bus = सत्र में चल रहा हर प्रोग्राम
 
-store-fp-system-bus = इस कंप्यूटर की हर सेवा
+store-fp-system-bus = कंप्यूटर की हर सेवा
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = { $what } खोलना और बदलना
@@ -82,11 +82,11 @@ store-fp-files = { $what } खोलना और बदलना
 # The same for a place it can only look at.
 store-fp-files-read = { $what } देखना
 
-store-fp-where-host = इस कंप्यूटर की हर फ़ाइल
+store-fp-where-host = कंप्यूटर की हर फ़ाइल
 
-store-fp-where-system = इस कंप्यूटर की सिस्टम फ़ाइलें
+store-fp-where-system = कंप्यूटर की सिस्टम फ़ाइलें
 
-store-fp-where-home = आपका पूरा होम फ़ोल्डर, छिपी फ़ाइलों समेत
+store-fp-where-home = पूरा होम फ़ोल्डर, छिपी फ़ाइलों समेत
 
 store-fp-where-path = फ़ोल्डर { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = सिस्टम सेवा { $name } चलाना
 store-fp-undo-failed = हो सकता है यह आधा इंस्टॉल हो गया हो।
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = सुरक्षित रूप से पढ़ने के लिए फ़ाइल कॉपी नहीं की जा सकी।
+store-fp-copy-failed = Trindle सुरक्षित रूप से पढ़ने के लिए फ़ाइल कॉपी नहीं कर सका।
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = { $name } को Flatpak चाहिए
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = Flatpak इंस्टॉल नहीं है, इसलिए फ़ाइल में कुछ भी पढ़ा या इंस्टॉल नहीं किया जा सकता।
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = Flatpak स्विच खोलें
+

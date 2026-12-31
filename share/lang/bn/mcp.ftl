@@ -9,12 +9,10 @@ mcp-title-ask = সহকারীর অনুরোধ
 mcp-ask-heading = Trindle-এর সাথে যুক্ত একজন সহকারী এটি করতে চায়:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = না
+mcp-no = অনুমতি দেবেন না
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = হ্যাঁ, করুন
+mcp-yes = অনুমতি দিন
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = { $name } সামনে আনুন
@@ -41,7 +39,7 @@ mcp-ask-remove = { $id } সরিয়ে ফেলুন এবং এর ফ
 # SAFETY: needs a human review before it ships
 mcp-ask-network = Wi-Fi নেটওয়ার্ক { $name }-এ যুক্ত হোন
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = Bluetooth ডিভাইস { $address }-এর সাথে পেয়ার করুন
 
@@ -53,7 +51,7 @@ mcp-ask-undo = সেটিং ও অ্যাপের অনুমতি আ�
 mcp-ask-undo-app = { $id }-এর সেটিংস, অ্যাপের অনুমতি ও ফাইল আগের অবস্থায় ফিরিয়ে দিন: { $note }। খোলা থাকলে আগে { $id } বন্ধ হবে
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = { $id } বন্ধ করে আবার চালু করুন। এতে সংরক্ষণ না করা কাজ হারাবে
+mcp-ask-restart = { $id } বন্ধ করে আবার চালু করুন। এতে সংরক্ষণ না করা সবকিছু হারিয়ে যাবে
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = { $id }-এর { $file }-এ { $key } বদলে { $from } থেকে { $to } করুন। খোলা থাকলে আগে { $id } বন্ধ হবে

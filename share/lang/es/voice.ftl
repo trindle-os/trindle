@@ -23,7 +23,10 @@ voice-keep-awake-on = Manteniendo activo
 voice-updates = Buscando actualizaciones
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle no te oyó. Toca el centro del anillo y habla.
+voice-nothing-heard = Trindle no oyó nada. Toca el centro del anillo y habla.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle no oyó nada. Mantén pulsado el botón del menú y habla.
 
 # Said under the ring when the volume goes up.
 voice-louder = Más alto
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle no reconoció el comando “{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = La voz es un extra opcional. Añádela en Ajustes, en la página Anillo.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = La voz es un extra opcional. Añádela en Ajustes, en la página Barra.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = La voz está desactivada. Actívala en Ajustes, en la página Anillo.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = La voz está desactivada. Actívala en Ajustes, en la página Barra.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle no pudo acceder al micrófono: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle no pudo acceder al micrófono: { $why }
 voice-mic-not-started = Trindle no pudo acceder al micrófono porque el programa de grabación no se inició
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = No se grabó nada.
+voice-nothing-recorded = Nada grabado
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle no te oyó. Toca el centro del anillo y habla.
+voice-nothing-heard-after = Trindle no oyó nada. Toca el centro del anillo y habla.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle no oyó nada. Mantén pulsado el botón del menú y habla.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper falló
@@ -123,9 +135,12 @@ voice-removing-tools = Eliminando ahora las herramientas de compilación
 
 # Said once voice is added and ready to use.
 voice-ready = El control por voz está listo. Abre el anillo, toca el centro y habla.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = El control por voz está listo. Mantén pulsado el botón del menú y habla.
 
 # Said once voice is removed.
-voice-removed = Control por voz eliminado.
+voice-removed = Control por voz eliminado
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Pulsa Intro para cerrar.
@@ -134,7 +149,7 @@ voice-press-enter = Pulsa Intro para cerrar.
 voice-usage = uso: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } no funcionó.
+voice-step-failed = { $program } falló.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = La descarga de whisper.cpp no es la que Trindle esperaba, así que no se compiló.

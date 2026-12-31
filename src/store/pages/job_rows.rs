@@ -18,7 +18,6 @@ pub(crate) fn settle(s: &mut Store, key: &str, ok: bool, words: &str) {
     if let Some(d) = s.dials.get_mut(key) {
         d.finish(ok, words);
     }
-
     if !ok {
         let row = key.strip_suffix("-look").or_else(|| key.strip_suffix("-go")).unwrap_or(key);
         s.say(row, no_reason(), Tone::Problem);
@@ -39,7 +38,6 @@ pub(super) fn job_button(s: &Store, key: &str, icon: &str, tip: &str, press: imp
         _ if updating(s) => b,
         _ => b.on_press(go(press)),
     };
-
     b
 }
 
@@ -55,10 +53,8 @@ pub(super) fn pictured_row_with(s: &Store, picture: Option<Node<Msg>>, key: &str
                      buttons: Vec<Node<Msg>>) -> Node<Msg> {
     let mut under = lines;
     if let Some((w, t)) = s.words.said.get(key).filter(|(w, _)| !w.is_empty()) {
-
         let more = (*t == Tone::Problem).then(|| crate::common::more::button(s.more(key)));
         match s.words.behind.get(key).filter(|b| !b.is_empty()) {
-
             Some(behind) => {
                 let own = key.to_string();
                 let mut beside = vec![note(w.clone()).tone(*t).width(Length::Fill)];

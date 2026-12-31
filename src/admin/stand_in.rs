@@ -1,7 +1,4 @@
-//! For tests only: a folder that stands for "/" and a function that stands
-//! for every command, both kept for the one thread a test runs on. A step
-//! of the helper can then be run whole, and any part of it made to fail,
-//! with nothing on the real computer touched and nothing run as root.
+//! For tests only.
 
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
@@ -14,6 +11,7 @@ thread_local! {
     static ROOT: RefCell<Option<PathBuf>> = const { RefCell::new(None) };
     static RUNNER: RefCell<Option<Runner>> = const { RefCell::new(None) };
     static READS: RefCell<Vec<(String, String)>> = const { RefCell::new(Vec::new()) };
+    static SYNCED: RefCell<Vec<PathBuf>> = const { RefCell::new(Vec::new()) };
     static RAN: RefCell<Vec<Vec<String>>> = const { RefCell::new(Vec::new()) };
 }
 
@@ -22,7 +20,6 @@ const HARMLESS: [&str; 3] = ["true", "false", "sh"];
 pub struct StandIn(PathBuf);
 
 impl StandIn {
-
     pub fn new(tag: &str, runner: impl FnMut(&[&str]) -> Outcome + 'static) -> StandIn {
         let test = std::thread::current().name().unwrap_or_default().replace("::", "-");
         let root = std::env::temp_dir().join(format!("trindle-admin-test-{tag}-{test}-{}", std::process::id()));
@@ -32,6 +29,7 @@ impl StandIn {
         ROOT.with(|r| *r.borrow_mut() = Some(root.clone()));
         RUNNER.with(|r| *r.borrow_mut() = Some(Box::new(runner)));
         RAN.with(|r| r.borrow_mut().clear());
+        SYNCED.with(|r| r.borrow_mut().clear());
         StandIn(root)
     }
 
@@ -62,6 +60,10 @@ impl StandIn {
         READS.with(|r| r.borrow_mut().push((start.to_string(), text.to_string())));
     }
 
+    pub fn synced(&self, folder: &str) -> bool {
+        SYNCED.with(|r| r.borrow().contains(&self.path(folder)))
+    }
+
     pub fn ran(&self) -> Vec<String> {
         RAN.with(|r| r.borrow().iter().map(|a| a.join(" ")).collect())
     }
@@ -75,6 +77,10 @@ impl Drop for StandIn {
         // The test's own folder, made by `new`.
         let _ = std::fs::remove_dir_all(&self.0);
     }
+}
+
+pub fn folder_synced(folder: &Path) {
+    SYNCED.with(|r| r.borrow_mut().push(folder.to_path_buf()));
 }
 
 pub fn at(path: &Path) -> PathBuf {

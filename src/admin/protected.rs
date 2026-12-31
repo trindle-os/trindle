@@ -1,6 +1,4 @@
-//! The programs people use to read or hear the screen, which tidying never
-//! takes away. The list is `system/protected-packages.txt`, the same file the
-//! package's postinst reads, so there is one list.
+//! The programs people use to read or hear the screen, which tidying never takes away.
 
 use std::process::Command;
 
@@ -26,8 +24,7 @@ pub fn never_autoremove() -> Vec<String> {
 }
 
 pub fn would_go(simulation: &str) -> Vec<String> {
-    simulation.lines().filter_map(|l| l.strip_prefix("Remv ")).flat_map(|l| l.split_whitespace().take(1))
-        .flat_map(|n| n.split(':').take(1)).map(String::from).collect()
+    crate::common::removal::taken_by(simulation)
 }
 
 fn installed() -> Result<Vec<String>, String> {
@@ -38,7 +35,6 @@ pub fn installed_among(patterns: &[&str]) -> Result<Vec<String>, String> {
     let mut argv = vec!["dpkg-query".to_string(), "-W".into(), "-f=${db:Status-Abbrev}\t${binary:Package}\n".into()];
     argv.extend(patterns.iter().map(|n| n.to_string()));
     let refs: Vec<&str> = argv.iter().map(String::as_str).collect();
-
     let said = capture(&refs)?;
     Ok(said.lines().filter_map(|l| l.split_once('\t')).filter(|(s, _)| s.starts_with("ii"))
         .flat_map(|(_, n)| n.split(':').take(1)).map(String::from).collect())
@@ -103,7 +99,6 @@ mod tests {
         let src = ["mod.rs", "accounts.rs", "dns.rs", "firewall.rs", "machine.rs", "packages.rs", "sources.rs", "tailscale.rs", "updates.rs", "../installer/steps.rs"];
         for f in src {
             let text = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/admin").join(f)).unwrap();
-
             let code_only = text.split("#[cfg(test)]\nmod tests").next().unwrap_or(&text);
             for (n, l) in code_only.lines().enumerate() {
                 let code = l.split("//").next().unwrap_or("");
@@ -116,6 +111,7 @@ mod tests {
     fn what_the_simulation_would_remove_is_read() {
         let said = "Remv xkbset [1.0]\nRemv liblouis20:amd64 [3.33]\nInst foo\n";
         assert_eq!(would_go(said), ["xkbset", "liblouis20"]);
+        assert_eq!(would_go("Purg xkbset [1.0]\nPurg liblouis20:amd64 [3.33]\nConf x\n"), ["xkbset", "liblouis20"], "a tidy that purges says Purg");
     }
 
     #[test]

@@ -1,33 +1,34 @@
-//! Opening the report window: one at a time, a second press bringing the first forward, and the reading of what it will show.
+//! Opening the report window.
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use super::picture;
+use super::room;
 use super::probe::{self, Crash};
 use super::scrub::Who;
 use super::send::{self, Answer};
 use super::{
-    github, home, log_lines, model, offered, pending_dir, read_log, same_window, server, title_crash, title_note, username, Do,
-    Mode, Reporter, NAME, PATH, SIZE, XML,
+    github, home, log_lines, model, offered, pending_dir, read_log, server, title_crash, title_note, username, Do,
+    Mode, Reporter, NAME, PATH, SIZE,
 };
-use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
+use crate::toolkit::bus::{Bus, Served};
 use crate::toolkit::event::{Loop, Post};
 use crate::toolkit::ui::Shown;
-use crate::toolkit::window::{Display, Kind};
+use crate::toolkit::window::Kind;
 
 const SHOT_WAIT: Duration = Duration::from_millis(800);
 
 type Slot = Rc<RefCell<Weak<Shown<Reporter>>>>;
 
-type Kept = Option<(Rc<Shown<Reporter>>, Option<Served>, Option<Served>)>;
+type Kept = Option<(Rc<Shown<Reporter>>, Option<Served>, Option<crate::common::hand_on::Hearing>)>;
 
-pub(super) fn share(events: &Loop, bus: &Bus, mode: Mode, program: String) -> i32 {
+pub(super) fn share(events: &Loop, bus: &Bus, mode: Mode, program: String, words: Vec<String>) -> i32 {
     let code = Rc::new(Cell::new(0));
     let kept: Rc<RefCell<Kept>> = Rc::new(RefCell::new(None));
     let (ev, b, k, c) = (events.clone(), bus.clone(), kept.clone(), code.clone());
-    let (ev2, b2) = (events.clone(), bus.clone());
+    let ev2 = events.clone();
     let (k2, c2, program2) = (kept.clone(), code.clone(), program.clone());
     crate::toolkit::once::claim(bus, events, NAME, PATH, move || {
         match serve_first(&ev, &b, mode, program) {
@@ -38,59 +39,51 @@ pub(super) fn share(events: &Loop, bus: &Bus, mode: Mode, program: String) -> i3
             }
         }
     }, move || {
-        let (quit, ev3) = (ev2.clone(), ev2.clone());
-        let ask = (mode == Mode::Crash, program2.clone());
-        b2.call(NAME, PATH, NAME).method("Show", &ask, false, Some(Duration::from_secs(2)), &ev2, move |answer| {
-            let taken = answer.ok().and_then(|m| m.body().deserialize::<bool>().ok()).unwrap_or(false);
-            if taken {
-                quit.quit();
-                return;
+        if crate::common::hand_on::hand_on(super::PART, &words) {
+            return ev2.quit();
+        }
+        match open(&ev2, mode, program2) {
+            Some(shown) => *k2.borrow_mut() = Some((shown, None, None)),
+            None => {
+                c2.set(1);
+                ev2.quit();
             }
-
-            match open(&ev3, mode, program2) {
-                Some(shown) => *k2.borrow_mut() = Some((shown, None, None)),
-                None => {
-                    c2.set(1);
-                    quit.quit();
-                }
-            }
-        });
+        }
     });
     events.run();
     drop(kept);
     code.get()
 }
 
-fn serve_first(events: &Loop, bus: &Bus, mode: Mode, program: String) -> Option<(Rc<Shown<Reporter>>, Option<Served>, Option<Served>)> {
+fn serve_first(events: &Loop, bus: &Bus, mode: Mode, program: String) -> Option<(Rc<Shown<Reporter>>, Option<Served>, Option<crate::common::hand_on::Hearing>)> {
     let shown = open(events, mode, program)?;
     let served = crate::toolkit::once::serve_window(bus, PATH, &shown.window).ok();
     let shown_again = Rc::downgrade(&shown);
-    let shows = bus.serve(PATH, Offer {
-        name: NAME.into(),
-        xml: XML.into(),
-        call: Box::new(move |asked: Asked| {
-
-            let (crash, program) = asked.message().body().deserialize::<(bool, String)>().unwrap_or((false, String::new()));
-            let mut taken = false;
-            if let Some(shown) = shown_again.upgrade() {
-                shown.change(|r| taken = same_window(r.mode, &r.program, crash, &program));
-                if taken {
-                    shown.window.raise();
-
-                    std::thread::spawn(|| { crate::ring::windows::Windows::raise_key("report"); });
-                }
+    let heard = crate::common::hand_on::hear(events, super::PART, move |words, unasked, _| {
+        let Some(shown) = shown_again.upgrade() else { return };
+        let mut apart = None;
+        shown.change(|r| apart = super::second_start(r.mode, &r.program, &words));
+        match apart {
+            Some(argv) if unasked => {
+                crate::common::handed::start_as_the_desktop(&argv, "");
             }
-            asked.reply(&taken);
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).ok();
-    Some((shown, served, shows))
+            Some(argv) => {
+                let argv: Vec<&str> = argv.iter().map(String::as_str).collect();
+                crate::common::run::spawn(&argv);
+            }
+            None if unasked => {}
+            None => {
+                shown.window.raise();
+                std::thread::spawn(|| { crate::ring::windows::Windows::raise_key("report"); });
+            }
+        }
+    });
+    Some((shown, served, heard))
 }
 
 pub(super) fn open(events: &Loop, mode: Mode, program: String) -> Option<Rc<Shown<Reporter>>> {
     let gone = events.clone();
-    let display = Display::connect(events, move || gone.quit())?;
+    let display = crate::common::screen::connect(events, move || gone.quit())?;
     let events = events.clone();
     let slot: Slot = Rc::new(RefCell::new(Weak::new()));
     let asks = answering(&events, &slot);
@@ -114,7 +107,6 @@ pub(super) fn open(events: &Loop, mode: Mode, program: String) -> Option<Rc<Show
     *slot.borrow_mut() = Rc::downgrade(&shown);
     let ev = events.clone();
     shown.window.on_close(move || ev.quit());
-
     let fitted = Rc::downgrade(&shown);
     display.on_screens(move || {
         if let Some(shown) = fitted.upgrade() {
@@ -127,8 +119,13 @@ pub(super) fn open(events: &Loop, mode: Mode, program: String) -> Option<Rc<Show
 }
 
 fn refit(shown: &Shown<Reporter>) {
-    let room = shown.window.room_tall().map(|r| r as f32);
-    shown.change(|r| r.fit_to(room));
+    let (now, high) = shown.window.size();
+    let wide = room::laid_width(now, &shown.window.display().places());
+    if wide < now {
+        shown.window.resize((wide, high));
+    }
+    let tall = shown.window.room_tall().map(|r| r as f32);
+    shown.change(|r| r.fit_to(wide as f32, tall));
     shown.fit();
 }
 
@@ -174,7 +171,6 @@ fn answering(events: &Loop, slot: &Slot) -> Post<Do> {
                 let mut asks = None;
                 shown.change(|r| asks = r.asks.clone());
                 if let Some(asks) = asks {
-
                     shown.window.minimise();
                     std::thread::spawn(move || {
                         std::thread::sleep(SHOT_WAIT);
@@ -193,7 +189,6 @@ fn answering(events: &Loop, slot: &Slot) -> Post<Do> {
 }
 
 fn read_in_background(asks: &Post<Do>, mode: Mode, program: String) {
-
     if mode == Mode::Note {
         let ask = asks.clone();
         std::thread::spawn(move || {
@@ -202,7 +197,6 @@ fn read_in_background(asks: &Post<Do>, mode: Mode, program: String) {
     }
     let reads = asks.clone();
     std::thread::spawn(move || {
-
         reads.send(Do::Who(Who::here()));
         match mode {
             Mode::Crash => {

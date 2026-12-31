@@ -12,6 +12,9 @@ compose-capture-unknown-program = Một chương trình
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = Vòng tròn đã dừng. Nhấn Super để khởi động lại.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = Thanh đã dừng. Nhấn Super để khởi động lại.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = Công cụ chụp màn hình đã dừng và bị đóng.
@@ -26,7 +29,7 @@ compose-flow-not-locked = Màn hình chưa bị khoá.
 compose-flow-no-pin = Chưa đặt mã PIN.
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = Đã hết thời gian nhập PIN.
+compose-flow-late = Mã PIN đã hết thời gian.
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = Thử quá nhiều lần.
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
     { $left ->
        *[other] PIN sai. Còn { $left } lần thử.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Bàn di chuột bật
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Bàn di chuột tắt

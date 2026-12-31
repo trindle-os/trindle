@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Holding a press on a panel that moves while held.
 
 use smithay::{
     input::pointer::{
@@ -17,7 +18,6 @@ pub struct LayerClickGrab<BackendData: Backend + 'static> {
     pub start_data: PointerGrabStartData<Compose<BackendData>>,
     pub layer: smithay::desktop::LayerSurface,
     pub output: smithay::output::Output,
-
     pub was_at: Point<i32, Logical>,
 }
 

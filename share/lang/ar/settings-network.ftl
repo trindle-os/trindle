@@ -7,37 +7,30 @@ settings-network-rfkill-hard = تم إيقاف { $radio } بمفتاح أو زر
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = النظام يحظر { $radio }، وتعذّر على Trindle إزالة الحظر.
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = لم تُقبل كلمة المرور هذه. حاول مرة أخرى.
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = لم تُقبل كلمة المرور المحفوظة لهذه الشبكة. استخدم زر سلة المهملات لنسيان الشبكة، ثم انضم إليها من جديد.
+settings-network-join-password-kept = لم تُقبل كلمة المرور المحفوظة. أزل الشبكة، ثم انضم إليها من جديد.
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = تعذّر على Trindle العثور على تلك الشبكة. تحقق من اسمها ومن أنها في النطاق.
+settings-network-join-not-found = تعذّر على Trindle العثور على الشبكة. تحقق من اسمها ومن أنها في النطاق.
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = انضم هذا الحاسوب إلى الشبكة لكنه لم يحصل على عنوان. حاول مرة أخرى، أو أعد تشغيل الراوتر.
+settings-network-join-no-address = تم الانضمام إلى الشبكة دون الحصول على عنوان. حاول مرة أخرى، أو أعد تشغيل الراوتر.
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = تعذّر على هذا الحاسوب الانضمام إلى الشبكة. اقترب من الراوتر ثم حاول مرة أخرى.
+settings-network-join-failed = تعذّر الانضمام إلى الشبكة. اقترب من الراوتر ثم حاول مرة أخرى.
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = لا يمكن أن تكون هذه كلمة مرور Wi-Fi. تحقق منها ثم حاول مرة أخرى.
+settings-network-bad-password = لا يمكن استخدام كلمة المرور لشبكة Wi-Fi. تحقق منها ثم حاول مرة أخرى.
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = تعذّر الانضمام إلى الشبكة.
+settings-network-join-refused = تعذّر الانضمام إلى الشبكة. حاول مرة أخرى.
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = يُفتح بكلمة مرورك
+settings-network-access-open = يُفتح بكلمة مرور
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = يُفتح ويُغيَّر بكلمة مرورك
+settings-network-access-change = يُفتح ويُغيَّر بكلمة مرور
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -107,7 +100,7 @@ settings-network-top-wifi =
 settings-network-top-cable = متصل بالكابل.
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi متوقف، لذلك هذا الحاسوب غير متصل.
+settings-network-top-wifi-off = Wi-Fi متوقف.
 
 # Headline of the page when not connected.
 settings-network-top-none = غير متصل. اختر شبكة أدناه.
@@ -125,10 +118,7 @@ settings-network-the-bus = ناقل النظام
 settings-network-title = الشبكة
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi لاسلكي إنترنت ethernet كابل سلكي كلمة مرور اتصال جدار حماية مشاركة طابعة مجلد
-
-# Help text at the top of the page.
-settings-network-help = شغّل Wi-Fi أو أوقفه، وانضم إلى شبكة، وانسَ شبكة لم تعد تريدها، أو اسمح لحواسيب أخرى بالاتصال.
+settings-network-keywords = wifi wi-fi لاسلكي إنترنت ethernet كابل سلكي كلمة مرور اتصال جدار حماية مشاركة طابعة مجلد vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -139,17 +129,17 @@ settings-network-signal-from =
        *[other] إشارة ضعيفة من { $name }.
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi يحتاج إلى Linux أحدث.
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = لا يوجد بعد مشغّل لشريحة Wi-Fi.
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = لا يوجد Wi-Fi يعمل على هذا الحاسوب.
+settings-network-no-wifi = لا يوجد Wi-Fi يعمل.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = متوقف. شغّله للانضمام إلى شبكة.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = يعمل، لكنه غير متصل بشبكة.
+settings-network-wifi-idle = غير متصل بشبكة
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = استخدم Wi-Fi
@@ -160,12 +150,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi والكابل
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = يصل Wi-Fi هذا الحاسوب بشبكة دون كابل. وإذا أوقفته يتوقف عن البحث عن الشبكات ويوفّر قليلًا من البطارية. الشبكة التي تخفي اسمها لا تظهر أبدًا في قائمة الشبكات في النطاق. وللانضمام إلى واحدة، اكتب اسمها بالضبط، بما في ذلك الأحرف الكبيرة. بعض شرائح Wi-Fi تحتاج إلى برنامج تشغيل لا يملكه بعد إصدار Linux الذي يستخدمه Trindle. وهذه تحتاج إلى إصدار أحدث من Linux. وللكابل الشبكي سطر خاص به، فيه زر للاتصال أو قطع الاتصال.
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = اسمح لحواسيب أخرى بالاتصال
+settings-network-share-switch = الاتصالات من حواسيب أخرى
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = جارٍ البحث عن المجلدات المشتركة…
@@ -176,25 +162,17 @@ settings-network-share-unreadable = تعذّرت قراءة المجلدات ا�
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = لا يمكن الوصول إليها بعد
 
-# Small line under it.
-settings-network-not-reachable-sub = لا تستطيع الحواسيب الأخرى فتحها ما دامت المشاركة متوقفة.
-
 # Line in the Sharing card when no folder is shared.
 settings-network-no-shared = لا توجد مجلدات مشتركة
 
 # Heading of the Sharing card.
 settings-network-sharing = المشاركة
 
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = ما دام خيار السماح لحواسيب أخرى بالاتصال متوقفًا، لا تستطيع الحواسيب الأخرى على الشبكة الوصول إلى هذا الحاسوب إلا إذا اتصل بها هو أولًا. وهذا يمنع أي شخص على شبكة Wi-Fi نفسها من محاولة الدخول. شغّله لمشاركة مجلد أو طابعة مع حواسيب أخرى في المنزل. لمشاركة مجلد، انقر عليه بالزر الأيمن في Folders واختر المشاركة على الشبكة. يعرض كل مجلد مشترك من يستطيع فعل ماذا. بكلمة مرورك: يستطيع الآخرون فتح الملفات، أو فتحها وتغييرها، إذا كانت لديهم كلمة مرور المشاركة الخاصة بك. أي شخص في المنزل: يستطيع أي شخص على الشبكة فتح الملفات، أو فتحها وتغييرها، دون كلمة مرور. وما دام المفتاح متوقفًا، لا تستطيع حواسيب المنزل الأخرى فتح أي منها.
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = جارٍ الإيقاف…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = بانتظار كلمة مرورك…
+settings-network-waiting = بانتظار كلمة المرور…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -204,10 +182,10 @@ settings-network-sharing-allowed = المشاركة مفعّلة
 settings-network-kept-out = محظور
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = تعذّر تشغيل Wi-Fi.
+settings-network-on-failed = تعذّر تشغيل Wi-Fi. حاول مرة أخرى.
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = تعذّر إيقاف Wi-Fi.
+settings-network-off-failed = تعذّر إيقاف Wi-Fi. حاول مرة أخرى.
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = Ethernet
@@ -227,10 +205,6 @@ settings-network-none-in-range = لا توجد شبكات في النطاق
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = الشبكات في النطاق
 
-# Help text (i button) of the Networks in range card.
-# SAFETY: needs a human review before it ships
-settings-network-in-range-about = كل شبكة Wi-Fi يستطيع هذا الحاسوب التقاطها. عند فتح الصفحة تأتي أولًا الشبكة التي تستخدمها، ثم الشبكات المحفوظة، ثم الباقي حسب قوة الإشارة. ولا يتغير الترتيب ما دامت الصفحة مفتوحة. اضغط السهم للانضمام إلى شبكة. والشبكة المحمية تطلب كلمة مرورها أول مرة. وزر سلة المهملات ينسى الشبكة المحفوظة وكلمة مرورها. الشبكة المفتوحة غير مشفّرة، فقد يرى من حولك ما ترسله عبرها.
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = شغّل Wi-Fi لرؤية الشبكات في النطاق.
 
@@ -249,11 +223,10 @@ settings-network-open = مفتوحة، غير مشفّرة
 settings-network-speed = { $n } ميغابت/ث
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = انسَ هذه الشبكة
+settings-network-forget = إزالة الشبكة
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = تعذّر نسيان الشبكة.
+settings-network-forget-failed = تعذّرت إزالة الشبكة. حاول مرة أخرى.
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -274,14 +247,13 @@ settings-network-joining = جارٍ الانضمام…
 settings-network-password-short = كلمات مرور Wi-Fi لا تقل عن 8 أحرف.
 
 # Heading of the line for joining a hidden network, and tip of its button.
-settings-network-hidden = انضم إلى شبكة مخفية
+settings-network-hidden = الانضمام إلى شبكة مخفية
 
 # Placeholder of the box where a hidden network's name is typed.
 settings-network-hidden-name = اسم الشبكة
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = كلمة المرور، إن وُجدت
+settings-network-hidden-password = كلمة المرور (اختيارية)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = اكتب اسم الشبكة.
@@ -290,22 +262,22 @@ settings-network-name-needed = اكتب اسم الشبكة.
 settings-network-joined = تم الانضمام
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } حُفظت الشبكة مع ذلك. انسَها بزر سلة المهملات قبل الانضمام من جديد.
+settings-network-kept-anyway = { $words } حُفظت الشبكة مع ذلك. أزلها قبل الانضمام من جديد.
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = تعذّر قطع الاتصال.
+settings-network-disconnect-failed = تعذّر قطع الاتصال. حاول مرة أخرى.
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = المنافذ المفتوحة
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = كل منفذ مغلق ما لم يتصل هذا الحاسوب بالحاسوب الآخر أولًا. ولا يمكن الوصول إلى برنامج ينتظر اتصال الآخرين، مثل خادم الألعاب أو أداة المزامنة، حتى تفتح منفذه هنا. المنفذ المفتوح يُدخل أي حاسوب على الشبكة المحلية نفسها التي يتصل بها هذا الحاسوب، ولا يُدخل الإنترنت الأوسع أبدًا. وعلى شبكة مقهى أو فندق أو مكتب يشمل ذلك كل من هناك أيضًا. لفتح منفذ أو إغلاقه تحتاج إلى كلمة مرور المسؤول.
+settings-network-ports-about = كل منفذ مغلق ما لم يتصل الحاسوب بالحاسوب الآخر أولًا. ولا يمكن الوصول إلى برنامج ينتظر الاتصالات، مثل خادم ألعاب أو أداة مزامنة، حتى يُفتح منفذه. المنفذ المفتوح يُدخل أي حاسوب على الشبكة المحلية نفسها، ولا يُدخل الإنترنت الأوسع أبدًا. وعلى شبكة مقهى أو فندق أو مكتب يشمل ذلك كل من هناك. يحتاج فتح منفذ أو إغلاقه إلى كلمة مرور المسؤول.
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = لا منافذ مفتوحة
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = إغلاق { $port }
+settings-network-port-close = إزالة { $port }
 
 # Heading of the line that opens a port.
 settings-network-port-add = فتح منفذ
@@ -332,11 +304,69 @@ settings-network-port-open = فتح
 settings-network-port-not-a-port = اكتب رقمًا من 1 إلى 65535.
 
 # Red words when the port is already open.
-settings-network-port-already = مفتوح بالفعل.
+settings-network-port-already = المنفذ مفتوح بالفعل
 
 # Said under the line once the port is open.
 settings-network-port-opened = فُتح
 
+# Part of a network's small line: it signs in with a username as well as a password, as work and university networks do.
 settings-network-username = يحتاج إلى اسم مستخدم
 
-settings-network-username-unsupported = تحتاج هذه الشبكة إلى اسم مستخدم وكلمة مرور. لا يستطيع Trindle الانضمام إلى مثل هذه الشبكات بعد.
+# Red words when someone tries to join a network that signs in with a username.
+settings-network-username-unsupported = تحتاج الشبكة إلى اسم مستخدم إضافةً إلى كلمة المرور. لا يستطيع Trindle بعدُ الانضمام إلى شبكات تطلب اسم مستخدم.
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = أمان الشبكة غير مدعوم بعد.
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = استيراد ملف
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = لا توجد شبكات VPN بعد
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = اختيار ملف VPN
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = ملفات VPN
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = جارٍ الاستيراد…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = إزالة VPN
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = اختيار ملف .conf أو .ovpn.
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = اختيار الملف نفسه، لا رابطًا ولا مجلدًا.
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = الملف كبير جدًا.
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = تعذّرت قراءة الملف.
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = هذا ليس ملف VPN.
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = تعذّر استيراد الملف. التحقق من أنه ملف WireGuard أو OpenVPN.
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = OpenVPN غير مثبّت على هذا الكمبيوتر.
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = يشير الملف إلى ملفات خارج مجلده.
+settings-network-vpn-unsupported = يحتاج إلى ملفات لا يمكن نسخها.
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = تعذّر الاتصال. أعد المحاولة.
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = تحتاج شبكة VPN إلى اسم مستخدم وكلمة مرور. لا يستطيع Trindle طلبهما بعد.
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = تعذّرت إزالة VPN. أعد المحاولة.

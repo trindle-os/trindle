@@ -1,9 +1,4 @@
-//! Moving a person from GNOME's keyring to Trindle's. Trindle keeps saved
-//! logins in its own keyring, and everyone moves across by themselves the
-//! first time they log in: the login hands over the password, which opens
-//! GNOME's keyring files straight off the disk. Should the password not open
-//! one of them, that person stays on GNOME's until they move from Settings,
-//! Users, which asks for that keyring's own password.
+//! Moving a person from GNOME's keyring to Trindle's.
 
 use std::fs;
 use std::io::Read;
@@ -24,15 +19,12 @@ use crate::toolkit::t;
 
 pub const DBUS_FILE: &str = "dbus-1/services/org.freedesktop.secrets.service";
 const DBUS_TEXT: &str = "[D-BUS Service]\nName=org.freedesktop.secrets\nExec=/usr/bin/trindle-keyring\n";
-
 const PORTALS: &str = "xdg-desktop-portal/trindle-portals.conf";
 const SYSTEM_PORTALS: &str = "/usr/share/xdg-desktop-portal/trindle-portals.conf";
 const SECRET_PORTAL: &str = "org.freedesktop.impl.portal.Secret=trindle-keyring";
 const GNOME_UNITS: &[&str] = &["gnome-keyring-daemon.service", "gnome-keyring-daemon.socket"];
-
 const WAIT: Duration = Duration::from_secs(8);
 const CALL: Duration = Duration::from_secs(10);
-
 const MOST: u64 = 4096;
 
 fn dbus_file() -> PathBuf {
@@ -52,7 +44,6 @@ pub fn switched() -> bool {
 }
 
 pub enum Stopped {
-
     Shut(Vec<String>),
     Failed(String),
 }
@@ -63,11 +54,11 @@ impl From<String> for Stopped {
     }
 }
 
-pub fn switch(user: &str, password: &str, others: &[String]) -> Result<usize, Stopped> {
+pub fn switch(user: &str, password: &str, others: &[zeroize::Zeroizing<String>]) -> Result<usize, Stopped> {
     if !crate::session::lock::password_ok(user, password) {
         return Err(Stopped::Failed(t!("keyring-not-your-password").into()));
     }
-    let tries: Vec<&[u8]> = std::iter::once(password).chain(others.iter().map(String::as_str))
+    let tries: Vec<&[u8]> = std::iter::once(password).chain(others.iter().map(|o| o.as_str()))
         .map(str::as_bytes).collect();
     let found = gnome::read_all(&gnome_files(), &tries);
     if !found.left.is_empty() {
@@ -78,13 +69,12 @@ pub fn switch(user: &str, password: &str, others: &[String]) -> Result<usize, St
 
     let bus = bus()?;
     reload(&bus);
-
+    // systemd reads the masks, and GNOME's keyring stops if it is running.
     let _ = std::process::Command::new("systemctl").args(["--user", "daemon-reload"]).status();
     let _ = systemctl(&["stop"]);
     let _ = stop_owner(&bus, &["gnome-keyring-d"]);
     wait_free(&bus)?;
     start(&bus)?;
-
     let s = open_session(&bus)?;
     let _ = call(&bus, ROOT, GNOME, "UnlockWithMasterPassword",
         &(op(&format!("{}{LOGIN}", collections())), secret(&s, password)));
@@ -95,7 +85,6 @@ pub fn switch(user: &str, password: &str, others: &[String]) -> Result<usize, St
 pub fn at_login() -> i32 {
     // SAFETY: umask only sets this process's file mode mask.
     unsafe { libc::umask(0o077) };
-
     let there = store::default_path();
     if switched() && (there.exists() || store::backup(&there).exists()) {
         return 0;
@@ -107,7 +96,6 @@ pub fn at_login() -> i32 {
     if let Some(end) = password.iter().position(|b| *b == 0) {
         password.truncate(end);
     }
-
     if password.is_empty() {
         return 0;
     }
@@ -188,14 +176,12 @@ fn start(bus: &Connection) -> Result<(), String> {
 
 fn stop_owner(bus: &Connection, expected: &[&str]) -> Result<(), String> {
     let Some(who) = owner(bus) else { return Ok(()) };
-    let pid: u32 = bus_call(bus, "GetConnectionUnixProcessID", &(who,))?
-        .body().deserialize().map_err(|_| "no process")?;
-    let comm = fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default();
-    if !expected.contains(&comm.trim()) {
-        return Err(format!("{} holds the keyring's name", comm.trim()));
+    let held = crate::common::caller::process_of_now(bus, &who).ok_or("no process")?;
+    let name = held.name().unwrap_or_default();
+    if !expected.contains(&name.as_str()) {
+        return Err(format!("{name} holds the keyring's name"));
     }
-    // SAFETY: kill only sends a signal; pid came from the bus a moment ago.
-    unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+    held.end();
     Ok(())
 }
 
@@ -223,8 +209,7 @@ pub fn end_spare_gnome() {
         let Ok(pid) = p.file_name().to_string_lossy().parse::<libc::pid_t>() else { continue };
         if p.metadata().is_ok_and(|m| m.uid() == me)
             && fs::read_to_string(p.path().join("comm")).is_ok_and(|c| c.trim() == "gnome-keyring-d") {
-            // SAFETY: kill only sends a signal, to this user's own process.
-            unsafe { libc::kill(pid, libc::SIGTERM) };
+            crate::common::run::signal_found(pid, libc::SIGTERM);
         }
     }
 }
@@ -258,14 +243,18 @@ fn fill_store(password: &[u8], keyrings: &[Keyring], default: Option<&str>) -> R
     let path = store::default_path();
     let mut st = match Store::load(&path) {
         Ok(mut st) => {
-            if st.unlock(password).is_err() {
-                set_aside(&path)?;
-                st = Store::create(&path, password).map_err(|e| e.to_string())?;
+            match st.unlock(password) {
+                Ok(()) => {}
+                Err(store::Error::Newer) => return Err(store::Error::Newer.to_string()),
+                Err(_) => {
+                    set_aside(&path)?;
+                    st = Store::create(&path, password).map_err(|e| e.to_string())?;
+                }
             }
             st
         }
+        Err(store::Error::Newer) => return Err(store::Error::Newer.to_string()),
         Err(_) => {
-
             set_aside(&path)?;
             if let Some(dir) = path.parent() {
                 fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -370,9 +359,7 @@ mod tests {
         let pw = std::env::var("TRINDLE_TEST_PW").unwrap();
         let user = crate::common::files::user();
         let bus = bus().unwrap();
-        let who = owner(&bus).and_then(|o| bus_call(&bus, "GetConnectionUnixProcessID", &(o,)).ok())
-            .and_then(|m| m.body().deserialize::<u32>().ok())
-            .map(|pid| fs::read_to_string(format!("/proc/{pid}/comm")).unwrap_or_default());
+        let who = owner(&bus).and_then(|o| crate::common::caller::process_of_now(&bus, &o)).and_then(|h| h.name());
         println!("keyring now: {who:?}, switched: {}", switched());
         match std::env::var("TRINDLE_TEST_STEP").unwrap().as_str() {
             "seed" => {

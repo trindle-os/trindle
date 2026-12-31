@@ -368,6 +368,20 @@ impl<R: Renderer + ImportAll> Element for WaylandSurfaceRenderElement<R> {
     }
 }
 
+/// The part of a picture to draw on `dst`: one its program rounded up to a whole pixel too many, as a fractional
+/// scale leads to, loses that last pixel instead of being squeezed, which blurs all of it.
+fn pixel_for_pixel(
+    mut src: Rectangle<f64, BufferCoords>,
+    dst: Rectangle<i32, Physical>,
+    transform: Transform,
+) -> Rectangle<f64, BufferCoords> {
+    let fits = |has: f64, room: i32| (0.0..=1.0).contains(&(has - f64::from(room)));
+    if transform == Transform::Normal && fits(src.size.w, dst.size.w) && fits(src.size.h, dst.size.h) {
+        src.size = (f64::from(dst.size.w), f64::from(dst.size.h)).into();
+    }
+    src
+}
+
 impl<R> RenderElement<R> for WaylandSurfaceRenderElement<R>
 where
     R: Renderer + ImportAll,
@@ -391,7 +405,7 @@ where
         match self.texture {
             WaylandSurfaceTexture::Texture(ref texture) => frame.render_texture_from_to(
                 texture,
-                src,
+                pixel_for_pixel(src, dst, self.buffer_transform),
                 dst,
                 damage,
                 opaque_regions,

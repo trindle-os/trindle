@@ -36,8 +36,7 @@ plugins-refused-not-signed = Trindle'ın eklenti kataloğu Trindle'ın anahtarı
 plugins-refused-no-number = Trindle'ın eklenti kataloğunda sürüm numarası yok, bu yüzden Trindle onu kullanmadı.
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-# SAFETY: needs a human review before it ships
-plugins-refused-older = Trindle bu eklenti kataloğunu kullanmadı, çünkü daha önce kullandığı katalogdan eski.
+plugins-refused-older = Trindle eklenti kataloğunu kullanmadı, çünkü daha önce kullandığı katalogdan eski.
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 plugins-refused-unreadable = Trindle'ın eklenti kataloğu imzalı ama okunamıyor, bu yüzden Trindle onu kullanmadı: { $why }
@@ -55,7 +54,7 @@ plugins-catalogue-too-big = Katalog çok büyük.
 plugins-catalogue-not-one = Bu bir eklenti kataloğu değil, çünkü { $file } içinde Format'lı bir [Catalogue] bölümü yok.
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = Bu katalog, Trindle'ın bu sürümünün okuyabildiğinden daha yeni bir biçim kullanıyor. Trindle'ın desteklediği: Format={ $format }.
+plugins-catalogue-newer = Katalog, kurulu Trindle'ın okuyabildiğinden daha yeni bir biçim kullanıyor. Trindle Format={ $format } destekler.
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

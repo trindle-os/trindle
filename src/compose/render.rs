@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Frame timing and the elements one screen is drawn from.
 
 use std::{sync::Mutex, time::Duration};
 
@@ -44,6 +45,7 @@ smithay::backend::renderer::element::render_elements! {
     Pointer=PointerRenderElement<R>,
     Surface=WaylandSurfaceRenderElement<R>,
     Dots=smithay::backend::renderer::element::memory::MemoryRenderBufferRenderElement<R>,
+    Shade=smithay::backend::renderer::element::solid::SolidColorRenderElement,
 }
 
 impl<R: Renderer> std::fmt::Debug for CustomRenderElements<R> {
@@ -52,6 +54,7 @@ impl<R: Renderer> std::fmt::Debug for CustomRenderElements<R> {
             Self::Pointer(arg0) => f.debug_tuple("Pointer").field(arg0).finish(),
             Self::Surface(arg0) => f.debug_tuple("Surface").field(arg0).finish(),
             Self::Dots(arg0) => f.debug_tuple("Dots").field(arg0).finish(),
+            Self::Shade(arg0) => f.debug_tuple("Shade").field(arg0).finish(),
             Self::_GenericCatcher(arg0) => f.debug_tuple("_GenericCatcher").field(arg0).finish(),
         }
     }
@@ -215,26 +218,48 @@ where
     R: Renderer + ImportAll + ImportMem,
     R::TextureId: Clone + Send + 'static,
 {
-    let custom_elements = with_overlays(custom_elements, renderer, output, space, session_lock);
+    let mut custom_elements = with_overlays(custom_elements, renderer, output, space, session_lock);
     if session_lock.is_active() {
         return locked_elements(custom_elements, renderer, output, session_lock);
     }
+    custom_elements.extend(unlock_shade(output, space));
     if let Some(window) = output
         .user_data()
         .get::<FullscreenSurface>()
         .and_then(|f| f.get())
     {
-        fullscreen_elements(custom_elements, renderer, output, &window)
+        let (mut elements, clear) = fullscreen_elements(custom_elements, renderer, output, space, &window);
+        if crate::animate::is_reshaping(&window) {
+            elements.extend(desktop_elements(output, space, renderer, Some(&window)));
+            return (elements, CLEAR_COLOR);
+        }
+        (elements, clear)
     } else {
         let mut output_render_elements = custom_elements
             .into_iter()
             .map(OutputRenderElements::from)
             .collect::<Vec<_>>();
 
-        output_render_elements.extend(desktop_elements(output, space, renderer));
+        output_render_elements.extend(desktop_elements(output, space, renderer, None));
 
         (output_render_elements, CLEAR_COLOR)
     }
+}
+
+fn unlock_shade<R>(output: &Output, space: &Space<WindowElement>) -> Option<CustomRenderElements<R>>
+where
+    R: Renderer + ImportAll + ImportMem,
+{
+    use smithay::backend::renderer::element::{solid::SolidColorRenderElement, Id, Kind};
+    use smithay::backend::renderer::utils::CommitCounter;
+    static SHADE: std::sync::OnceLock<Id> = std::sync::OnceLock::new();
+    let alpha = crate::lock::unlock_shade()?;
+    let geo = space.output_geometry(output)?;
+    let scale = output.current_scale().fractional_scale();
+    let area = Rectangle::from_size(geo.size.to_physical_precise_round(scale));
+    let step = CommitCounter::from((alpha * 1000.0) as usize);
+    let colour = Color32F::new(0.0, 0.0, 0.0, alpha);
+    Some(CustomRenderElements::Shade(SolidColorRenderElement::new(SHADE.get_or_init(Id::new).clone(), area, step, colour, Kind::Unspecified)))
 }
 
 fn with_overlays<R>(
@@ -248,15 +273,12 @@ where
     R: Renderer + ImportAll + ImportMem,
     R::TextureId: Clone + Send + 'static,
 {
-
     let dots = crate::indicators::elements(renderer, output, space.output_geometry(output));
-
     let stopped = if session_lock.is_active() {
         Vec::new()
     } else {
         crate::stopped::elements(renderer, output, space.output_geometry(output))
     };
-
     let level = if session_lock.is_active() { Vec::new() } else { crate::level::elements(renderer, output) };
     custom_elements.into_iter().chain(dots).chain(stopped).chain(level).collect()
 }
@@ -287,6 +309,7 @@ fn fullscreen_elements<R>(
     custom_elements: Vec<CustomRenderElements<R>>,
     renderer: &mut R,
     output: &Output,
+    space: &Space<WindowElement>,
     window: &WindowElement,
 ) -> (Vec<OutputRenderElements<R, WindowRenderElement<R>>>, Color32F)
 where
@@ -294,8 +317,10 @@ where
     R::TextureId: Clone + Send + 'static,
 {
     let scale = output.current_scale().fractional_scale().into();
-    let window_render_elements: Vec<WindowRenderElement<R>> =
-        AsRenderElements::<R>::render_elements(window, renderer, (0, 0).into(), scale, 1.0);
+    let output_geo = space.output_geometry(output).unwrap_or_default();
+    let frame = Rectangle::new(output_geo.loc, smithay::desktop::space::SpaceElement::geometry(window).size);
+    let window_render_elements = crate::animate::window(output, output_geo, window, renderer, (0, 0).into(), frame, scale);
+    let menus: Vec<_> = crate::shell::menus_over(space, window).flat_map(|menu| shown_where_it_stands(output, output_geo, space, menu, renderer)).collect();
 
     let trusted = trusted_over_full_screen(renderer, output, scale);
 
@@ -303,11 +328,8 @@ where
         .into_iter()
         .map(OutputRenderElements::from)
         .chain(trusted)
-        .chain(
-            window_render_elements
-                .into_iter()
-                .map(|e| OutputRenderElements::Window(Wrap::from(e))),
-        )
+        .chain(menus.into_iter().map(OutputRenderElements::Moving))
+        .chain(window_render_elements.into_iter().map(OutputRenderElements::Moving))
         .collect::<Vec<_>>();
     (elements, CLEAR_COLOR_FULLSCREEN)
 }
@@ -335,10 +357,29 @@ where
     trusted
 }
 
+fn shown_where_it_stands<R>(
+    output: &Output,
+    output_geo: Rectangle<i32, Logical>,
+    space: &Space<WindowElement>,
+    window: &WindowElement,
+    renderer: &mut R,
+) -> Vec<crate::animate::Moving<R>>
+where
+    R: Renderer + ImportAll + ImportMem,
+    R::TextureId: Clone + Send + 'static,
+{
+    let Some(at) = space.element_location(window) else { return Vec::new() };
+    let scale = Scale::from(output.current_scale().fractional_scale());
+    let geo = smithay::desktop::space::SpaceElement::geometry(window);
+    let loc = (at - geo.loc - output_geo.loc).to_physical_precise_round(scale);
+    crate::animate::window(output, output_geo, window, renderer, loc, Rectangle::new(at, geo.size), scale)
+}
+
 fn desktop_elements<R>(
     output: &Output,
     space: &Space<WindowElement>,
     renderer: &mut R,
+    skip: Option<&WindowElement>,
 ) -> Vec<OutputRenderElements<R, WindowRenderElement<R>>>
 where
     R: Renderer + ImportAll + ImportMem,
@@ -364,15 +405,13 @@ where
     let mut out = layers(renderer, Layer::Overlay);
     out.extend(layers(renderer, Layer::Top));
     out.extend(crate::animate::going::<R>(output, output_geo, scale).into_iter().map(OutputRenderElements::Kept));
+    let menus: Vec<&WindowElement> = skip.into_iter().flat_map(|w| crate::shell::menus_over(space, w)).collect();
     let windows: Vec<WindowElement> = space.elements_for_output(output).cloned().collect();
     for window in windows.iter().rev() {
-        let Some(at) = space.element_location(window) else { continue };
-        let loc = (at - smithay::desktop::space::SpaceElement::geometry(window).loc - output_geo.loc).to_physical_precise_round(scale);
-        out.extend(
-            crate::animate::window(output, output_geo, window, renderer, loc, scale)
-                .into_iter()
-                .map(OutputRenderElements::Moving),
-        );
+        if skip == Some(window) || menus.contains(&window) || crate::shell::screen_filled_by(space, window).is_some_and(|o| o != output) {
+            continue;
+        }
+        out.extend(shown_where_it_stands(output, output_geo, space, window, renderer).into_iter().map(OutputRenderElements::Moving));
     }
     out.extend(layers(renderer, Layer::Bottom));
     out.extend(layers(renderer, Layer::Background));

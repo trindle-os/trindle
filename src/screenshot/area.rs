@@ -1,6 +1,4 @@
-//! Where things are: the part being kept, its handles, the display it was
-//! chosen on, and where the tools sit beside it. Nothing here draws; it is
-//! all sums, so it can be tested.
+//! Where things are.
 
 use crate::toolkit::input::Cursor;
 
@@ -52,7 +50,6 @@ pub struct View {
 }
 
 impl View {
-
     pub fn scale(&self) -> f64 {
         self.shown.w / self.size.0.max(1.0)
     }
@@ -202,7 +199,6 @@ mod tests {
     #[test]
     fn one_display_is_the_whole_picture() {
         let screen = Rect { x: 0.0, y: 0.0, w: 1536.0, h: 864.0 };
-
         let got = display_in_picture((1920.0, 1080.0), &[screen], screen);
         assert_eq!(got, Rect { x: 0.0, y: 0.0, w: 1920.0, h: 1080.0 });
         assert_eq!(display_in_picture((800.0, 600.0), &[], screen), Rect { x: 0.0, y: 0.0, w: 800.0, h: 600.0 });
@@ -220,9 +216,7 @@ mod tests {
     fn a_part_becomes_pixels_of_the_picture() {
         let display = Rect { x: 0.0, y: 0.0, w: 1920.0, h: 1080.0 };
         let part = Rect { x: 100.0, y: 50.0, w: 200.0, h: 100.0 };
-
         assert_eq!(to_pixels(part, (1536.0, 864.0), display), (125, 63, 250, 125));
-
         let second = Rect { x: 1920.0, y: 0.0, w: 1280.0, h: 1024.0 };
         assert_eq!(to_pixels(part, (1280.0, 1024.0), second), (2020, 50, 200, 100));
     }
@@ -248,7 +242,6 @@ mod tests {
         assert_eq!(handle_at(r, (200.0, 205.0), 10.0), Some(Handle::Bottom));
         assert_eq!(handle_at(r, (300.0, 150.0), 10.0), Some(Handle::Right));
         assert_eq!(handle_at(r, (200.0, 150.0), 10.0), None);
-
         let tiny = Rect { x: 0.0, y: 0.0, w: 8.0, h: 8.0 };
         assert_eq!(handle_at(tiny, (7.0, 7.0), 10.0), Some(Handle::BottomRight));
     }
@@ -286,7 +279,6 @@ mod tests {
         assert_eq!(tools_at(near_foot, tools, view, 10.0), (300.0, 390.0));
         let whole = Rect { x: 0.0, y: 0.0, w: 1000.0, h: 800.0 };
         assert_eq!(tools_at(whole, tools, view, 10.0), (300.0, 690.0));
-
         let side = Rect { x: 900.0, y: 100.0, w: 100.0, h: 100.0 };
         assert_eq!(tools_at(side, tools, view, 10.0).0, 590.0);
     }

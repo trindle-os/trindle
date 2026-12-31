@@ -1,8 +1,4 @@
-//! Keys and buttons, changed: any key of any keyboard and any button of
-//! any mouse made into another key or button, keys held together, a run
-//! of them, nothing, or one thing tapped and another held. The compositor
-//! changes each press before anything else sees it (compose/keys_changed.rs),
-//! so one change works in every program and game, from the login screen on.
+//! Keys and buttons, changed.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -11,20 +7,13 @@ use super::files;
 use crate::toolkit::t;
 
 const KEY_MAX: u32 = 0x2ff;
-
 pub const BUTTONS: std::ops::RangeInclusive<u32> = 0x110..=0x117;
-
 pub const TAP_MS: u32 = 200;
-
 pub const MOST_IN_A_RUN: usize = 16;
-
 const MOST_HELD: usize = 8;
-
 pub const MOST_LINES: usize = 256;
 pub const MOST_BYTES: u64 = 64 * 1024;
-
 const LONGEST_NAME: usize = 64;
-
 pub const LOGIN_FOLDER: &str = "/var/lib/trindle/login-remaps";
 
 const NAMES: &[(u32, &str, &[&str])] = &[
@@ -85,6 +74,99 @@ pub fn name(code: u32) -> String {
     NAMES.iter().find(|n| n.0 == code).map(|n| n.1.to_string()).unwrap_or_else(|| format!("Code {code}"))
 }
 
+const SHOWN: &[(u32, fn() -> &'static str)] = &[
+    (1, || t!("settings-keyboard-key-escape")),
+    (12, || t!("settings-keyboard-key-minus")),
+    (13, || t!("settings-keyboard-key-equals")),
+    (14, || t!("settings-keyboard-key-backspace")),
+    (15, || t!("settings-keyboard-key-tab")),
+    (26, || t!("settings-keyboard-key-left-bracket")),
+    (27, || t!("settings-keyboard-key-right-bracket")),
+    (28, || t!("settings-keyboard-key-enter")),
+    (29, || t!("settings-keyboard-key-ctrl")),
+    (39, || t!("settings-keyboard-key-semicolon")),
+    (40, || t!("settings-keyboard-key-apostrophe")),
+    (41, || t!("settings-keyboard-key-grave")),
+    (42, || t!("settings-keyboard-key-shift")),
+    (43, || t!("settings-keyboard-key-backslash")),
+    (51, || t!("settings-keyboard-key-comma")),
+    (52, || t!("settings-keyboard-key-full-stop")),
+    (53, || t!("settings-keyboard-key-slash")),
+    (54, || t!("settings-keyboard-key-right-shift")),
+    (55, || t!("settings-keyboard-key-keypad-star")),
+    (56, || t!("settings-keyboard-key-alt")),
+    (57, || t!("settings-keyboard-key-space")),
+    (58, || t!("settings-keyboard-key-caps-lock")),
+    (69, || t!("settings-keyboard-key-num-lock")),
+    (70, || t!("settings-keyboard-key-scroll-lock")),
+    (74, || t!("settings-keyboard-key-keypad-minus")),
+    (78, || t!("settings-keyboard-key-keypad-plus")),
+    (83, || t!("settings-keyboard-key-keypad-full-stop")),
+    (86, || t!("settings-keyboard-key-extra-backslash")),
+    (96, || t!("settings-keyboard-key-keypad-enter")),
+    (97, || t!("settings-keyboard-key-right-ctrl")),
+    (98, || t!("settings-keyboard-key-keypad-slash")),
+    (99, || t!("settings-keyboard-key-print-screen")),
+    (100, || t!("settings-keyboard-key-right-alt")),
+    (102, || t!("settings-keyboard-key-home")),
+    (103, || t!("settings-keyboard-key-up")),
+    (104, || t!("settings-keyboard-key-page-up")),
+    (105, || t!("settings-keyboard-key-left")),
+    (106, || t!("settings-keyboard-key-right")),
+    (107, || t!("settings-keyboard-key-end")),
+    (108, || t!("settings-keyboard-key-down")),
+    (109, || t!("settings-keyboard-key-page-down")),
+    (110, || t!("settings-keyboard-key-insert")),
+    (111, || t!("settings-keyboard-key-delete")),
+    (113, || t!("settings-keyboard-key-mute")),
+    (114, || t!("settings-keyboard-key-volume-down")),
+    (115, || t!("settings-keyboard-key-volume-up")),
+    (116, || t!("settings-keyboard-key-power")),
+    (117, || t!("settings-keyboard-key-keypad-equals")),
+    (119, || t!("settings-keyboard-key-pause")),
+    (125, || t!("settings-keyboard-key-super")),
+    (126, || t!("settings-keyboard-key-right-super")),
+    (127, || t!("settings-keyboard-key-menu")),
+    (128, || t!("settings-keyboard-key-stop")),
+    (131, || t!("settings-keyboard-key-undo")),
+    (133, || t!("settings-keyboard-key-copy")),
+    (135, || t!("settings-keyboard-key-paste")),
+    (136, || t!("settings-keyboard-key-find")),
+    (137, || t!("settings-keyboard-key-cut")),
+    (138, || t!("settings-keyboard-key-help")),
+    (140, || t!("settings-keyboard-key-calculator")),
+    (142, || t!("settings-keyboard-key-sleep")),
+    (155, || t!("settings-keyboard-key-mail")),
+    (158, || t!("settings-keyboard-key-back")),
+    (159, || t!("settings-keyboard-key-forward")),
+    (163, || t!("settings-keyboard-key-next-track")),
+    (164, || t!("settings-keyboard-key-play-pause")),
+    (165, || t!("settings-keyboard-key-previous-track")),
+    (166, || t!("settings-keyboard-key-stop-playing")),
+    (172, || t!("settings-keyboard-key-home-page")),
+    (224, || t!("settings-keyboard-key-brightness-down")),
+    (225, || t!("settings-keyboard-key-brightness-up")),
+    (0x110, || t!("settings-keyboard-key-left-click")),
+    (0x111, || t!("settings-keyboard-key-right-click")),
+    (0x112, || t!("settings-keyboard-key-middle-click")),
+    (0x113, || t!("settings-keyboard-key-back-button")),
+    (0x114, || t!("settings-keyboard-key-forward-button")),
+];
+
+pub fn shown(code: u32) -> String {
+    let Some(typed) = NAMES.iter().find(|n| n.0 == code).map(|n| n.1) else {
+        return t!("settings-keyboard-key-unknown", code = code.to_string());
+    };
+    if let Some((_, word)) = SHOWN.iter().find(|s| s.0 == code) {
+        return word().to_string();
+    }
+    match (typed.strip_prefix("Keypad "), typed.strip_prefix("Button ")) {
+        (Some(digit), _) => t!("settings-keyboard-key-keypad-digit", digit = digit),
+        (_, Some(n)) => t!("settings-keyboard-key-button", n = n),
+        _ => typed.to_string(),
+    }
+}
+
 pub fn named() -> impl Iterator<Item = (u32, &'static str)> {
     NAMES.iter().map(|n| (n.0, n.1))
 }
@@ -106,13 +188,9 @@ pub fn is_button(code: u32) -> bool {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum To {
-
     Nothing,
-
     Held(Vec<u32>),
-
     Run(Vec<Vec<u32>>),
-
     TapHold { tap: Vec<u32>, hold: Vec<u32> },
 }
 
@@ -121,7 +199,6 @@ fn combo_words(codes: &[u32]) -> String {
 }
 
 fn parse_combo(words: &str) -> Result<Vec<u32>, &'static str> {
-
     let words = words.trim();
     if let Some(one) = code(words) {
         return Ok(vec![one]);
@@ -138,6 +215,15 @@ fn parse_combo(words: &str) -> Result<Vec<u32>, &'static str> {
 }
 
 impl To {
+    pub fn shown(&self) -> String {
+        let combo = |codes: &[u32]| codes.iter().map(|c| shown(*c)).collect::<Vec<_>>().join("+");
+        match self {
+            To::Nothing => t!("settings-pads-nothing").to_string(),
+            To::Held(codes) => combo(codes),
+            To::Run(run) => crate::common::words_list::names(&run.iter().map(|c| combo(c)).collect::<Vec<_>>()),
+            To::TapHold { tap, hold } => t!("settings-keyboard-tap-hold", tap = combo(tap), hold = combo(hold)),
+        }
+    }
 
     pub fn words(&self) -> String {
         match self {
@@ -184,11 +270,8 @@ fn strip_word<'a>(text: &'a str, word: &str) -> Option<&'a str> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Change {
-
     pub swap: Option<String>,
-
     pub from: u32,
-
     pub device: Option<String>,
     pub to: To,
 }
@@ -226,7 +309,6 @@ impl Change {
 pub struct Table {
     pub changes: Vec<Change>,
     pub unread: Vec<(usize, String, &'static str)>,
-
     pub kept: Vec<(usize, String)>,
 }
 
@@ -309,7 +391,6 @@ pub struct Swap {
 }
 
 impl Swap {
-
     pub fn words(&self) -> &'static str {
         match self.mark {
             "ctrl-caps" => t!("settings-keyboard-swap-ctrl-caps"),
@@ -364,9 +445,20 @@ pub fn devices_file() -> PathBuf {
     files::scratch().join("trindle-input-devices")
 }
 
-pub fn read_devices() -> Vec<(bool, String)> {
+#[derive(Clone, Debug, PartialEq)]
+pub struct Listed {
+    pub made: bool,
+    pub id: Option<String>,
+    pub name: String,
+}
+
+pub fn read_devices() -> Vec<Listed> {
     let text = files::read_within(&devices_file(), MOST_BYTES).unwrap_or_default();
-    text.lines().filter_map(|l| l.split_once('\t')).map(|(made, name)| (made == "1", clean_name(name))).filter(|d| !d.1.is_empty()).collect()
+    text.lines().filter_map(|l| {
+        let mut parts = l.splitn(3, '\t');
+        let (made, id, name) = (parts.next()?, parts.next()?, clean_name(parts.next()?));
+        (!name.is_empty()).then(|| Listed { made: made == "1", id: crate::hands_record::made_id(id), name })
+    }).collect()
 }
 
 pub fn remember_for_login(text: &str) {
@@ -377,20 +469,17 @@ pub fn remember_for_login(text: &str) {
 }
 
 pub fn for_login() -> Table {
-    for_login_in(Path::new(LOGIN_FOLDER))
+    for_login_in(Path::new(LOGIN_FOLDER), &super::screen_scale::Order::now())
 }
 
-fn for_login_in(folder: &Path) -> Table {
-    super::screen_scale::login_files(folder, MOST_BYTES).into_iter().next().map(|(_, text)| Table::read(&text).swaps_only()).unwrap_or_default()
+fn for_login_in(folder: &Path, order: &super::screen_scale::Order) -> Table {
+    super::screen_scale::login_files(folder, MOST_BYTES, order).into_iter().next().map(|text| Table::read(&text).swaps_only()).unwrap_or_default()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Out {
-
     Itself,
-
     Down(u32),
-
     Up(u32),
 }
 
@@ -398,9 +487,7 @@ pub enum Out {
 struct Held {
     device: String,
     code: u32,
-
     itself: bool,
-
     out: Vec<u32>,
 }
 
@@ -418,12 +505,9 @@ pub struct Changer {
     table: Table,
     held: Vec<Held>,
     waiting: Option<Waiting>,
-
     gone: Vec<(String, u32)>,
-
     real_ctrl: Vec<u32>,
     real_alt: Vec<u32>,
-
     pub guarded: bool,
 }
 
@@ -431,7 +515,6 @@ const GUARDED: [u32; 7] = [1, 14, 15, 28, 42, 54, 96];
 
 const CTRLS: [u32; 2] = [29, 97];
 const ALTS: [u32; 2] = [56, 100];
-
 fn console_key(code: u32) -> bool {
     (59..=68).contains(&code) || code == 87 || code == 88
 }
@@ -509,9 +592,7 @@ impl Changer {
     }
 
     fn went_down(&mut self, device: &str, code: u32, time: u32) -> Vec<Out> {
-
         let mut outs = self.other();
-
         let console = console_key(code) && !self.real_ctrl.is_empty() && !self.real_alt.is_empty();
         let change = if console || (self.guarded && GUARDED.contains(&code)) { None } else { self.table.find(device, code).cloned() };
         let change = change.filter(|c| !(self.guarded && c.to == To::Nothing));
@@ -558,7 +639,6 @@ impl Changer {
                 let held = self.held.remove(at);
                 if held.itself { vec![Out::Itself] } else { up_all(&held.out) }
             }
-
             None => vec![Out::Itself],
         }
     }
@@ -590,6 +670,12 @@ mod tests {
     }
 
     #[test]
+    fn the_keys_kept_as_they_are_under_a_lock_are_backspace_tab_enter_escape_and_both_shifts() {
+        let mut guarded = GUARDED.to_vec();
+        guarded.sort_unstable();
+        assert_eq!(guarded, [1, 14, 15, 28, 42, 54, 96]);
+    }
+    #[test]
     fn under_the_lock_screen_no_table_can_trap_a_password() {
         let mut c = changer("Enter = A\nBackspace = Nothing\nB = Nothing\nTab = Escape\nCaps Lock = Ctrl\nLeft Shift = Z\n");
         c.guarded = true;
@@ -599,10 +685,8 @@ mod tests {
         }
         assert_eq!(c.press("kb", B, true, 0), [Out::Itself], "a key was turned into nothing under the lock");
         assert_eq!(c.press("kb", B, false, 1), [Out::Itself]);
-
         assert_eq!(c.press("kb", CAPS, true, 0), [Out::Down(CTRL)]);
         assert_eq!(c.press("kb", CAPS, false, 1), [Out::Up(CTRL)]);
-
         c.guarded = false;
         assert_eq!(c.press("kb", B, true, 5), []);
         c.guarded = true;
@@ -617,7 +701,6 @@ mod tests {
             for other in *others {
                 assert_eq!(super::code(other), Some(*code), "{other}");
             }
-
             for word in others.iter().chain([name]) {
                 assert!(!word.contains(['=', ',', '+', '[', ']', '"']) && word.trim() == *word && !word.is_empty(), "{word:?}");
             }
@@ -627,7 +710,6 @@ mod tests {
         codes.sort();
         codes.dedup();
         assert_eq!(codes.len(), NAMES.len(), "a key is named twice");
-
         assert_eq!(name(240), "Code 240");
         assert_eq!(code("Code 240"), Some(240));
         assert_eq!(code("Code 0"), None);
@@ -675,14 +757,11 @@ mod tests {
 
     #[test]
     fn a_hostile_file_is_read_within_its_limits() {
-
         let c = Change::parse("A on \"Evil\u{7}\"\"Name that is far far far far far far far far far far far far far far far long\" = B").unwrap();
         let d = c.device.unwrap();
         assert!(d.len() <= LONGEST_NAME && !d.contains('"') && !d.chars().any(char::is_control), "{d}");
-
         let text = "A = B\n".repeat(MOST_LINES * 4);
         assert_eq!(Table::read(&text).changes.len(), MOST_LINES);
-
         for line in ["[", "]", "[x", "= =", " on \" = A", "A on \"", "A = ,", "A = +", "A = ++", "A = tapped, held",
                      "A = é tapped, ü held", "\u{0} = \u{0}"] {
             let _ = Change::parse(line);
@@ -714,7 +793,6 @@ mod tests {
             assert!(!t.has_swap(swap.mark));
         }
         assert_eq!(t, table("A = B\n"));
-
         t.set_swap("ctrl-caps", true);
         assert_eq!(Table::read(&t.text()), t);
     }
@@ -724,7 +802,6 @@ mod tests {
         let mut c = changer("Caps Lock = Escape\n");
         assert_eq!(c.press("k", A, true, 0), vec![Out::Itself]);
         assert_eq!(c.press("k", A, false, 10), vec![Out::Itself]);
-
         assert_eq!(c.press("k", B, false, 20), vec![Out::Itself]);
     }
 
@@ -737,7 +814,6 @@ mod tests {
         assert_eq!(c.press("k", A, false, 15), vec![Out::Up(LEFT)]);
         assert_eq!(c.press("m", BACK, true, 20), vec![Out::Down(CTRL), Out::Down(C)]);
         assert_eq!(c.press("m", BACK, false, 25), vec![Out::Up(C), Out::Up(CTRL)]);
-
         assert_eq!(c.press("m", LEFT, true, 30), vec![Out::Down(0x111)]);
         assert_eq!(c.press("m", LEFT, false, 35), vec![Out::Up(0x111)]);
     }
@@ -754,16 +830,13 @@ mod tests {
     #[test]
     fn tapped_is_one_thing_and_held_another() {
         let lines = "Caps Lock = Escape tapped, Ctrl held\n";
-
         let mut c = changer(lines);
         assert_eq!(c.press("k", CAPS, true, 1000), vec![]);
         assert_eq!(c.press("k", CAPS, false, 1000 + TAP_MS), vec![Out::Down(ESC), Out::Up(ESC)]);
-
         assert_eq!(c.press("k", CAPS, true, 2000), vec![]);
         assert_eq!(c.press("k", A, true, 2010), vec![Out::Down(CTRL), Out::Itself]);
         assert_eq!(c.press("k", A, false, 2020), vec![Out::Itself]);
         assert_eq!(c.press("k", CAPS, false, 2030), vec![Out::Up(CTRL)]);
-
         assert_eq!(c.press("k", CAPS, true, 3000), vec![]);
         assert_eq!(c.press("m", LEFT, true, 3010), vec![Out::Down(CTRL), Out::Itself]);
         assert_eq!(c.press("m", LEFT, false, 3020), vec![Out::Itself]);
@@ -772,10 +845,8 @@ mod tests {
         assert_eq!(c.other(), vec![Out::Down(CTRL)]);
         assert_eq!(c.other(), vec![]);
         assert_eq!(c.press("k", CAPS, false, 4030), vec![Out::Up(CTRL)]);
-
         assert_eq!(c.press("k", CAPS, true, 5000), vec![]);
         assert_eq!(c.press("k", CAPS, false, 5000 + TAP_MS + 1), vec![]);
-
         assert_eq!(c.press("k", CAPS, true, u32::MAX - 10), vec![]);
         assert_eq!(c.press("k", CAPS, false, 20), vec![Out::Down(ESC), Out::Up(ESC)]);
     }
@@ -797,7 +868,6 @@ mod tests {
         assert_eq!(c.press("k", 60, true, 2), vec![Out::Itself]);
         assert_eq!(c.press("k", 60, false, 3), vec![Out::Itself]);
         c.press("k", ALT, false, 4);
-
         assert_eq!(c.press("k", 60, true, 5), vec![]);
     }
 
@@ -808,11 +878,9 @@ mod tests {
         assert_eq!(c.press("k", C, true, 1), vec![Out::Itself]);
         assert_eq!(c.press("k", CAPS, true, 2), vec![]);
         assert_eq!(c.set_table(table("A = V\n")), vec![Out::Up(B), Out::Up(CTRL)]);
-
         assert_eq!(c.press("k", A, false, 3), vec![]);
         assert_eq!(c.press("k", CAPS, false, 4), vec![]);
         assert_eq!(c.press("k", C, false, 5), vec![Out::Itself]);
-
         assert_eq!(c.press("k", A, true, 6), vec![Out::Down(V)]);
     }
 
@@ -821,14 +889,13 @@ mod tests {
         let d = std::env::temp_dir().join(format!("trindle-remaps-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
+        let for_login_in = |d: &Path| super::for_login_in(d, &super::super::screen_scale::Order::written());
         assert_eq!(for_login_in(&d), Table::default());
         super::super::screen_scale::write_login_file(&d, "[esc-caps] Caps Lock = Escape\n", MOST_BYTES).unwrap();
         assert_eq!(for_login_in(&d).changes.len(), 1);
-
         std::fs::write(d.join("not-a-number"), "[esc-caps] A = B\n").unwrap();
         std::os::unix::fs::symlink(d.join("not-a-number"), d.join("4000")).unwrap();
         assert_eq!(for_login_in(&d).changes[0].from, CAPS);
-
         let pipe = std::ffi::CString::new(d.join("5000").to_str().unwrap()).unwrap();
         // SAFETY: makes a pipe at a path of the test's own.
         unsafe { libc::mkfifo(pipe.as_ptr(), 0o644) };
@@ -857,9 +924,27 @@ mod tests {
         std::fs::create_dir_all(&d).unwrap();
         let hostile = "Enter = Nothing\n[esc-caps] Enter = Nothing\n[no-such] A = B\n[esc-caps] Caps Lock = Escape\n[esc-caps] A on \"Pad\" = B\n";
         super::super::screen_scale::write_login_file(&d, hostile, MOST_BYTES).unwrap();
-        let t = for_login_in(&d);
+        let t = for_login_in(&d, &super::super::screen_scale::Order::written());
         assert_eq!(t.changes.len(), 1, "{:?}", t.changes);
         assert_eq!(t.changes[0].from, CAPS);
         let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_key_is_shown_in_the_language_and_kept_in_english() {
+        use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
+        for (code, _, _) in NAMES {
+            assert!(!shown(*code).starts_with("settings-keyboard-"), "{code} has no words");
+        }
+        let made_up = "settings-keyboard-key-escape = Échap\nsettings-keyboard-key-keypad-digit = Pavé { $digit }\n\
+                       settings-keyboard-key-unknown = Touche { $code }\nsettings-pads-nothing = Rien\n\
+                       settings-keyboard-tap-hold = { $hold } si maintenue, { $tap } si touchée\n";
+        with_catalogue(Catalogue::new(Bundle::from_text("xx", made_up), english()), || {
+            assert_eq!((shown(ESC), shown(82), shown(240), shown(30)), ("Échap".into(), "Pavé 0".into(), "Touche 240".into(), "A".into()));
+            assert_eq!(To::Nothing.shown(), "Rien");
+            assert_eq!(To::Held(vec![CTRL, ESC]).shown(), "Ctrl+Échap");
+            assert_eq!(To::TapHold { tap: vec![ESC], hold: vec![CTRL] }.shown(), "Ctrl si maintenue, Échap si touchée");
+            assert_eq!((name(ESC), To::Nothing.words(), To::TapHold { tap: vec![ESC], hold: vec![CTRL] }.words()), ("Escape".into(), "Nothing".into(), "Escape tapped, Ctrl held".into()));
+        });
     }
 }

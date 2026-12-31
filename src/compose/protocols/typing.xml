@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<protocol name="trindle_type_v1">
+  <description summary="type a plugin's words into the window in use">
+    Offered only to the panel program the compositor itself started, on
+    the connection it was handed or one it makes later. It asks for words
+    to be typed for a plugin the person allowed "type", in a typing turn
+    the person's own press of that plugin's floating button began. Any
+    other program neither sees this global nor is answered if it somehow
+    sends a request.
+  </description>
+
+  <interface name="trindle_type_v1" version="1">
+    <description summary="the one way words are typed for a plugin">
+      The compositor judges again where the keyboard is and types the
+      words with a keyboard of its own, or refuses.
+    </description>
+
+    <request name="destroy" type="destructor">
+      <description summary="stop using this object"/>
+    </request>
+
+    <request name="words">
+      <description summary="type these words where the keyboard is">
+        Answered by typed or by refused, in the order asked.
+      </description>
+      <arg name="words" type="string" summary="the words, with no control character"/>
+    </request>
+
+    <event name="typed">
+      <description summary="the words were typed"/>
+    </event>
+
+    <event name="refused">
+      <description summary="nothing was typed">
+        No reason is given: the asker learns nothing about the screen.
+      </description>
+    </event>
+  </interface>
+</protocol>

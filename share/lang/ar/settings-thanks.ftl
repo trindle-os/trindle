@@ -1,7 +1,7 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = ما تحت كل شيء
+settings-thanks-kind-underneath-it-all = الأسس
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = سطح المكتب
@@ -73,7 +73,7 @@ settings-thanks-project-smithay = لبنات Rust الأساسية لنظام ا
 settings-thanks-project-alacritty = الطرفية، مكتوبة بـ Rust
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = يشغّل الحاسوب ويُدخلك إلى حسابك ويضعه في السكون
+settings-thanks-project-systemd = يشغّل الحاسوب ويسجّل دخول المستخدمين ويضعه في السكون
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = يشغّل شريحة الرسوميات
@@ -145,14 +145,11 @@ settings-thanks-project-udisks = الأقراص ومفاتيح USB
 settings-thanks-project-cups = الطباعة
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-# SAFETY: needs a human review before it ships
-settings-thanks-project-polkit = يطلب كلمة مرورك قبل تغييرات النظام
+settings-thanks-project-polkit = يطلب كلمة مرور قبل تغييرات النظام
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = يشغّل برامج X11 القديمة
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = لوحة المفاتيح على الشاشة، للمس
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = اللقطات
@@ -163,8 +160,6 @@ settings-thanks-project-btrfs = تنسيق القرص الذي يجعل اللق
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = تحديثات البرنامج الثابت
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = يتيح للبرامج الأخرى استخدام مشاركات الشبكة والهواتف
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = يهيّئ ويفحص الأقراص التي يقرؤها ويندوز والكاميرات
@@ -179,7 +174,7 @@ settings-thanks-project-avahi = يجد الطابعات على الشبكة
 settings-thanks-project-hplip = طابعات وماسحات HP
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = التحكم الصوتي على هذا الحاسوب
+settings-thanks-project-whisper-cpp = التحكم الصوتي على الحاسوب
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = يرسم الحروف على أشرطة العنوان وشاشة البدء، ويرسم شكل كل حرف يعرضه Trindle
@@ -254,7 +249,7 @@ settings-thanks-included-voice-control-name = التحكم الصوتي
 settings-thanks-included-voice-control = whisper.cpp (MIT) ونموذج Whisper.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = يُنزَّل كلاهما إلى هذا الحاسوب فقط عند تشغيل التحكم الصوتي. وتراخيصهما في المجلد الذي يُنزَّلان إليه.
+settings-thanks-included-voice-control-where = يُنزَّل كلاهما فقط عند تشغيل التحكم الصوتي. وتراخيصهما في مجلد التنزيل.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = أيقونات Papirus
@@ -282,17 +277,17 @@ settings-thanks-keywords = شكرا شكر الفضل المشاريع المص�
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    شكرًا لكل من يبني هذه المشاريع. إن كان أحدها يهمك، فانقر القلب لترى أين يمكنك التبرع.
+    شكرًا لكل من يبني المشاريع الواردة في القائمة.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] بُني Trindle على مشروع حر واحد، صنعه متطوعون. شكرًا.
-        [two] بُني Trindle على مشروعين حرين، صنعهما متطوعون. شكرًا.
-        [few] بُني Trindle على { $n } مشاريع حرة، معظمها صنعه متطوعون. شكرًا.
-        [many] بُني Trindle على { $n } مشروعًا حرًا، معظمها صنعه متطوعون. شكرًا.
-        [zero] بُني Trindle على { $n } مشروع حر، معظمها صنعه متطوعون. شكرًا.
-       *[other] بُني Trindle على { $n } مشروع حر، معظمها صنعه متطوعون. شكرًا.
+        [zero] بُني Trindle على { $n } مشروع حر، معظمها من صنع متطوعين.
+        [one] بُني Trindle على مشروع حر واحد، من صنع متطوعين.
+        [two] بُني Trindle على مشروعين حرين، من صنع متطوعين في الغالب.
+        [few] بُني Trindle على { $n } مشاريع حرة، معظمها من صنع متطوعين.
+        [many] بُني Trindle على { $n } مشروعًا حرًا، معظمها من صنع متطوعين.
+       *[other] بُني Trindle على { $n } مشروع حر، معظمها من صنع متطوعين.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -317,7 +312,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = مكتبات Rust
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = جارٍ قراءة القائمة.
+settings-thanks-rust-reading = جارٍ قراءة القائمة
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -331,10 +326,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = تعذّر على Trindle العثور على القائمة على هذا الحاسوب.
+settings-thanks-rust-missing = تعذّر العثور على القائمة على الحاسوب.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = افتح القائمة الكاملة كنص
+settings-thanks-open-list = افتح القائمة كنص
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = تعذّر فتح القائمة.

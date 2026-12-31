@@ -1,7 +1,4 @@
-//! Trindle's own protocols driven end to end, in memory: a small server
-//! holding only these globals, and a client standing in for the ring, the
-//! panel, Display settings and night light, joined by a socket pair. Nothing
-//! is drawn and no screen is needed.
+//! Trindle's own protocols driven end to end, in memory.
 
 use std::collections::HashMap;
 use std::os::unix::net::UnixStream;
@@ -49,20 +46,13 @@ struct Server {
     night: NightState,
     screens: ScreensState,
     power: OutputPowerState,
-
     lit: Option<bool>,
     power_refused: bool,
-
     surfaces: Vec<WlSurface>,
-
     asked: Vec<String>,
-
     table_sizes: HashMap<String, u32>,
-
     tables: Vec<(String, Option<Vec<u16>>)>,
-
     facts: Vec<ScreenFacts>,
-
     arranged: Vec<Vec<ScreenPlan>>,
     backend_refuses: Option<String>,
 }
@@ -108,6 +98,10 @@ impl WindowsHandler for Server {
         let n = self.number(&s);
         self.asked.push(format!("raise {n}"));
     }
+    fn choose_window_at(&mut self, s: WlSurface, serial: u32, _: &Client) {
+        let n = self.number(&s);
+        self.asked.push(format!("choose {n} {serial}"));
+    }
     fn close_or_force(&mut self, s: WlSurface) {
         let n = self.number(&s);
         self.asked.push(format!("close {n}"));
@@ -115,6 +109,10 @@ impl WindowsHandler for Server {
     fn change_window(&mut self, s: WlSurface, change: Change, on: bool) {
         let n = self.number(&s);
         self.asked.push(format!("{change:?} {n} {on}"));
+    }
+    fn move_window_to_desktop(&mut self, s: WlSurface, index: usize) {
+        let n = self.number(&s);
+        self.asked.push(format!("desktop {n} {index}"));
     }
 }
 crate::delegate_windows!(Server);
@@ -188,6 +186,7 @@ struct Win {
     flags: u32,
     outputs: Vec<WlOutput>,
     parent: Option<TrindleWindowV1>,
+    desktop: Option<u32>,
     dones: usize,
     gone: bool,
 }
@@ -215,6 +214,7 @@ struct Panel {
     compositor: Option<wl_compositor::WlCompositor>,
     output: Option<WlOutput>,
     windows_manager: Option<TrindleWindowsManagerV1>,
+    windows_version: u32,
     wins: Vec<Win>,
     workspace_manager: Option<TrindleWorkspacesManagerV1>,
     rows: Vec<(u32, u32)>,
@@ -223,7 +223,6 @@ struct Panel {
     screens_manager: Option<TrindleScreensManagerV1>,
     screens: Vec<Scr>,
     power_manager: Option<ZwlrOutputPowerManagerV1>,
-
     power: Vec<Vec<&'static str>>,
     settled: Vec<u32>,
     results: Vec<(u32, String)>,
@@ -246,7 +245,10 @@ impl Dispatch<wl_registry::WlRegistry, ()> for Panel {
         match interface.as_str() {
             "wl_compositor" => panel.compositor = Some(registry.bind(name, 1, qh, ())),
             "wl_output" => panel.output = Some(registry.bind(name, 1, qh, ())),
-            "trindle_windows_manager_v1" => panel.windows_manager = Some(registry.bind(name, 1, qh, ())),
+            "trindle_windows_manager_v1" => {
+                let version = if panel.windows_version == 0 { 3 } else { panel.windows_version };
+                panel.windows_manager = Some(registry.bind(name, version, qh, ()));
+            }
             "trindle_workspaces_manager_v1" => panel.workspace_manager = Some(registry.bind(name, 1, qh, ())),
             "trindle_night_manager_v1" => panel.night_manager = Some(registry.bind(name, 1, qh, ())),
             "trindle_screens_manager_v1" => panel.screens_manager = Some(registry.bind(name, 1, qh, ())),
@@ -297,6 +299,7 @@ impl Dispatch<TrindleWindowsManagerV1, ()> for Panel {
             flags: 0,
             outputs: Vec::new(),
             parent: None,
+            desktop: None,
             dones: 0,
             gone: false,
         });
@@ -319,6 +322,7 @@ impl Dispatch<TrindleWindowV1, ()> for Panel {
             E::Enter { output } => w.outputs.push(output),
             E::Leave { output } => w.outputs.retain(|o| o != &output),
             E::Parent { parent } => w.parent = parent,
+            E::Desktop { index } => w.desktop = Some(index),
             E::Done => w.dones += 1,
             E::Gone => w.gone = true,
         }
@@ -474,13 +478,16 @@ impl Harness {
     }
 
     fn connect(&mut self) -> usize {
+        self.connect_at(0)
+    }
+
+    fn connect_at(&mut self, windows_version: u32) -> usize {
         let (server_end, client_end) = UnixStream::pair().unwrap();
         self.display.handle().insert_client(server_end, Arc::new(ServerClient::default())).unwrap();
         let conn = Connection::from_socket(client_end).unwrap();
         let queue = conn.new_event_queue();
         conn.display().get_registry(&queue.handle(), ());
-        self.clients.push(PanelClient { conn, queue, panel: Panel::default() });
-
+        self.clients.push(PanelClient { conn, queue, panel: Panel { windows_version, ..Panel::default() } });
         self.pump();
         self.pump();
         self.clients.len() - 1
@@ -488,7 +495,6 @@ impl Harness {
 
     fn pump(&mut self) {
         for _ in 0..4 {
-
             for c in self.clients.iter_mut().filter(|c| c.conn.protocol_error().is_none()) {
                 c.conn.flush().unwrap();
             }
@@ -496,7 +502,7 @@ impl Harness {
             self.display.flush_clients().unwrap();
             for c in self.clients.iter_mut().filter(|c| c.conn.protocol_error().is_none()) {
                 if let Some(guard) = c.conn.prepare_read() {
-
+                    // Nothing waiting is not an error here.
                     let _ = guard.read();
                 }
                 let _ = c.queue.dispatch_pending(&mut c.panel);
@@ -554,8 +560,10 @@ fn info(surface: &WlSurface, title: &str) -> WindowInfo {
         minimized: false,
         maximized: false,
         fullscreen: false,
+        attention: false,
         outputs: Vec::new(),
         parent: None,
+        desktop: 0,
     }
 }
 
@@ -563,6 +571,7 @@ const ACTIVE: u32 = 1;
 const MINIMIZED: u32 = 2;
 const MAXIMIZED: u32 = 4;
 const FULLSCREEN: u32 = 8;
+const ATTENTION: u32 = 16;
 
 fn the_windows_are_announced_in_the_order_given_and_a_repeat_sends_nothing(h: &mut Harness, p: usize) -> WindowInfo {
     let a = h.surface(p);
@@ -573,6 +582,7 @@ fn the_windows_are_announced_in_the_order_given_and_a_repeat_sends_nothing(h: &m
     files.outputs = vec![h.output.clone()];
     let mut dialog = info(&b, "Dialog");
     dialog.minimized = true;
+    dialog.attention = true;
     dialog.parent = Some(a.clone());
     h.windows(vec![files.clone(), dialog.clone()]);
 
@@ -585,7 +595,7 @@ fn the_windows_are_announced_in_the_order_given_and_a_repeat_sends_nothing(h: &m
     assert_eq!(f.outputs.len(), 1);
     assert_eq!(f.dones, 1);
     let d = panel.win("Dialog");
-    assert_eq!(d.flags, MINIMIZED);
+    assert_eq!(d.flags, MINIMIZED | ATTENTION, "a window that asked to come forward says so");
     assert_eq!(d.parent.as_ref(), Some(&f.handle));
     assert_eq!(d.dones, 1);
 
@@ -596,7 +606,6 @@ fn the_windows_are_announced_in_the_order_given_and_a_repeat_sends_nothing(h: &m
 }
 
 fn the_program_asks_for_things(h: &mut Harness, p: usize) -> TrindleWindowV1 {
-
     let f = h.panel(p).win("Files").handle.clone();
     let d = h.panel(p).win("Dialog").handle.clone();
     d.change(0, MINIMIZED);
@@ -605,6 +614,7 @@ fn the_program_asks_for_things(h: &mut Harness, p: usize) -> TrindleWindowV1 {
     f.change(ACTIVE, 0);
     f.change(MAXIMIZED, MAXIMIZED);
     f.raise();
+    f.choose(7);
     f.close();
     h.pump();
     assert_eq!(
@@ -615,6 +625,7 @@ fn the_program_asks_for_things(h: &mut Harness, p: usize) -> TrindleWindowV1 {
             "Fullscreen 0 true",
             "Fullscreen 0 false",
             "raise 0",
+            "choose 0 7",
             "close 0"
         ],
         "active cannot be asked for, and a flag asked on and off at once is left alone"
@@ -647,7 +658,7 @@ fn the_window_list_follows_the_windows_and_acts_on_them() {
 
     d.close();
     h.pump();
-    assert_eq!(h.server.asked.len(), 6);
+    assert_eq!(h.server.asked.len(), 7);
 }
 
 #[test]
@@ -682,6 +693,29 @@ fn a_program_that_forgets_a_window_hears_no_more_of_it() {
     one.title = "Renamed".into();
     h.windows(vec![one]);
     assert_eq!(h.panel(p).wins[0].title, "One", "nothing more is sent for a destroyed window");
+}
+
+#[test]
+fn the_window_list_says_which_desktop_and_moves_a_window_to_another() {
+    let mut h = Harness::new();
+    let p = h.connect();
+    let old = h.connect_at(1);
+    let a = h.surface(p);
+    let mut one = info(&a, "One");
+    one.desktop = 2;
+    h.windows(vec![one.clone()]);
+    assert_eq!(h.panel(p).win("One").desktop, Some(2), "told with the first details");
+    assert_eq!(h.panel(old).win("One").desktop, None, "version 1 hears nothing of desktops");
+
+    one.desktop = 0;
+    h.windows(vec![one.clone()]);
+    assert_eq!(h.panel(p).win("One").desktop, Some(0));
+    assert_eq!(h.panel(p).win("One").dones, 2, "a new desktop is a change of its own");
+    assert_eq!(h.panel(old).win("One").dones, 1, "version 1 is not told a change it cannot hear");
+
+    h.panel(p).win("One").handle.move_to_desktop(3);
+    h.pump();
+    assert_eq!(h.server.asked, vec!["desktop 0 3"]);
 }
 
 #[test]
@@ -759,7 +793,6 @@ fn a_tint_is_taken_down_when_its_program_ends() {
     let t = tint(&mut h, p);
     h.panel(p).tints[t].object.warm(65535, 40_000, 20_000);
     h.pump();
-
     let gone = h.clients.remove(p);
     drop(gone);
     h.display.dispatch_clients(&mut h.server).unwrap();
@@ -865,7 +898,6 @@ fn a_plan_made_from_the_latest_picture_is_carried_out() {
     let serial = *h.panel(p).settled.last().unwrap();
     let plan = plan_for(&mut h, p, serial);
     let (a, b) = (h.panel(p).screen("A"), h.panel(p).screen("B"));
-
     let (_, _, x, y, turn, _, varies) = a.layout.unwrap();
     plan.screen(&a.object, 1, 1280, 720, 60000, x, y, turn, 180, varies);
     keep(&plan, b, false);
@@ -892,7 +924,6 @@ fn a_check_asks_without_changing_anything() {
     h.pump();
     assert_eq!(h.panel(p).results, vec![(0, String::new())]);
     assert!(h.server.arranged.is_empty());
-
     plan.check();
     plan.apply();
     h.pump();
@@ -909,7 +940,6 @@ fn a_plan_from_an_old_picture_is_turned_away() {
     for s in ["A", "B"] {
         keep(&plan, h.panel(p).screen(s), true);
     }
-
     h.server.facts[0].scale = 2.0;
     h.rescreen();
     plan.apply();
@@ -930,11 +960,9 @@ fn a_plan_that_cannot_be_used_says_why() {
         keep(&plan, h.panel(p).screen(s), false);
     }
     plan.apply();
-
     let plan = plan_for(&mut h, p, serial);
     keep(&plan, h.panel(p).screen("A"), true);
     plan.apply();
-
     let plan = plan_for(&mut h, p, serial);
     let (_, _, x, y, turn, scale, varies) = h.panel(p).screen("A").layout.unwrap();
     plan.screen(&h.panel(p).screen("A").object, 1, 800, 600, 60000, x, y, turn, scale, varies);
@@ -977,7 +1005,6 @@ fn screens_go_off_and_on_and_every_control_of_the_screen_hears() {
     assert_eq!(h.server.asked, ["power false"]);
     assert_eq!(h.panel(idle).power[a], ["on", "off"]);
     assert_eq!(h.panel(other).power[b], ["on", "off"], "another control of the screen was not told");
-
     control.set_mode(zwlr_output_power_v1::Mode::Off);
     h.pump();
     assert_eq!(h.panel(idle).power[a], ["on", "off"]);
@@ -999,7 +1026,6 @@ fn a_screen_that_cannot_be_switched_or_has_gone_fails_its_controls() {
     control.set_mode(zwlr_output_power_v1::Mode::Off);
     h.pump();
     assert_eq!(h.panel(c).power[refused], ["on", "failed"], "a refused switch was not said");
-
     h.server.power_refused = false;
     control.set_mode(zwlr_output_power_v1::Mode::Off);
     h.pump();
@@ -1018,7 +1044,6 @@ fn a_power_mode_that_does_not_exist_is_a_protocol_error_and_nothing_else() {
     let (_, control) = h.power_control(bad);
     let (g, _) = h.power_control(good);
     use wayland_client::backend::protocol::{Argument, Message};
-
     let message = Message { sender_id: control.id(), opcode: 0, args: wayland_client::backend::smallvec::smallvec![Argument::Uint(7)] };
     h.clients[bad].conn.backend().send_request(message, None, None).unwrap();
     h.pump();

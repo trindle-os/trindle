@@ -5,13 +5,10 @@
 settings-snap-title = स्नैपशॉट
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = स्नैपशॉट पुनर्स्थापित पूर्ववत वापस बैकअप अपडेट पुराने संस्करण मिटाई फ़ाइल प्रतियाँ snapshots snapshot restore undo rollback roll back backup update broke btrfs snapper boot menu grub earlier versions older version previous deleted file put back recover home copies
+settings-snap-keywords = स्नैपशॉट पुनर्स्थापित पूर्ववत वापस बैकअप अपडेट पुराने संस्करण मिटाई फ़ाइल प्रतियाँ snapshots snapshot restore undo rollback roll back backup update broke btrfs snapper boot menu grub earlier versions older version previous deleted file put back recover home copies होम फ़ोल्डर रोज़ाना छिपी फ़ाइलें डॉट keep folder daily hidden dot files
 
-# Help line at the foot of the Snapshots page.
-settings-snap-help = स्नैपशॉट सिस्टम की एक प्रति है, जैसा वह हर सॉफ़्टवेयर बदलाव से पहले और बाद में था, और जब भी आप एक लें। स्नैपशॉट को पुनर्स्थापित करने पर अगली बार रीस्टार्ट करते ही पूरा सिस्टम वैसा हो जाता है जैसा तब था। अगर होम फ़ोल्डर के लिए डिस्क का अपना हिस्सा है, जैसा Trindle का इंस्टॉलर बनाता है, तो आपकी अपनी फ़ाइलें जैसी हैं वैसी रहती हैं। अगर कंप्यूटर शुरू नहीं होता, तो बूट मेनू में Trindle स्नैपशॉट चुनें। पुराने संस्करण हर दिन सबकी अपनी फ़ाइलों की एक प्रति रखते हैं, जो सिस्टम के स्नैपशॉट से अलग है।
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle ने प्रति नहीं ली, क्योंकि डिस्क लगभग भर चुकी है।
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = डिस्क लगभग भरी होने के कारण Trindle ने स्नैपशॉट नहीं लिया।
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = आज { $time } बजे
@@ -23,7 +20,10 @@ settings-snap-yesterday = कल { $time } बजे
 settings-snap-on = { $date } को
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = कंप्यूटर रीस्टार्ट नहीं हुआ। इसके बजाय रिंग से रीस्टार्ट करें।
+settings-snap-not-restart = कंप्यूटर रीस्टार्ट नहीं हो सका। इसके बजाय रिंग से रीस्टार्ट करें।
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = कंप्यूटर रीस्टार्ट नहीं हो सका। इसके बजाय बार से रीस्टार्ट करें।
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = स्नैपशॉट लिया जा रहा है
@@ -38,7 +38,7 @@ settings-snap-freed = खाली हो गई
 settings-snap-restoring = पुनर्स्थापित हो रहा है
 
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-settings-snap-restored = अगली बार रीस्टार्ट करने पर सिस्टम वैसा होगा जैसा स्नैपशॉट { $n } में था। तब से जो कुछ बदला है वह अलग रख दिया गया है, खोया नहीं है।
+settings-snap-restored = अगले रीस्टार्ट के बाद सिस्टम स्नैपशॉट { $n } पर लौट आता है। तब से हुए बदलाव अलग रख दिए जाते हैं, खोते नहीं।
 
 # Said beside a snapshot while it is deleted.
 settings-snap-deleting = मिटाया जा रहा है
@@ -47,61 +47,57 @@ settings-snap-deleting = मिटाया जा रहा है
 settings-snap-deleted = मिटा दिया गया
 
 # Said beside a setting while the administrator's password is awaited.
-settings-snap-waiting = आपके पासवर्ड का इंतज़ार है…
+settings-snap-waiting = पासवर्ड का इंतज़ार है…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = हर दिन एक प्रति ली जाती है
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = हर दिन एक स्नैपशॉट लिया जाता है
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = और प्रतियाँ नहीं
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = अब और स्नैपशॉट नहीं
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = रखी जाती हैं
 
-# Said beside the earlier copies while they are cleared.
-settings-snap-clearing = साफ़ हो रही हैं
+# Said beside the home folder snapshots while they are cleared.
+settings-snap-clearing = मिटाई जा रही हैं
 
-# Said beside the earlier copies once they are cleared.
-settings-snap-cleared = साफ़ हो गईं
+# Said beside the home folder snapshots once they are cleared.
+settings-snap-cleared = मिटा दी गईं
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] अभी कोई प्रति नहीं
-        [one] एक प्रति
-       *[other] { $n } प्रतियाँ
+        [0] अभी कोई स्नैपशॉट नहीं
+        [one] एक स्नैपशॉट
+       *[other] { $n } स्नैपशॉट
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = पहली एक दिन के भीतर ली जाती है।
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = ये { $size } लेती हैं, { $when } नापा गया।
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = इनकी जगह रोज़ नापी जाती है।
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = सब मिटाएँ
 
-# Tip of the button that clears all earlier copies, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-clear-all = सब अभी साफ़ करें
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = होम फ़ोल्डर के स्नैपशॉट
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = पुराने संस्करण
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = इस कंप्यूटर पर हर व्यक्ति के पूरे होम फ़ोल्डर का हर दिन एक स्नैपशॉट लेता है, .config जैसे छिपे फ़ोल्डर भी शामिल हैं। हर स्नैपशॉट चुने गए दिनों तक रखा जाता है, फिर हटा दिया जाता है। Folders किसी भी फ़ाइल का पुराना संस्करण, या गलती से मिटाई गई फ़ाइल वापस ला सकता है: उस पर राइट-क्लिक करें और पुराने संस्करण चुनें। हर व्यक्ति को केवल वही दिखता है जो वह उस दिन देख सकता था, इसलिए निजी होम फ़ोल्डर निजी रहते हैं। जो फ़ाइल दूसरे खोल सकते थे, वह उस स्नैपशॉट में उनके लिए तब तक खुली रहती है जब तक स्नैपशॉट हटाया न जाए। अपनी अलग डिस्क पर रखा होम फ़ोल्डर शामिल नहीं होता। ये स्नैपशॉट सिस्टम के स्नैपशॉट से अलग हैं। ये डिस्क की जगह लेते हैं: मिटाई या बदली गई फ़ाइल तब तक जगह घेरती है जब तक उसे रखने वाला आखिरी स्नैपशॉट हटाया न जाए। इन्हें मिटाने से जगह सबके लिए तुरंत खाली हो जाती है, और इसे पूर्ववत नहीं किया जा सकता। डिस्क लगभग भरी होने पर कोई स्नैपशॉट नहीं लिया जाता। यहाँ कुछ भी बदलने के लिए प्रशासक का पासवर्ड चाहिए।
 
-# Help text of the Earlier versions card (the information button).
-settings-snap-earlier-about = Trindle हर दिन सबकी फ़ाइलों की एक प्रति रख सकता है। तब आप किसी फ़ाइल का पुराना संस्करण खोल सकते हैं, या गलती से मिटाई गई फ़ाइल को Folders से वापस पा सकते हैं। प्रति में हर व्यक्ति को केवल वही दिखता है जो वह उस दिन देख सकता था, इसलिए निजी होम फ़ोल्डर निजी रहते हैं। जो फ़ाइल तब दूसरों के लिए खुली थी, वह उस प्रति में उनके लिए तब तक खुली रहती है जब तक प्रति हटा न दी जाए। ये प्रतियाँ सिस्टम के स्नैपशॉट से अलग हैं, और कोई भी दूसरे को नहीं बदलता। ये डिस्क की जगह लेती हैं। जो फ़ाइल आप मिटाते या बदलते हैं वह तब तक जगह घेरती है जब तक उसे रखने वाली आखिरी प्रति हटा न दी जाए। प्रतियाँ साफ़ करने से जगह तुरंत खाली हो जाती है, सबके लिए, और इसे पूर्ववत नहीं किया जा सकता। डिस्क लगभग भरी होने पर कोई प्रति नहीं ली जाती। इनमें से कुछ भी बदलने के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए।
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = होम फ़ोल्डर का रोज़ाना स्नैपशॉट
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = अपनी फ़ाइलों के पुराने संस्करण रखें
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = हर होम फ़ोल्डर पूरा, छिपे फ़ोल्डर भी, दिन में एक बार। { $time } तक रखा जाता है।
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = मिटाई गई फ़ाइलें { $time } तक रखी जाती हैं, फिर उनकी जगह खाली कर दी जाती है।
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = स्नैपशॉट रखने की अवधि
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = हर दिन की प्रति रखें
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = हर दिन की प्रति कितनी देर रखी जाती है
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = रखने का समय
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = स्नैपशॉट जाँचे जा रहे हैं…
@@ -110,13 +106,13 @@ settings-snap-looking = स्नैपशॉट जाँचे जा रह�
 settings-snap-not-read = स्नैपशॉट पढ़े नहीं जा सके।
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = आपने स्नैपशॉट { $n } से शुरू किया है, इसलिए अभी आप जो कुछ करेंगे वह रखा नहीं जाएगा।
+settings-snap-started-from = स्नैपशॉट { $n } से शुरू हुआ है, इसलिए अभी किया गया कुछ भी रखा नहीं जाएगा।
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-        [one] आप { $when } के { $n } स्नैपशॉट पर लौट सकते हैं।
-       *[other] आप { $n } स्नैपशॉट पर लौट सकते हैं। सबसे नया { $when } का है।
+        [one] { $n } स्नैपशॉट, { $when } बना।
+       *[other] { $n } स्नैपशॉट। सबसे नया { $when } बना।
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -126,12 +122,10 @@ settings-snap-none-yet = अभी कोई स्नैपशॉट नही�
 settings-snap-kept-until-deleted = { $what }, मिटाए जाने तक रखा जाता है
 
 # Tip of the button that restores the system to a snapshot, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-restore-this = यह स्नैपशॉट पुनर्स्थापित करें
+settings-snap-restore-this = स्नैपशॉट पुनर्स्थापित करें
 
 # Tip of the button that deletes a snapshot.
-# SAFETY: needs a human review before it ships
-settings-snap-delete-this = यह स्नैपशॉट मिटाएँ
+settings-snap-delete-this = स्नैपशॉट मिटाएँ
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = अभी रीस्टार्ट करें
@@ -146,19 +140,19 @@ settings-snap-not-set-up-about = स्नैपशॉट सेट नहीं
 settings-snap-another-kind = कोई और प्रकार
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = स्नैपशॉट के लिए Btrfs चाहिए। यह कंप्यूटर { $fs } इस्तेमाल करता है।
+settings-snap-need-btrfs = स्नैपशॉट के लिए Btrfs चाहिए। सिस्टम { $fs } इस्तेमाल करता है।
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = स्नैपशॉट के लिए सिस्टम Btrfs पर होना चाहिए, और यह कंप्यूटर { $fs } इस्तेमाल करता है। इन्हें पाने के लिए Debian इंस्टॉल करते समय सिस्टम के लिए Btrfs चुनें।
+settings-snap-need-btrfs-about = स्नैपशॉट के लिए Btrfs चाहिए। सिस्टम { $fs } इस्तेमाल करता है। Debian इंस्टॉल करते समय सिस्टम के लिए Btrfs चुनें।
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = इस कंप्यूटर पर कोई स्नैपशॉट नहीं है।
+settings-snap-no-snapshots = कोई स्नैपशॉट नहीं
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = कोई स्नैपशॉट नहीं
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = इस कंप्यूटर पर कोई स्नैपशॉट नहीं
+settings-snap-no-snapshots-line = कोई स्नैपशॉट नहीं
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = लोड हो रहा है…
@@ -169,14 +163,11 @@ settings-snap-not-read-line = स्नैपशॉट पढ़े नहीं
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = अभी कोई नहीं
 
-# Help text of the Snapshots card (the information button).
-settings-snap-list-about = हर स्नैपशॉट पूरे सिस्टम को वैसा कर सकता है जैसा वह था, जब आप अगली बार रीस्टार्ट करें। किसी को पुनर्स्थापित करने या मिटाने के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए।
-
 # Tip of the button that takes a snapshot now, and heading of its line.
 settings-snap-take-now = अभी स्नैपशॉट लें
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = इसके लिए सामान्य रूप से रीस्टार्ट करें।
+settings-snap-not-while = पहले सामान्य रूप से रीस्टार्ट करें।
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -186,14 +177,10 @@ settings-snap-set-aside =
     }
 
 # Tip of the button that frees the space the set aside systems use.
-# SAFETY: needs a human review before it ships
-settings-snap-free-them = उनकी घेरी जगह खाली करें
+settings-snap-free-them = मिटाएँ
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = एक लें
-
-# Help text of the Take one card (the information button).
-settings-snap-take-about = कुछ आज़माने से पहले स्नैपशॉट लें, जिसे आप शायद पूर्ववत करना चाहें। आपके लिए हुए स्नैपशॉट आपके मिटाने तक रखे जाते हैं। अगर आपने किसी स्नैपशॉट से शुरू किया है, तो पहले सामान्य रूप से रीस्टार्ट करें, वरना आपका नया स्नैपशॉट रखा नहीं जाएगा। हर पुनर्स्थापना सिस्टम को ठीक उससे पहले जैसा था वैसा अलग रख देती है, इसलिए कुछ खोता नहीं। सिस्टम फ़ाइलें लॉक होने पर उन्हें केवल इंस्टॉल और अपडेट बदल सकते हैं, और हर एक से पहले और बाद में एक स्नैपशॉट बनता है। लॉक बदलने के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए।
+settings-snap-take-one = नया स्नैपशॉट
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = स्नैपशॉट { $n } से शुरू हुआ
@@ -202,23 +189,18 @@ settings-snap-started-line = स्नैपशॉट { $n } से शुरू
 settings-snap-nothing-kept = बदलाव रखे नहीं जाएँगे।
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = आपकी फ़ाइलें भी स्नैपशॉट में हैं
-
-# Under the Your files are in the snapshots too heading.
-settings-snap-files-back = पुनर्स्थापित करने से आपकी फ़ाइलें भी वापस आ जाती हैं।
+settings-snap-files-too = स्नैपशॉट में निजी फ़ाइलें
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = पुनर्स्थापित करने से पहले
 
 # Help text of the Before restoring card (the information button).
-settings-snap-before-about = क्योंकि आपने स्नैपशॉट से शुरू किया है, अभी आप जो कुछ करेंगे वह रखा नहीं जाएगा। सिस्टम को ऐसा ही रखने के लिए सूची में उसके पास "यह स्नैपशॉट पुनर्स्थापित करें" दबाएँ, फिर रीस्टार्ट करें। इस कंप्यूटर पर होम फ़ोल्डर सिस्टम का हिस्सा हो सकता है। अगर ऐसा है, तो स्नैपशॉट पुनर्स्थापित करने से आपकी अपनी फ़ाइलें भी वैसी हो जाती हैं जैसी तब थीं, इसलिए पहले कुछ भी नया हो तो उसे कहीं सुरक्षित कॉपी कर लें।
-
+settings-snap-before-about = स्नैपशॉट से शुरू हुआ है, इसलिए अभी किया गया कुछ भी रखा नहीं जाएगा। सिस्टम को ऐसा ही रखने के लिए सूची में उसके पास स्नैपशॉट पुनर्स्थापित करें पर क्लिक करें, फिर रीस्टार्ट करें। होम फ़ोल्डर सिस्टम का हिस्सा हो सकता है। अगर ऐसा है, तो पुनर्स्थापित करने से निजी फ़ाइलें भी पहले जैसी हो जाती हैं, इसलिए पहले कुछ भी नया कहीं सुरक्षित कॉपी कर लें।
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = सिस्टम फ़ाइलें लॉक हैं
-
-# Under the System files locked switch.
-settings-snap-locked-sub = केवल इंस्टॉल और अपडेट उन्हें अनलॉक करते हैं।
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = लॉक है

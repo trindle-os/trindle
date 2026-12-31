@@ -2,12 +2,11 @@
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
-use std::time::Duration;
 
 use super::ui::{Do, Kit};
-use super::{own_pages, Settings, LEAST, NAME, PATH, SIZE, XML};
+use super::{own_pages, Settings, LEAST, NAME, PATH, SIZE};
 use crate::common::files;
-use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
+use crate::toolkit::bus::{Bus, Served};
 use crate::toolkit::event::{Flow, Loop, Post};
 use crate::toolkit::t;
 use crate::toolkit::ui::Shown;
@@ -22,8 +21,9 @@ pub(super) fn share(events: &Loop, bus: &Bus, args: Vec<String>) -> i32 {
     let kept = Rc::new(RefCell::new(None));
     let (k, b) = (kept.clone(), bus.clone());
     let first = RefCell::new(Some(args.clone()));
-    let (ev2, b2, ev3) = (ev.clone(), b.clone(), ev.clone());
+    let ev2 = ev.clone();
     crate::toolkit::once::claim(bus, events, NAME, PATH, move || {
+        crate::common::renewed::closed_now(super::PART);
         match start(&ev, &b, first.borrow_mut().take().unwrap_or_default()) {
             Some(running) => *k.borrow_mut() = Some(running),
             None => {
@@ -32,7 +32,8 @@ pub(super) fn share(events: &Loop, bus: &Bus, args: Vec<String>) -> i32 {
             }
         }
     }, move || {
-        b2.call(NAME, PATH, NAME).method("Open", &(args.clone(),), false, Some(Duration::from_secs(2)), &ev2, move |_| ev3.quit());
+        crate::common::hand_on::hand_on(super::PART, &args);
+        ev2.quit();
     });
     events.run();
     drop(kept);
@@ -41,28 +42,20 @@ pub(super) fn share(events: &Loop, bus: &Bus, args: Vec<String>) -> i32 {
 
 struct Running {
     _shown: Rc<Shown<Settings>>,
-    _served: Option<Served>,
+    _heard: Option<crate::common::hand_on::Hearing>,
     _raise: Option<Served>,
 }
 
 fn start(events: &Loop, bus: &Bus, args: Vec<String>) -> Option<Running> {
     let (shown, asks) = window(events, args, Some(bus.clone()))?;
-    let served = bus.serve(PATH, Offer {
-        name: NAME.into(),
-        xml: XML.into(),
-        call: Box::new(move |asked: Asked| {
-            if asked.member() == "Open" {
-                let args = asked.message().body().deserialize::<(Vec<String>,)>().map(|a| a.0).unwrap_or_default();
-                asks.send(Do::Open(args));
-            }
+    let heard = crate::common::hand_on::hear(events, super::PART, move |args, unasked, _| {
+        asks.send(Do::Open(args));
+        if !unasked {
             asks.send(Do::Show);
-            asked.reply(&());
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).ok();
+        }
+    });
     let raise = crate::toolkit::once::serve_window(bus, PATH, &shown.window).ok();
-    Some(Running { _shown: shown, _served: served, _raise: raise })
+    Some(Running { _shown: shown, _heard: heard, _raise: raise })
 }
 
 pub(super) fn open(events: &Loop, args: Vec<String>) -> i32 {
@@ -76,12 +69,16 @@ fn window(events: &Loop, args: Vec<String>, bus: Option<Bus>) -> Option<(Rc<Show
     let display = Display::connect(events, move || gone.quit())?;
     let slot: Slot = Rc::new(RefCell::new(Weak::new()));
     let asks = answering(events, &slot);
+    let told = asks.clone();
+    display.on_screens(move || {
+        told.send(Do::Screens);
+    });
     let system = Bus::system(events).ok();
     let mut kit = Kit::new(events.clone(), asks.clone(), bus, system);
     let pages = own_pages();
     kit.current = pages[0].id().to_string();
     kit.icon = pages[0].icon();
-    let app = Settings { kit, pages, current: 0, search: String::new(), tall: 0.0 };
+    let app = Settings { kit, pages, current: 0, search: String::new(), wide: 0.0, tall: 0.0 };
     let kind = Kind::Window { title: t!("settings-window-title").into(), app_id: NAME.into() };
     let shown = Rc::new(Shown::open(events, &display, kind, SIZE, app)?);
     shown.window.limit(Some(LEAST), None);
@@ -120,7 +117,6 @@ fn answering(events: &Loop, slot: &Slot) -> Post<Do> {
                 });
             }
             Do::Conf => {
-
                 shown.restyle();
                 shown.change(|s| s.handle(Do::Conf));
             }
@@ -132,7 +128,6 @@ fn answering(events: &Loop, slot: &Slot) -> Post<Do> {
 fn stop_pages_on_close(events: &Loop, shown: &Rc<Shown<Settings>>) {
     let (ev, w) = (events.clone(), Rc::downgrade(shown));
     shown.window.on_close(move || {
-
         if let Some(shown) = w.upgrade() {
             shown.change(|s| {
                 let at = s.current;

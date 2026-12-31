@@ -1,20 +1,19 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = Сообщить о проблеме
+report-title-note = Сообщить о проблеме или оставить отзыв
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = Что-то пошло не так. Отправить отчёт?
+report-title-crash = Отчёт о сбое
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = Отправляются ваши слова, сведения о компьютере, ошибки этого запуска и журнал Trindle. Имена и адреса (электронной почты, сети, Wi-Fi) удаляются из того, что собирает Trindle. Имена файлов и веб-адреса всё же могут остаться в строках журнала. Ваши файлы и пароли не отправляются.
+report-summary = Отправляются введённый текст, сведения о компьютере, ошибки текущего запуска и журнал Trindle. Имена и адреса (электронной почты, сети, Wi-Fi) удаляются из того, что собирает Trindle. Имена файлов и веб-адреса всё же могут остаться в строках журнала. Файлы и пароли не отправляются.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = Что произошло?
+report-what-doing = Подробности
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = Какое приложение?
+report-app-box = Приложение
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = Не уверен
@@ -53,28 +52,28 @@ report-save = Сохранить
 report-not-taken = Отчёты пока нельзя отправить.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = Проверка.
+report-checking = Проверка…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = Слишком много отчётов одновременно.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = Ожидание подключения.
+report-waiting = Ожидание подключения
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = Ожидание подключения. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = Отправлено. Спасибо.
+report-sent = Отправлено
 
 # Under the typing box while the report is being posted.
-report-sending = Отправка.
+report-sending = Отправка…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Сохранено как Downloads/{ $name }.
+report-saved-as = Сохранено как Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = Укажите имя пользователя Buildmorphic, а не адрес электронной почты. Символ @ не нужен.
+report-no-at = Введите имя пользователя Buildmorphic, а не адрес электронной почты (без @).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = Имя пользователя должно быть длиной от 2 до 31 символа и состоять из строчных букв, цифр или дефисов.
@@ -116,16 +115,16 @@ report-answered = Сервер ответил кодом { $code }.
 report-say-more = Напишите ещё несколько слов о том, что произошло.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = Чтение журнала.
+report-reading-log = Чтение журнала…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = Нет журнала, который можно отправить вместе с отчётом, поэтому отправить его нельзя. Сохраните отчёт вместо этого.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = Картинка по желанию. Её видит только владелец проекта.
+report-picture-line = Можно добавить картинку. Её видит только владелец проекта.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = Выбрать картинку PNG
+report-picture-choose = Выбрать PNG
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = Сделать снимок экрана
@@ -134,15 +133,15 @@ report-picture-shot = Сделать снимок экрана
 report-picture-remove = Убрать картинку
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = Ваша картинка, { $width } на { $height }
+report-picture-name = Картинка, { $width } на { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = Выберите картинку PNG
+report-picture-choose-title = Выбор PNG
 
 report-picture-filter = Картинки PNG
 
 # Under the picture while it is being read.
-report-picture-reading = Чтение.
+report-picture-reading = Читаем картинку…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = Не удалось сделать снимок экрана.
@@ -158,12 +157,9 @@ report-picture-too-large = Снимок слишком большой. Он мо
 
 report-picture-damaged = Картинка повреждена.
 
-report-picture-unreadable = Не удалось прочитать.
+report-picture-unreadable = Trindle не удалось прочитать картинку.
 
-report-sent-as-bug = Отправлено. Номер вашего отчёта об ошибке: { $number }. Спасибо.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle находится в бета-версии. Отчёты анонимны: имена, адреса электронной почты и домашние папки удаляются. Имя пользователя указывать необязательно.
+report-sent-as-bug = Отправлено как отчёт об ошибке { $number }
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Имя пользователя Buildmorphic (необязательно)

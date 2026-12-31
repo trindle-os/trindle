@@ -30,20 +30,16 @@ use std::sync::LazyLock;
 
 use super::{Color32F, ContextId};
 
-/// All [`DummyRenderer`] instances share the same static [`ContextId`].
 static CONTEXT_ID: LazyLock<ContextId<DummyTexture>> = LazyLock::new(ContextId::new);
 
 #[derive(Debug, Default)]
 pub struct DummyRenderer;
 
-/// Error returned by the DummyRenderer
 #[derive(thiserror::Error, Debug)]
 pub enum DummyError {
-    /// Error accessing shm buffer
     #[cfg(feature = "wayland_frontend")]
     #[error("Error accessing buffer ({0:?})")]
     BufferAccessError(BufferAccessError),
-    /// Blocking for a synchronization primitive failed
     #[error("Blocking for a synchronization primitive got interrupted")]
     SyncInterrupted,
 }

@@ -1,12 +1,6 @@
-//! Drag and drop between older (X11) programs and Wayland ones, against a
-//! running trindle-compose (the headless harness, as in drag_test.rs) whose
-//! Xwayland is the display named in TRINDLE_OLD_DISPLAY (":2"). The older
-//! program is written here in plain XDND, the way a toolkit speaks it, so
-//! these tests hold the compositor to the standard rather than to what the
-//! compositor expects.
+//! Drag and drop between older (X11) programs and Wayland ones, against a running trindle-compose (the headless harness, as in drag_test.rs) whose Xwayland is the display named in TRINDLE_OLD_DISPLAY (":2").
 
 use std::collections::HashMap;
-use std::time::{Duration, Instant};
 
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{
@@ -60,20 +54,15 @@ pub struct Old {
     root: Window,
     pub win: Window,
     a: Atoms,
-
     pub accept: bool,
-
     pub ask_for: Option<String>,
-
     pub entered: Option<Vec<String>>,
     pub positions: usize,
     pub dropped: bool,
     pub got: Option<Vec<u8>>,
-
     pub refused: bool,
     incr: Option<Vec<u8>>,
     from: Window,
-
     pub serving: HashMap<String, Vec<u8>>,
     pub drag_on_press: bool,
     drag: Option<Drag>,
@@ -416,21 +405,23 @@ impl Old {
 }
 
 fn settle(plain: &mut Plain, olds: &mut [&mut Old], ms: u64) {
-    let end = Instant::now() + Duration::from_millis(ms);
-    while Instant::now() < end {
+    for _ in 0..ms {
         plain.turn();
         for o in olds.iter_mut() {
             o.pump();
         }
+        crate::common::test_clock::let_pass(1);
     }
 }
 
 fn until(plain: &mut Plain, olds: &mut [&mut Old], what: &str, mut done: impl FnMut(&Plain, &[&mut Old]) -> bool) {
-    let end = Instant::now() + Duration::from_secs(10);
-    while !done(plain, olds) {
-        assert!(Instant::now() < end, "never happened: {what}");
+    for _ in 0..1000 {
+        if done(plain, olds) {
+            return;
+        }
         settle(plain, olds, 10);
     }
+    assert!(done(plain, olds), "never happened: {what}");
 }
 
 fn glide(mouse: &mut Mouse, to: (f32, f32), plain: &mut Plain, olds: &mut [&mut Old]) {
@@ -471,7 +462,6 @@ fn display() -> String {
 struct Rig {
     plain: Plain,
     mouse: Mouse,
-
     plain_at: (f32, f32),
 }
 
@@ -489,7 +479,6 @@ fn set_up(aware: bool) -> Option<(Rig, Old)> {
 }
 
 fn old_middle(old: &Old, _size: (u16, u16)) -> (f32, f32) {
-
     let at = old.at();
     (at.0 as f32 + 40.0, at.1 as f32 + 40.0)
 }
@@ -543,7 +532,6 @@ fn older_programs_are_dragged_to_by_a_wayland_program() {
     until(&mut rig.plain, &mut [&mut old], "the older program was told of the drag", |_, o| o[0].entered.is_some() && o[0].positions > 0);
     let kinds = old.entered.clone().unwrap();
     assert!(kinds.contains(&"text/uri-list".to_string()), "{kinds:?}");
-
     old.ask_now("text/uri-list");
     settle(&mut rig.plain, &mut [&mut old], 300);
     assert!(old.refused && old.got.is_none(), "an older program is given nothing before the let go");
@@ -563,7 +551,6 @@ fn older_programs_are_only_ever_offered_a_copy() {
     old.ask_for = Some("text/uri-list".into());
     rig.plain.told.serving.insert("text/uri-list".into(), b"file:///tmp/example.txt\r\n".to_vec());
     let to = old_middle(&old, OLD_SIZE);
-
     rig.mouse.place(rig.plain_at.0, rig.plain_at.1);
     settle(&mut rig.plain, &mut [&mut old], 200);
     rig.mouse.button(LEFT_BUTTON, true);
@@ -598,7 +585,6 @@ fn an_older_programs_drag_let_go_on_a_program_that_refuses_comes_to_nothing() {
     let Some((mut rig, mut old)) = set_up(false) else { return };
     old.drag_on_press = true;
     old.serving.insert(TEXT.into(), b"hello".to_vec());
-
     rig.plain.told.answer = None;
     let from = old_middle(&old, OLD_SIZE);
     rig.mouse.place(from.0, from.1);
@@ -614,7 +600,6 @@ fn an_older_programs_drag_let_go_on_a_program_that_refuses_comes_to_nothing() {
 }
 
 impl Old {
-
     pub fn is_move(&self, action: Atom) -> bool {
         action == self.a.move_
     }

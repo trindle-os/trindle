@@ -11,6 +11,9 @@ compose-capture-unknown-program = একটি প্রোগ্রাম
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = রিং থেমে গেছে। আবার চালু করতে Super চাপুন।
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = বার থেমে গেছে। আবার চালু করতে Super চাপুন।
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = স্ক্রিনশট থেমে গিয়ে বন্ধ হয়েছে।
@@ -25,7 +28,7 @@ compose-flow-not-locked = পর্দায় তালা দেওয়া 
 compose-flow-no-pin = কোনো PIN সেট করা নেই।
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = PIN-এর সময় শেষ।
+compose-flow-late = পিনের সময় শেষ হয়ে গেছে।
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = অনেকবার চেষ্টা করা হয়েছে।
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
         [one] PIN ভুল। আর ১ বার চেষ্টা করা যাবে।
        *[other] PIN ভুল। আর { $left } বার চেষ্টা করা যাবে।
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = টাচপ্যাড চালু
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = টাচপ্যাড বন্ধ

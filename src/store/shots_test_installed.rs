@@ -1,4 +1,4 @@
-//! Tests: installed.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -10,21 +10,25 @@ fn every_kind_on_installed_is_one_row_with_its_buttons_in_the_same_places() {
         let all = places(&mut s, across);
         let column = |start: &str| -> Vec<(String, Spot)> { named(&all, &[start]) };
         let (removes, abouts, opens) = (column("remove:"), column("about:"), column("open:"));
-        assert_eq!((removes.len(), abouts.len(), opens.len()), (14, 14, 14), "{across}");
+        assert_eq!((removes.len(), abouts.len(), opens.len()), (14, 9, 13), "{across}");
         for want in DEB_ROWS.iter().chain(&PLUGIN_ROWS) {
             assert!(removes.iter().any(|(id, _)| id == &format!("remove:{want}")), "{across}: {want} is listed");
         }
         let first = removes[0].1;
         let gap = crate::toolkit::theme::sheet().gap;
         let step = removes[1].1.y - first.y;
-        for (i, ((remove, about), open)) in removes.iter().zip(&abouts).zip(&opens).enumerate() {
+        for (i, remove) in removes.iter().enumerate() {
             let what = &remove.0;
             assert_eq!((remove.1.x, remove.1.w, remove.1.h), (first.x, first.w, first.h), "{across}: {what}");
             assert!((remove.1.y - (first.y + step * i as f32)).abs() < 0.01, "{across}: {what} is as tall as the others");
-            assert_eq!((about.1.x, about.1.y, about.1.w, about.1.h), (first.x + first.w + gap, remove.1.y, first.w, first.h), "{across}: {what}, About");
-            assert_eq!((open.1.x, open.1.y, open.1.w, open.1.h), (first.x + 2.0 * (first.w + gap), remove.1.y, first.w, first.h), "{across}: {what}, Open");
         }
-
+        for (column, place) in [(&abouts, 1.0), (&opens, 2.0)] {
+            for (id, spot) in column {
+                let key = id.split_once(':').expect("a button's key").1;
+                let own = removes.iter().find(|(id, _)| id.strip_prefix("remove:") == Some(key)).expect("its row").1;
+                assert_eq!((spot.x, spot.y, spot.w, spot.h), (first.x + place * (first.w + gap), own.y, first.w, first.h), "{across}: {id}");
+            }
+        }
         let updates = named(&all, &["up:app:", "pl:"]);
         assert_eq!(updates.iter().map(|(id, _)| id.as_str()).collect::<Vec<_>>(), ["up:app:org.example.App1", "pl:org.example.Plugin0"], "{across}");
         for ((_, button), row) in updates.iter().zip(["remove:org.example.App1", "remove:plugin:org.example.Plugin0"]) {
@@ -33,17 +37,16 @@ fn every_kind_on_installed_is_one_row_with_its_buttons_in_the_same_places() {
         }
         let buttons = s.whole(settings()).buttons();
         let count = |tip: &str, on: bool| buttons.iter().filter(|b| **b == (tip.to_string(), on)).count();
-        assert_eq!((count("About", true), count("About", false)), (9, 5), "{across}: only an app in the catalogue has a page");
-        assert_eq!((count("Open", true), count("Open", false)), (10, 1), "{across}: a program with no launcher has nothing to start");
-        assert_eq!(count("Open its settings", true), 3, "{across}");
+        assert_eq!((count("About", true), count("About", false)), (9, 0), "{across}: only an app in the catalogue has a page");
+        assert_eq!((count("Open", true), count("Open", false)), (10, 0), "{across}: a program with no launcher has nothing to start");
+        assert_eq!(count("Open settings", true), 3, "{across}");
         assert_eq!((count("Update Notes", true), count("Update Weather", true)), (1, 1), "{across}: {buttons:?}");
         let said = words(&mut s);
-        assert!(said.contains(&"14 things are installed: 9 apps, 2 from .deb files and 3 plugins. 3 have updates waiting.".to_string()), "{across}: {said:?}");
+        assert!(said.contains(&"14 items are installed: 9 apps, 2 from .deb files and 3 plugins. 3 have updates waiting.".to_string()), "{across}: {said:?}");
         for line in ["A .deb file \u{b7} 48 MB \u{b7} version 2.4-1", "A .deb file \u{b7} version 1.0",
                      "Plugin \u{b7} 2 MB \u{b7} version 1.0 \u{b7} version 1.2 is waiting", "Plugin \u{b7} under 1 MB \u{b7} version 2.0", "Plugin \u{b7} version 0.3"] {
             assert!(said.contains(&line.to_string()), "{across}: {line:?} in {said:?}");
         }
-
         s.held = crate::common::held::Held::of(&[crate::common::held::Thing::plugin("org.example.Plugin0")]);
         let held = places(&mut s, across);
         assert_eq!(named(&held, &["hold:"]), [("hold:pl:org.example.Plugin0".to_string(), updates[1].1)], "{across}");
@@ -71,16 +74,14 @@ fn each_tab_of_installed_shows_its_kind_and_the_search_finds_every_kind() {
         assert_eq!(shown.len(), count, "{name}: {shown:?}");
         assert!(tab == 0 || shown.iter().all(|key| kind_of(key) == tab), "{name}: {shown:?}");
     }
-
     for (typed, found) in [("edit", vec!["deb:example-editor"]), ("smith", vec!["deb:example-tool"]), ("weather", vec!["plugin:org.example.Plugin0"]),
                            ("Plugin1", vec!["plugin:org.example.Plugin1"]), ("pho", vec!["org.example.App0"]),
                            ("example-", vec!["deb:example-editor", "deb:example-tool"])] {
         s.owned = every_kind(0, typed);
         assert_eq!(rows_shown(&mut s, 1278), found, "{typed}");
         let said = words(&mut s);
-        assert!(said.contains(&format!("{} of 14 things match \u{201c}{typed}\u{201d}.", found.len())), "{typed}: {said:?}");
+        assert!(said.contains(&format!("{} of 14 items match \u{201c}{typed}\u{201d}.", found.len())), "{typed}: {said:?}");
     }
-
     s.owned = every_kind(5, "t");
     assert_eq!(rows_shown(&mut s, 1278), ["plugin:org.example.Plugin2", "plugin:org.example.Plugin1", "plugin:org.example.Plugin0"], "Tides, Timer, Weather");
 }
@@ -118,7 +119,6 @@ fn removal_by_its_own_way(across: u32, key: &str, way: &updates::Removal, id: &s
         ui.input(&Input::Release { button: Button::Left, x, y }, now).messages
     };
     let sent = if matches!(way, Removal::Flatpak { .. }) {
-
         let opened = click(&mut ui);
         assert_eq!(opened.len(), 1, "{across}, {key}: the press opens the card");
         for msg in opened {
@@ -127,6 +127,7 @@ fn removal_by_its_own_way(across: u32, key: &str, way: &updates::Removal, id: &s
         assert!(noted.borrow().is_empty() && s.owned.ask.is_some(), "{across}, {key}: nothing is removed by the first press");
         let mut ui = Ui::new(s.whole(settings()), Theme::new(false, "#fbc711"));
         let keep = named(&ui.places_at((across, 4000)), &["remove-keep"])[0].1;
+        assert!(keep.y > at.y + at.h && keep.y < at.y + 400.0, "{across}, {key}: the card is not under its row: row {at:?}, card's Remove {keep:?}");
         let (x, y) = (keep.x + keep.w / 2.0, keep.y + keep.h / 2.0);
         ui.input(&Input::Press { button: Button::Left, x, y }, now);
         ui.input(&Input::Release { button: Button::Left, x, y }, now).messages
@@ -139,21 +140,18 @@ fn removal_by_its_own_way(across: u32, key: &str, way: &updates::Removal, id: &s
         s.update(msg);
     }
     assert_eq!(*noted.borrow(), [(way.clone(), id.to_string(), false)], "{across}, {key}: its own removal, once");
-
     let after = places(&mut s, across);
     let rows = named(&before, &["remove:"]);
     let step = rows[1].1.y - rows[0].1.y;
     let want: Vec<(String, Spot)> = rows.iter().filter(|(id, _)| *id != button)
         .map(|(id, r)| (id.clone(), if r.y > at.y { Spot { y: r.y - step, ..*r } } else { *r })).collect();
     assert_eq!(named(&after, &["remove:"]), want, "{across}, {key}: the list closed up and nothing else moved");
-
     let stands = |all: &[(String, Spot)]| -> Vec<(f32, f32, f32)> {
         named(all, &[screen::HEADLINE, pages::installed::INSTALLED_TABS]).iter().map(|(_, r)| (r.x, r.y, r.h)).collect()
     };
     assert_eq!(stands(&after), stands(&before), "{across}, {key}");
     let said = words(&mut s);
-    assert!(said.iter().any(|w| w.starts_with("13 things are installed")), "{across}, {key}: {said:?}");
-
+    assert!(said.iter().any(|w| w.starts_with("13 items are installed")), "{across}, {key}: {said:?}");
     s.view = View::Plugins;
     let plugins = s.whole(settings()).buttons();
     let gone = *way == Removal::Plugin;
@@ -165,19 +163,19 @@ fn removal_by_its_own_way(across: u32, key: &str, way: &updates::Removal, id: &s
 fn installed_lists_every_kind_without_the_catalogue() {
     for across in [820, 1278] {
         let mut with = with_every_kind(with_updates(stocked()));
-        let want = named(&places(&mut with, across), &["remove:", "about:", "open:", "up:app:", "pl:", pages::installed::INSTALLED_TABS]);
+        let want = named(&places(&mut with, across), &["remove:", "open:", "up:app:", "pl:", pages::installed::INSTALLED_TABS]);
         for (how, s) in missing() {
             let mut s = with_every_kind(s);
             let said = words(&mut s);
-            assert!(said.contains(&"14 things are installed: 9 apps, 2 from .deb files and 3 plugins. 3 have updates waiting.".to_string()), "{how}: {said:?}");
+            assert!(said.contains(&"14 items are installed: 9 apps, 2 from .deb files and 3 plugins. 3 have updates waiting.".to_string()), "{how}: {said:?}");
             for name in ["Editor", "John Smith's Tool", "Weather", "Timer", "Tides", "Photos"] {
                 assert!(said.contains(&name.to_string()), "{how}: {name} is listed");
             }
-            assert_eq!(named(&places(&mut s, across), &["remove:", "about:", "open:", "up:app:", "pl:", pages::installed::INSTALLED_TABS]), want, "{across}, {how}");
+            assert_eq!(named(&places(&mut s, across), &["remove:", "open:", "up:app:", "pl:", pages::installed::INSTALLED_TABS]), want, "{across}, {how}");
             let buttons = s.whole(settings()).buttons();
             let count = |tip: &str, on: bool| buttons.iter().filter(|b| **b == (tip.to_string(), on)).count();
-            assert_eq!((count("About", true), count("About", false)), (0, 14), "{how}");
-            assert_eq!((count("Remove", true), count("Open", true), count("Open its settings", true)), (14, 10, 3), "{how}: {buttons:?}");
+            assert_eq!((count("About", true), count("About", false)), (0, 0), "{how}");
+            assert_eq!((count("Uninstall", true), count("Open", true), count("Open settings", true)), (14, 10, 3), "{how}: {buttons:?}");
         }
     }
 }
@@ -186,7 +184,6 @@ fn installed_lists_every_kind_without_the_catalogue() {
 fn the_tabs_of_installed_are_a_strip_only_where_they_fit() {
     let strip = |s: &mut Store| !words(s).contains(&"dropdown: Show".to_string());
     let mut s = with_every_kind(with_updates(stocked()));
-
     let names: Vec<String> = pages::installed::installed_tabs(&s).iter().map(|(name, n)| format!("{name} {n}")).collect();
     let free = |words: Vec<String>| {
         use crate::toolkit::widget::{choice, row, space};
@@ -195,7 +192,6 @@ fn the_tabs_of_installed_are_a_strip_only_where_they_fit() {
     };
     let whole = free(names.clone());
     assert!(look::strip_room(&names) >= whole, "the room reckoned for the strip, {}, is not less than it takes, {whole}", look::strip_room(&names));
-
     for n in [0, 7, 88, 1234] {
         let other: Vec<String> = pages::installed::installed_tabs(&s).iter().map(|(name, _)| format!("{name} {n}")).collect();
         let takes = free(other.clone());
@@ -216,7 +212,6 @@ fn the_tabs_of_installed_are_a_strip_only_where_they_fit() {
     assert!(strips > 0 && drops > 0, "a strip where there is room ({strips}) and a dropdown where there is not ({drops})");
     assert!({ s.size.across = 820.0; !strip(&mut s) }, "at 820 six tabs do not fit, so they are a dropdown");
     assert!({ s.size.across = 1278.0; strip(&mut s) }, "at 1278 they are a strip");
-
     s.size.across = 1278.0;
     let tall = s.size.tall;
     assert!(Shows::resized(&mut s, 820.0, tall), "Installed is drawn again when the window's width changes");
@@ -289,24 +284,22 @@ fn browse_appimages_warns_before_add_and_says_where_each_comes_from() {
     (s.view, s.appimagehub.list, s.appimagehub.asked) = (View::Browse, Some(Rc::new(listed())), true);
     let said = s.whole(settings()).said();
     let at = |w: &str| said.iter().position(|x| x.contains(w)).unwrap_or_else(|| panic!("{w} not in {said:?}"));
-    assert!(at("Nobody reviews or scans them") < at("button: Add to Trindle's apps"));
+    assert!(at("Nobody reviews or scans them") < at("button: Add to apps"));
     let warning = "AppImageHub only lists projects. Nobody reviews or scans them, and they don't have to be signed. \
-                   Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet and sound, \
-                   but it can't see any of your files.";
+                   Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet, sound \
+                   and the Documents, Downloads, Pictures, Music, Videos and Desktop folders. Any of them can be switched off in Permissions.";
     assert!(said.iter().any(|w| w == warning), "the whole warning, in plain ink, before any Add: {said:?}");
-    assert!(said.iter().any(|w| w == "2 AppImages are listed on AppImageHub."), "{said:?}");
+    assert!(!said.iter().any(|w| w.contains("listed on AppImageHub")), "{said:?}");
     assert!(said.iter().any(|w| w.starts_with("On GitHub: john-smith/example")), "{said:?}");
     assert!(said.iter().any(|w| w.starts_with("Not on GitHub. It comes from example.org")), "{said:?}");
     at("Where an AppImage says it comes from is only a guide. Trindle doesn't check it.");
-    assert_eq!(said.iter().filter(|w| *w == "button: Add to Trindle's apps").count(), 1, "a website's row has no Add");
-    at("button: Open its website");
+    assert_eq!(said.iter().filter(|w| *w == "button: Add to apps").count(), 1, "a website's row has no Add");
+    at("button: Open website");
     assert!(!said.iter().any(|w| w.starts_with("Last updated")), "nothing is asked of GitHub before See details");
-
     let sound = categories().iter().position(|(c, _, _)| *c == "AudioVideo").unwrap() + 1;
     s.browse = browse::made_up(sound);
     let said = s.whole(settings()).said();
     assert!(said.iter().any(|w| w.starts_with("Not on GitHub")) && !said.iter().any(|w| w.starts_with("On GitHub")), "{said:?}");
-
     s.browse = browse::made_up(0);
     let project = github::Project { stars: Some(1200), pushed: Some(0), created: Some(0) };
     let release = github::Release { tag: "v1".into(), files: Vec::new(), published: Some(86_400) };
@@ -330,7 +323,7 @@ fn an_installed_appimage_says_where_it_came_from() {
     ]);
     let said = s.whole(settings()).said();
     for w in ["On GitHub: john-smith/one", "Not on GitHub. It comes from example.org", "Source not known",
-              "button: Open on GitHub", "button: Open its website", "Where an AppImage says it comes from is only a guide. Trindle doesn't check it."] {
+              "button: Open on GitHub", "button: Open website", "Where an AppImage says it comes from is only a guide. Trindle doesn't check it."] {
         assert!(said.iter().any(|x| x.contains(w)), "{w} not in {said:?}");
     }
 }

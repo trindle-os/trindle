@@ -1,8 +1,4 @@
-//! `usb-devices`: what a plugin allowed it may use of the USB devices
-//! plugged in. Only scanners and image devices, and nothing else: no
-//! storage, no keyboard or mouse, no camera, no hub, no radio. A box without
-//! it sees no USB device at all (it has no /dev/bus/usb and no part of /sys
-//! that lists one).
+//! `usb-devices`.
 
 use std::path::{Path, PathBuf};
 
@@ -32,13 +28,10 @@ pub const MOST: usize = 8;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Device {
-
     pub name: String,
     pub bus: u32,
     pub number: u32,
-
     pub folder: PathBuf,
-
     pub dev: Option<String>,
 }
 
@@ -78,7 +71,6 @@ pub fn scanners(roots: &Roots) -> Vec<Device> {
     let listing = roots.sys.join("bus/usb/devices");
     let mut names: Vec<String> = std::fs::read_dir(&listing).into_iter().flatten().flatten()
         .map(|e| e.file_name().to_string_lossy().into_owned())
-
         .filter(|n| !n.contains(':') && !n.starts_with("usb") && n.bytes().all(|b| b.is_ascii_digit() || b == b'-' || b == b'.'))
         .collect();
     names.sort();
@@ -91,7 +83,6 @@ pub fn scanners(roots: &Roots) -> Vec<Device> {
         if !allowed_kind(device, &interfaces, sane_knows(roots, dev.as_deref())) {
             continue;
         }
-
         if bus == 0 || bus > 999 || number == 0 || number > 999 {
             continue;
         }
@@ -114,7 +105,6 @@ pub fn args_for(roots: &Roots, devices: &[Device]) -> Vec<String> {
         let shown = node(d);
         let source = roots.dev.join(shown.trim_start_matches("/dev/"));
         add(&["--dev-bind", &source.to_string_lossy(), &shown]);
-
         let inside = Path::new("/sys").join(d.folder.strip_prefix(&roots.sys).unwrap_or(&d.folder));
         let (real, inside) = (d.folder.to_string_lossy().into_owned(), inside.to_string_lossy().into_owned());
         add(&["--ro-bind", &real, &inside, "--symlink", &inside, &format!("/sys/bus/usb/devices/{}", d.name)]);

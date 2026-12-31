@@ -1,6 +1,4 @@
 //! Screens off and on for wlopm (wlr-output-power-management-unstable-v1).
-//! Trindle's idle timers run `wlopm --off '*'` after a while untouched, and
-//! `wlopm --on '*'` when someone comes back; this is what wlopm speaks.
 
 use smithay::output::Output;
 use smithay::reexports::wayland_protocols_wlr::output_power_management::v1::server::{
@@ -16,15 +14,12 @@ const VERSION: u32 = 1;
 
 #[derive(Debug)]
 pub struct OutputPowerState {
-
     controls: Vec<(ZwlrOutputPowerV1, Output)>,
 }
 
 pub trait OutputPowerHandler {
     fn output_power_state(&mut self) -> &mut OutputPowerState;
-
     fn output_power(&mut self, output: &Output) -> Option<bool>;
-
     fn set_output_power(&mut self, output: &Output, on: bool) -> bool;
 }
 
@@ -107,7 +102,6 @@ where
                     control.mode(mode(on));
                     state.output_power_state().controls.push((control, output));
                 }
-
                 None => control.failed(),
             }
         }
@@ -144,7 +138,6 @@ where
             .iter()
             .find(|(c, _)| c == control)
             .map(|(_, output)| output.clone());
-
         let Some(output) = found else {
             return;
         };

@@ -1,10 +1,11 @@
-//! Adding what the person brings: AppImages and .deb files.
+//! Adding what the person brings.
 
+use crate::store::boxed::unboxed::Source;
 use crate::store::came_from::{self, CameFrom};
 use crate::store::{github, go, Msg, Store, View};
 use crate::common::copies::Put;
 use crate::common::run;
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::t;
 use crate::toolkit::widget::{button, card, column, note, row, space, Length, Node, Tone};
 use std::cell::RefCell;
@@ -12,10 +13,10 @@ use std::rc::Rc;
 use super::installed::installed_opened;
 
 pub(super) fn add_appimage(s: &mut Store) {
-    let Some(bus) = s.bus.clone() else {
+    if s.bus.is_none() {
         s.owned.adding = Some((t!("store-add-no-bus").into(), Tone::Problem));
         return;
-    };
+    }
     let ask = Ask {
         title: t!("store-add-choose-title").into(),
         folder: Some(crate::common::files::home().join("Downloads")),
@@ -25,14 +26,14 @@ pub(super) fn add_appimage(s: &mut Store) {
     let chosen = s.then(|s: &mut Store, picked: Option<std::path::PathBuf>| {
         s.chooser = None;
         let Some(source) = picked else {
-            if crate::toolkit::chooser::failed() {
-                s.owned.adding = Some((crate::toolkit::chooser::did_not_answer().into(), Tone::Problem));
+            if crate::common::file_ask::failed() {
+                s.owned.adding = Some((crate::common::file_ask::did_not_answer().into(), Tone::Problem));
             }
             return;
         };
         add_appimage_file(s, source, false, CameFrom::NotKnown);
     });
-    s.chooser = chooser::open(&bus, &s.events, ask, chosen);
+    s.chooser = chooser::open(&s.events, ask, chosen);
     if s.chooser.is_none() {
         s.owned.adding = Some((t!("store-add-no-chooser").into(), Tone::Problem));
     }
@@ -45,6 +46,9 @@ pub(crate) fn add_appimage_file(s: &mut Store, source: std::path::PathBuf, on_to
         }
         s.owned.adding = Some((words, tone));
     }
+    if let Some(why) = crate::store::dropped::refusal(&source) {
+        return say(s, on_top, why.into(), Tone::Problem);
+    }
     say(s, on_top, t!("store-add-adding").into(), Tone::Plain);
     let kept = from.clone();
     let back = s.then(move |s: &mut Store, result: Result<Put, String>| match result {
@@ -54,7 +58,6 @@ pub(crate) fn add_appimage_file(s: &mut Store, source: std::path::PathBuf, on_to
                 s.top = Some((t!("store-add-already", name = &t.name), Tone::Plain));
             }
             s.owned.appimage_taken = Some((t, from));
-
             if !on_top {
                 s.select_nav("installed");
             }
@@ -136,14 +139,20 @@ pub(super) fn replace_card(t: &crate::common::copies::Taken) -> Node<Msg> {
         row(vec![side(t!("store-replace-new"), t.new_size), side(t!("store-replace-old"), t.old_size)]).gap(12.0).width(Length::Fill),
         row(vec![
             space().width(Length::Fill),
-            button("media-skip-forward-symbolic", t!("store-replace-skip")).on_press(go(appimage_skip)),
+            button(crate::common::icons::SKIP_ICON, t!("store-replace-skip")).on_press(go(appimage_skip)),
             crate::toolkit::widget::main_word(t!("store-replace-do")).on_press(go(appimage_replace)),
         ]).gap(12.0).width(Length::Fill),
     ]).gap(12.0).width(Length::Fill))
 }
 
-pub fn open_deb(s: &mut Store, file: std::path::PathBuf) {
+#[cfg(test)]
+thread_local! {
+    pub(crate) static DEBS: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
+}
 
+pub fn open_deb(s: &mut Store, file: std::path::PathBuf, source: Source) {
+    #[cfg(test)]
+    DEBS.with_borrow_mut(|d| d.push(file.clone()));
     let asks = s.asks.clone();
     let me: Rc<RefCell<std::rc::Weak<_>>> = Rc::new(RefCell::new(std::rc::Weak::new()));
     let gone = me.clone();
@@ -157,7 +166,7 @@ pub fn open_deb(s: &mut Store, file: std::path::PathBuf) {
         })));
     };
     let Some(display) = s.display.clone() else { return };
-    if let Some(shown) = crate::store::deb::open(&s.events, &display, file, closed) {
+    if let Some(shown) = crate::store::deb::open(&s.events, &display, file, source, closed) {
         *me.borrow_mut() = Rc::downgrade(&shown);
         s.debs.push(shown);
     }

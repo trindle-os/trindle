@@ -2,30 +2,28 @@
 # machine translated (Urdu), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = اس کی سیٹنگز کھولیں
+store-plugins-open-settings = سیٹنگز کھولیں
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = ناکام: { $why }
+store-plugins-not-done = دوبارہ شروع نہیں ہو سکا: { $why }
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = اس اپ ڈیٹ کو ایک نئی اجازت چاہیے، اس لیے یہ آپ کی اجازت کا انتظار کر رہی ہے۔
+store-plugins-waits-for-you = اپ ڈیٹ کو ایک نئی اجازت چاہیے، اس لیے یہ اجازت کے انتظار میں ہے۔
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = { $new } تیار ہے۔ آپ کے پاس { $mine } ہے۔
+store-plugins-waiting = { $new } تیار ہے۔ { $mine } انسٹال ہے۔
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = آپ کے پاس ورژن { $mine } ہے۔ ورژن { $new } کو مزید اجازتیں چاہییں: { $more }۔ { $waits }
+store-plugins-waiting-more = ورژن { $mine } انسٹال ہے۔ ورژن { $new } کو مزید اجازتیں چاہییں: { $more }۔ { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = جب یہ ختم کر لے گا تو یہاں کے بٹن واپس آ جائیں گے۔
+store-plugins-come-back = ختم ہونے پر بٹن واپس آ جاتے ہیں۔
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = پلگ ان تلاش ہو رہے ہیں…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = کوئی پلگ ان انسٹال نہیں ہے، اور ابھی کوئی دستیاب بھی نہیں ہے۔
+store-plugins-none = ابھی کوئی پلگ ان انسٹال یا دستیاب نہیں
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -71,12 +69,10 @@ store-plugins-line-updates = { $installed }، اور { $have }۔
 store-plugins-line-updates-held = { $installed }، اور { $have }۔ { $held }۔
 
 # On a plugin's card when it asks for nothing.
-# SAFETY: needs a human review before it ships
-store-plugins-asks-nothing = یہ کچھ نہیں مانگتا۔
+store-plugins-asks-nothing = کچھ نہیں مانگتا
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = یہ جو مانگتا ہے: { $list }۔
+store-plugins-asks = مانگتا ہے: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = پلگ ان
@@ -85,10 +81,10 @@ store-plugins-title = پلگ ان
 store-plugins-version-ready = ورژن { $mine } انسٹال ہے۔ ورژن { $new } تیار ہے۔
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = ورژن { $version } انسٹال ہے۔
+store-plugins-version-installed = ورژن { $version } انسٹال ہے
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = ورژن { $version }۔
+store-plugins-version-offered = ورژن { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }۔
@@ -105,11 +101,7 @@ store-plugins-release = { $name } کے لیے اپ ڈیٹس کی اجازت دی
 store-plugins-update-to = { $version } پر اپ ڈیٹ کریں
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = پلگ ان کہاں سے آتے ہیں
-
-# Information on the card that says where plugins come from.
-# SAFETY: needs a human review before it ships
-store-plugins-come-from = پلگ ان صرف Trindle کی اپنی فہرست سے آتے ہیں، جسے Trindle اس صفحے کے ہر بار کھلنے پر trindle.org سے پڑھتا ہے۔ آپ فہرست میں کوئی پلگ ان جمع کرا سکتے ہیں۔ ہر ایک کے ظاہر ہونے سے پہلے اس کی جانچ ہوتی ہے۔
+store-plugins-where = پلگ ان کے ذرائع
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = یہ انسٹال ہے، مگر اس کا جو حصہ پس منظر میں چلتا ہے وہ نہیں چل رہا: { $why }
@@ -117,3 +109,20 @@ store-plugins-not-running = یہ انسٹال ہے، مگر اس کا جو حص�
 # Red words under a plugin that could not be removed; the reason follows.
 # SAFETY: needs a human review before it ships
 store-plugins-not-removed = اسے ہٹایا نہیں جا سکا: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = اختیاری اضافے
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = معاون سے رابطہ
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = کمپیوٹر پر AI معاون کو یہ دیکھنے دیتا ہے کہ اسے کیسے ترتیب دیا گیا ہے، اور اجازت ملنے پر اسے بدلنے دیتا ہے۔
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = { $name } انسٹال کریں
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = { $name } ان انسٹال کریں
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = پلگ ان نہیں ملا

@@ -1,4 +1,4 @@
-//! The helper's steps for private DNS: the name servers Tailscale and blocking set, and the sites never blocked.
+//! The helper's steps for private DNS.
 
 use super::{Outcome, and_undone, at, gone, kept, replace, run};
 use super::tailscale::mark_tailscale;
@@ -8,14 +8,12 @@ pub(super) fn dns_on() -> Outcome {
     if crate::common::dns::on() {
         return Ok(());
     }
-
     turn_on().map_err(|e| and_undone(e, dns_off()))
 }
 
 fn turn_on() -> Outcome {
     use crate::common::{dns, tailscale};
     std::fs::create_dir_all(at("/etc/trindle")).map_err(|e| e.to_string())?;
-
     let check = !dns::nm_check_chosen(&at("/"));
     let drop_in = at(dns::NM_DROP_IN);
     if dns::behind_resolved() {
@@ -24,14 +22,12 @@ fn turn_on() -> Outcome {
             if let Some(text) = dns::nm_drop_in(false, check) {
                 std::fs::create_dir_all(at("/etc/NetworkManager/conf.d")).map_err(|e| e.to_string())?;
                 replace(&drop_in, text.as_bytes(), 0o644)?;
-
                 // reads the file when it starts.
                 let _ = run(&["nmcli", "general", "reload", "conf"], None);
             }
         }
         return start_dns();
     }
-
     if tailscale::installed() && run(&["systemctl", "is-active", "--quiet", tailscale::SERVICE], None).is_ok() {
         run(&["tailscale", "set", "--accept-dns=false"], None)?;
         mark_tailscale()?;
@@ -49,7 +45,6 @@ fn point_resolv() -> Outcome {
     use crate::common::dns;
     let before = at(dns::RESOLV_BEFORE);
     let etc = at(dns::ETC_RESOLV);
-
     gone(&before)?;
     if etc.symlink_metadata().is_ok() {
         std::fs::hard_link(&etc, &before).map_err(|e| e.to_string())?;
@@ -77,31 +72,26 @@ pub(super) fn dns_off() -> Outcome {
     use crate::common::{dns, tailscale};
     let before = &at(dns::RESOLV_BEFORE);
     let etc = &at(dns::ETC_RESOLV);
-
     let mut left: Vec<String> = Vec::new();
     let mut tried = |done: Outcome| left.extend(done.err());
     let put_back = |e: String| t!("admin-file-not-put-back", path = etc.display().to_string(), why = e);
     if before.symlink_metadata().is_ok() {
         tried(std::fs::rename(before, etc).map_err(|e| put_back(e.to_string())));
     } else if dns::holds_resolv() {
-
         let text = dns::NETWORK_FILES.iter().filter_map(|f| std::fs::read_to_string(f).ok())
             .find(|t| t.contains("nameserver")).unwrap_or_default();
         tried(replace(etc, text.as_bytes(), 0o644).map_err(put_back));
     }
     tried(gone(&at(dns::RESOLVED_MARK)));
     tried(gone(&at(dns::NM_DROP_IN)));
-
     // files when it starts.
     let _ = run(&["nmcli", "general", "reload"], None);
-
     tried(run(&["systemctl", "disable", "--now", dns::SERVICE], None));
     let passed_on = &at(dns::RESOLVED_DROP_IN);
     if passed_on.symlink_metadata().is_ok() {
         tried(gone(passed_on).and_then(|()| run(&["systemctl", "try-reload-or-restart", "systemd-resolved.service"], None)));
     }
     if at(dns::TAILSCALE_MARK).exists() {
-
         if tailscale::installed() && run(&["systemctl", "is-active", "--quiet", tailscale::SERVICE], None).is_ok() {
             tried(run(&["tailscale", "set", "--accept-dns=true"], None));
         }
@@ -118,7 +108,6 @@ pub(super) fn dns_allow(args: &[String]) -> Outcome {
     use crate::common::dns;
     let [how, typed] = args else { return Err("usage: trindle-admin dns-allow add|remove SITE".into()) };
     let site = dns::site(typed).ok_or(t!("admin-site-invalid"))?;
-
     let mut list = dns::allowed_in(&kept(&at(dns::ALLOW))?);
     match how.as_str() {
         "add" if !list.contains(&site) => list.push(site),
@@ -131,9 +120,7 @@ pub(super) fn dns_allow(args: &[String]) -> Outcome {
     std::fs::create_dir_all(at("/etc/trindle")).map_err(|e| e.to_string())?;
     replace(&at(dns::ALLOW), text.as_bytes(), 0o644)?;
     run(&["systemctl", "try-reload-or-restart", dns::SERVICE], None)?;
-
     if dns::resolved_running() {
-
         // resolved holds runs out, as it would with no resolved.
         let _ = run(&["resolvectl", "flush-caches"], None);
     }
@@ -161,7 +148,6 @@ mod tests {
         let said = super::dns_off().unwrap_err();
         assert!(said.starts_with("Blocking isn't fully off: "), "{said}");
         assert!(said.contains(&crate::common::more::fixed_part("admin-file-not-removed", &["path", "why"])) && said.contains("Failed to disable unit."), "{said}");
-
         assert!(s.ran().iter().any(|c| c.starts_with("systemctl disable --now")), "{:?}", s.ran());
     }
 
@@ -208,6 +194,6 @@ mod tests {
     fn a_failure_is_said_with_how_the_putting_back_went() {
         assert_eq!(super::and_undone("It failed.".into(), Ok(())), "It failed.");
         assert_eq!(super::and_undone("It failed.".into(), Err("no".into())),
-                   "It failed. Trindle also couldn't put things back as they were: no");
+                   "It failed. Trindle also couldn't restore the previous state: no");
     }
 }

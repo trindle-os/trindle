@@ -20,23 +20,18 @@ use crate::{
 
 use super::{WindowTemporary, X11Error};
 
-/// An error that may occur when presenting.
 #[derive(Debug, thiserror::Error)]
 pub enum PresentError {
-    /// The dmabuf being presented has too many planes.
     #[error("The Dmabuf had too many planes")]
     TooManyPlanes,
 
-    /// Duplicating the dmabuf handles failed.
     #[error("Duplicating the file descriptors for the dmabuf handles failed")]
     DupFailed(String),
 
-    /// The format dmabuf presented does not match the format of the window.
     #[error("Buffer had incorrect format, expected: {0}")]
     IncorrectFormat(DrmFourcc),
 }
 
-/// An X11 surface which uses GBM to allocate and present buffers.
 #[derive(Debug)]
 pub struct X11Surface {
     pub(crate) connection: Weak<RustConnection>,
@@ -51,23 +46,14 @@ pub struct X11Surface {
 }
 
 impl X11Surface {
-    /// Returns the window the surface presents to.
-    ///
-    /// This will return [`None`] if the window has been destroyed.
     pub fn window(&self) -> Option<impl AsRef<Window> + '_> {
         self.window.upgrade().map(Window).map(WindowTemporary)
     }
 
-    /// Returns the format of the buffers the surface accepts.
     pub fn format(&self) -> DrmFourcc {
         self.format
     }
 
-    /// Returns the next buffer that will be presented to the Window and its age.
-    ///
-    /// You may bind this buffer to a renderer to render.
-    /// This function will return the same buffer until [`submit`](Self::submit) is called
-    /// or [`reset_buffers`](Self::reset_buffers) is used to reset the buffers.
     #[instrument(level = "trace", parent = &self.span, skip(self))]
     #[profiling::function]
     pub fn buffer(&mut self) -> Result<(Dmabuf, u8), AllocateBuffersError> {
@@ -89,19 +75,16 @@ impl X11Surface {
         Ok(((*slot).clone(), age))
     }
 
-    /// Consume and submit the buffer to the window.
     #[instrument(level = "trace", parent = &self.span, skip(self))]
     #[profiling::function]
     pub fn submit(&mut self) -> Result<(), X11Error> {
         if let Some(connection) = self.connection.upgrade() {
-            // Get a new buffer
             let mut next = self
                 .swapchain
                 .acquire()
                 .map_err(Into::<AllocateBuffersError>::into)?
                 .ok_or(AllocateBuffersError::NoFreeSlots)?;
 
-            // Swap the buffers
             if let Some(current) = self.buffer.as_mut() {
                 mem::swap(&mut next, current);
             }
@@ -121,16 +104,12 @@ impl X11Surface {
         Ok(())
     }
 
-    /// Resets the internal buffers.
     #[instrument(level = "trace", parent = &self.span, skip(self))]
     pub fn reset_buffers(&mut self) {
         self.swapchain.reset_buffers();
         self.buffer = None;
     }
 
-    /// Reset the age for all internal buffers.
-    ///
-    /// This can be used to clear the damage history.
     #[instrument(level = "trace", parent = &self.span, skip(self))]
     pub fn reset_buffer_ages(&mut self) {
         self.swapchain.reset_buffer_ages();

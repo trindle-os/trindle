@@ -9,9 +9,9 @@ ring-quick-pin = 固定して残す
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = 固定を解除
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-ring-quick-forget-one = これを消す
+ring-quick-forget-one = 項目を外す
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-ring-quick-forget-all = 固定したもの以外をすべて消す
+ring-quick-forget-all = 固定以外をすべて外す
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = スピーカー
 # Name of the volume slider for the microphone on the sound page.
@@ -45,7 +45,7 @@ ring-quick-more-settings = 設定でさらに表示
 # Screen reader name of the brightness slider.
 ring-quick-brightness-slider = 画面の明るさ
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = 音を戻す
+ring-quick-sound-on = ミュート解除
 # Button on the Sound page that plays a short tune through the speakers, and its label.
 ring-quick-test-speakers = スピーカーをテスト
 # What the microphone's level bar shows, for the screen reader.
@@ -55,7 +55,7 @@ ring-quick-mute = ミュート
 # Name of the Bluetooth switch, and the label beside it, at the top of the Bluetooth page.
 ring-quick-bt-switch = Bluetooth
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth はオフです。
+ring-quick-bt-off = Bluetooth はオフ
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = 探しています… 機器をペアリングモードにしてください。
 # Tip of the button beside a connected Bluetooth device that disconnects it.
@@ -73,35 +73,19 @@ ring-quick-bt-connecting = { $name } に接続中…
 # Line under the Bluetooth page while disconnecting a device.
 ring-quick-bt-disconnecting = { $name } を切断中…
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = うまくいきませんでした。電源が入っていて、近くにありますか。
+ring-quick-bt-failed = 接続できませんでした。機器の電源が入っていて、近くにあるか確認してください。
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = ペアリングできませんでした。コードが合いませんでした。
+ring-quick-bt-codes = ペアリングできませんでした。コードが一致しませんでした。
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = ペアリングできませんでした。ペアリングモードで、近くにありますか。
+ring-quick-bt-not-paired = ペアリングできませんでした。機器がペアリングモードで、近くにあるか確認してください。
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = ペアリングはできましたが、接続できませんでした。少し待ってからもう一度お試しください。
-# Question in the ring when a Bluetooth device wants a PIN typed.
-ring-quick-bt-ask-pin = この機器の PIN を入力してください。機器の説明書に書かれていることが多いです。0000 も試せます。
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-ring-quick-bt-ask-pair = ペアリング
+ring-quick-bt-paired-not-connected = ペアリングはできましたが、接続できませんでした。少し待ってからもう一度試してください。
 # Button in the ring that gives up a question about pairing or joining.
 ring-quick-cancel = キャンセル
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = 機器でこれを入力し、機器の Enter を押してください。
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = 機器にも同じ番号が表示されていますか。
-# Button in the ring that agrees the two numbers match.
-ring-quick-bt-matches = はい、同じです
-# Button in the ring that says no to a question about pairing.
-ring-quick-no = いいえ
-# Question in the ring when a Bluetooth device asks to pair.
-ring-quick-bt-pair-this = この機器とペアリングしますか。
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi はオフです。
+ring-quick-wifi-off = Wi-Fi はオフ
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = ネットワークを探しています…
 # Tip of the button beside the Wi-Fi network in use that leaves it.
@@ -114,18 +98,19 @@ ring-quick-wifi-password-box = パスワード
 ring-quick-wifi-join = 参加
 # Line under the Wi-Fi page while joining a network.
 ring-quick-wifi-joining = { $ssid } に参加中…
-# Question text in the ring when the Wi-Fi password was not accepted.
-ring-quick-wifi-wrong-password = パスワードが違います。
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = 参加できませんでした。
+ring-quick-wifi-failed = 参加できませんでした。もう一度試してください。
+ring-quick-wifi-timed-out = タイムアウトしました。
+ring-quick-wifi-refused = ルーターに拒否されました。
+ring-quick-wifi-weak = 電波が弱すぎます。
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = 切断できませんでした。
+ring-quick-wifi-leave-failed = 切断できませんでした。もう一度試してください。
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = このコンピューターにバッテリーはありません。
+ring-quick-battery-none = バッテリーなし
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = この画面の明るさはここからは変えられません
+ring-quick-brightness-fixed = 明るさはリングから変えられません
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = まだ何もコピーしていません。
+ring-quick-clip-empty = コピーしたものはありません
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = 画像
 # Tip of the button that copies a clipboard item again.
@@ -133,7 +118,7 @@ ring-quick-clip-again = もう一度コピー
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = 絞り込み
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = 通知はまだありません。
+ring-quick-notes-empty = 通知はありません
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = すべての通知に戻る
 # Tip of the copy button for a moment after it was pressed.

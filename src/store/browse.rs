@@ -1,9 +1,9 @@
-//! The Browse AppImages page: what AppImageHub lists, by kind, with where each comes from and the plain warning before any Add.
+//! The Browse AppImages page.
 
 use std::rc::Rc;
 
 use super::catalogue::categories;
-use super::pages::{self, github_page::github_row, grid::GITHUB_HUB};
+use super::pages::{self, github_page::github_row};
 use super::screen::{list_card, screen, title_row};
 use super::{github, go, hub, listing, look, Msg, Store, View};
 use crate::toolkit::t;
@@ -13,9 +13,7 @@ use crate::toolkit::widget::{column, note, row, space, Length, Node};
 const ROWS: usize = 20;
 
 pub struct Page {
-
     kind: usize,
-
     shown: usize,
 }
 
@@ -61,7 +59,6 @@ pub fn fetch_icons(s: &mut Store) {
         View::Browse => (of_kind(&listed, kinds()[s.browse.kind.min(kinds().len() - 1)].0).into_iter().take(s.browse.shown)
             .map(|f| f.icon.clone()).collect(), theme::apps_list().row_icon),
         View::Home | View::Category(_) | View::Search(_) => (pages::mixed::icons(s), theme::apps_list().tile_icon),
-        View::GitHub => (pages::github_search::github_hub_found(s).iter().take(GITHUB_HUB).map(|f| f.icon.clone()).collect(), theme::apps_list().row_icon),
         _ => (Vec::new(), 0.0),
     };
     let px = (size * 2.0) as u32;
@@ -82,9 +79,8 @@ pub fn page(s: &Store) -> Node<Msg> {
         None => t!("store-browse-fetching").to_string(),
         Some([]) if !s.online => t!("store-browse-offline").to_string(),
         Some([]) => t!("store-browse-failed").to_string(),
-        Some(l) => t!("store-browse-line", n = l.len(), count = crate::common::thousands(l.len() as u64)),
+        Some(_) => String::new(),
     };
-
     let about = list_card("dialog-information-symbolic", t!("store-browse-about"),
                           vec![note(t!("store-hub-warning")), note(t!("store-from-hint"))]);
     let mut tiles = vec![about];
@@ -105,7 +101,7 @@ pub fn page(s: &Store) -> Node<Msg> {
                                look::link(&t!("store-grid-show-more", next = next), go(|s| { s.browse.shown += ROWS; fetch_icons(s); }))])
                 .gap(theme::sheet().gap).centred());
         }
-        tiles.push(list_card("system-software-install-symbolic", t!("store-browse-list"), rows));
+        tiles.push(list_card(crate::common::icons::INSTALL_ICON, t!("store-browse-list"), rows));
     }
     screen(title_row(t!("store-nav-browse"), Vec::new()), words, tiles)
 }

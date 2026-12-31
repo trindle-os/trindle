@@ -1,8 +1,4 @@
-//! The Games page's choices that are not Steam's own: a larger sound buffer
-//! for games that crackle, the kernel's slowing of split-lock programs, and
-//! a second drive for games. Settings reads them here and the
-//! administrator's helper writes the system ones, so both name the same
-//! files.
+//! The Games page's choices that are not Steam's own.
 
 use std::path::PathBuf;
 
@@ -11,7 +7,6 @@ use serde_json::Value;
 use crate::toolkit::t;
 
 const SOUND_FILE: &str = "pipewire/pipewire.conf.d/90-trindle-games.conf";
-
 pub const QUANTUM: u32 = 1024;
 
 pub fn sound_file() -> PathBuf {
@@ -48,7 +43,6 @@ pub fn set_sound_fix(on: bool) -> Result<(), String> {
 }
 
 pub const SPLIT_LOCK: &str = "/proc/sys/kernel/split_lock_mitigate";
-
 pub const SPLIT_LOCK_FILE: &str = "/etc/sysctl.d/91-trindle-split-lock.conf";
 pub const SPLIT_LOCK_TEXT: &str = "kernel.split_lock_mitigate = 0\n";
 
@@ -57,7 +51,6 @@ pub fn split_lock_off() -> Option<bool> {
 }
 
 pub const DRIVE_DIR: &str = "/mnt/games";
-
 pub const STEAM: &str = "com.valvesoftware.Steam";
 
 pub fn steam_reach() -> Vec<String> {
@@ -82,7 +75,6 @@ pub struct Drive {
     pub fs: String,
     pub label: String,
     pub bytes: u64,
-
     pub games: bool,
 }
 
@@ -236,12 +228,19 @@ mod tests {
         std::fs::write(&file, old).unwrap();
         let run = || {
             let script = command.replace("/etc/fstab", &file.to_string_lossy()).replace(" 2>/dev/null || true", "");
-            assert!(std::process::Command::new("sh").arg("-c").arg(script).status().unwrap().success());
+            assert!(crate::common::test_script::text(&dir, &script).output().status.success());
             std::fs::read_to_string(&file).unwrap()
         };
         let new = run();
         assert_eq!(new, "UUID=1111-root / btrfs defaults 0 0\n".to_string() + &fstab_line("2222-aaaa", "ext4") + "\n");
         assert_eq!(run(), new, "a line that is already right is left alone");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn steam_may_keep_its_shader_cache_on_the_games_drive_and_nothing_here_turns_caching_off() {
+        let reach = steam_reach();
+        assert!(reach.iter().any(|a| a == "--filesystem=/mnt/games"));
+        assert!(reach.iter().all(|a| !a.contains(":ro") && !a.contains("env") && !a.contains("SHADER")));
     }
 }

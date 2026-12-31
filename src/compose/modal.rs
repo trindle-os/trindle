@@ -1,4 +1,19 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The modal request: a trusted question says "nothing else gets clicks or keys until I am answered".
+//!
+//! The request is a layer panel named `trindle-modal` (trusted::MODAL) on the overlay layer, from a
+//! program that connected as root. Nothing else can make one: any other program that tries is
+//! closed before anything is drawn. While it is out, drawn and at least 16 points each way:
+//! - the pointer is over it or over nothing, so no click, scroll or touch reaches another window;
+//! - the keyboard is its own whatever it asked for, so no key reaches a window or a shortcut;
+//! - no window is given the keyboard or raised by a program's request;
+//! - the mouse and keyboard are not lent to another computer (Flow's crossing included), as for
+//!   every question only the person may answer (trusted::asks).
+//!
+//! It can never trap the person: Escape on a real keyboard ends it, so does the time limit, so does
+//! its owner going or crashing (it is a panel of the owner's connection), and a panel under 16
+//! points is no modal at all. The lock screen and the login screen keep priority: no request is
+//! accepted under either, and an accepted one gives way when the screen locks. Only one at a time.
 
 use std::time::{Duration, Instant};
 
@@ -19,18 +34,16 @@ pub const LIMIT: Duration = Duration::from_secs(120);
 pub struct Held {
     surface: WlSurface,
     since: Instant,
-
     pointer_taken: bool,
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     fn modal_refusal(&self, surface: &WlrLayerSurface, layer: Layer) -> Option<&'static str> {
         if !crate::trusted::is_trusted(surface.wl_surface()) {
             Some("only a trusted panel may ask")
         } else if layer != Layer::Overlay {
             Some("it must be on the overlay layer")
-        } else if self.is_locked() || crate::session::launch().greeter {
+        } else if self.screen_first() {
             Some("the lock or login screen comes first")
         } else if self.modal_taken() {
             Some("another is already out")
@@ -162,7 +175,6 @@ mod tests {
             assert!(!rig.state.modal_committed(&seen), "a later picture took the pointer again");
             rig.show(root, &modal, 200, 40);
             assert!(!rig.state.modal_committed(&seen), "an animated modal took the pointer at every frame");
-
             if let Some(m) = rig.state.modal.as_mut() {
                 m.pointer_taken = false;
             }

@@ -20,14 +20,11 @@ const KINDS: &[(&str, &[&str])] = &[
     ("Calendar", &["text/calendar"]),
 ];
 
-fn cards() -> [(&'static str, &'static str, &'static [usize], &'static str); 3] {
+fn cards() -> [(&'static str, &'static str, &'static [usize]); 3] {
     [
-    (t!("settings-default-apps-card-internet"), "web-browser-symbolic", &[0, 1, 8],
-     t!("settings-default-apps-card-internet-about")),
-    (t!("settings-default-apps-card-files"), "folder-symbolic", &[2, 3, 7],
-     t!("settings-default-apps-card-files-about")),
-    (t!("settings-default-apps-card-media"), "image-x-generic-symbolic", &[4, 5, 6],
-     t!("settings-default-apps-card-media-about")),
+    (t!("settings-default-apps-card-internet"), "web-browser-symbolic", &[0, 1, 8]),
+    (t!("settings-default-apps-card-files"), "folder-symbolic", &[2, 3, 7]),
+    (t!("settings-default-apps-card-media"), "image-x-generic-symbolic", &[4, 5, 6]),
     ]
 }
 
@@ -41,7 +38,6 @@ static NONE: Openers = Openers { could: Vec::new(), chosen: None };
 
 #[derive(Default)]
 pub struct DefaultApps {
-
     kinds: Vec<Openers>,
 }
 
@@ -77,7 +73,7 @@ fn kind_in_sentence(at: usize) -> &'static str {
 
 impl DefaultApps {
     fn read(&mut self) {
-        let all = apps::entries();
+        let all = apps::entries_with_openers();
         self.kinds = KINDS.iter().map(|(_, types)| {
             let mut could: Vec<Entry> = Vec::new();
             for t in *types {
@@ -117,7 +113,6 @@ impl DefaultApps {
             return line(title).icon("action-unavailable-symbolic").sub(t!("settings-default-apps-none-installed"))
                 .key(key).node(kit);
         }
-
         let mut options: Vec<String> = o.could.iter().map(|e| e.name.clone()).collect();
         let mut chosen = o.chosen.as_ref().and_then(|c| o.could.iter().position(|e| e.id == c.id));
         let offset = usize::from(chosen.is_none());
@@ -138,8 +133,8 @@ impl DefaultApps {
             .gap(PICTURE_GAP).width(Length::Fill)
     }
 
-    fn card(&self, kit: &Kit, (name, icon, kinds, about): &(&str, &str, &[usize], &str)) -> Node<Msg> {
-        group(*name).icon(*icon).about(*about)
+    fn card(&self, kit: &Kit, (name, icon, kinds): &(&str, &str, &[usize])) -> Node<Msg> {
+        group(*name).icon(*icon)
             .rows(kinds.iter().map(|&k| self.kind(kit, k)).collect())
             .node(kit)
     }
@@ -166,13 +161,10 @@ impl Page for DefaultApps {
         t!("settings-default-apps-title")
     }
     fn icon(&self) -> &'static str {
-        "starred-symbolic"
+        crate::common::icons::DEFAULT_ICON
     }
     fn keywords(&self) -> &'static str {
         t!("settings-default-apps-keywords")
-    }
-    fn help(&self) -> &'static str {
-        t!("settings-default-apps-help")
     }
     fn shown(&mut self, _kit: &mut Kit) {
         self.read();
@@ -186,7 +178,6 @@ impl Page for DefaultApps {
 
 #[cfg(test)]
 impl DefaultApps {
-
     pub(crate) fn made_up() -> DefaultApps {
         let app = |name: &str| Entry {
             id: format!("org.example.{name}.desktop"), name: name.into(), icon: None, exec: String::new(), try_exec: None,
@@ -196,7 +187,6 @@ impl DefaultApps {
         let names = ["Browser", "Mail", "Folders", "Text", "Viewer", "Player", "Player", "Reader", "Calendar"];
         let kinds = names.iter().enumerate().map(|(i, n)| Openers {
             could: vec![app(n), app("Another")],
-
             chosen: (i != 6).then(|| app(n)),
         }).collect();
         DefaultApps { kinds }

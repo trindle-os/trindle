@@ -1,4 +1,4 @@
-//! The power page: lock, sleep, log out, restart and shut down, with the rule that only the person's own press ends the session.
+//! The power page.
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -38,13 +38,12 @@ const DISARM_SECONDS: u64 = crate::common::ui::DISARM_SECONDS as u64;
 
 pub(super) const OFFER_SECONDS: u64 = 5;
 
+pub(super) type Choice = (&'static str, &'static str, &'static str);
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Power {
-
     Refuse,
-
     Arm,
-
     NeedsClick,
     Run,
 }
@@ -95,6 +94,30 @@ pub(super) fn ends_session(what: &str) -> bool {
     !matches!(what, "lock" | "screensaver")
 }
 
+pub(super) fn power_button((icon, words, what): Choice, armed: Option<&str>, size: f32) -> Node<Msg> {
+    let armed = armed == Some(what);
+    let said = if armed { crate::common::ui::click_again(words) } else { words.to_string() };
+    let b = button(icon, said.clone())
+        .size(size)
+        .key(format!("power:{what}"))
+        .spoken(said)
+        .on_press(msg(move |f| f.power_choice(what)));
+    crate::common::no_tick::confirm_look(if armed { b } else { b.tinted(Job::Computer.share()) }, armed)
+}
+
+pub(super) fn power_list(hibernate: bool) -> (Vec<Choice>, Vec<Choice>) {
+    let mut away = vec![("system-lock-screen-symbolic", t!("ring-power-lock"), "lock"),
+                        ("preferences-desktop-screensaver-symbolic", t!("ring-power-screensaver"), "screensaver"),
+                        ("system-suspend-symbolic", t!("ring-power-suspend"), "Suspend")];
+    if hibernate {
+        away.push(("system-hibernate-symbolic", t!("ring-power-hibernate"), "Hibernate"));
+    }
+    let leaving = vec![("system-log-out-symbolic", t!("ring-power-log-out"), "logout"),
+                       (crate::common::icons::RESTART_ICON, t!("ring-power-restart"), "Reboot"),
+                       (crate::common::icons::POWER_ICON, t!("ring-power-shut-down"), "PowerOff")];
+    (away, leaving)
+}
+
 impl Face {
     pub(super) fn show_power(&mut self, on: bool) {
         self.power = on;
@@ -105,6 +128,9 @@ impl Face {
             self.close_menu();
             self.close_beside();
             self.ask_hibernate();
+            if self.bar.popup {
+                self.power_over_bar();
+            }
         } else {
             self.hover_app = None;
         }
@@ -116,7 +142,6 @@ impl Face {
     }
 
     fn power_choice(&mut self, what: &str) {
-
         if !matches!(what, "lock" | "screensaver") && crate::common::installing::installing() {
             self.armed = None;
             return self.say(t!("ring-power-installing"), REFUSED_SECONDS);
@@ -127,7 +152,6 @@ impl Face {
                 self.armed = None;
                 self.say(only_your_own_power(), REFUSED_SECONDS);
             }
-
             Power::NeedsClick => self.say(only_a_click_confirms(), REFUSED_SECONDS),
             Power::Arm => self.arm(what, DISARM_SECONDS),
             Power::Run => {
@@ -163,10 +187,15 @@ impl Face {
     }
 
     pub(super) fn escape(&mut self) {
+        if self.escape_to_button() {
+            return;
+        }
         match escape_ends(self.power, self.win_menu.is_some(), self.menu.is_some() || self.beside.is_some(), self.quick.is_open(), self.level == ALL && !self.typed.is_empty()) {
             Ends::Power => {
-
                 self.win_menu = None;
+                if self.bar.popup {
+                    return self.close();
+                }
                 self.show_power(false);
             }
             Ends::WindowMenu => self.win_menu = None,
@@ -180,31 +209,14 @@ impl Face {
         }
     }
 
-    pub(super) fn power_cover(&self) -> Node<Msg> {
-        let mut away = vec![("system-lock-screen-symbolic", t!("ring-power-lock"), "lock"),
-                            ("preferences-desktop-screensaver-symbolic", t!("ring-power-screensaver"), "screensaver"),
-                            ("system-suspend-symbolic", t!("ring-power-suspend"), "Suspend")];
-        if self.can_hibernate {
-            away.push(("system-hibernate-symbolic", t!("ring-power-hibernate"), "Hibernate"));
-        }
-        let leaving = [("system-log-out-symbolic", t!("ring-power-log-out"), "logout"),
-                       ("system-reboot-symbolic", t!("ring-power-restart"), "Reboot"),
-                       ("system-shutdown-symbolic", t!("ring-power-shut-down"), "PowerOff")];
-        let make = |list: &[(&str, &str, &'static str)]| -> Node<Msg> {
-            band(list.iter().map(|&(icon, words, what)| {
-                let armed = self.armed.as_deref() == Some(what);
-                let said = if armed { crate::common::ui::click_again(words) } else { words.to_string() };
-                let b = button(if armed { crate::common::no_tick::CONFIRM_ICON } else { icon }, said.clone())
-                    .size(core())
-                    .key(format!("power:{what}"))
-                    .spoken(said)
-                    .on_press(msg(move |f| f.power_choice(what)));
-                if armed { b.filled() } else { b.tinted(Job::Computer.share()) }
-            }).collect())
-        };
-        let close = button("window-close-symbolic", t!("ring-close")).size(core()).tinted(Job::Computer.share()).on_press(msg(|f| f.show_power(false)));
+    fn power_band(&self, list: &[Choice]) -> Node<Msg> {
+        band(list.iter().map(|&c| power_button(c, self.armed.as_deref(), core())).collect())
+    }
 
+    pub(super) fn power_cover(&self) -> Node<Msg> {
+        let (away, leaving) = power_list(self.can_hibernate);
+        let close = button(crate::common::icons::CLOSE_ICON, t!("ring-close")).size(core()).tinted(Job::Computer.share()).on_press(msg(|f| f.show_power(false)));
         let gap = crate::toolkit::theme::sheet().ring_band_gap;
-        quick::on_disc(column(vec![make(&away), make(&leaving), band(vec![close])]).gap(gap).centred(), Some(CENTRE as f32))
+        quick::on_disc(column(vec![self.power_band(&away), self.power_band(&leaving), band(vec![close])]).gap(gap).centred(), Some(CENTRE as f32))
     }
 }

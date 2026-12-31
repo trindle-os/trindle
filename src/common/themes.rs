@@ -1,6 +1,4 @@
-//! Themes: whole looks, each one file. A theme is a sheet written exactly
-//! as Trindle's own is (share/style.css), holding whichever named values it
-//! wants changed, with a few words about itself at its top:
+//! Themes.
 
 use std::path::Path;
 
@@ -9,31 +7,22 @@ use crate::toolkit::t;
 use super::sheet::{self, Values, LOOK_KEY, NAMING, NAMING_KEY, THEME_KEY, THEME_MOST, TRIAL_FOR, TRIAL_KEY};
 
 const MOST: usize = 40;
-
 const LOOKED_AT: usize = 400;
-
 pub fn too_big() -> &'static str { t!("common-theme-too-big") }
-
 pub fn not_a_sheet() -> &'static str { t!("common-theme-not-a-sheet") }
-
 pub fn gone() -> &'static str { t!("common-theme-gone") }
-
 pub fn too_slow() -> &'static str { t!("common-theme-too-slow") }
 pub fn list_slow() -> &'static str { t!("common-theme-list-slow") }
-
 pub fn own_too_big() -> &'static str { t!("common-theme-own-too-big") }
 pub fn own_not_a_sheet() -> &'static str { t!("common-theme-own-not-a-sheet") }
 pub fn own_too_slow() -> &'static str { t!("common-theme-own-too-slow") }
-
 pub fn own_hard_to_read() -> &'static str { t!("common-theme-own-hard-to-read") }
 pub fn own_no_target() -> &'static str { t!("common-theme-own-no-target") }
-
 const LIST_WITHIN: std::time::Duration = std::time::Duration::from_secs(2);
 
 pub fn why(unread: sheet::Unread) -> &'static str {
     match unread {
         sheet::Unread::TooBig => too_big(),
-
         sheet::Unread::NotASheet | sheet::Unread::NoTarget => not_a_sheet(),
         sheet::Unread::TooSlow => too_slow(),
         sheet::Unread::Gone => gone(),
@@ -53,20 +42,14 @@ pub fn not_all() -> &'static str { t!("common-theme-not-all") }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
-
     pub id: String,
     pub name: String,
-
     pub about: String,
     pub author: String,
     pub version: String,
-
     pub mine: bool,
-
     pub css: String,
-
     pub only: Option<bool>,
-
     pub refused: Option<&'static str>,
 }
 
@@ -75,7 +58,6 @@ fn look_word(light: bool) -> &'static str {
 }
 
 impl Theme {
-
     pub fn looks(&self) -> &'static [bool] {
         match self.only {
             None => &[false, true],
@@ -107,21 +89,10 @@ fn theme(id: &str, css: &str, mine: bool) -> Theme {
         }
         c
     };
-    let about = if mine { None } else { own_about(id) }.map_or_else(|| word(&v, "trindle-theme-about", 120), str::to_string);
+    let about = if id.is_empty() { String::new() } else { word(&v, "trindle-theme-about", 120) };
     Theme { id: id.to_string(), name, about, author: word(&v, "trindle-theme-author", 60),
             version: word(&v, "trindle-theme-version", 20), mine, css: if id.is_empty() { String::new() } else { css.to_string() },
             only: if id.is_empty() { None } else { sheet::one_look(css) }, refused: None }
-}
-
-fn own_about(id: &str) -> Option<&'static str> {
-    Some(match id {
-        "" => t!("common-theme-trindle-about"),
-        "bold" => t!("common-theme-bold-about"),
-        "midnight" => t!("common-theme-midnight-about"),
-        "paper" => t!("common-theme-paper-about"),
-        "snug" => t!("common-theme-snug-about"),
-        _ => return None,
-    })
 }
 
 fn refused(id: &str, mine: bool, why: &'static str) -> Theme {
@@ -158,13 +129,11 @@ pub fn all() -> Vec<Theme> {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Listed {
     pub themes: Vec<Theme>,
-
     pub said: Vec<&'static str>,
 }
 
 pub fn listed() -> Listed {
     let (system, own) = (sheet::system_themes(), sheet::own_themes());
-
     sheet::within(LIST_WITHIN, move || listed_in(&system, &own))
         .unwrap_or_else(|| Listed { themes: vec![theme("", sheet::CSS, false)], said: vec![list_slow()] })
 }
@@ -181,7 +150,6 @@ pub struct Seen {
     pub kept: String,
     pub unusable: Option<(String, &'static str)>,
     pub own: Option<&'static str>,
-
     pub hard: bool,
 }
 
@@ -326,7 +294,6 @@ fn id_of(file: &Path) -> String {
     }
     let id: String = id.trim_end_matches('-').chars().take(36).collect();
     let id = id.trim_end_matches('-').to_string();
-
     if sheet::theme_id(&id) { id } else { "theme".to_string() }
 }
 
@@ -349,7 +316,6 @@ fn add_to(file: &Path, own: &Path, system: &Path) -> Result<String, String> {
         sheet::Unread::TooSlow => t!("common-theme-add-too-slow", name = name.as_str()).to_string(),
     })?;
     crate::toolkit::theme::check(&css).map_err(|f| f.words())?;
-
     let base = id_of(file);
     let mut id = base.clone();
     let mut n = 2;
@@ -408,35 +374,21 @@ mod tests {
         let all = list(&dir.join("system"), &dir.join("own"));
         assert_eq!(all.len(), 1);
         assert_eq!((all[0].id.as_str(), all[0].name.as_str(), all[0].mine), ("", "Trindle", false));
-        assert!(!all[0].about.is_empty() && !all[0].version.is_empty());
-
+        assert!(all[0].about.is_empty() && !all[0].version.is_empty());
         assert_eq!(list(&dir.join("none"), &dir.join("nor-this")).len(), 1);
         let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]
-    fn the_themes_that_come_with_trindle_are_described_in_the_language() {
-        use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
+    fn the_themes_that_come_with_trindle_have_no_words_about_themselves() {
         let folder = crate::common::source::root().join("share/themes");
-        let (mut ids, _) = ids_in(&folder);
+        let (ids, _) = ids_in(&folder);
         for id in &ids {
             let css = std::fs::read_to_string(folder.join(format!("{id}.css"))).unwrap();
-            let sheet = word(&Values::parse(&css), "trindle-theme-about", 120);
-            assert_eq!(theme(id, &css, false).about, sheet, "{id}: the English words are the sheet's");
+            assert_eq!(theme(id, &css, false).about, "", "{id}");
         }
-        assert_eq!(theme("", sheet::CSS, false).about, word(&Values::parse(sheet::CSS), "trindle-theme-about", 120));
-        ids.push(String::new());
-        let made_up = ids.iter().fold(String::new(), |mut all, id| {
-            all.push_str(&format!("common-theme-{}-about = Mots {id}.\n", if id.is_empty() { "trindle" } else { id }));
-            all
-        });
-        with_catalogue(Catalogue::new(Bundle::from_text("fr", &made_up), english()), || {
-            for id in &ids {
-                assert_eq!(theme(id, HARBOUR, false).about, format!("Mots {id}."), "{id:?}");
-                assert_eq!(theme(id, HARBOUR, true).about, "Cool greys.", "{id:?}: a person's own keeps its words");
-            }
-            assert_eq!(theme("harbour", HARBOUR, false).about, "Cool greys.");
-        });
+        assert_eq!(theme("", sheet::CSS, false).about, "");
+        assert_eq!(theme("harbour", HARBOUR, false).about, "Cool greys.");
     }
 
     #[test]
@@ -444,7 +396,6 @@ mod tests {
         let dir = room("found");
         std::fs::write(dir.join("system/harbour.css"), HARBOUR).unwrap();
         std::fs::write(dir.join("own/my-own.css"), ":root { --trindle-card: #223344; }").unwrap();
-
         std::fs::write(dir.join("own/notes.txt"), HARBOUR).unwrap();
         std::fs::write(dir.join("own/Bad Name.css"), HARBOUR).unwrap();
         std::fs::create_dir_all(dir.join("own/folder.css")).unwrap();
@@ -452,7 +403,6 @@ mod tests {
         let seen: Vec<(&str, &str, bool)> = all.iter().map(|t| (t.id.as_str(), t.name.as_str(), t.mine)).collect();
         assert_eq!(seen, [("", "Trindle", false), ("harbour", "Harbour", false), ("my-own", "My own", true)]);
         assert_eq!((all[1].about.as_str(), all[1].author.as_str(), all[1].version.as_str()), ("Cool greys.", "John Smith", "1.0"));
-
         std::fs::write(dir.join("own/harbour.css"), ":root { --trindle-theme-name: 'Mine'; --trindle-page: #000000; }").unwrap();
         let all = list(&dir.join("system"), &dir.join("own"));
         assert_eq!(all.iter().filter(|t| t.id == "harbour").map(|t| (t.name.as_str(), t.mine)).collect::<Vec<_>>(), [("Mine", true)]);
@@ -477,14 +427,11 @@ mod tests {
         std::fs::write(&from, HARBOUR).unwrap();
         assert_eq!(add_to(&from, &own, &system).as_deref(), Ok("my-harbour-2"));
         assert_eq!(std::fs::read_to_string(own.join("my-harbour-2.css")).unwrap(), HARBOUR);
-
         assert_eq!(add_to(&from, &own, &system).as_deref(), Ok("my-harbour-2"));
-
         std::fs::write(system.join("harbour.css"), HARBOUR).unwrap();
         let same = dir.join("harbour.css");
         std::fs::write(&same, HARBOUR).unwrap();
         assert_eq!(add_to(&same, &own, &system).as_deref(), Ok("harbour-2"));
-
         for name in ["default.css", "Trindle.css", "---.css"] {
             let f = dir.join(name);
             std::fs::write(&f, HARBOUR).unwrap();
@@ -502,7 +449,6 @@ mod tests {
                    "Line 3: Trindle can't read --trindle-card as a colour.");
         assert!(refused("empty.css", b"body { color: red; }").contains("doesn't recognise any settings"));
         assert!(add_to(&dir.join("not-there.css"), &own, &system).unwrap_err().contains("couldn't read"));
-
         assert_eq!(ids_in(&own).0, ["harbour-2", "my-harbour-2", "theme"]);
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -512,17 +458,14 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let dir = room("links");
         let (own, system) = (dir.join("own"), dir.join("system"));
-
         let theirs = dir.join("precious.txt");
         std::fs::write(&theirs, "keep me").unwrap();
         std::os::unix::fs::symlink(&theirs, own.join("harbour.css")).unwrap();
-
         assert_eq!(sheet::read_sheet(&own.join("harbour.css"), THEME_MOST), Err(sheet::Unread::NotASheet));
         let all = list(&system, &own);
         assert_eq!(all.len(), 2);
         assert_eq!((all[1].id.as_str(), all[1].refused, all[1].css.as_str(), all[1].name.as_str()), ("harbour", Some(not_a_sheet()), "", "Harbour"));
         assert!(!format!("{:?}", all[1]).contains("keep me"));
-
         let from = dir.join("harbour.css");
         std::fs::write(&from, HARBOUR).unwrap();
         std::fs::set_permissions(&from, std::fs::Permissions::from_mode(0o777)).unwrap();
@@ -530,9 +473,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&theirs).unwrap(), "keep me");
         let kept = std::fs::symlink_metadata(own.join("harbour.css")).unwrap();
         assert!(kept.is_file() && !kept.file_type().is_symlink());
-
         assert_eq!(kept.permissions().mode() & 0o133, 0, "{:o}", kept.permissions().mode());
-
         let link = dir.join("offered.css");
         std::os::unix::fs::symlink("/etc/passwd", &link).unwrap();
         assert!(add_to(&link, &own, &system).is_err());
@@ -544,16 +485,12 @@ mod tests {
         let now = 1_800_000_000;
         let line = trial_line("harbour", now, None);
         assert_eq!(line, format!("harbour@{}", now + TRIAL_FOR));
-
         assert_eq!(sheet::trial_of(&line, now), Some(("harbour".into(), now + TRIAL_FOR)));
         assert_eq!(sheet::trial_of(&line, now + TRIAL_FOR - 1), Some(("harbour".into(), now + TRIAL_FOR)));
         assert_eq!(sheet::trial_of(&line, now + TRIAL_FOR), None);
         assert_eq!(sheet::trial_of(&line, now + 86_400), None);
-
         assert_eq!(sheet::trial_of(&trial_line("", now, None), now + 5), Some((String::new(), now + TRIAL_FOR)));
-
         assert_eq!(sheet::trial_of(&line, now - 600), None);
-
         for bad in ["", "harbour", "harbour@", "@5", "harbour@soon", "../x@1800000010", "Harbour@1800000010", "a@-1", "a@1e9",
                     "a@99999999999999999999999"] {
             assert_eq!(sheet::trial_of(bad, now), None, "{bad}");
@@ -568,15 +505,12 @@ mod tests {
             assert_eq!(trial_line(id, now, look), line);
             assert_eq!(sheet::trial_of(line, now), Some((id.to_string(), now + TRIAL_FOR)), "{line}");
             assert_eq!(sheet::trial_look_of(line, now + 5), look, "{line}");
-
             assert_eq!(sheet::trial_look_of(line, now + TRIAL_FOR), None, "{line}");
         }
-
         for bad in ["harbour@1800000030@", "harbour@1800000030@Light", "harbour@1800000030@both", "harbour@1800000030@light@x",
                     "harbour@light", "@1800000030@light"] {
             assert_eq!((sheet::trial_of(bad, now), sheet::trial_look_of(bad, now)), (None, None), "{bad}");
         }
-
         assert_eq!(LOOK_KEY, "theme");
         assert_eq!(kept("harbour", Some(true)).last(), Some(&(LOOK_KEY, Some("light"))));
         assert_eq!(kept("", Some(false)).last(), Some(&(LOOK_KEY, Some("dark"))));
@@ -593,7 +527,6 @@ mod tests {
             (":root { --trindle-theme-look: \"Light\"; --trindle-page: #ecebe6; }", &[true]),
             (both, &[false, true]),
             (":root { --trindle-theme-look: both; --trindle-card-corner: 20; }", &[false, true]),
-
             (&format!("{both} :root {{ --trindle-theme-look: dark; }}"), &[false]),
             (&format!("{both} :root {{ --trindle-theme-look: sideways; }}"), &[false, true]),
         ] {
@@ -608,7 +541,6 @@ mod tests {
                 }
             }
         }
-
         assert_eq!(theme("", sheet::CSS, false).looks(), [false, true]);
         assert_eq!(sheet::one_look(""), None);
     }
@@ -627,13 +559,11 @@ mod tests {
     fn a_choice_of_midnight_kept_before_the_looks_changed_places_is_trindles_own() {
         assert_eq!(sheet::kept_theme("midnight", ""), "");
         assert_eq!(sheet::kept_theme("midnight", NAMING), "midnight");
-
         for id in ["paper", "bold", "snug", "harbour", ""] {
             assert_eq!(sheet::kept_theme(id, ""), id);
             assert_eq!(sheet::kept_theme(id, NAMING), id);
         }
         assert_eq!(sheet::kept_theme("../x", NAMING), "");
-
         assert_eq!(kept("midnight", None), [(THEME_KEY, Some("midnight")), (NAMING_KEY, Some(NAMING)), (TRIAL_KEY, None)]);
         assert_eq!(kept("", None)[0], (THEME_KEY, None));
     }
@@ -655,7 +585,6 @@ mod tests {
             assert_eq!(sheet::theme_file(bad), None);
         }
         assert!(sheet::theme_id("my-theme-2"));
-
         let dir = room("kinds");
         let not = Err(sheet::Unread::NotASheet);
         assert_eq!(sheet::read_sheet(&dir, THEME_MOST), not);
@@ -673,20 +602,17 @@ mod tests {
         std::fs::write(system.join("bold.css"), HARBOUR).unwrap();
         std::fs::write(system.join("paper.css"), HARBOUR).unwrap();
         std::fs::write(system.join("snug.css"), HARBOUR).unwrap();
-
         std::os::unix::fs::symlink(dir.join("nowhere.css"), own.join("bold.css")).unwrap();
         std::os::unix::fs::symlink(system.join("paper.css"), own.join("linked.css")).unwrap();
         let pipe = std::ffi::CString::new(own.join("pipe.css").to_str().unwrap()).unwrap();
         // SAFETY: mkfifo only reads the path it is handed, which ends in a nul.
         assert_eq!(unsafe { libc::mkfifo(pipe.as_ptr(), 0o600) }, 0);
         std::fs::write(own.join("binary.css"), [0xff, 0xfe, 0x00, 0x41]).unwrap();
-
         std::fs::create_dir_all(own.join("snug.css")).unwrap();
         let all = list(&system, &own);
         let seen: Vec<(&str, bool, Option<&str>)> = all.iter().map(|t| (t.id.as_str(), t.mine, t.refused)).collect();
         assert_eq!(seen, [("", false, None), ("paper", false, None), ("snug", false, None), ("binary", true, Some(not_a_sheet())),
                           ("bold", true, Some(not_a_sheet())), ("linked", true, Some(not_a_sheet())), ("pipe", true, Some(not_a_sheet()))]);
-
         assert_eq!(sheet::theme_file_in("bold", &own, &system), Some(own.join("bold.css")));
         assert_eq!(sheet::theme_file_in("pipe", &own, &system), Some(own.join("pipe.css")));
         assert_eq!(sheet::theme_file_in("snug", &own, &system), Some(system.join("snug.css")));
@@ -710,7 +636,6 @@ mod tests {
         assert_eq!(unusable_in("grown", &own, &system), Some(("Grown".to_string(), too_big())));
         assert_eq!(unusable_in("harbour-2", &own, &system), Some(("Harbour 2".to_string(), not_a_sheet())));
         assert_eq!(unusable_in("taken-away", &own, &system), Some(("Taken away".to_string(), gone())));
-
         assert_eq!(unusable_in("harbour", &own, &system), None);
         assert_eq!(unusable_in("", &own, &system), None);
         let _ = std::fs::remove_dir_all(dir);
@@ -728,13 +653,12 @@ mod tests {
         std::fs::write(own.join("theme-999.css"), HARBOUR).unwrap();
         let all = listed_in(&system, &own);
         assert_eq!((all.themes.len(), all.said.as_slice()), (1 + MOST, &[not_all()][..]));
-
         let shown = all.themes.iter().filter(|t| t.mine).count();
         let names = |theme_at: usize| (0..1000).map(move |n| if n == theme_at { "harbour.css".to_string() } else { format!("note-{n}.txt") });
         let looked = (0..1000).take_while(|at| ids_among(names(*at)).0 == ["harbour"]).count();
         assert_eq!((shown, looked), (40, 400));
-        assert!(not_all().contains("first forty themes") && not_all().contains(&format!("first {looked} files")), "{}", not_all());
-
+        assert!(not_all().contains("first 40 themes") && not_all().contains(&format!("first {looked} files")), "{}", not_all());
+        // More files than are looked at, themes or not.
         let _ = std::fs::remove_dir_all(dir);
         let dir = room("overfull");
         let (own, system) = (dir.join("own"), dir.join("system"));
@@ -749,7 +673,6 @@ mod tests {
     fn a_sheet_over_the_size_is_refused_whole_and_its_tile_says_why() {
         let dir = room("big");
         let (own, system) = (dir.join("own"), dir.join("system"));
-
         let fill = |to: usize, end: &str| {
             let start = ":root { --trindle-theme-name: \"Harbour\"; --trindle-card: #223344; } /* ";
             format!("{start}{} */ {end}", "x".repeat(to - start.len() - end.len() - 4))
@@ -760,7 +683,6 @@ mod tests {
         std::fs::write(own.join("just-fits.css"), &whole).unwrap();
         assert_eq!(sheet::read_sheet(&own.join("just-fits.css"), THEME_MOST).as_deref(), Ok(whole.as_str()));
         assert_eq!(sheet::one_look(&whole), None, "it has both looks");
-
         let over = fill(THEME_MOST as usize + 40, end);
         assert_eq!(sheet::one_look(&over), None);
         assert_eq!(sheet::one_look(&over[..THEME_MOST as usize]), Some(false));
@@ -769,7 +691,6 @@ mod tests {
         for file in [own.join("too-big.css"), system.join("huge.css")] {
             assert_eq!(sheet::read_sheet(&file, THEME_MOST), Err(sheet::Unread::TooBig), "{}", file.display());
         }
-
         let all = list(&system, &own);
         let seen: Vec<(&str, &str, Option<&str>, &str)> = all.iter().map(|t| (t.id.as_str(), t.name.as_str(), t.refused, t.css.as_str())).collect();
         assert_eq!(seen[0], ("", "Trindle", None, ""));
@@ -777,7 +698,6 @@ mod tests {
         assert_eq!((seen[2].0, seen[2].1, seen[2].2), ("just-fits", "Harbour", None));
         assert_eq!(seen[3], ("too-big", "Too big", Some(too_big()), ""));
         assert!(all[3].mine && !all[1].mine);
-
         let no = usable_in("too-big", &own, &system).unwrap_err();
         assert_eq!(no.to_string(), too_big());
         assert!(usable_in("just-fits", &own, &system).is_ok());
@@ -800,7 +720,6 @@ mod tests {
         std::fs::write(own.join("default-2.css"), HARBOUR).unwrap();
         let all = list(&system, &own);
         assert_eq!(all.iter().map(|t| t.id.as_str()).collect::<Vec<_>>(), ["", "default-2"]);
-
         let now = 1_800_000_000;
         assert_eq!(sheet::trial_of(&trial_line("", now, None), now), Some((String::new(), now + TRIAL_FOR)));
         assert_eq!(sheet::trial_of("trindle@1800000030", now), None);
@@ -820,7 +739,6 @@ mod tests {
         assert_eq!(taken.get(), LOOKED_AT);
         assert_eq!(ids.len(), MOST);
         assert_eq!(ids[0], "t0000000");
-
         assert_eq!(ids_among(["b.css", "a.css", "c.txt", "Bad Name.css", "default.css"].into_iter().map(String::from)), (vec!["a".to_string(), "b".to_string()], false));
     }
 
@@ -830,7 +748,6 @@ mod tests {
         for p in Part::ALL {
             assert!(sheet::CSS.contains(&format!("--{}:", p.name())), "{p:?} is named in Trindle's sheet");
         }
-
         for (own, want) in [("0", 0.0), ("6", 6.0), ("999", FULL_ROUND)] {
             let css = format!(":root {{ --trindle-card-corner: {own}; --trindle-box-corner: {own}; }}");
             let s = sample(&css, false, "#2196f3");

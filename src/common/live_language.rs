@@ -42,7 +42,6 @@ pub fn differs(tags: &[String]) -> bool {
 pub fn switch(tags: Vec<String>) {
     #[cfg(not(test))]
     {
-
         lang::switch_to(&tags);
     }
     #[cfg(test)]
@@ -55,6 +54,22 @@ pub fn switch(tags: Vec<String>) {
 #[cfg(not(test))]
 fn generation() -> u64 {
     lang::generation()
+}
+
+const SHORT_PLACES: &[(&str, &str)] = &[("United Kingdom", "UK"), ("United States", "US")];
+
+const PLACED_ENGLISH: &[&str] = &["British English", "American English", "Australian English", "Canadian English"];
+
+pub fn language_in(language: &str, place: &str) -> String {
+    let language = if PLACED_ENGLISH.contains(&language) { "English" } else { language };
+    match SHORT_PLACES.iter().find(|(long, _)| *long == place) {
+        Some((_, short)) => format!("{language} {short}"),
+        None => format!("{language} ({place})"),
+    }
+}
+
+pub fn long_place(listed: &str) -> Option<&'static str> {
+    SHORT_PLACES.iter().find(|(_, short)| listed.strip_suffix(short).is_some_and(|rest| rest.ends_with(' '))).map(|(long, _)| *long)
 }
 
 #[cfg(test)]
@@ -72,7 +87,8 @@ fn generation() -> u64 {
 }
 
 pub fn words_in_use() -> (String, u64) {
-    (lang::chosen_tag(), generation())
+    let panel = if crate::common::ring_or_bar::bar_chosen() { "+bar" } else { "" };
+    (format!("{}{panel}", lang::chosen_tag()), generation())
 }
 
 #[cfg(test)]
@@ -88,7 +104,6 @@ pub fn per_language<T: Sync>(kept: &'static Kept<T>, make: impl FnOnce() -> T) -
     if let Some((_, made)) = kept.iter().find(|(had, _)| *had == now) {
         return made;
     }
-
     let made: &'static T = Box::leak(Box::new(make()));
     kept.push((now, made));
     made
@@ -97,6 +112,15 @@ pub fn per_language<T: Sync>(kept: &'static Kept<T>, make: impl FnOnce() -> T) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn english_is_named_once_by_its_place_however_the_system_names_it() {
+        for (language, place, want) in [("English", "United Kingdom", "English UK"), ("British English", "United Kingdom", "English UK"),
+                                        ("American English", "United States", "English US"), ("Australian English", "Australia", "English (Australia)"),
+                                        ("Old English", "United Kingdom", "Old English UK"), ("French", "Canada", "French (Canada)")] {
+            assert_eq!(language_in(language, place), want);
+        }
+    }
 
     #[test]
     fn a_locale_finds_the_nearest_language_trindle_has() {

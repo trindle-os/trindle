@@ -61,7 +61,7 @@ ring-act-copied = কপি হয়েছে
 ring-act-copy = বার্তা কপি করুন
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = আপনার সহকারীর হাতে দিতে ক্লিক করুন।
+ring-crash-click = সহকারীর জন্য বিবরণ কপি করতে ক্লিক করুন।
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -109,10 +109,7 @@ ring-lid-nothing = কিছুই না
 ring-lid-shut-down = বন্ধ করুন
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = ঢাকনা বন্ধ করলে কী হবে, তা আপনি সেটিংসে পাওয়ার-এর অধীনে বেছে নিতে পারেন।
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = বড় করে দেখতে যেকোনো জায়গায় চেপে ধরুন
+ring-lid-reason = ঢাকনা বন্ধ হলে কী হবে, তা সেটিংসে পাওয়ার-এর অধীনে বেছে নিন।
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = ম্যাগনিফায়ার
@@ -120,17 +117,14 @@ ring-magnify-name = ম্যাগনিফায়ার
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = বড় করে দেখা বন্ধ করুন
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-# SAFETY: needs a human review before it ships
-ring-mic-off-tip = সব প্রোগ্রামের জন্য মাইক্রোফোন বন্ধ করুন
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = মিউট
 
-# Tip of the switch in the ring that turns the microphone back on.
-# SAFETY: needs a human review before it ships
-ring-mic-on-tip = মাইক্রোফোন চালু করুন
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = আনমিউট
 
 # Line in the ring when something other than the person pressed the microphone switch on.
-# SAFETY: needs a human review before it ships
-ring-mic-own-press = শুধু আপনিই মাইক্রোফোন আবার চালু করতে পারেন।
+ring-mic-own-press = কম্পিউটারের নিজের মাউস বা কিবোর্ড দিয়ে মাইক্রোফোন আবার চালু করুন।
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 # SAFETY: needs a human review before it ships
@@ -146,7 +140,7 @@ ring-goes-other-program = অন্য একটি প্রোগ্রাম 
 ring-goes-not-started = চালু করা যায়নি
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = আপনার সহকারীর জন্য কপি করা হয়েছে
+ring-notes-copied = সহকারীর জন্য কপি করা হয়েছে
 
 # Screen reader name of a notification circle.
 ring-notes-name = বিজ্ঞপ্তি
@@ -158,10 +152,10 @@ ring-notes-moving = বিজ্ঞপ্তিটি সরানো হচ্�
 ring-notes-moved = সরানো হয়েছে
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = ফিরিয়ে রাখা হয়েছে
+ring-notes-put-back = সরানো বাতিল হয়েছে
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = সরাতে হলে আগে পিন করুন
+ring-notes-pin-to-move = সরাতে পিন করুন
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -171,7 +165,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = আপনি বন্ধ না করা পর্যন্ত
+ring-notify-until-closed = বন্ধ না করা পর্যন্ত
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = গতকাল { $clock }
@@ -189,27 +183,23 @@ ring-notify-top-left = উপরে বামে
 ring-notify-top-right = উপরে ডানে
 
 # Title of the notice when a plugin that asks for permissions has been given none.
-# SAFETY: needs a human review before it ships
-ring-plugin-needs = { $name }-এর আপনার অনুমতি দরকার
+ring-plugin-needs = { $name }-এর অনুমতি দরকার
 
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
-# SAFETY: needs a human review before it ships
 ring-plugin-cannot-work =
     { $asks ->
-        [one] এটি এখনও কাজ করতে পারে না। এটি যে একটি অনুমতি চায়, তা আপনি দেননি।
-       *[other] এটি এখনও কাজ করতে পারে না। এটি যে { $asks }টি অনুমতি চায়, তার একটিও আপনি দেননি।
+        [one] এখনও কাজ করতে পারে না। এর একটি অনুমতি দেওয়া হয়নি।
+       *[other] এখনও কাজ করতে পারে না। { $asks }টি অনুমতির একটিও দেওয়া হয়নি।
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = কপি হয়েছে। { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = নেটওয়ার্কে পৌঁছেছে
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = আপনার ফাইল খুলে রেখেছে
+ring-outside-files = ফাইল খুলে রেখেছে
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -221,3 +211,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = ছবির মাপ ঠিক ছিল না।
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = পুনরায় চালু করা প্রয়োজন
+
+# Line under that heading.
+ring-restart-line = আপডেট স্বয়ংক্রিয়ভাবে ইনস্টল হয়েছে। পুনরায় চালু করলে সম্পূর্ণ হবে।
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = জরুরি আপডেট
+
+# Line under the critical heading.
+ring-restart-critical-line = আপডেট স্বয়ংক্রিয়ভাবে ইনস্টল হয়েছে। যত তাড়াতাড়ি সম্ভব পুনরায় চালু করুন।
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = ঠিক আছে
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = পরের বার চালু হলে ডিস্কের পাসওয়ার্ড চাওয়া হবে।
+ring-clicker-on = ক্লিক সহায়ক চালু আছে
+ring-act-switch-off = বন্ধ করুন
+ring-act-keep = রাখুন

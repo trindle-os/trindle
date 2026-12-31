@@ -1,5 +1,4 @@
-//! PipeWire, for screen sharing: a video source the asking program reads
-//! the screen from.
+//! PipeWire, for screen sharing.
 
 pub(super) mod callbacks;
 pub(super) mod connection;

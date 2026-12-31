@@ -15,10 +15,10 @@ ring-updates-none = Всё обновлено
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-        [one] Ожидает { $n } обновление. Чтобы установить его, нажмите кнопку обновлений рядом с «Приложениями».
-        [few] Ожидают { $n } обновления. Чтобы установить их, нажмите кнопку обновлений рядом с «Приложениями».
-        [many] Ожидают { $n } обновлений. Чтобы установить их, нажмите кнопку обновлений рядом с «Приложениями».
-       *[other] Ожидают { $n } обновления. Чтобы установить их, нажмите кнопку обновлений рядом с «Приложениями».
+        [one] Ожидает { $n } обновление.
+        [few] Ожидают { $n } обновления.
+        [many] Ожидают { $n } обновлений.
+       *[other] Ожидают { $n } обновления.
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -31,7 +31,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = Ожидает обновлений: { $n }. Кнопка обновлений рядом с «Приложениями» установит { $put } из них. { $look }.
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -52,12 +51,12 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-        [one] Установить { $n } обновление
-        [few] Установить { $n } обновления
-        [many] Установить { $n } обновлений
-       *[other] Установить { $n } обновления
+        [one] Открыть { $n } обновление
+        [few] Открыть { $n } обновления
+        [many] Открыть { $n } обновлений
+       *[other] Открыть { $n } обновления
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -70,12 +69,12 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-        [one] Установить { $put } обновление; { $look }
-        [few] Установить { $put } обновления; { $look }
-        [many] Установить { $put } обновлений; { $look }
-       *[other] Установить { $put } обновления; { $look }
+ring-updates-see-and-look =
+    { $n ->
+        [one] Открыть { $n } обновление; { $look }
+        [few] Открыть { $n } обновления; { $look }
+        [many] Открыть { $n } обновлений; { $look }
+       *[other] Открыть { $n } обновления; { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -140,23 +139,21 @@ ring-tray-bt-on = Bluetooth включён
 ring-tray-icon = Значок в трее
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = Все значки в трее
+ring-tray-all = Ещё
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = Нет значков в трее
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = Показать в кольце
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = Убрать из кольца
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = В кольце уже четыре значка. Сначала уберите один.
-
-
+ring-tray-full = Достигнут максимум: четыре значка в области уведомлений.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = Достигнуто максимальное число значков в области уведомлений.
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = Проверка выключена
+ring-updates-off = Проверка обновлений выключена
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = Перезагрузите, чтобы завершить установку
+ring-updates-restart = Перезагрузить для завершения
+

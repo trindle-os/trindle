@@ -1,7 +1,4 @@
-//! How long the little name on a button stays, as the person chose in
-//! Settings (Appearance, Accessibility). The kinds and the drawing are the
-//! toolkit's (its common/tip.rs); Trindle tells it which one through its
-//! host (common/host.rs).
+//! How long the little name on a button stays, as the person chose in Settings (Appearance, Accessibility).
 
 pub use crate::toolkit::common::tip::Labels;
 

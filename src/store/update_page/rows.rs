@@ -13,30 +13,24 @@ use super::words::stopped_row;
 use super::{HOLD_ICON, app_key, busy};
 
 pub(super) enum Own {
-
     Button { key: String, problem: Option<String>, going: Option<RingShare>, press: Box<dyn Fn(&mut Store)>, hold: Option<Thing>, called: Option<String> },
-
-    Plain,
 }
 
 impl Own {
-
     pub(super) fn button(s: &Store, key: String, going: Option<RingShare>, press: impl Fn(&mut Store) + 'static) -> Own {
         let problem = s.words.said.get(&key).filter(|(w, t)| !w.is_empty() && *t == Tone::Problem).map(|(w, _)| w.clone());
         Own::Button { key, problem, going, press: Box::new(press), hold: None, called: None }
     }
 
     pub(super) fn called(mut self, name: String) -> Own {
-        if let Own::Button { called, .. } = &mut self {
-            *called = Some(name);
-        }
+        let Own::Button { called, .. } = &mut self;
+        *called = Some(name);
         self
     }
 
     pub(super) fn holding(mut self, thing: Option<Thing>) -> Own {
-        if let Own::Button { hold, .. } = &mut self {
-            *hold = thing;
-        }
+        let Own::Button { hold, .. } = &mut self;
+        *hold = thing;
         self
     }
 }
@@ -63,7 +57,6 @@ pub(super) fn update_line(s: &Store, picture: Option<Node<Msg>>, name: String, d
                 Some(share) => b.working_following(share, Tone::Accent),
                 None => b.on_press(go(press)).off(held).off_because(crate::common::ui::wait_while(busy(s))),
             };
-
             let keep = match (&hold, s.upd.stop_button(&key)) {
                 (_, Some(stop)) => stop,
                 (Some(thing), None) => hold_button(s, thing, &called, &key).off(going.is_some()).off_because(crate::common::ui::wait_while(busy(s))),
@@ -75,7 +68,6 @@ pub(super) fn update_line(s: &Store, picture: Option<Node<Msg>>, name: String, d
                 .or_else(|| said_stopped.then(|| note(stopped_row())));
             (figure, keep, b, under, held)
         }
-        Own::Plain => (None, room(), room(), None, false),
     };
     let line = listing::row_line(if held { held_detail } else { detail });
     let size = note(figure.unwrap_or(size)).off(held);

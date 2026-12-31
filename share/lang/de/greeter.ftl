@@ -10,28 +10,14 @@ greeter-welcome-back = Willkommen zurück.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Willkommen.
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = Gib dein Passwort ein und drücke dann die Eingabetaste.
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = Gib dein Passwort ein oder drücke die Eingabetaste, um dein Telefon zu verwenden.
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = Gib deinen Namen und dein Passwort ein und drücke dann die Eingabetaste.
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = Dein Telefon hat dich nicht angemeldet. Gib dein Passwort ein.
+greeter-phone-failed = Anmeldung mit dem Telefon fehlgeschlagen. Das Passwort eingeben.
 
 # Under the password box for a few seconds, where a phone is paired.
-# SAFETY: needs a human review before it ships
-greeter-phone-hint = Mit deinem Telefon anmelden
+greeter-phone-hint = Mit Telefon anmelden
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Probleme beim Anmelden? Drücke Strg+Alt+F2 für eine Textanmeldung.
+greeter-trouble = Falls die Anmeldung fehlschlägt, Ctrl+Alt+F2 für eine Textanmeldung drücken.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle hat keinen Grafikchip gefunden und nutzt einfachere Grafik, damit der Desktop flott reagiert.
@@ -40,7 +26,6 @@ greeter-no-chip = Trindle hat keinen Grafikchip gefunden und nutzt einfachere Gr
 greeter-sign-in = Anmelden
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
 greeter-no-match = Name und Passwort passen nicht zusammen.
 
 # Red line under the boxes after too many wrong passwords.
@@ -48,21 +33,19 @@ greeter-no-match = Name und Passwort passen nicht zusammen.
 greeter-pam-max-tries = Zu viele Versuche. Warte eine Minute und versuche es dann erneut.
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = Dieses Konto ist abgelaufen.
+greeter-pam-account-expired = Das Konto ist abgelaufen.
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = Dieses Passwort ist abgelaufen. Melde dich auf einer Textkonsole (Strg+Alt+F2) an, um es zu ändern.
+greeter-pam-password-expired = Das Passwort ist abgelaufen. Zum Ändern auf einer Textkonsole (Ctrl+Alt+F2) anmelden.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = Die Anmeldung hat nicht geklappt.
+greeter-login-failed = Anmeldung fehlgeschlagen.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Gib zuerst deinen Namen ein.
+greeter-name-first = Zuerst den Namen eingeben.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Dein Telefon wird gefragt…
+greeter-asking-phone = Telefon wird gefragt…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = Anmeldung läuft…
@@ -128,13 +111,13 @@ greeter-service-no-talk = Der Anmeldedienst war nicht erreichbar.
 greeter-service-timeout = Der Anmeldedienst hat zu lange gebraucht.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd hat die Verbindung geschlossen.
+greeter-service-closed = Die Verbindung zu greetd wurde geschlossen.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Die Antwort des Anmeldedienstes war zu groß zum Lesen.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK ist nicht gesetzt: Der Anmeldebildschirm wurde nicht von greetd gestartet.
+greeter-service-not-started = GREETD_SOCK ist nicht gesetzt, daher hat greetd den Anmeldebildschirm nicht gestartet.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = keine Verbindung
+greeter-service-no-connection = Keine Verbindung

@@ -6,11 +6,8 @@ settings-region-title = Região e idioma
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = idioma língua locale país região formatos data moeda
 
-# Help line at the foot of the Region and language page.
-settings-region-help = O idioma e os formatos passam a valer na próxima vez que você entrar.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Entre de novo para ver.
+settings-region-later = Entre de novo para ver a mudança.
 
 # Shown while the page reads the computer.
 settings-region-looking = Verificando…
@@ -53,12 +50,6 @@ settings-region-language = Idioma
 # Name of the list of formats and heading of its line.
 settings-region-formats = Formatos
 
-# Help text of the Language card (the information button).
-settings-region-language-about = O idioma é usado nos menus e nas mensagens. Os formatos definem como datas, horas, números, moeda e medidas são escritos, e também o tamanho do papel. Eles podem seguir o estilo de outro país. Ambos passam a valer na próxima vez que você entrar.
-
-# Under the Language heading.
-settings-region-language-sub = Menus e mensagens mudam no próximo login.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Uma data e um número
 
@@ -71,10 +62,6 @@ settings-region-in-use = Em uso agora
 # Heading of the card for installing another language.
 settings-region-add = Adicionar um idioma
 
-# Help text of the Add a language card (the information button).
-# SAFETY: needs a human review before it ships
-settings-region-add-about = Instala outro idioma, para que você possa escolhê-lo para os menus ou os formatos. A instalação leva um pouco de tempo e precisa da senha de um administrador.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Todos os idiomas já estão instalados
 
@@ -84,17 +71,15 @@ settings-region-installed = Instalados
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] { $n } idioma instalado.
-        [many] { $n } de idiomas instalados.
-       *[other] { $n } idiomas instalados.
+        [one] { $n } idioma instalado
+       *[other] { $n } idiomas instalados
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Instalar outro
+settings-region-install-another = Idioma a instalar
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = Instalar este idioma
+settings-region-install-this = Instalar idioma
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Pronto para adicionar
@@ -102,19 +87,16 @@ settings-region-ready = Pronto para adicionar
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] Você pode instalar mais { $n } idioma.
-        [many] Você pode instalar mais { $n } de idiomas.
-       *[other] Você pode instalar mais { $n } idiomas.
+        [one] Mais { $n } idioma pode ser instalado.
+       *[other] Mais { $n } idiomas podem ser instalados.
     }
 
 settings-region-removing = Removendo
 
 settings-region-removed-done = Removido
 
-settings-region-remove-language = Remover este idioma
+settings-region-remove-language = Remover idioma
 
-settings-region-kept = Idiomas deste computador
-
-settings-region-kept-about = Todos os idiomas instalados neste computador. Remova os que você não usa, exceto o que está usando. Remover um precisa da senha do administrador.
+settings-region-kept = Idiomas no computador
 
 settings-region-in-use-stays = Está em uso.

@@ -1,4 +1,4 @@
-//! What every Settings page shares: the loop, the buses, and what is said, armed or running under each key.
+//! What every Settings page shares.
 
 use std::any::TypeId;
 use std::cell::RefCell;
@@ -33,24 +33,17 @@ pub struct Kit {
     said: HashMap<String, Said>,
     saying: u64,
     pub dials: HashMap<String, Dial>,
-
     pub(crate) info: Option<(String, String, Rect)>,
-
     pub(crate) pressed_at: Option<Rect>,
-
     pub(crate) hosted: bool,
     pub(crate) want: Option<String>,
     pub(crate) back: bool,
     pub(crate) from: Option<String>,
     pub(crate) current: String,
-
     pub(crate) icon: &'static str,
-
     pub(crate) pulse: std::cell::Cell<bool>,
-
     pub(crate) retitle: std::cell::Cell<bool>,
     turning: crate::common::filling::Turning,
-
     awaiting: Awaiting,
 }
 
@@ -187,6 +180,10 @@ impl Kit {
         self.show(key, words, ok, stay, ok && !stay);
     }
 
+    pub fn lit(&mut self, key: &str) {
+        self.show(key, "", true, false, true);
+    }
+
     pub fn tell(&mut self, key: &str, words: &str) {
         self.show(key, words, true, false, false);
     }
@@ -254,8 +251,8 @@ impl Kit {
     }
 
     pub fn unanswered(&mut self, key: &str) {
-        if crate::toolkit::chooser::failed() {
-            self.say(key, crate::toolkit::chooser::did_not_answer(), false, false);
+        if crate::common::file_ask::failed() {
+            self.say(key, crate::common::file_ask::did_not_answer(), false, false);
         }
     }
 

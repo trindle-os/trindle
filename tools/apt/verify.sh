@@ -1,5 +1,5 @@
 #!/bin/sh
-# Check that a built repository is signed by Trindle's archive key, as a
+# Check that a built repository is signed by Trindle's archive key, as a computer running Trindle would check it.
 set -eu
 
 repo=${1:?which repository to check}

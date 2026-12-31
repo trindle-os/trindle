@@ -49,7 +49,6 @@ fn one_escape_on_the_power_page_goes_straight_back() {
     assert_eq!(escape_ends(false, false, false, true, true), Ends::Quick);
     assert_eq!(escape_ends(false, false, false, false, true), Ends::Typed);
     assert_eq!(escape_ends(false, false, false, false, false), Ends::Ring);
-
     let view = view_code();
     let before_tests = view;
     let power = before_tests.split("Ends::Power => {").nth(1).unwrap().split("Ends::WindowMenu").next().unwrap();
@@ -59,10 +58,8 @@ fn one_escape_on_the_power_page_goes_straight_back() {
 #[test]
 fn no_way_out_of_the_session_is_taken_or_armed_without_the_persons_own_press() {
     for what in ["Suspend", "Hibernate", "logout", "Reboot", "PowerOff"] {
-
         assert_eq!(power_step(what, None, false), Power::Refuse, "{what} was armed by a press that was not the person's");
         assert_eq!(power_step(what, Some(what), false), Power::Refuse, "{what} was run by a press that was not the person's");
-
         assert_eq!(power_step(what, None, true), Power::Arm);
         assert_eq!(power_step(what, Some("lock"), true), Power::Arm);
         assert_eq!(power_step(what, Some(what), true), Power::Run);
@@ -81,19 +78,15 @@ fn a_choice_a_command_offered_is_confirmed_only_by_a_click() {
         assert_eq!(second, Power::Run);
         assert_eq!(spoken_step(second, true, false), Power::NeedsClick, "{what}: a key confirmed what a command offered");
         assert_eq!(spoken_step(second, true, true), Power::Run, "{what}: a click did not confirm what a command offered");
-
         assert_eq!(spoken_step(second, false, false), Power::Run);
-
         assert_eq!(spoken_step(power_step(what, Some(what), false), true, true), Power::Refuse);
         assert_eq!(spoken_step(power_step(what, None, true), true, false), Power::Arm);
     }
-
     note_press_code(8801, 28);
     note_press_code(8802, 0x110);
     assert!(with_press(Some(8801), key_now));
     assert!(!with_press(Some(8802), key_now));
     assert!(!with_press(None, key_now), "what no press brought about is not a key");
-
     let code = view_code();
     let confirm = method(code, "fn confirm(");
     assert!(confirm.contains("self.arm(what, OFFER_SECONDS);") && confirm.contains("self.offered = true;"));
@@ -120,6 +113,21 @@ fn a_refused_power_press_says_why_and_a_made_up_key_closes_the_page() {
 }
 
 #[test]
+fn every_refusal_in_the_ring_says_why_in_the_pill_under_it() {
+    let mic = crate::common::source::code(include_str!("../mic.rs"));
+    let mic = mic.split("\n#[cfg(test)]\nmod tests {").next().unwrap_or_default();
+    assert!(mic.contains("Step::Refuse => f.say(not_own(), "), "a refused microphone press says nothing in the pill");
+    let code = format!("{}\n{mic}", view_code());
+    for (call, uses) in [("only_your_own_power()", 1), ("power_closed()", 1), ("not_own()", 1)] {
+        assert_eq!(code.matches(&format!("say({call}")).count(), uses, "{call} is not said once in the pill");
+        assert_eq!(code.matches(call).count(), uses + 1, "{call} is used somewhere other than the pill");
+    }
+    for words in [super::power::only_your_own_power(), super::power::power_closed(), crate::ring::mic::not_own()] {
+        assert!(words.len() < 80 && words.ends_with('.') && !words.contains('\u{2014}'), "{words}");
+    }
+}
+
+#[test]
 fn every_way_out_of_the_session_goes_through_the_one_rule() {
     let view = view_code();
     let before_tests = view;
@@ -130,7 +138,6 @@ fn every_way_out_of_the_session_goes_through_the_one_rule() {
     for (name, code) in [("lid.rs", code(include_str!("../lid.rs"))), ("quick", crate::ring::quick::tests::quick_code()), ("mod.rs", code(include_str!("../mod.rs"))),
                          ("notes", crate::ring::notes::tests::notes_code()),
                          ("plugins.rs", code(include_str!("../plugins.rs")))] {
-
         let most = if name == "lid.rs" { 1 } else { 0 };
         assert!(code.matches("session_end(").count() <= most, "{name} ends the session by a way of its own");
     }
@@ -144,9 +151,7 @@ fn nothing_on_the_way_to_the_rings_panel_waits_on_a_folder() {
         let rest = &code[at..];
         &rest[..rest.find("\n    }\n").expect("the end of it")]
     };
-
     let waits = ["crate::common::looks::looks", "found_outside(", "path_kind(", "appimages::remove(", ".exists()", ".is_dir()", ".is_file()", "metadata(", "read_dir("];
-
     for part in ["fn opened(&mut self", "fn all(&self)", "fn open_fresh(&self)", "fn relayout(&mut self)",
                  "fn open_looked(&mut self", "fn looked(&mut self", "fn look_afresh(&mut self", "fn look_overdue(&mut self",
                  "fn images(&self)", "fn menu_card(&self"] {
@@ -155,7 +160,6 @@ fn nothing_on_the_way_to_the_rings_panel_waits_on_a_folder() {
             assert!(!body.contains(wait), "{}: {wait} may wait on a folder that has stopped answering, on the ring's own loop", part.trim());
         }
     }
-
     for (part, handed) in [("fn look_aside(&self", "on_thread(move || found_outside("), ("fn open_path(&mut self", "on_thread(move || path_kind("),
                            ("fn start_removal(", "on_thread(move || on_disk(crate::icons::appimages::remove("), ("fn uninstall(&mut self", "Self::start_removal("),
                            ("fn open_menu(&mut self", "on_thread(move || removal::how(")] {
@@ -225,7 +229,6 @@ fn start_at_login_asks_twice_to_add_and_once_to_take_off() {
     let again = off.text().into_iter().find(|w| w.to_lowercase().contains("again")).unwrap_or_else(|| panic!("{:?}", off.text()));
     assert!(off.click(&again));
     assert_eq!(off.app().delivered, 1, "the second press goes through");
-
     assert!(autostart::list().is_empty());
     assert!(autostart::toggle_app(&launcher).unwrap());
     let listed = autostart::list();
@@ -265,6 +268,19 @@ fn typed_letters_find_apps_by_the_start_of_any_word_of_the_name_or_a_keyword() {
 }
 
 #[test]
+fn a_name_that_is_what_was_typed_comes_first_and_alone_and_weak_matches_wait_for_nothing_stronger() {
+    let reader = ["fingerprint".to_string(), "reader".to_string()];
+    let apps: [(&str, &[String]); 4] = [("Fingerprint Tool", &[]), ("Scanner", &reader), ("Fingerprints", &[]), ("Notes", &[])];
+    for typed in ["fingerprint", "fingerprints", "FINGERPRINT", " Fingerprints "] {
+        assert_eq!(names(rank_found(typed, &apps), &apps), ["Fingerprints"], "{typed:?}");
+    }
+    let tool = ["editing tool".to_string()];
+    let apps: [(&str, &[String]); 3] = [("Slim Editor", &[]), ("Scanner", &tool), ("Text Editor", &[])];
+    assert_eq!(names(rank_found("ed", &apps), &apps), ["Slim Editor", "Text Editor"], "a keyword's beginning is dropped beside names that start with it");
+    assert_eq!(names(rank_found("edit", &apps[1..2]), &apps[1..2]), ["Scanner"], "and shown when nothing stronger exists");
+}
+
+#[test]
 fn the_report_button_is_always_in_the_lower_row_in_the_beta() {
     let lower: Vec<_> = super::middle::tool_rows()[1].iter().map(|t| t.0).collect();
     assert_eq!(lower.last(), Some(&"report"), "{lower:?}");
@@ -273,7 +289,7 @@ fn the_report_button_is_always_in_the_lower_row_in_the_beta() {
 #[test]
 fn the_eye_dropper_is_in_the_lower_row_after_the_magnifier() {
     let lower: Vec<_> = tool_rows()[1].iter().map(|(k, i, t)| (*k, *i, *t)).collect();
-    assert_eq!(lower.last(), Some(&("report", "dialog-warning-symbolic", "Report a problem")));
+    assert_eq!(lower.last(), Some(&("report", "dialog-warning-symbolic", "Report a problem or give feedback")));
     assert_eq!(lower[lower.len() - 2], ("eye-dropper", "color-select-symbolic", "Eye dropper"));
     assert_eq!(lower[lower.len() - 3].0, "magnifier");
 }
@@ -294,8 +310,8 @@ fn ring_open() -> tiny_skia::Pixmap {
     ring_open_at((1280.0, 800.0), 1.0, &apps, &names, 3, 0)
 }
 
-const LAPTOP_APPS: [&str; 6] = ["system-file-manager", "drive-harddisk", "com.brave.Browser", "com.anthropic.Claude", "lantern", "md.obsidian.Obsidian"];
-const LAPTOP_NAMES: [&str; 6] = ["Folders", "Drives", "Brave", "Claude", "Lantern", "Obsidian"];
+const LAPTOP_APPS: [&str; 6] = ["system-file-manager", "drive-harddisk", "com.brave.Browser", "org.example.Joplin", "lantern", "md.obsidian.Obsidian"];
+const LAPTOP_NAMES: [&str; 6] = ["Folders", "Drives", "Brave", "Joplin", "Lantern", "Obsidian"];
 
 const SCREENS: [(f32, f32, f32); 7] = [(1289.0, 859.0, 1.75), (1920.0, 1080.0, 1.0), (1536.0, 864.0, 1.25), (1366.0, 768.0, 1.0),
                                        (1706.0, 1066.0, 1.5), (1280.0, 800.0, 2.0), (1920.0, 1080.0, 2.0)];
@@ -311,11 +327,8 @@ fn ring_tree_with(size: (f32, f32), apps: &[&'static str], names: &[&'static str
 }
 
 thread_local! {
-
     static TAB_USES: std::cell::RefCell<Vec<(usize, Vec<crate::common::in_use::Kind>)>> = const { std::cell::RefCell::new(Vec::new()) };
-
     static POINTED: std::cell::RefCell<Option<(usize, Option<std::rc::Rc<tiny_skia::Pixmap>>)>> = const { std::cell::RefCell::new(None) };
-
     static SHOW_TITLE: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
 }
 
@@ -337,7 +350,7 @@ fn ring_tree_found((w, h): (f32, f32), apps: &[&'static str], names: &[&'static 
     let (cx, cy) = (w / 2.0, h / 2.0);
     let back = lay.clone();
     let dim = crate::common::style::palette().dim as f32;
-    let mut all: Vec<Node<Msg>> = vec![drawing((w, h), "", move |pm, pen| paint_ring(pm, pen, &back, &Scene { seg: searching, top: Some(false), bare: POINTED.with(|p| p.borrow().is_some()), empty: false, all: searching, dim }))];
+    let mut all: Vec<Node<Msg>> = vec![drawing((w, h), "", move |pm, pen| paint_ring(pm, pen, &back, &Scene { seg: searching, top: Some(false), bare: POINTED.with(|p| p.borrow().is_some()), all: searching, dim }))];
     push_windows_ring(&mut all, wins, &lay, (w, h));
     let (upper, status, lower, foot) = tool_columns(status, tray);
     let clock = time_and_date_drawn("14:32".into(), "Wed 14 Oct".into()).key("clock");
@@ -387,15 +400,13 @@ fn tool_columns(status: usize, tray: usize) -> (Vec<crate::toolkit::widget::Node
         .enumerate().map(|(n, (i, t))| tool("upper", n, i, t, crate::ring::Job::Programs)).collect();
     let shown = [("audio-volume-high-symbolic", "Sound"), ("audio-input-microphone-symbolic", "Microphone"), ("bluetooth-active-symbolic", "Bluetooth"),
                  ("network-wireless-signal-good-symbolic", "Wi-Fi"), ("display-brightness-symbolic", "Screen brightness"),
-                 ("preferences-desktop-screensaver-symbolic", "Keep awake")];
+                 ("preferences-desktop-screensaver-symbolic", "Keep awake"), (crate::common::desktops::ICON, "Desktops")];
     let status: Vec<Node<Msg>> = std::iter::once(&("system-shutdown-symbolic", "Power")).chain(shown.iter().take(status))
         .enumerate().map(|(n, (i, t))| tool("status", n, i, t, crate::ring::Job::Computer)).collect();
-    let lower: Vec<Node<Msg>> = tool_rows()[1].iter().map(|(_, i, t)| (*i, *t)).chain([("input-keyboard-symbolic", "Keyboard")])
+    let lower: Vec<Node<Msg>> = tool_rows()[1].iter().map(|(_, i, t)| (*i, *t)).chain([("input-keyboard-symbolic", "Keyboard"), ("input-keyboard-symbolic", "Layout")])
         .enumerate().map(|(n, (i, t))| tool("lower", n, i, t, crate::ring::Job::Tools)).collect();
-
     let foot = (tray > 0).then(|| {
         let gap = crate::ring::sni::row_gap();
-
         let icons: Vec<Node<Msg>> = (0..tray).map(|n| {
             let look = crate::ring::sni::look::Look::shape(std::rc::Rc::new(crate::toolkit::icon::Icons::new()), crate::common::apps::generic_icon_for("org.example.Flow", "Flow"));
             tool("tray", n, "", "A program", crate::ring::Job::Tray).face(move |c, r, ink, pen| look.paint(c, r, ink, pen))
@@ -453,7 +464,6 @@ fn ring_open_found((w, h): (f32, f32), scale: f32, apps: &[&'static str], names:
     let (tree, _) = ring_tree_found((w, h), apps, names, status, tray, wins, searching);
     let mut ui = Ui::new(tree, look());
     ui.see_through = true;
-
     let (pw, ph) = ((w * scale).ceil() as u32, (h * scale).ceil() as u32);
     let mut pix = Pixmap::new(pw, ph).unwrap();
     for (i, px) in pix.pixels_mut().iter_mut().enumerate() {
@@ -463,7 +473,6 @@ fn ring_open_found((w, h): (f32, f32), scale: f32, apps: &[&'static str], names:
         *px = tiny_skia::PremultipliedColorU8::from_rgba(c[0] as u8, c[1] as u8, c[2] as u8, 255).unwrap();
     }
     let mut over = Pixmap::new(pw, ph).unwrap();
-
     let laid = crate::toolkit::theme::laid_over(&pix.as_mut(), (0, 0, pw, ph), 1.0);
     ui.paint(&mut over.as_mut(), scale);
     drop(laid);
@@ -475,7 +484,7 @@ fn ring_open_found((w, h): (f32, f32), scale: f32, apps: &[&'static str], names:
 fn the_ring_keeps_its_shape_at_every_size_and_scale() {
     let mut out = Vec::new();
     for (w, h, s) in SCREENS {
-        for status in 3..=6 {
+        for status in 3..=7 {
             for tray in [0, 1, 3, 5] {
                 let at = format!("{w}x{h} points at {s}, {status} status, {tray} tray");
                 its_shape_at(&at, (w, h, s), (status, tray), &mut out);
@@ -501,7 +510,7 @@ fn its_shape_at(at: &str, (w, h, s): (f32, f32, f32), (status, tray): (usize, us
         out.push(format!("{at}: the time or a band is missing"));
         return;
     };
-    assert_eq!(tools.len(), tool_rows()[0].len() + 1 + 1 + status + tool_rows()[1].len() + 1 + tray, "{at}");
+    assert_eq!(tools.len(), tool_rows()[0].len() + 1 + 1 + status + tool_rows()[1].len() + 2 + tray, "{at}");
     for band in ["upper", "status", "lower", "tray"] {
         let ys: Vec<f32> = tools.iter().filter(|(id, _)| id.starts_with(&format!("tool-{band}-"))).map(|t| t.1.y).collect();
         if ys.iter().any(|y| (y - ys[0]).abs() > 0.5) {
@@ -611,7 +620,6 @@ fn windows_ring_faults((w, h, s): (f32, f32, f32), n: usize, out: &mut Vec<Strin
     let (cx, cy) = (w * s / 2.0, h * s / 2.0);
     for (i, r) in icons.iter().enumerate() {
         let d = ((r.x + r.w / 2.0 - cx).powi(2) + (r.y + r.h / 2.0 - cy).powi(2)).sqrt();
-
         let icon = r.w.max(r.h) / 2.0 - open_windows::BUTTON_PAD as f32 * s;
         if d - icon < rg.inner as f32 * s - 0.5 || d + icon > rg.outer as f32 * s + 0.5 {
             out.push(format!("{at}: icon {i} {r:?} leaves the ring between {} and {}", rg.inner as f32 * s, rg.outer as f32 * s));
@@ -620,7 +628,6 @@ fn windows_ring_faults((w, h, s): (f32, f32, f32), n: usize, out: &mut Vec<Strin
             out.push(format!("{at}: icon {i} {r:?} leaves the screen"));
         }
         for (j, o) in icons.iter().enumerate().skip(i + 1) {
-
             let (ox, oy) = (o.x + o.w / 2.0, o.y + o.h / 2.0);
             let (rx, ry) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
             let other = o.w.max(o.h) / 2.0 - open_windows::BUTTON_PAD as f32 * s;
@@ -640,7 +647,6 @@ fn the_windows_ring_fits_the_screen_at_every_size_and_scale() {
         }
     }
     assert!(out.is_empty(), "{} faults:\n{}", out.len(), out.join("\n"));
-
     let apps: Vec<usize> = (0..crate::common::favourites::MAX).collect();
     for (w, h, s) in SCREENS {
         let lay = layout::<usize>(&apps, &[], w as f64, h as f64);
@@ -658,7 +664,6 @@ fn the_windows_ring_draws_only_pairs_the_table_holds() {
         drawn::page("open");
         let _ = ring_open_with_at((1280.0, 800.0), 1.0, &LAPTOP_APPS, &LAPTOP_NAMES, 5, 1, &WINDOWS[..3]);
         let _ = ring_open_with_at((1280.0, 800.0), 1.0, &LAPTOP_APPS, &LAPTOP_NAMES, 5, 1, &WINDOWS[..10]);
-
         for pic in [Some(std::rc::Rc::new(made_up_window(640, 400, [70, 110, 190]))), None] {
             POINTED.with(|p| *p.borrow_mut() = Some((0, pic)));
             let _ = ring_open_with_at((1280.0, 800.0), 1.0, &LAPTOP_APPS, &LAPTOP_NAMES, 5, 1, &WINDOWS[..4]);
@@ -728,7 +733,8 @@ fn pointing_at_a_window_moves_no_icon_and_only_the_middle_has_the_trimmed_title(
     }
     let view = view_code();
     let before_tests = view;
-    assert_eq!(before_tests.matches("without_program(").count(), 1, "only the middle's title is trimmed");
+    assert_eq!(before_tests.matches("without_program(").count(), 2, "only the middle's and the window menu's titles are trimmed");
+    assert!(include_str!("window_ring.rs").contains("let page = open_windows::without_program(what, program);"), "the window menu trims below the program's name");
     assert!(before_tests.contains("name: open_windows::tab_words(&if title.is_empty() { program } else { title }, &used)"), "the icon's name is the whole title");
     assert!(before_tests.contains("let name = if title.is_empty() { program } else { format!(\"{program}, {title}\") };"), "the middle's name for a screen reader is the whole title");
 }
@@ -824,7 +830,6 @@ fn the_middle_gives_way_to_the_picture_only_while_one_is_pointed_at() {
         let (pointing, menu, power, quick) = (n & 1 != 0, n & 2 != 0, n & 4 != 0, n & 8 != 0);
         assert_eq!(shows(pointing, menu, power, quick), pointing && !menu && !power && !quick);
     }
-
     let view = view_code();
     let before_tests = view;
     assert!(before_tests.contains("let hiding = pointed.is_some();") && before_tests.contains("if !hiding {") && before_tests.contains("self.backdrop(hiding)"));
@@ -884,27 +889,21 @@ fn a_favourite_is_in_the_middle_ring_and_in_no_piece() {
     let kind = crate::common::apps::CATEGORIES[0];
     let mut all = vec![an_app("firefox.desktop", "Firefox", kind), an_app("org.example.Notes.desktop", "Notes", kind),
                        an_app("org.example.Fire.desktop", "Fire Maker", kind)];
-
     all.push(crate::common::favourites::path_entry(std::path::Path::new("/home/john/Fireworks"), None));
     all.push(crate::common::favourites::path_entry(std::path::Path::new("/home/john/notes.txt"), None));
     let favourites: Vec<String> = ["firefox.desktop", "/home/john/Fireworks", "/home/john/notes.txt"].map(String::from).to_vec();
     let first = vec![0usize, 3, 4];
     let in_pieces = |groups: &[(String, Vec<usize>)]| -> Vec<usize> { groups.iter().flat_map(|g| g.1.clone()).collect() };
-
     assert!(pieces_of(&all, &favourites, &first, false).is_empty());
-
     let mut shown = in_pieces(&pieces_of(&all, &favourites, &first, true));
     shown.sort();
     assert_eq!(shown, vec![1, 2]);
-
     let fewer: Vec<String> = favourites[1..].to_vec();
     let mut shown = in_pieces(&pieces_of(&all, &fewer, &[3, 4], true));
     shown.sort();
     assert_eq!(shown, vec![0, 1, 2]);
-
     let groups = pieces_of(&all, &["firefox-esr.desktop".to_string()], &[0], true);
     assert!(!in_pieces(&groups).contains(&0), "a favourite kept under another name is drawn twice");
-
     assert_eq!(found(&all, "fire"), vec![0, 3, 2]);
     assert_eq!(found(&all, "firew"), vec![3]);
     assert!(found(&all, "zzz").is_empty(), "nothing matches, and nothing is shown");
@@ -986,7 +985,6 @@ fn a_long_name_under_an_app_is_cut_at_its_end_only() {
         pix
     };
     let bare = painted("");
-
     let inked = |name: &'static str| {
         let with = painted(name);
         let columns: Vec<u32> = (0..across).filter(|&x| (0..80).any(|y| with.pixel(x, y) != bare.pixel(x, y))).collect();
@@ -995,7 +993,6 @@ fn a_long_name_under_an_app_is_cut_at_its_end_only() {
     for long in ["Example Terminal Emulator", "ImageMagick (color depth=q16)", "WWWWWWWWWWWWWW", "MMMMMMMMM"] {
         let (first, last) = inked(long);
         assert!(first >= 1 && last <= across - 2, "{long} is drawn from column {first} to {last} of a tile {across} across: cut at its start, or run off its end");
-
         assert!(last - first > across / 2, "{long} was cut to less than half the tile");
     }
     let (first, last) = inked("Text");
@@ -1013,7 +1010,8 @@ fn the_listening_rings_are_drawn_on_a_small_layer_of_their_own() {
         ui.paint(&mut pix.as_mut(), 1.0);
         pix
     };
-    let (rings, bare) = (paint(super::paint::listening_rings(std::time::Instant::now() - std::time::Duration::from_millis(500))), paint(crate::toolkit::widget::drawing((side as f32, side as f32), "", |_, _| {})));
+    crate::ring::PINNED.with(|p| p.set(Some(crate::common::test_clock::origin())));
+    let (rings, bare) = (paint(super::paint::listening_rings(crate::common::test_clock::before(std::time::Duration::from_millis(500)))), paint(crate::toolkit::widget::drawing((side as f32, side as f32), "", |_, _| {})));
     let mid = side / 2;
     let steady = mid + crate::ring::layout::CENTRE as u32 / 2 + 2;
     assert_ne!(rings.pixel(steady, mid), bare.pixel(steady, mid), "the steady ring is drawn");
@@ -1036,16 +1034,17 @@ fn the_listening_pulse_moves_with_no_rebuild_of_the_view() {
         }
     }
     let side = CENTRE as u32 + 40;
-    let mut h = Harness::new(Listening { since: Instant::now(), built: Cell::new(0) }, (side, side));
+    crate::ring::PINNED.with(|p| p.set(Some(crate::common::test_clock::origin())));
+    let mut h = Harness::new(Listening { since: crate::common::test_clock::origin(), built: Cell::new(0) }, (side, side));
     let first = h.picture(1.0);
     if !crate::common::graphics::moving() || crate::toolkit::motion::reduced() {
-        assert!(h.ui().next_wake(Instant::now()).is_none(), "with no movement the pulse stands still");
+        assert!(h.ui().next_wake(crate::common::test_clock::origin()).is_none(), "with no movement the pulse stands still");
         return;
     }
     let mut moved = false;
-    for _ in 0..40 {
-        std::thread::sleep(Duration::from_millis(50));
-        let now = Instant::now();
+    for turn in 1..=40 {
+        let now = crate::common::test_clock::origin() + Duration::from_millis(50) * turn;
+        crate::ring::PINNED.with(|p| p.set(Some(now)));
         assert!(h.ui().next_wake(now).is_some(), "the window wakes for the pulse");
         assert!(h.ui().only_turns(), "each frame paints the pulse alone, with no rebuild of the view");
         assert!(h.ui().tick(now), "each frame says the pulse moved");
@@ -1071,7 +1070,7 @@ fn a_disc_has_room_for_its_whole_float_shadow() {
 #[test]
 fn a_spoken_command_that_could_not_be_done_says_so() {
     assert_eq!(super::voice::failed_words(true), None);
-    assert_eq!(super::voice::failed_words(false), Some("That didn't work."));
+    assert_eq!(super::voice::failed_words(false), Some(crate::toolkit::t!("ring-voice-failed")));
 }
 
 #[test]
@@ -1093,7 +1092,6 @@ fn the_time_and_date_fit_in_every_language_day_and_text_size() {
     use crate::toolkit::lang::format::{date, Pattern};
     use crate::toolkit::theme::Theme;
     use crate::toolkit::ui::Ui;
-
     let days: Vec<i64> = (0..365).step_by(3).map(|d| 1_767_225_600 + d * 86_400).collect();
     for tag in crate::common::shipped_languages::tags() {
         crate::common::shipped_languages::in_language(&tag, || {
@@ -1168,7 +1166,117 @@ fn typing_a_search_moves_the_keyboard_to_the_best_match_and_enter_opens_it() {
     ui.set_view(tree(true, 1));
     ui.lay_at(200, 100);
     assert_eq!(ui.keyboard_on().as_deref(), Some("app-0"), "the keyboard ring moves to the best match");
-    assert_eq!(ui.input(&enter, std::time::Instant::now()).messages, [2u8], "Enter opens the match, not the open window");
+    assert_eq!(ui.input(&enter, crate::common::test_clock::origin()).messages, [2u8], "Enter opens the match, not the open window");
     let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/ring/view/app.rs")).unwrap();
     assert!(src.contains("first_match(node, Some(p.item) == best && self.searching(), self.typed_turn)"), "the results use it");
+}
+
+#[test]
+fn the_rings_middle_always_shows_the_time_and_date_whatever_else_it_holds() {
+    use crate::toolkit::theme::Theme;
+    use crate::toolkit::ui::Ui;
+    for (status, tray) in [(0, 0), (6, 0), (3, 2), (6, 4)] {
+        let (upper, shown, lower, foot) = tool_columns(status, tray);
+        let clock = time_and_date_drawn("14:32".into(), "Wed 14 Oct".into()).key("clock");
+        let mut ui = Ui::new(centre_of(upper, shown, clock, lower, foot), Theme::new(true, "#fbc711"));
+        ui.lay_at(CENTRE as u32, CENTRE as u32);
+        let at = ui.boxes().into_iter().find(|b| b.0.ends_with("clock")).map(|b| b.1).unwrap_or_else(|| panic!("no clock with {status} status buttons and {tray} tray icons"));
+        assert!(at.w > 60.0 && at.h > 12.0 && at.x >= 0.0 && at.y >= 0.0 && at.x + at.w <= CENTRE as f32 && at.y + at.h <= CENTRE as f32, "the clock is whole in the middle: {at:?}");
+        let mut pix = tiny_skia::Pixmap::new(CENTRE as u32, CENTRE as u32).unwrap();
+        ui.paint(&mut pix.as_mut(), 1.0);
+        let width = pix.width();
+        let first = pix.pixels()[(at.y as u32 * width + at.x as u32) as usize];
+        let ink = (at.y as u32..(at.y + at.h) as u32).flat_map(|y| (at.x as u32..(at.x + at.w) as u32).map(move |x| (x, y)))
+            .filter(|&(x, y)| pix.pixels()[(y * width + x) as usize] != first).count();
+        assert!(ink > 40, "the time and date are drawn: {ink} marks");
+    }
+    let code = view_code();
+    let centre = method(code, "pub(super) fn centre(&self)");
+    assert!(centre.contains("self.clock()") && centre.contains("centre_of(upper, status, clock, lower, foot)"), "the middle is built with the clock in it");
+}
+
+#[test]
+fn the_icon_on_a_job_button_is_always_white_or_dark_and_never_a_colour() {
+    use crate::ring::Job;
+    use crate::toolkit::theme::{contrast, Theme};
+    use crate::toolkit::ui::Ui;
+    use crate::toolkit::widget::Node;
+    let size = 40u32;
+    let mut accents = vec![crate::common::style::DEFAULT_ACCENT.to_string()];
+    accents.extend(["f34236", "e8207e", "9b26ae", "6639ab", "3d51b4", "2295f1", "03a8f3", "00bcd3", "019587", "4bae4f", "8ac248", "cbdc38",
+                    "ffea3a", "ffc006", "fe9700", "ff5721", "795649", "9e9d9e", "607c8b"].map(|h| format!("#{h}")));
+    let mut checked = 0;
+    for light in [false, true] {
+        for accent in &accents {
+            for job in [Job::Programs, Job::Computer, Job::Tools, Job::Tray] {
+                let seen = Rc::new(Cell::new(None));
+                let into = seen.clone();
+                let node: Node<()> = button("", "Test").size(size as f32).tinted(job.share()).face(move |_, _, ink, _| into.set(Some(ink)));
+                let mut ui = Ui::new(node, Theme::new(light, accent));
+                let mut pix = tiny_skia::Pixmap::new(size, size).unwrap();
+                ui.paint(&mut pix.as_mut(), 1.0);
+                let ink = seen.get().expect("the button's face was drawn in an ink");
+                assert!(ink.r == ink.g && ink.g == ink.b, "light {light}, {accent}, {job:?}: the icon is a colour: {ink:?}");
+                let back = pix.pixel(size / 2, 3).unwrap();
+                let back = Colour::rgb(back.red() as f32 / 255.0, back.green() as f32 / 255.0, back.blue() as f32 / 255.0);
+                assert!(contrast(ink, back) >= 4.5, "light {light}, {accent}, {job:?}: the icon does not stand out from its button");
+                checked += 1;
+            }
+        }
+    }
+    assert_eq!(checked, 2 * 20 * 4);
+}
+
+#[test]
+fn the_ring_is_never_in_the_photograph_of_the_screen() {
+    assert!(crate::ring::ring_gone() > crate::toolkit::theme::sheet().motion_time, "the photograph waits for the ring to have faded");
+    let magnify = crate::common::source::code(include_str!("../magnify.rs"));
+    let magnify = magnify.split("\n#[cfg(test)]\nmod tests {").next().unwrap();
+    assert_eq!(magnify.matches("capture::take(").count(), 1, "one place takes the photograph");
+    let waits = magnify.find("super::ring_gone()").expect("the magnifier waits for the ring to go");
+    assert!(waits < magnify.find("capture::take(").unwrap(), "and the photograph is taken only after that wait");
+    let launch = crate::common::source::code(include_str!("launch.rs"));
+    let start = &launch[..launch.find("magnify::start(").unwrap()];
+    assert!(start.trim_end().ends_with("self.close();"), "the ring is told to close just before the magnifier starts");
+}
+
+#[test]
+fn an_apps_highlight_is_an_edge_round_its_icon_never_a_tile_behind_it() {
+    use crate::toolkit::theme::Theme;
+    let (t, fonts, icons) = (Theme::new(false, "#2295f1"), crate::toolkit::text::Fonts::new(), crate::toolkit::icon::Icons::new());
+    let pen = crate::toolkit::widget::Pen { theme: &t, fonts: &fonts, icons: &icons, scale: 1.0 };
+    for (best, lit) in [(true, false), (false, true), (true, true)] {
+        let mut pix = tiny_skia::Pixmap::new(60, 80).unwrap();
+        paint_app(&mut pix.as_mut(), &pen, &[], "Gimp", 32, false, best, lit, Ink::Usual);
+        assert!(pix.pixels().iter().all(|p| p.alpha() == 0), "best {best}, lit {lit}: something was painted where there is no icon to edge");
+    }
+    let code = crate::common::source::code(include_str!("app_tile.rs"));
+    let paint = &code[code.find("pub(super) fn paint_app").unwrap()..];
+    let paint = &paint[..paint.find("\n}\n").unwrap()];
+    assert!(paint.contains("edge_round(pm, &alone, pen.theme.accent, edge)"), "the edge is the icon's own shape grown");
+    for tile in ["fill(", "fill_round(", "fill_rect", "draw_rect", "Rect {"] {
+        assert!(!paint.contains(tile), "a tile is drawn behind the icon: {tile}");
+    }
+}
+
+#[test]
+fn settings_for_a_page_that_lives_in_apps_opens_apps_there_not_settings_as_it_was() {
+    use super::settings_target;
+    assert_eq!(settings_target(Some("plugins")), ("store", vec!["--page", "your-plugins"]), "a bubble's Settings raised Settings on its last page");
+    for page in crate::settings::IN_APPS.iter().filter(|p| **p != "plugins") {
+        assert_eq!(settings_target(Some(page)), ("store", vec!["--page", *page]));
+    }
+    assert_eq!(settings_target(Some("datetime")), ("settings", vec!["--panel", "datetime"]));
+    assert_eq!(settings_target(Some("disks")), ("drives", vec![]));
+    assert_eq!(settings_target(None), ("settings", vec![]));
+}
+
+#[test]
+fn every_kind_of_context_menu_closes_on_a_click_outside_it_and_on_escape() {
+    let bar = crate::common::source::code(include_str!("bar.rs"));
+    let click = method(bar, "pub(in crate::ring) fn shade_click");
+    assert!(click.contains("self.menu.is_some() || self.beside.is_some() || self.win_menu.is_some()"), "a kind of menu is missing from the shade click");
+    assert!(click.contains("self.close_menu();") && click.contains("self.close_beside();") && click.contains("self.win_menu = None;"));
+    assert!(bar.contains("Pointer::Up(..) => msg(|f| f.shade_click())"), "the shade no longer takes the click");
+    assert!(view_code().contains("escape_ends(self.power, self.win_menu.is_some(), self.menu.is_some() || self.beside.is_some(),"), "Escape misses a kind of menu");
 }

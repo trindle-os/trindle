@@ -1,8 +1,4 @@
-//! Tells the person when one of Trindle's programs has crashed. Each crash
-//! leaves a line in the history kept by common::crash; a new line becomes a
-//! notification, and a click on it hands the crash to their assistant. How
-//! many lines have been told is kept beside the history, so a crash of the
-//! ring itself is told once the ring is back.
+//! Tells the person when one of Trindle's programs has crashed.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -22,9 +18,7 @@ const KEEP: usize = 40;
 #[derive(Debug, PartialEq)]
 pub enum Previous {
     Nothing,
-
     Mark(i64),
-
     Window(String, i64),
 }
 
@@ -95,7 +89,6 @@ pub fn watch(ctx: &Rc<Ctx>) {
             return;
         }
         look(&path);
-
         let Ok(mut watch) = Watch::new() else { return };
         if watch.folder(&folder).is_err() {
             return;
@@ -129,7 +122,6 @@ fn look(path: &Path) {
         if let Some((summary, handoff)) = told(&line) {
             notify::say_crash(&summary, t!("ring-crash-click"), handoff);
         }
-
         if !asked && crate::report::offered() {
             if let Some(program) = report_program(&line) {
                 asked = true;
@@ -195,6 +187,19 @@ mod tests {
         assert_eq!(previous(true, Some(100), newest(), 900), Previous::Window("trindle-compose".into(), 500));
         assert_eq!(previous(true, Some(500), newest(), 900), Previous::Nothing, "already offered");
         assert_eq!(previous(true, Some(100), None, 900), Previous::Nothing);
+    }
+
+    #[test]
+    fn crashes_of_apps_and_of_trindle_report_never_open_the_crash_window_at_the_rings_start() {
+        let list = r#"[{"pid":1,"exe":"/usr/bin/trindle-settings","time":1000000000},
+                       {"pid":2,"exe":"/usr/bin/gimp","time":9000000000},
+                       {"pid":3,"exe":"/home/john/.local/bin/trindle-made-up","time":9500000000}]"#;
+        let (_, program, at) = crate::report::probe::newest(list).unwrap();
+        assert_eq!(program, "trindle-settings", "an app's crash, or one of a program outside /usr, is never the newest");
+        assert_eq!(previous(true, Some(1), Some((program, at)), 99), Previous::Window("trindle-settings".into(), 1000));
+        let own = r#"[{"pid":4,"exe":"/usr/bin/trindle-report","time":9000000000}]"#;
+        let (_, program, at) = crate::report::probe::newest(own).unwrap();
+        assert_eq!(previous(true, Some(1), Some((program, at)), 99), Previous::Nothing, "the report window's own crash opens nothing");
     }
 
     #[test]

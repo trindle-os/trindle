@@ -4,7 +4,7 @@
 activity-title = Aktivitas
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = Tentang halaman ini
+activity-about-page = Tentang Aktivitas
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Coba lagi
@@ -13,7 +13,7 @@ activity-try-again = Coba lagi
 activity-cannot-read = Trindle tidak dapat memeriksa aktivitas komputer.
 
 # In place of the room when no program is running.
-activity-no-programs = Belum ada program yang berjalan.
+activity-no-programs = Tidak ada program yang berjalan
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Trindle tidak dapat menampilkan program sebelum bisa memeriksa aktivitas komputer.
@@ -34,14 +34,16 @@ activity-processor = Prosesor
 activity-room-spoken = Gelembung program berukuran menurut pemakaian memori
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = Ini menunjukkan apa yang sedang dikerjakan komputer Anda sekarang. Setiap program tampil sebagai gelembung di dalam lingkaran. Gelembung yang lebih besar berarti memori yang dipakai lebih banyak. Makin penuh lingkaran, makin banyak memori yang terpakai.
+activity-help-1 = Aktivitas menunjukkan apa yang sedang dikerjakan komputer sekarang. Setiap program tampil sebagai gelembung di dalam lingkaran. Gelembung yang lebih besar berarti memori yang dipakai lebih banyak. Makin penuh lingkaran, makin banyak memori yang terpakai.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = Gelembung program bersinar dan berdenyut saat program itu bekerja. Denyut yang lebih cepat dan terang berarti kerja lebih banyak. Warna sejuk berarti sedikit kerja, oranye berarti pemakaian berat, dan merah berarti pemakaian penuh. Setiap batang di sekeliling tepi menunjukkan satu thread, yaitu bagian prosesor yang menangani pekerjaan. Batang yang lebih panjang dan warna yang lebih hangat berarti kerja lebih banyak. Bila semua batang panjang dan merah, komputer bekerja sekeras mungkin. Gelembung paling terang menunjukkan program mana yang paling banyak bekerja.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-# SAFETY: needs a human review before it ships
-activity-help-3 = Klik gelembung, atau program di daftar, untuk melihat apa yang dikerjakannya dalam angka sederhana. Anda juga bisa menghentikan program yang sudah tidak menjawab. Tekan tombol berhenti dua kali dan Trindle meminta program itu menutup diri. Apa pun yang belum Anda simpan di dalamnya mungkin hilang. Dua gelembung abu-abu menampilkan semua yang lain. Trindle desktop adalah bagian yang menggambar layar, cincin, tab, dan gambar latar. Linux dan program lain adalah Linux sendiri dan program yang mengurus komputer.
+activity-help-3 = Klik gelembung, atau program di daftar, untuk melihat apa yang dikerjakannya dalam angka sederhana. Untuk menghentikan program yang tidak menanggapi, tekan tombol berhenti dua kali. Trindle lalu meminta program itu menutup diri, dan apa pun yang belum disimpan di dalamnya mungkin hilang. Dua gelembung abu-abu menampilkan semua yang lain. Trindle desktop adalah bagian yang menggambar layar, cincin, tab, dan gambar latar. Linux dan program lain adalah Linux sendiri dan program yang mengurus komputer.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Klik gelembung, atau program di daftar, untuk melihat apa yang dikerjakannya dalam angka sederhana. Untuk menghentikan program yang tidak menanggapi, tekan tombol berhenti dua kali. Trindle lalu meminta program itu menutup diri, dan apa pun yang belum disimpan di dalamnya mungkin hilang. Dua gelembung abu-abu menampilkan semua yang lain. Trindle desktop adalah bagian yang menggambar layar, Bilah, tab, dan gambar latar. Linux dan program lain adalah Linux sendiri dan program yang mengurus komputer.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle menghitung memori dengan cermat, dengan cara yang sama seperti alat semacam smem. Memori yang dipakai bersama oleh dua program dibagi di antara keduanya, dan memori yang dipindahkan ke berkas swap ikut dihitung, jadi tidak ada yang dihitung dua kali atau terlewat. Kartu di samping gambar menunjukkan seberapa penuh memori, prosesor, disk, dan berkas swap. Cincin hanya berubah oranye, lalu merah, saat hampir penuh.
@@ -56,16 +58,16 @@ activity-looking = Memeriksa…
 activity-unread = Trindle tidak dapat memeriksa komputer.
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = Komputer Anda bekerja sekeras mungkin: { $a } memakai { $threads }.
+activity-flat-out-one = Komputer bekerja sekeras mungkin: { $a } memakai { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = Komputer Anda bekerja sekeras mungkin: { $a } dan { $b } memakai { $threads }.
+activity-flat-out-two = Komputer bekerja sekeras mungkin: { $a } dan { $b } memakai { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Komputer Anda bekerja sekeras mungkin pada { $threads }. { $a } yang paling sibuk.
+activity-flat-out-busiest = Komputer bekerja sekeras mungkin pada { $threads }. { $a } yang paling sibuk.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = Komputer Anda bekerja sekeras mungkin pada { $threads }.
+activity-flat-out = Komputer bekerja sekeras mungkin pada { $threads }.
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = Memori hampir penuh. { $b } memakai paling banyak.
@@ -89,7 +91,7 @@ activity-doing-most = { $a } mengerjakan sebagian besar pekerjaan saat ini.
 activity-two-keeping-busy = { $a } dan { $b } membuat komputer sibuk.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } bekerja keras, tetapi komputer masih punya banyak sisa tenaga.
+activity-plenty-to-spare = { $a } memakai waktu prosesor terbanyak.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = Komputer tidak banyak bekerja, tetapi pemakaian memori naik. { $b } memakai paling banyak.
@@ -139,7 +141,7 @@ activity-effort-resting = Menganggur
 activity-effort-little = Bekerja sedikit
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = Bekerja penuh
+activity-effort-flat-out = Berjalan dengan kapasitas penuh
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Bekerja keras
@@ -195,7 +197,7 @@ activity-linux-itself = Linux sendiri
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Trindle sendiri
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Trindle desktop
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -227,12 +229,6 @@ activity-stop-again = Klik lagi untuk menghentikan { $title }
 # SAFETY: needs a human review before it ships
 activity-stop = Hentikan { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 bagian
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } bagian terpisah
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = Berjalan selama
 
@@ -240,16 +236,13 @@ activity-running-for = Berjalan selama
 activity-made-of = Bagian
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Belum dapat membaca ini.
+activity-ring-not-read = Belum dapat dibaca
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } terpakai. Trindle sendiri memakai { $ours }.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = Seberapa sibuk { $threads } dalam dua menit terakhir.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } terpakai dan { $free } kosong.
+activity-disk-sentence = { $used } terpakai dan { $free } kosong
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = dari { $amount }
@@ -261,20 +254,21 @@ activity-disk = Disk
 activity-swap-file = Berkas swap
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } terpakai.
+activity-swap-sentence = { $used } terpakai
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Suhu
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = Suhu prosesor
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = dari 100°C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = Komputer ini tidak punya berkas swap, jadi tidak ada yang dipindahkan keluar dari memori.
-
+activity-no-swap = Komputer tidak punya berkas swap, jadi tidak ada yang dipindahkan keluar dari memori.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } tidak menjawab, jadi Trindle memaksanya keluar
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+       *[other] { $n } bagian terpisah
+    }

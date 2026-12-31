@@ -18,8 +18,7 @@ pub fn wants_from(categories: &str, direct: &HashSet<String>, all: &HashSet<Stri
     want("network", links(direct, &["libcurl", "libssl", "libgnutls", "libsoup", "libnss3", "libwebkit"])
         || cat(&["Network", "WebBrowser", "Email", "Chat"]));
     want("sound", links(direct, &["libpulse", "libpipewire", "libasound", "libSDL2", "libopenal", "libgstreamer"])
-        || cat(&["AudioVideo", "Audio", "Video"]));
-    want("microphone", cat(&["Recorder", "Chat"]));
+        || cat(&["AudioVideo", "Audio", "Video", "Recorder", "Chat"]));
     want("files", cat(&["Office", "Graphics", "TextEditor", "AudioVideo", "Development", "FileManager", "Photography"])
         || (links(direct, &["libgtk-", "libQt"]) && !cat(&["Calculator", "Game"])));
     want("screen", cat(&["Accessibility"]) || (cat(&["Recorder"]) && cat(&["Video"])));
@@ -47,7 +46,7 @@ pub(super) fn debs_in(dir: &Path) -> Vec<PathBuf> {
     all
 }
 
-pub(super) fn candidate(name: &str) -> Option<String> {
+pub(crate) fn candidate(name: &str) -> Option<String> {
     let out = Command::new("apt-cache").args(["show", "--no-all-versions", "--", name])
         .stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout).into_owned();

@@ -1,6 +1,4 @@
-//! How big things are drawn on a screen: the scale the person last chose
-//! for it, kept where the login screen can read it before anyone has logged
-//! in, or else one worked out from the screen's real size.
+//! How big things are drawn on a screen.
 
 use std::fmt::Write as _;
 use std::io::{Read, Write};
@@ -8,46 +6,45 @@ use std::os::unix::fs::{MetadataExt, OpenOptionsExt};
 use std::path::Path;
 
 pub const FOLDER: &str = "/var/lib/trindle/login-scales";
-
+pub const LAST_PERSON: &str = "trindle-greeter-last-user";
 const TARGET_DPI: f64 = 125.0;
-
+const MM_PER_INCH: f64 = 25.4;
+const MADE_UP_SIZES: [(i32, i32); 4] = [(160, 90), (160, 100), (16, 9), (16, 10)];
+const MOST_DPI: f64 = 700.0;
 const STEPS: f64 = 4.0;
 pub const SMALLEST: f64 = 1.0;
 pub const LARGEST: f64 = 3.0;
-
 pub const LOGIN_ROOM: f64 = 600.0;
-
 const MOST: usize = 16;
-
 const MOST_BYTES: u64 = 4096;
-
 const LONGEST: usize = 64;
-
 pub const ORDINARY_UIDS: std::ops::Range<u32> = 1000..60000;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Screen {
-
     pub connector: String,
     pub make: String,
     pub model: String,
     pub serial: String,
-
     pub pixels: (i32, i32),
-
     pub millimetres: (i32, i32),
 }
 
-impl Screen {
+pub fn built_in_connector(name: &str) -> bool {
+    ["eDP", "LVDS", "DSI"].iter().any(|p| name.starts_with(p))
+}
 
+impl Screen {
     pub fn built_in(&self) -> bool {
-        ["eDP", "LVDS", "DSI"].iter().any(|p| self.connector.starts_with(p))
+        built_in_connector(&self.connector)
     }
 
     pub fn worked_out(&self) -> f64 {
-        let (across, mm) = (self.pixels.0 as f64, self.millimetres.0 as f64);
-        let scale = if mm >= 100.0 && across > 0.0 {
-            (across / (mm / 25.4) / TARGET_DPI * STEPS).round() / STEPS
+        let across = self.pixels.0 as f64;
+        let dpi = across / (self.millimetres.0 as f64 / MM_PER_INCH);
+        let real = self.millimetres.0 > 0 && across > 0.0 && dpi <= MOST_DPI && !MADE_UP_SIZES.contains(&self.millimetres);
+        let scale = if real {
+            (dpi / TARGET_DPI * STEPS).round() / STEPS
         } else if self.built_in() {
             1.25
         } else {
@@ -65,8 +62,32 @@ fn clean(text: &str) -> String {
     text.chars().map(|c| if c.is_control() { ' ' } else { c }).take(LONGEST).collect::<String>().trim().to_string()
 }
 
+pub struct Order {
+    last: Option<u32>,
+    now: i64,
+}
+
+impl Order {
+    pub fn now() -> Order {
+        let name = super::files::read_within(&super::files::cache_home().join(LAST_PERSON), LONGEST as u64);
+        let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+        Order { last: name.ok().and_then(|n| super::files::uid_of(n.trim())), now: since.map_or(0, |d| d.as_secs() as i64) }
+    }
+
+    #[cfg(test)]
+    pub fn written() -> Order {
+        Order { last: None, now: i64::MAX }
+    }
+
+    fn sorted<T>(&self, mut files: Vec<(u32, i64, T)>) -> Vec<T> {
+        files.retain(|(uid, when, _)| Some(*uid) == self.last || *when <= self.now);
+        files.sort_by_key(|(uid, when, _)| std::cmp::Reverse((Some(*uid) == self.last, *when)));
+        files.into_iter().map(|(_, _, kept)| kept).collect()
+    }
+}
+
 pub fn for_login(screen: &Screen) -> f64 {
-    let wanted = remembered(Path::new(FOLDER), screen).unwrap_or_else(|| screen.worked_out());
+    let wanted = remembered(Path::new(FOLDER), screen, &Order::now()).unwrap_or_else(|| screen.worked_out());
     fit(wanted, screen.pixels.1)
 }
 
@@ -99,14 +120,9 @@ fn write_out(kept: &[Kept]) -> String {
     })
 }
 
-fn remembered(folder: &Path, screen: &Screen) -> Option<f64> {
+fn remembered(folder: &Path, screen: &Screen, order: &Order) -> Option<f64> {
     let names = screen.names();
-    let mut files: Vec<(i64, Vec<Kept>)> = std::fs::read_dir(folder).ok()?
-        .filter_map(|e| e.ok())
-        .filter_map(|e| read_trusted(&e.path()))
-        .collect();
-    files.sort_by_key(|(when, _)| std::cmp::Reverse(*when));
-    let kept = files.into_iter().find_map(|(_, all)| all.into_iter().find(|k| k.names == names))?;
+    let kept = login_files(folder, MOST_BYTES, order).iter().find_map(|text| parse(text).into_iter().find(|k| k.names == names))?;
     let scale = if screen.pixels.0 > 0 && screen.pixels.0 != kept.across {
         kept.scale * screen.pixels.0 as f64 / kept.across as f64
     } else {
@@ -115,11 +131,7 @@ fn remembered(folder: &Path, screen: &Screen) -> Option<f64> {
     Some(scale.clamp(SMALLEST, LARGEST))
 }
 
-fn read_trusted(path: &Path) -> Option<(i64, Vec<Kept>)> {
-    read_login_file(path, MOST_BYTES).map(|(when, text)| (when, parse(&text)))
-}
-
-pub fn read_login_file(path: &Path, most: u64) -> Option<(i64, String)> {
+fn read_login_file(path: &Path, most: u64) -> Option<(u32, i64, String)> {
     let uid: u32 = path.file_name()?.to_str()?.parse().ok().filter(|u| ORDINARY_UIDS.contains(u))?;
     let file = std::fs::OpenOptions::new().read(true)
         .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(path).ok()?;
@@ -129,14 +141,12 @@ pub fn read_login_file(path: &Path, most: u64) -> Option<(i64, String)> {
     }
     let mut text = String::new();
     file.take(most).read_to_string(&mut text).ok()?;
-    Some((meta.mtime(), text))
+    Some((uid, meta.mtime(), text))
 }
 
-pub fn login_files(folder: &Path, most: u64) -> Vec<(i64, String)> {
+pub fn login_files(folder: &Path, most: u64, order: &Order) -> Vec<String> {
     let Ok(dir) = std::fs::read_dir(folder) else { return Vec::new() };
-    let mut files: Vec<(i64, String)> = dir.filter_map(|e| e.ok()).filter_map(|e| read_login_file(&e.path(), most)).collect();
-    files.sort_by_key(|(when, _)| std::cmp::Reverse(*when));
-    files
+    order.sorted(dir.filter_map(|e| e.ok()).filter_map(|e| read_login_file(&e.path(), most)).collect())
 }
 
 pub fn remember(screens: &[(Screen, f64)]) {
@@ -150,15 +160,15 @@ fn remember_in(folder: &Path, screens: &[(Screen, f64)]) -> std::io::Result<()> 
         return Ok(());
     }
     // SAFETY: asks the kernel for this process's own user id. It reads
-
+    // nothing and cannot fail.
     let me = unsafe { libc::getuid() };
     let path = folder.join(me.to_string());
     let mut kept: Vec<Kept> = screens.iter()
         .filter(|(s, _)| s.pixels.0 > 0)
         .map(|(s, scale)| Kept { names: s.names(), across: s.pixels.0, scale: scale.clamp(SMALLEST, LARGEST) })
         .collect();
-    if let Some((_, before)) = read_trusted(&path) {
-        for k in before {
+    if let Some((_, _, before)) = read_login_file(&path, MOST_BYTES) {
+        for k in parse(&before) {
             if !kept.iter().any(|n| n.names == k.names) {
                 kept.push(k);
             }
@@ -173,10 +183,10 @@ pub fn write_login_file(folder: &Path, text: &str, most: u64) -> std::io::Result
         return Ok(());
     }
     // SAFETY: asks the kernel for this process's own user id. It reads
-
+    // nothing and cannot fail.
     let me = unsafe { libc::getuid() };
     let path = folder.join(me.to_string());
-    if read_login_file(&path, most).is_some_and(|(_, before)| before == text) {
+    if read_login_file(&path, most).is_some_and(|(_, _, before)| before == text) {
         let now = std::fs::FileTimes::new().set_modified(std::time::SystemTime::now());
         return std::fs::File::options().write(true).custom_flags(libc::O_NOFOLLOW).open(&path)?.set_times(now);
     }
@@ -195,23 +205,67 @@ mod tests {
     use super::*;
     use std::path::PathBuf;
 
+    fn remembered(folder: &Path, screen: &Screen) -> Option<f64> {
+        super::remembered(folder, screen, &Order::written())
+    }
+
+    #[test]
+    fn the_login_screen_goes_by_who_logged_in_last_and_never_by_a_date_to_come() {
+        let files = || vec![(1000, 50, "first"), (1001, 90, "second"), (1002, 999, "to come")];
+        assert_eq!(Order { last: Some(1000), now: 100 }.sorted(files()), ["first", "second"]);
+        assert_eq!(Order { last: None, now: 100 }.sorted(files()), ["second", "first"]);
+        assert_eq!(Order { last: Some(1001), now: 60 }.sorted(files()), ["second", "first"]);
+        assert_eq!(Order { last: Some(4000), now: 100 }.sorted(files()), ["second", "first"], "who logged in last has no file");
+    }
+
     fn screen(connector: &str, pixels: (i32, i32), millimetres: (i32, i32)) -> Screen {
         Screen { connector: connector.into(), make: "BOE".into(), model: "NE135A1M-NY1".into(), serial: "".into(), pixels, millimetres }
     }
 
     #[test]
     fn worked_out_from_the_screens_size() {
-
         assert_eq!(screen("eDP-1", (2256, 1504), (285, 190)).worked_out(), 1.5);
-
         assert_eq!(screen("HDMI-A-1", (1920, 1080), (698, 393)).worked_out(), 1.0);
         assert_eq!(screen("eDP-1", (1920, 1080), (310, 174)).worked_out(), 1.25);
         assert_eq!(screen("DP-1", (3840, 2160), (597, 336)).worked_out(), 1.25);
-
         assert_eq!(screen("eDP-1", (1920, 1080), (0, 0)).worked_out(), 1.25);
         assert_eq!(screen("HDMI-A-1", (1920, 1080), (0, 0)).worked_out(), 1.0);
+        assert_eq!(screen("DSI-1", (1440, 3200), (69, 153)).worked_out(), 3.0);
+    }
 
-        assert_eq!(screen("DSI-1", (3840, 2400), (120, 75)).worked_out(), 3.0);
+    #[test]
+    fn real_panels_keep_their_scale() {
+        assert_eq!(screen("eDP-1", (1920, 1080), (294, 165)).worked_out(), 1.25);
+        assert_eq!(screen("eDP-1", (3840, 2160), (294, 165)).worked_out(), 2.75);
+        assert_eq!(screen("eDP-1", (2880, 1800), (302, 189)).worked_out(), 2.0);
+        assert_eq!(screen("DP-1", (3840, 2160), (597, 336)).worked_out(), 1.25);
+        assert_eq!(screen("eDP-1", (3840, 2400), (290, 181)).worked_out(), 2.75);
+        assert_eq!(screen("DSI-1", (1080, 2340), (68, 148)).worked_out(), 3.0);
+    }
+
+    #[test]
+    fn a_scale_worked_out_is_never_under_one_and_always_to_the_nearest_quarter() {
+        for connector in ["eDP-1", "HDMI-A-1"] {
+            for across in [0, 1, 640, 1366, 1920, 2256, 2880, 3840, 7680] {
+                for mm in (0..900).step_by(7).chain([-5, 1, 16, 160]) {
+                    let scale = screen(connector, (across, across * 9 / 16), (mm, mm / 2)).worked_out();
+                    assert!(scale >= 1.0, "{scale} for {across} across on {mm} mm");
+                    assert_eq!(scale * 4.0, (scale * 4.0).round(), "{scale} is not a quarter step ({across} on {mm} mm)");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn made_up_sizes_give_one() {
+        for mm in [(160, 90), (160, 100), (16, 9), (16, 10)] {
+            assert_eq!(screen("HDMI-A-1", (1920, 1080), mm).worked_out(), 1.0, "{mm:?}");
+            assert_eq!(screen("HDMI-A-1", (3840, 2160), mm).worked_out(), 1.0, "{mm:?}");
+        }
+        assert_eq!(screen("eDP-1", (1920, 1080), (160, 90)).worked_out(), 1.25);
+        assert_eq!(screen("HDMI-A-1", (1920, 1080), (50, 28)).worked_out(), 1.0);
+        assert_eq!(screen("HDMI-A-1", (1920, 1080), (70, 40)).worked_out(), 3.0);
+        assert_eq!(screen("HDMI-A-1", (1920, 1080), (68, 38)).worked_out(), 1.0);
     }
 
     #[test]
@@ -249,7 +303,6 @@ mod tests {
         remember_in(&d, &[(laptop.clone(), 1.75)]).unwrap();
         assert_eq!(remembered(&d, &laptop), Some(1.75));
         assert_eq!(remembered(&d, &other), None);
-
         let smaller = Screen { pixels: (1128, 752), ..laptop.clone() };
         assert_eq!(remembered(&d, &smaller), Some(1.0));
         let _ = std::fs::remove_dir_all(&d);
@@ -275,12 +328,10 @@ mod tests {
         let d = scratch("trust");
         let laptop = screen("eDP-1", (2256, 1504), (285, 190));
         let line = "BOE\tNE135A1M-NY1\t\t2256\t2.5\n";
-
         std::fs::write(d.join("4242"), line).unwrap();
         std::fs::write(d.join("notes"), line).unwrap();
         std::os::unix::fs::symlink(d.join("4242"), d.join("999999")).unwrap();
         assert_eq!(remembered(&d, &laptop), None);
-
         assert_eq!(parse("a\tb\n\tx\ty\t0\t2\nm\tn\ts\t100\tNaN\nm\tn\ts\t100\t7\n"),
                    vec![Kept { names: ["m".into(), "n".into(), "s".into()], across: 100, scale: 3.0 }]);
         let _ = std::fs::remove_dir_all(&d);

@@ -1,0 +1,16 @@
+# In force from the start until Trindle's own rules (src/common/firewall.rs) take this table's place, and left in
+# force if they cannot: nothing from other computers gets in, and whatever this computer asks for still works.
+table inet trindle {}
+delete table inet trindle
+table inet trindle {
+	chain input {
+		type filter hook input priority filter; policy drop;
+		ct state established,related accept
+		ct state invalid drop
+		iif lo accept
+		meta l4proto ipv6-icmp accept
+		icmp type { echo-request, destination-unreachable, time-exceeded, parameter-problem } accept
+		udp sport 67 udp dport 68 accept
+		ip6 saddr { fe80::/10, fc00::/7 } udp dport 546 accept
+	}
+}

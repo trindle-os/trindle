@@ -2,18 +2,16 @@
 # machine translated (Urdu), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = اسے رکھنے کے لیے پن کریں
+ring-quick-pin = رکھنے کے لیے پن کریں
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = پن ہٹائیں
 
-# SAFETY: needs a human review before it ships
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-ring-quick-forget-one = اسے بھلا دیں
+ring-quick-forget-one = چیز ہٹائیں
 
-# SAFETY: needs a human review before it ships
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-ring-quick-forget-all = پن کی ہوئی چیزوں کے سوا سب کچھ صاف کریں
+ring-quick-forget-all = پن کی ہوئی کے سوا سب ہٹائیں
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = اسپیکر
@@ -58,7 +56,7 @@ ring-quick-more-settings = ترتیبات میں مزید
 ring-quick-brightness-slider = اسکرین کی روشنی
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = آواز دوبارہ چالو کریں
+ring-quick-sound-on = آواز چالو کریں
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = خاموش کریں
@@ -67,7 +65,7 @@ ring-quick-mute = خاموش کریں
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth بند ہے۔
+ring-quick-bt-off = Bluetooth بند ہے
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = تلاش جاری ہے… آلے کو جوڑنے کے موڈ میں رکھیں۔
@@ -94,58 +92,35 @@ ring-quick-bt-connecting = { $name } جڑ رہا ہے…
 ring-quick-bt-disconnecting = { $name } منقطع ہو رہا ہے…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = یہ نہیں ہو سکا۔ کیا وہ چالو اور قریب ہے؟
+ring-quick-bt-failed = جڑ نہیں سکا۔ دیکھیں کہ آلہ چالو اور قریب ہے۔
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
 # SAFETY: needs a human review before it ships
-ring-quick-bt-codes = جوڑ نہیں بنا۔ کوڈ قبول نہیں ہوئے۔
+ring-quick-bt-codes = جوڑ نہیں بن سکا۔ کوڈ مماثل نہیں تھے۔
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = جوڑا نہیں بنا۔ کیا وہ جوڑنے کے موڈ میں اور قریب ہے؟
+ring-quick-bt-not-paired = جوڑا نہیں بنا۔ دیکھیں کہ آلہ جوڑنے کے موڈ میں اور قریب ہے۔
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = جوڑا بن گیا، مگر کنکشن نہیں ہوا۔ کچھ دیر بعد دوبارہ کوشش کریں۔
+ring-quick-bt-paired-not-connected = جوڑا بن گیا، مگر جڑ نہیں سکا۔ کچھ دیر بعد دوبارہ کوشش کریں۔
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device wants a PIN typed.
-ring-quick-bt-ask-pin = اس آلے کا PIN لکھیں۔ یہ اکثر آلے کی ہدایات میں مل جاتا ہے، یا 0000 آزمائیں۔
 
-# SAFETY: needs a human review before it ships
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-ring-quick-bt-ask-pair = جوڑا بنائیں
 
 # SAFETY: needs a human review before it ships
 # Button in the ring that gives up a question about pairing or joining.
 ring-quick-cancel = منسوخ کریں
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = یہ آلے پر لکھیں، پھر اس پر Enter دبائیں۔
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = کیا آلہ بھی یہی نمبر دکھا رہا ہے؟
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that agrees the two numbers match.
-ring-quick-bt-matches = ہاں، ملتا ہے
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that says no to a question about pairing.
-ring-quick-no = نہیں
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device asks to pair.
-ring-quick-bt-pair-this = کیا اس آلے کے ساتھ جوڑا بنانا ہے؟
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi بند ہے۔
+ring-quick-wifi-off = Wi-Fi بند ہے
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = نیٹ ورک تلاش کیے جا رہے ہیں…
@@ -168,32 +143,33 @@ ring-quick-wifi-join = شامل ہوں
 ring-quick-wifi-joining = { $ssid } میں شامل ہوا جا رہا ہے…
 
 # SAFETY: needs a human review before it ships
-# Question text in the ring when the Wi-Fi password was not accepted.
-ring-quick-wifi-wrong-password = یہ پاس ورڈ کام نہیں آیا۔
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = شامل نہیں ہو سکا۔
+ring-quick-wifi-failed = شامل نہیں ہو سکا۔ دوبارہ کوشش کریں۔
+ring-quick-wifi-timed-out = وقت ختم ہو گیا۔
+ring-quick-wifi-refused = راؤٹر نے مسترد کر دیا۔
+ring-quick-wifi-weak = سگنل بہت کمزور ہے۔
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = اس کمپیوٹر میں بیٹری نہیں ہے۔
+ring-quick-battery-none = بیٹری نہیں
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = اس اسکرین کی روشنی یہاں سے بدلی نہیں جا سکتی
+ring-quick-brightness-fixed = روشنی حلقے سے بدلی نہیں جا سکتی
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = ابھی کچھ کاپی نہیں ہوا۔
+ring-quick-clip-empty = کچھ کاپی نہیں ہوا
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = ایک تصویر
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = اسے دوبارہ کاپی کریں
+ring-quick-clip-again = دوبارہ کاپی کریں
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = چھانٹیں
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = ابھی کوئی اطلاع نہیں۔
+ring-quick-notes-empty = کوئی اطلاع نہیں
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = تمام اطلاعات پر واپس
@@ -202,7 +178,7 @@ ring-quick-notes-back = تمام اطلاعات پر واپس
 ring-quick-copied = کاپی ہو گیا
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = اپنے معاون کے لیے کاپی کریں
+ring-quick-copy-assistant = معاون کے لیے کاپی کریں
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = چارج ہو رہی ہے: تقریباً { $time } میں بھر جائے گی
@@ -267,4 +243,4 @@ ring-quick-title-tray = ٹرے آئیکن
 ring-quick-title-shortcuts = شارٹ کٹ
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = منقطع نہیں ہو سکا۔
+ring-quick-wifi-leave-failed = منقطع نہیں ہو سکا۔ دوبارہ کوشش کریں۔

@@ -1,4 +1,4 @@
-# The ring's own words (src/ring): the circle opened from the top of the screen, its pages, the notification circles, the tray and the small notices.
+# The ring's own words (src/ring): the circle opened from the top of the screen, its pages, the notifications, the tray and the small notices.
 # Keys are ring-<page>-<thing>. Words shared by several pages are ring-<word>.
 
 ## Words shared by the ring's pages
@@ -11,6 +11,12 @@ ring-open = Open
 ring-plugin-not-open = Nothing open to close
 # Name of the line or button that opens Settings from the ring (plugin menus, the ring's own tools).
 ring-settings = Settings
+# Line of a plugin's tray icon menu that shows its floating button again after it was closed.
+ring-float-show = Show button
+# Button of the small window a plugin's menu line opens to ask for words: runs the line with the words typed.
+ring-float-ask-save = Save
+# Button of the same window: shuts it and runs nothing.
+ring-float-ask-cancel = Cancel
 
 ## Command line (src/ring/mod.rs)
 
@@ -23,15 +29,24 @@ ring-cli-options = Options:
 # Help for the ring's --say option, printed in a terminal.
 ring-cli-say = Run a voice command from text without using a microphone
 # Help for the ring's --background option, printed in a terminal.
-ring-cli-background = Start out of sight, so the ring opens instantly the first time
+ring-cli-background = Start hidden, so the first opening is instant
 # Help for the ring's --show-desktop option, printed in a terminal.
-ring-cli-show-desktop = Hide every window to show the desktop, or bring them back (the Super and D keys do this)
+ring-cli-show-desktop = Hide every window to show the desktop, or bring them back (Super+D)
 # Help for the ring's --listen option, printed in a terminal.
 ring-cli-listen = Open the ring already listening for a voice command, as a keyboard shortcut does
+# Help for the ring's --listen option, printed in a terminal.
+# Shown instead of ring-cli-listen when the desktop has the bar.
+ring-cli-listen-bar = Open the bar's menu already listening for a voice command, as a keyboard shortcut does
 # Help for the ring's --all option, printed in a terminal.
 ring-cli-all = Open the ring with every app shown around it
+# Help for the ring's --all option, printed in a terminal.
+# Shown instead of ring-cli-all when the desktop has the bar.
+ring-cli-all-bar = Open the bar's menu with every app shown
 # Help for the ring's --power option, printed in a terminal.
 ring-cli-power = Open the ring's power options: log out, restart and shut down
+# Help for the ring's --power option, printed in a terminal.
+# Shown instead of ring-cli-power when the desktop has the bar.
+ring-cli-power-bar = Open the bar's power choices: log out, restart and shut down
 # Help for the ring's --favourites option, printed in a terminal.
 ring-cli-favourites = Open the favourites page in Settings
 # Help for the ring's --restyle option, printed in a terminal.
@@ -39,13 +54,19 @@ ring-cli-restyle = Apply a new look from Settings straight away (light or dark, 
 # Help for the ring's --corners option, printed in a terminal.
 ring-cli-corners = Set up the touch spots in the top corners again
 # Help for the ring's --notes option, printed in a terminal.
-ring-cli-notes = Move keyboard control to the notification circles on the screen (the Super and N keys do this)
+ring-cli-notes = Move keyboard control to the notifications on the screen (Super+N)
+# Help for the ring's --float option, printed in a terminal.
+ring-cli-float = Move keyboard control to a plugin's floating button, then the next (Super+B)
 # Help for the option that opens the shortcut list, or closes it when it is showing.
-ring-cli-shortcuts = Show a list of every keyboard shortcut, or hide the list (Super and K, unless you change it in Settings)
+ring-cli-shortcuts = Show or hide the list of keyboard shortcuts (Super and K, unless changed in Settings)
+# Help for the option that moves the keyboard onto the bar.
+ring-cli-bar = Move keyboard control to the bar, when it is in use (Super+T)
 # Error printed in a terminal when the ring is given an option it does not know.
 ring-cli-unknown = unknown option { $option }
 # Error printed in a terminal when --say is given no words.
 ring-cli-missing-say = missing argument for --say
+# Error printed in a terminal when --say or --listen is run other than by a keyboard shortcut.
+ring-cli-key-only = --say and --listen work only from a keyboard shortcut
 
 ## The ring itself (src/ring/view/)
 
@@ -56,9 +77,12 @@ ring-uninstalling = Uninstalling
 # Line that replaces the uninstall button once the app is removed.
 ring-uninstalled = Uninstalled
 # Tip on the app menu's red button when removing the app did not work.
-ring-uninstall-failed = Couldn't remove it.
+ring-uninstall-failed = Couldn't uninstall it.
 # Tip of the round button on the menu of an app put there by hand: it only leaves the ring.
 ring-take-off = Remove from ring
+# Tip of the round button on the menu of an app put there by hand: it only leaves the ring.
+# Shown instead of ring-take-off when the desktop has the bar.
+ring-take-off-bar = Remove from bar
 # Line that replaces that button while the app is being taken off the ring.
 ring-taking-off = Removing
 # Line that replaces that button once the app is off the ring.
@@ -80,25 +104,28 @@ ring-tool-magnifier = Magnifier
 # Name of the ring's round button that picks a colour from the screen.
 ring-tool-eye-dropper = Eye dropper
 # Name of the ring's round button that opens the report a problem window.
-ring-tool-report = Report a problem
+ring-tool-report = Report a problem or give feedback
 # Line in the ring when the item that was pressed is not there any more.
-ring-gone = That is no longer there.
+ring-gone = That is no longer available.
 # Line in the ring when nothing could open the item that was pressed.
 ring-could-not-open = Trindle can't open that.
 # Shorter name of the Sound and video piece of All apps, for when the full name does not fit along it.
 ring-category-media-short = Sound
 # Line in the ring when a spoken command, such as turning the sound down, did not work.
-ring-voice-failed = That didn't work.
+ring-voice-failed = Couldn't run that command.
 # Line in the ring while it listens to a spoken command.
-ring-listening = Listening… Speak your command. Listening stops when you stop talking
+ring-listening = Listening… Say a command.
 # Line in the ring while it works out what was said.
-ring-working-out = Working it out…
+ring-working-out = Processing…
 # Answer to the spoken command to close windows when none are open.
 ring-nothing-to-close = Nothing to close
 # Answer to the spoken question what the time is: the time as 24 hour clock, then the weekday, day and month.
 ring-voice-time = It is { $time } on { $date }
 # Answer to the spoken command to change brightness when the screen has no brightness control.
-ring-brightness-fixed = This screen's brightness can't be changed from here
+ring-brightness-fixed = Brightness can't be changed from the ring
+# Answer to the spoken command to change brightness when the screen has no brightness control.
+# Shown instead of ring-brightness-fixed when the desktop has the bar.
+ring-brightness-fixed-bar = Brightness can't be changed from the bar
 # Answer to the spoken command for the on-screen keyboard when it is not installed.
 ring-keyboard-missing = The on-screen keyboard isn't installed
 # Screen reader name of the ring of open windows.
@@ -111,10 +138,19 @@ ring-window-minimise = Minimise
 ring-window-restore-size = Restore size
 # Tip of the button on a window's menu that maximises it.
 ring-window-maximise = Maximise
+# Tip of the button on a window's menu that moves the window to another desktop; { $n } is that desktop's number.
+ring-window-move-desktop = Move to desktop { $n }
+# Tip of the marked button on a window's menu for the desktop the window is on; { $n } is its number.
+ring-window-on-desktop = On desktop { $n }
+# Tip of the ring's desktops button; { $n } is the desktop showing and { $count } how many there are.
+ring-desktops = Desktop { $n } of { $count }
+# Tip of a button in the ring's card of desktops that goes to that desktop; { $n } is its number.
+ring-desktop-go = Go to desktop { $n }
 # Tip of the button on a window's menu that stops a program that does not answer.
 ring-window-force-close = Force close
 # Name and screen reader name of the button in the ring that shows every app.
 ring-all-apps = All apps
+ring-bar-letters = Apps by first letter
 # Name of the ring's round button that opens the power page.
 ring-power = Power
 # Screen reader description of the ring's power button.
@@ -133,6 +169,9 @@ ring-close-window =
     }
 # Tip of the star on the menu of a folder or file pinned to the ring: takes it off the ring.
 ring-star-unpin = Unpin from the ring
+# Tip of the star on the menu of a folder or file pinned to the ring: takes it off the ring.
+# Shown instead of ring-star-unpin when the desktop has the bar.
+ring-star-unpin-bar = Unpin from the bar
 # Tip of the star on the menu of a favourite app: removes it from the favourites.
 ring-star-remove = Remove from favourites
 # Tip of the star on the menu of an app: adds it to the favourites.
@@ -142,11 +181,9 @@ ring-startup-add = Start at login
 
 ring-startup-remove = Stop starting at login
 # Screen reader name of the red button that shows why an uninstall failed.
-ring-not-done = Why not?
-# Note on an app's menu when the middle of the ring has no room for another favourite; the number is how many it holds.
-ring-middle-full =
-    The middle holds { $n }.
-    Remove one to make room.
+ring-not-done = Show reason
+# Note on an app's menu when the middle of the ring already holds the most favourites; the number is how many it holds.
+ring-middle-full = Maximum of { $n } favourites reached
 # Choice on the ring's power page: lock the screen.
 ring-power-lock = Lock
 # Choice on the ring's power page: start the screensaver.
@@ -164,16 +201,60 @@ ring-power-shut-down = Shut down
 
 # Said under the ring when sleep, log out, restart or shut down is pressed while Trindle is being installed.
 ring-power-installing = Trindle is being installed. Wait until it has finished.
-# Grey line in the middle of the ring when there are no favourites.
-ring-empty-hint = Click All apps, then right-click any app to keep it here
 # Line in the ring when a spoken or typed power choice needs a click to confirm.
 ring-power-only-click = Click to confirm.
 # Line in the ring when something other than the person tried to shut the computer down.
-ring-power-only-own = Only you can shut this computer down.
+ring-power-only-own = Shut down with the computer's own mouse or keyboard.
 # Line in the ring when the power page closed because a program pressed a key.
 ring-power-closed = The power page closed because a program sent a key press.
 
-# Notice from the new ring after the parts were restarted from the keyboard.
-ring-restarted = Restarted
-# Under the notice above.
-ring-restarted-why = The ring and its helper parts have restarted.
+# Screen reader name of the bar.
+ring-bar = Bar
+
+# Choice on the right click of a tool in the bar's tools list: take it out of the list.
+ring-bar-hide = Hide
+# Tip and screen reader name of the bar button with a spanner, which opens the list of tools; also the list's name.
+ring-bar-tools = Tools
+# Choice on the right click of a hidden tool in the bar's tools list: list it again.
+ring-bar-unhide = Unhide
+# Tip of the eye at the top of the bar's tools list, which shows the hidden tools too, greyed; and while they show.
+ring-bar-eye-on = Show hidden
+ring-bar-eye-off = Hide hidden
+# Said by the screen reader after the name of a hidden tool in the bar's tools list.
+ring-bar-hidden-said = hidden
+
+# Tip and screen reader name of the bar button with a star and a list, which opens the list of every favourite; also the list's name.
+ring-bar-favourites = Favourites
+# Tip of the button at the head of a favourite's menu with the bar: keep it on the bar as an icon, or take it off (it stays a favourite).
+ring-bar-keep = Keep on bar
+ring-bar-take-off = Take off bar
+# Said by the screen reader after the name of a favourite kept on the bar, in the favourites list.
+ring-bar-kept-said = kept on bar
+
+# Red line above the bar when a tool was hidden or put back but the choice could not be saved, so the strip is as it was.
+ring-bar-tools-not-kept = Not saved. The bar is unchanged.
+
+# Choice on the menu of a tray icon the bar does not show: put it back on the bar.
+ring-bar-add = Unhide
+
+# Said by the screen reader after a window's title on the bar, parted by commas: the window is in front, put away, or asking to be looked at.
+ring-bar-window-front = in front
+ring-bar-window-minimised = minimised
+ring-bar-window-attention = needs attention
+
+# Tip of the button at the end of the bar's windows when they do not all fit; it opens the rest.
+ring-bar-more-windows =
+    { $count ->
+        [one] One more window
+       *[other] { $count } more windows
+    }
+
+# Screen reader name of the clock on the bar: the time, then the date.
+ring-bar-clock = { $time }, { $date }
+
+# Screen reader name of the bar's menu of apps.
+ring-bar-menu = Apps
+
+# Tip of the app menu button that starts the app on the second graphics card; shown only on a computer with two.
+ring-other-gpu = Use the other graphics card
+ring-layout = Layout: { $name }

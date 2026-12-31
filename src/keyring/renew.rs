@@ -18,15 +18,10 @@ use crate::toolkit::event::{Flow, Loop};
 
 const DBUS: &str = "org.freedesktop.DBus";
 const DBUS_PATH: &str = "/org/freedesktop/DBus";
-
 const QUEUED: &str = "queued ";
-
 const STAYS: &str = "stays\n";
-
 const TAKEN: &[u8] = b"taken\n";
-
 const LET_GO: &[u8] = b"let go\n";
-
 const HELD: u8 = 1;
 
 fn record(held: &Held) -> Zeroizing<Vec<u8>> {
@@ -37,16 +32,11 @@ fn record(held: &Held) -> Zeroizing<Vec<u8>> {
     out.extend_from_slice(&packed);
     out
 }
-
 const GRACE: Duration = Duration::from_millis(200);
-
 const RESTS: u32 = 30;
 const WORKS: u32 = 300;
-
 const HEARS: Duration = Duration::from_secs(60);
-
 const TAKES: Duration = Duration::from_secs(10);
-
 const OWNS_TRIES: u32 = 20;
 const OWNS_EVERY: Duration = Duration::from_millis(50);
 const KEY: usize = 32;
@@ -55,12 +45,16 @@ fn pack(held: &Held) -> Zeroizing<Vec<u8>> {
     let texts: usize = held.sessions.iter().map(|(p, o)| 4 + p.len() + o.len()).sum();
     let mut out = Zeroizing::new(Vec::with_capacity(8 + 1 + KEY + 4 + texts));
     out.extend_from_slice(&held.counter.to_le_bytes());
-    match &held.key {
-        Some(key) => {
+    match (&held.key, &held.index_key) {
+        (Some(key), _) => {
             out.push(1);
             out.extend_from_slice(&key[..]);
         }
-        None => out.push(0),
+        (None, Some(key)) => {
+            out.push(2);
+            out.extend_from_slice(&key[..]);
+        }
+        (None, None) => out.push(0),
     }
     out.extend_from_slice(&(held.sessions.len() as u32).to_le_bytes());
     for (path, owner) in &held.sessions {
@@ -82,15 +76,17 @@ fn unpack(mut bytes: &[u8]) -> Option<Held> {
         Some(head)
     }
     let counter = u64::from_le_bytes(take(&mut bytes, 8)?.try_into().ok()?);
-    let key = match take(&mut bytes, 1)?[0] {
+    let tag = take(&mut bytes, 1)?[0];
+    let given = match tag {
         0 => None,
-        1 => {
+        1 | 2 => {
             let mut key: store::Key = Zeroizing::new([0u8; KEY]);
             key.copy_from_slice(take(&mut bytes, KEY)?);
             Some(key)
         }
         _ => return None,
     };
+    let (key, index_key) = if tag == 1 { (given, None) } else { (None, given) };
     let many = u32::from_le_bytes(take(&mut bytes, 4)?.try_into().ok()?);
     let mut sessions = Vec::new();
     for _ in 0..many {
@@ -100,7 +96,7 @@ fn unpack(mut bytes: &[u8]) -> Option<Held> {
         };
         sessions.push((text()?, text()?));
     }
-    bytes.is_empty().then_some(Held { key, counter, sessions })
+    bytes.is_empty().then_some(Held { key, index_key, counter, sessions })
 }
 
 fn next_in_line(queue: &[String], me: &str, new: &str) -> bool {
@@ -129,15 +125,12 @@ struct Hand {
     bus: Bus,
     events: Loop,
     socket: RefCell<Option<UnixStream>>,
-
     handing: Rc<Cell<bool>>,
     failed: RefCell<Option<Box<dyn FnOnce()>>>,
-
     stays: Cell<bool>,
 }
 
 impl Hand {
-
     fn fail(&self, why: &str) {
         eprintln!("trindle-keyring: not handed over to the updated keyring: {why}");
         self.keyring.when_changed(None);
@@ -168,7 +161,6 @@ impl Hand {
             if !h.keyring.resting() {
                 return h.let_go(new, tries + 1);
             }
-
             if h.stays.get() {
                 h.tell();
                 let weak = Rc::downgrade(&h);
@@ -219,7 +211,6 @@ impl Hand {
         self.keyring.when_changed(None);
         self.say(&record(&held));
         drop(held);
-
         if let Some(socket) = self.socket.borrow().as_ref() {
             let _ = socket.shutdown(std::net::Shutdown::Write);
             let _ = socket.set_nonblocking(true);
@@ -301,7 +292,6 @@ pub(super) fn hand_over(keyring: &Rc<Keyring>, bus: &Bus, events: &Loop, socket:
         let ended = hung_up | hand.read_into(&mut line);
         let end = line.iter().position(|b| *b == b'\n');
         let said = end.map(|end| String::from_utf8_lossy(&line[..end]).into_owned());
-
         hand.stays.set(end.is_some_and(|end| line[end + 1..].starts_with(STAYS.as_bytes())));
         match said.as_deref().map(|s| s.strip_prefix(QUEUED)) {
             Some(Some(new)) => hand.clone().let_go(new.to_string(), 0),
@@ -322,7 +312,6 @@ pub(super) fn watch(keyring: &Rc<Keyring>, bus: &Bus, events: &Loop) -> Rc<Cell<
         if trying.get() || !keyring.resting() {
             return Flow::Continue;
         }
-
         let Some((mut child, socket)) = renewed::beside(program, "trindle-keyring") else { return Flow::Stop };
         std::thread::spawn(move || child.wait());
         trying.set(true);
@@ -361,7 +350,6 @@ fn has_the_name(bus: &Bus, events: &Loop) -> bool {
 }
 
 fn take_over_on(bus: &Bus, events: &Loop, path: PathBuf, mut socket: UnixStream, taken: impl FnOnce()) -> i32 {
-
     let keyring = match Keyring::start_with(bus, events, path, || None) {
         Ok(k) => k,
         Err(e) => {
@@ -369,9 +357,7 @@ fn take_over_on(bus: &Bus, events: &Loop, path: PathBuf, mut socket: UnixStream,
             return 1;
         }
     };
-
     keyring.hold_calls();
-
     let queued = Rc::new(Cell::new(0u32));
     let (q, ev) = (queued.clone(), events.clone());
     bus.call(DBUS, DBUS_PATH, DBUS).method("RequestName", &(NAME, 0u32), false, None, events, move |r| {
@@ -379,7 +365,6 @@ fn take_over_on(bus: &Bus, events: &Loop, path: PathBuf, mut socket: UnixStream,
         ev.quit();
     });
     events.run();
-
     if !matches!(queued.get(), 1 | 2) || socket.write_all(format!("{QUEUED}{}\n{STAYS}", bus.unique_name()).as_bytes()).is_err() {
         return 1;
     }
@@ -390,7 +375,6 @@ fn take_over_on(bus: &Bus, events: &Loop, path: PathBuf, mut socket: UnixStream,
         eprintln!("trindle-keyring: the keyring before this one did not hand over");
         return 1;
     }
-
     let held = match said.strip_prefix(LET_GO) {
         Some(rest) => unpack(rest),
         None => newest(&said),
@@ -404,7 +388,7 @@ fn take_over_on(bus: &Bus, events: &Loop, path: PathBuf, mut socket: UnixStream,
         None => eprintln!("trindle-keyring: the keyring before this one left the name and nothing whole of what it held: carrying on locked"),
     }
     keyring.answer_held();
-
+    // The old one, if it waits to hear, may leave now.
     let _ = socket.write_all(TAKEN);
     drop(socket);
     taken();
@@ -424,15 +408,16 @@ mod tests {
     #[test]
     fn what_is_held_crosses_whole_or_not_at_all() {
         let key: store::Key = Zeroizing::new([7u8; KEY]);
-        let held = Held { key: Some(key), counter: 41, sessions: vec![("/org/freedesktop/secrets/session/s3".into(), ":1.42".into())] };
+        let held = Held { key: Some(key), index_key: None, counter: 41, sessions: vec![("/org/freedesktop/secrets/session/s3".into(), ":1.42".into())] };
         let bytes = pack(&held);
         let back = unpack(&bytes).expect("read back");
         assert_eq!((back.counter, back.sessions.clone()), (41, held.sessions.clone()));
         assert_eq!(back.key.map(|k| *k), Some([7u8; KEY]));
-
-        let locked = unpack(&pack(&Held { key: None, counter: 2, sessions: Vec::new() })).unwrap();
-        assert!(locked.key.is_none() && locked.sessions.is_empty());
-
+        let locked = unpack(&pack(&Held { key: None, index_key: None, counter: 2, sessions: Vec::new() })).unwrap();
+        assert!(locked.key.is_none() && locked.index_key.is_none() && locked.sessions.is_empty());
+        let searching = unpack(&pack(&Held { key: None, index_key: Some(Zeroizing::new([9u8; KEY])), counter: 2, sessions: Vec::new() })).unwrap();
+        assert!(searching.key.is_none());
+        assert_eq!(searching.index_key.map(|k| *k), Some([9u8; KEY]));
         for n in 0..bytes.len() {
             assert!(unpack(&bytes[..n]).is_none(), "{n} bytes were taken for the whole");
         }
@@ -445,7 +430,6 @@ mod tests {
     fn the_name_is_let_go_only_to_the_new_keyring_next_in_the_queue() {
         let q = |names: &[&str]| names.iter().map(|n| n.to_string()).collect::<Vec<_>>();
         assert!(next_in_line(&q(&[":1.5", ":1.9"]), ":1.5", ":1.9"));
-
         assert!(!next_in_line(&q(&[":1.5", ":1.7", ":1.9"]), ":1.5", ":1.9"));
         assert!(!next_in_line(&q(&[":1.5", ":1.9", ":1.7"]), ":1.5", ":1.9"));
         assert!(!next_in_line(&q(&[":1.5"]), ":1.5", ":1.9"));
@@ -476,7 +460,6 @@ mod tests {
             .body().deserialize::<String>().unwrap();
         let first = owner();
         ready.store(true, Ordering::SeqCst);
-
         let mut asked = 0;
         while gone.try_recv().is_err() {
             let found: Vec<OwnedObjectPath> = conn.call_method(Some(NAME), LOGIN, Some(COLLECTION), "SearchItems",
@@ -490,7 +473,6 @@ mod tests {
         let locked: OwnedValue = conn.call_method(Some(NAME), LOGIN, Some("org.freedesktop.DBus.Properties"), "Get",
             &(COLLECTION, "Locked")).unwrap().body().deserialize().unwrap();
         assert!(!bool::try_from(locked).unwrap(), "the new keyring is locked");
-
         let (_, _, value, _): Secret = conn.call_method(Some(NAME), item.as_str(), Some(ITEM), "GetSecret", &(session.clone(),))
             .expect("the session did not survive").body().deserialize().unwrap();
         assert_eq!(value, b"kept");
@@ -508,7 +490,7 @@ mod tests {
         let salt = store::Store::create(&path, b"test").unwrap().salt();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let keyring = Keyring::start_with(&bus, &lp, path.clone(), || Some(store::derive(b"test", &salt))).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, path.clone(), || Some(store::derive(b"test", &salt)), crate::keyring::service::Outside::quiet()).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -533,23 +515,16 @@ mod tests {
         let (handing, failed) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
         let f = failed.clone();
         hand_over(&keyring, &bus, &lp, mine, handing.clone(), move || f.set(true));
-
         until(&lp, || false);
         assert!(!failed.get(), "the hand-over came to nothing");
         assert!(handing.get(), "the name was never let go");
         drop(keyring);
         drop(bus);
-        for _ in 0..500 {
-            if is_ready.load(Ordering::SeqCst) {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || is_ready.load(Ordering::SeqCst));
         assert!(is_ready.load(Ordering::SeqCst), "the new keyring never took over");
-        std::thread::sleep(Duration::from_millis(100));
+        crate::common::test_clock::let_pass(100);
         go.send(()).unwrap();
         let joined = client.join();
-
         let mut on_disk = store::Store::load(&path).unwrap();
         on_disk.unlock(b"test").unwrap();
         let after = on_disk.search(None, &std::collections::BTreeMap::from([("user".to_string(), "after".to_string())]));
@@ -569,7 +544,7 @@ mod tests {
         store::Store::create(&path, b"test").unwrap();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let keyring = Keyring::start_with(&bus, &lp, path.clone(), || None).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, path.clone(), || None, crate::keyring::service::Outside::quiet()).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -618,11 +593,8 @@ mod tests {
 
     #[derive(Clone, Copy, PartialEq)]
     enum Ends {
-
         Dies,
-
         LetsGo,
-
         Carries,
     }
 
@@ -680,12 +652,7 @@ mod tests {
             }
             Ends::Carries => drop(mine),
         }
-        for _ in 0..500 {
-            if taken.load(Ordering::SeqCst) || t.load(Ordering::SeqCst) {
-                break;
-            }
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || taken.load(Ordering::SeqCst) || t.load(Ordering::SeqCst));
         let became = if taken.load(Ordering::SeqCst) {
             assert_eq!(owner(&user), Some(new), "the new keyring answers and the name is not its own");
             let session = user.call_method(Some(NAME), A_SESSION, Some("org.freedesktop.Secret.Session"), "Close", &()).is_ok();
@@ -730,27 +697,24 @@ mod tests {
         let said = String::from_utf8(said).unwrap();
         let new = said.strip_prefix(QUEUED).and_then(|s| s.strip_suffix(STAYS)).and_then(|s| s.strip_suffix('\n')).unwrap().to_string();
         mine.write_all(&record(&with(Some(store::derive(b"test", &salt)), ":1.0"))).unwrap();
-
         drop(old);
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            while owner(&user).as_deref() != Some(new.as_str()) {
-                std::thread::sleep(Duration::from_millis(10));
-            }
+            crate::common::test_clock::until(crate::common::test_clock::TURNS, || owner(&user).as_deref() == Some(new.as_str()));
             let answer: (Vec<OwnedObjectPath>, OwnedObjectPath) = user.call_method(Some(NAME), "/org/freedesktop/secrets", Some(SERVICE),
                 "Unlock", &(vec![OwnedObjectPath::try_from(LOGIN).unwrap()],)).unwrap().body().deserialize().unwrap();
             let _ = tx.send(answer);
         });
-        std::thread::sleep(Duration::from_millis(400));
+        crate::common::test_clock::let_pass(400);
         drop(mine);
-        let (unlocked, prompt) = rx.recv_timeout(Duration::from_secs(10)).expect("the program was not answered");
+        let (unlocked, prompt) = crate::common::test_clock::heard(&rx, crate::common::test_clock::TURNS).expect("the program was not answered");
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(prompt.as_str(), "/", "a password box was asked for though the keyring was handed over open");
         assert_eq!(unlocked.len(), 1);
     }
 
     fn with(key: Option<store::Key>, user: &str) -> Held {
-        Held { key, counter: 7, sessions: vec![(A_SESSION.into(), user.into())] }
+        Held { key, index_key: None, counter: 7, sessions: vec![(A_SESSION.into(), user.into())] }
     }
 
     #[test]
@@ -796,7 +760,7 @@ mod tests {
         let salt = store::Store::create(&path, b"test").unwrap().salt();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let keyring = Keyring::start_with(&bus, &lp, path, || Some(store::derive(b"test", &salt))).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, path, || Some(store::derive(b"test", &salt)), crate::keyring::service::Outside::quiet()).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -811,21 +775,17 @@ mod tests {
         let (addr, old_name) = (d.1.clone(), bus.unique_name());
         let (opened, go, done) = (Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)), Arc::new(AtomicBool::new(false)));
         let (o, g, dn) = (opened.clone(), go.clone(), done.clone());
-
         let user = std::thread::spawn(move || {
             let c = program(&addr);
             let (_, session): (OwnedValue, OwnedObjectPath) = c.call_method(Some(NAME), "/org/freedesktop/secrets", Some(SERVICE),
                 "OpenSession", &("plain", Value::from(""))).unwrap().body().deserialize().unwrap();
             o.store(true, Ordering::SeqCst);
-            while !g.load(Ordering::SeqCst) {
-                std::thread::sleep(Duration::from_millis(10));
-            }
+            crate::common::test_clock::until(crate::common::test_clock::TURNS, || g.load(Ordering::SeqCst));
             let found = (owner(&c), locked(&c), c.call_method(Some(NAME), session.as_str(), Some("org.freedesktop.Secret.Session"), "Close", &()).is_ok());
             dn.store(true, Ordering::SeqCst);
             found
         });
         assert!(until(&lp, move || opened.load(Ordering::SeqCst)), "the program never got its session");
-
         let (mine, mut theirs) = UnixStream::pair().unwrap();
         let addr = d.1.clone();
         let new = std::thread::spawn(move || {
@@ -834,13 +794,7 @@ mod tests {
             assert_eq!(reply, 2, "the new keyring is queued");
             let me = c.unique_name().unwrap().to_string();
             theirs.write_all(format!("{QUEUED}{me}\n{STAYS}").as_bytes()).unwrap();
-            for _ in 0..500 {
-                if owner(&c).as_deref() == Some(me.as_str()) {
-                    return true;
-                }
-                std::thread::sleep(Duration::from_millis(10));
-            }
-            false
+            crate::common::test_clock::until(crate::common::test_clock::TURNS, || owner(&c).as_deref() == Some(me.as_str()))
         });
         let (handing, failed) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
         let f = failed.clone();
@@ -877,7 +831,6 @@ mod tests {
         let (handing, failed) = (Rc::new(Cell::new(false)), Rc::new(Cell::new(false)));
         let f = failed.clone();
         hand_over(&keyring, &bus, &lp, mine, handing.clone(), move || f.set(true));
-
         until(&lp, || false);
         assert!(handing.get() && !failed.get());
         drop(keyring);

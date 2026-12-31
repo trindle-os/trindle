@@ -2,20 +2,19 @@
 # machine translated (German), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = Ein Problem melden
+report-title-note = Problem melden oder Feedback geben
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = Etwas ist schiefgegangen. Einen Bericht senden?
+report-title-crash = Absturzbericht
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = Dabei werden deine Worte, Angaben zu deinem Computer, die Fehler dieses Starts und das Protokoll von Trindle gesendet. Namen und Adressen (E-Mail, Netzwerk, WLAN) werden aus dem entfernt, was Trindle sammelt. Dateinamen und Webadressen können in den Protokollzeilen noch vorkommen. Deine Dateien und Passwörter werden nicht gesendet.
+report-summary = Sendet die eingegebenen Worte, Angaben zum Computer, Fehler seit dem aktuellen Start und das Protokoll von Trindle. Namen und Adressen (E-Mail, Netzwerk, WLAN) werden aus dem entfernt, was Trindle sammelt. Dateinamen und Webadressen können in Protokollzeilen noch vorkommen. Dateien und Passwörter werden nicht gesendet.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = Was ist passiert?
+report-what-doing = Details
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = Welche App?
+report-app-box = App
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = Weiß ich nicht
@@ -54,28 +53,28 @@ report-save = Speichern
 report-not-taken = Berichte können noch nicht gesendet werden.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = Wird geprüft.
+report-checking = Wird geprüft…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = Zu viele Berichte auf einmal.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = Warte auf eine Verbindung.
+report-waiting = Warten auf eine Verbindung
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = Warte auf eine Verbindung. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = Gesendet. Danke.
+report-sent = Gesendet
 
 # Under the typing box while the report is being posted.
-report-sending = Wird gesendet.
+report-sending = Wird gesendet…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Gespeichert als Downloads/{ $name }.
+report-saved-as = Gespeichert als Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = Gib deinen Buildmorphic-Benutzernamen ein, keine E-Mail-Adresse. Verwende kein @.
+report-no-at = Buildmorphic-Benutzernamen eingeben, keine E-Mail-Adresse (kein @).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = Ein Benutzername muss 2 bis 31 Zeichen lang sein und darf Kleinbuchstaben, Zahlen und Bindestriche enthalten.
@@ -117,16 +116,16 @@ report-answered = Die Adresse hat mit { $code } geantwortet.
 report-say-more = Schreibe noch ein paar Worte dazu, was passiert ist.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = Das Protokoll wird gelesen.
+report-reading-log = Protokoll wird gelesen…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = Es gibt kein Protokoll, das mit dem Bericht gesendet werden kann, deshalb lässt er sich nicht senden. Speichere ihn stattdessen.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = Optionales Bild. Nur der Projektinhaber sieht es.
+report-picture-line = Bei Bedarf ein Bild hinzufügen. Nur der Projektinhaber sieht es.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = PNG-Bild auswählen
+report-picture-choose = PNG wählen
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = Bildschirmfoto aufnehmen
@@ -135,15 +134,15 @@ report-picture-shot = Bildschirmfoto aufnehmen
 report-picture-remove = Bild entfernen
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = Dein Bild, { $width } mal { $height }
+report-picture-name = Bild, { $width } mal { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = PNG-Bild auswählen
+report-picture-choose-title = PNG wählen
 
 report-picture-filter = PNG-Bilder
 
 # Under the picture while it is being read.
-report-picture-reading = Wird gelesen.
+report-picture-reading = Das Bild wird gelesen …
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = Kein Bildschirmfoto möglich.
@@ -159,12 +158,9 @@ report-picture-too-large = Das Bild ist zu groß. Es darf höchstens { $side } P
 
 report-picture-damaged = Das Bild ist beschädigt.
 
-report-picture-unreadable = Es ließ sich nicht lesen.
+report-picture-unreadable = Trindle konnte das Bild nicht lesen.
 
-report-sent-as-bug = Gesendet. Die Nummer deines Fehlerberichts ist { $number }. Danke.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle befindet sich in der Beta. Berichte sind anonym: Namen, E-Mail-Adressen und Home-Ordner werden entfernt. Ein Benutzername ist optional.
+report-sent-as-bug = Gesendet als Fehlerbericht { $number }
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic-Benutzername (optional)

@@ -27,6 +27,13 @@ settings-window-in-folders-name = Folders 자체 설정
 # Words the Settings search matches the Folders settings row by, in lower case, separated by spaces.
 settings-window-in-folders-keywords =
     folders 폴더 파일 파일 관리자 시작 패널 홈 최근 드라이브 usb 메모리 sd 카드 연결 열기 꺼내기 목록 확장자 이름 체크 상자 선택 행 촘촘하게 보통 넓게 files file manager start pane recent drives stick plugged in eject list endings extensions names tick boxes checkboxes picking selecting rows compact normal roomy
+
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub 앱 소프트웨어 소스 설치 삭제 스위치 켜기 끄기 steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = 맞는 페이지가 없어요. 더 짧은 단어로 검색하거나 도움말을 확인해 보세요.
 

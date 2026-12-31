@@ -1,30 +1,26 @@
-//! The password prompt: asking, showing the window and finishing what the password was wanted for.
+//! The password prompt.
 
 use std::rc::Rc;
 use zbus::zvariant::{OwnedObjectPath, Value};
 use zeroize::Zeroizing;
 use crate::keyring::store::{Error, Store};
-use crate::keyring::{pam, prompt, store};
+use crate::keyring::{prompt, store};
 use crate::toolkit::t;
 use crate::toolkit::window::Display;
-use super::{Asker, FAILED, Fault, Keyring, PROMPT, PROMPTS, Work, login_key, login_name, none, op, portal_answer, reseal, why};
+use super::{Asker, FAILED, Fault, IS_LOCKED, Keyring, PROMPT, PROMPTS, Work, login_name, none, op, portal_answer, reseal, why};
 
 impl Keyring {
-
     pub(super) fn try_login_key(&self) -> bool {
-
         if self.pending.borrow().is_some() {
             return false;
         }
         let mut guard = self.store.borrow_mut();
-        let (Some(s), Some(key)) = (guard.as_mut(), login_key()) else { return false };
+        let (Some(s), Some(key)) = (guard.as_mut(), (self.outside.take_key)()) else { return false };
         self.key_left.set(true);
         if s.unlock_with_key(key.clone()).is_ok() {
             return true;
         }
-        if !cfg!(test) {
-            pam::put_back(&key);
-        }
+        (self.outside.put_back_key)(&key);
         *self.pending.borrow_mut() = Some(key);
         false
     }
@@ -36,9 +32,7 @@ impl Keyring {
                 return;
             }
         }
-        if !cfg!(test) {
-            pam::clear_key();
-        }
+        (self.outside.clear_key)();
     }
 
     pub(super) fn why_asked(&self) -> &'static str {
@@ -85,19 +79,14 @@ impl Keyring {
             Asker::App(id) if !id.is_empty() => done(Some(named(&id))),
             Asker::App(_) => done(None),
             Asker::Bus(sender) => {
-                self.bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")
-                    .method("GetConnectionUnixProcessID", &(sender,), false, Some(std::time::Duration::from_secs(2)), &self.events, move |r| {
-                        let pid = r.ok().and_then(|m| m.body().deserialize::<u32>().ok());
-
-                        let comm = pid.and_then(|p| std::fs::read_to_string(format!("/proc/{p}/comm")).ok());
-                        done(comm.map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).map(|c| t!("keyring-named-itself", name = c)));
-                    });
+                crate::common::caller::process_of(&self.bus, &self.events, &sender, Some(std::time::Duration::from_secs(2)), move |held| {
+                    done(held.and_then(|h| h.name()).map(|c| t!("keyring-named-itself", name = c)));
+                });
             }
         }
     }
 
-    fn open_window(&self, program: Option<String>) {
-
+    pub(super) fn open_window(&self, program: Option<String>) {
         if self.asking.borrow().is_empty() {
             return;
         }
@@ -105,7 +94,6 @@ impl Keyring {
             self.finish_all(true);
             return;
         }
-
         crate::ring::give_way(&self.bus, &self.events);
         let Some(display) = self.display() else {
             self.finish_all(false);
@@ -135,13 +123,13 @@ impl Keyring {
             return Some(d.clone());
         }
         let me = self.me.clone();
-        let display = Display::connect(&self.events, move || {
+        let display = (self.outside.screen)(&self.events, Box::new(move || {
             if let Some(k) = me.upgrade() {
                 let gone = k.display.borrow_mut().take();
                 drop(gone);
                 k.finish_all(false);
             }
-        })?;
+        }))?;
         *self.display.borrow_mut() = Some(display.clone());
         Some(display)
     }
@@ -174,6 +162,21 @@ impl Keyring {
                 }
             },
             Work::Create { .. } => (true, Value::from(none())),
+            Work::Search { collection, wanted, asked, whole } => {
+                if let Some(a) = asked {
+                    if ok && !self.locked() {
+                        let found = self.found(collection.as_deref(), &wanted);
+                        if whole {
+                            a.reply(&(found, Vec::<OwnedObjectPath>::new()));
+                        } else {
+                            a.reply(&(found,));
+                        }
+                    } else {
+                        a.fail(IS_LOCKED, t!("keyring-error-locked"));
+                    }
+                }
+                (!ok, Value::from(none()))
+            }
             Work::Portal { app_id, fd, asked } => {
                 let ok = ok && self.hand_over(&app_id, fd);
                 if let Some(a) = asked {
@@ -207,7 +210,7 @@ impl Keyring {
             return;
         }
         if self.damaged.get() {
-            answer(Err(t!("keyring-damaged-left").into()));
+            answer(Err(if self.newer.get() { t!("keyring-error-newer") } else { t!("keyring-damaged-left") }.into()));
             return;
         }
         let (user, path) = (login_name(), self.path.clone());

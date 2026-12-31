@@ -1,5 +1,5 @@
 #!/bin/sh
-# Pictures of Trindle in its own look and in each proposed theme, for
+# Pictures of Trindle in its own look and in each proposed theme, for looking at them side by side before any theme becomes part of Trindle.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)

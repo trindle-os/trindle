@@ -14,8 +14,8 @@ ring-updates-none = सब कुछ अद्यतन है
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-        [one] { $n } अपडेट प्रतीक्षा में है। इसे इंस्टॉल करने के लिए ऐप्स के पास का अपडेट बटन इस्तेमाल करें।
-       *[other] { $n } अपडेट प्रतीक्षा में हैं। इन्हें इंस्टॉल करने के लिए ऐप्स के पास का अपडेट बटन इस्तेमाल करें।
+        [one] { $n } अपडेट प्रतीक्षा में है।
+       *[other] { $n } अपडेट प्रतीक्षा में हैं।
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -26,7 +26,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = { $n } अपडेट प्रतीक्षा में हैं। उनमें से { $put } को इंस्टॉल करने के लिए ऐप्स के पास का अपडेट बटन इस्तेमाल करें। { $look }।
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -43,10 +42,10 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-        [one] { $n } अपडेट लगाएँ
-       *[other] { $n } अपडेट लगाएँ
+        [one] { $n } अपडेट देखें
+       *[other] { $n } अपडेट देखें
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -57,10 +56,10 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-        [one] { $put } अपडेट लगाएँ; { $look }
-       *[other] { $put } अपडेट लगाएँ; { $look }
+ring-updates-see-and-look =
+    { $n ->
+        [one] { $n } अपडेट देखें; { $look }
+       *[other] { $n } अपडेट देखें; { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -125,22 +124,21 @@ ring-tray-bt-on = Bluetooth चालू है
 ring-tray-icon = ट्रे आइकन
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = सभी ट्रे आइकन
+ring-tray-all = और
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = कोई ट्रे आइकन नहीं
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = रिंग में दिखाएँ
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = रिंग से हटाएँ
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = रिंग में पहले से चार आइकन हैं। पहले एक निकालें।
-
+ring-tray-full = ट्रे के अधिकतम चार आइकन तक पहुँच गए।
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = ट्रे आइकन की अधिकतम संख्या तक पहुँच गए।
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = जाँच बंद है
+ring-updates-off = अपडेट जाँच बंद है
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = इंस्टॉल पूरा करने के लिए रीस्टार्ट करें
+ring-updates-restart = पूरा करने के लिए रीस्टार्ट करें
+

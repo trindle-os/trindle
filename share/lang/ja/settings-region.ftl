@@ -8,10 +8,8 @@
 settings-region-title = 地域と言語
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = 言語 ロケール 国 形式 日付 通貨 language locale country formats date currency
-# Help line at the foot of the Region and language page.
-settings-region-help = 言語と形式は、次にログインしたときに反映されます。
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = 変更を見るには、もう一度ログインしてください。
+settings-region-later = 変更を反映するには、もう一度ログインしてください。
 # Shown while the page reads the computer.
 settings-region-looking = 確認中…
 # Under Money and paper: the paper and measures the chosen formats use (paper is a4, letter or other; measures is imperial or metric).
@@ -42,10 +40,6 @@ settings-region-installing = インストール中
 settings-region-language = 言語
 # Name of the list of formats and heading of its line.
 settings-region-formats = 形式
-# Help text of the Language card (the information button).
-settings-region-language-about = 言語は、メニューとメッセージに使われます。形式は、日付、時刻、数字、通貨、単位の書き方と、用紙サイズを決めます。形式は他の国の書き方にもできます。どちらも次にログインしたときに反映されます。
-# Added to the Language card's i: when menu and message changes arrive.
-settings-region-language-sub = メニューとメッセージは次のログインで変わります。
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = 日付と数字
 # Heading of the line that shows the money and paper of the chosen formats.
@@ -54,8 +48,6 @@ settings-region-money-paper = 通貨と用紙
 settings-region-in-use = 現在使用中
 # Heading of the card for installing another language.
 settings-region-add = 言語を追加
-# Help text of the Add a language card (the information button).
-settings-region-add-about = 別の言語をインストールして、メニューや形式に選べるようにします。インストールには少し時間がかかり、管理者のパスワードが必要です。
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = すべての言語がインストール済みです
 # Heading of the line saying how many languages are installed.
@@ -63,12 +55,12 @@ settings-region-installed = インストール済み
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-       *[other] { $n } 個の言語がインストールされています。
+       *[other] { $n } 個の言語をインストール済み
     }
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = 別の言語をインストール
+settings-region-install-another = インストールする言語
 # Tip of the button that installs the chosen language.
-settings-region-install-this = この言語をインストール
+settings-region-install-this = 言語をインストール
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = 追加できる言語
 # Under the Ready to add heading: how many more languages can be made.
@@ -79,6 +71,5 @@ settings-region-more =
 settings-region-removing = 削除中
 settings-region-removed-done = 削除しました
 settings-region-in-use-stays = 使用中です。
-settings-region-remove-language = この言語を削除
-settings-region-kept = このコンピューターの言語
-settings-region-kept-about = このコンピューターにインストールされているすべての言語です。使用中の言語以外で、使わないものは削除できます。削除には管理者のパスワードが必要です。
+settings-region-remove-language = 言語を外す
+settings-region-kept = コンピューターの言語

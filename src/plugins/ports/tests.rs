@@ -6,9 +6,7 @@ fn a_plugin_may_name_the_ports_it_listens_on() {
     let p = listening("listen", &with_listen("network;listen", LISTENING)).unwrap();
     assert_eq!(p.listen.iter().map(|d| d.to_string()).collect::<Vec<_>>(), ["tcp:24810", "udp:24811"]);
     assert_eq!(p.asks, ["network", "listen"]);
-
     assert!(listening("nolisten", GOOD).unwrap().listen.is_empty());
-
     let four = with_listen("network;listen", "\n[Network]\nListen=tcp:2000;tcp:2001;udp:2000;udp:2001\n");
     assert_eq!(listening("four", &four).unwrap().listen.len(), 4);
 }
@@ -19,7 +17,7 @@ fn the_validator_refuses_ports_it_should() {
         listening("badlisten", &with_listen(perms, &format!("\n[Network]\nListen={listen}\n"))).unwrap_err().join("\n")
     };
     assert!(problems("network;listen", "icmp:2000").contains("isn't tcp or udp"));
-    assert!(problems("network;listen", "TCP:2000").contains("small letters"));
+    assert!(problems("network;listen", "TCP:2000").contains("in lower case"));
     assert!(problems("network;listen", "tcp").contains("protocol:port"));
     assert!(problems("network;listen", "tcp:80").contains("1024 to 65535"));
     assert!(problems("network;listen", "tcp:70000").contains("1024 to 65535"));
@@ -28,7 +26,6 @@ fn the_validator_refuses_ports_it_should() {
     assert!(problems("network;listen", "tcp:2000;tcp:2000").contains("twice"));
     assert!(problems("network;listen", "udp:5353").contains("common service"));
     assert!(problems("network;listen", "tcp:5357").contains("common service"));
-
     assert!(problems("listen", "tcp:2000").contains("network permission"));
     assert!(problems("network", "tcp:2000").contains("listen permission"));
     let none = listening("noports", &with_listen("network;listen", "")).unwrap_err().join("\n");
@@ -45,10 +42,8 @@ fn a_hostile_manifest_cannot_get_a_port_it_should_not() {
         "tcp:41641", "udp:41641", "tcp:5357", "udp:3702", "udp:1900", "tcp:9100", "tcp:1023", "tcp:0",
     ] {
         assert!(declared_ports(&manifest(bad)).is_err(), "{bad:?} was taken");
-
         assert!(listening("hostile", &with_listen("network;listen", &format!("\n[Network]\nListen={bad}\n"))).is_err(), "{bad:?} passed the check");
     }
-
     let twice = format!("{}\n[Network]\nListen=tcp:22\n", manifest("tcp:24810"));
     assert!(declared_ports(&twice).map_or(true, |d| d.iter().all(|d| d.port >= 1024)));
 }

@@ -5,20 +5,22 @@
 disks-title = Ổ đĩa
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = Về trang này
+disks-about-tip = Giới thiệu Ổ đĩa
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Hình này cho thấy mọi ổ đĩa trong hoặc cắm vào máy tính này, dưới dạng một thanh chia theo các phân vùng. Chiều rộng của mỗi phân vùng cho biết dung lượng của nó, còn độ tô màu cho biết nó đã đầy đến đâu, nên dễ nhận ra phân vùng nào đã đầy.
+disks-help-1 = Ổ đĩa cho thấy mọi ổ đĩa trong hoặc cắm vào máy tính, dưới dạng một thanh chia theo các phân vùng. Chiều rộng của phân vùng cho biết dung lượng, còn độ tô màu cho biết nó đã đầy đến đâu.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Dưới hình vẽ, mỗi ổ đĩa có một thẻ. Bạn có thể mở một phân vùng, gắn hoặc bỏ gắn nó, tháo ổ đĩa ra an toàn hoặc tắt nguồn nó. Biểu tượng bút chì trên một phân vùng cho phép bạn đổi tên, chọn thư mục, gắn nó khi khởi động, đổi kích thước, kiểm tra, sửa chữa, định dạng hoặc xóa nó. Dấu cộng trong vùng trống tạo một phân vùng mới.
+disks-help-2 = Dưới hình vẽ, mỗi ổ đĩa có một thẻ. Thẻ dùng để mở, gắn hoặc bỏ gắn một phân vùng, tháo ổ đĩa ra an toàn hoặc tắt nó. Bút chì trên một phân vùng dùng để đổi tên, chọn thư mục, gắn khi khởi động, đổi kích thước, kiểm tra, sửa chữa, định dạng hoặc xóa nó. Dấu cộng trong vùng trống tạo một phân vùng mới.
 
 # Third paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-3 = Bạn có thể xem ổ đĩa mà hệ thống chạy từ đó, nhưng không thể thực hiện thay đổi nào với nó làm xóa hay dời dữ liệu. Mọi thay đổi với bất kỳ ổ đĩa nào đều hỏi mật khẩu quản trị viên, mỗi lần. Biểu tượng con mắt ẩn một ổ đĩa hoặc phân vùng khỏi Folders và vòng tròn. Nó vẫn ở đây, màu xám, và không bị khóa.
+disks-help-3 = Ổ đĩa mà hệ thống chạy từ đó không thể thay đổi theo cách làm xóa hay dời dữ liệu. Mọi thay đổi với bất kỳ ổ đĩa nào đều hỏi mật khẩu quản trị viên. Con mắt ẩn một ổ đĩa hoặc phân vùng khỏi Folders và vòng tròn. Nó vẫn ở trong danh sách, màu xám, và không bị khóa.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Ổ đĩa mà hệ thống chạy từ đó không thể thay đổi theo cách làm xóa hay dời dữ liệu. Mọi thay đổi với bất kỳ ổ đĩa nào đều hỏi mật khẩu quản trị viên. Con mắt ẩn một ổ đĩa hoặc phân vùng khỏi Folders và Thanh. Nó vẫn ở trong danh sách, màu xám, và không bị khóa.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Ổ đĩa của bạn
+disks-your-drives = Mọi ổ đĩa
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Lúc này không đọc được các ổ đĩa.
@@ -27,10 +29,10 @@ disks-cannot-read = Lúc này không đọc được các ổ đĩa.
 disks-try-again = Thử lại
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Xem lại
+disks-look-again = Thử lại
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Không tìm thấy ổ đĩa nào. Hãy cắm một ổ vào và nó sẽ hiện ở đây.
+disks-no-drives = Không tìm thấy ổ đĩa nào
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Dịch vụ ổ đĩa
@@ -45,50 +47,43 @@ disks-missing = { $what } không khả dụng. Hãy cài bằng lệnh: sudo apt
 disks-headline-loading = Đang xem các ổ đĩa…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } đang hỏng. Hãy sao chép ngay mọi tệp bạn muốn giữ sang ổ đĩa khác.
+disks-headline-failing = { $name } đang hỏng. Sao chép ngay các tệp cần thiết sang ổ đĩa khác.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } cần được xem xét: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Các ổ đĩa của bạn và dung lượng trên chúng.
-       *[other] Các ổ đĩa của bạn và dung lượng trên chúng, cùng { $plugged } ổ đĩa đang cắm vào.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Máy tính này gần đầy, chỉ còn trống { $free }. Hãy sớm xóa hoặc dời bớt tệp.
-       *[other] Máy tính này gần đầy, chỉ còn trống { $free }. Có { $plugged } ổ đĩa đang cắm vào. Hãy sớm xóa hoặc dời bớt tệp.
+        [0] Máy tính gần đầy, chỉ còn trống { $free }. Sớm xóa hoặc dời bớt tệp.
+       *[other] Máy tính gần đầy, chỉ còn trống { $free }. Có { $plugged } ổ đĩa đang cắm vào. Sớm xóa hoặc dời bớt tệp.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] Máy tính này sắp đầy, còn trống { $free }.
-       *[other] Máy tính này sắp đầy, còn trống { $free }. Có { $plugged } ổ đĩa đang cắm vào.
+        [0] Máy tính sắp đầy, còn trống { $free }.
+       *[other] Máy tính sắp đầy, còn trống { $free }. Có { $plugged } ổ đĩa đang cắm vào.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] Máy tính này còn nhiều chỗ, trống { $free }.
-       *[other] Máy tính này còn nhiều chỗ, trống { $free }. Có { $plugged } ổ đĩa đang cắm vào.
+        [0] Máy tính còn nhiều chỗ, trống { $free }.
+       *[other] Máy tính còn nhiều chỗ, trống { $free }. Có { $plugged } ổ đĩa đang cắm vào.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Máy tính này
+disks-ring-system = Máy tính
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Tệp của bạn
+disks-ring-files = Tệp cá nhân
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] Còn trống { $free } trên ổ đĩa chứa hệ thống.
-       *[files] Còn trống { $free }, cho tệp của riêng bạn.
+        [system] Còn trống { $free } trên ổ đĩa hệ thống
+       *[files] Còn trống { $free } cho tệp cá nhân
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -101,7 +96,7 @@ disks-ring-of = trên { $whole }
 disks-health-none = Các ổ đĩa chưa gửi số liệu tình trạng nào
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = Khỏe mạnh, theo chính ổ đĩa báo
+disks-health-one = Khỏe mạnh, theo kiểm tra của chính ổ đĩa
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -131,22 +126,22 @@ disks-map-not-mounted = Chưa gắn
 disks-free-space = Vùng trống
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = Không có đĩa hay thẻ trong đó
+disks-map-no-disc = Không có đĩa hay thẻ
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Chưa có gì trên đó
+disks-map-empty = Trống
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB hoặc tháo rời được
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, bên trong máy tính này
+disks-drive-internal = { $size }, bên trong máy tính
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB hoặc tháo rời được, đã ẩn
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, bên trong máy tính này, đã ẩn
+disks-drive-internal-hidden = { $size }, bên trong máy tính, đã ẩn
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, đầy { $full }, { $words }
@@ -241,8 +236,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-# SAFETY: needs a human review before it ships
-disks-health-failing = Đang hỏng. Hãy sao chép ngay mọi thứ bạn muốn giữ ra khỏi nó
+disks-health-failing = Đang hỏng. Sao chép ngay các tệp cần thiết sang ổ đĩa khác
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Cần chú ý: { $troubles }
@@ -257,7 +251,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = Không trả lời
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = Vỏ của ổ đĩa đã kết nối, nhưng ổ đĩa bên trong không phản hồi. Hãy rút ra, chờ mười giây, rồi cắm vào cổng màu xanh hoặc cổng USB-C bằng cáp riêng của nó. Nếu vẫn vậy, ổ đĩa bên trong có thể đã lỏng hoặc hỏng.
+disks-no-answer-help = Vỏ của ổ đĩa đã kết nối, nhưng ổ đĩa bên trong không phản hồi. Rút ra, chờ mười giây, rồi cắm vào cổng màu xanh hoặc cổng USB-C bằng cáp riêng của nó. Nếu vẫn vậy, ổ đĩa bên trong có thể đã lỏng hoặc hỏng.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 disks-remove-safely = Tháo an toàn
@@ -266,33 +260,33 @@ disks-remove-safely = Tháo an toàn
 disks-power-off-tip = Tắt nguồn
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = Xóa toàn bộ ổ đĩa
+disks-erase-whole = Xoá tất cả
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Hiện ổ đĩa này
-       *[partition] Hiện phân vùng này
+        [drive] Bỏ ẩn ổ đĩa
+       *[partition] Bỏ ẩn phân vùng
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
-# SAFETY: needs a human review before it ships
 disks-eye-hide =
     { $what ->
-        [drive] Ẩn ổ đĩa này. { $lock }
-       *[partition] Ẩn phân vùng này. { $lock }
+        [drive] Ẩn ổ đĩa. { $lock }
+       *[partition] Ẩn phân vùng. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Đã ẩn khỏi Folders và vòng tròn. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Đã ẩn khỏi Folders và Thanh. { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = Hệ thống chạy từ đây, nên không thể xóa gì ở đây.
+disks-system-note = Hệ thống chạy từ ổ đĩa đó, nên không thể xóa nó.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = Ổ đĩa này không có bảng phân vùng, nên toàn bộ ổ còn trống.
+disks-no-table = Ổ đĩa không có bảng phân vùng, nên toàn bộ ổ còn trống.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = chưa gắn
@@ -316,7 +310,7 @@ disks-mount = Gắn
 disks-unmount = Bỏ gắn
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = Đổi
+disks-change-it = Sửa
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = Tên
@@ -327,32 +321,23 @@ disks-name-optional = Tên (tùy chọn)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = Đổi tên
 
-# Note under the Name row of a part.
-disks-name-note = Tên gọi ở đây và trên các máy tính khác.
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Tên thư mục
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Dùng thư mục này
+disks-use-folder = Dùng thư mục
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Thư mục
 
-# Note under the Folder row of a part.
-disks-folder-note = Nơi tệp của nó xuất hiện. Để trống để máy tính tự chọn.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Gắn khi khởi động
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Gắn nó mỗi khi máy tính khởi động. Nếu thiếu nó, máy tính vẫn khởi động bình thường.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Kích thước tính bằng GB
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = Từ { $least } đến { $most }.
+disks-resize-range = Từ { $least } đến { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = Từ { $least } đến { $most }. Hãy gắn nó để xem nó nhỏ được đến đâu.
@@ -364,28 +349,24 @@ disks-resize-tip = Đổi kích thước
 disks-size = Kích thước
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = Việc này sẽ xóa mọi thứ trên { $words }. Không thể hoàn tác.
+disks-format-erases = Xóa mọi thứ trên { $words }. Không thể hoàn tác.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = Nhấp lần nữa để đổi { $name } trên { $drive } từ { $from } thành { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Chỗ cho phân vùng mới
+disks-room-label = Dung lượng cho phân vùng
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = Chỗ tính bằng GB
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = Tạo chỗ
+disks-room-tip = Giải phóng dung lượng
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = Nhấp lần nữa để lấy { $size } từ { $name } trên { $drive }. Trindle sẽ chụp ảnh nhanh trước.
-
-# Note under the row that makes room.
-disks-room-note = Trindle chụp ảnh nhanh, rồi thu nhỏ phân vùng khi đang dùng. Dung lượng được giải phóng sẽ để trống.
 
 # Tip of the button that checks a part for faults.
 disks-check-tip = Kiểm tra lỗi
@@ -408,7 +389,6 @@ disks-kind = Loại
 disks-format = Định dạng
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
 disks-format-tip = Định dạng
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
@@ -427,7 +407,7 @@ disks-delete-name = Xóa { $name }, { $size }, trên { $drive }
 disks-delete-label = Xóa phân vùng
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Tạo phân vùng mới ở đây
+disks-new-part-tip = Phân vùng mới
 
 # Label of the row where a new part is made.
 disks-new-part = Phân vùng mới
@@ -486,7 +466,7 @@ disks-renaming = Đang đổi tên
 disks-renamed = Đã đổi tên
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Thư mục giờ được chọn tự động cho bạn
+disks-folder-auto = Thư mục được chọn tự động
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = Nó xuất hiện trong { $dir }
@@ -522,7 +502,7 @@ disks-snapshot-failed = { $why } Chưa đổi kích thước gì.
 disks-snapshot-changed = Có gì đó đã thay đổi trong lúc Trindle chụp ảnh nhanh, nên không có gì được đổi kích thước.
 
 # Words on a row while room is being made.
-disks-making-room = Đang tạo chỗ
+disks-making-room = Đang giải phóng dung lượng
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Đang tắt tệp hoán đổi
@@ -531,7 +511,7 @@ disks-swap-off-doing = Đang tắt tệp hoán đổi
 disks-swap-on-doing = Đang bật lại tệp hoán đổi
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } Tệp hoán đổi vẫn tắt cho đến khi bạn khởi động lại. { $why }
+disks-swap-still-off = { $done } Tệp hoán đổi vẫn tắt cho đến khi khởi động lại. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = Đã tạo { $size } chỗ
@@ -543,8 +523,7 @@ disks-repairing = Đang sửa chữa
 disks-repaired = Đã sửa chữa
 
 # Red words when some faults could not be put right.
-# SAFETY: needs a human review before it ships
-disks-repair-failed = Trindle không sửa được một số lỗi. Hãy sao chép mọi tệp bạn muốn giữ sang ổ đĩa khác.
+disks-repair-failed = Trindle không sửa được một số lỗi. Sao chép các tệp cần thiết sang ổ đĩa khác.
 
 # Words on a row while a part is being checked.
 disks-checking = Đang kiểm tra
@@ -553,7 +532,7 @@ disks-checking = Đang kiểm tra
 disks-no-faults = Không thấy lỗi
 
 # Red words when the check found faults.
-disks-faults-found = Đã thấy lỗi. Nhấn biểu tượng cờ lê để sửa.
+disks-faults-found = Đã thấy lỗi. Nhấp vào cờ lê để sửa.
 
 # Words on a row while a part or drive is being formatted.
 # SAFETY: needs a human review before it ships
@@ -591,7 +570,7 @@ disks-making-it = Đang tạo
 disks-made = Đã tạo
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Không lưu được: { $why }
+disks-hide-failed = Không lưu được thay đổi: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -603,7 +582,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Hãy đặt tên trước.
+disks-name-empty = Nhập tên trước.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -623,7 +602,7 @@ disks-name-taken = { $dir } đã được dùng.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-       *[other] Tên đó quá dài cho phân vùng này. Hãy giữ trong { $max } ký tự.
+       *[other] Tên đó quá dài cho phân vùng. Giữ trong { $max } ký tự.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -632,24 +611,22 @@ disks-label-fat-marks = Tên FAT không được chứa * ? . , ; : / \ | + = < 
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] Hãy gắn nó trước. Loại phân vùng này chỉ có thể được làm lớn hơn khi đang gắn.
-       *[smaller] Hãy gắn nó trước. Loại phân vùng này chỉ có thể được làm nhỏ hơn khi đang gắn.
+        [larger] Gắn nó trước. Loại phân vùng đó chỉ có thể làm lớn hơn khi đang gắn.
+       *[smaller] Gắn nó trước. Loại phân vùng đó chỉ có thể làm nhỏ hơn khi đang gắn.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] Loại này không thể được làm lớn hơn.
-       *[smaller] Loại này không thể được làm nhỏ hơn.
+        [larger] Loại đó không thể làm lớn hơn.
+       *[smaller] Loại đó không thể làm nhỏ hơn.
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = Bạn chưa nhập mật khẩu, nên không có gì thay đổi.
+disks-no-password = Chưa nhập mật khẩu, nên không có gì thay đổi.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = Bạn chưa nhập mật khẩu, nên công việc đã dừng giữa chừng.
+disks-no-password-part-way = Chưa nhập mật khẩu, nên công việc đã dừng giữa chừng.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Một thay đổi đang được thực hiện.
@@ -657,25 +634,22 @@ disks-change-going = Một thay đổi đang được thực hiện.
 disks-one-at-a-time = Một thay đổi khác vẫn đang được thực hiện. Hãy thử lại khi nó xong.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle không thể bảo đảm sẽ hỏi mật khẩu của bạn, nên không có gì thay đổi.
+disks-not-sure = Trindle không thể bảo đảm sẽ hỏi mật khẩu, nên không có gì thay đổi.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle không thể hủy mật khẩu bạn vừa nhập. Trong vài phút, một thay đổi khác với ổ đĩa có thể không hỏi mật khẩu. Trindle đang thử lại.
+disks-standing = Trindle không hủy được mật khẩu. Trong vài phút, một thay đổi khác với ổ đĩa có thể không hỏi mật khẩu. Trindle đang thử lại.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = Mật khẩu bạn đã nhập nay đã được hủy, nên thay đổi tiếp theo sẽ hỏi mật khẩu.
+disks-taken-back = Mật khẩu đã được hủy, nên thay đổi tiếp theo sẽ hỏi mật khẩu.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle không thể kết nối tới dịch vụ ổ đĩa, nên không có gì thay đổi.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Ổ đĩa đã bị đóng trong lúc thay đổi này đang được thực hiện.
+disks-closed = Ổ đĩa đã bị đóng trong lúc thay đổi.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Ổ đĩa sẽ vẫn mở cho đến khi việc này xong, để bạn thấy nó kết thúc ra sao.
+disks-stays-open = Ổ đĩa vẫn mở cho đến khi thay đổi xong.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, nên không có gì thay đổi.
@@ -705,19 +679,19 @@ disks-list-not-done = Chưa làm: { $steps }.
 disks-list-not-known = Không rõ: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } đã được bỏ gắn cho việc này và hiện chưa được gắn.
+disks-left-unmounted = { $dev } đã được bỏ gắn cho thay đổi và vẫn chưa gắn.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } đã được bỏ gắn cho việc này và vẫn chưa gắn. Hãy gắn nó từ hàng của nó.
+disks-still-unmounted = { $dev } vẫn chưa gắn sau thay đổi. Gắn nó từ hàng của nó.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } có thể đã bị bỏ gắn. Hãy xem hàng của nó.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } đã được bỏ gắn cho việc này. Hãy gắn lại từ hàng của nó và nhập mật khẩu của nó khi được hỏi.
+disks-put-back-password = { $dev } đã được bỏ gắn cho thay đổi. Gắn lại từ hàng của nó và nhập mật khẩu của nó khi được hỏi.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } đã được bỏ gắn cho việc này và không thể gắn lại ({ $why }). Hãy gắn nó từ hàng của nó.
+disks-put-back-failed = { $dev } đã được bỏ gắn cho thay đổi và không gắn lại được ({ $why }). Gắn nó từ hàng của nó.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Đã định dạng xong, nhưng Trindle không thể trả lại thư mục { $dir } cho nó. { $why } Hãy chọn lại thư mục từ hàng của nó.
@@ -773,22 +747,22 @@ disks-step-fstab = lưu thiết lập thư mục và khởi động cho { $dev }
 disks-step-other = bước { $method } trên { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = Phân vùng { $kind } này chỉ có thể được thu nhỏ khi không dùng, nên Trindle không thể tạo chỗ từ nó ở đây.
+disks-room-ext-offline = Phân vùng { $kind } chỉ có thể thu nhỏ khi không dùng, nên Trindle không tạo chỗ từ nó được.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = Không thể thu nhỏ phân vùng xfs.
+disks-room-xfs-fixed = Phân vùng XFS không thể thu nhỏ.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = Phân vùng { $kind } này không thể được thu nhỏ khi đang dùng.
+disks-room-other-kind = Phân vùng { $kind } không thể thu nhỏ khi đang dùng.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle chỉ có thể chụp ảnh nhanh của chính ổ đĩa hệ thống, nên không thể tạo chỗ ở đây.
+disks-room-no-snapshot = Trindle chỉ chụp ảnh nhanh được ổ đĩa của chính hệ thống, nên không tạo chỗ được.
 
 # Red words under the Make room row.
 disks-room-not-in-table = Nó không phải một phân vùng trong bảng phân vùng của ổ đĩa, nên Trindle không thể tạo chỗ từ nó.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = Dịch vụ ổ đĩa không thể thu nhỏ Btrfs khi nó đang dùng ở đây, nên Trindle không thể tạo chỗ.
+disks-room-no-online-shrink = Dịch vụ ổ đĩa không thu nhỏ được Btrfs khi đang dùng, nên Trindle không tạo chỗ được.
 
 # Red words under the Make room row.
 disks-room-holds-parts = Bên trong nó có các phân vùng khác, nên Trindle không thể tạo chỗ từ nó.
@@ -839,7 +813,7 @@ disks-room-too-little = Nó có { $used } dữ liệu và cần giữ nhiều h�
 disks-room-sizes-unread = Không đọc được kích thước của nó.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = Bạn có thể tạo chỗ từ { $least } đến { $most }.
+disks-room-range = Có thể tạo chỗ từ { $least } đến { $most }.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, nên Trindle đã dừng.
@@ -887,7 +861,8 @@ disks-room-snapshot-note = Trước khi tạo chỗ trên { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
-
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Ổ đĩa
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = Nhấp lần nữa để đổi { $name } trên { $drive } từ { $from } xuống { $to }. Hãy sao lưu tệp của nó trước, vì mất điện khi đang thu nhỏ có thể làm mất chúng.

@@ -1,4 +1,4 @@
-//! One app in the ring: its button, the pointer on it and how its icon and name are drawn.
+//! One app in the ring.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -22,13 +22,16 @@ pub(in crate::ring) const LABEL_SIZE: f32 = 12.0;
 
 pub(in crate::ring) const NAME_EDGE: f32 = 2.0;
 
+pub(in crate::ring) const NAME_GAP: f32 = 2.0;
+
+const ICON_TOP: f32 = 5.0;
+
 pub(super) fn opens_menu(sym: Keysym, shift: bool) -> bool {
     matches!(sym, Keysym::Menu) || (matches!(sym, Keysym::F10) && shift)
 }
 
 #[allow(clippy::too_many_arguments)]
 pub(super) fn app_button(app: &Program, i: usize, icon: i32, names: bool, best: bool, lit: bool, at: [f32; 4], ink: Ink) -> Node<Msg> {
-
     let icons = if favourites::is_path(&app.id) { app.icon.clone().into_iter().chain([crate::common::apps::generic_icon_for(&app.id, &app.name)]).collect() } else { app.icons() };
     let name = app.name.clone();
     let under = name.clone();
@@ -38,7 +41,6 @@ pub(super) fn app_button(app: &Program, i: usize, icon: i32, names: bool, best: 
         paint_app(pm, pen, &icons, &under, icon, names, best, lit, ink);
         was_cut.set(names && name_is_cut(pen, &under, pm.width() as f32));
     })
-
     .named(names)
     .tip_if_cut(cut)
     .pressable(msg(move |f| {
@@ -65,16 +67,15 @@ pub(super) fn app_button(app: &Program, i: usize, icon: i32, names: bool, best: 
 pub(super) fn paint_app(pm: &mut PixmapMut, pen: &Pen, icons: &[String], name: &str, icon: i32, names: bool, best: bool, lit: bool, ink: Ink) {
     let s = pen.scale;
     let x = ((pm.width() as f32 - icon as f32 * s) / 2.0) as i32;
-    let y = (5.0 * s) as i32;
+    let y = (ICON_TOP * s) as i32;
     let scale = s.round().max(1.0) as u32;
     let size = ((icon as f32 * s) / scale as f32).round() as u32;
     let ink = match ink {
         Ink::Usual => pen.theme.fg,
-
         Ink::Accent => pen.theme.folder_ink(None, &[pen.theme.bg, pen.theme.panel]),
         Ink::Own(own) => own,
     };
-    let draw = |pm: &mut PixmapMut| icons.iter().any(|n| pen.icons.draw(pm, n, x, y, size, scale, ink).is_some());
+    let draw = |pm: &mut PixmapMut| crate::common::apps::draw_first(pen.icons, pm, icons, x, y, size, scale, ink);
     if best || lit {
         let edge = (crate::toolkit::theme::sheet().ring_app_edge * s).round().max(1.0) as i32;
         if let Some(mut alone) = Pixmap::new(pm.width(), pm.height()) {
@@ -85,7 +86,7 @@ pub(super) fn paint_app(pm: &mut PixmapMut, pen: &Pen, icons: &[String], name: &
     }
     draw(pm);
     if names {
-        paint_name(pm, pen, name, (icon as f32 + 10.0) * s, pen.theme.fg);
+        paint_name(pm, pen, name, (ICON_TOP + icon as f32 + NAME_GAP) * s, pen.theme.fg);
     }
 }
 
@@ -122,7 +123,6 @@ fn edge_round(pm: &mut PixmapMut, shape: &Pixmap, ink: Colour, edge: i32) {
             if most == 0 {
                 continue;
             }
-
             let k = most as f32 / 255.0;
             let under = out[(py * w + px) as usize];
             let mix = |ink: f32, was: u8| ((ink * k + was as f32 / 255.0 * (1.0 - k)) * 255.0).round().clamp(0.0, 255.0) as u8;
@@ -136,7 +136,7 @@ fn edge_round(pm: &mut PixmapMut, shape: &Pixmap, ink: Colour, edge: i32) {
 }
 
 impl Face {
-    fn pointer_on_app(&mut self, i: usize, at: [f32; 4], p: Pointer) {
+    pub(super) fn pointer_on_app(&mut self, i: usize, at: [f32; 4], p: Pointer) {
         match p {
             Pointer::Down(x, y) => {
                 self.pressed_at = at;
@@ -165,6 +165,9 @@ impl Face {
     }
 
     fn drop_favourite(&mut self, i: usize, x: f32, y: f32) {
+        if self.bar.popup {
+            return;
+        }
         let all = self.all();
         let Some(id) = all.get(i).map(|a| a.id.clone()) else { return };
         if !self.favourites.contains(&id) {

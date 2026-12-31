@@ -1,7 +1,4 @@
-# The turning Trindle mark, carried on once the full system has taken over
-# from the start-up image. The one started in the start-up image cannot see
-# the screen any more after that hand-over; this one takes over from it and
-# goes on until the login screen or the desktop has the screen.
+# The turning Trindle mark, carried on once the full system has taken over from the start-up image.
 [Unit]
 Description=Trindle's turning mark while the computer starts
 DefaultDependencies=no

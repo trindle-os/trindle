@@ -1,4 +1,4 @@
-//! Installing updates: all at once, or one alone, and what is said as each goes in.
+//! Installing updates.
 
 use crate::toolkit::t;
 use crate::toolkit::tiles::RingShare;
@@ -21,7 +21,6 @@ pub fn install_all(s: &mut Store) {
     if busy(s) {
         return;
     }
-
     let hold = match updating::begin(Who::Apps) {
         Ok(hold) => hold,
         Err(other) => {
@@ -35,7 +34,6 @@ pub fn install_all(s: &mut Store) {
     s.upd.one = None;
     forget_failures(s);
     let firmware: Vec<firmware::Firmware> = s.firmware.iter().filter(|f| !s.held.firmware(&f.id)).cloned().collect();
-
     for (mine, offer) in plugin_page::waiting(s) {
         let asks_more = !crate::plugins::catalogue::said_to_ask_more(&mine, &offer).is_empty();
         if !s.held.plugin(&mine.id) && !asks_more {
@@ -46,14 +44,17 @@ pub fn install_all(s: &mut Store) {
         s.upd.jobs += 1;
         update_apps(s, hold.clone(), names);
     }
-
     if updating::needs_password(s.debian.len() + usize::from(s.trindle_waiting.is_some())) {
         s.upd.jobs += 1;
-        upgrade_system(s, hold, SYSTEM_ROW, vec!["apt-upgrade".into()], firmware);
+        upgrade_system(s, hold, SYSTEM_ROW, with_devices("apt-upgrade", &firmware), firmware);
     } else if !firmware.is_empty() {
         s.upd.jobs += 1;
         update_firmware(s, hold, firmware);
     }
+}
+
+pub(super) fn with_devices(step: &str, devices: &[firmware::Firmware]) -> Vec<String> {
+    std::iter::once(step.to_string()).chain(devices.iter().map(|d| d.id.clone())).collect()
 }
 
 pub(super) fn flatpaks_for_all(s: &Store) -> Option<Vec<String>> {
@@ -158,7 +159,6 @@ fn update_flatpak(s: &mut Store, hold: Hold, key: String, kind: &'static str, na
     let was = stop.clone();
     start_stoppable(&stop, &crate::store::progress::english(&run::line_by_line(&update_argv(&[kind, &named]))), on_line, s.then(move |s: &mut Store, ok: bool| {
         s.job_over();
-
         if !stopped(s, &key, &was, ok) {
             settle(s, &key, ok, "");
             if ok {
@@ -300,61 +300,85 @@ fn upgrade_system(s: &mut Store, hold: Hold, key: &'static str, step: Vec<String
     if key != TRINDLE_ROW && s.debian.iter().any(|p| NEEDS_RESTART.iter().any(|n| p.starts_with(n))) {
         s.upd.wants_restart = true;
     }
-    let on_line = s.heard_if(move |s, line| s.dials.get_mut(key).is_some_and(|d| d.hear(line)));
+    let left = begin_devices(s, firmware);
+    let heard = left.clone();
+    let on_line = s.heard_if(move |s, line| heard_device(s, &heard, line) || s.dials.get_mut(key).is_some_and(|d| d.hear(line)));
     let step: Vec<&str> = step.iter().map(String::as_str).collect();
     updates::admin_watching(&step, on_line, s.then(move |s: &mut Store, res: Result<(), String>| {
         s.job_over();
-
         let part = Part::of_admin(res);
+        devices_over(s, &left, &part);
         settle(s, key, part == Part::Done, "");
         s.words.said.remove(key);
         if let Some(why) = part.why() {
             s.say(key, why, Tone::Problem);
         }
-
         read_system(s, move |s| {
-            if firmware.is_empty() {
-                job_done(s);
-                drop(hold);
-            } else {
-                update_firmware(s, hold, firmware);
-            }
+            job_done(s);
+            drop(hold);
         });
     }));
 }
 
-fn update_firmware(s: &mut Store, hold: Hold, mut left: Vec<firmware::Firmware>) {
-    if left.is_empty() {
+fn update_firmware(s: &mut Store, hold: Hold, devices: Vec<firmware::Firmware>) {
+    let left = begin_devices(s, devices);
+    let heard = left.clone();
+    let on_line = s.heard_if(move |s, line| heard_device(s, &heard, line));
+    let ids: Vec<String> = left.borrow().iter().map(|d| d.id.clone()).collect();
+    let step: Vec<&str> = ids.iter().map(String::as_str).collect();
+    updates::admin_watching(&[&["firmware-update"][..], &step].concat(), on_line, s.then(move |s: &mut Store, res: Result<(), String>| {
+        devices_over(s, &left, &Part::of_admin(res));
         job_done(s);
         drop(hold);
-        return;
-    }
-    let dev = left.remove(0);
-    let key = format!("fw:{}", dev.id);
-
-    begin(s, &key, |d| d.expect(60.0));
-    s.words.said.remove(&key);
-    s.working += 1;
-    let device = dev.id.clone();
-    updates::admin_watching(&["firmware-update", &device], |_| {}, s.then(move |s: &mut Store, res: Result<(), String>| {
-        s.job_over();
-        let part = Part::of_admin(res);
-        settle(s, &key, part == Part::Done, "");
-        s.words.said.remove(&key);
-        match part.why() {
-            Some(why) => s.say(&key, why, Tone::Problem),
-            None => {
-                s.upd.wants_restart = true;
-                s.upd.firmware_done = true;
-                s.firmware.retain(|f| f.id != dev.id);
-            }
-        }
-        update_firmware(s, hold, left);
     }));
 }
 
-pub(super) fn restart() {
+type Devices = Rc<RefCell<Vec<firmware::Firmware>>>;
 
+fn begin_devices(s: &mut Store, devices: Vec<firmware::Firmware>) -> Devices {
+    for dev in &devices {
+        let key = format!("fw:{}", dev.id);
+        begin(s, &key, |d| d.expect(60.0));
+        s.words.said.remove(&key);
+        s.working += 1;
+    }
+    Rc::new(RefCell::new(devices))
+}
+
+fn heard_device(s: &mut Store, left: &Devices, line: &str) -> bool {
+    let Some(rest) = line.trim().strip_prefix(crate::admin::FIRMWARE_SAID).and_then(|r| r.strip_prefix(' ')) else { return false };
+    let mut words = rest.splitn(3, ' ');
+    let (Some(id), Some(how)) = (words.next(), words.next()) else { return false };
+    let Some(at) = left.borrow().iter().position(|d| d.id == id) else { return false };
+    let dev = left.borrow_mut().remove(at);
+    let res = if how == "done" { Ok(()) } else { Err(words.next().unwrap_or_default().to_string()) };
+    device_over(s, &dev, Part::of_admin(res));
+    true
+}
+
+fn devices_over(s: &mut Store, left: &Devices, part: &Part) {
+    let unreached = std::mem::take(&mut *left.borrow_mut());
+    for dev in unreached {
+        device_over(s, &dev, part.clone());
+    }
+}
+
+fn device_over(s: &mut Store, dev: &firmware::Firmware, part: Part) {
+    s.job_over();
+    let key = format!("fw:{}", dev.id);
+    settle(s, &key, part == Part::Done, "");
+    s.words.said.remove(&key);
+    match part.why() {
+        Some(why) => s.say(&key, why, Tone::Problem),
+        None => {
+            s.upd.wants_restart = true;
+            s.upd.firmware_done = true;
+            s.firmware.retain(|f| f.id != dev.id);
+        }
+    }
+}
+
+pub(crate) fn restart() {
     if !crate::toolkit::window::persons_own(crate::common::person_only::APPS_RESTART) {
         return;
     }

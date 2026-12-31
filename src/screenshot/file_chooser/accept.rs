@@ -1,4 +1,4 @@
-//! What the main button and opening a row do: choosing, saving and going into a folder.
+//! What the main button and opening a row do.
 
 use std::path::{Path, PathBuf};
 
@@ -145,7 +145,6 @@ impl Chooser {
     fn go_to_parent_of(&mut self, path: &Path) {
         if self.at == Where::Recent {
             if let Some(p) = path.parent() {
-
                 self.moved = true;
                 self.at = Where::Folder(p.to_path_buf());
                 self.again = false;

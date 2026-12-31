@@ -159,7 +159,6 @@ impl Orbit {
             }
             let sb = self.beat_of(b);
             let c = heat_colour(b.heat as f32);
-
             let reach = (rp * (0.16 + 0.42 * b.heat)).max(6.0 + 30.0 * b.heat) * (0.85 + 0.15 * sb) + 3.0;
             let strength = ((0.30 + 0.55 * b.heat) * (0.78 + 0.22 * sb)) as f32;
             let (inner, outer) = (rp * 0.9, rp + reach);
@@ -190,17 +189,14 @@ impl Orbit {
             }
             let Some(path) = circle(px, py, rp) else { continue };
             pencil.fill(canvas, &path, if b.quiet { theme::alpha(solid, 0.55) } else { solid });
-
             if b.threads >= STILL {
                 pencil.line(canvas, &path, theme::alpha(heat_colour(b.heat as f32), 0.9), 2.0);
             }
-
             if picked.as_deref() == Some(b.key.as_str()) {
                 if let Some(ring) = circle(px, py, rp + 5.0) {
                     pencil.line(canvas, &ring, theme::alpha(t.fg, 0.9), 3.0);
                 }
             }
-
             if keyed.as_deref() == Some(b.key.as_str()) {
                 let r = rp + 5.0 + 1.5 + (theme::sheet().focus_offset + theme::sheet().focus_width / 2.0) as f64;
                 if let Some(ring) = circle(px, py, r) {
@@ -252,11 +248,7 @@ fn paint_bubble_face(canvas: &mut PixmapMut, pen: &Pen, b: &Bubble, (px, py): (f
     let tall = icon * s + name.as_ref().map_or(0.0, |l| l.height) + figure.as_ref().map_or(0.0, |l| l.height);
     let (cx, mut y) = (px as f32 * s, py as f32 * s - tall / 2.0);
     let isize = (icon * s).round();
-    for name in &b.icon {
-        if pen.icons.draw(canvas, name, (cx - isize / 2.0).round() as i32, y.round() as i32, isize as u32, 1, t.fg).is_some() {
-            break;
-        }
-    }
+    crate::common::apps::draw_first(pen.icons, canvas, &b.icon, (cx - isize / 2.0).round() as i32, y.round() as i32, isize as u32, 1, t.fg);
     y += isize;
     for (l, colour) in [(name, t.fg), (figure, t.muted)] {
         if let Some(l) = l {

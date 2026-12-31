@@ -1,4 +1,6 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The volume and brightness keys act whatever has the keyboard.
+// The source guards read what comes before this attribute as the live code.
 
 #[cfg(test)]
 use crate::rig::*;
@@ -72,11 +74,9 @@ fn the_volume_and_brightness_keys_run_their_commands() {
         rig.state.config.keybinds = shipped.keybinds;
         let window = rig.join(ClientState::default());
         rig.window(window, false);
-
         for code in [115, 114, 113, 248, 224, 225] {
             rig.key_by_hand(code);
         }
-
         let sound: Vec<String> = rig.ran_lines("sound").into_iter().filter(|l| !l.starts_with("sound get-")).collect();
         let light = rig.ran_lines("light");
         assert_eq!(sound.len(), 4, "the sound keys ran {sound:?}");

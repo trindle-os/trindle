@@ -5,19 +5,22 @@
 disks-title = 驱动器
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = 关于此页面
+disks-about-tip = 关于“驱动器”
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = 这台电脑内部和插入的每个驱动器，都画成一条由各个分区组成的横条。每个分区的宽度对应它的大小，填充的长度对应已用的空间，所以已满的分区一眼就能看出来。
+disks-help-1 = “驱动器”显示电脑内部和接入的每个驱动器，画成一条由各个分区组成的横条。分区的宽度表示大小，阴影表示已用多少。
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = 图下方，每个驱动器都有一张卡片。你可以打开分区、挂载或卸载分区、安全移除驱动器，或将驱动器断电。分区上的铅笔可以让你重命名、选择文件夹、设为开机时挂载、调整大小、检查、修复、格式化或删除它。空闲空间中的加号用来新建分区。
+disks-help-2 = 图下方，每个驱动器都有一张卡片。卡片可以打开、挂载或卸载分区，安全移除驱动器，或将其断电。分区上的铅笔可以重命名、选择文件夹、设为开机时挂载、调整大小、检查、修复、格式化或删除分区。空闲空间中的加号用来新建分区。
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = 你可以看到系统所在的驱动器，但不能对它做任何会擦除或移动内容的更改。对任何驱动器的每次更改，每次都会要求输入管理员密码。眼睛图标可以让驱动器或分区在 Folders 和圆环中隐藏。它仍会留在这里，显示为灰色，也没有被锁定。
+disks-help-3 = 系统所在的驱动器不能进行会擦除或移动内容的更改。对任何驱动器的每次更改都会要求输入管理员密码。眼睛图标可以让驱动器或分区在“文件夹”和圆环中隐藏。它仍会留在列表中，显示为灰色，且未被锁定。
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = 系统所在的驱动器不能进行会擦除或移动内容的更改。对任何驱动器的每次更改都会要求输入管理员密码。眼睛图标可以让驱动器或分区在“文件夹”和任务栏中隐藏。它仍会留在列表中，显示为灰色，且未被锁定。
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = 你的驱动器
+disks-your-drives = 所有驱动器
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = 现在无法读取驱动器。
@@ -26,10 +29,10 @@ disks-cannot-read = 现在无法读取驱动器。
 disks-try-again = 重试
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = 重新查找
+disks-look-again = 重试
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = 没有找到驱动器。插入一个，它就会出现在这里。
+disks-no-drives = 未找到驱动器
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = 驱动器服务
@@ -44,50 +47,43 @@ disks-missing = { $what }不可用。请用以下命令安装：sudo apt install
 disks-headline-loading = 正在查看驱动器…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } 正在损坏。请立即把想保留的文件复制到另一个驱动器。
+disks-headline-failing = { $name } 正在损坏。请立即把需要的文件复制到另一个驱动器。
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } 需要查看：{ $troubles }。
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] 你的驱动器及其上的空间。
-       *[other] 你的驱动器及其上的空间，另有 { $plugged } 个驱动器已插入。
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] 这台电脑快满了，只剩 { $free } 可用。请尽快删除或移走一些文件。
-       *[other] 这台电脑快满了，只剩 { $free } 可用。已插入 { $plugged } 个驱动器。请尽快删除或移走一些文件。
+        [0] 电脑快满了，只剩 { $free } 可用。请尽快删除或移走一些文件。
+       *[other] 电脑快满了，只剩 { $free } 可用。已接入 { $plugged } 个驱动器。请尽快删除或移走一些文件。
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] 这台电脑空间渐满，还有 { $free } 可用。
-       *[other] 这台电脑空间渐满，还有 { $free } 可用。已插入 { $plugged } 个驱动器。
+        [0] 电脑空间渐满，还有 { $free } 可用。
+       *[other] 电脑空间渐满，还有 { $free } 可用。已接入 { $plugged } 个驱动器。
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] 这台电脑空间充足，还有 { $free } 可用。
-       *[other] 这台电脑空间充足，还有 { $free } 可用。已插入 { $plugged } 个驱动器。
+        [0] 电脑空间充足，还有 { $free } 可用。
+       *[other] 电脑空间充足，还有 { $free } 可用。已接入 { $plugged } 个驱动器。
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = 这台电脑
+disks-ring-system = 电脑
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = 你的文件
+disks-ring-files = 个人文件
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] 系统所在的磁盘还有 { $free } 可用。
-       *[files] 存放你自己文件的位置还有 { $free } 可用。
+        [system] 系统磁盘还有 { $free } 可用
+       *[files] 个人文件还有 { $free } 可用
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -130,22 +126,22 @@ disks-map-not-mounted = 未挂载
 disks-free-space = 空闲空间
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = 里面没有光盘或存储卡
+disks-map-no-disc = 无光盘或存储卡
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = 上面还没有内容
+disks-map-empty = 空
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }，USB 或可移动
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }，在这台电脑内部
+disks-drive-internal = { $size }，在电脑内部
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }，USB 或可移动，已隐藏
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }，在这台电脑内部，已隐藏
+disks-drive-internal-hidden = { $size }，在电脑内部，已隐藏
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }，已用 { $full }，{ $words }
@@ -240,7 +236,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = 正在损坏：请立即把想保留的内容复制出来
+disks-health-failing = 正在损坏。请立即把需要的文件复制到另一个驱动器
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = 需要注意：{ $troubles }
@@ -255,7 +251,7 @@ disks-health-line = { $state }，{ $readings }
 disks-no-answer = 没有响应
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = 外壳有响应，但里面的驱动器没有。请拔下它，等待十秒，再用自带的线缆插到蓝色接口或 USB-C 接口；如果仍是这样，里面的驱动器可能松脱或已损坏。
+disks-no-answer-help = 驱动器外壳已连接，但里面的驱动器没有响应。请拔下它，等待十秒，再用自带的线缆插到蓝色接口或 USB-C 接口。如果情况不变，里面的驱动器可能已松脱或损坏。
 
 # SAFETY: needs a human review before it ships
 # Tip of the round button on a drive's card that takes the drive out safely.
@@ -265,33 +261,34 @@ disks-remove-safely = 安全移除
 # Tip of the round button on a drive's card that powers the drive off.
 disks-power-off-tip = 将其断电
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-disks-erase-whole = 擦除整个驱动器
+disks-erase-whole = 全部删除
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] 显示此驱动器
-       *[partition] 显示此分区
+        [drive] 取消隐藏驱动器
+       *[partition] 取消隐藏分区
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] 隐藏此驱动器。{ $lock }
-       *[partition] 隐藏此分区。{ $lock }
+        [drive] 隐藏驱动器。{ $lock }
+       *[partition] 隐藏分区。{ $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = 已在 Folders 和圆环中隐藏。{ $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = 已在 Folders 和任务栏中隐藏。{ $lock }
 
-# SAFETY: needs a human review before it ships
 # Note on the card of the drive the system runs from.
-disks-system-note = 系统运行在它上面，所以这里的任何内容都不能擦除。
+disks-system-note = 系统运行在它上面，所以无法擦除。
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = 这个驱动器没有分区表，所以整个驱动器都是空闲的。
+disks-no-table = 该驱动器没有分区表，所以全部空间都是空闲的。
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = 未挂载
@@ -316,7 +313,7 @@ disks-mount = 挂载
 disks-unmount = 卸载
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = 更改
+disks-change-it = 编辑
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = 名称
@@ -327,72 +324,56 @@ disks-name-optional = 名称（可选）
 # Tip of the button that saves a part's new name.
 disks-rename-tip = 重命名
 
-# Note under the Name row of a part.
-disks-name-note = 它在这里和其他电脑上的名称。
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = 文件夹名称
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = 使用此文件夹
+disks-use-folder = 使用文件夹
 
 # Label of the row where a part's folder is chosen.
 disks-folder = 文件夹
 
-# Note under the Folder row of a part.
-disks-folder-note = 它的文件出现的位置。留空则由电脑选择。
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = 开机时挂载
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = 电脑每次启动时都会挂载它。如果它不在，电脑照常启动。
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = 大小（GB）
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = 从 { $least } 到 { $most }。
+disks-resize-range = 从 { $least } 到 { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = 从 { $least } 到 { $most }。挂载后可查看它最小能缩到多少。
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that resizes a part.
 disks-resize-tip = 调整大小
 
 # Label of the row where a part is resized.
 disks-size = 大小
 
-# SAFETY: needs a human review before it ships
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-disks-format-erases = 这会擦除{ $words }上的所有内容，且无法撤销。
+disks-format-erases = 将擦除{ $words }上的所有内容，且无法撤销。
 
 # SAFETY: needs a human review before it ships
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning = 请再点按一次：{ $drive } 上的 { $name } 将从 { $from } 调整为 { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = 为新分区腾出空间
+disks-room-label = 分区所需空间
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = 空间（GB）
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = 腾出空间
+disks-room-tip = 释放空间
 
 # SAFETY: needs a human review before it ships
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 disks-room-warning = 请再点按一次，从 { $drive } 上的 { $name } 中腾出 { $size }。Trindle 会先创建快照。
 
-# SAFETY: needs a human review before it ships
-# Note under the row that makes room.
-disks-room-note = Trindle 会先创建快照，再在使用中缩小分区。腾出的空间保持空闲。
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = 检查是否有故障
+disks-check-tip = 检查故障
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that repairs a part.
 disks-repair-tip = 修复
 
@@ -409,7 +390,6 @@ disks-kind = 类型
 # Label of the row where a part is formatted.
 disks-format = 格式化
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that formats a part.
 disks-format-tip = 格式化
 
@@ -429,7 +409,7 @@ disks-delete-name = 删除 { $drive } 上的 { $name }，{ $size }
 disks-delete-label = 删除分区
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = 在这里新建分区
+disks-new-part-tip = 新建分区
 
 # Label of the row where a new part is made.
 disks-new-part = 新分区
@@ -491,7 +471,7 @@ disks-renaming = 正在重命名
 disks-renamed = 已重命名
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = 现在由电脑为你选择文件夹
+disks-folder-auto = 自动选择的文件夹
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = 它出现在 { $dir }
@@ -527,7 +507,7 @@ disks-snapshot-failed = { $why } 没有调整任何大小。
 disks-snapshot-changed = 创建快照期间情况发生了变化，所以 Trindle 没有调整任何大小。
 
 # Words on a row while room is being made.
-disks-making-room = 正在腾出空间
+disks-making-room = 正在释放空间
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = 正在关闭交换文件
@@ -536,7 +516,7 @@ disks-swap-off-doing = 正在关闭交换文件
 disks-swap-on-doing = 正在重新开启交换文件
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } 重启前交换文件会保持关闭。{ $why }
+disks-swap-still-off = { $done }交换文件会保持关闭，直到重启。{ $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = 已腾出 { $size } 空间
@@ -547,9 +527,8 @@ disks-repairing = 正在修复
 # Words on a row when a part has been repaired.
 disks-repaired = 已修复
 
-# SAFETY: needs a human review before it ships
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle 无法修复一些故障。请把想保留的文件复制到另一个驱动器。
+disks-repair-failed = Trindle 无法修复部分故障。请把需要的文件复制到另一个驱动器。
 
 # Words on a row while a part is being checked.
 disks-checking = 正在检查
@@ -558,7 +537,7 @@ disks-checking = 正在检查
 disks-no-faults = 未发现故障
 
 # Red words when the check found faults.
-disks-faults-found = 发现故障：点按扳手图标进行修复。
+disks-faults-found = 发现故障。点击扳手进行修复。
 
 # Words on a row while a part or drive is being formatted.
 disks-formatting = 正在格式化
@@ -591,7 +570,7 @@ disks-making-it = 正在创建
 disks-made = 已创建
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = 无法保存：{ $why }
+disks-hide-failed = 无法保存更改：{ $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -604,7 +583,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words }（{ $why }）
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = 请先给它起个名字。
+disks-name-empty = 请先输入名称。
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -624,7 +603,7 @@ disks-name-taken = { $dir } 已被占用。
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-       *[other] 名称对这个分区来说太长。请控制在 { $max } 个字符以内。
+       *[other] 该名称对分区来说太长。请控制在 { $max } 个字符以内。
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -633,48 +612,42 @@ disks-label-fat-marks = FAT 名称不能包含 * ? . , ; : / \ | + = < > [ ] 或
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] 请先挂载它。这种分区只能在挂载时扩大。
-       *[smaller] 请先挂载它。这种分区只能在挂载时缩小。
+        [larger] 请先挂载它。该类分区只能在挂载时扩大。
+       *[smaller] 请先挂载它。该类分区只能在挂载时缩小。
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] 这种类型无法扩大。
-       *[smaller] 这种类型无法缩小。
+        [larger] 该类型无法扩大。
+       *[smaller] 该类型无法缩小。
     }
 
-# SAFETY: needs a human review before it ships
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-disks-no-password = 你没有输入密码，所以没有任何改动。
+disks-no-password = 没有输入密码，所以没有任何更改。
 
-# SAFETY: needs a human review before it ships
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-disks-no-password-part-way = 你没有输入密码，所以工作在中途停止了。
+disks-no-password-part-way = 没有输入密码，所以操作在中途停止了。
 
-# Red words when another change is pressed while one is still being made.
 disks-one-at-a-time = 另一项更改仍在进行中。请在它完成后再试。
 
-# SAFETY: needs a human review before it ships
 # Red words when it could not be made sure that the password would be asked for.
-disks-not-sure = Trindle 无法确认会要求输入密码，所以没有任何改动。
+disks-not-sure = Trindle 无法确认会要求输入密码，所以没有任何更改。
 
-# SAFETY: needs a human review before it ships
 # Red words after how a change ended, when the password just given could not be taken back.
-disks-standing = Trindle 无法撤销你刚才输入的密码，所以几分钟内对驱动器的另一项更改可能不会要求输入密码。Trindle 正在再次尝试。
+disks-standing = Trindle 无法撤销密码。几分钟内，对驱动器的另一项更改可能不会要求输入密码。Trindle 正在再次尝试。
 
-# SAFETY: needs a human review before it ships
 # Words after how a change ended, when the password just given has been taken back after all.
-disks-taken-back = 你刚才输入的密码现已撤销，所以下一次更改会要求输入密码。
+disks-taken-back = 密码已撤销，所以下一次更改会要求输入密码。
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle 无法连接驱动器服务，所以没有任何改动。
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = 进行此项更改时，“驱动器”被关闭了。
+disks-closed = 更改过程中“驱动器”被关闭了。
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = “驱动器”会保持打开，直到此项更改完成，这样你可以看到结果。
+disks-stays-open = “驱动器”会保持打开，直到更改完成。
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }，所以没有任何改动。
@@ -704,19 +677,19 @@ disks-list-not-done = 未执行：{ $steps }。
 disks-list-not-known = 不确定：{ $steps }。
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = 为此已卸载 { $dev }，现在没有挂载。
+disks-left-unmounted = { $dev } 因更改而被卸载，现在仍未挂载。
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = 为此已卸载 { $dev }，现在仍未挂载：请在它的行中挂载。
+disks-still-unmounted = 更改后 { $dev } 仍未挂载。请在它的行中挂载。
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } 可能已被卸载：请查看它的行。
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = 为此已卸载 { $dev }。请在它的行中重新挂载，并在询问时输入它的密码。
+disks-put-back-password = { $dev } 因更改而被卸载。请在它的行中重新挂载，并在询问时输入它的密码。
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = 为此已卸载 { $dev }，且无法重新挂载（{ $why }）：请在它的行中挂载。
+disks-put-back-failed = { $dev } 因更改而被卸载，且无法重新挂载（{ $why }）。请在它的行中挂载。
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = 格式化已完成，但 Trindle 无法再次为它设置文件夹 { $dir }。{ $why } 请在它的行中重新选择文件夹。
@@ -770,22 +743,22 @@ disks-step-fstab = 保存 { $dev } 的文件夹和开机设置
 disks-step-other = 对 { $dev } 执行步骤 { $method }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = 这个 { $kind } 分区只能在未使用时缩小，所以无法在这里从中腾出空间。
+disks-room-ext-offline = { $kind } 分区只能在未使用时缩小，所以 Trindle 无法从中腾出空间。
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = xfs 分区无法缩小。
+disks-room-xfs-fixed = XFS 分区无法缩小。
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = 这个 { $kind } 分区在使用中无法缩小。
+disks-room-other-kind = { $kind } 分区在使用中无法缩小。
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle 只能为系统自己的磁盘创建快照，所以无法在这里腾出空间。
+disks-room-no-snapshot = Trindle 只能为系统自己的磁盘创建快照，所以无法腾出空间。
 
 # Red words under the Make room row.
 disks-room-not-in-table = 它不是驱动器分区表中的分区，所以 Trindle 无法从中腾出空间。
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = 驱动器服务无法在使用中缩小这里的 Btrfs，所以 Trindle 无法腾出空间。
+disks-room-no-online-shrink = 驱动器服务无法在使用中缩小 Btrfs，所以 Trindle 无法腾出空间。
 
 # Red words under the Make room row.
 disks-room-holds-parts = 它包含其他分区，所以 Trindle 无法从中腾出空间。
@@ -836,7 +809,7 @@ disks-room-too-little = 它保存了 { $used }，需要保留的比这更多，�
 disks-room-sizes-unread = 无法读取它的大小。
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = 可以腾出从 { $least } 到 { $most } 的空间。
+disks-room-range = 可腾出的空间为 { $least } 到 { $most }。
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }，所以 Trindle 已停止。
@@ -884,10 +857,11 @@ disks-room-snapshot-note = 在 { $dev } 下腾出空间之前（{ $at }）
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = 驱动器
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = 正在进行更改。
-
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = 请再点一次：{ $drive } 上的 { $name } 将从 { $from } 缩小到 { $to }。请先备份其中的文件，因为缩小过程中断电可能会丢失文件。

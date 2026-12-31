@@ -16,10 +16,8 @@ use super::permissions::{allowed, entitled, PERMISSIONS, set_allow};
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Background {
-
     None,
     Running,
-
     NotRunning(String),
 }
 
@@ -39,12 +37,10 @@ pub(super) fn put_in(root: &Path, from: &Path) -> Result<Installed, String> {
     copy_aside(from, &fresh)?;
     let old = check(&at.join("app")).ok();
     let changed = old.is_some_and(|old| !same_ports(&old.listen, &p.listen));
-
     let live = root == folders() && at.join("app").exists();
     if live {
         stop_background(&p.id);
     }
-
     let not_swapped = |why: String| -> String {
         match if live { back_on(&p.id) } else { None } {
             Some(not) => t!("plugins-swap-not-running", why = &why, not = &not),
@@ -133,7 +129,6 @@ pub(super) fn same_ports(a: &[Door], b: &[Door]) -> bool {
 
 fn revoke_listen(at: &Path) {
     let _ = set_allow(at, &[], "listen", false);
-
     let Ok(asked) = crate::common::files::read_small(&at.join("asked")) else { return };
     let kept: String = asked.lines().map(str::trim).filter(|l| !l.is_empty() && *l != "listen").fold(String::new(), |mut s, l| { let _ = writeln!(s, "{l}"); s });
     let _ = write_text(&at.join("asked"), &kept);
@@ -144,7 +139,6 @@ fn drop_unasked(at: &Path, asks: &[String]) -> std::io::Result<()> {
     for what in &gone {
         set_allow(at, &[], what, false)?;
     }
-
     let Ok(asked) = crate::common::files::read_small(&at.join("asked")) else { return Ok(()) };
     let kept: String = asked.lines().map(str::trim).filter(|l| !l.is_empty() && asks.iter().any(|a| a == l)).fold(String::new(), |mut s, l| { let _ = writeln!(s, "{l}"); s });
     if kept != asked {
@@ -156,7 +150,6 @@ fn drop_unasked(at: &Path, asks: &[String]) -> std::io::Result<()> {
 pub fn remove(id: &str) -> std::io::Result<()> {
     if good_id(id) {
         stop_background(id);
-
         if entitled(id) {
             crate::common::run::spawn(&["trindle-plugin", "close", id]);
         }

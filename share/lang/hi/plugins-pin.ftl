@@ -17,7 +17,7 @@ plugins-pin-dots = PIN
 
 # SAFETY: needs a human review before it ships
 # Name and tip of the round button on the PIN card that takes the last digit away.
-plugins-pin-delete = मिटाएँ
+plugins-pin-delete = Backspace
 
 # SAFETY: needs a human review before it ships
 # Name and tip of the round button on the PIN card that closes it without sending.

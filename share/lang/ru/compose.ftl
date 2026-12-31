@@ -11,6 +11,9 @@ compose-capture-unknown-program = Программа
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = Кольцо остановилось. Нажмите Super, чтобы запустить его снова.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = Панель остановилась. Нажмите Super, чтобы запустить её снова.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = Снимок экрана остановился и был закрыт.
@@ -25,7 +28,7 @@ compose-flow-not-locked = Экран не заблокирован.
 compose-flow-no-pin = PIN-код не задан.
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = Время для PIN-кода вышло.
+compose-flow-late = Время действия PIN-кода истекло.
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = Слишком много попыток.
@@ -41,3 +44,9 @@ compose-flow-wrong-pin =
         [many] Неверный PIN-код. Осталось { $left } попыток.
        *[other] Неверный PIN-код. Осталось { $left } попытки.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Тачпад включён
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Тачпад выключен

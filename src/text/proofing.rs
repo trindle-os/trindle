@@ -1,4 +1,4 @@
-//! Spell checking: which dictionary is wanted, the words marked and the words added.
+//! Spell checking.
 
 use std::cell::RefCell;
 use std::ops::Range;
@@ -10,7 +10,6 @@ use crate::toolkit::t;
 use super::{Bar, Do, Spelling, Text, View, dictionaries, spell, store};
 
 impl Text {
-
     fn wanted_lang(&self) -> Option<String> {
         if !self.settings.spell {
             return None;

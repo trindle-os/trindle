@@ -1,9 +1,11 @@
-//! Display settings, asked of the desktop directly (common::outputs). Changes
-//! revert after 15 s unless kept; kept settings go to
-//! ~/.config/trindle/displays.conf, applied at login. Night light is saved in
-//! trindle.conf and applies at once, with nothing to undo.
+//! Display settings, asked of the desktop directly (common::outputs).
 
 use std::time::Duration;
+
+mod external;
+mod main;
+mod rotate;
+mod touch;
 
 use crate::common::files::{set_setting, setting};
 use crate::common::outputs::{self, Head, Resolution, Setting, Turn};
@@ -12,7 +14,7 @@ use crate::session::{nightlight, scale};
 use crate::settings::ui::{dropdown, group, headline, help_link, line, on, own_or_why, page, FootLook, Kit, Msg, Page, Trial, not_saved};
 use crate::toolkit::theme::{alpha, mix, Palette};
 use crate::toolkit::tiles::{picture, sketch, Sketch};
-use crate::toolkit::widget::{column, note, row, slider, switch, Length, Node};
+use crate::toolkit::widget::{column, note, row, slider, switch, Length, Node, Tone};
 use crate::toolkit::t;
 
 const SIZES: &[f64] = &[0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0];
@@ -24,18 +26,18 @@ fn turns() -> [(Turn, &'static str); 4] {
         (Turn::R180, t!("settings-display-turn-upside")),
     ]
 }
-fn places() -> [(&'static str, &'static str); 4] {
+const SAME: &str = "same";
+fn places() -> [(&'static str, &'static str); 5] {
     [
         ("right", t!("settings-display-place-right")),
         ("left", t!("settings-display-place-left")),
         ("above", t!("settings-display-place-above")),
         ("below", t!("settings-display-place-below")),
+        (SAME, t!("settings-display-place-same")),
     ]
 }
 const REVERT_AFTER: i32 = 15;
-
 const WARMTH_SETTLE_MS: u64 = 400;
-
 const REFUSED: &str = "display:refused";
 
 fn base_scale(out: &Head) -> f64 {
@@ -61,6 +63,9 @@ fn settings_for(outputs: &[Head]) -> Vec<Setting> {
 fn guess_place(out: &Head, anchor: &Head) -> &'static str {
     let ((ox, oy), (ax, ay)) = (out.position, anchor.position);
     let (dx, dy) = (ox - ax, oy - ay);
+    if (dx, dy) == (0, 0) {
+        return SAME;
+    }
     if dx.abs() >= dy.abs() {
         if dx >= 0 { "right" } else { "left" }
     } else if dy >= 0 {
@@ -128,24 +133,19 @@ impl Night {
 
 #[derive(Default)]
 pub struct Display {
-
     loaded: bool,
     outputs: Vec<Head>,
-
     err: String,
     before: Option<Vec<Setting>>,
-
     trial: Trial,
-
     trials: u32,
-
     refused: Option<String>,
     night: Option<Night>,
-
+    sensor: bool,
+    external: bool,
+    touch: Vec<crate::common::touch_screens::Device>,
     nvidia: bool,
-
     warming: u32,
-
     desk: Desk,
 }
 
@@ -169,7 +169,6 @@ fn in_plain_words(said: &str, could_not: &str) -> String {
 }
 
 impl Display {
-
     fn load(&mut self, kit: &mut Kit) {
         on_thread(outputs::heads, kit.then::<Display, _>(|me, _, got| me.got(got)));
     }
@@ -194,9 +193,7 @@ impl Display {
         let heading = if title != oname { format!("{oname}  {title}") } else { title };
         let in_use = self.outputs.iter().filter(|o| o.enabled).count();
         let only = out.enabled && in_use == 1;
-        let card = group(heading).icon("video-display-symbolic")
-            .about(t!("settings-display-card-about"));
-
+        let card = group(heading).icon("video-display-symbolic");
         let off = !out.enabled;
         card.rows(vec![
             use_line(kit, out, only),
@@ -233,7 +230,6 @@ impl Display {
             return None;
         }
         Some(group(t!("settings-display-arrangement-title")).icon("view-dual-symbolic")
-            .about(t!("settings-display-arrangement-about"))
             .waits_for((in_use < 2).then_some(t!("settings-display-arrangement-waits")))
             .rows(rows)
             .node(kit))
@@ -251,6 +247,13 @@ impl Display {
     }
 
     fn place(&mut self, kit: &mut Kit, out: &Head, anchor: &Head, where_: &str) {
+        if where_ == SAME {
+            let both = crate::session::mirror::settings(out, anchor);
+            if !both.is_empty() {
+                self.apply(kit, both);
+            }
+            return;
+        }
         let (aw, ah) = anchor.logical_size();
         let (ow, oh) = out.logical_size();
         let (ax, ay) = anchor.position;
@@ -275,7 +278,6 @@ impl Display {
 
     fn applied(&mut self, kit: &mut Kit, done: Result<(), String>) {
         if let Err(err) = done {
-
             if self.trial.left().is_none() {
                 self.before = None;
             }
@@ -292,7 +294,6 @@ impl Display {
     }
 
     fn offer_keep(&mut self, kit: &mut Kit) {
-
         self.trials += 1;
         Trial::start(kit, self, REVERT_AFTER, |me: &mut Display| &mut me.trial, Display::revert);
         kit.aloud(&t!("settings-display-aloud-changed", seconds = REVERT_AFTER));
@@ -310,7 +311,6 @@ impl Display {
         };
         let apply = self.desk.apply;
         on_thread(move || apply(&before), kit.then::<Display, _>(|me, k, undone: Result<(), String>| {
-
             if let Err(e) = undone {
                 k.say(REFUSED, t!("settings-display-not-undone", why = in_plain_words(&e, "").trim()).trim_end(), false, false);
             }
@@ -331,25 +331,23 @@ impl Display {
         self.load(kit);
     }
 
-    fn keep_line(&self, kit: &Kit) -> Node<Msg> {
-        let (heading, sub) = match &self.refused {
-            Some(_) if self.trial.left().is_none() => (t!("settings-display-nothing-changed"), t!("settings-display-refused-change").to_string()),
-            _ => (t!("settings-display-apply-at-once"), String::new()),
-        };
-        line(heading).sub(sub).key(REFUSED).node(kit)
+    fn keep_line(&self, kit: &Kit) -> Option<Node<Msg>> {
+        let refused = self.refused.is_some() && self.trial.left().is_none();
+        if refused {
+            return Some(line(t!("settings-display-nothing-changed")).sub(t!("settings-display-refused-change")).key(REFUSED).node(kit));
+        }
+        kit.said(REFUSED).map(|(words, _)| note(words).tone(Tone::Problem))
     }
 
     fn save_night(&mut self, kit: &mut Kit, key: &str, value: &str) {
         if kit.settle(key, set_setting(key, value), not_saved()).is_some() {
             nightlight::restart();
         }
-
         self.night = Some(Night::read());
     }
 
     fn night_card(&self, kit: &Kit, n: &Night) -> Node<Msg> {
-        let card = group(t!("settings-display-night-title")).icon("night-light-symbolic")
-            .about(t!("settings-display-night-about"));
+        let card = group(t!("settings-display-night-title")).icon("night-light-symbolic");
         let mut rows = Vec::new();
         let on_switch = switch(n.on, t!("settings-display-night"), |lit| {
             on::<Display>(move |me, k| me.save_night(k, nightlight::ON, if lit { "on" } else { "off" }))
@@ -376,13 +374,11 @@ impl Display {
             rows.push(time_line(kit, t!("settings-display-from"), nightlight::FROM, nightlight::evening_times(), &n.from));
             rows.push(time_line(kit, t!("settings-display-to"), nightlight::TO, nightlight::morning_times(), &n.to));
         }
-
         rows.extend(self.warmth_rows(kit, n));
         card.rows(rows).node(kit)
     }
 
     fn warmth_rows(&self, kit: &Kit, n: &Night) -> Vec<Node<Msg>> {
-
         let shown = (nightlight::WARMEST + nightlight::LEAST_WARM - n.warmth.clamp(nightlight::WARMEST, nightlight::LEAST_WARM)) as f32;
         let warm = slider(shown, nightlight::WARMEST as f32, nightlight::LEAST_WARM as f32, 100.0, t!("settings-display-warmth"), |v| {
             let kelvin = nightlight::WARMEST + nightlight::LEAST_WARM - ((v / 100.0).round() * 100.0) as u32;
@@ -412,7 +408,6 @@ impl Display {
 
 fn use_line(kit: &Kit, out: &Head, only: bool) -> Node<Msg> {
     let name = out.name.clone();
-
     let sw = switch(out.enabled, t!("settings-display-use"), move |v| {
         let name = name.clone();
         on::<Display>(move |me, k| {
@@ -519,7 +514,6 @@ fn screens_art(screens: Vec<Screen>, empty: &'static str, tip: String) -> Node<M
         let right = screens.iter().map(|d| d.at.0 + d.size.0).fold(f32::NEG_INFINITY, f32::max);
         let bottom = screens.iter().map(|d| d.at.1 + d.size.1).fold(f32::NEG_INFINITY, f32::max);
         let (bw, bh) = ((right - left).max(1.0), (bottom - top).max(1.0));
-
         let k = (500.0 / bw).min(166.0 / bh);
         let (ox, oy) = ((520.0 - bw * k) / 2.0, (176.0 - bh * k) / 2.0);
         for d in screens.iter() {
@@ -533,7 +527,6 @@ fn screens_art(screens: Vec<Screen>, empty: &'static str, tip: String) -> Node<M
             let glass = s.wash(Palette::Blue, 0.55);
             s.rect((x + 6.0, y + 6.0, w - 12.0, h - 12.0), 6.0, glass);
             let big = (h * 0.2).clamp(10.0, 18.0);
-
             let on_glass = s.words_on(glass);
             s.text(&d.name, (x + w / 2.0, y + h / 2.0 - big * 0.7), big, on_glass);
             s.text(&d.res, (x + w / 2.0, y + h / 2.0 + big * 0.7), big * 0.8, on_glass);
@@ -545,7 +538,6 @@ fn warmth_strip(share: f32) -> Node<Msg> {
     sketch(t!("settings-display-strip"), (240.0, 40.0), 40.0, move |s: &mut Sketch| {
         const N: usize = 12;
         let (cool, warm) = (s.words(), Palette::Orange.colour());
-
         let (left, wide) = ((240.0 - s.wide()) / 2.0, s.wide());
         let w = (wide - 4.0 * (N - 1) as f32) / N as f32;
         for i in 0..N {
@@ -563,7 +555,6 @@ impl Page for Display {
     fn id(&self) -> &'static str {
         "display"
     }
-
     fn foot(&self, _kit: &Kit) -> Option<Node<Msg>> {
         self.trial.foot(FootLook { ask: t!("settings-display-foot-keep"), more: "", safe: false, escape: false }, self.trials, Display::revert, Display::keep)
     }
@@ -608,9 +599,8 @@ impl Page for Display {
             1 => t!("settings-display-one-display-tip", name = &screens[0].name, res = &screens[0].res),
             n => t!("settings-display-many-displays-tip", n = n),
         };
-
         let art = screens_art(screens, if self.loaded { t!("settings-display-no-display") } else { "" }, tip).height(Length::Fill);
-        items.push(picture("video-display-symbolic", t!("settings-display-your-displays"), column(vec![art, self.keep_line(kit)]).gap(16.0)));
+        items.push(picture("video-display-symbolic", t!("settings-display-your-displays"), column(std::iter::once(art).chain(self.keep_line(kit)).collect()).gap(16.0)));
         if self.loaded && self.outputs.is_empty() {
             let why = if self.err.is_empty() { t!("settings-display-listed-none") } else { self.err.as_str() };
             items.push(group(t!("settings-display-none-title")).icon("video-display-symbolic")
@@ -620,32 +610,41 @@ impl Page for Display {
             items.push(self.output_card(kit, out));
         }
         items.extend(self.place_card(kit));
-
+        items.extend(self.main_card(kit));
         if self.nvidia {
             items.push(group(t!("settings-display-graphics-title")).icon("video-display-symbolic")
                 .about(t!("settings-display-graphics-about"))
                 .rows(vec![line(t!("settings-display-nvidia"))
-                    .sub(t!("settings-display-nvidia-about"))
                     .control(help_link(t!("settings-display-nvidia-help"), "nvidia"))
                     .node(kit)])
                 .node(kit));
         }
+        items.extend(self.rotate_card(kit));
+        items.extend(self.external_card(kit));
+        items.extend(self.touch_card(kit));
         items.push(self.night_card(kit, night));
         crate::settings::ui::add_no_driver(kit, &mut items, crate::common::no_driver::Class::Graphics);
         page(kit, self.title(), self.help(), items)
     }
     fn shown(&mut self, kit: &mut Kit) {
         self.night = Some(Night::read());
+        self.read_touch();
+        self.read_sensor(kit);
+        self.read_external();
         self.nvidia = crate::common::graphics::nvidia_on_open_driver();
         if self.trial.left().is_none() {
             self.load(kit);
         }
     }
+    fn screens_changed(&mut self, kit: &mut Kit) {
+        self.read_touch();
+        self.read_external();
+        self.load(kit);
+    }
 }
 
 #[cfg(test)]
 impl Display {
-
     pub(crate) fn on_trial() -> Display {
         Display { trial: Trial::at(9), trials: 1, ..Display::made_up() }
     }
@@ -675,7 +674,6 @@ impl Display {
 
 #[cfg(test)]
 impl Desk {
-
     fn idle() -> Desk {
         Desk { apply: |_| Ok(()), save: |_| Ok(()), remember: |_| {} }
     }
@@ -711,6 +709,25 @@ mod tests {
     }
 
     #[test]
+    fn the_line_under_the_displays_shows_only_with_something_to_say() {
+        let mut kit = kit();
+        let mut d = Display::made_up();
+        assert!(d.keep_line(&kit).is_none(), "nothing refused, nothing said: no line");
+        d.apply(&mut kit, vec![Setting::on("eDP-1")]);
+        d.applied(&mut kit, Err("wl_output@12: mode not in list".into()));
+        assert!(d.keep_line(&kit).is_some(), "a refused change is said under the picture");
+    }
+
+    #[test]
+    fn words_said_with_nothing_refused_have_no_blank_heading() {
+        let mut kit = kit();
+        let d = Display::made_up();
+        kit.say(REFUSED, "Could not be saved.", false, false);
+        let shown = d.keep_line(&kit).expect("the words are shown").said();
+        assert_eq!(shown, ["Could not be saved."]);
+    }
+
+    #[test]
     fn a_second_change_keeps_what_was_there_before_the_first() {
         let mut kit = kit();
         let mut d = Display::on_trial();
@@ -734,10 +751,7 @@ mod tests {
         d.before = Some(before.clone());
         d.revert(&mut kit);
         assert!(d.trial.left().is_none() && d.before.is_none());
-        let end = std::time::Instant::now() + Duration::from_secs(5);
-        while PUT_BACK.lock().unwrap().is_empty() && std::time::Instant::now() < end {
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || !PUT_BACK.lock().unwrap().is_empty());
         assert_eq!(*PUT_BACK.lock().unwrap(), vec![before]);
     }
 
@@ -749,6 +763,14 @@ mod tests {
         d.keep(&mut kit);
         assert!(d.trial.left().is_none() && d.before.is_none());
         assert_eq!(*KEPT.lock().unwrap(), vec![settings_for(&d.outputs)]);
+    }
+
+    #[test]
+    fn two_displays_at_one_place_are_shown_as_the_same_on_both() {
+        let (a, b) = (head("eDP-1", (1920, 1080), (0, 0)), head("HDMI-A-1", (1920, 1080), (0, 0)));
+        assert_eq!(guess_place(&b, &a), SAME);
+        assert_eq!(guess_place(&head("HDMI-A-1", (1920, 1080), (1920, 0)), &a), "right");
+        assert!(places().iter().any(|(v, _)| *v == SAME));
     }
 
     fn head(name: &str, size: (i32, i32), at: (i32, i32)) -> Head {
@@ -774,12 +796,10 @@ mod tests {
         d.offer_keep(&mut kit);
         assert_eq!((d.trial.left(), d.trials), (Some(REVERT_AFTER), 1));
         assert!(d.foot(&kit).is_some());
-
         let done = events.clone();
         events.after(std::time::Duration::from_millis(50), move || done.quit());
         events.run();
-        assert_eq!(*said.borrow(), vec![format!("The displays have changed. They go back in {REVERT_AFTER} seconds unless you press Keep.")]);
-
+        assert_eq!(*said.borrow(), vec![format!("The displays have changed. The previous arrangement is restored in {REVERT_AFTER} seconds unless Keep is pressed.")]);
         d.stop_countdown();
         assert!(d.foot(&kit).is_none());
     }
@@ -816,7 +836,7 @@ mod tests {
         d.night = Some(Night::read());
         let mut kit = Kit::new(events.clone(), asks, None, None);
         kit.current = "display".into();
-        let s = Settings { kit, pages: vec![Box::new(d)], current: 0, search: String::new(), tall: h };
+        let s = Settings { kit, pages: vec![Box::new(d)], current: 0, search: String::new(), wide: 1180.0, tall: h };
         let mut ui = Ui::new(s.view(), Theme::new(false, "#fbc711"));
         let mut pix = tiny_skia::Pixmap::new(w as u32, h as u32).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
@@ -835,7 +855,7 @@ mod tests {
         });
         let mut kit = Kit::new(events.clone(), asks, None, None);
         kit.current = "display".into();
-        Settings { kit, pages: vec![Box::new(d)], current: 0, search: String::new(), tall: 692.0 }
+        Settings { kit, pages: vec![Box::new(d)], current: 0, search: String::new(), wide: 1180.0, tall: 692.0 }
     }
 
     #[test]
@@ -863,7 +883,6 @@ mod tests {
                         "card {i} moved though nothing over it did");
             }
         }
-
         ui.set_view(made_up(false).view());
         ui.lay_at(w, h);
         assert_eq!(ui.puzzle_cards(), was);
@@ -885,7 +904,6 @@ mod tests {
             ui.paint(&mut pix.as_mut(), 1.0);
             pix.save_png(out.join(name)).unwrap();
         }
-
         let mut anew = Ui::new(made_up(true).view(), Theme::new(true, "#fbc711"));
         anew.lay_at(w, h);
         anew.scroll_area("page:Display", 1e9);

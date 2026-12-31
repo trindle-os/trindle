@@ -1,4 +1,5 @@
 // Origin: smithay-drm-extras (MIT, Copyright (c) Bartłomiej Maryńczak), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Reads EDID (Extended Display Identification Data) from connectors.
 
 use drm::control::{connector, Device as ControlDevice};
 use libdisplay_info::info::Info;

@@ -36,18 +36,12 @@ pub(super) struct Vol {
     pub(super) size: u64,
     pub(super) has_fs: bool,
     pub(super) mounts: Vec<String>,
-
     pub(super) full: Option<(u64, u64)>,
-
     pub(super) part: Option<(u64, u64, bool)>,
     pub(super) fstab: Option<Fstab>,
-
     pub(super) system: bool,
-
     pub(super) part_type: String,
-
     pub(super) unlocked: bool,
-
     pub(super) key: String,
 }
 
@@ -69,7 +63,6 @@ impl Vol {
             (_, "crypto") => t!("disks-kind-crypto-locked").into(),
             ("", _) if self.part.is_some_and(|p| p.2) => t!("disks-kind-container").into(),
             ("", _) => t!("disks-kind-none").into(),
-
             (other, _) => plan::kinds().iter().find(|k| k.id == other).map_or_else(|| other.to_string(), |k| k.name.to_string()),
         };
         match self.role() {
@@ -112,7 +105,6 @@ pub(super) struct Drive {
     pub(super) gaps: Vec<(u64, u64)>,
     pub(super) health: Option<Health>,
     pub(super) system: bool,
-
     pub(super) key: String,
 }
 
@@ -159,7 +151,6 @@ pub(super) fn build(objects: &Objects, system_devs: &HashSet<String>, system_dri
         let whole = mine.iter().find(|(_, o)| !o.contains_key(PARTITION)).map(|(p, _)| p.to_string());
         let whole_props = whole.as_ref().and_then(|w| objects.get(w));
         let table = whole_props.and_then(|o| o.get(PARTITION_TABLE)).map(|t| dbus::get_str(t, "Type")).unwrap_or_default();
-
         let size = match num(d, "Size") {
             0 => mine.iter().filter_map(|(_, o)| o.get(BLOCK)).map(|b| num(b, "Size")).max().unwrap_or(0),
             n => n,
@@ -199,13 +190,11 @@ fn volumes_of(objects: &Objects, mine: &[(&String, &HashMap<String, Props>)], sy
         let part = o.get(PARTITION).map(|pt| (num(pt, "Offset"), num(pt, "Size"), dbus::get_bool(pt, "IsContainer")));
         let fs = o.get(FILESYSTEM);
         let usage = dbus::get_str(b, "IdUsage");
-
         if part.is_none() && fs.is_none() && usage != "crypto" {
             continue;
         }
         let dev = basename(&text(b, "Device"));
         let mounts = fs.map(mount_points).unwrap_or_default();
-
         vols.push(Vol {
             path: p.to_string(),
             label: dbus::get_str(b, "IdLabel"),
@@ -271,16 +260,15 @@ pub(super) fn headline(drives: &[Drive], home: Option<(u64, u64)>) -> (String, T
     }
     for d in drives {
         if let Some(h) = d.health.as_ref().filter(|h| !h.troubles.is_empty()) {
-            return (t!("disks-headline-look", name = &d.name, troubles = h.troubles.join(", ")), Tone::Warn);
+            return (t!("disks-headline-look", name = &d.name, troubles = crate::common::words_list::names(&h.troubles)), Tone::Warn);
         }
     }
     let plugged = drives.iter().filter(|d| d.removable && !d.system).count();
     let Some((used, free)) = home else {
-        return (t!("disks-headline-calm", plugged = plugged), Tone::Calm);
+        return (String::new(), Tone::Calm);
     };
     let share = used as f64 / (used + free) as f64;
     let left = size_text(free as f64);
-
     if share >= 0.95 || (free as f64) < GB / 2.0 {
         (t!("disks-headline-full", free = &left, plugged = plugged), Tone::Problem)
     } else if share >= 0.85 || (free as f64) < 5.0 * GB {

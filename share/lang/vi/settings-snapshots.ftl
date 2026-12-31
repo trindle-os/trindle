@@ -5,13 +5,10 @@
 settings-snap-title = Ảnh chụp hệ thống
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = ảnh chụp hệ thống khôi phục hoàn tác sao lưu cập nhật hỏng phiên bản cũ tệp đã xoá snapshots snapshot restore undo rollback backup update broke btrfs snapper boot menu grub earlier versions older version previous deleted file put back recover home copies
+settings-snap-keywords = ảnh chụp hệ thống khôi phục hoàn tác sao lưu cập nhật hỏng phiên bản cũ tệp đã xoá snapshots snapshot restore undo rollback backup update broke btrfs snapper boot menu grub earlier versions older version previous deleted file put back recover home copies thư mục nhà hằng ngày ẩn dấu chấm keep folder daily hidden dot files
 
-# Help line at the foot of the Snapshots page.
-settings-snap-help = Ảnh chụp hệ thống là bản sao của hệ thống như trước và sau mỗi lần thay đổi phần mềm, và bất cứ khi nào bạn tự chụp. Khôi phục một ảnh chụp sẽ đưa toàn bộ hệ thống về trạng thái lúc đó khi bạn khởi động lại lần sau. Tệp của riêng bạn được giữ nguyên nếu thư mục nhà có một phần đĩa riêng, như trình cài đặt của Trindle thiết lập. Nếu máy tính không khởi động được, hãy chọn Trindle snapshots trong menu khởi động. Phiên bản cũ giữ một bản sao tệp của mọi người mỗi ngày, tách biệt với ảnh chụp hệ thống.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle không tạo bản sao vì đĩa gần đầy.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Trindle đã không chụp vì đĩa gần đầy.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = hôm nay lúc { $time }
@@ -23,7 +20,10 @@ settings-snap-yesterday = hôm qua lúc { $time }
 settings-snap-on = vào { $date }
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = Máy tính không tự khởi động lại được. Hãy khởi động lại từ vòng tròn Trindle.
+settings-snap-not-restart = Không khởi động lại được máy tính. Hãy khởi động lại từ vòng tròn.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = Không khởi động lại được máy tính. Hãy khởi động lại từ Thanh.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Đang chụp ảnh hệ thống
@@ -39,8 +39,7 @@ settings-snap-freed = Đã giải phóng
 settings-snap-restoring = Đang khôi phục
 
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-# SAFETY: needs a human review before it ships
-settings-snap-restored = Khi bạn khởi động lại lần sau, hệ thống sẽ như trong ảnh chụp { $n }. Mọi thứ đã đổi từ lúc đó được để riêng ra, không bị mất.
+settings-snap-restored = Sau lần khởi động lại tới, hệ thống trở về ảnh chụp { $n }. Các thay đổi từ lúc đó được để riêng ra, không bị mất.
 
 # Said beside a snapshot while it is deleted.
 # SAFETY: needs a human review before it ships
@@ -51,64 +50,58 @@ settings-snap-deleting = Đang xoá
 settings-snap-deleted = Đã xoá
 
 # Said beside a setting while the administrator's password is awaited.
-# SAFETY: needs a human review before it ships
-settings-snap-waiting = Đang chờ mật khẩu của bạn…
+settings-snap-waiting = Đang chờ mật khẩu…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Mỗi ngày tạo một bản sao
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Mỗi ngày chụp một lần
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = Không tạo thêm bản sao
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = Không chụp thêm nữa
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Đã lưu
 
-# Said beside the earlier copies while they are cleared.
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-clearing = Đang xoá sạch
+settings-snap-clearing = Đang xoá
 
-# Said beside the earlier copies once they are cleared.
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-cleared = Đã xoá sạch
+settings-snap-cleared = Đã xoá
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Chưa có bản sao nào
-       *[other] { $n } bản sao
+        [0] Chưa có ảnh chụp nào
+       *[other] { $n } ảnh chụp
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = Bản đầu tiên sẽ được tạo trong vòng một ngày.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = Chúng chiếm { $size }, đo lúc { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Dung lượng của chúng được đo hằng ngày.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Xoá tất cả
 
-# Tip of the button that clears all earlier copies, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-clear-all = Xoá sạch tất cả ngay
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Ảnh chụp thư mục nhà
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Phiên bản cũ
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Mỗi ngày tạo một ảnh chụp toàn bộ thư mục nhà của mọi người trên máy tính, gồm cả thư mục ẩn như .config. Mỗi ảnh chụp được giữ trong số ngày đã chọn, rồi bị xoá. Folders có thể lấy lại phiên bản cũ của bất kỳ tệp nào, hoặc tệp lỡ xoá: nhấp chuột phải vào tệp và chọn Các phiên bản cũ. Mỗi người chỉ thấy những gì họ thấy được vào ngày đó, nên thư mục nhà riêng tư vẫn riêng tư. Tệp người khác mở được vẫn mở được cho họ trong ảnh chụp đó cho đến khi nó bị xoá. Thư mục nhà nằm trên đĩa riêng không được gồm. Các ảnh chụp này tách biệt với ảnh chụp hệ thống. Chúng dùng dung lượng đĩa: tệp đã xoá hoặc đã sửa vẫn chiếm chỗ cho đến khi ảnh chụp cuối cùng giữ nó bị xoá. Xoá chúng giải phóng chỗ ngay cho mọi người và không thể hoàn tác. Không chụp khi đĩa gần đầy. Cần mật khẩu quản trị viên để đổi bất kỳ điều gì ở đây.
 
-# Help text of the Earlier versions card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-earlier-about = Trindle có thể giữ bản sao tệp của mọi người mỗi ngày. Khi đó bạn có thể mở một phiên bản cũ của tệp, hoặc lấy lại tệp lỡ xoá, từ Folders. Trong một bản sao, mỗi người chỉ thấy những gì họ thấy được vào ngày đó, nên thư mục nhà riêng tư vẫn riêng tư. Tệp từng mở cho người khác vẫn mở cho họ trong bản sao đó cho đến khi bản sao bị xoá. Các bản sao này tách biệt với ảnh chụp hệ thống, và cái này không làm đổi cái kia. Chúng có dùng dung lượng đĩa. Tệp bạn xoá hoặc sửa vẫn chiếm chỗ cho đến khi bản sao cuối cùng giữ nó bị xoá. Xoá sạch các bản sao sẽ giải phóng chỗ ngay cho mọi người, và bạn không thể hoàn tác. Sẽ không tạo bản sao khi đĩa gần đầy. Bạn cần mật khẩu quản trị viên để đổi bất kỳ điều nào ở đây.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Chụp thư mục nhà hằng ngày
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Giữ các phiên bản cũ của tệp của bạn
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Toàn bộ mọi thư mục nhà, cả thư mục ẩn, mỗi ngày một lần. Giữ { $time }.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = Tệp đã xoá được giữ { $time }, rồi chỗ của chúng được giải phóng.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Giữ ảnh chụp trong
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Giữ bản sao mỗi ngày trong
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Thời gian giữ bản sao mỗi ngày
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Thời gian giữ
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Đang kiểm tra các ảnh chụp hệ thống…
@@ -117,12 +110,12 @@ settings-snap-looking = Đang kiểm tra các ảnh chụp hệ thống…
 settings-snap-not-read = Không thể đọc các ảnh chụp hệ thống.
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = Bạn đã khởi động từ ảnh chụp { $n }, nên mọi thứ bạn làm bây giờ sẽ không được giữ lại.
+settings-snap-started-from = Đã khởi động từ ảnh chụp { $n }, nên mọi thứ làm bây giờ sẽ không được giữ lại.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-       *[other] Có { $n } ảnh chụp để quay lại, mới nhất từ { $when }.
+       *[other] { $n } ảnh chụp. Ảnh mới nhất được tạo { $when }.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -132,12 +125,10 @@ settings-snap-none-yet = Chưa có ảnh chụp nào. Một ảnh được chụ
 settings-snap-kept-until-deleted = { $what }, giữ cho đến khi xoá
 
 # Tip of the button that restores the system to a snapshot, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-restore-this = Khôi phục ảnh chụp này
+settings-snap-restore-this = Khôi phục ảnh chụp
 
 # Tip of the button that deletes a snapshot.
-# SAFETY: needs a human review before it ships
-settings-snap-delete-this = Xoá ảnh chụp này
+settings-snap-delete-this = Xoá ảnh chụp
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = Khởi động lại ngay
@@ -152,19 +143,19 @@ settings-snap-not-set-up-about = Ảnh chụp hệ thống chưa được thiế
 settings-snap-another-kind = loại khác
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Ảnh chụp cần Btrfs. Máy tính này dùng { $fs }.
+settings-snap-need-btrfs = Ảnh chụp cần Btrfs. Hệ thống dùng { $fs }.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Ảnh chụp hệ thống cần hệ thống nằm trên Btrfs, mà máy tính này dùng { $fs }. Để có ảnh chụp, hãy chọn Btrfs cho hệ thống khi bạn cài Debian.
+settings-snap-need-btrfs-about = Ảnh chụp cần Btrfs. Hệ thống dùng { $fs }. Chọn Btrfs cho hệ thống khi cài Debian.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = Máy tính này không có ảnh chụp hệ thống nào.
+settings-snap-no-snapshots = Không có ảnh chụp
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Không có ảnh chụp hệ thống
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Máy tính này không có ảnh chụp hệ thống nào
+settings-snap-no-snapshots-line = Không có ảnh chụp
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Đang tải…
@@ -175,15 +166,11 @@ settings-snap-not-read-line = Không thể đọc các ảnh chụp hệ thống
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Chưa có
 
-# Help text of the Snapshots card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-list-about = Mỗi ảnh chụp có thể đưa toàn bộ hệ thống về như lúc đó, khi bạn khởi động lại lần sau. Bạn cần mật khẩu quản trị viên để khôi phục hoặc xoá một ảnh chụp.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
-settings-snap-take-now = Chụp ảnh hệ thống ngay
+settings-snap-take-now = Chụp ảnh ngay
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Hãy khởi động lại bình thường để làm việc này.
+settings-snap-not-while = Hãy khởi động lại bình thường trước.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -192,15 +179,10 @@ settings-snap-set-aside =
     }
 
 # Tip of the button that frees the space the set aside systems use.
-# SAFETY: needs a human review before it ships
-settings-snap-free-them = Giải phóng chỗ chúng đang chiếm
+settings-snap-free-them = Xoá
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Chụp một ảnh
-
-# Help text of the Take one card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-take-about = Hãy chụp một ảnh trước khi thử điều bạn có thể muốn hoàn tác. Ảnh bạn chụp được giữ cho đến khi bạn xoá. Nếu bạn đã khởi động từ một ảnh chụp, hãy khởi động lại bình thường trước, nếu không ảnh mới của bạn sẽ không được giữ. Mỗi lần khôi phục để riêng hệ thống như ngay trước đó, nên không có gì bị mất. Khi tệp hệ thống bị khoá, chỉ việc cài đặt và cập nhật mới thay đổi được chúng, và mỗi lần đều có một ảnh chụp trước và sau. Bạn cần mật khẩu quản trị viên để đổi khoá.
+settings-snap-take-one = Ảnh chụp mới
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = Đã khởi động từ ảnh chụp { $n }
@@ -209,25 +191,18 @@ settings-snap-started-line = Đã khởi động từ ảnh chụp { $n }
 settings-snap-nothing-kept = Các thay đổi sẽ không được giữ lại.
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = Tệp của bạn cũng nằm trong các ảnh chụp
-
-# Under the Your files are in the snapshots too heading.
-# SAFETY: needs a human review before it ships
-settings-snap-files-back = Khôi phục cũng đưa tệp của bạn về như cũ.
+settings-snap-files-too = Tệp cá nhân trong ảnh chụp
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = Trước khi khôi phục
 
 # Help text of the Before restoring card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-before-about = Vì bạn đã khởi động từ một ảnh chụp, mọi thứ bạn làm bây giờ sẽ không được giữ lại. Để giữ hệ thống như thế này, hãy bấm Khôi phục ảnh chụp này bên cạnh nó trong danh sách, rồi khởi động lại. Trên máy tính này, thư mục nhà có thể là một phần của hệ thống. Nếu vậy, khôi phục một ảnh chụp cũng đưa tệp của riêng bạn về như lúc đó, nên hãy chép mọi thứ mới sang nơi an toàn trước.
-
+settings-snap-before-about = Đã khởi động từ một ảnh chụp, nên mọi thứ làm bây giờ sẽ không được giữ lại. Để giữ hệ thống như hiện tại, nhấp Khôi phục ảnh chụp bên cạnh nó trong danh sách, rồi khởi động lại. Thư mục nhà có thể là một phần của hệ thống. Nếu vậy, khôi phục cũng đưa tệp cá nhân về như lúc đó, nên hãy chép mọi thứ mới sang nơi an toàn trước.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = Tệp hệ thống đã khoá
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Chỉ việc cài đặt và cập nhật mới mở khoá chúng.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Đã khoá

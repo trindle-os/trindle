@@ -125,6 +125,53 @@ fn an_unread_list_needs_install_pressed_a_second_time() {
     assert!(begin(&mut read, id).is_some(), "a list that was read needs one press");
 }
 
+fn pressed(s: &mut Store, id: u32, number: u32) -> u32 {
+    crate::toolkit::window::with_press(Some(number), || press(s, id));
+    s.working
+}
+
+fn ripen(s: &mut Store, id: u32) {
+    with_page(s, id, |p| p.twice.ripen(1));
+}
+
+#[test]
+fn a_reference_or_a_bundle_file_installs_only_on_a_second_separate_press() {
+    let mut s = store();
+    let (id, _) = queue_ref(&mut s, file("t.flatpakref", REF)).unwrap();
+    reached(&mut s, id, None, Some(one()), None);
+    assert_eq!(pressed(&mut s, id, 1), 0, "one press installed");
+    assert_eq!(pressed(&mut s, id, 2), 0, "a double click installed");
+    ripen(&mut s, id);
+    assert_eq!(pressed(&mut s, id, 1), 0, "a held Enter installed");
+    assert_eq!(pressed(&mut s, id, 3), 1, "a second press did not install");
+    assert_eq!(pressed(&mut s, id, 4), 1, "installed twice");
+    let mut own = store();
+    let bundle = file("mine.flatpak", b"x");
+    let id = queue_bundle(&mut own, Source::Copy(bundle), "mine.flatpak").unwrap();
+    reached(&mut own, id, Some("org.example.Own".into()), Some(one()), None);
+    assert_eq!(pressed(&mut own, id, 1), 0, "one press installed a bundle from a file");
+    assert!(own.flatpaks[0].twice.armed());
+}
+
+#[test]
+fn an_unread_list_from_a_file_is_said_at_the_first_press_and_installs_on_the_second() {
+    let mut s = store();
+    let (id, _) = queue_ref(&mut s, file("u.flatpakref", REF)).unwrap();
+    reached(&mut s, id, None, None, None);
+    assert_eq!(pressed(&mut s, id, 1), 0);
+    assert!(laid(&s.flatpaks[0]).said().iter().any(|w| w == t!("store-fp-unread-again")));
+    ripen(&mut s, id);
+    assert_eq!(pressed(&mut s, id, 2), 1);
+}
+
+#[test]
+fn a_bundle_fetched_from_the_catalogue_takes_one_press() {
+    let mut s = store();
+    let id = queue_bundle(&mut s, Source::Bundle(file("fetched.flatpak", b"x")), "fetched.flatpak").unwrap();
+    reached(&mut s, id, Some("org.example.Fetched".into()), Some(one()), None);
+    assert_eq!(pressed(&mut s, id, 1), 1);
+}
+
 #[test]
 fn a_page_for_something_that_is_not_a_reference_is_never_put_up() {
     let mut s = store();
@@ -308,9 +355,8 @@ fn a_failing_first_step_runs_nothing_else_and_takes_nothing_out() {
 fn a_step_that_hangs_is_ended_at_its_time() {
     let argv = vec!["sleep".to_string(), "30".to_string()];
     assert_eq!(&timed(&argv, STEP_SECONDS)[..4], ["timeout", "-k", "3", STEP_SECONDS]);
-    let started = std::time::Instant::now();
-    let (ok, _) = run_steps(&[argv], &[], "1");
-    assert!(!ok && started.elapsed().as_secs() < 15);
+    let steps = crate::common::test_clock::prompt(15_000, move || run_steps(&[argv], &[], "1").0);
+    assert_eq!(steps, Some(false), "a step that hangs was waited for");
 }
 
 #[test]

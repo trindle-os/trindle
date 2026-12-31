@@ -11,11 +11,9 @@ use crate::{
 };
 use std::sync::Weak;
 
-/// Marker used to define the `InputBackend` types for the X11 backend.
 #[derive(Debug)]
 pub struct X11Input;
 
-/// Virtual input device used by the backend to associate input events.
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct X11VirtualDevice;
 
@@ -44,7 +42,6 @@ impl Device for X11VirtualDevice {
     }
 }
 
-/// X11-Backend internal event wrapping `X11`'s types into a [`KeyboardKeyEvent`].
 #[derive(Debug, Clone)]
 pub struct X11KeyboardInputEvent {
     pub(crate) time: u32,
@@ -55,9 +52,6 @@ pub struct X11KeyboardInputEvent {
 }
 
 impl X11KeyboardInputEvent {
-    /// Returns a temporary reference to the window belonging to this event.
-    ///
-    /// Returns None if the window is not alive anymore.
     pub fn window(&self) -> Option<impl AsRef<Window> + '_> {
         self.window.upgrade().map(Window).map(WindowTemporary)
     }
@@ -87,7 +81,6 @@ impl KeyboardKeyEvent<X11Input> for X11KeyboardInputEvent {
     }
 }
 
-/// X11-Backend internal event wrapping `X11`'s types into a [`PointerAxisEvent`]
 #[derive(Debug, Clone)]
 pub struct X11MouseWheelEvent {
     pub(crate) time: u32,
@@ -97,9 +90,6 @@ pub struct X11MouseWheelEvent {
 }
 
 impl X11MouseWheelEvent {
-    /// Returns a temporary reference to the window belonging to this event.
-    ///
-    /// Returns None if the window is not alive anymore.
     pub fn window(&self) -> Option<impl AsRef<Window> + '_> {
         self.window.upgrade().map(Window).map(WindowTemporary)
     }
@@ -132,7 +122,6 @@ impl PointerAxisEvent<X11Input> for X11MouseWheelEvent {
     }
 
     fn source(&self) -> AxisSource {
-        // X11 seems to act within the scope of individual rachets of a scroll wheel.
         AxisSource::Wheel
     }
 
@@ -141,7 +130,6 @@ impl PointerAxisEvent<X11Input> for X11MouseWheelEvent {
     }
 }
 
-/// X11-Backend internal event wrapping `X11`'s types into a [`PointerButtonEvent`]
 #[derive(Debug, Clone)]
 pub struct X11MouseInputEvent {
     pub(crate) time: u32,
@@ -151,9 +139,6 @@ pub struct X11MouseInputEvent {
 }
 
 impl X11MouseInputEvent {
-    /// Returns a temporary reference to the window belonging to this event.
-    ///
-    /// Returns None if the window is not alive anymore.
     pub fn window(&self) -> Option<impl AsRef<Window> + '_> {
         self.window.upgrade().map(Window).map(WindowTemporary)
     }
@@ -179,7 +164,6 @@ impl PointerButtonEvent<X11Input> for X11MouseInputEvent {
     }
 }
 
-/// X11-Backend internal event wrapping `X11`'s types into a [`PointerMotionAbsoluteEvent`]
 #[derive(Debug, Clone)]
 pub struct X11MouseMovedEvent {
     pub(crate) time: u32,
@@ -190,9 +174,6 @@ pub struct X11MouseMovedEvent {
 }
 
 impl X11MouseMovedEvent {
-    /// Returns a temporary reference to the window belonging to this event.
-    ///
-    /// Returns None if the window is not alive anymore.
     pub fn window(&self) -> Option<impl AsRef<Window> + '_> {
         self.window.upgrade().map(Window).map(WindowTemporary)
     }

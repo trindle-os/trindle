@@ -1,12 +1,5 @@
-# Trindle Pocketkey's phone check, when it is installed. The leading dash
-# makes PAM skip this line quietly when the module is not there, and the
-# module itself steps aside whenever the phone cannot answer, so the
-# password below always works.
+# Trindle Pocketkey's phone check, when it is installed.
 -auth sufficient pam_pocketkey.so socket=/run/trindle-pocketkey/user.sock
 auth include login
-# Reached only once the typed password was accepted: tells Pocketkey, so its
-# "ask for the password again after" time starts afresh. Skipped when the
-# phone answered above, and quietly when the module is not there.
 -auth optional pam_pocketkey.so record socket=/run/trindle-pocketkey/user.sock
-# An account locked or expired since the login does not unlock.
 account include login

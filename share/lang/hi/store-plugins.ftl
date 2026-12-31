@@ -1,28 +1,28 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = इसकी सेटिंग खोलें
+store-plugins-open-settings = सेटिंग खोलें
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = विफल रहा: { $why }
+store-plugins-not-done = फिर से शुरू नहीं हो सका: { $why }
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-store-plugins-waits-for-you = इस अपडेट को एक नई अनुमति चाहिए, इसलिए यह आपकी अनुमति की प्रतीक्षा में है।
+store-plugins-waits-for-you = अपडेट को एक नई अनुमति चाहिए, इसलिए वह अनुमति की प्रतीक्षा में है।
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = { $new } तैयार है। आपके पास { $mine } है।
+store-plugins-waiting = { $new } तैयार है। { $mine } इंस्टॉल है।
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-store-plugins-waiting-more = आपके पास संस्करण { $mine } है। संस्करण { $new } को ज़्यादा अनुमतियाँ चाहिए: { $more }। { $waits }
+store-plugins-waiting-more = संस्करण { $mine } इंस्टॉल है। संस्करण { $new } को ज़्यादा अनुमतियाँ चाहिए: { $more }। { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = यहाँ के बटन इसके पूरा होने पर लौट आएँगे।
+store-plugins-come-back = पूरा होने पर बटन लौट आते हैं।
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = प्लगइन खोजे जा रहे हैं…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = कोई प्लगइन इंस्टॉल नहीं है, और अभी कोई उपलब्ध भी नहीं है।
+store-plugins-none = अभी कोई प्लगइन इंस्टॉल या उपलब्ध नहीं
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -68,10 +68,10 @@ store-plugins-line-updates = { $installed }, और { $have }।
 store-plugins-line-updates-held = { $installed }, और { $have }। { $held }।
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = यह कुछ नहीं माँगता।
+store-plugins-asks-nothing = कुछ नहीं माँगता
 
 # On a plugin's card: what it asks for.
-store-plugins-asks = यह जो माँगता है: { $list }।
+store-plugins-asks = माँगता है: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = प्लगइन
@@ -80,10 +80,10 @@ store-plugins-title = प्लगइन
 store-plugins-version-ready = संस्करण { $mine } इंस्टॉल है। संस्करण { $new } तैयार है।
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = संस्करण { $version } इंस्टॉल है।
+store-plugins-version-installed = संस्करण { $version } इंस्टॉल है
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = संस्करण { $version }।
+store-plugins-version-offered = संस्करण { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }।
@@ -98,13 +98,27 @@ store-plugins-release = { $name } के अपडेट की अनुमत�
 store-plugins-update-to = { $version } पर अपडेट करें
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = प्लगइन कहाँ से आते हैं
-
-# Information on the card that says where plugins come from.
-store-plugins-come-from = प्लगइन केवल Trindle की अपनी सूची से आते हैं, जिसे Trindle यह पन्ना खुलने पर हर बार trindle.org से पढ़ता है। आप सूची में एक प्लगइन जमा कर सकते हैं। हर एक को दिखने से पहले परखा जाता है।
+store-plugins-where = प्लगइन स्रोत
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = यह इंस्टॉल है, पर इसका जो हिस्सा बैकग्राउंड में चलता है वह चल नहीं रहा: { $why }
 
 # Red words under a plugin that could not be removed; the reason follows.
 store-plugins-not-removed = इसे हटाया नहीं जा सका: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = वैकल्पिक अतिरिक्त
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = सहायक कनेक्शन
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = कंप्यूटर पर AI सहायक को पढ़ने देता है कि वह कैसे सेट है, और अनुमति मिलने पर उसे बदलने देता है।
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = { $name } इंस्टॉल करें
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = { $name } अनइंस्टॉल करें
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = प्लगइन नहीं मिला

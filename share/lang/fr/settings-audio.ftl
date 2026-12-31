@@ -5,10 +5,7 @@
 settings-audio-title = Audio
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = sound volume speakers headphones microphone mic mute test son haut-parleurs casque muet
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Choisissez les haut-parleurs ou le casque qui jouent le son, et le microphone à utiliser.
+settings-audio-keywords = sound volume speakers headphones microphone mic mute test son haut-parleurs casque muet hdmi tv television displayport output télé télévision téléviseur sortie
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Il n'y a pas de son, car PipeWire n'est pas installé.
@@ -53,7 +50,7 @@ settings-audio-in-plug = Branchez un microphone ou un casque-micro.
 settings-audio-device = Périphérique
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Où le son est joué
+settings-audio-out-device-name = Périphérique de sortie
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Microphone
@@ -82,14 +79,8 @@ settings-audio-test = Test
 # Name of the button that plays a test sound.
 settings-audio-test-button = Jouer un son de test
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Choisissez les haut-parleurs ou le casque qui jouent le son. Le volume et le mode muet ici fonctionnent comme les touches de votre clavier et le cercle du son dans l'anneau.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Niveau
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Choisissez le microphone à utiliser. Tant que cette page est ouverte, la barre montre le son qu'il capte. Trindle n'enregistre ni ne conserve rien.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Son
@@ -98,7 +89,7 @@ settings-audio-failed-title = Son
 settings-audio-failed-heading = PipeWire ne répond pas
 
 # Small words under that line.
-settings-audio-failed-about = Le son n'a peut-être pas démarré à l'ouverture de votre session.
+settings-audio-failed-about = Le son n'a peut-être pas démarré à l'ouverture de session.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle n'a pas pu modifier le volume. Le son n'a peut-être pas démarré. Fermez la session puis rouvrez-la, et réessayez.
@@ -113,8 +104,7 @@ settings-audio-no-unmute = Trindle n'a pas pu rétablir le son. Le son n'a peut-
 settings-audio-not-chosen = Impossible de passer à ce périphérique.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Le son de test n'a pas été joué sur ce périphérique.
-
+settings-audio-test-failed = Le son de test n'a pas été joué.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = Le son n'est peut-être pas configuré sur cet 
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle n'a pas trouvé les périphériques audio.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Son par HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Diffuser le son par HDMI

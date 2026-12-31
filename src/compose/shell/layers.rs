@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Panels: the layer shell, who holds the whole keyboard, and keeping the panels in order.
 
 use smithay::utils::SERIAL_COUNTER;
 use smithay::wayland::seat::WaylandFocus;
@@ -37,7 +38,11 @@ impl<BackendData: Backend> WlrLayerShellHandler for Compose<BackendData> {
         if namespace == crate::trusted::MODAL && !self.modal_asked(&surface, layer_kind) {
             return;
         }
-
+        if self.ring.keeps() && crate::person_only::PANELS_BY_NAME.contains(&namespace.as_str()) && !crate::trusted::is_ours(surface.wl_surface()) {
+            tracing::info!(target: crate::own_ring::LOG, "a ring panel from a ring the compositor did not start was closed: the compositor keeps a ring of its own");
+            surface.send_close();
+            return;
+        }
         let Some(output) = wl_output
             .as_ref()
             .and_then(Output::from_resource)
@@ -61,7 +66,6 @@ impl<BackendData: Backend> WlrLayerShellHandler for Compose<BackendData> {
     }
 
     fn new_popup(&mut self, _parent: WlrLayerSurface, popup: smithay::wayland::shell::xdg::PopupSurface) {
-
         self.unconstrain_popup(&popup);
     }
 
@@ -79,9 +83,7 @@ impl<BackendData: Backend> WlrLayerShellHandler for Compose<BackendData> {
         self.modal_gone(surface.wl_surface());
         self.refit_login_screen();
         self.fit_windows_to_room();
-
         self.refresh_pointer_focus();
-
         let wl = surface.wl_surface().clone();
         if self.keyboard_layers.contains(&wl) {
             self.keyboard_layers.retain(|s| s != &wl);
@@ -91,7 +93,6 @@ impl<BackendData: Backend> WlrLayerShellHandler for Compose<BackendData> {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub fn panel_of(&self, surface: &WlSurface) -> Option<LayerSurface> {
         self.space.outputs().find_map(|o| layer_map_for_output(o).layer_for_surface(surface, WindowSurfaceType::TOPLEVEL).cloned())
     }
@@ -108,7 +109,6 @@ impl<BackendData: Backend> Compose<BackendData> {
         if !showing || !wants {
             return None;
         }
-
         if self.question_window_in_front() && self.panel_of(surface).is_some_and(|l| crate::trusted::kind_of(&l) == crate::trusted::Kind::News) {
             return None;
         }
@@ -141,10 +141,8 @@ impl<BackendData: Backend> Compose<BackendData> {
             Some(panel) => Some(panel.into()),
             None => {
                 let before = self.window_before_panel.take().filter(|w| smithay::utils::IsAlive::alive(w) && self.space.elements().any(|e| &e.0 == w));
-                match before {
-                    Some(w) => Some(crate::focus::KeyboardFocusTarget::Window(w)),
-                    None => self.space.elements().last().cloned().map(Into::into),
-                }
+                let before = before.map(crate::focus::KeyboardFocusTarget::Window).filter(crate::panel::may_have_keys);
+                before.or_else(|| self.space.elements().rev().find(|w| crate::panel::chosen(w)).cloned().map(Into::into))
             }
         };
         if let Some(next) = next {
@@ -153,20 +151,16 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     pub(super) fn keyboard_to_new_layer(&mut self, surface: &WlSurface) {
-
         let showing = smithay::backend::renderer::utils::with_renderer_surface_state(surface, |s| s.buffer().is_some())
             .unwrap_or(false);
-        if !showing && self.keyboard_layers.contains(surface) {
+        if self.keyboard_layers.contains(surface) && !(showing && self.whole_keyboard_panel(surface).is_some()) {
             self.keyboard_layers.retain(|s| s != surface);
-
             self.keyboard_after_panel();
         }
         if self.keyboard_layers.contains(surface) || self.is_locked() {
             return;
         }
-
         let Some(layer) = self.whole_keyboard_panel(surface) else { return };
-
         let above = self.whole_keyboard_panels().iter().any(|p| crate::trusted::kind_of(p) > crate::trusted::kind_of(&layer));
         let Some(keyboard) = self.seat.get_keyboard() else { return };
         self.keyboard_layers.push(surface.clone());
@@ -192,7 +186,6 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 
     pub fn drop_window_grabs(&mut self) {
-
         let roots: Vec<_> = self.space.elements().filter_map(|w| w.wl_surface().map(|s| (*s).clone())).collect();
         let mut closed = false;
         for root in roots {
@@ -218,9 +211,7 @@ impl<BackendData: Backend> Compose<BackendData> {
 
 #[derive(Clone, Copy, PartialEq)]
 enum LayerShown {
-
     Shown,
-
     PutAway,
 }
 
@@ -234,17 +225,14 @@ fn layer_comes_back(surface: &WlSurface) -> bool {
                 cell.set(Some(LayerShown::Shown));
                 false
             }
-
             (Some(LayerShown::Shown), false) => {
                 cell.set(Some(LayerShown::PutAway));
                 false
             }
-
             (Some(LayerShown::PutAway), false) => {
                 cell.set(None);
                 true
             }
-
             (None, false) => false,
         }
     })
@@ -319,9 +307,7 @@ pub(super) fn configure_layer(surface: &WlSurface, output: &Output) {
     room_takers_first(&mut map);
 
     map.arrange();
-
     if !initial_configure_sent || back {
-
         if let Some(layer) = map.layer_for_surface(surface, WindowSurfaceType::TOPLEVEL) {
             layer.layer_surface().send_configure();
         }

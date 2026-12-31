@@ -2,7 +2,7 @@
 # machine translated (Turkish), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = Her şeyin altında
+settings-thanks-kind-underneath-it-all = Temeller
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = Masaüstü
@@ -74,7 +74,7 @@ settings-thanks-project-smithay = Trindle'ın pencere sisteminin Rust yapı taş
 settings-thanks-project-alacritty = Rust ile yazılmış Terminal
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = Bilgisayarı başlatır, oturumunuzu açar ve uyku moduna alır
+settings-thanks-project-systemd = Bilgisayarı başlatır, kullanıcıların oturumunu açar ve uyku moduna alır
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = Grafik yongasını çalıştırır
@@ -146,14 +146,11 @@ settings-thanks-project-udisks = Sürücüler ve USB bellekler
 settings-thanks-project-cups = Yazdırma
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-# SAFETY: needs a human review before it ships
-settings-thanks-project-polkit = Sistemde değişiklik yapılmadan önce parolanızı ister
+settings-thanks-project-polkit = Sistem değişikliklerinden önce parola ister
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Eski X11 programlarını çalıştırır
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = Dokunmatik kullanım için ekran klavyesi
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = Anlık görüntüler
@@ -164,8 +161,6 @@ settings-thanks-project-btrfs = Anlık görüntüleri mümkün kılan disk biçi
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Aygıt yazılımı güncellemeleri
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Diğer programların ağ paylaşımlarını ve telefonları kullanmasını sağlar
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Windows'un ve kameraların okuyabildiği sürücüleri biçimlendirir ve denetler
@@ -180,7 +175,7 @@ settings-thanks-project-avahi = Ağdaki yazıcıları bulur
 settings-thanks-project-hplip = HP yazıcılar ve tarayıcılar
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = Bu bilgisayarda ses denetimi
+settings-thanks-project-whisper-cpp = Bilgisayarda ses denetimi
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Başlık çubuklarındaki ve açılış ekranındaki harfleri çizer, Trindle'ın gösterdiği her harfin biçimini de çizer
@@ -255,7 +250,7 @@ settings-thanks-included-voice-control-name = Ses denetimi
 settings-thanks-included-voice-control = whisper.cpp (MIT) ve Whisper modeli.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = İkisi de bu bilgisayara yalnızca ses denetimini açtığınızda indirilir. Lisansları indirildikleri klasördedir.
+settings-thanks-included-voice-control-where = İkisi de yalnızca ses denetimi açıldığında indirilir. Lisansları indirme klasöründedir.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus simgeleri
@@ -283,13 +278,13 @@ settings-thanks-keywords = teşekkürler katkıda bulunanlar projeler açık kay
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Bu projeleri yapan herkese teşekkürler. Biri sizin için önemliyse, bağış yapabileceğiniz yeri görmek için kalbe tıklayın.
+    Listedeki projeleri yapan herkese teşekkürler.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle, gönüllülerin yaptığı { $n } özgür proje üzerine kuruludur. Teşekkürler.
-       *[other] Trindle, çoğu gönüllülerin yaptığı { $n } özgür proje üzerine kuruludur. Teşekkürler.
+        [one] Trindle, gönüllülerin yaptığı { $n } özgür proje üzerine kuruludur.
+       *[other] Trindle, çoğu gönüllülerin yaptığı { $n } özgür proje üzerine kuruludur.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -314,7 +309,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Rust kütüphaneleri
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Liste okunuyor.
+settings-thanks-rust-reading = Liste okunuyor
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -324,10 +319,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle listeyi bu bilgisayarda bulamadı.
+settings-thanks-rust-missing = Liste bilgisayarda bulunamadı.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Tam listeyi metin olarak aç
+settings-thanks-open-list = Listeyi metin olarak aç
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Liste açılamadı.

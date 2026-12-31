@@ -6,8 +6,6 @@
 settings-power-title = Power
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = battery suspend sleep shut down restart log out screen off idle dim lock password pin keypad caffeine keep awake charge charging limit 80 battery health
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Choose your power mode, and when the screen dims, locks and switches off. On a laptop you set these separately for the battery and for the charger. The cup in the ring keeps the screen awake. You can also lock, restart and shut down from here.
 
 ## Times in the lists
 
@@ -49,7 +47,7 @@ settings-power-lid-sleep = Sleep
 # Choice in the list of what closing the lid does: the computer hibernates.
 settings-power-lid-hibernate = Hibernate
 # Choice in the list of what closing the lid does: the screen locks.
-settings-power-lid-lock = Lock the screen
+settings-power-lid-lock = Lock screen
 # Choice in the list of what closing the lid does: nothing.
 settings-power-lid-nothing = Nothing
 # Choice in the list of what closing the lid does: the computer shuts down.
@@ -58,9 +56,9 @@ settings-power-lid-shut-down = Shut down
 ## Idle timers
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Dim the screen after
+settings-power-timer-dim = Dim after
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Show the moving clock after
+settings-power-timer-clock = Clock after
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Screen off after
 # Heading of an idle timer line, and the name of its lists.
@@ -69,9 +67,9 @@ settings-power-timer-suspend = Sleep after
 ## Warnings and states
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle couldn't keep the screen awake because it couldn't save your choice.
+settings-power-no-awake = Trindle couldn't save the choice, so it couldn't keep the screen awake. Try again.
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle couldn't save your choice, so the screen will stay awake.
+settings-power-no-sleep = Trindle couldn't save the choice, so the screen stays awake. Try again.
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Battery saver
 # Name of the balanced power mode.
@@ -96,9 +94,9 @@ settings-power-minutes = { $m } min
 ## Top sentence
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Plugged in. This computer has no battery.
+settings-power-top-no-battery = Plugged in. No battery.
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Plugged in, in { $mode } mode. This computer has no battery.
+settings-power-top-no-battery-mode = Plugged in, in { $mode } mode. No battery.
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Charging, { $percent }%.
 # Sentence at the top of the page while charging; { $percent } is how full and { $left } how long until full.
@@ -117,15 +115,15 @@ settings-power-top-looking = Checking the battery…
 ## Power mode and battery card
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Couldn't change the power mode.
+settings-power-mode-failed = Couldn't change the power mode. Try again.
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Power mode
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Saved
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Warn when the battery is down to
+settings-power-warn-name = Warn at
 # Heading of the line for the battery warning.
-settings-power-warn = Warn when it is down to
+settings-power-warn = Warn at
 # Choice in the list of battery levels: never warn.
 settings-power-never = Never
 # Heading of the line, and name of its switch, for stopping charging at 80%.
@@ -133,30 +131,24 @@ settings-power-limit = Stop charging at 80%
 # Title of the battery card on a laptop.
 settings-power-card-battery = Battery
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = Looking after the battery
-# Words behind the i of the battery card.
-settings-power-battery-about = Battery saver runs cooler and makes the battery last longer. Performance runs faster. Balanced is in between. The warning appears once, in the middle of the screen, as the battery runs down. Stopping at 80% is better for a laptop that is plugged in most of the time, and helps the battery last more years. Switch it off before a day away from a socket.
+settings-power-card-looking-after = Battery care
 # Words under the charge limit line while the password window is open.
-settings-power-limit-waiting = Waiting for your password…
-# Green words under the charge limit line after charging was limited to 80%.
+settings-power-limit-waiting = Waiting for the password…
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Stops at 80%
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Charges to full
 
 ## Screen cards
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Keep the screen awake
+settings-power-awake = Keep awake
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Screen
-# Words behind the i of the Screen card.
-settings-power-screen-about = While Keep the screen awake is on, none of these happen. The cup in the ring switches it on and off too. Only screens with their own brightness control, such as a laptop's, can dim. The moving clock darkens the screen and shows only the time, drifting slowly around. Moving the mouse or pressing a key brings everything back. On a laptop, you set each time twice: once for the battery and once for the charger.
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Screen off and sleep
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Pressing a key or moving the mouse switches the screen on again. Sleep pauses the computer until you wake it. On a laptop, you set each time twice: once for the battery and once for the charger. If a second screen is plugged in, closing the lid does nothing, so you can carry on with the bigger screen.
 # Heading of the line for what closing the lid does.
-settings-power-lid = When the lid is closed
+settings-power-lid = Lid closed
 
 ## Battery or charger captions
 
@@ -172,44 +164,40 @@ settings-power-named-charger = { $title }: plugged in
 ## Locking
 
 # Heading of the lock the screen line, and name of its switch.
-settings-power-lock = Lock the screen
+settings-power-lock = Lock screen
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = Lock after
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-settings-power-lock-sleep = Lock when the computer sleeps
+settings-power-lock-sleep = Lock on sleep
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = Lock now
-# Small words under the lock now line.
-settings-power-lock-now-about = Or press Super and L.
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle couldn't lock the screen because the lock screen wouldn't start.
+settings-power-lock-now-failed = Trindle couldn't start the lock screen. Try again.
 # Title of the locking card.
 settings-power-lock-title = Locking
-# Words behind the i of the locking card.
-settings-power-lock-card-about = When you're away, the screen locks. Nothing shows on it until you unlock it with your password, or with a four-digit PIN if you set one. Logging in always needs your password. Lock after is how long the computer can be left alone before it locks, whatever the screen and sleep times are. Until then, you don't need a PIN when you come back. Switching locking off also removes the PIN. After the time set in The PIN works for, or after five wrong tries, you need your password instead.
 
 ## PIN
 
 # Heading of the line for adding a PIN.
-settings-power-pin-add = Unlock with a PIN as well
+settings-power-pin-add = Also unlock with PIN
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-settings-power-pin-works-name = The PIN works for
-# Name of the bin button that stops using a PIN.
-settings-power-pin-stop = Stop using a PIN
+settings-power-pin-works-name = PIN works for
+# Name of the minus button that stops using a PIN.
+settings-power-pin-stop = Remove PIN
 # Heading of the line shown when a PIN is kept.
 settings-power-pin-kept = A PIN is set
 # Placeholder of the box for typing a new PIN.
 settings-power-pin-new = New PIN
 # Name of the button that keeps the PIN typed.
-settings-power-pin-keep = Save this PIN
+settings-power-pin-keep = Save PIN
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Your password
+settings-power-pin-password = Password
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = Type your password first, then save the PIN.
+settings-power-pin-need-password = Type the password first, then save the PIN.
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = That password isn't right, so Trindle didn't save the PIN.
+settings-power-pin-wrong-password = Incorrect password, so the PIN wasn't saved. Try again.
 # Red words under the PIN line when the PIN could not be removed.
-settings-power-pin-not-removed = Trindle couldn't remove the PIN, so it still unlocks the screen.
+settings-power-pin-not-removed = Couldn't remove the PIN, so it still unlocks the screen. Try again.
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
     { $n ->
@@ -223,12 +211,12 @@ settings-power-pin-digits =
 settings-power-log-out = Log out
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Session
-# Words behind the i of the session card.
-settings-power-session-about = Logging out closes every window and takes you back to the login screen. Sleep pauses the computer until you wake it. Each button needs a second press to confirm, like the power choices in the ring, so one slip does nothing.
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Show boot menu
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Can't reach the system service.
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = The computer couldn't do that.
+settings-power-would-not = Couldn't finish the action. Try again.
 
 ## Pictures
 
@@ -267,3 +255,5 @@ settings-power-pin-hours =
     }
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } { $minutes }
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Compressed memory

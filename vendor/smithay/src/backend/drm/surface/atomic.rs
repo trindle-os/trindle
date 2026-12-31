@@ -69,10 +69,6 @@ impl State {
             })
         })?;
 
-        // If we have no current mode, we create a fake one, which will not match (and thus gets overridden on the commit below).
-        // A better fix would probably be making mode an `Option`, but that would mean
-        // we need to be sure, we require a mode to always be set without relying on the compiler.
-        // So we cheat, because it works and is easier to handle later.
         let current_mode = crtc_info.mode().unwrap_or_else(|| unsafe { std::mem::zeroed() });
         let current_blob = match crtc_info.mode() {
             Some(mode) => fd.create_property_blob(&mode).map_err(|source| {
@@ -93,12 +89,7 @@ impl State {
             })
         })?;
 
-        // the current set of connectors are those, that already have the correct `CRTC_ID` set.
-        // so we collect them for `current_state` and set the user-given once in `pending_state`.
-        //
-        // If they don't match, `commit_pending` will return true and they will be changed on the next `commit`.
         let mut current_connectors = HashSet::new();
-        // make sure the mapping is up to date
         map_props(fd, res_handles.connectors(), &mut prop_mapping.connectors)?;
         for conn in res_handles.connectors() {
             let crtc_prop = prop_mapping.conn_prop_handle(*conn, "CRTC_ID")?;
@@ -119,9 +110,6 @@ impl State {
             }
         }
 
-        // Get the current active (dpms) state and vrr state of the CRTC
-        //
-        // Changing a CRTC to active might require a modeset
         let mut active = None;
         let mut vrr = None;
         if let Ok(props) = fd.get_properties(crtc) {
@@ -141,12 +129,9 @@ impl State {
         }
 
         Ok(State {
-            // If we don't know the active state we just assume off.
-            // This is highly unlikely, but having a false negative should do no harm.
             active: active.unwrap_or(false),
             mode: current_mode,
             blob: current_blob,
-            // If we don't know the VRR state, the driver doesn't support the property
             vrr: vrr.unwrap_or(false),
             connectors: current_connectors,
         })
@@ -224,8 +209,6 @@ impl AtomicDrmSurface {
         Ok(surface)
     }
 
-    // we need a framebuffer to do test commits, which we use to verify our pending state.
-    // here we create a dumbbuffer for that purpose.
     #[profiling::function]
     fn create_test_buffer(&self, size: (u16, u16), plane: plane::Handle) -> Result<TestBuffer, Error> {
         let (w, h) = size;
@@ -333,11 +316,9 @@ impl AtomicDrmSurface {
 
         let mut pending = self.pending.write().unwrap();
 
-        // check if the connector can handle the current mode
         if info.modes().contains(&pending.mode) {
             let test_buffer = self.create_test_buffer(pending.mode.size(), self.plane)?;
 
-            // check if config is supported
             let prop_mapping = self.prop_mapping.read().unwrap();
             let plane_state = PlaneState {
                 handle: self.plane,
@@ -372,7 +353,6 @@ impl AtomicDrmSurface {
                 )
                 .map_err(|_| Error::TestFailed(self.crtc))?;
 
-            // seems to be, lets add the connector
             pending.connectors.insert(conn);
 
             Ok(())
@@ -389,12 +369,10 @@ impl AtomicDrmSurface {
 
         let mut pending = self.pending.write().unwrap();
 
-        // the test would also prevent this, but the error message is far less helpful
         if pending.connectors.contains(&conn) && pending.connectors.len() == 1 {
             return Err(Error::SurfaceWithoutConnectors(self.crtc));
         }
 
-        // check if new config is supported (should be)
         let test_buffer = self.create_test_buffer(pending.mode.size(), self.plane)?;
 
         let prop_mapping = self.prop_mapping.read().unwrap();
@@ -431,7 +409,6 @@ impl AtomicDrmSurface {
             )
             .map_err(|_| Error::TestFailed(self.crtc))?;
 
-        // seems to be, lets remove the connector
         pending.connectors.remove(&conn);
 
         Ok(())
@@ -439,7 +416,6 @@ impl AtomicDrmSurface {
 
     #[instrument(parent = &self.span, skip(self))]
     pub fn set_connectors(&self, connectors: &[connector::Handle]) -> Result<(), Error> {
-        // the test would also prevent this, but the error message is far less helpful
         if connectors.is_empty() {
             return Err(Error::SurfaceWithoutConnectors(self.crtc));
         }
@@ -502,7 +478,6 @@ impl AtomicDrmSurface {
 
         let mut pending = self.pending.write().unwrap();
 
-        // check if new config is supported
         let new_blob = self.fd.create_property_blob(&mode).map_err(|source| {
             Error::Access(AccessError {
                 errmsg: "Failed to create Property Blob for mode",
@@ -547,7 +522,6 @@ impl AtomicDrmSurface {
             return Err(err);
         }
 
-        // seems to be, lets change the mode
         pending.mode = mode;
         pending.blob = new_blob;
 
@@ -595,9 +569,6 @@ impl AtomicDrmSurface {
                         })?
                         .interface();
 
-                    // see: https://gitlab.freedesktop.org/drm/amd/-/issues/2200#note_2159982
-                    // Currently setting VRR for HDMI connectors will cause flickering despite not needing `ALLOW_MODESET`
-                    // TODO: Once the kernel is fixed, do actual test commits with and without `ALLOW_MODESET`.
                     return Ok(
                         match ValueType::Boolean.convert_value(value).as_boolean().unwrap() {
                             true if interface == Interface::HDMIA || interface == Interface::HDMIB => {
@@ -656,7 +627,6 @@ impl AtomicDrmSurface {
         };
 
         if *current == *pending {
-            // Try a non modesetting commit
             if self
                 .test_state_internal([plane_config.clone()], false, &current, &pending)
                 .is_ok()
@@ -667,7 +637,6 @@ impl AtomicDrmSurface {
             }
         }
 
-        // Try a modeset commit
         self.test_state_internal([plane_config], true, &current, &pending)?;
         pending.vrr = value;
         Ok(())
@@ -750,7 +719,6 @@ impl AtomicDrmSurface {
 
         debug!(current = ?*current, pending = ?*pending, ?planes, "Preparing Commit",);
 
-        // we need the differences to know, which connectors need to change properties
         let current_conns = current.connectors.clone();
         let pending_conns = pending.connectors.clone();
         let removed = current_conns.difference(&pending_conns);
@@ -777,7 +745,6 @@ impl AtomicDrmSurface {
 
         trace!("Testing screen config");
 
-        // test the new config and return the request if it would be accepted by the driver.
         let prop_mapping = self.prop_mapping.read().unwrap();
         let req = {
             let req = AtomicRequest::build_request(
@@ -804,7 +771,6 @@ impl AtomicDrmSurface {
                     }
                 }
 
-                // new config
                 req
             }
         };
@@ -814,16 +780,7 @@ impl AtomicDrmSurface {
             .fd
             .atomic_commit(
                 if event {
-                    // on the atomic api we can modeset and trigger a page_flip event on the same call!
                     AtomicCommitFlags::PAGE_FLIP_EVENT | AtomicCommitFlags::ALLOW_MODESET
-                    // we also *should* not need to wait for completion, like with `set_crtc`,
-                    // because we have tested this exact commit already, so we do not expect any errors later down the line.
-                    //
-                    // but there is always an exception and `amdgpu` can fail in interesting ways with this flag set...
-                    // https://gitlab.freedesktop.org/drm/amd/-/issues?scope=all&utf8=%E2%9C%93&state=opened&search=drm_atomic_helper_wait_for_flip_done
-                    //
-                    // so we skip this flag:
-                    // AtomicCommitFlags::Nonblock,
                 } else {
                     AtomicCommitFlags::ALLOW_MODESET
                 },
@@ -865,7 +822,6 @@ impl AtomicDrmSurface {
         let mut used_planes = self.used_planes.lock().unwrap();
         let planes = planes.into_iter().collect::<Vec<_>>();
 
-        // page flips work just like commits with fewer parameters..
         let prop_mapping = self.prop_mapping.read().unwrap();
         let req = AtomicRequest::build_request(
             &prop_mapping,
@@ -877,9 +833,6 @@ impl AtomicDrmSurface {
             &*planes,
         )?;
 
-        // .. and without `AtomicCommitFlags::AllowModeset`.
-        // If we would set anything here, that would require a modeset, this would fail,
-        // indicating a problem in our assumptions.
         trace!(?planes, "Queueing page flip: {:?}", req);
         let res = self
             .fd
@@ -912,10 +865,6 @@ impl AtomicDrmSurface {
         res
     }
 
-    // this helper function disconnects the plane.
-    // this is mostly used to remove the contents quickly, e.g. on tty switch,
-    // as other compositors might not make use of other planes,
-    // leaving our e.g. cursor or overlays as a relict of a better time on the screen.
     pub fn clear_plane(&self, plane: plane::Handle) -> Result<(), Error> {
         if !self.active.load(Ordering::SeqCst) {
             return Err(Error::DeviceInactive);
@@ -953,18 +902,15 @@ impl AtomicDrmSurface {
         let _guard = self.span.enter();
         let prop_mapping = self.prop_mapping.read().unwrap();
         let mut req = AtomicRequest::new(&prop_mapping);
-        // reset all planes we used
         for plane in self.used_planes.lock().unwrap().iter() {
             req.reset_plane(*plane)?;
         }
 
-        // disable connectors again
         let current = self.state.read().unwrap();
         for conn in current.connectors.iter() {
             req.reset_connector(*conn)?;
         }
 
-        // disable crtc
         req.reset_crtc(self.crtc)?;
         std::mem::drop(current);
 
@@ -1030,10 +976,6 @@ impl Drop for TestBuffer {
 impl Drop for AtomicDrmSurface {
     fn drop(&mut self) {
         if !self.active.load(Ordering::SeqCst) {
-            // the device is gone or we are on another tty
-            // old state has been restored, we shouldn't touch it.
-            // if we are on another tty the connectors will get disabled
-            // by the device, when switching back
             return;
         }
 
@@ -1199,7 +1141,6 @@ impl<'a> AtomicRequest<'a> {
         if let Some(config) = plane_state.config.as_ref() {
             plane_props.insert("CRTC_ID", property::Value::CRTC(Some(crtc)));
             plane_props.insert("FB_ID", property::Value::Framebuffer(Some(config.fb)));
-            // these are 16.16. fixed point
             plane_props.insert(
                 "SRC_X",
                 property::Value::UnsignedRange(to_fixed(config.src.loc.x) as u64),
@@ -1228,10 +1169,6 @@ impl<'a> AtomicRequest<'a> {
                     property::Value::Bitmask(DrmRotation::from(config.transform).bits() as u64),
                 );
             } else if config.transform != Transform::Normal {
-                // if we are missing the rotation property we can no rely on
-                // the driver to report a non working configuration and can
-                // only guarantee that Transform::Normal (no rotation) will
-                // work
                 return Err(Error::UnknownProperty {
                     handle: handle.into(),
                     name: "rotation",
@@ -1248,7 +1185,6 @@ impl<'a> AtomicRequest<'a> {
                     property::Value::UnsignedRange((config.alpha * u16::MAX as f32).round() as u64),
                 );
             } else if config.alpha != 1.0 {
-                // if we are missing the alpha property we can not display any transparent alpha values
                 return Err(Error::UnknownProperty {
                     handle: handle.into(),
                     name: "alpha",
@@ -1285,7 +1221,6 @@ impl<'a> AtomicRequest<'a> {
 
         plane_props.insert("CRTC_ID", property::Value::CRTC(None));
         plane_props.insert("FB_ID", property::Value::Framebuffer(None));
-        // these are 16.16. fixed point
         plane_props.insert("SRC_X", property::Value::UnsignedRange(0u64));
         plane_props.insert("SRC_Y", property::Value::UnsignedRange(0u64));
         plane_props.insert("SRC_W", property::Value::UnsignedRange(0u64));
@@ -1415,14 +1350,12 @@ impl<'a> AtomicRequest<'a> {
     fn set_plane(&mut self, crtc: crtc::Handle, plane_state: &PlaneState<'_>) -> Result<(), Error> {
         let handle = plane_state.handle;
         if let Some(config) = plane_state.config.as_ref() {
-            // connect the plane to the CRTC
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "CRTC_ID")?,
                 property::Value::CRTC(Some(crtc)),
             );
 
-            // Set the fb for the plane
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "FB_ID")?,
@@ -1432,25 +1365,21 @@ impl<'a> AtomicRequest<'a> {
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "SRC_X")?,
-                // these are 16.16. fixed point
                 property::Value::UnsignedRange(to_fixed(config.src.loc.x) as u64),
             );
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "SRC_Y")?,
-                // these are 16.16. fixed point
                 property::Value::UnsignedRange(to_fixed(config.src.loc.y) as u64),
             );
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "SRC_W")?,
-                // these are 16.16. fixed point
                 property::Value::UnsignedRange(to_fixed(config.src.size.w) as u64),
             );
             self.request.add_property(
                 handle,
                 self.mapping.plane_prop_handle(handle, "SRC_H")?,
-                // these are 16.16. fixed point
                 property::Value::UnsignedRange(to_fixed(config.src.size.h) as u64),
             );
 
@@ -1481,10 +1410,6 @@ impl<'a> AtomicRequest<'a> {
                     property::Value::Bitmask(DrmRotation::from(config.transform).bits() as u64),
                 );
             } else if config.transform != Transform::Normal {
-                // if we are missing the rotation property we can no rely on
-                // the driver to report a non working configuration and can
-                // only guarantee that Transform::Normal (no rotation) will
-                // work
                 return Err(Error::UnknownProperty {
                     handle: handle.into(),
                     name: "rotation",
@@ -1502,7 +1427,6 @@ impl<'a> AtomicRequest<'a> {
                     property::Value::UnsignedRange((config.alpha * u16::MAX as f32).round() as u64),
                 );
             } else if config.alpha != 1.0 {
-                // if we are missing the alpha property we can not display any transparent alpha values
                 return Err(Error::UnknownProperty {
                     handle: handle.into(),
                     name: "alpha",
@@ -1549,29 +1473,24 @@ impl<'a> AtomicRequest<'a> {
             property::Value::Framebuffer(None),
         );
 
-        // reset the plane properties
         self.request.add_property(
             plane,
             self.mapping.plane_prop_handle(plane, "SRC_X")?,
-            // these are 16.16. fixed point
             property::Value::UnsignedRange(0u64),
         );
         self.request.add_property(
             plane,
             self.mapping.plane_prop_handle(plane, "SRC_Y")?,
-            // these are 16.16. fixed point
             property::Value::UnsignedRange(0u64),
         );
         self.request.add_property(
             plane,
             self.mapping.plane_prop_handle(plane, "SRC_W")?,
-            // these are 16.16. fixed point
             property::Value::UnsignedRange(0u64),
         );
         self.request.add_property(
             plane,
             self.mapping.plane_prop_handle(plane, "SRC_H")?,
-            // these are 16.16. fixed point
             property::Value::UnsignedRange(0u64),
         );
 
@@ -1633,23 +1552,14 @@ impl<'a> AtomicRequest<'a> {
     ) -> Result<AtomicRequest<'a>, Error> {
         let mut req = AtomicRequest::new(mapping);
 
-        // requests consist out of a set of properties and their new values
-        // for different drm objects (crtc, plane, connector, ...).
-
-        // for every connector that is new, we need to set our crtc_id
         for conn in connectors {
             req.set_connector(*conn, crtc)?;
         }
 
-        // for every connector that got removed, we need to set no crtc_id.
-        // (this is a bit problematic, because this means we need to remove, commit, add, commit
-        // in the right order to move a connector to another surface. otherwise we disable the
-        // the connector here again...)
         for conn in removed_connectors {
             req.reset_connector(*conn)?;
         }
 
-        // Set the crtc properties (active, mode_id, vrr_enabled).
         req.set_crtc(crtc, blob, vrr)?;
 
         for plane_state in planes.into_iter() {

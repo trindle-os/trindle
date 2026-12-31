@@ -1,11 +1,12 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Windows and pop-ups that programs make through xdg-shell.
 
 use std::cell::RefCell;
 
 use smithay::{
     desktop::{
         find_popup_root_surface, get_popup_toplevel_coords, layer_map_for_output,
-        PopupKeyboardGrab, PopupKind, PopupPointerGrab, PopupUngrabStrategy, Space, Window,
+        PopupKeyboardGrab, PopupKind, PopupPointerGrab, PopupUngrabStrategy, Window,
         WindowSurfaceType,
     },
     input::{pointer::Focus, touch::TouchHandle, Seat},
@@ -16,9 +17,9 @@ use smithay::{
             Resource,
         },
     },
-    utils::{Logical, Point, Rectangle, Serial, SERIAL_COUNTER},
+    utils::{Logical, Rectangle, Serial, SERIAL_COUNTER},
     wayland::{
-        compositor::{self, with_states},
+        compositor::with_states,
         seat::WaylandFocus,
         shell::xdg::{
             Configure, PopupSurface, PositionerState, ToplevelSurface, XdgShellHandler, XdgShellState,
@@ -37,7 +38,7 @@ use crate::{
 use super::placement::place_new_window;
 use super::{
     fullscreen_output_geometry, FullscreenSurface, PointerMoveSurfaceGrab,
-    ResizeData, ResizeEdge, ResizeState, SurfaceData, WindowElement,
+    ResizeState, SurfaceData, WindowElement,
 };
 
 impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
@@ -65,9 +66,7 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
     }
 
     fn new_toplevel(&mut self, surface: ToplevelSurface) {
-
         let window = WindowElement(Window::new_wayland_window(surface.clone()));
-
         let greeter = crate::session::launch().greeter;
         let screen = self.space.outputs().next().and_then(|o| self.space.output_geometry(o));
         match (greeter, screen) {
@@ -78,13 +77,12 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
                 });
                 self.space.map_element(window.clone(), screen.loc, true);
             }
-            _ => { place_new_window(&mut self.space, self.pointer.current_location(), &window, true); }
+            _ => {
+                let anchor = self.new_window_anchor();
+                place_new_window(&mut self.space, anchor, &window, true);
+            }
         }
         self.place_on_active_workspace(&window);
-
-        compositor::add_post_commit_hook(surface.wl_surface(), |state: &mut Self, _, surface| {
-            handle_toplevel_commit(&mut state.space, surface);
-        });
     }
 
     fn new_popup(&mut self, surface: PopupSurface, _positioner: PositionerState) {
@@ -194,6 +192,13 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
                     return;
                 };
 
+                if !window.fullscreen_to_come() {
+                    let had = window.client_size();
+                    window.user_data().get_or_insert(SizeBeforeFullScreen::default).0.set((!had.is_empty()).then_some(had));
+                    if let Some(frame) = self.frame_of(&window) {
+                        crate::animate::reshaping(&window, frame, geometry);
+                    }
+                }
                 surface.with_pending_state(|state| {
                     state.states.set(xdg_toplevel::State::Fullscreen);
                     state.size = Some(geometry.size);
@@ -211,21 +216,23 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
     }
 
     fn unfullscreen_request(&mut self, surface: ToplevelSurface) {
-        if !surface
-            .current_state()
-            .states
-            .contains(xdg_toplevel::State::Fullscreen)
-        {
+        if !surface.with_pending_state(|state| state.states.contains(xdg_toplevel::State::Fullscreen)) {
             return;
         }
 
+        let window = self.window_for_surface(surface.wl_surface());
+        let was = window.as_ref().and_then(|w| w.user_data().get::<SizeBeforeFullScreen>()?.0.take());
         surface.with_pending_state(|state| {
             state.states.unset(xdg_toplevel::State::Fullscreen);
-            state.size = None;
+            state.size = was;
             state.fullscreen_output.take();
         });
-        if let Some(window) = self.window_for_surface(surface.wl_surface()) {
+        if let Some(window) = window {
+            self.glide_from_full(&window, self.filled_by(&window), was);
             self.leave_fullscreen_slots(&window, None);
+            if window.is_maximized() {
+                self.maximize_keeping_order(&window);
+            }
         }
         tracing::info!(target: super::FULL_SCREEN_LOG, "a window leaves full screen");
 
@@ -233,19 +240,13 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
     }
 
     fn maximize_request(&mut self, surface: ToplevelSurface) {
-
         if surface
             .current_state()
             .capabilities
             .contains(xdg_toplevel::WmCapabilities::Maximize)
         {
             if let Some(window) = self.window_for_surface(surface.wl_surface()) {
-
-                let order: Vec<_> = self.space.elements().cloned().collect();
-                self.maximize(&window);
-                for w in &order {
-                    self.space.raise_element(w, false);
-                }
+                self.maximize_keeping_order(&window);
             }
         }
 
@@ -293,6 +294,12 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
                         .map(KeyboardFocusTarget::LayerSurface)
                 })
         }) {
+            if !crate::panel::may_have_keys(&root) {
+                if let PopupKind::Xdg(surface) = &kind {
+                    surface.send_popup_done();
+                }
+                return;
+            }
             let ret = self.popups.grab_popup(root, kind, &seat, serial);
 
             if let Ok(mut grab) = ret {
@@ -323,6 +330,13 @@ impl<BackendData: Backend> XdgShellHandler for Compose<BackendData> {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
+    pub(super) fn maximize_keeping_order(&mut self, window: &WindowElement) {
+        let order: Vec<_> = self.space.elements().cloned().collect();
+        self.maximize(window);
+        for w in &order {
+            self.space.raise_element(w, false);
+        }
+    }
 
     fn popup_grab_serial_ok(&self, seat: &Seat<Self>, surface: &PopupSurface, serial: Serial) -> bool {
         let client = surface.wl_surface().client().map(|c| c.id());
@@ -438,23 +452,8 @@ impl<BackendData: Backend> Compose<BackendData> {
         if !super::press_of_its_own(start_data.focus.as_ref(), surface.wl_surface()) {
             return true;
         }
-        let Some(loc) = self.space.element_location(&window) else { return true };
-        let (initial_window_location, initial_window_size) = (loc, window.client_size());
-
-        with_states(surface.wl_surface(), move |states| {
-            if let Some(data) = states.data_map.get::<RefCell<SurfaceData>>() {
-                data.borrow_mut().resize_state = ResizeState::Resizing(ResizeData { edges: edges.into(), initial_window_location, initial_window_size });
-            }
-        });
-
-        let grab = TouchResizeSurfaceGrab {
-            start_data,
-            window,
-            edges: edges.into(),
-            initial_window_location,
-            initial_window_size,
-            last_window_size: initial_window_size,
-        };
+        let Some(from) = self.begin_resize(&window, edges.into()) else { return true };
+        let grab = TouchResizeSurfaceGrab { start_data, window, from, last_window_size: from.initial_window_size };
 
         touch.set_grab(self, grab, serial);
         true
@@ -465,7 +464,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             return;
         };
         let Some(window) = self.window_for_surface(&root) else {
-
             return self.unconstrain_layer_popup(popup, &root);
         };
 
@@ -501,56 +499,10 @@ impl<BackendData: Backend> Compose<BackendData> {
     }
 }
 
-fn handle_toplevel_commit(space: &mut Space<WindowElement>, surface: &WlSurface) -> Option<()> {
-    let window = space
-        .elements()
-        .find(|w| w.wl_surface().as_deref() == Some(surface))
-        .cloned()?;
-
-    let mut window_loc = space.element_location(&window)?;
-    let geometry = Rectangle::<i32, Logical>::from_size(window.client_size());
-
-    let new_loc: Point<Option<i32>, Logical> = with_states(window.wl_surface().as_deref()?, |states| {
-        let data = states.data_map.get::<RefCell<SurfaceData>>()?.borrow_mut();
-
-        if let ResizeState::Resizing(resize_data) = data.resize_state {
-            let edges = resize_data.edges;
-            let loc = resize_data.initial_window_location;
-            let size = resize_data.initial_window_size;
-
-            edges.intersects(ResizeEdge::TOP_LEFT).then(|| {
-                let new_x = edges
-                    .intersects(ResizeEdge::LEFT)
-                    .then_some(loc.x + (size.w - geometry.size.w));
-
-                let new_y = edges
-                    .intersects(ResizeEdge::TOP)
-                    .then_some(loc.y + (size.h - geometry.size.h));
-
-                (new_x, new_y).into()
-            })
-        } else {
-            None
-        }
-    })?;
-
-    if let Some(new_x) = new_loc.x {
-        window_loc.x = new_x;
-    }
-    if let Some(new_y) = new_loc.y {
-        window_loc.y = new_y;
-    }
-
-    if new_loc.x.is_some() || new_loc.y.is_some() {
-
-        super::place_keeping_order(space, window, window_loc);
-    }
-
-    Some(())
-}
+#[derive(Default)]
+struct SizeBeforeFullScreen(std::cell::Cell<Option<smithay::utils::Size<i32, Logical>>>);
 
 fn resize_acknowledged(surface: &WlSurface, acked: Serial) {
-
     let was_resizing = with_states(surface, |states| {
         states.data_map.get::<XdgToplevelSurfaceData>()
             .and_then(|d| d.lock().ok().map(|d| d.current.states.contains(xdg_toplevel::State::Resizing)))
@@ -589,11 +541,8 @@ mod popup_grab_tests {
         assert!(popup_serial_allowed(press, true, true, [None, None], now));
         assert!(popup_serial_allowed(press, true, false, [Some(enter), None], now));
         assert!(popup_serial_allowed(press, true, false, [None, Some(enter)], now));
-
         assert!(!popup_serial_allowed(press, true, false, [None, None], now));
-
         assert!(!popup_serial_allowed(press, false, true, [Some(enter), Some(enter)], now));
-
         assert!(!popup_serial_allowed(Serial::from(5), true, false, [Some(enter), Some(enter)], now));
         assert!(!popup_serial_allowed(Serial::from(25), true, false, [Some(enter), None], now));
     }

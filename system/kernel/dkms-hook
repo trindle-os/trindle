@@ -1,8 +1,10 @@
 #!/bin/sh
-# Debian's DKMS hook, run so a driver that will not build never stops the kernel.
-d=/etc/kernel/postinst.d/dkms.distrib
+# Debian's DKMS hooks, run so a driver that will not build never stops the kernel or its headers.
+case "$0" in
+    */header_postinst.d/*) d=/etc/kernel/header_postinst.d/dkms.distrib ;;
+    *) d=/etc/kernel/postinst.d/dkms.distrib ;;
+esac
 state=/var/lib/trindle/dkms-failed
-# Without Debian's hook (DKMS taken off) an old failure is no longer true.
 [ -x "$d" ] || { rm -f "$state"; exit 0; }
 if "$d" "$@"; then
     rm -f "$state"

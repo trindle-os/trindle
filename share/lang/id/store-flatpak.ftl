@@ -8,10 +8,10 @@ store-fp-headline-from = Pasang { $name } dari { $host }?
 store-fp-headline = Pasang { $name }?
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = Apa yang bisa diakses
+store-fp-card = Akses
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = Jangan pasang
+store-fp-cancel = Batal
 
 # The main button.
 store-fp-install = Pasang
@@ -32,32 +32,32 @@ store-fp-have = { $name } sudah terpasang.
 store-fp-none = Tidak ada akses di luar kotaknya sendiri.
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = Internet dan jaringan lokal Anda
+store-fp-network = Internet dan jaringan lokal
 
-store-fp-x11 = Jendela aplikasi lain, dan apa yang Anda ketik di dalamnya
+store-fp-x11 = Jendela aplikasi lain, dan apa yang diketik di dalamnya
 
-store-fp-sound = Suara, dan mikrofon Anda
+store-fp-sound = Suara dan mikrofon
 
-store-fp-devices = Kamera Anda dan semua perangkat lain yang tercolok
+store-fp-devices = Kamera dan semua perangkat yang tercolok
 
 store-fp-input = Pengontrol game dan perangkat input lainnya
 
 store-fp-kvm = Mesin virtual yang cepat
 
-store-fp-shm = Memori yang dibagi dengan aplikasi lain
+store-fp-shm = Memori bersama
 
 store-fp-usb = Perangkat USB
 
 store-fp-canbus = Perangkat CAN bus
 
-store-fp-cups = Printer Anda
+store-fp-cups = Printer
 
 store-fp-multiarch = Menjalankan program 32-bit
 
-store-fp-escape = Menjalankan program apa pun di komputer ini
+store-fp-escape = Menjalankan program apa pun di komputer
 
 # A reference that also adds a second place to get apps from, named by its address.
-store-fp-adds-source = Tambahkan { $host } ke sumber aplikasi Anda
+store-fp-adds-source = Tambahkan { $host } ke sumber aplikasi
 
 # Last line, when the program asks for more than the lines above say.
 store-fp-other = Ditambah pengaturan lain
@@ -66,15 +66,15 @@ store-fp-bluetooth = Perangkat Bluetooth
 
 store-fp-smartcard = Kartu pintar
 
-store-fp-ssh = Kunci SSH Anda
+store-fp-ssh = Kunci SSH
 
-store-fp-gpg = Kunci GPG Anda
+store-fp-gpg = Kunci GPG
 
 store-fp-devel = Alat debugging, yang memungkinkannya mengawasi dan mengendalikan program yang dijalankannya
 
-store-fp-session-bus = Semua program yang berjalan di sesi Anda
+store-fp-session-bus = Semua program yang berjalan di sesi
 
-store-fp-system-bus = Semua layanan di komputer ini
+store-fp-system-bus = Semua layanan di komputer
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = Membuka dan mengubah { $what }
@@ -82,11 +82,11 @@ store-fp-files = Membuka dan mengubah { $what }
 # The same for a place it can only look at.
 store-fp-files-read = Melihat { $what }
 
-store-fp-where-host = semua file di komputer ini
+store-fp-where-host = semua file di komputer
 
-store-fp-where-system = file sistem komputer ini
+store-fp-where-system = file sistem komputer
 
-store-fp-where-home = seluruh folder home Anda, termasuk file tersembunyi
+store-fp-where-home = seluruh folder home, termasuk file tersembunyi
 
 store-fp-where-path = folder { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = Menjalankan layanan sistem { $name }
 store-fp-undo-failed = Mungkin terpasang sebagian.
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = Tidak bisa menyalin file untuk dibaca dengan aman.
+store-fp-copy-failed = Trindle tidak dapat menyalin file itu untuk dibaca dengan aman.
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = { $name } memerlukan Flatpak
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = Flatpak belum terpasang, jadi isi berkas tidak dapat dibaca atau dipasang.
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = Buka sakelar Flatpak
+

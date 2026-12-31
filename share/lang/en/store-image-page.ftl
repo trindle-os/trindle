@@ -9,6 +9,6 @@ store-image-files = Files
 # In the Files card while GitHub is being asked.
 store-image-files-looking = Looking for its files…
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = No files for this computer are listed.
+store-image-files-none = No files listed for the computer
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = Its files are on its website.

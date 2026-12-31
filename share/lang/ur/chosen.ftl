@@ -24,8 +24,8 @@ chosen-inplace-not-renamed = Trindle { $name } کا نام تبدیل نہیں �
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] { $name } نام کا فولڈر یہاں پہلے سے موجود ہے۔
-       *[other] { $name } نام کی فائل یہاں پہلے سے موجود ہے۔
+        [folder] { $name } نام کا فولڈر پہلے سے موجود ہے۔
+       *[other] { $name } نام کی فائل پہلے سے موجود ہے۔
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

@@ -8,7 +8,6 @@ use input::event::{tablet_tool, EventTrait};
 
 use super::LibinputInputBackend;
 
-/// Marker for tablet tool events
 pub trait IsTabletEvent: tablet_tool::TabletToolEventTrait + EventTrait {}
 
 impl IsTabletEvent for tablet_tool::TabletToolAxisEvent {}
@@ -170,7 +169,6 @@ where
     }
 
     fn wheel_delta_discrete(&self) -> i32 {
-        // I have no idea why f64 is returend by this fn, in libinput's api wheel clicks are always i32
         tablet_tool::TabletToolEventTrait::wheel_delta_discrete(self) as i32
     }
 

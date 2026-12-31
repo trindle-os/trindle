@@ -1,4 +1,4 @@
-//! Where AppImages are listed from: AppImageHub, behind this one module, so a store of Trindle's own can take its place.
+//! Where AppImages are listed from.
 
 use std::path::PathBuf;
 
@@ -8,7 +8,6 @@ use super::github::{self, Found};
 use crate::common::run::{self, capture};
 
 const FEED: &str = "https://appimage.github.io/feed.json";
-
 const ICONS: &str = "https://appimage.github.io/database/";
 const DAY: u64 = 24 * 3600;
 
@@ -81,10 +80,6 @@ pub fn matching<'a>(listed: &'a [Found], words: &[String]) -> Vec<&'a Found> {
     found
 }
 
-pub fn search(listed: &[Found], words: &[String]) -> Vec<Found> {
-    matching(listed, words).into_iter().cloned().collect()
-}
-
 const POPULAR: [&str; 30] = [
     "Obsidian", "VLC", "Audacity", "Bitwarden", "Joplin", "Cura", "Shotcut", "LMMS", "KeePassXC", "Darktable",
     "Heroic", "Bottles", "LosslessCut", "Cryptomator", "Firefox", "Thunderbird", "FreeTube", "Zettlr", "draw.io", "ONLYOFFICE",
@@ -116,7 +111,7 @@ mod tests {
         assert_eq!(found[0].icon, "https://appimage.github.io/database/Thing/icons/128x128/thing.png");
         assert_eq!((found[1].repo.as_str(), found[1].site.as_str(), found[1].icon.as_str()), ("", "https://example.org/get", ""));
         assert!(in_kind(&found[0], "AudioVideo") && in_kind(&found[0], "Utility") && !in_kind(&found[1], "Utility"));
-        assert_eq!(search(&found, &["stuff".into()]).len(), 1);
+        assert_eq!(matching(&found, &["stuff".into()]).len(), 1);
     }
 
     #[test]

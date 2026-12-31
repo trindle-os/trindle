@@ -1,4 +1,4 @@
-//! Programs and screens that ask for what the compositor never expects: it carries on.
+//! Programs and screens that ask for what the compositor never expects.
 
 #[cfg(test)]
 use crate::rig::*;

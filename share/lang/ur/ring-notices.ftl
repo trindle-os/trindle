@@ -53,7 +53,7 @@ ring-act-pin = پن کریں
 ring-act-snooze = مؤخر کریں
 
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = سب صاف کریں
+ring-act-clear-all = سب ہٹائیں
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = نقل ہو گیا
@@ -62,7 +62,7 @@ ring-act-copied = نقل ہو گیا
 ring-act-copy = پیغام نقل کریں
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = اپنے معاون کو دینے کے لیے کلک کریں۔
+ring-crash-click = معاون کے لیے تفصیل نقل کرنے کو کلک کریں۔
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -110,10 +110,7 @@ ring-lid-nothing = کچھ نہیں
 ring-lid-shut-down = بند کریں
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = ڈھکن بند کرنے پر کیا ہو، یہ آپ ترتیبات میں پاور کے تحت چن سکتے ہیں۔
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = بڑا کرنے کے لیے کہیں بھی دبائے رکھیں
+ring-lid-reason = ڈھکن بند ہونے پر کیا ہو، یہ ترتیبات میں پاور کے تحت چنیں۔
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = محدب شیشہ
@@ -121,16 +118,14 @@ ring-magnify-name = محدب شیشہ
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = بڑا کرنا بند کریں
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = ہر پروگرام کے لیے مائیکروفون بند کریں
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = خاموش کریں
 
-# Tip of the switch in the ring that turns the microphone back on.
-# SAFETY: needs a human review before it ships
-ring-mic-on-tip = مائیکروفون چالو کریں
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = آواز چالو کریں
 
 # Line in the ring when something other than the person pressed the microphone switch on.
-# SAFETY: needs a human review before it ships
-ring-mic-own-press = مائیکروفون صرف آپ ہی دوبارہ چالو کر سکتے ہیں۔
+ring-mic-own-press = مائیکروفون کمپیوٹر کے اپنے ماؤس یا کی بورڈ سے دوبارہ چالو کریں۔
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle مائیکروفون کا سوئچ بدل نہیں سکا: { $why }
@@ -145,7 +140,7 @@ ring-goes-other-program = کسی اور پروگرام نے بھیجا
 ring-goes-not-started = شروع نہیں ہو سکا
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = آپ کے معاون کے لیے نقل ہو گیا
+ring-notes-copied = معاون کے لیے نقل ہو گیا
 
 # Screen reader name of a notification circle.
 ring-notes-name = اطلاع
@@ -157,10 +152,10 @@ ring-notes-moving = اطلاع منتقل ہو رہی ہے۔ رکھنے کے ل�
 ring-notes-moved = منتقل ہو گئی
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = واپس رکھ دی گئی
+ring-notes-put-back = منتقلی منسوخ ہو گئی
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = منتقل کرنے کے لیے پہلے پن کریں
+ring-notes-pin-to-move = منتقل کرنے کے لیے پن کریں
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -170,7 +165,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = جب تک آپ بند نہ کریں
+ring-notify-until-closed = بند ہونے تک
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = کل { $clock }
@@ -188,27 +183,23 @@ ring-notify-top-left = اوپر بائیں
 ring-notify-top-right = اوپر دائیں
 
 # Title of the notice when a plugin that asks for permissions has been given none.
-# SAFETY: needs a human review before it ships
-ring-plugin-needs = { $name } کو آپ کی اجازت درکار ہے
+ring-plugin-needs = { $name } کو اجازت درکار ہے
 
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
-# SAFETY: needs a human review before it ships
 ring-plugin-cannot-work =
     { $asks ->
-        [one] یہ ابھی کام نہیں کر سکتا۔ اس کی مانگی ہوئی ایک اجازت آپ نے نہیں دی۔
-       *[other] یہ ابھی کام نہیں کر سکتا۔ اس کی مانگی ہوئی { $asks } اجازتوں میں سے آپ نے کوئی بھی نہیں دی۔
+        [one] ابھی کام نہیں کر سکتا۔ اس کی ایک اجازت نہیں دی گئی۔
+       *[other] ابھی کام نہیں کر سکتا۔ { $asks } اجازتوں میں سے کوئی بھی نہیں دی گئی۔
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = کاپی ہو گیا۔ { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = نیٹ ورک تک پہنچا
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = آپ کی فائلیں کھلی ہیں
+ring-outside-files = فائلیں کھلی ہیں
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -220,3 +211,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = تصویر کا سائز غلط تھا۔
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = ری اسٹارٹ ضروری ہے
+
+# Line under that heading.
+ring-restart-line = اپ ڈیٹس خود بخود انسٹال ہو گئیں۔ ری اسٹارٹ کرنے سے مکمل ہوں گی۔
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = اہم اپ ڈیٹ
+
+# Line under the critical heading.
+ring-restart-critical-line = اپ ڈیٹس خود بخود انسٹال ہو گئیں۔ جلد از جلد ری اسٹارٹ کریں۔
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = ٹھیک ہے
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = اگلی بار شروع ہونے پر ڈسک کا پاس ورڈ مانگا جائے گا۔
+ring-clicker-on = کلک کی مدد آن ہے
+ring-act-switch-off = بند کریں
+ring-act-keep = رہنے دیں

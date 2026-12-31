@@ -26,6 +26,22 @@ Comment: Smithay 0.7.0 from crates.io with the changes listed in
  vendor/smithay/TRINDLE.md.
 License: MIT
 
+Files: system/alsa/*
+Copyright: 1999 Tom Tromey
+           2000 Red Hat, Inc.
+           2004-2009 Lennart Poettering
+           2006 Pierre Ossman
+           2006 Pierre Ossman for Cendio AB
+           2011 Intel Corporation
+           2011 Collabora Multimedia
+           2011 Arun Raghavan
+           2011 Wolfson Microelectronics PLC
+           2012 Feng Wei, Freescale Ltd.
+           2015-2022 Wim Taymans
+Comment: PipeWire's default profile set and input path files, as PulseAudio made
+ them, changed by Trindle to write no volume to the hardware.
+License: LGPL-2.1+
+
 Files: share/fonts/trindle-sans/*
 Copyright: 2016 The Inter Project Authors (https://github.com/rsms/inter)
            The Radio Canada Project Authors (https://github.com/cbcrc/radiocanadafonts)
@@ -129,3 +145,7 @@ License: OFL-1.1
  This Font Software is licensed under the SIL Open Font License, Version
  1.1. The full text is installed beside the fonts, in
  /usr/share/fonts/truetype/trindle-sans/OFL.txt and OFL-RadioCanada.txt.
+
+License: LGPL-2.1+
+ The full text of the GNU Lesser General Public License, version 2.1, is in
+ /usr/share/common-licenses/LGPL-2.1 on a Debian system.

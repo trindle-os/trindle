@@ -1,5 +1,25 @@
 #!/bin/bash
 # Makes, checks and signs Trindle's plugin catalogue for a release.
+# See the spec, "The plugin catalogue" and "Making a catalogue release".
+#
+#   catalogue-release.sh gather FOLDER   copy the built plugin packages named in
+#                                        tools/catalogue-release.sums into FOLDER,
+#                                        each checked against its SHA-256; they are
+#                                        found in TRINDLE_PLUGIN_SRC, by default the
+#                                        folder that holds this repository
+#   catalogue-release.sh make FOLDER OUT checks every archive in FOLDER against
+#                                        FOLDER/SHA256SUMS, builds the catalogue
+#                                        in the new folder OUT, signs it and
+#                                        checks the result as a computer would
+#   catalogue-release.sh test            the same with a throwaway key, a fake
+#                                        archive and nothing real touched
+#
+# Needs TRINDLE_PUBLISHER: a trindle program built with
+#   cargo build --release --features publisher
+# (not test-catalogue: the real key is the one built in without it).
+# `make` also needs TRINDLE_CATALOGUE_KEY: the path of the private key file.
+# The key is never printed, copied, logged or put in the repository, and the
+# script refuses a key anyone but its owner can read.
 set -eu
 umask 077
 
@@ -15,6 +35,7 @@ stop() { say "catalogue-release: $*" >&2; exit 1; }
 publisher() {
     [ -n "${TRINDLE_PUBLISHER:-}" ] || stop "TRINDLE_PUBLISHER is not set (a trindle program built with --features publisher)."
     [ -x "$TRINDLE_PUBLISHER" ] || stop "TRINDLE_PUBLISHER is not an executable file."
+    # The program works by the name it is run as.
     ln -sf "$(readlink -f "$TRINDLE_PUBLISHER")" "$tmp/trindle-plugin"
     "$tmp/trindle-plugin" "$@"
 }
@@ -29,6 +50,7 @@ in_repository() {
     return 1
 }
 
+# A key file: a plain file of this account's, readable by no one else.
 check_key() {
     local k=$1
     [ -f "$k" ] && [ ! -L "$k" ] || stop "the key is not a plain file."
@@ -42,6 +64,8 @@ check_key() {
     ! in_repository "$k" || stop "the key file is inside a repository. A private key is never kept in one."
 }
 
+# Every archive in a folder checks against the folder's SHA256SUMS, and every
+# line of it names an archive that is there. Nothing is trusted that is not listed.
 check_sums() {
     local dir=$1 f
     [ -f "$dir/SHA256SUMS" ] || stop "$dir has no SHA256SUMS."
@@ -78,6 +102,7 @@ gather() {
     cp "$tmp/gathered" "$to/SHA256SUMS"
 }
 
+# FOLDER (checked) -> OUT (new): catalogue made, signed, checked.
 make() {
     local in=$1 out=$2 key=$3 public=${4:-} f said
     [ -d "$in" ] || stop "$in is not a folder."
@@ -90,10 +115,12 @@ make() {
             *.tar.zst|*.tar.gz|*.tar.xz|*.tar|*.svg|*.png|*.txt|*.md) cp -- "$f" "$out/" ;;
         esac
     done
+    # What was copied is what was checked.
     cp "$in/SHA256SUMS" "$out/SHA256SUMS"
     check_sums "$out"
     publisher catalogue "$out" || stop "the catalogue could not be made; see above."
     rm -f "$out/SHA256SUMS"
+    # The key's path goes to the publisher; its bytes never pass through here.
     said=$(publisher sign "$out/catalogue.ini" "$key") || stop "signing failed: $said"
     say "$said"
     if [ -z "$public" ]; then
@@ -115,6 +142,7 @@ test_mode() {
     chmod 755 "$t/work/org.example.Fake/bin/go"
     tar --zstd -cf "$t/in/org.example.Fake.tar.zst" -C "$t/work" org.example.Fake
     (cd "$t/in" && sha256sum org.example.Fake.tar.zst > SHA256SUMS)
+    # The throwaway key lives only in this private folder, which is removed at the end.
     made=$(publisher new-key "$t/throwaway.key") || stop "no throwaway key could be made."
     public=$(printf '%s\n' "$made" | tail -n 1)
     check_key "$t/throwaway.key"

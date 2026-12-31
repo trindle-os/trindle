@@ -1,8 +1,4 @@
-//! trindle_input_capture_v1 (input_capture.xml): a program takes this
-//! computer's mouse and keyboard while the pointer is over on another
-//! computer, as a plugin allowed "capture" does. No standard protocol fits: libei's
-//! input capture is handed out by the InputCapture portal over the session
-//! bus, which no box has.
+//! trindle_input_capture_v1 (input_capture.xml).
 
 use super::Filtered;
 use smithay::reexports::wayland_server::{Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New, Resource, WEnum};
@@ -31,15 +27,10 @@ const VERSION: u32 = 2;
 pub use crate::screen_edge::Side;
 
 pub trait InputCaptureHandler {
-
     fn capture_asked(&mut self, capture: TrindleInputCaptureV1, side: Side);
-
     fn capture_take(&mut self, capture: &TrindleInputCaptureV1, side: Side);
-
     fn capture_mode(&mut self, capture: &TrindleInputCaptureV1, manual: bool);
-
     fn capture_release(&mut self, capture: &TrindleInputCaptureV1, along: f64);
-
     fn capture_gone(&mut self, capture: &TrindleInputCaptureV1);
 }
 
@@ -47,7 +38,6 @@ pub trait InputCaptureHandler {
 pub struct InputCaptureState;
 
 impl InputCaptureState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> InputCaptureState
     where
         D: GlobalDispatch<TrindleInputCaptureManagerV1, Filtered>
@@ -274,7 +264,7 @@ mod tests {
                 done = Some(asked.join().unwrap().unwrap());
                 break;
             }
-            std::thread::sleep(std::time::Duration::from_millis(5));
+            crate::test_clock::let_pass(5);
         }
         let (globals, queue) = done.expect("the registry answered");
         let names = globals.contents().clone_list().into_iter().map(|g| g.interface).collect();

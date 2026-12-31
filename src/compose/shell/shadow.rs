@@ -1,11 +1,4 @@
-//! The soft shadow an ordinary window casts, as the house style has
-//! everything that floats over the page cast one. It is the style sheet's
-//! float shadow, the one menus and the label on pointing cast, drawn in the
-//! sheet's shadow colour below the window and its title bar. Nothing is
-//! cast by a window that fills the screen or is maximised, by an X11 menu
-//! or tooltip, by a program that draws a shadow of its own round its
-//! window, or by panels and other layer-shell surfaces, which paint their
-//! own.
+//! The soft shadow an ordinary window casts, as the house style has everything that floats over the page cast one.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -15,14 +8,12 @@ use smithay::backend::allocator::Fourcc;
 use smithay::backend::renderer::element::Id;
 use smithay::backend::renderer::utils::CommitCounter;
 use smithay::backend::renderer::{ErasedContextId, ImportMem, Renderer, Texture};
-use smithay::utils::{Buffer, Physical, Point, Rectangle, Scale};
+use smithay::utils::{Buffer, Physical, Point, Rectangle, Scale, Size};
 
-use super::element::frame_extra;
 use super::picture::{whole_scale, Picture, Placer};
 use super::{ssd, WindowElement};
 
 struct Cast {
-
     pieces: [Id; 8],
     commit: CommitCounter,
     drawn: Option<Key>,
@@ -37,7 +28,6 @@ impl Default for Cast {
 type Key = (i32, i32, i32, u32, [[u32; 4]; 3], [u32; 4]);
 
 thread_local! {
-
     static PICTURES: RefCell<HashMap<(ErasedContextId, Key), Box<dyn Any>>> = RefCell::new(HashMap::new());
 }
 
@@ -54,7 +44,12 @@ fn wanted(window: &WindowElement) -> bool {
     let geo = smithay::desktop::space::SpaceElement::geometry(&window.0);
     let bbox = smithay::desktop::space::SpaceElement::bbox(&window.0);
     !geo.is_empty() && bbox.loc.x >= geo.loc.x && bbox.loc.y >= geo.loc.y
-        && bbox.loc.x + bbox.size.w <= geo.loc.x + geo.size.w && bbox.loc.y + bbox.size.h <= geo.loc.y + geo.size.h
+        && (bbox.loc + bbox.size).x <= (geo.loc + geo.size).x && (bbox.loc + bbox.size).y <= (geo.loc + geo.size).y
+}
+
+#[cfg(test)]
+pub(super) fn measured(window: &WindowElement) -> (bool, Option<(i32, i32, i32, i32)>) {
+    (wanted(window), floating_box(window))
 }
 
 fn reach(layers: &[[f32; 4]]) -> i32 {
@@ -109,7 +104,6 @@ fn paint(layers: &[[f32; 4]], colour: [f32; 4], radius: i32, reach: i32, corner:
                 layer[py * side + px] = cover(cx, cy, (lo - grow, lo - grow + down), (hi + grow, hi + grow + down), (radius as f32 * sf + grow).max(0.0));
             }
         }
-
         let r = (blur * sf / 2.0).round() as usize;
         if r > 0 {
             for _ in 0..3 {
@@ -153,7 +147,6 @@ where
     let texture = renderer.import_memory(&pixels, Fourcc::Argb8888, (side, side).into(), false).ok()?;
     PICTURES.with(|p| {
         let mut pictures = p.borrow_mut();
-
         pictures.retain(|(context, k), _| *context != id.0 || (k.4, k.5) == (key.4, key.5));
         pictures.insert(id, Box::new(texture.clone()));
     });
@@ -163,18 +156,20 @@ where
 fn floating_box(window: &WindowElement) -> Option<(i32, i32, i32, i32)> {
     let (x0, y0, w, h) = if window.has_ssd() {
         let client = window.client_size();
-        let extra = frame_extra(true);
-        (0, 0, client.w + extra.w, client.h + extra.h)
+        let extra = window.deco_extra();
+        let whole = client + extra;
+        (0, 0, whole.w, whole.h)
     } else {
         let geo = smithay::desktop::space::SpaceElement::geometry(&window.0);
-        (geo.loc.x - 1, geo.loc.y - 1, geo.size.w + 2, geo.size.h + 2)
+        let line = i32::from(!window.half_to_come());
+        let (at, size) = (geo.loc - Point::from((line, line)), geo.size + Size::from((2 * line, 2 * line)));
+        (at.x, at.y, size.w, size.h)
     };
     (w > 0 && h > 0).then_some((x0, y0, w, h))
 }
 
 fn pieces(place: &Placer, floating: (i32, i32, i32, i32), reach: i32, corner: i32, s: u32) -> [(Rectangle<i32, Physical>, Rectangle<f64, Buffer>); 8] {
     let (x0, y0, w, h) = floating;
-
     let side = 2 * (reach + corner) + 1;
     let cw = (reach + corner).min(reach + w / 2);
     let ch = (reach + corner).min(reach + h / 2);
@@ -185,7 +180,6 @@ fn pieces(place: &Placer, floating: (i32, i32, i32, i32), reach: i32, corner: i3
     let src = |x: i32, y: i32, pw: i32, ph: i32| Rectangle::new((x as f64 * sf, y as f64 * sf).into(), (pw as f64 * sf, ph as f64 * sf).into());
     let mid = reach + corner;
     let (across, down) = (ow - 2 * cw, oh - 2 * ch);
-
     [
         (span(ox, oy, cw, ch), src(0, 0, cw, ch)),
         (span(ox + ow - cw, oy, cw, ch), src(side - cw, 0, cw, ch)),
@@ -258,23 +252,18 @@ mod tests {
         assert_eq!(bytes.len(), side * side * 4);
         let mid = side / 2;
         let (top, bottom) = (reach as usize, side - reach as usize);
-
         assert_eq!(alpha_at(&bytes, side, mid, mid), 0);
         assert_eq!(alpha_at(&bytes, side, 0, 0), 0);
-
         assert!(alpha_at(&bytes, side, mid, top - 1) > 120);
-
         let below = alpha_at(&bytes, side, mid, bottom + 8);
         let above = alpha_at(&bytes, side, mid, top - 8);
         assert!(below > above, "{below} {above}");
         assert!(alpha_at(&bytes, side, mid, bottom + 30) < below);
-
         assert!(bytes.chunks(4).all(|p| p[0] <= p[3] && p[2] <= p[3]));
     }
 
     #[test]
     fn the_sides_are_even_along_the_middle() {
-
         let (reach, corner) = (reach(&FLOAT), 8 + reach(&FLOAT));
         let side = (2 * (reach + corner) + 1) as usize;
         let bytes = paint(&FLOAT, [0.0, 0.0, 0.0, 1.0], 8, reach, corner, 1);
@@ -290,7 +279,6 @@ mod tests {
         let (lo, hi) = ((0.0, 0.0), (20.0, 20.0));
         assert_eq!(cover(10.0, 10.0, lo, hi, 5.0), 1.0);
         assert_eq!(cover(25.0, 10.0, lo, hi, 5.0), 0.0);
-
         assert_eq!(cover(0.5, 0.5, lo, hi, 5.0), 0.0);
         assert_eq!(cover(0.5, 0.5, lo, hi, 0.0), 1.0);
     }

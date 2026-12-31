@@ -66,7 +66,6 @@ fn film(width: u32, height: u32, claimed: u64, frame: &[u8]) -> Vec<u8> {
     let video = [whole(&[0xB0], &width.to_be_bytes()), whole(&[0xBA], &height.to_be_bytes())].concat();
     let entry = [whole(&[0xD7], &[1]), whole(&[0x83], &[1]), whole(&[0x86], b"V_VP8"), whole(&[0xE0], &video)].concat();
     let tracks = whole(&[0x16, 0x54, 0xAE, 0x6B], &whole(&[0xAE], &entry));
-
     let block = [&[0x81, 0, 0, 0x80][..], frame].concat();
     let cluster = [whole(&[0xE7], &[0]), el(&[0xA3], claimed, &block)].concat();
     let inside = [tracks, el(&[0x1F, 0x43, 0xB6, 0x75], cluster.len() as u64, &cluster)].concat();
@@ -84,24 +83,19 @@ fn scratch(name: &str) -> std::path::PathBuf {
 fn a_film_is_never_believed_about_how_big_its_frames_are() {
     let dir = scratch("claims");
     let file = dir.join("film.webm");
-
     std::fs::write(&file, film(64, 48, 4 + 10, &[7; 10])).unwrap();
     let clip = Clip::open(&file).expect("a small film");
     assert_eq!((clip.info.width, clip.info.height, clip.frames.len(), clip.frames[0].1), (64, 48, 1, 10));
     let mut buf = Vec::new();
     assert!(clip.read(0, &mut buf) && buf == [7; 10]);
-
     std::fs::write(&file, film(64, 48, 3 << 30, &[7; 10])).unwrap();
     assert!(Clip::open(&file).is_none(), "a frame that ends past its file was believed");
-
     std::fs::write(&file, film(64, 48, MOST_FRAME + 4 + 1, &[7; 10])).unwrap();
     File::options().write(true).open(&file).unwrap().set_len(2 * MOST_FRAME).unwrap();
     assert!(Clip::open(&file).is_none(), "a frame of {} bytes was believed", MOST_FRAME + 1);
-
     for (w, h) in [(60_000, 60_000), (3841, 48), (64, 3841), (2161, 2161), (7680, 4320), (u32::MAX, u32::MAX)] {
         std::fs::write(&file, film(w, h, 4 + 10, &[7; 10])).unwrap();
         assert!(Clip::open(&file).is_none() && info(&file).is_none() && first_frame(&file, 1).is_none(), "a picture {w} by {h} was believed");
-
         assert_eq!(measure(&file).map(|i| (i.width, i.height)), Some((w, h)), "a picture {w} by {h} was not measured");
     }
     for (w, h) in [(3840, 2160), (2160, 3840)] {
@@ -121,11 +115,10 @@ fn a_film_larger_than_the_screen_is_left_out() {
     assert_eq!(over_on(&file, Some((1080, 1920))), Over::default(), "a screen turned on its side");
     assert_eq!(over_on(&file, Some((1366, 768))), Over { film_bigger: true, ..Over::default() });
     assert_eq!(over_on(&file, None), Over::default());
-
     let file = dir.join("huge.webm");
     std::fs::write(&file, film(7680, 4320, 4 + 10, &[7; 10])).unwrap();
     let o = over_on(&file, Some((3840, 2160)));
-    assert!(o.pixels && crate::session::wallpaper_limits::refusal(o).as_deref() == Some("Trindle left out 1 picture because it's larger than 4K."), "{o:?}");
+    assert!(o.pixels && crate::session::wallpaper_limits::refusal(o).as_deref() == Some("Trindle omitted 1 picture because it's larger than 4K."), "{o:?}");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -133,7 +126,6 @@ fn a_film_larger_than_the_screen_is_left_out() {
 fn a_file_of_tiny_parts_is_read_a_piece_at_a_time() {
     let dir = scratch("parts");
     let file = dir.join("film.webm");
-
     let video = [whole(&[0xB0], &64u32.to_be_bytes()), whole(&[0xBA], &48u32.to_be_bytes())].concat();
     let entry = [whole(&[0xD7], &[1]), whole(&[0x83], &[1]), whole(&[0x86], b"V_VP8"), whole(&[0xE0], &video)].concat();
     let tracks = whole(&[0x16, 0x54, 0xAE, 0x6B], &whole(&[0xAE], &entry));
@@ -146,7 +138,6 @@ fn a_file_of_tiny_parts_is_read_a_piece_at_a_time() {
     let clip = Clip::open(&file).expect("a film");
     assert_eq!(clip.frames.len(), 1);
     assert!(clip.looks <= 3 * (bytes / PIECE) + 8, "a file of {bytes} bytes was read {} times", clip.looks);
-
     let slow = Clip::open_by(&file, 16).expect("the same film");
     assert_eq!((slow.frames.clone(), slow.info), (clip.frames.clone(), clip.info));
     assert!(slow.looks > 1000 * clip.looks, "{} against {}", slow.looks, clip.looks);
@@ -184,7 +175,6 @@ fn a_film_whose_first_frame_says_it_is_huge_gives_no_picture() {
     let clip = Clip::open(&file).expect("a film by its own words");
     let mut buf = Vec::new();
     assert!(clip.read(0, &mut buf) && buf == frame);
-
     let mut player = Player::of(clip).expect("a decoder");
     assert_eq!(player.frame(1), Ok(None));
     assert!(first_frame(&file, 1).is_none());
@@ -202,8 +192,8 @@ fn a_pipe_named_as_a_film_keeps_nothing_waiting() {
     let (tell, told) = std::sync::mpsc::channel();
     let asked = pipe.clone();
     std::thread::spawn(move || tell.send(Clip::open(&asked).is_none() && info(&asked).is_none()));
-    let got = told.recv_timeout(std::time::Duration::from_secs(5));
-
+    let got = crate::common::test_clock::heard(&told, 5000);
+    // Whatever is still waiting on the pipe is let go: a writer comes and leaves.
     let _ = std::fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(&pipe);
     assert_eq!(got, Ok(true), "a pipe was waited on, or read as a film");
     std::fs::remove_dir_all(&dir).unwrap();
@@ -287,9 +277,8 @@ fn a_decoder_that_hangs_is_ended_and_not_started_again() {
     player.wait = Duration::from_millis(500);
     let listening = ear(&player);
     let mut out = vec![9u8; 64 * 48 * 4];
-    let began = Instant::now();
-    assert_eq!(player.next(&mut out, 64 * 4), None);
-    assert!(began.elapsed() < Duration::from_secs(4), "it was waited on for {:?}", began.elapsed());
+    let (next, mut player, mut out) = crate::common::test_clock::prompt(4000, move || (player.next(&mut out, 64 * 4), player, out)).expect("it was waited on");
+    assert_eq!(next, None);
     assert!(player.running.is_none() && player.over);
     assert!(gone(listening), "the decoder that hung was left running");
     assert_eq!(player.next(&mut out, 64 * 4), None);
@@ -304,9 +293,8 @@ fn a_decoder_that_spins_on_one_frame_is_ended_by_the_kernel() {
     let mut player = player.expect("it starts");
     player.wait = Duration::from_secs(40);
     let mut out = vec![0u8; 64 * 48 * 4];
-    let began = Instant::now();
-    assert_eq!(player.next(&mut out, 64 * 4), None);
-    assert!(began.elapsed() < Duration::from_secs(20), "it had the processor for {:?}", began.elapsed());
+    let (next, player) = crate::common::test_clock::prompt(20_000, move || (player.next(&mut out, 64 * 4), player)).expect("it had the processor");
+    assert_eq!(next, None);
     assert_eq!((player.endings, player.over), (1, false), "it was not the kernel that ended it");
     std::fs::remove_dir_all(&dir).unwrap();
 }
@@ -318,7 +306,6 @@ fn a_decoder_that_asks_for_more_than_its_ceiling_is_ended() {
     let mut out = vec![0u8; 64 * 48 * 4];
     assert_eq!(player.next(&mut out, 64 * 4), None, "it was given 4 GB");
     assert_eq!(player.endings, 1);
-
     let of = |width, height| ceiling(&Info { width, height, fps: 10.0, bytes: 0 });
     assert_eq!((of(1280, 720) >> 20, of(3840, 2160) >> 20, of(2160, 3840) >> 20), (412, 637, 637));
     std::fs::remove_dir_all(&dir).unwrap();
@@ -336,7 +323,6 @@ fn a_decoder_that_says_a_frame_is_larger_than_the_film_is_refused() {
         assert_eq!(player.starts, 1);
         std::fs::remove_dir_all(&dir).unwrap();
     }
-
     for (said, step) in [((64, 48), 1), ((1, 1), 1), ((32, 24), 2)] {
         let (dir, player) = with("says", &format!("says {} {}", said.0, said.1));
         let mut out = vec![9u8; 64 * 48 * 4];
@@ -361,15 +347,12 @@ fn a_frame_that_does_not_fit_where_it_is_to_go_is_no_frame() {
     let mut short = vec![9u8; 64 * 47 * 4];
     assert_eq!(player.next(&mut short, 64 * 4), None, "a frame was said to be there that did not fit");
     assert!(short.iter().all(|b| *b == 9), "part of a frame was written");
-
     let mut whole = vec![9u8; 64 * 48 * 4];
     assert_eq!(player.next(&mut whole, 64 * 4 - 1), None);
     assert!(whole.iter().all(|b| *b == 9));
-
     assert_eq!(player.next(&mut whole, 64 * 4), Some((64, 48)));
     assert!(!player.over());
     std::fs::remove_dir_all(&dir).unwrap();
-
     assert_eq!((span(256, 256, 48), span(300, 256, 2), span(256, 256, 1)), (Some(256 * 48), Some(556), Some(256)));
     assert_eq!((span(255, 256, 48), span(256, 256, 0), span(256, 0, 4), span(usize::MAX, 4, 3)), (None, None, None, None));
 }
@@ -393,7 +376,6 @@ fn a_decoder_that_ends_for_want_of_its_library_is_told_from_any_other() {
     assert_eq!(begun("decode"), None);
     assert!(no_decoder_words(Unstarted::NoLibrary).contains("library that decodes films is not installed"));
     assert_ne!(no_decoder_words(Unstarted::NoLibrary), no_decoder_words(Unstarted::Other));
-
     let how = |part: &str| {
         let dir = scratch("unstarted-how");
         let file = dir.join("film.webm");
@@ -415,7 +397,6 @@ fn a_decoder_that_ends_for_want_of_its_library_is_told_from_any_other() {
         let said = no_decoder_said(Unstarted::Other, h);
         assert!(said.len() > no_decoder_words(Unstarted::Other).len() + 5 && !said.contains('\u{2014}'), "{said}");
     }
-
     let (dir, player) = with("unstarted-player", "no-library");
     assert!(player.is_none());
     std::fs::remove_dir_all(&dir).unwrap();
@@ -449,7 +430,6 @@ fn a_film_at_rest_or_no_longer_played_has_no_decoder() {
     let listening = ear(&rested);
     drop(rested);
     assert!(gone(listening), "a film no longer played kept its decoder");
-
     let hd = Info { width: 1280, height: 720, fps: 10.0, bytes: 0 };
     let large = Info { width: 3840, height: 2160, ..hd };
     assert_eq!((goes_on_from(159, &hd), goes_on_from(32, &large), goes_on_from(33, &large), goes_on_from(0, &large)), (159, 32, 0, 0));
@@ -460,7 +440,7 @@ fn a_film_opened_on_a_thread_that_ends_keeps_its_decoder() {
     let p = mosaic();
     crate::common::needs::program("bwrap");
     let mut player = std::thread::spawn(move || Player::open(&p)).join().unwrap().expect("plays");
-    std::thread::sleep(Duration::from_millis(500));
+    crate::common::test_clock::let_pass(500);
     let mut out = vec![0u8; 320 * 180 * 4];
     assert_eq!(player.next_small(&mut out, 320 * 4, 4), Some((320, 180)));
     assert_eq!(player.starts, 1);
@@ -473,9 +453,7 @@ fn the_room_for_a_films_frames_keeps_its_length() {
     let (shorter, longer) = unsafe { (libc::ftruncate(room.fd.as_raw_fd(), 0), libc::ftruncate(room.fd.as_raw_fd(), 1 << 20)) };
     assert_eq!((shorter, longer), (-1, -1), "the room's length was changed");
     assert_eq!(File::from(room.fd.try_clone().unwrap()).metadata().unwrap().len(), 8192);
-
     assert!(Room::of(room.fd.try_clone().unwrap(), 8192).is_some() && Room::of(room.fd.try_clone().unwrap(), 8193).is_none());
-
     let mut out = vec![9u8; 64];
     assert!(!room.rows(8192, (4, 3), &mut out, 16) && out.iter().all(|b| *b == 9), "a row was read from past the room's end");
     assert!(room.rows(4096, (4, 2), &mut out, 16));
@@ -495,7 +473,6 @@ fn held_by(pid: u32, out: &mut Vec<(String, u64, u64, u64)>) {
 #[test]
 #[ignore]
 fn how_long_a_frame_takes_in_this_process_and_through_the_decoders() {
-
     let folder = std::env::var_os("TRINDLE_FILMS").map_or_else(|| std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("share/wallpapers"), Into::into);
     let mut films: Vec<_> = std::fs::read_dir(&folder).unwrap().flatten().map(|e| e.path()).filter(|p| is_moving(p)).collect();
     films.sort();
@@ -513,19 +490,18 @@ fn how_long_a_frame_takes_in_this_process_and_through_the_decoders() {
             let mut here = super::super::decoding::tests::Here::new(&clip);
             let mut in_this = Vec::new();
             for i in 0..3 * n {
-                let began = Instant::now();
-                assert!(here.frame(&clip, i % n, &mut buf, &mut out, step));
-                in_this.push(began.elapsed());
+                let (ok, took) = crate::common::test_clock::timed(|| here.frame(&clip, i % n, &mut buf, &mut out, step));
+                assert!(ok);
+                in_this.push(took);
             }
             drop(here);
-            let began = Instant::now();
-            let mut player = Player::of(clip).expect("plays");
-            let starting = began.elapsed();
+            let (player, starting) = crate::common::test_clock::timed(|| Player::of(clip));
+            let mut player = player.expect("plays");
             let mut through = Vec::new();
             for _ in 0..3 * n {
-                let began = Instant::now();
-                assert!(player.next_small(&mut out, w * 4, step).is_some(), "{name}: the decoder gave no frame");
-                through.push(began.elapsed());
+                let (frame, took) = crate::common::test_clock::timed(|| player.next_small(&mut out, w * 4, step));
+                assert!(frame.is_some(), "{name}: the decoder gave no frame");
+                through.push(took);
             }
             let mut held = Vec::new();
             held_by(player.running.as_ref().unwrap().child.id(), &mut held);

@@ -10,16 +10,12 @@ use super::keyboard::Key;
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub(super) struct Eye {
     pub(super) shown: bool,
-
     pub(super) on: bool,
-
     pub(super) named: Option<Instant>,
-
     pub(super) used: Option<Instant>,
 }
 
 impl Eye {
-
     pub(super) fn press(&mut self, now: Instant) {
         self.shown = !self.shown;
         self.used = Some(now);

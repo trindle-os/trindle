@@ -1,8 +1,6 @@
-//! How long this computer took to start, for anyone curious how quick it is,
-//! kept for Settings to show.
+//! How long this computer took to start, for anyone curious how quick it is, kept for Settings to show.
 
 pub const WAITED: &str = "/run/trindle-unlock-wait";
-
 pub const BEFORE_LINUX: &str = "/run/trindle-before-linux";
 
 fn read_seconds(path: &str) -> Option<f64> {
@@ -26,7 +24,7 @@ fn before_linux() -> f64 {
         return s;
     }
     let s = from_firmware().unwrap_or(0.0);
-
+    // Only the turning mark, running as the system, may write here.
     let _ = std::fs::write(BEFORE_LINUX, format!("{s:.3}\n"));
     s
 }
@@ -46,7 +44,6 @@ pub const HISTORY: &str = "/var/lib/trindle/start-times";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Start {
-
     pub at: i64,
     pub took: f64,
 }
@@ -59,7 +56,6 @@ pub fn record(took: f64) {
     }
     let (Some(up), Ok(now)) = (read_seconds("/proc/uptime"), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH))
     else { return };
-
     let at = now.as_secs_f64() - before_linux() - up;
     if let Some(dir) = std::path::Path::new(HISTORY).parent() {
         let _ = std::fs::create_dir_all(dir);

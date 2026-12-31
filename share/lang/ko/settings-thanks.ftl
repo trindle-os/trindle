@@ -5,7 +5,7 @@
 ## Groups of projects (src/settings/panels/thanks.rs)
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = 가장 밑바탕
+settings-thanks-kind-underneath-it-all = 기반
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = 데스크톱
 # Heading of a card on the Thanks page that groups projects: "Drawing and letters".
@@ -59,7 +59,7 @@ settings-thanks-project-smithay = Trindle 창 시스템의 Rust 구성 요소와
 # What the project "Alacritty" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-alacritty = Rust로 만든 터미널이에요
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = 컴퓨터를 시작하고, 로그인시키고, 절전 상태로 만들어요
+settings-thanks-project-systemd = 컴퓨터를 시작하고, 사용자를 로그인시키고, 절전 상태로 만들어요
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = 그래픽 칩을 작동시켜요
 # What the project "PipeWire" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -110,16 +110,12 @@ settings-thanks-project-cups = 인쇄
 settings-thanks-project-polkit = 시스템을 바꾸기 전에 비밀번호를 물어봐요
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = 오래된 X11 프로그램을 실행해요
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = 터치용 화상 키보드예요
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = 스냅샷
 # What the project "Btrfs" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-btrfs = 스냅샷을 가능하게 하는 디스크 형식이에요
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = 펌웨어 업데이트
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = 다른 프로그램이 네트워크 공유와 휴대폰을 쓰게 해줘요
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Windows와 카메라가 읽을 수 있는 드라이브를 포맷하고 검사해요
 # What the project "ModemManager" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -129,7 +125,7 @@ settings-thanks-project-avahi = 네트워크의 프린터를 찾아요
 # What the project "HPLIP" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-hplip = HP 프린터와 스캐너
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = 이 컴퓨터의 음성 제어
+settings-thanks-project-whisper-cpp = 컴퓨터 안에서 처리하는 음성 제어
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = 제목 표시줄과 시작 화면의 글자를 그리고, Trindle가 보여주는 모든 글자의 모양을 그려요
 # What the project "serde, quick-xml, flate2" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -182,7 +178,7 @@ settings-thanks-included-voice-control-name = 음성 제어
 # What the included work "Voice control" is in Trindle and its licence, the line under its name in the Licences card.
 settings-thanks-included-voice-control = whisper.cpp (MIT)와 Whisper 모델이에요.
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = 둘 다 음성 제어를 켤 때만 이 컴퓨터로 내려받아요. 라이선스는 내려받은 폴더에 있어요.
+settings-thanks-included-voice-control-where = 둘 다 음성 제어를 켤 때만 내려받아요. 라이선스는 내려받은 폴더에 있어요.
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus 아이콘
 # What the included work "Papirus icons" is in Trindle and its licence, the line under its name in the Licences card.
@@ -204,11 +200,11 @@ settings-thanks-title = 감사
 settings-thanks-keywords = thanks credits projects open source free software donate donation contributors 감사 크레딧 프로젝트 오픈 소스 자유 소프트웨어 기부 후원 기여자
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    이 프로젝트들을 만드는 모든 분께 감사드려요. 마음에 드는 프로젝트가 있다면 하트를 눌러 어디에 기부할 수 있는지 확인해 보세요.
+    목록에 있는 프로젝트를 만드는 모든 분께 감사드려요.
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-       *[other] Trindle는 자원봉사자들이 대부분 만든 무료 프로젝트 { $n }개 위에 만들어졌어요. 감사합니다.
+       *[other] Trindle은 무료 프로젝트 { $n }개 위에 만들어졌어요. 대부분 자원봉사자가 만들었어요.
     }
 # Tip of the heart button beside a project that takes donations; name is the project.
 settings-thanks-donate = { $name }에 기부하기
@@ -225,15 +221,15 @@ settings-thanks-where = { $name }: { $where_read }
 # Name of the line in the Licences card that counts the Rust libraries.
 settings-thanks-rust = Rust 라이브러리
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = 목록을 읽는 중이에요.
+settings-thanks-rust-reading = 목록 읽는 중
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
     { $total ->
        *[other] Rust 라이브러리 { $total }개, 그중 { $n }개는 { $licence } 라이선스예요
     }
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle가 이 컴퓨터에서 목록을 찾을 수 없었어요.
+settings-thanks-rust-missing = 컴퓨터에서 목록을 찾지 못했어요.
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = 전체 목록을 텍스트로 열기
+settings-thanks-open-list = 목록을 텍스트로 열기
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = 목록을 열 수 없었어요.

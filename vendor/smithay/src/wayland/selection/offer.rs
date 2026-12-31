@@ -31,14 +31,11 @@ use super::SelectionHandler;
 
 #[derive(Debug, Clone)]
 pub enum OfferReplySource<U: Clone + Send + Sync + 'static> {
-    /// The selection is backend by client source.
     Client(SelectionSourceProvider),
-    /// The selection is backed by the compositor.
     Compositor(CompositorSelectionProvider<U>),
 }
 
 impl<U: Clone + Send + Sync + 'static> OfferReplySource<U> {
-    /// Get the copy of the underlying mime types.
     pub fn mime_types(&self) -> Vec<String> {
         match self {
             OfferReplySource::Client(source) => source.mime_types(),
@@ -46,7 +43,6 @@ impl<U: Clone + Send + Sync + 'static> OfferReplySource<U> {
         }
     }
 
-    /// Check whether the source contains the given `mime_type`.
     pub fn contains_mime_type(&self, mime_type: &String) -> bool {
         match self {
             OfferReplySource::Client(source) => source.contains_mime_type(mime_type),
@@ -55,7 +51,6 @@ impl<U: Clone + Send + Sync + 'static> OfferReplySource<U> {
     }
 }
 
-/// Offer representing various selection offers.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SelectionOffer {
     DataDevice(WlDataOffer),
@@ -74,8 +69,6 @@ impl SelectionOffer {
     where
         D: SelectionHandler + 'static,
     {
-        // NOTE: the types are tied to the `SelectionDevice`, so every
-        // RTTI like checking is safe and reliable.
 
         let device_kind = device.device_kind();
         let data = Arc::new(OfferReplyData {
@@ -132,9 +125,6 @@ where
     ) -> Option<Arc<dyn ObjectData<D>>> {
         let dh = DisplayHandle::from(dh.clone());
 
-        // NOTE: we can't parse message more than once, since it expects the `OwnedFd` which
-        // we can't clone. To achieve that, we use RTTI passed along the selection data, to
-        // make the parsing work only once.
         let (mime_type, fd, object_name) = match self.device_kind {
             DataDeviceKind::Core => {
                 if let Ok((_resource, DataOfferRequest::Receive { mime_type, fd })) =

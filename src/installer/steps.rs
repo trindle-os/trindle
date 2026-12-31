@@ -1,5 +1,4 @@
-//! The half that runs as root: partition, copy the running system, settle it in.
-//! Every step prints "percent text" so the window can follow along.
+//! The half that runs as root.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::Path;
@@ -11,7 +10,6 @@ use zeroize::Zeroizing;
 
 use super::plan::{part_name, whole_disk, Lock, Plan, Where, KEEP_FREE, LEAST};
 use crate::common::run::text;
-use crate::common::terms;
 use crate::toolkit::t;
 
 const TARGET: &str = "/run/trindle-install/target";
@@ -21,7 +19,6 @@ const ESP_MB: u64 = 512;
 
 const GREETD: &str = "[terminal]\nvt = 7\n\n[default_session]\ncommand = \"/usr/bin/trindle-greeter-session\"\nuser = \"_greetd\"\n";
 const BOOT_MB: u64 = 1024;
-
 const LET_GO_TRIES: u32 = 10;
 
 type Step = Result<(), String>;
@@ -160,24 +157,52 @@ fn table_kind(listing: &str) -> Option<&str> {
 const ESP_SHARE_LEAST: u64 = 50 * 1024 * 1024;
 
 fn beside_fault(disk: &str) -> Step {
+    if small_firmware() {
+        return Err(t!("installer-whole-disk-only").into());
+    }
     if table_kind(&text(&["parted", "-sm", disk, "unit", "B", "print"])) != Some("gpt") {
         return Err(t!("installer-no-gpt", dev = disk));
     }
     existing_esp(disk).map(|_| ())
 }
 
-fn check(plan: &Plan) -> Step {
-    if super::plan::short_of_memory() {
+struct Machine {
+    short_of_memory: bool,
+    uefi: bool,
+    small_firmware: bool,
+}
+
+impl Machine {
+    fn here() -> Machine {
+        Machine { short_of_memory: super::plan::short_of_memory(), uefi: super::plan::uefi(), small_firmware: small_firmware() }
+    }
+}
+
+fn check(plan: &Plan, machine: &Machine) -> Step {
+    if machine.short_of_memory {
         return Err(t!("installer-memory-short").into());
     }
-    if plan.lock != Lock::None && !super::plan::uefi() {
+    if plan.lock != Lock::None && !machine.uefi {
         return Err(t!("installer-lock-needs-uefi").into());
+    }
+    if plan.lock.chip() && machine.small_firmware {
+        return Err(t!("installer-chip-needs-64").into());
     }
     if plan.lock != Lock::None && plan.disk_password.is_empty() {
         return Err(t!("installer-disk-password-needed").into());
     }
+    if !pin_fits(plan) {
+        return Err(t!("installer-pin-needed").into());
+    }
+    if super::plan::like_a_pin(plan.lock, &plan.disk_password) {
+        return Err(t!("installer-disk-password-like-pin").into());
+    }
     disk_fault(plan).inspect_err(|_| refuse(DISK_REFUSED))?;
     check_words(plan)
+}
+
+fn pin_fits(plan: &Plan) -> bool {
+    (plan.lock == Lock::ChipPin) == trindle_shared::chip_pin::way::new_pin_shaped(&plan.disk_pin)
 }
 
 fn disk_fault(plan: &Plan) -> Step {
@@ -201,14 +226,12 @@ fn disk_fault(plan: &Plan) -> Step {
             if holds_something(&text(&["lsblk", "-rnpo", "MOUNTPOINT", part])) {
                 return Err(t!("installer-disk-in-use", dev = part));
             }
-
             if text(&["blkid", "-s", "TYPE", "-o", "value", part]) == "ntfs" && crate::common::otheros::windows_asleep(part) {
                 return Err(t!("installer-windows-asleep", part = part));
             }
             beside_fault(&whole_disk(part))?;
         }
     }
-
     let disk = plan.disk();
     if plan.disk_id.is_empty() || super::plan::disk_id(&disk) != plan.disk_id {
         refuse(CHANGED);
@@ -253,11 +276,8 @@ fn check_answers(plan: &Plan) -> Step {
 }
 
 pub const STOPPED: i32 = 4;
-
 pub const STUCK: i32 = 5;
-
 pub const CHANGED: i32 = 6;
-
 pub const REFUSED: i32 = 7;
 pub const DISK_REFUSED: i32 = 8;
 static STOP: AtomicBool = AtomicBool::new(false);
@@ -341,19 +361,15 @@ fn ready_to_change(plan: &Plan) -> Result<std::fs::File, String> {
     if unsafe { libc::geteuid() } != 0 {
         return Err(t!("installer-needs-root").into());
     }
-
     std::env::set_var("PATH", "/usr/sbin:/usr/bin:/sbin:/bin");
     let only_one = one_installer()?;
-    check(plan)?;
+    check(plan, &Machine::here())?;
     Ok(only_one)
 }
 
 pub fn install(plan: &Plan, answers: &Receiver<String>) -> Step {
-
     let _only_one = ready_to_change(plan).inspect_err(|_| refuse(REFUSED))?;
-
     let _awake = PowerHeld::take();
-
     say(1, t!("installer-step-room"));
     let mut places = partition(plan)?;
     say(6, t!("installer-step-prepare"));
@@ -370,7 +386,7 @@ pub fn install(plan: &Plan, answers: &Receiver<String>) -> Step {
     let json = Zeroizing::new(answers.recv().map_err(|_| t!("installer-stopped").to_string())?);
     let full: Plan = serde_json::from_str(&json).map_err(|e| t!("installer-plan-unreadable-why", why = e.to_string()))?;
     if full.target != plan.target || full.lock != plan.lock || full.swap != plan.swap || full.swap_gib != plan.swap_gib
-        || full.disk_id != plan.disk_id || full.disk_password != plan.disk_password {
+        || full.disk_id != plan.disk_id || full.disk_password != plan.disk_password || full.disk_pin != plan.disk_pin {
         return Err(t!("installer-plan-unreadable").into());
     }
     check_words(&full)?;
@@ -384,7 +400,6 @@ fn partition(plan: &Plan) -> Result<Places, String> {
     let separate_boot = plan.lock != Lock::None;
     match plan.target.clone().unwrap() {
         Where::Erase { disk } => {
-
             run(&["wipefs", "-a", &disk])?;
             let esp_end = 3 + ESP_MB;
             let mut argv: Vec<String> = ["parted", "-s", "-a", "optimal", &disk, "mklabel", "gpt",
@@ -411,18 +426,15 @@ fn partition(plan: &Plan) -> Result<Places, String> {
         }
         Where::Beside { part, leave } => {
             let disk = whole_disk(&part);
-
             let esp = existing_esp(&disk)?;
             shrink(&part, leave)?;
             settle();
             say(4, t!("installer-step-place"));
             let mut made = Vec::new();
             let mut start = end_of(&part)? + 1;
-
             let room_end = next_start(&text(&["parted", "-sm", &disk, "unit", "B", "print"]), start).map(|n| n - 1);
             if separate_boot {
                 let boot = add_part(&disk, "start", "ext4", start, Some(start + BOOT_MB * 1024 * 1024))?;
-
                 start = end_of(&boot)? + 1;
                 made.push(boot);
             }
@@ -512,7 +524,6 @@ fn shrink(part: &str, leave: u64) -> Step {
             let _ = run(&["ntfsfix", "-d", part]);
         }
         "ext2" | "ext3" | "ext4" => {
-
             run_with(&["e2fsck", "-f", "-y", part], None, &[1])?;
             say(3, t!("installer-step-smaller"));
             run(&["resize2fs", part, &format!("{}K", leave / 1024)])?;
@@ -521,10 +532,12 @@ fn shrink(part: &str, leave: u64) -> Step {
         other => return Err(t!("installer-cannot-shrink", fs = other)),
     }
     let n = number_of(part);
-
     let size_kib = (leave + 32 * 1024 * 1024) / 1024;
     run_input(&["sfdisk", "--no-reread", "-N", &n, &whole_disk(part)], Some(&format!(", {size_kib}KiB\n")))
 }
+
+pub(super) const LUKS_FORMAT: [&str; 15] = ["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", "-",
+    "--cipher", "aes-xts-plain64", "--key-size", "512", "--pbkdf", "argon2id", "--label", "trindle"];
 
 fn lock_up(plan: &Plan, places: &mut Places) -> Step {
     if plan.lock == Lock::None {
@@ -535,17 +548,18 @@ fn lock_up(plan: &Plan, places: &mut Places) -> Step {
     if key.is_empty() {
         return Err(t!("installer-disk-password-needed").into());
     }
-    run_input(&["cryptsetup", "luksFormat", "--type", "luks2", "--batch-mode", "--key-file", "-",
-                "--pbkdf", "argon2id", "--label", "trindle", &places.root], Some(key))?;
+    let mut format = LUKS_FORMAT.to_vec();
+    format.push(&places.root);
+    run_input(&format, Some(key))?;
     run_input(&["cryptsetup", "open", "--key-file", "-", &places.root, "trindle"], Some(key))?;
     places.locked = Some(places.root.clone());
     Ok(())
 }
 
-use trindle_shared::luks_chip::POLICY as CHIP_POLICY;
+use trindle_shared::luks_chip::{WAITING_KEY, WAITING_PIN};
 
 fn arrange_chip_binding(plan: &Plan, places: &Places) -> Step {
-    if plan.lock != Lock::Chip {
+    if !plan.lock.chip() {
         return Ok(());
     }
     say(93, t!("installer-step-chip"));
@@ -558,17 +572,18 @@ fn arrange_chip_binding(plan: &Plan, places: &Places) -> Step {
 const CHIP_UNIT: &str = "[Unit]\n\
                     Description=Teach this computer's chip to open the disk\n\
                     After=multi-user.target\n\
-                    ConditionPathExists=/etc/trindle/tpm-key\n\
+                    ConditionPathExists=/swap/trindle-chip-key\n\
                     \n\
                     [Service]\n\
                     Type=oneshot\n\
                     ExecStart=/etc/trindle/chip.sh\n\
-                    ExecStopPost=/bin/rm -f /etc/trindle/tpm-key\n\
+                    ExecStopPost=-/usr/bin/shred -u /swap/trindle-chip-key /swap/trindle-chip-pin\n\
+                    ExecStopPost=/bin/rm -f /swap/trindle-chip-key /swap/trindle-chip-pin\n\
                     \n\
                     [Install]\n\
                     WantedBy=multi-user.target\n";
 
-const CHIP_FILES: [&str; 4] = ["/etc/trindle/tpm-key", "/etc/trindle/chip.sh", "/etc/systemd/system/trindle-chip.service",
+const CHIP_FILES: [&str; 5] = [WAITING_KEY, WAITING_PIN, "/etc/trindle/chip.sh", "/etc/systemd/system/trindle-chip.service",
                                "/etc/systemd/system/multi-user.target.wants/trindle-chip.service"];
 
 fn chip_or_password(root: &str, teach: impl FnOnce() -> Step) -> Result<bool, String> {
@@ -583,28 +598,28 @@ fn chip_or_password(root: &str, teach: impl FnOnce() -> Step) -> Result<bool, St
 
 fn teach_chip(plan: &Plan, places: &Places) -> Step {
     let part = places.locked.as_ref().ok_or_else(String::new)?;
-
     let part = format!("/dev/disk/by-uuid/{}", uuid_of(part)?);
-
-    run_input(&["clevis", "encrypt", "tpm2", CHIP_POLICY], Some("trindle"))?;
-
-    write_private("/etc/trindle/tpm-key", &plan.disk_password, 0o600)?;
-    write_private("/etc/trindle/chip.sh", &chip_script(&part, &format!("'{CHIP_POLICY}'")), 0o700)?;
+    run(&["tpm2_pcrread", "sha256:7"])?;
+    write_private(WAITING_KEY, &plan.disk_password, 0o600)?;
+    if plan.lock == Lock::ChipPin {
+        write_private(WAITING_PIN, &plan.disk_pin, 0o600)?;
+    }
+    write_private("/etc/trindle/chip.sh", &setup_script(&part), 0o700)?;
     write("/etc/systemd/system/trindle-chip.service", CHIP_UNIT)?;
     chroot(&["systemctl", "enable", "trindle-chip.service"])
 }
 
-fn chip_script(part: &str, policy: &str) -> String {
+fn setup_script(part: &str) -> String {
     format!("#!/bin/sh\n\
              set -e\n\
-             [ -s /etc/trindle/tpm-key ] || exit 0\n\
-             trap 'shred -u /etc/trindle/tpm-key 2>/dev/null || rm -f /etc/trindle/tpm-key; \
+             [ -s {WAITING_KEY} ] || exit 0\n\
+             trap 'shred -u {WAITING_KEY} 2>/dev/null || rm -f {WAITING_KEY}; shred -u {WAITING_PIN} 2>/dev/null || rm -f {WAITING_PIN}; \
              systemctl disable trindle-chip.service 2>/dev/null || true' EXIT\n\
              trap 'exit 1' HUP INT TERM\n\
-             clevis luks list -d {part} | grep -q tpm2 || \
-             clevis luks bind -y -k /etc/trindle/tpm-key -d {part} tpm2 {policy}\n\
-             update-initramfs -u -k all\n")
+             {UNLOCK} --chip-setup {part}\n")
 }
+
+const UNLOCK: &str = "/usr/lib/trindle/bin/trindle-unlock";
 
 fn write_private(path: &str, body: &str, mode: u32) -> Step {
     use std::io::Write;
@@ -634,7 +649,6 @@ fn format(places: &Places) -> Step {
     std::fs::create_dir_all(TOP).map_err(|e| e.to_string())?;
     run(&["mount", &places.fs(), TOP])?;
     let sub = |name: &str| run(&["btrfs", "subvolume", "create", &format!("{TOP}/{name}")]);
-
     let made = sub("@rootfs").and_then(|_| sub("@home")).and_then(|_| sub("@swap"));
     let _ = run(&["umount", TOP]);
     made
@@ -650,6 +664,7 @@ fn mount(places: &Places) -> Step {
     };
     at("@home", "/home")?;
     at("@swap", "/swap")?;
+    run(&["chattr", "+C", &format!("{TARGET}/swap")])?;
     if let Some(boot) = &places.boot {
         std::fs::create_dir_all(format!("{TARGET}/boot")).map_err(|e| e.to_string())?;
         run(&["mount", boot, &format!("{TARGET}/boot")])?;
@@ -665,32 +680,37 @@ fn unmount() {
     let _ = run(&["umount", "-l", TOP]);
 }
 
+pub(super) fn left_behind(wl_chip: bool) -> Vec<String> {
+    let mut out: Vec<String> = ["/proc/*", "/sys/*", "/dev/*", "/run/*", "/tmp/*", "/mnt/*", "/media/*",
+                                "/lost+found", "/var/log/*", "/var/cache/apt/archives/*.deb", "/swapfile",
+                                "/etc/sudoers.d/live", "/usr/local/share/applications/trindle-installer.desktop",
+                                "/home/*"].map(String::from).to_vec();
+    if !wl_chip {
+        out.push(crate::common::no_driver::wl::OFFLINE.to_string());
+    }
+    out
+}
+
 fn copy_system() -> Step {
-    let excludes = ["/proc/*", "/sys/*", "/dev/*", "/run/*", "/tmp/*", "/mnt/*", "/media/*",
-                    "/lost+found", "/var/log/*", "/var/cache/apt/archives/*.deb", "/swapfile",
-                    "/etc/sudoers.d/live", "/usr/local/share/applications/trindle-installer.desktop",
-                    "/home/*"];
+    let wl_chip = crate::common::no_driver::wl::chip_in(std::path::Path::new("/sys")).is_some();
     let mut argv = vec!["rsync".to_string(), "-aHAXx".into(), "--info=progress2".into(), "--no-inc-recursive".into()];
-    for e in excludes {
+    for e in left_behind(wl_chip) {
         argv.push(format!("--exclude={e}"));
     }
     argv.push("/".into());
     argv.push(format!("{TARGET}/"));
     let args: Vec<&str> = argv.iter().map(String::as_str).collect();
-
     let mut child = crate::common::gentle::program(&mut Command::new(args[0])).args(&args[1..])
         .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
         .map_err(|e| t!("installer-copy-no-start", why = e.to_string()))?;
     COPYING.store(child.id(), Ordering::SeqCst);
     let errors = child.stderr.take().map(|e| std::thread::spawn(move || last_lines(e)));
-
     if stopped() {
         stop();
     }
     if let Some(out) = child.stdout.take() {
         let mut reader = BufReader::new(out);
         let mut line = Vec::new();
-
         while reader.read_until(b'\r', &mut line).map(|n| n > 0).unwrap_or(false) {
             let s = String::from_utf8_lossy(&line).to_string();
             line.clear();
@@ -704,7 +724,6 @@ fn copy_system() -> Step {
     let status = child.wait().map_err(|e| e.to_string())?;
     COPYING.store(0, Ordering::SeqCst);
     let said = errors.and_then(|t| t.join().ok()).unwrap_or_default();
-
     match status.code() {
         Some(0) | Some(24) => Ok(()),
         _ => Err(t!("installer-copy-failed", why = said.as_str())),
@@ -716,7 +735,6 @@ fn last_lines(from: impl std::io::Read) -> String {
     let mut reader = BufReader::new(from);
     let mut line = Vec::new();
     while reader.read_until(b'\n', &mut line).map(|n| n > 0).unwrap_or(false) {
-
         line.truncate(4096);
         let text = String::from_utf8_lossy(&line);
         if !text.trim().is_empty() {
@@ -761,7 +779,6 @@ fn resume_settings(places: &Places, resume: &Resume) -> Step {
 fn fill(plan: &Plan, places: &Places, resume: Option<Resume>) -> Step {
     say(70, t!("installer-step-settings"));
     fstab(places, resume.is_some())?;
-
     if let Some(r) = resume.as_ref().filter(|_| plan.swap_hibernates()) {
         resume_settings(places, r)?;
     }
@@ -776,13 +793,19 @@ fn fill(plan: &Plan, places: &Places, resume: Option<Resume>) -> Step {
     people(plan)?;
     say(80, t!("installer-step-live-parts"));
     live_parts(&brand, &plan.username)?;
+    if plan.flatpak {
+        say(82, t!("installer-step-flatpak"));
+    }
+    let listing = || text(&[&["chroot", TARGET][..], &crate::admin::flatpak::LISTING[..]].concat());
+    for words in super::carried::flatpak(plan.flatpak, Path::new(TARGET), &chroot, &listing) {
+        problem(words);
+    }
     say(84, t!("installer-step-startup"));
     crypttab(places)?;
-
     if chroot(&["setupcon", "--force", "--save-only"]).is_err() && places.locked.is_some() {
         problem(t!("installer-start-keyboard-failed").into());
     }
-
+    // boot menu loads seconds sooner. The stick keeps them all.
     let _ = std::fs::copy(format!("{TARGET}/usr/share/trindle/initramfs-small.conf"),
                           format!("{TARGET}/etc/initramfs-tools/conf.d/trindle-small"));
     chroot(&["update-initramfs", "-u", "-k", "all"])?;
@@ -825,7 +848,6 @@ fn fstab(places: &Places, swap: bool) -> Step {
 fn crypttab(places: &Places) -> Step {
     let Some(part) = &places.locked else { return Ok(()) };
     write("/etc/crypttab", &format!("trindle UUID={} none luks,discard\n", uuid_of(part)?))?;
-
     write("/etc/default/grub.d/trindle-lock.cfg", "GRUB_ENABLE_CRYPTODISK=y\n")
 }
 
@@ -842,9 +864,6 @@ fn settings(plan: &Plan) -> Step {
     write("/etc/default/keyboard", &format!(
         "XKBMODEL=\"pc105\"\nXKBLAYOUT=\"{layout}\"\nXKBVARIANT=\"{}\"\nXKBOPTIONS=\"\"\nBACKSPACE=\"guess\"\n",
         plan.variant))?;
-    if plan.terms {
-        write(terms::SYSTEM_RECORD, &terms::record_text(terms::VERSION, &terms::today()))?;
-    }
     write("/etc/hostname", &format!("{}\n", plan.hostname))?;
     write("/etc/hosts", &format!(
         "127.0.0.1\tlocalhost\n127.0.1.1\t{}\n::1\tlocalhost ip6-localhost ip6-loopback\n", plan.hostname))?;
@@ -853,34 +872,41 @@ fn settings(plan: &Plan) -> Step {
     let _ = std::fs::remove_file(format!("{TARGET}/etc/localtime"));
     std::os::unix::fs::symlink(format!("/usr/share/zoneinfo/{zone}"), format!("{TARGET}/etc/localtime"))
         .map_err(|e| t!("installer-timezone-failed", why = e.to_string()))?;
-
     write("/etc/skel/.config/trindle/environment",
           &format!("XKB_DEFAULT_LAYOUT={layout}\nXKB_DEFAULT_VARIANT={}\n", plan.variant))?;
-
     let conf = "/etc/skel/.config/trindle/trindle.conf";
     let old = std::fs::read_to_string(format!("{TARGET}{conf}")).unwrap_or_default();
-    let mut lines: Vec<String> = old.lines().filter(|l| !l.trim_start().starts_with("language=")).map(str::to_string).collect();
-    lines.extend(plan.language_setting());
+    let lines = conf_lines(&old, plan);
     if lines.is_empty() && old.is_empty() {
         return Ok(());
     }
     write(conf, &(lines.join("\n") + "\n"))
 }
 
+fn conf_lines(old: &str, plan: &Plan) -> Vec<String> {
+    let ours = ["language", crate::common::ring_or_bar::STYLE];
+    let mut lines: Vec<String> = old.lines().filter(|l| !l.split_once('=').is_some_and(|(k, _)| ours.contains(&k.trim()))).map(str::to_string).collect();
+    lines.extend(plan.language_setting());
+    lines.extend(plan.style_setting());
+    lines
+}
+
+fn account(plan: &Plan) -> Vec<&str> {
+    let groups = "sudo,audio,netdev,plugdev,lpadmin,cdrom,dialout";
+    vec!["useradd", "-m", "-K", "HOME_MODE=0700", "-s", "/bin/bash", "-c", &plan.fullname, "-G", groups, &plan.username]
+}
+
 fn people(plan: &Plan) -> Step {
     say(74, t!("installer-step-account"));
     chroot(&["locale-gen"])?;
-    let groups = "sudo,audio,video,input,netdev,plugdev,lpadmin,cdrom,dialout";
-    chroot(&["useradd", "-m", "-s", "/bin/bash", "-c", &plan.fullname, "-G", groups, &plan.username])?;
+    chroot(&account(plan))?;
     chroot_input(&["chpasswd"], &format!("{}:{}\n", plan.username, plan.password))?;
-
     chroot(&["passwd", "-l", "root"])
 }
 
 fn remove_live_account() -> Step {
     let passwd = || std::fs::read_to_string(format!("{TARGET}/etc/passwd")).unwrap_or_default();
     let Some(live_user) = live_account(&passwd()) else { return Ok(()) };
-
     let tried = chroot(&["userdel", "-r", &live_user]);
     match (live_account(&passwd()), tried) {
         (Some(_), Err(why)) => Err(why),
@@ -895,10 +921,8 @@ fn live_account(passwd: &str) -> Option<String> {
 }
 
 fn live_parts(brand: &super::brand::Brand, username: &str) -> Step {
-
     write("/etc/machine-id", "")?;
     gone(&format!("{TARGET}/var/lib/dbus/machine-id"))?;
-
     if let Ok(dir) = std::fs::read_dir(format!("{TARGET}/etc/ssh")) {
         for e in dir.flatten() {
             if e.file_name().to_string_lossy().starts_with("ssh_host_") {
@@ -912,10 +936,8 @@ fn live_parts(brand: &super::brand::Brand, username: &str) -> Step {
               "/etc/skel/.config/autostart/trindle-welcome.desktop"] {
         gone(&format!("{TARGET}{f}"))?;
     }
-
     let homes = ["/etc/skel".to_string(), format!("/home/{username}")];
     for home in &homes {
-
         for welcome in ["trindle-live-welcome", "trindle-welcome"] {
             gone(&format!("{TARGET}{home}/.config/autostart/{welcome}.desktop"))?;
         }
@@ -929,7 +951,6 @@ fn live_parts(brand: &super::brand::Brand, username: &str) -> Step {
             }
         }
     }
-
     write("/etc/trindle/greetd.toml", GREETD)?;
     if !brand.remove.is_empty() {
         let mut argv = vec!["apt-get", "purge", "-y"];
@@ -939,7 +960,6 @@ fn live_parts(brand: &super::brand::Brand, username: &str) -> Step {
     let mut tidy = crate::admin::protected::autoremove_argv(false);
     tidy.insert(1, "--purge".into());
     let _ = chroot(&tidy.iter().map(String::as_str).collect::<Vec<_>>());
-
     if let Err(why) = chroot(&["apt-mark", "unhold", "trindle"]) {
         problem(t!("installer-updates-held", why = why));
     }
@@ -957,11 +977,12 @@ fn boot(disk: &str, places: &Places) -> Step {
     let efi = Path::new("/sys/firmware/efi").exists();
     let mut efi_ok = false;
     let mut bios_ok = false;
-    if efi {
-
+    let small = efi && small_firmware();
+    if small {
+        efi_ok = boot_32_bit(places);
+    } else if efi {
         efi_ok = chroot(&["grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
                          "--bootloader-id=Trindle", "--no-nvram", "--recheck"]).is_ok();
-
         if places.fresh_esp {
             let _ = chroot(&["grub-install", "--target=x86_64-efi", "--efi-directory=/boot/efi",
                              "--removable", "--no-nvram", "--recheck"]);
@@ -971,13 +992,36 @@ fn boot(disk: &str, places: &Places) -> Step {
     if Path::new(&format!("{TARGET}/usr/lib/grub/i386-pc")).exists() {
         bios_ok = chroot(&["grub-install", "--target=i386-pc", "--recheck", disk]).is_ok();
     }
-
     if !(if efi { efi_ok } else { bios_ok }) {
         return Err(t!("installer-boot-failed").into());
     }
-
+    // Lists Windows and any other system found on the disks.
     let _ = chroot(&["os-prober"]);
     chroot(&["update-grub"])
+}
+
+const FIRMWARE_SIZE: &str = "/sys/firmware/efi/fw_platform_size";
+const SMALL_TARGET: &str = "--target=i386-efi";
+const SMALL_FALLBACK: &str = "boot/efi/EFI/BOOT/BOOTIA32.EFI";
+
+fn firmware_is_32_bit(size: &str) -> bool {
+    size.trim() == "32"
+}
+
+pub(super) fn small_firmware() -> bool {
+    firmware_is_32_bit(&std::fs::read_to_string(FIRMWARE_SIZE).unwrap_or_default())
+}
+
+fn started_by_fallback(fresh_esp: bool, own: bool, fallback: impl FnOnce() -> bool) -> bool {
+    fresh_esp && own && fallback()
+}
+
+fn boot_32_bit(places: &Places) -> bool {
+    let own = chroot(&["grub-install", SMALL_TARGET, "--efi-directory=/boot/efi", "--bootloader-id=Trindle", "--no-nvram", "--recheck"]).is_ok();
+    started_by_fallback(places.fresh_esp, own, || {
+        chroot(&["grub-install", SMALL_TARGET, "--efi-directory=/boot/efi", "--removable", "--no-nvram", "--recheck"]).is_ok()
+            && Path::new(&format!("{TARGET}/{SMALL_FALLBACK}")).is_file()
+    })
 }
 
 pub const FIRMWARE_NAME: &str = "Trindle";
@@ -988,13 +1032,8 @@ fn name_in_firmware(disk: &str, esp: &str) {
     for number in firmware_entries_named(&list, FIRMWARE_NAME) {
         let _ = run(&["efibootmgr", "--quiet", "--bootnum", &number, "--delete-bootnum"]);
     }
-
     let dir = format!("{TARGET}/boot/efi/EFI/Trindle");
-    let loader = if Path::new(&format!("{dir}/shimx64.efi")).exists() {
-        r"\EFI\Trindle\shimx64.efi"
-    } else {
-        r"\EFI\Trindle\grubx64.efi"
-    };
+    let loader = if Path::new(&format!("{dir}/shimx64.efi")).exists() { r"\EFI\Trindle\shimx64.efi" } else { r"\EFI\Trindle\grubx64.efi" };
     if let Err(why) = run(&["efibootmgr", "--quiet", "--create", "--disk", disk, "--part", &number_of(esp),
                             "--label", FIRMWARE_NAME, "--loader", loader]) {
         problem(t!("installer-firmware-entry-failed", why = why));
@@ -1016,8 +1055,9 @@ fn firmware_entries_named(list: &str, name: &str) -> Vec<String> {
 
 fn snapshots() {
     let made = chroot(&["snapper", "--no-dbus", "-c", "root", "create-config", "/"]).and_then(|()| {
-        chroot(&["snapper", "--no-dbus", "-c", "root", "set-config", "TIMELINE_CREATE=no",
-                 "NUMBER_LIMIT=10", "NUMBER_LIMIT_IMPORTANT=5", "ALLOW_GROUPS=sudo", "SYNC_ACL=yes"])
+        let mut set = vec!["snapper".to_string(), "--no-dbus".into(), "-c".into(), "root".into(), "set-config".into()];
+        set.extend(crate::common::snapshots::system_config_values());
+        chroot(&set.iter().map(String::as_str).collect::<Vec<_>>())
     });
     if let Err(why) = made {
         problem(t!("installer-snapshots-failed", why = why));
@@ -1056,6 +1096,31 @@ mod tests {
     }
 
     #[test]
+    fn the_disk_is_locked_with_aes_256_and_argon2id_whatever_the_default() {
+        let pairs: Vec<_> = LUKS_FORMAT.windows(2).map(|w| (w[0], w[1])).collect();
+        for named in [("--type", "luks2"), ("--cipher", "aes-xts-plain64"), ("--key-size", "512"), ("--pbkdf", "argon2id")] {
+            assert!(pairs.contains(&named), "{named:?} is not named");
+        }
+        let Some(tool) = ["/usr/sbin/cryptsetup", "/sbin/cryptsetup"].into_iter().find(|p| Path::new(p).exists()) else {
+            eprintln!("cryptsetup is not installed here; only the words were checked");
+            return;
+        };
+        let dir = crate::common::files::private_temp("luks").unwrap();
+        let disk = dir.join("disk");
+        std::fs::File::create(&disk).unwrap().set_len(32 << 20).unwrap();
+        let mut argv = LUKS_FORMAT.to_vec();
+        argv[0] = tool;
+        argv.extend(["--pbkdf-memory", "32", "--pbkdf-force-iterations", "4", "--pbkdf-parallel", "1", disk.to_str().unwrap()]);
+        run_input(&argv, Some("test")).unwrap();
+        let dump = Command::new(tool).args(["luksDump", disk.to_str().unwrap()]).env("LC_ALL", "C").output().unwrap();
+        let dump = String::from_utf8_lossy(&dump.stdout);
+        let _ = std::fs::remove_dir_all(&dir);
+        for line in ["cipher: aes-xts-plain64", "Cipher key: 512 bits", "PBKDF:      argon2id"] {
+            assert!(dump.contains(line), "{line} not in\n{dump}");
+        }
+    }
+
+    #[test]
     fn a_child_that_writes_a_lot_of_errors_is_not_left_waiting() {
         let mut child = Command::new("sh").args(["-c", "head -c 1000000 /dev/zero | tr '\\0' e >&2; echo >&2; echo last >&2; echo out"])
             .stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
@@ -1084,6 +1149,42 @@ mod tests {
         assert_eq!(esp_in(big), Ok("/dev/sda1".to_string()));
         assert_eq!(esp_in("/dev/sda1 1048576 vfat EFI System\n"), Err(t!("installer-boot-partition-small").to_string()));
         assert_eq!(esp_in("/dev/sda2 5000000000 ntfs Microsoft basic data\n"), Err(t!("installer-no-boot-partition").to_string()));
+    }
+
+    fn code_of(start: &str) -> &'static str {
+        include_str!("steps.rs").split(start).nth(1).and_then(|c| c.split("\n}\n").next()).expect("the function is there")
+    }
+
+    #[test]
+    fn only_firmware_the_kernel_calls_32_bit_gets_the_small_boot_loader() {
+        assert!(firmware_is_32_bit("32\n") && firmware_is_32_bit("32"));
+        for other in ["64\n", "", "320", "3 2", "thirty-two"] {
+            assert!(!firmware_is_32_bit(other), "{other:?}");
+        }
+        assert_eq!((SMALL_TARGET, SMALL_FALLBACK), ("--target=i386-efi", "boot/efi/EFI/BOOT/BOOTIA32.EFI"));
+        assert!(started_by_fallback(true, true, || true));
+        assert!(!started_by_fallback(true, true, || false), "a fallback that could not be written fails the install");
+        assert!(!started_by_fallback(true, false, || true) && !started_by_fallback(false, true, || true));
+        let mut asked = false;
+        assert!(!started_by_fallback(false, true, || { asked = true; true }) && !asked, "a kept boot partition is never written to");
+        let before = code_of("fn beside_fault(");
+        assert!(before.starts_with("disk: &str) -> Step {\n    if small_firmware() {\n        return Err(t!(\"installer-whole-disk-only\")"), "{before}");
+        let small = code_of("fn boot_32_bit(");
+        assert!(small.contains("--removable") && small.contains("SMALL_FALLBACK"), "the fallback is written and looked for");
+        assert!(!small.contains("efibootmgr") && !small.contains("name_in_firmware"), "no call into 32-bit firmware");
+    }
+
+    #[test]
+    fn the_new_account_gets_the_bar_only_where_it_was_chosen() {
+        let bar = Plan::default().with_bar(true);
+        assert_eq!(conf_lines("", &bar), ["ring_style=bar"]);
+        assert_eq!(conf_lines("theme=dark\nring_style=ring\n  ring_style=bar\n", &bar), ["theme=dark", "ring_style=bar"]);
+        assert_eq!(conf_lines("theme=dark\nring_style=bar\n", &Plan::default()), ["theme=dark"], "the ring needs no line");
+        assert_eq!(conf_lines("ring_style = bar\nring_style\t=bar\n language =fr\nring_styles=x\n", &Plan::default()), ["ring_styles=x"],
+                   "a line with spaces round its key is the same setting; another key is left alone");
+        assert!(crate::common::ring_or_bar::is_bar(conf_lines("", &bar)[0].split_once('=').unwrap().1));
+        let old: Plan = serde_json::from_str(r#"{"locale":"","layout":"","variant":"","timezone":"","hostname":"","fullname":"","username":"","password":"","lock":"None","disk_password":"","target":null}"#).unwrap();
+        assert!(!old.bar && conf_lines("", &old).is_empty());
     }
 
     #[test]
@@ -1150,7 +1251,7 @@ mod tests {
         assert_eq!(erase_fault("/dev/nvme0n1", "/dev/nvme0n1 disk \n/dev/nvme0n1p1 part \n", ""), None);
         assert_eq!(erase_fault("/dev/sdb", "/dev/sdb disk \n/dev/sdb1 part \n", "/dev/sdb").as_deref(),
                    Some(t!("installer-disk-is-stick", dev = "/dev/sdb").as_str()));
-        assert_eq!(erase_fault("/dev/vda1", "/dev/vda1 part /run/testbox\n", "").as_deref(),
+        assert_eq!(erase_fault("/dev/vda1", "/dev/vda1 part /run/testvm\n", "").as_deref(),
                    Some(t!("installer-not-a-disk", dev = "/dev/vda1").as_str()));
         assert_eq!(erase_fault("/dev/sr0", "/dev/sr0 rom \n", "").as_deref(),
                    Some(t!("installer-not-a-disk", dev = "/dev/sr0").as_str()));
@@ -1168,30 +1269,237 @@ mod tests {
 
     #[test]
     fn the_disk_password_is_gone_whenever_the_chip_will_not_bind() {
-        for (case, clevis) in [("fails", "exit 1"), ("stopped", "kill -TERM $PPID; sleep 1; exit 1"),
+        for (case, setup) in [("fails", "exit 1"), ("stopped", "kill -TERM $PPID; sleep 1; exit 1"),
                                ("binds", "exit 0")] {
             let dir = std::env::temp_dir().join(format!("trindle-chip-{case}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             std::fs::create_dir_all(dir.join("bin")).unwrap();
             let key = dir.join("tpm-key");
             std::fs::write(&key, "a disk password").unwrap();
+            let pin = dir.join("tpm-pin");
+            std::fs::write(&pin, "246810").unwrap();
             let fake = |name: &str, body: &str| {
-                use std::os::unix::fs::PermissionsExt;
                 let p = dir.join("bin").join(name);
-                std::fs::write(&p, format!("#!/bin/sh\n{body}\n")).unwrap();
-                std::fs::set_permissions(&p, std::fs::Permissions::from_mode(0o755)).unwrap();
+                crate::common::test_tmp::write_program(&p, format!("#!/bin/sh\n{body}\n"));
             };
-            fake("clevis", &format!("[ \"$2\" = list ] && exit 0\n{clevis}"));
-            fake("update-initramfs", "exit 0");
+            fake("trindle-unlock", &format!("[ \"$1\" = --chip-setup ] || exit 3\n{setup}"));
             fake("systemctl", "exit 0");
-            let script = chip_script("/dev/disk/by-uuid/x", "'{}'")
-                .replace("/etc/trindle/tpm-key", key.to_str().unwrap());
-            let out = Command::new("sh").arg("-c").arg(&script)
-                .env("PATH", format!("{}:/usr/bin:/bin", dir.join("bin").display()))
-                .output().unwrap();
+            let script = setup_script("/dev/disk/by-uuid/x")
+                .replace(WAITING_KEY, key.to_str().unwrap()).replace(WAITING_PIN, pin.to_str().unwrap())
+                .replace(UNLOCK, dir.join("bin/trindle-unlock").to_str().unwrap());
+            let out = crate::common::test_script::text(&dir, &script).stubs(&dir.join("bin")).output();
             assert_eq!(out.status.success(), case == "binds", "{case}");
-            assert!(!key.exists(), "the password was left behind when clevis {case}");
+            assert!(!key.exists() && !pin.exists(), "the password or the PIN was left behind when the setting up {case}");
             let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn the_new_account_has_a_private_home_and_no_raw_keyboard() {
+        let mut plan = Plan::default();
+        (plan.username, plan.fullname) = ("john".into(), "John Smith".into());
+        let words = account(&plan);
+        let after = |flag: &str| words.iter().position(|w| *w == flag).and_then(|i| words.get(i + 1)).copied().unwrap_or_default();
+        assert!(!after("-G").split(',').any(|g| g == "input" || g == "video"), "{words:?}");
+        assert!(after("-G").split(',').any(|g| g == "sudo"), "{words:?}");
+        assert_eq!(after("-K"), "HOME_MODE=0700");
+        assert_eq!(words.last(), Some(&"john"));
+    }
+
+    #[test]
+    fn what_waits_for_the_first_start_is_never_in_a_snapshot() {
+        assert!(code_of("fn mount(").contains("at(\"@swap\", \"/swap\")?;"));
+        assert!(code_of("fn mount(").contains(r#"run(&["chattr", "+C", &format!("{TARGET}/swap")])?;"#));
+        assert!(CHIP_UNIT.contains("ExecStopPost=-/usr/bin/shred -u /swap/trindle-chip-key /swap/trindle-chip-pin\n"));
+        let moved = include_str!("../../tools/deb/older-chip-files");
+        assert!(include_str!("../../tools/deb/postinst").contains("\n/usr/lib/trindle/libexec/trindle-older-chip-files\n"));
+        assert!(include_str!("../../tools/system-files.sh").contains("tools/deb/older-chip-files\" \"$dest$prefix/libexec/trindle-older-chip-files\""));
+        assert!(moved.find("chattr +C \"$root/swap\"").is_some_and(|c| moved.find("mv -f").is_some_and(|m| c < m)), "the older install's move");
+        assert!(code_of("fn fstab(").contains("/swap btrfs subvol=@swap,"));
+        for secret in [WAITING_KEY, WAITING_PIN] {
+            assert!(secret.starts_with("/swap/"), "{secret} is on the part that is snapshotted");
+            assert!(CHIP_FILES.contains(&secret) && CHIP_UNIT.contains(secret), "{secret} could be left behind");
+        }
+        for script in [setup_script("x"), CHIP_UNIT.to_string()] {
+            assert!(script.contains(WAITING_KEY) && !script.contains("/etc/trindle/tpm-"), "{script}");
+        }
+    }
+
+    fn input_step(dir: &Path, version: &str) {
+        assert!(include_str!("../../tools/deb/postinst").contains("\n/usr/lib/trindle/libexec/trindle-input-group-left \"${2:-}\"\n"));
+        assert!(include_str!("../../tools/system-files.sh").contains("tools/deb/input-group-left\" \"$dest$prefix/libexec/trindle-input-group-left\""));
+        let out = crate::common::test_script::file(dir, Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/deb/input-group-left")))
+            .arg(version).arg(dir).stubs(&dir.join("bin")).output();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    }
+
+    #[test]
+    fn an_update_takes_the_first_account_out_of_input_once() {
+        let dir = crate::common::files::private_temp("input").unwrap();
+        std::fs::create_dir_all(dir.join("bin")).unwrap();
+        let at = |f: &str| dir.join(f);
+        let tool = |name: &str, body: String| crate::common::test_tmp::write_program(at("bin").join(name), format!("#!/bin/sh\n{body}\n"));
+        tool("getent", "echo john:x:1000:1000::/home/john:/bin/bash".into());
+        tool("id", format!("cat {}", at("groups").display()));
+        tool("gpasswd", format!("[ ! -e {0}/refuse ] || exit 1\necho \"$*\" >> {0}/ran\necho john sudo > {0}/groups", dir.display()));
+        let ran = || std::fs::read_to_string(at("ran")).unwrap_or_default();
+        let afresh = |fstab: &str| {
+            std::fs::create_dir_all(at("etc")).unwrap();
+            std::fs::write(at("etc/fstab"), fstab).unwrap();
+            std::fs::write(at("groups"), "john sudo input\n").unwrap();
+            let _ = std::fs::remove_dir_all(at("var"));
+            let _ = std::fs::remove_file(at("ran"));
+        };
+        let ours = "# Written by the Trindle installer.\n";
+        for (fstab, version) in [("# another system's\n", "1"), (ours, "")] {
+            afresh(fstab);
+            input_step(&dir, version);
+            assert_eq!(ran(), "", "{fstab:?} {version:?}");
+        }
+        afresh(ours);
+        std::fs::write(at("refuse"), "").unwrap();
+        input_step(&dir, "1");
+        std::fs::remove_file(at("refuse")).unwrap();
+        input_step(&dir, "1");
+        assert_eq!(ran(), "-d john input\n", "tried again after a failure");
+        std::fs::write(at("groups"), "john sudo input\n").unwrap();
+        input_step(&dir, "2");
+        assert_eq!(ran(), "-d john input\n", "put back by hand, it stays");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn older_install(name: &str, swap: bool, state: &str) -> std::path::PathBuf {
+        let dir = crate::common::files::private_temp(&format!("older-{name}")).unwrap();
+        for d in ["bin", "swap", "etc/trindle", "etc/systemd/system", ".snapshots/1/snapshot/etc/trindle", ".snapshots/2/snapshot/etc/trindle",
+                  "var/lib/trindle", "disk/@rootfs-before-restore-1/etc/trindle"] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        for (file, body) in [("etc/trindle/tpm-key", "river stone"), ("etc/trindle/tpm-pin", "246810"), ("etc/trindle/chip.sh", "cat /etc/trindle/tpm-key\n"),
+                             ("etc/systemd/system/trindle-chip.service", "ConditionPathExists=/etc/trindle/tpm-key\n"),
+                             (".snapshots/1/snapshot/etc/trindle/tpm-key", "river stone"), (".snapshots/1/snapshot/etc/trindle/tpm-pin", "246810"),
+                             (".snapshots/1/snapshot/etc/trindle/firewall-on", "on"), ("var/lib/trindle/set-aside", "@rootfs-before-restore-1\n"),
+                             ("disk/@rootfs-before-restore-1/etc/trindle/tpm-key", "river stone"), ("disk/@rootfs-before-restore-1/etc/trindle/tpm-pin", "246810")] {
+            std::fs::write(dir.join(file), body).unwrap();
+        }
+        let log = dir.join("log");
+        for (tool, body) in [("mountpoint", format!("exit {}", i32::from(!swap))), ("sleep", String::new()), ("chattr", String::new()),
+                             ("systemctl", if state == "finishing" {
+                                 format!("cd {}\nif [ -e waited ]; then rm -f etc/trindle/tpm-*; echo inactive; else : > waited; echo activating; fi", dir.display())
+                             } else {
+                                 format!("echo {state}")
+                             }),
+                             ("findmnt", "echo '/dev/mapper/trindle[/@rootfs]'".into()), ("umount", format!("echo \"umount $*\" >> {}", dir.join("mounts").display())),
+                             ("mount", format!("echo \"$3\" >> {}\nrmdir \"$4\"\nln -s {} \"$4\"", dir.join("mounts").display(), dir.join("disk").display())),
+                             ("btrfs", format!("echo \"$*\" >> {}\n[ \"$2\" = get ] && echo ro=true\nexit 0", log.display()))] {
+            crate::common::test_tmp::write_program(dir.join("bin").join(tool), format!("#!/bin/sh\n{body}\n"));
+        }
+        let out = crate::common::test_script::file(&dir, Path::new(OLDER_CHIP_FILES)).arg(&dir).stubs(&dir.join("bin")).output();
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        std::fs::write(dir.join("said"), &out.stdout).unwrap();
+        dir
+    }
+
+    const OLDER_CHIP_FILES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/deb/older-chip-files");
+
+    #[test]
+    fn a_snapshot_opened_to_clean_it_is_closed_again_or_the_update_stops() {
+        let dir = crate::common::files::private_temp("snap-clean").unwrap();
+        let run = |refuse: bool| {
+            for d in [".snapshots/1/snapshot/etc/trindle", "bin", "elsewhere"] {
+                std::fs::create_dir_all(dir.join(d)).unwrap();
+            }
+            std::fs::write(dir.join(".snapshots/1/snapshot/etc/trindle/tpm-key"), "river stone").unwrap();
+            std::fs::write(dir.join("elsewhere/tpm-key"), "kept").unwrap();
+            let _ = std::fs::remove_file(dir.join(".snapshots/2/snapshot/etc/trindle"));
+            std::fs::create_dir_all(dir.join(".snapshots/2/snapshot/etc")).unwrap();
+            std::os::unix::fs::symlink(dir.join("elsewhere"), dir.join(".snapshots/2/snapshot/etc/trindle")).unwrap();
+            let lock = if refuse { "[ \"$2\" = set ] && [ \"$6\" = true ] && exit 1\n" } else { "" };
+            for (tool, body) in [("systemctl", "echo inactive"), ("mountpoint", "exit 1")] {
+                crate::common::test_tmp::write_program(dir.join("bin").join(tool), format!("#!/bin/sh\n{body}\n"));
+            }
+            crate::common::test_tmp::write_program(dir.join("bin/btrfs"), format!("#!/bin/sh\necho \"$*\" >> {}/log\n{lock}[ \"$2\" = get ] && echo ro=true\nexit 0\n",
+                dir.display()));
+            crate::common::test_script::file(&dir, Path::new(OLDER_CHIP_FILES)).arg(&dir).stubs(&dir.join("bin")).output()
+        };
+        let out = run(false);
+        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(!dir.join(".snapshots/1/snapshot/etc/trindle/tpm-key").exists());
+        assert_eq!(std::fs::read_to_string(dir.join("elsewhere/tpm-key")).unwrap(), "kept", "a link inside a snapshot is not followed");
+        assert!(std::fs::read_to_string(dir.join("log")).unwrap().trim_end().ends_with("ro true"));
+        let out = run(true);
+        assert!(!out.status.success() && String::from_utf8_lossy(&out.stderr).contains("could not lock"), "the update stops");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn an_older_install_s_waiting_password_leaves_every_snapshot() {
+        for (name, swap, state) in [("swap", true, "inactive"), ("none", false, "inactive"), ("running", true, "activating"), ("finishing", true, "finishing")] {
+            let dir = older_install(name, swap, state);
+            let read = |p: &str| std::fs::read_to_string(dir.join(p)).ok();
+            let running = state == "activating";
+            let waited = read("said").unwrap().contains("waiting for the security chip's first setup to finish, three minutes at most");
+            assert_eq!(waited, state != "inactive", "{name}: a wait is said once it begins");
+            assert_eq!(read("etc/trindle/tpm-key").is_some(), running, "{name}: one running now removes its own");
+            assert_eq!(read("etc/trindle/tpm-pin").is_some(), running, "{name}");
+            let moved = swap && state == "inactive";
+            assert_eq!(read("swap/trindle-chip-key").as_deref(), moved.then_some("river stone"), "{name}");
+            assert_eq!(read("swap/trindle-chip-pin").as_deref(), moved.then_some("246810"), "{name}");
+            assert_eq!(read("etc/trindle/chip.sh").unwrap().contains(WAITING_KEY), moved, "{name}");
+            assert_eq!(read("etc/systemd/system/trindle-chip.service").unwrap().contains(WAITING_KEY), moved, "{name}");
+            for f in ["tpm-key", "tpm-pin"] {
+                assert!(read(&format!(".snapshots/1/snapshot/etc/trindle/{f}")).is_none(), "{name}: {f} is still in a snapshot");
+            }
+            assert!(read(".snapshots/1/snapshot/etc/trindle/firewall-on").is_some());
+            for f in ["tpm-key", "tpm-pin"] {
+                assert!(read(&format!("disk/@rootfs-before-restore-1/etc/trindle/{f}")).is_none(), "{name}: {f} is still in a system set aside");
+            }
+            assert_eq!(read("mounts").unwrap(), format!("/dev/mapper/trindle\numount {}/run/trindle-set-aside\n", dir.display()));
+            let log = read("log").unwrap();
+            assert!(log.trim_end().ends_with("ro true") && !log.contains("/2/"), "{name}: {log}");
+            let _ = std::fs::remove_dir_all(&dir);
+        }
+    }
+
+    #[test]
+    fn a_pin_goes_with_the_chip_and_pin_alone() {
+        let mut plan = Plan::default();
+        plan.lock = Lock::ChipPin;
+        for (pin, fits) in [("", false), ("12a4", false), ("2468", false), ("246810", true)] {
+            plan.disk_pin = pin.into();
+            assert_eq!(pin_fits(&plan), fits, "{pin}");
+        }
+        plan.lock = Lock::Chip;
+        assert!(!pin_fits(&plan), "a PIN with the chip alone is a mistake");
+        plan.disk_pin.clear();
+        assert!(pin_fits(&plan));
+    }
+
+    #[test]
+    fn the_helper_refuses_a_disk_password_shaped_like_a_pin_with_the_chip_and_pin() {
+        let machine = Machine { short_of_memory: false, uefi: true, small_firmware: false };
+        let refused = |lock: Lock, password: &str, pin: &str| {
+            let mut plan = Plan::default();
+            (plan.lock, plan.disk_password, plan.disk_pin) = (lock, password.into(), pin.into());
+            check(&plan, &machine)
+        };
+        assert_eq!(refused(Lock::ChipPin, "73914862", "246810"), Err(t!("installer-disk-password-like-pin").to_string()), "check() must refuse it");
+        assert_eq!(refused(Lock::ChipPin, "2468", "135791"), Err(t!("installer-disk-password-like-pin").to_string()));
+        assert_eq!(refused(Lock::ChipPin, "", "246810"), Err(t!("installer-disk-password-needed").to_string()));
+        assert_eq!(refused(Lock::ChipPin, "river stone", ""), Err(t!("installer-pin-needed").to_string()));
+        let bios = Machine { short_of_memory: false, uefi: false, small_firmware: false };
+        let mut chip = Plan::default();
+        chip.lock = Lock::Chip;
+        assert_eq!(check(&chip, &bios), Err(t!("installer-lock-needs-uefi").to_string()));
+        let small = Machine { short_of_memory: false, uefi: true, small_firmware: true };
+        chip.disk_password = "river stone".into();
+        assert_eq!(check(&chip, &small), Err(t!("installer-chip-needs-64").to_string()));
+        chip.lock = Lock::Password;
+        assert_eq!(check(&chip, &small), Err(t!("installer-no-disk-chosen").to_string()), "the password alone goes on to the disk");
+        let low = Machine { short_of_memory: true, uefi: true, small_firmware: false };
+        assert_eq!(check(&Plan::default(), &low), Err(t!("installer-memory-short").to_string()));
+        for (lock, password, like) in [(Lock::ChipPin, "73914862", true), (Lock::ChipPin, "2468", true), (Lock::ChipPin, "river stone", false),
+                                       (Lock::ChipPin, "1234567890123", false), (Lock::Password, "73914862", false), (Lock::Chip, "2468", false)] {
+            assert_eq!(super::super::plan::like_a_pin(lock, password), like, "{lock:?} {password}");
         }
     }
 
@@ -1199,9 +1507,8 @@ mod tests {
     fn the_package_rewrites_the_chip_script_as_the_installer_writes_it() {
         let postinst = include_str!("../../tools/deb/postinst");
         let body = postinst.split_once("cat > \"$chip\" <<CHIP\n").unwrap().1.split_once("\nCHIP\n").unwrap().0;
-        assert_eq!(format!("{body}\n"), chip_script("$part", &format!("'{CHIP_POLICY}'")));
+        assert_eq!(format!("{body}\n"), setup_script("$part"));
     }
-
     #[test]
     fn a_chip_that_cannot_be_taught_leaves_the_password_alone() {
         let top = std::env::temp_dir().join(format!("trindle-unchipped-{}", std::process::id()));
@@ -1217,7 +1524,7 @@ mod tests {
         assert_eq!(chip_or_password(r, || Err("no chip".into())), Ok(false));
         assert!(CHIP_FILES.iter().all(|f| !at(f).exists()), "something of the chip was left");
         assert_eq!(chip_or_password(r, || Err("no chip".into())), Ok(false), "nothing to remove is not a fault");
-        std::fs::create_dir_all(at("/etc/trindle/tpm-key/stuck")).unwrap();
+        std::fs::create_dir_all(at(&format!("{WAITING_KEY}/stuck"))).unwrap();
         assert!(chip_or_password(r, || Err("no chip".into())).is_err(), "a password copy that would not go was let through");
         let _ = std::fs::remove_dir_all(&top);
     }
@@ -1230,6 +1537,13 @@ mod tests {
         assert_eq!(live_account(":x:1000:1000::/home/x:/bin/sh\n"), None);
     }
 
+    #[test]
+    fn the_installer_never_locks_itself_out() {
+        let code = include_str!("steps.rs").split("#[cfg(test)]").next().unwrap();
+        for lock in ["read-only-system", "system-read-only", "system-lock", "trindle-read-only"] {
+            assert!(!code.contains(lock), "an install step touches the system lock: {lock}");
+        }
+    }
     #[test]
     fn only_tidying_is_left_unsaid() {
         let tidy = ["udevadm", "partprobe", "kill", "cryptsetup", "umount", "ntfsfix", "grub-install", "os-prober",

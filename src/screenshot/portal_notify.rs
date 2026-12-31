@@ -1,6 +1,4 @@
-//! The Notification portal: a sandboxed program's notifications, handed to
-//! Trindle's own notification server (ring::notify) as if the program had
-//! sent them itself, and a press on one handed back to the program.
+//! The Notification portal.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -40,9 +38,7 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.Notification">
 
 pub(super) const SERVER: &str = "org.freedesktop.Notifications";
 const SERVER_PATH: &str = "/org/freedesktop/Notifications";
-
 const ICON_MOST: u64 = 4 << 20;
-
 const NOTES_KEEP: Duration = Duration::from_secs(24 * 3600);
 
 type Key = (String, String);
@@ -53,7 +49,6 @@ struct Sent {
     key: Key,
     default: Option<Action>,
     buttons: Vec<Action>,
-
     file: Option<PathBuf>,
 }
 
@@ -98,7 +93,6 @@ impl State {
         if let Some(f) = &sent.file {
             let _ = std::fs::remove_file(f);
         }
-
         if sent.wants_presses() {
             self.release();
         }
@@ -116,7 +110,6 @@ enum Icon {
 }
 
 fn icon_of(v: &Value) -> Option<Icon> {
-
     if let Value::Value(inner) = v {
         return icon_of(inner);
     }
@@ -278,7 +271,6 @@ struct Waiting {
 }
 
 impl State {
-
     fn numbered(&self, number: Option<u32>, waiting: Waiting) {
         let Waiting { key, turn, replaces, sent } = waiting;
         let Some(number) = number else {
@@ -296,7 +288,6 @@ impl State {
             self.forget(replaces);
         }
         if !current {
-
             self.close_on_server(number);
             if let Some(f) = &sent.file {
                 let _ = std::fs::remove_file(f);
@@ -359,7 +350,6 @@ pub fn offer(bus: &Bus, events: &Loop, stay: &Rc<Stay>) -> Offer {
         let (Some(state), Ok((number, _why))) = (weak.upgrade(), m.body().deserialize::<(u32, u32)>()) else { return };
         state.forget(number);
     }).ok());
-
     let weak = Rc::downgrade(&state);
     hearing.extend(bus.watch(SERVER, events, |_| {}, move || {
         let Some(state) = weak.upgrade() else { return };
@@ -518,7 +508,6 @@ mod tests {
         let name = std::ffi::CString::new(fifo.to_str().unwrap()).unwrap();
         // SAFETY: name is a NUL-terminated path that outlives the call.
         assert_eq!(unsafe { libc::mkfifo(name.as_ptr(), 0o600) }, 0);
-
         let read = std::fs::OpenOptions::new().read(true).write(true).open(&fifo).unwrap();
         let v = Value::from(("file-descriptor", Value::Fd(zbus::zvariant::Fd::from(&read))));
         assert!(icon_of(&v).is_none(), "a pipe is not waited on");
@@ -531,9 +520,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("1-1"), b"x").unwrap();
-        sweep_notes(&dir, std::time::SystemTime::now());
+        sweep_notes(&dir, crate::common::test_clock::wall());
         assert!(dir.join("1-1").exists());
-        sweep_notes(&dir, std::time::SystemTime::now() + NOTES_KEEP * 2);
+        sweep_notes(&dir, crate::common::test_clock::wall() + NOTES_KEEP * 2);
         assert!(!dir.join("1-1").exists());
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!((urgency("low"), urgency("high"), urgency("urgent")), (0, 1, 2));

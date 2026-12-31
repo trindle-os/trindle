@@ -6,87 +6,66 @@ settings-ai-title = Программы ИИ
 # Words people may search for to find the AI programs page, separated by spaces.
 settings-ai-keywords = ии программы claude codex cursor gemini aider агент изоляция песочница личные папки доступ ssh ключи токен sudo
 
-# Help line at the foot of the AI programs page.
-settings-ai-help = Программы ИИ для написания кода работают в изоляции, скрывающей ваши личные файлы. Открывайте им доступ только к нужным папкам.
-
 # Headline of the AI programs page.
-settings-ai-note = Это защищает ваши личные файлы от программ ИИ в повседневной работе, например если одну из них обманом заставят собрать ваши банковские выписки и отправить их наружу. Защита ограниченная и не даёт гарантии: настойчивая программа, ошибка в программном обеспечении компьютера или ваше согласие на запрос либо общий доступ к папке всё же могут что-то пропустить.
-
-# Note under the headline of the AI programs page.
-settings-ai-inside = Всё, что запускает программа ИИ, например установленные программы и сценарии, остаётся вместе с ней внутри изоляции.
+settings-ai-note = Изоляция держит программы ИИ подальше от личных файлов. Например, она не даёт обманутой программе собрать банковские выписки и отправить их наружу. Защита ограничена и не даёт гарантии. Что-то всё же может пройти, если программа настойчива, в программном обеспечении компьютера есть ошибка, одобрен запрос или открыт общий доступ к папке.
 
 # Red words when a change to the fence could not be made.
-settings-ai-not-changed = Не удалось изменить.
+settings-ai-not-changed = Не удалось изменить настройку. Повторите попытку.
 
 # Said beside a setting on the AI programs page once it is saved.
 settings-ai-saved = Сохранено
 
 # Title of the window for choosing a folder to share with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-choose-folder = Выберите папку для общего доступа с программами ИИ
+settings-ai-choose-folder = Выбор папки для общего доступа
 
 # Red words when the key for AI programs to reach computers by ssh could not be made.
-# SAFETY: needs a human review before it ships
-settings-ai-key-not-made = Не удалось создать ключ.
+settings-ai-key-not-made = Не удалось создать ключ. Повторите попытку.
 
 # Label of the switch that limits the network of AI programs, and heading of its line.
-# SAFETY: needs a human review before it ships
-settings-ai-limit-net = Разрешить только сайты ниже
+settings-ai-limit-net = Только сайты из списка
 
 # Tip of the button that removes a site from the list AI programs may reach.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-site = Запретить программам ИИ доступ к этому сайту
+settings-ai-stop-site = Убрать сайт
 
 # Example in the box for typing a site AI programs may reach.
 settings-ai-eg-site = api.anthropic.com
 
 # Tip of the button that adds a site AI programs may reach.
-# SAFETY: needs a human review before it ships
-settings-ai-let-site = Разрешить программам ИИ доступ к этому сайту
+settings-ai-let-site = Добавить сайт
 
 # Heading of the line for adding a site.
 settings-ai-add-site = Добавить сайт
-
-# Under the Add a site heading.
-settings-ai-add-site-sub = Введите его имя или *.example.com для всех сайтов под ним.
 
 # Heading of the card that limits the network of AI programs.
 settings-ai-network = Сеть
 
 # Help text of the Network card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-network-about = Когда выключено, программы ИИ пользуются сетью так же, как вы. Когда включено, они могут обращаться только к сайтам ниже по защищённым соединениям (https), а у изоляции нет собственной сети. Инструменты программы должны использовать выданные им настройки прокси. Добавьте сайт службы ИИ и источник пакетов, нужный для установки.
+settings-ai-network-about = Когда выключено, программы ИИ пользуются сетью как обычно. Когда включено, они обращаются только к сайтам ниже по https, а у изоляции нет собственной сети. Инструменты программы должны использовать выданные им настройки прокси. Добавьте сайт службы ИИ и любой источник пакетов, нужный для установки.
 
 # Label of the switch that keeps AI programs inside the fence, and heading of its line.
-# SAFETY: needs a human review before it ships
-settings-ai-keep-inside = Держать программы ИИ в изоляции
+settings-ai-keep-inside = Держать в изоляции
 
 # Under the fence switch when it is off.
-# SAFETY: needs a human review before it ships
-settings-ai-fence-off = Изоляция выключена. Программы ИИ теперь видят всё, что видите вы.
+settings-ai-fence-off = Изоляция выключена. Программы ИИ теперь видят всё, что видит пользователь.
 
 # Heading of the card with the fence switch.
 settings-ai-the-fence = Изоляция
 
 # Help text of The fence card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-fence-about = Программы ИИ по-прежнему видят систему и могут ею пользоваться. Вместо вашей домашней папки у них пустая личная, которая сохраняется между запусками. В ней только папки, которыми вы поделились. Другие ваши программы, сеанс, ключи и пароли они не видят. Программа, запущенная иначе, не по имени из этого списка, не ограждена.
+settings-ai-fence-about = Программы ИИ по-прежнему могут пользоваться системой. Вместо домашней папки у них пустая личная папка, которая сохраняется между запусками. В ней появляются только общие папки. Другие программы, сеанс, ключи и пароли им не видны. Программа, запущенная иначе, не по имени из списка, не изолирована.
 
 # Label of the switch that fences one AI program: its name is { $name }.
 # SAFETY: needs a human review before it ships
 settings-ai-fence-name = Изолировать { $name }
 
 # Tip of the button that takes one program off the list: its name is { $name }.
-settings-ai-take-off = Убрать { $name } из списка
+settings-ai-take-off = Убрать { $name }
 
 # Label of the switch for using a program's existing settings folder: its name is { $name }.
-settings-ai-own-for = Использовать мою существующую папку настроек для { $name }
+settings-ai-own-for = Использовать существующую папку для { $name }
 
 # Heading of the line with the switch for using a program's existing settings folder.
-settings-ai-own = Использовать мою существующую папку настроек
-
-# Under the existing settings folder heading.
-settings-ai-own-sub = В ней хранятся прошлые разговоры этой программы.
+settings-ai-own = Использовать существующую папку
 
 # Example in the box for typing the name of an AI program.
 settings-ai-eg-program = claude
@@ -95,98 +74,125 @@ settings-ai-eg-program = claude
 settings-ai-add-program = Добавить программу
 
 # Help text of the AI programs card (the information button).
-settings-ai-programs-about = Эти программы запускаются внутри изоляции. Если «Использовать мою существующую папку настроек» выключено, программа начинает с новой личной папки. Каждая программа входит в свою службу сама, внутри изоляции. Ваш собственный вход им не передаётся.
+settings-ai-programs-about = Программы запускаются внутри изоляции. Если «Использовать существующую папку» выключено, программа начинает с новой личной папки. Каждая программа входит в систему сама, внутри изоляции.
 
 # Heading of the line shown when no folder is shared with AI programs.
 settings-ai-nothing-shared = Ничего не открыто
 
 # Label of the switch that lets AI programs only read a shared folder.
-# SAFETY: needs a human review before it ships
-settings-ai-only-read = Разрешить только чтение этой папки
+settings-ai-only-read = Только чтение
 
 # Tip of the button that stops sharing a folder with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-make-private = Снова сделать эту папку личной
+settings-ai-make-private = Убрать папку
 
 # Under a shared folder's path, beside the switch that makes it read only.
-# SAFETY: needs a human review before it ships
 settings-ai-only-read-short = Только чтение
 
 # Tip of the button that shares a folder, and heading of its line.
 # SAFETY: needs a human review before it ships
-settings-ai-share-folder = Открыть доступ к папке
-
-# Under the Share a folder heading.
-# SAFETY: needs a human review before it ships
-settings-ai-share-folder-sub = Видна по тому же пути. Программы ИИ могут читать её и записывать в неё.
+settings-ai-share-folder = Добавить папку
 
 # Heading of the card listing folders shared with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-shared = Доступно программам ИИ
+settings-ai-shared = Общие папки
 
 # Help text of the shared folders card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-shared-about = Всё остальное в вашей домашней папке по правилу остаётся закрытым от программ ИИ. Скрытые папки и папки с ключами, паролями или почтой открыть нельзя никогда. Открытая здесь папка будет доступна при следующем запуске программы.
+settings-ai-shared-about = Другие папки в домашней папке остаются личными. Скрытые папки и папки с ключами, паролями или почтой открыть нельзя никогда. Общая папка становится доступна при следующем запуске программы.
 
 # Tip of the button that removes a computer from the list AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-computer = Запретить программам ИИ доступ к этому компьютеру
+settings-ai-stop-computer = Убрать компьютер
 
 # Example in the box for typing a computer AI programs may reach by ssh.
 settings-ai-eg-computer = nas.local
 
 # Tip of the button that adds a computer AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-let-computer = Разрешить программам ИИ доступ к этому компьютеру
+settings-ai-let-computer = Добавить компьютер
 
 # Heading of the line for adding a computer.
 settings-ai-add-computer = Добавить компьютер
 
 # Note showing the public key to put on each computer: the key is { $key }.
-settings-ai-put-key = Поместите этот ключ на каждый компьютер: { $key }
+settings-ai-put-key = Поместите ключ на каждый компьютер: { $key }
 
 # Tip of the button that makes a key for AI programs.
 # SAFETY: needs a human review before it ships
 settings-ai-make-key = Создать ключ
 
 # Heading of the line for making a key for AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-make-key-for = Создать ключ для программ ИИ
-
-# Under the Make a key heading.
-settings-ai-make-key-sub = Отдельный ключ, хранящийся вне папок, которые видят программы ИИ.
+settings-ai-make-key-for = Создание ключа
 
 # Heading of the card listing computers AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-ssh = Компьютеры, к которым они могут подключаться по ssh
+settings-ai-ssh = Компьютеры (ssh)
 
 # Help text of the ssh card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-ssh-about = Внутри изоляции ssh подключается через Trindle. Trindle использует собственный ключ и только для перечисленных здесь компьютеров. Программы ИИ никогда не видят ваши ключи.
+settings-ai-ssh-about = Внутри изоляции ssh подключается через Trindle, с собственным ключом и только к перечисленным компьютерам. Программы ИИ никогда не видят личные ключи.
 
 # Tip of the button that stops giving AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-key = Больше не выдавать программам ИИ этот ключ
+settings-ai-stop-key = Убрать ключ
 
 # Example in the box for typing a key to give AI programs: a name, an equals sign and the value.
 settings-ai-eg-key = ИМЯ=значение
 
 # Tip of the button that gives AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-give-key = Выдать программам ИИ этот ключ
+settings-ai-give-key = Добавить ключ
 
 # Heading of the line for adding a key.
 # SAFETY: needs a human review before it ships
 settings-ai-add-key = Добавить ключ
 
 # Heading of the card listing keys given to AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-keys = Ключи, выданные программам ИИ
+settings-ai-keys = Ключи
 
 # Help text of the keys card (the information button).
-# SAFETY: needs a human review before it ships
-settings-ai-keys-about = Ключи и токены вашего сеанса никогда не попадают к программам ИИ. Им передаётся только ключ, который вы вводите здесь.
+settings-ai-keys-about = Программы ИИ никогда не получают ключи и токены сеанса, только ключи из списка.
 # Under the AI programs card, greyed, when none of the listed AI programs is on this computer.
-settings-ai-none-installed = На этом компьютере нет программ ИИ.
+settings-ai-none-installed = Программы ИИ не установлены
 # Under the box, when the program typed in to add is not on this computer.
-settings-ai-not-installed = Этой программы нет на этом компьютере.
+settings-ai-not-installed = Программа не установлена. Проверьте имя.
+
+# Heading of the card that saves and puts back Claude's files.
+settings-ai-copy-title = Копия Claude
+
+# Help text of the Copy of Claude card (the information button).
+settings-ai-copy-about = Сохраняет папки и настройки Claude, а также добавленные папки проектов в один файл с датой в папке резервных копий Claude. Данные для входа не включаются. Claude должен быть закрыт. Файлы, которые будут заменены, сохраняются рядом с новыми.
+
+# Tip of the button that saves a copy of Claude, and heading of its line.
+settings-ai-copy-save = Сохранить копию
+
+# Tip of the button that puts the newest copy of Claude back, and heading of its line.
+settings-ai-copy-back = Восстановить последнюю копию
+
+# Tip of the button that adds a project folder to the copy, and heading of its line.
+settings-ai-copy-add = Добавить папку проекта
+
+# Tip of the button that takes a project folder out of the copy.
+settings-ai-copy-forget = Убрать
+
+# Title of the window for choosing a project folder for the copy.
+settings-ai-copy-choose = Выберите папку проекта
+
+# Said beside the button while the copy is saved or put back.
+settings-ai-copy-working = Выполняется
+
+# Red words when the copy could not be saved or put back and no cause is known.
+settings-ai-copy-not-done = Не удалось завершить. Повторите попытку.
+
+# Under the button when some files were left out: { $count } is how many.
+settings-ai-copy-left-out = Готово. Не включено файлов: { $count }.
+
+# Red words when Claude is running.
+settings-ai-backup-running = Claude запущен. Закройте его и повторите попытку.
+
+# Red words when another copy of Trindle is saving or putting back.
+settings-ai-backup-busy = Другая копия сохраняется или восстанавливается. Повторите позже.
+
+# Red words when there is nothing to save, or no saved copy to put back.
+settings-ai-backup-nothing = Нечего сохранять или восстанавливать
+
+# Red words when a saved copy can't be trusted and nothing was put back.
+settings-ai-backup-bad = Эту копию нельзя использовать. Ничего не изменено.
+
+# Red words when there is too much to save.
+settings-ai-backup-too-much = Слишком много для сохранения. Уберите часть папок проектов и повторите попытку.
+
+# Red words when the folder chosen can't be used as a project folder.
+settings-ai-backup-folder = Не удалось добавить папку. Выберите другую.

@@ -1,5 +1,4 @@
-//! Region and language: LANG and LC_* in trindle.env, applied at next login.
-//! Missing locales are installed via trindle-admin.
+//! Region and language.
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
@@ -20,11 +19,9 @@ mod words;
 const SUPPORTED: &str = "/usr/share/i18n/SUPPORTED";
 const LOCALES: &str = "/usr/share/i18n/locales";
 const FORMATS: &[&str] = &["LC_TIME", "LC_NUMERIC", "LC_MONETARY", "LC_MEASUREMENT", "LC_PAPER"];
-
 fn later() -> &'static str {
     t!("settings-region-later")
 }
-
 const ADD: &str = "add-language";
 
 fn normalise(name: &str) -> String {
@@ -57,11 +54,11 @@ fn plain_name(code: &str) -> String {
     if language.is_empty() {
         return code.to_string();
     }
-    let variant = base.split_once('@').map(|(_, v)| format!(", {v}")).unwrap_or_default();
-    if territory.is_empty() {
-        format!("{language}{variant}")
-    } else {
-        format!("{language} ({territory}{variant})")
+    match (territory.is_empty(), base.split_once('@')) {
+        (true, None) => language,
+        (true, Some((_, variant))) => format!("{language}, {variant}"),
+        (false, None) => crate::common::live_language::language_in(&language, &territory),
+        (false, Some((_, variant))) => format!("{language} ({territory}, {variant})"),
     }
 }
 
@@ -129,7 +126,6 @@ struct Found {
     names: HashMap<String, String>,
     add: Vec<(String, String)>,
     tongues: Vec<Tongue>,
-
     fonts: Vec<String>,
 }
 
@@ -153,7 +149,7 @@ fn look() -> Found {
         let (ok, text, _) = captured(&argv, None);
         let lines: Vec<&str> = text.lines().map(str::trim).filter(|s| !s.is_empty()).collect();
         if ok && lines.len() >= 2 {
-            names.insert(name.clone(), format!("{} ({})", lines[0], lines[1]));
+            names.insert(name.clone(), crate::common::live_language::language_in(lines[0], lines[1]));
         }
     }
     let add = choices(&installed);
@@ -164,17 +160,13 @@ fn look() -> Found {
 }
 
 pub struct Region {
-
     loaded: bool,
     installed: Vec<String>,
     names: HashMap<String, String>,
     add: Vec<(String, String)>,
-
     tongues: Vec<Tongue>,
     fonts: Vec<String>,
-
     own: String,
-
     pick: usize,
     lang: String,
     fmt: String,
@@ -182,12 +174,9 @@ pub struct Region {
     count: usize,
     date: String,
     number: String,
-
     money: String,
     paper: String,
-
     generation: u32,
-
     pending: bool,
     words: words::State,
 }
@@ -258,17 +247,14 @@ impl Region {
         } else {
             t!("settings-region-menus-in", lang = lang_name, fmt = fmt_name)
         };
-
         let waiting = lang != running_lang() || fmt != running_fmt();
         if waiting {
             words = t!("settings-region-with-wait", words = &words);
         }
-
         self.head = words;
         let count = self.installed.len();
         self.count = count;
         self.lang = lang;
-
         let wanted = fmt.clone();
         self.fmt = fmt;
         let lc = format!("LC_ALL={wanted}");
@@ -301,7 +287,6 @@ impl Region {
         if kit.working(ADD) {
             return;
         }
-
         kit.start(ADD, t!("settings-region-installing")).expect(30.0);
         kit.hush(ADD);
         let back = kit.then::<Region, Result<(), String>>(|me, k, done| {
@@ -310,7 +295,6 @@ impl Region {
                 k.say(ADD, &why, false, false);
                 return;
             }
-
             k.finish(ADD, true, t!("settings-region-installed-done"));
             me.pending = true;
             me.load(k);
@@ -339,11 +323,9 @@ impl Region {
             })
         });
         group(t!("settings-region-language")).span(5, 8).icon("preferences-desktop-locale-symbolic")
-            .about([t!("settings-region-language-about"), t!("settings-region-language-sub")].join(" "))
             .rows(vec![
                 line(t!("settings-region-language")).key("LANG").control(lang).node(kit),
                 line(t!("settings-region-formats")).key("formats").control(fmt).node(kit),
-
                 line(t!("settings-region-date-number")).sub(t!("settings-region-date-and-number", date = &self.date, number = &self.number)).node(kit),
                 line(t!("settings-region-money-paper")).sub(self.money_words()).node(kit),
                 line(t!("settings-region-in-use")).sub(self.label(&running_lang())).node(kit),
@@ -388,8 +370,8 @@ impl Region {
                 }
             }
         }
-        group(t!("settings-language-heading")).span(5, 8).icon("preferences-desktop-locale-symbolic")
-            .about([t!("settings-language-about"), t!("settings-language-next-start")].join(" ")).rows(rows).node(kit)
+        group(t!("settings-language-heading")).known_as("trindle-language").span(5, 8).icon("preferences-desktop-locale-symbolic")
+            .about(t!("settings-language-next-start")).rows(rows).node(kit)
     }
 
     fn choose_lang(&mut self, kit: &mut Kit, code: &str) {
@@ -449,17 +431,16 @@ impl Region {
                 row.sub(t!("settings-region-in-use-stays")).node(kit)
             } else {
                 let name = n.clone();
-                row.control(confirm(&format!("language-{n}"), "user-trash-symbolic", t!("settings-region-remove-language"),
+                row.control(confirm(&format!("language-{n}"), crate::common::icons::REMOVE_ICON, t!("settings-region-remove-language"),
                                     move |me: &mut Region, k| me.remove(k, name.clone()))).node(kit)
             }
         }).collect();
         group(t!("settings-region-kept")).span(4, 7).icon("preferences-desktop-locale-symbolic")
-            .about(t!("settings-region-kept-about")).rows(rows).node(kit)
+            .rows(rows).node(kit)
     }
 
     fn adding(&self, kit: &Kit) -> Node<Msg> {
-        let card = group(t!("settings-region-add")).span(4, 7).icon(INSTALL_ICON)
-            .about(t!("settings-region-add-about"));
+        let card = group(t!("settings-region-add")).span(4, 7).icon(INSTALL_ICON);
         if self.add.is_empty() {
             return card.rows(vec![line(t!("settings-region-all-installed")).key(ADD).node(kit),
                                   line(t!("settings-region-installed")).sub(t!("settings-region-count", n = self.count)).node(kit)]).node(kit);
@@ -492,16 +473,12 @@ impl Page for Region {
     fn keywords(&self) -> &'static str {
         t!("settings-region-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-region-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         if self.words.tag.is_empty() {
             self.words_for(self.words_tag());
         }
         self.load(kit);
     }
-
     fn conf_changed(&mut self, _kit: &mut Kit) {
         self.own = setting("language");
     }
@@ -510,7 +487,6 @@ impl Page for Region {
         if self.loaded {
             items.extend([self.language(kit), self.tongue(kit), self.own_words(kit), self.adding(kit), self.kept(kit)]);
         } else {
-
             let looking = |name: &str| line(name).sub(t!("settings-region-looking")).node(kit);
             items.push(group(t!("settings-region-language")).span(5, 8).icon("preferences-desktop-locale-symbolic")
                 .rows(vec![looking(t!("settings-region-language")), looking(t!("settings-region-formats")), looking(t!("settings-region-date-number")),
@@ -524,7 +500,6 @@ impl Page for Region {
 
 #[cfg(test)]
 impl Region {
-
     pub(crate) fn made_up() -> Region {
         let names: HashMap<String, String> = [("en_GB.UTF-8", "English (United Kingdom)"), ("fr_FR.UTF-8", "French (France)")]
             .iter().map(|(c, n)| (c.to_string(), n.to_string())).collect();
@@ -583,7 +558,7 @@ mod switch_now_tests {
             ev.quit();
         });
         let pages: Vec<Box<dyn Page>> = vec![Box::new(Region::made_up()), Box::new(crate::settings::panels::thanks::Thanks::default())];
-        (Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 800.0 }, got)
+        (Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 800.0 }, got)
     }
 
     #[test]
@@ -605,7 +580,6 @@ mod switch_now_tests {
             let behind: *const dyn Page = &*s.pages[1];
             s.with::<Region>(pick);
             assert_eq!(switched(), Some(vec![tag.to_string()]), "{tag}: the words were not switched");
-
             for _ in 0..50 {
                 if !std::ptr::addr_eq(behind, &*s.pages[1]) {
                     break;
@@ -655,6 +629,30 @@ mod picked_language_tests {
 #[cfg(test)]
 mod show_the_minimum_tests {
     const GONE: &[&str] = &[
+        "settings-ai-add-site-sub", "settings-ai-help", "settings-ai-inside",
+        "settings-ai-make-key-sub", "settings-ai-own-sub", "settings-ai-share-folder-sub",
+        "settings-appearance-add-theme-about", "settings-appearance-any-colour-about", "settings-appearance-colour-about",
+        "settings-appearance-help", "settings-appearance-icons-about", "settings-appearance-reading-about",
+        "settings-appearance-text-about", "settings-appearance-theme-about", "settings-bluetooth-card-about",
+        "settings-bluetooth-hard-line-sub", "settings-bluetooth-help", "settings-bluetooth-mine-about",
+        "settings-bluetooth-nearby-about", "settings-display-apply-at-once", "settings-display-arrangement-about",
+        "settings-display-card-about", "settings-display-night-about", "settings-display-nvidia-about",
+        "settings-downloads-normal-sub", "settings-keyboard-both", "settings-keyboard-clicker-about",
+        "settings-keyboard-help", "settings-keyboard-layout-about", "settings-keyboard-mouse-about",
+        "settings-keyboard-other-about", "settings-keyboard-touchpad-about", "settings-keyboard-usb-about",
+        "settings-network-help", "settings-network-in-range-about", "settings-network-not-reachable-sub",
+        "settings-network-sharing-about", "settings-network-wifi-about", "settings-outside-once",
+        "settings-permissions-debs-about", "settings-permissions-flathub-about", "settings-permissions-help",
+        "settings-permissions-loose-images", "settings-permissions-loose-programs", "settings-permissions-nothing-to-ask",
+        "settings-power-battery-about", "settings-power-fingers-about", "settings-power-help",
+        "settings-power-lock-card-about", "settings-power-lock-now-about", "settings-power-screen-about",
+        "settings-power-session-about", "settings-power-sleep-about", "settings-printers-add-about",
+        "settings-printers-card-about", "settings-printers-help", "settings-printers-jobs-about",
+        "settings-snap-files-back", "settings-snap-help", "settings-snap-list-about",
+        "settings-snap-locked-sub", "settings-snap-measured-daily", "settings-snap-take-about",
+        "settings-tailscale-devices-about", "settings-tailscale-firewall-sub", "settings-tailscale-help",
+        "settings-users-add-about", "settings-users-help", "settings-users-keyring-about",
+        "settings-users-person-about",
         "settings-region-formats-sub", "settings-region-needs-password", "settings-language-how-complete-sub", "settings-words-language-sub",
         "settings-ring-open-click", "settings-ring-open-super", "settings-ring-favourites-about", "settings-ring-notify-show-about",
         "settings-ring-clip-forget-about", "settings-ring-voice-about", "settings-snap-to-have", "settings-snap-reinstall",
@@ -690,7 +688,7 @@ mod show_the_minimum_tests {
             for at in code.match_indices(".sub(t!(\"") {
                 let key = code[at.0 + 8..].split('"').next().unwrap();
                 let explains = key.ends_with("-about") || key.ends_with("-sub");
-                assert!(!explains || key == "settings-tailscale-firewall-sub", "a line under a control explains it: {key}");
+                assert!(!explains, "a line under a control explains it: {key}");
             }
         }
     }

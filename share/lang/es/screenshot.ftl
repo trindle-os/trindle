@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Captura de pantalla
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = Arrastra sobre la parte que quieres conservar
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Pantalla completa
 
@@ -101,7 +98,7 @@ screenshot-thickness-thick = Grueso
 screenshot-pinned = Captura de pantalla fijada
 
 # Title of the window that asks where to save the screenshot.
-screenshot-save-title = Guardar la captura de pantalla
+screenshot-save-title = Guardar captura de pantalla
 
 # Title of the notice that says the screenshot could not be saved.
 screenshot-not-saved = Captura de pantalla no guardada
@@ -110,7 +107,7 @@ screenshot-not-saved = Captura de pantalla no guardada
 screenshot-not-copied = Captura de pantalla no copiada
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle no pudo copiarla.
+screenshot-clipboard-refused = Trindle no pudo copiar la captura de pantalla.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = No se pudo hacer la captura.
@@ -122,7 +119,7 @@ screenshot-no-bus = Trindle no puede preguntar dónde guardarla.
 screenshot-no-chooser = No se pudo abrir el selector de archivos.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = No hay ningún nombre libre
+screenshot-no-free-name = No se encontró ningún nombre de archivo libre.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = Cuentagotas
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Pulsa el cuentagotas y luego haz clic en cualquier parte de la pantalla para elegir el color que hay bajo el puntero. Pulsa Esc para cancelar. Cada color se copia al instante como código hexadecimal y se añade a la lista de abajo, el más reciente primero, para que puedas copiarlo de nuevo más tarde.
+screenshot-eye-help = Pulsa el cuentagotas y haz clic en la pantalla para elegir el color bajo el puntero. Pulsa Esc para cancelar. Cada color se copia como código hexadecimal y se añade a la lista de abajo, el más reciente primero.
 
 # Name of the i button beside the title.
 screenshot-eye-about = Acerca del cuentagotas
@@ -139,30 +136,27 @@ screenshot-eye-about = Acerca del cuentagotas
 # Name of the main button that takes a colour.
 screenshot-eye-take = Elegir un color
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Elige un color de la pantalla.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] Un color elegido: { $newest }.
-       *[other] { $n } colores elegidos. El más reciente es { $newest }.
+        [one] Un color elegido: { $newest }
+       *[other] { $n } colores elegidos, el más reciente { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = Aún no has elegido ningún color.
+screenshot-eye-latest-empty = Ningún color elegido aún
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Último color
 
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = Vaciar la lista
+screenshot-eye-clear = Quitar todo
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Tus colores
+screenshot-eye-list = Colores
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = Aún no has elegido ningún color.
+screenshot-eye-list-empty = Ningún color elegido aún
 
 # Name of the round button that takes a colour out of the list.
 screenshot-eye-remove = Quitar
@@ -171,13 +165,13 @@ screenshot-eye-remove = Quitar
 screenshot-eye-damaged = Colores del cuentagotas
 
 # Title of the window that asks what an app may share.
-screenshot-pick-title = ¿Compartir tu pantalla con { $app }?
+screenshot-pick-title = ¿Compartir la pantalla con { $app }?
 
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = Elige uno o más. Solo se comparte lo que elijas, hasta que la aplicación deje de compartir o se cierre.
+screenshot-pick-many = Elige uno o más. Solo se comparte lo elegido, hasta que la aplicación deje de compartir o se cierre.
 
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = Elige uno. Solo se comparte lo que elijas, hasta que la aplicación deje de compartir o se cierre.
+screenshot-pick-one = Elige uno. Solo se comparte lo elegido, hasta que la aplicación deje de compartir o se cierre.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Pantallas
@@ -186,7 +180,7 @@ screenshot-pick-screens = Pantallas
 screenshot-pick-windows = Ventanas
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = No hay nada que compartir.
+screenshot-pick-nothing = Nada que compartir
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = Todo el escritorio
@@ -202,7 +196,7 @@ screenshot-pick-chosen = { $name }, elegida
 
 # SAFETY: needs a human review before it ships
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = No compartir
+screenshot-pick-refuse = No permitir
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that shares what is picked.
@@ -230,13 +224,13 @@ screenshot-portal-save = Guardar
 screenshot-portal-name = Nombre
 
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = Un programa quiere tus datos
+screenshot-account-asks-unknown = Un programa quiere los datos de la cuenta
 
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } quiere tus datos
+screenshot-account-asks = { $who } quiere los datos de la cuenta
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Tu imagen
+screenshot-account-picture = Imagen de la cuenta
 
 # Words under the person's name.
 screenshot-account-signed-in = Sesión iniciada como { $id }
@@ -248,13 +242,13 @@ screenshot-apps-search = Buscar aplicaciones
 screenshot-apps-none = Ninguna aplicación puede abrirlo
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = Usar siempre esta aplicación para este tipo de archivo
+screenshot-apps-always = Usar siempre para el tipo de archivo
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = Abrir { $name } con
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = Elige una aplicación
+screenshot-apps-choose = Elegir aplicación
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Pantalla compartida de Trindle
@@ -266,48 +260,45 @@ screenshot-cast-node = Pantalla compartida con una aplicación
 screenshot-cast-an-app = Una aplicación
 
 # Title of the window that asks what to share.
-screenshot-cast-window = Compartir la pantalla
+screenshot-cast-window = Compartir pantalla
 
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = Guardar en una carpeta
+screenshot-files-save-many = Guardar en carpeta
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = Elige una carpeta
+screenshot-files-folder = Elegir carpeta
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = Un programa
 
-# SAFETY: needs a human review before it ships
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = ¿Añadir esto a tus aplicaciones?
+screenshot-launcher-ask = ¿Añadir aplicación?
 
-# SAFETY: needs a human review before it ships
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } quiere añadir esto a tus aplicaciones
+screenshot-launcher-asks = { $who } quiere añadir una aplicación
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Su icono
+screenshot-launcher-icon = Icono de la aplicación
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = Abre { $target }
 
 # Title of the window that asks to add an app.
-screenshot-launcher-title = Añadir una aplicación
+screenshot-launcher-title = Añadir aplicación
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that adds the app.
 screenshot-launcher-add = Añadir
 
-# SAFETY: needs a human review before it ships
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = ¿Poner esta imagen como fondo de pantalla?
+screenshot-wallpaper-ask = ¿Poner como fondo de pantalla?
 
 # SAFETY: needs a human review before it ships
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who } quiere cambiar el fondo de pantalla
 
 # Name the screen reader gives to the picture offered.
-screenshot-wallpaper-picture = El nuevo fondo de pantalla
+screenshot-wallpaper-picture = Nuevo fondo de pantalla
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that sets the wallpaper.
@@ -320,7 +311,7 @@ screenshot-print-no-printer = No hay ninguna impresora configurada. Añade una e
 screenshot-print-not-answering = La impresión no responde.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = La impresión no está instalada en este equipo.
+screenshot-print-not-installed = La impresión no está instalada en el equipo.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } está en pausa.
@@ -382,8 +373,8 @@ screenshot-chooser-paste = Pegar
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = Carpeta nueva
 
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
-# Line in the menu: move to the Trash.
 screenshot-chooser-trash = Mover a la Papelera
 
 # Name of the first place in the side bar, and of the only part of the path when Recent is shown.
@@ -418,7 +409,7 @@ screenshot-chooser-replace-ask = { $name } ya existe. Para reemplazarlo, pulsa R
 screenshot-chooser-recent-not-folder = Recientes no es una carpeta. Abre una primero.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = No hay nada seleccionado.
+screenshot-chooser-nothing-picked = Nada elegido
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } ya existe.
@@ -448,8 +439,8 @@ screenshot-chooser-both = Conservar ambos
 # Word on the button that replaces what is there.
 screenshot-chooser-replace = Reemplazar
 
-# SAFETY: needs a human review before it ships
 # What the screen reader says for the button that replaces a folder.
+# SAFETY: needs a human review before it ships
 screenshot-chooser-replace-spoken = Reemplazar. La carpeta existente se mueve a la Papelera.
 
 # SAFETY: needs a human review before it ships
@@ -457,13 +448,13 @@ screenshot-chooser-replace-spoken = Reemplazar. La carpeta existente se mueve a 
 screenshot-chooser-merge = Combinar
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = Hacer esto con todas las carpetas que ya existen.
+screenshot-chooser-rest-folders = Hacer lo mismo con todas las carpetas que ya existen.
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = Hacer esto con todos los archivos que ya existen.
+screenshot-chooser-rest-files = Hacer lo mismo con todos los archivos que ya existen.
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = Hacer lo mismo con el resto
+screenshot-chooser-same = Aplicar al resto
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Listo para mover: { $what }
@@ -472,7 +463,7 @@ screenshot-chooser-was-cut = Listo para mover: { $what }
 screenshot-chooser-was-copied = Listo para copiar: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = No hay nada cortado ni copiado.
+screenshot-chooser-nothing-cut = Nada cortado ni copiado
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle sigue pegando.
@@ -491,7 +482,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle no pudo copiar { $n } elementos: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [one] Trindle no pudo mover un elemento a la Papelera: { $names }.
@@ -512,7 +503,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = No se pudo crear el correo
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = No has elegido un programa de correo. Elige uno en Ajustes, Aplicaciones predeterminadas.
+screenshot-mail-no-app = No hay ningún programa de correo elegido. Elige uno en Ajustes, Aplicaciones predeterminadas.
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Hay demasiados archivos para adjuntar.
@@ -524,13 +515,13 @@ screenshot-mail-too-big = Los archivos son demasiado grandes para adjuntarlos.
 screenshot-mail-bad-file = No se pudo adjuntar un archivo.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = Una dirección no es válida.
+screenshot-mail-bad-address = Una dirección de correo no está bien escrita.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = El asunto no es válido.
+screenshot-mail-bad-subject = El asunto es demasiado largo o tiene caracteres poco comunes.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = El texto no es válido.
+screenshot-mail-bad-words = El texto es demasiado largo o tiene caracteres poco comunes.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = No se pudieron guardar los archivos de forma segura.

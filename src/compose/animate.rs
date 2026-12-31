@@ -1,6 +1,4 @@
-//! Windows that move rather than jump: a window fades and grows in as it
-//! opens, shrinks away into the tab as it is minimized and comes back out of
-//! it when restored, and fades and shrinks as it closes.
+//! Windows that move rather than jump.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -17,16 +15,13 @@ use smithay::backend::renderer::utils::{CommitCounter, DamageSet, OpaqueRegions}
 use smithay::backend::renderer::{Color32F, Frame, ImportAll, ImportMem, Renderer, RendererSuper, Texture};
 use smithay::output::Output;
 use smithay::reexports::wayland_server::backend::ObjectId;
-use smithay::utils::{Buffer as BufferCoords, Logical, Physical, Point, Rectangle, Scale, Transform};
+use smithay::utils::{Buffer as BufferCoords, Logical, Physical, Point, Rectangle, Scale, Size, Transform};
+
+use trindle_toolkit::motion::Ease;
 
 use crate::shell::{WindowElement, WindowRenderElement};
 
-const OPEN: Duration = Duration::from_millis(200);
-const AWAY: Duration = Duration::from_millis(240);
-const CLOSE: Duration = Duration::from_millis(200);
-
 const SMALL: f64 = 0.92;
-
 const TINY: f64 = 0.08;
 
 static ENABLED: AtomicBool = AtomicBool::new(true);
@@ -36,11 +31,53 @@ pub fn disable() {
 }
 
 fn enabled() -> bool {
-    ENABLED.load(Ordering::Relaxed) && std::env::var("TRINDLE_DRAWING").map_or(true, |d| d != "light")
+    ENABLED.load(Ordering::Relaxed) && pace().moves()
 }
 
-fn ease_out(t: f64) -> f64 {
-    1.0 - (1.0 - t.clamp(0.0, 1.0)).powi(3)
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pace {
+    pub time: Duration,
+    pub ease: Ease,
+    pub reduced: bool,
+}
+
+impl Pace {
+    pub fn moves(&self) -> bool {
+        !self.reduced && !self.time.is_zero()
+    }
+
+    pub fn at(&self, start: Instant) -> f64 {
+        self.at_from(start, Instant::now())
+    }
+
+    pub fn at_from(&self, start: Instant, now: Instant) -> f64 {
+        self.share(now.saturating_duration_since(start))
+    }
+
+    fn share(&self, gone: Duration) -> f64 {
+        if !self.moves() {
+            return 1.0;
+        }
+        f64::from(self.ease.at(gone.as_secs_f32() / self.time.as_secs_f32()))
+    }
+}
+
+pub fn pace() -> Pace {
+    static KEPT: std::sync::Mutex<Option<(u64, Pace)>> = std::sync::Mutex::new(None);
+    crate::config::kept_until_reread(&KEPT, || {
+        let layers = crate::common::sheet::layers();
+        let light = crate::common::sheet::asked_light();
+        let n = |name: &str, most: f32| layers.number(name, light, 0.0, most);
+        Pace {
+            time: Duration::from_millis(n("trindle-motion-time", 1000.0).unwrap_or(240.0) as u64),
+            ease: if n("trindle-motion-ease", 1.0).unwrap_or(0.0) >= 0.5 { Ease::Cubic } else { Ease::Out },
+            reduced: n("trindle-reduce-motion", 1.0).unwrap_or(0.0) >= 0.5 || light_drawing(),
+        }
+    })
+}
+
+fn light_drawing() -> bool {
+    std::env::var("TRINDLE_DRAWING").is_ok_and(|d| d == "light")
 }
 
 pub struct Faded<R: Renderer> {
@@ -72,7 +109,6 @@ where
         self.inner.damage_since(scale, commit)
     }
     fn opaque_regions(&self, scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
-
         if self.alpha < 1.0 {
             OpaqueRegions::default()
         } else {
@@ -120,7 +156,6 @@ where
     }
 
     fn underlying_storage(&self, renderer: &mut R) -> Option<UnderlyingStorage<'_>> {
-
         if self.alpha >= 1.0 {
             self.inner.underlying_storage(renderer)
         } else {
@@ -132,12 +167,16 @@ where
 pub struct Scaled<E> {
     inner: E,
     origin: Point<i32, Physical>,
-    by: f64,
+    by: (f64, f64),
 }
 
 impl<E> Scaled<E> {
-    fn new(inner: E, origin: Point<i32, Physical>, by: f64) -> Self {
+    fn stretched(inner: E, origin: Point<i32, Physical>, by: (f64, f64)) -> Self {
         Scaled { inner, origin, by }
+    }
+
+    fn plain(&self) -> bool {
+        self.by == (1.0, 1.0)
     }
 
     fn place(&self, point: Point<i32, Physical>) -> Point<i32, Physical> {
@@ -160,25 +199,24 @@ impl<E: Element> Element for Scaled<E> {
     }
     fn geometry(&self, scale: Scale<f64>) -> Rectangle<i32, Physical> {
         let geo = self.inner.geometry(scale);
-        if self.by == 1.0 {
+        if self.plain() {
             return geo;
         }
         let mut out = Rectangle::from_extremities(self.place(geo.loc), self.place(geo.loc + geo.size.to_point()));
-
         out.size.w = out.size.w.max(geo.size.w.min(1));
         out.size.h = out.size.h.max(geo.size.h.min(1));
         out
     }
     fn damage_since(&self, scale: Scale<f64>, commit: Option<CommitCounter>) -> DamageSet<i32, Physical> {
         let damage = self.inner.damage_since(scale, commit);
-        if self.by == 1.0 {
+        if self.plain() {
             return damage;
         }
         damage.into_iter().map(|r| r.to_f64().upscale(self.by).to_i32_up()).collect()
     }
     fn opaque_regions(&self, scale: Scale<f64>) -> OpaqueRegions<i32, Physical> {
         let opaque = self.inner.opaque_regions(scale);
-        if self.by == 1.0 {
+        if self.plain() {
             return opaque;
         }
         opaque.into_iter().map(|r| r.to_f64().upscale(self.by).to_i32_down()).collect()
@@ -313,35 +351,53 @@ where
     });
 }
 
-fn moving<R>(pieces: &[Rc<WindowRenderElement<R>>], alpha: f32, centre: Point<i32, Physical>, by: f64,
-             shift: Point<i32, Physical>) -> Vec<Moving<R>>
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Look {
+    alpha: f32,
+    origin: Point<i32, Physical>,
+    by: (f64, f64),
+    shift: Point<i32, Physical>,
+}
+
+impl Look {
+    fn still(origin: Point<i32, Physical>) -> Look {
+        Look { alpha: 1.0, origin, by: (1.0, 1.0), shift: Point::default() }
+    }
+}
+
+fn moving<R>(pieces: &[Rc<WindowRenderElement<R>>], look: Look) -> Vec<Moving<R>>
 where
     R: Renderer + ImportAll + ImportMem,
     R::TextureId: 'static,
 {
     pieces.iter()
-        .map(|p| Faded { inner: p.clone(), alpha })
-        .map(|e| Scaled::new(e, centre, by))
-        .map(|e| RelocateRenderElement::from_element(e, shift, Relocate::Relative))
+        .map(|p| Faded { inner: p.clone(), alpha: look.alpha })
+        .map(|e| Scaled::stretched(e, look.origin, look.by))
+        .map(|e| RelocateRenderElement::from_element(e, look.shift, Relocate::Relative))
         .collect()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Arriving {
     Opening,
-
     Restoring(Point<f64, Logical>),
+    Aside(f64),
+    Reshaping { from: Rectangle<f64, Logical>, to: Size<f64, Logical> },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Leaving {
+    Closing,
+    IntoTab(Point<f64, Logical>),
+    Aside(f64),
 }
 
 #[derive(Default)]
 struct Motion(RefCell<Option<(Instant, Arriving)>>);
 
 thread_local! {
-
     static LAST: RefCell<HashMap<String, HashMap<ObjectId, Box<dyn std::any::Any>>>> = RefCell::new(HashMap::new());
-
-    static GOING: RefCell<Vec<(ObjectId, Instant, Option<Point<f64, Logical>>)>> = const { RefCell::new(Vec::new()) };
-
+    static GOING: RefCell<Vec<(ObjectId, Instant, Leaving)>> = const { RefCell::new(Vec::new()) };
     static MOVED: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
 }
 
@@ -372,39 +428,98 @@ pub fn tab_point(output_geo: Rectangle<i32, Logical>) -> Point<f64, Logical> {
 }
 
 pub fn restoring(window: &WindowElement, tab: Point<f64, Logical>) {
+    arrive(window, Arriving::Restoring(tab));
+}
+
+pub fn sliding_in(window: &WindowElement, forward: bool) {
+    arrive(window, Arriving::Aside(if forward { 1.0 } else { -1.0 }));
+}
+
+fn arrive(window: &WindowElement, how: Arriving) {
     if let Some(id) = key(window) {
         call_back(&id);
     }
     if enabled() {
-        set(window, Some(Arriving::Restoring(tab)));
+        set(window, Some(how));
     }
 }
 
 pub fn minimizing(window: &WindowElement, tab: Point<f64, Logical>) {
-    go(window, Some(tab));
+    go(window, Leaving::IntoTab(tab));
+}
+
+pub fn holds_still(window: &WindowElement) {
+    if let Some(id) = key(window) {
+        call_back(&id);
+    }
+    if window.user_data().get::<Motion>().is_some() {
+        set(window, None);
+    }
+}
+
+#[cfg(test)]
+pub fn seen(window: &WindowElement) {
+    if window.user_data().get::<Motion>().is_none() {
+        set(window, None);
+    }
+}
+
+#[cfg(test)]
+pub fn is_moving(window: &WindowElement) -> bool {
+    motion(window).is_some() || key(window).is_some_and(|id| GOING.with(|g| g.borrow().iter().any(|(w, _, _)| *w == id)))
+}
+
+pub fn sliding_out(window: &WindowElement, forward: bool) {
+    go(window, Leaving::Aside(if forward { -1.0 } else { 1.0 }));
 }
 
 pub fn closing(window: &WindowElement) {
-    go(window, None);
+    go(window, Leaving::Closing);
 }
 
-fn go(window: &WindowElement, tab: Option<Point<f64, Logical>>) {
+pub fn reshaping(window: &WindowElement, from: Rectangle<i32, Logical>, to: Rectangle<i32, Logical>) {
+    if !enabled() || from == to || from.size.is_empty() {
+        return;
+    }
+    let Some(before) = window.user_data().get::<Motion>() else { return };
+    let from = match *before.0.borrow() {
+        Some((start, Arriving::Reshaping { from: was, to: size })) => {
+            between(was, Rectangle::new(from.loc.to_f64(), size), pace().at(start))
+        }
+        _ => from.to_f64(),
+    };
+    set(window, Some(Arriving::Reshaping { from, to: to.size.to_f64() }));
+}
+
+pub fn is_reshaping(window: &WindowElement) -> bool {
+    motion(window).is_some_and(|(_, how)| matches!(how, Arriving::Reshaping { .. }))
+}
+
+fn between(from: Rectangle<f64, Logical>, to: Rectangle<f64, Logical>, p: f64) -> Rectangle<f64, Logical> {
+    let at = |a: f64, b: f64| a + (b - a) * p;
+    Rectangle::new(
+        (at(from.loc.x, to.loc.x), at(from.loc.y, to.loc.y)).into(),
+        (at(from.size.w, to.size.w), at(from.size.h, to.size.h)).into(),
+    )
+}
+
+fn go(window: &WindowElement, how: Leaving) {
     let Some(id) = key(window) else { return };
     if !enabled() {
-        if tab.is_none() {
+        if how == Leaving::Closing {
             forget(&id);
         }
         return;
     }
     set(window, None);
-    send_away(id, tab);
+    send_away(id, how);
 }
 
-fn send_away(id: ObjectId, tab: Option<Point<f64, Logical>>) {
+fn send_away(id: ObjectId, how: Leaving) {
     GOING.with(|g| {
         let mut g = g.borrow_mut();
         g.retain(|(w, _, _)| *w != id);
-        g.push((id, Instant::now(), tab));
+        g.push((id, Instant::now(), how));
     });
 }
 
@@ -449,19 +564,49 @@ fn to_local(point: Point<f64, Logical>, output_geo: Rectangle<i32, Logical>, sca
     (point - output_geo.loc.to_f64()).to_physical(scale).to_i32_round()
 }
 
+fn aside(output_geo: Rectangle<i32, Logical>, scale: Scale<f64>, side: f64, p: f64) -> Point<i32, Physical> {
+    Point::from(((output_geo.size.w as f64 * scale.x * side * p).round() as i32, 0))
+}
+
+fn arriving_look(how: Arriving, p: f64, centre: Point<i32, Physical>, frame: Rectangle<i32, Logical>,
+                 output_geo: Rectangle<i32, Logical>, scale: Scale<f64>) -> Look {
+    let shown = Look { alpha: p as f32, ..Look::still(centre) };
+    match how {
+        Arriving::Opening => Look { by: (SMALL + (1.0 - SMALL) * p, SMALL + (1.0 - SMALL) * p), ..shown },
+        Arriving::Restoring(tab) => {
+            let away = to_local(tab, output_geo, scale) - centre;
+            let q = 1.0 - p;
+            let by = TINY + (1.0 - TINY) * p;
+            Look { by: (by, by), shift: Point::from(((away.x as f64 * q) as i32, (away.y as f64 * q) as i32)), ..shown }
+        }
+        Arriving::Aside(side) => Look { shift: aside(output_geo, scale, side, 1.0 - p), ..shown },
+        Arriving::Reshaping { from, to } => {
+            let now = between(from, Rectangle::new(frame.loc.to_f64(), to), p);
+            let origin = to_local(frame.loc.to_f64(), output_geo, scale);
+            let across = |want: f64, has: i32| if has > 0 { want / f64::from(has) } else { 1.0 };
+            Look {
+                alpha: 1.0,
+                origin,
+                by: (across(now.size.w, frame.size.w), across(now.size.h, frame.size.h)),
+                shift: to_local(now.loc, output_geo, scale) - origin,
+            }
+        }
+    }
+}
+
 pub fn window<R>(
     output: &Output,
     output_geo: Rectangle<i32, Logical>,
     window: &WindowElement,
     renderer: &mut R,
     location: Point<i32, Physical>,
+    frame: Rectangle<i32, Logical>,
     scale: Scale<f64>,
 ) -> Vec<Moving<R>>
 where
     R: Renderer + ImportAll + ImportMem,
     R::TextureId: Clone + Send + 'static,
 {
-
     if window.user_data().get::<Motion>().is_none() {
         set(window, enabled().then_some(Arriving::Opening));
     }
@@ -472,35 +617,36 @@ where
         remember(output, id, &pieces, scale);
     }
     let centre = middle(&pieces, scale);
-    let (alpha, by, shift) = match motion(window) {
-        Some((start, kind)) => {
-            let length = match kind {
-                Arriving::Opening => OPEN,
-                _ => AWAY,
-            };
-            let t = start.elapsed().as_secs_f64() / length.as_secs_f64();
-            if t >= 1.0 {
+    let look = match motion(window) {
+        Some((start, how)) => {
+            let p = pace().at(start);
+            if p >= 1.0 {
                 set(window, None);
-                (1.0, 1.0, Point::default())
+                Look::still(centre)
             } else {
                 moved();
-                let p = ease_out(t);
-                match kind {
-                    Arriving::Opening => (p as f32, SMALL + (1.0 - SMALL) * p, Point::default()),
-                    Arriving::Restoring(tab) => {
-                        let tab = to_local(tab, output_geo, scale);
-                        let away = tab - centre;
-
-                        let q = 1.0 - p;
-                        let shift = Point::from(((away.x as f64 * q) as i32, (away.y as f64 * q) as i32));
-                        (p as f32, TINY + (1.0 - TINY) * p, shift)
-                    }
-                }
+                arriving_look(how, p, centre, frame, output_geo, scale)
             }
         }
-        None => (1.0, 1.0, Point::default()),
+        None => Look::still(centre),
     };
-    moving(&pieces, alpha, centre, by, shift)
+    moving(&pieces, look)
+}
+
+fn leaving_look(how: Leaving, p: f64, centre: Point<i32, Physical>, output_geo: Rectangle<i32, Logical>, scale: Scale<f64>) -> Look {
+    let gone = Look { alpha: (1.0 - p) as f32, ..Look::still(centre) };
+    match how {
+        Leaving::Closing => {
+            let by = 1.0 - (1.0 - SMALL) * p;
+            Look { by: (by, by), ..gone }
+        }
+        Leaving::IntoTab(tab) => {
+            let to = to_local(tab, output_geo, scale) - centre;
+            let by = 1.0 - (1.0 - TINY) * p;
+            Look { by: (by, by), shift: Point::from(((to.x as f64 * p) as i32, (to.y as f64 * p) as i32)), ..gone }
+        }
+        Leaving::Aside(side) => Look { shift: aside(output_geo, scale, side, p), ..gone },
+    }
 }
 
 pub fn going<R>(output: &Output, output_geo: Rectangle<i32, Logical>, scale: Scale<f64>) -> Vec<KeptMoving<R>>
@@ -509,13 +655,12 @@ where
     R::TextureId: Clone + 'static,
 {
     let mut out = Vec::new();
-    let going: Vec<(ObjectId, Instant, Option<Point<f64, Logical>>)> = GOING.with(|g| g.borrow().clone());
+    let going: Vec<(ObjectId, Instant, Leaving)> = GOING.with(|g| g.borrow().clone());
     let mut done = Vec::new();
-    for (id, start, tab) in going {
-        let length = if tab.is_some() { AWAY } else { CLOSE };
-        let t = start.elapsed().as_secs_f64() / length.as_secs_f64();
-        if t >= 1.0 {
-            done.push((id, tab.is_none()));
+    for (id, start, how) in going {
+        let p = pace().at(start);
+        if p >= 1.0 {
+            done.push((id, how == Leaving::Closing));
             continue;
         }
         let kept: Option<Vec<Kept<R::TextureId>>> = LAST.with(|l| {
@@ -524,21 +669,13 @@ where
         });
         let Some(kept) = kept else { continue };
         moved();
-        let p = ease_out(t);
         let area = kept.iter().map(|k| k.geo).reduce(|a, b| a.merge(b)).unwrap_or_default();
         let centre = area.loc + Point::from((area.size.w / 2, area.size.h / 2));
-        let (by, shift) = match tab {
-            None => (1.0 - (1.0 - SMALL) * p, Point::default()),
-            Some(tab) => {
-                let to = to_local(tab, output_geo, scale) - centre;
-                (1.0 - (1.0 - TINY) * p, Point::from(((to.x as f64 * p) as i32, (to.y as f64 * p) as i32)))
-            }
-        };
-        let fade = (1.0 - p) as f32;
+        let look = leaving_look(how, p, centre, output_geo, scale);
         out.extend(kept.into_iter().map(|mut k| {
-            k.alpha *= fade;
-            let e = Scaled::new(k, centre, by);
-            RelocateRenderElement::from_element(e, shift, Relocate::Relative)
+            k.alpha *= look.alpha;
+            let e = Scaled::stretched(k, look.origin, look.by);
+            RelocateRenderElement::from_element(e, look.shift, Relocate::Relative)
         }));
     }
     settle(&done);
@@ -556,21 +693,72 @@ mod tests {
 
     #[test]
     fn pieces_that_meet_still_meet_when_scaled() {
-
         let corner = SolidColorBuffer::new((11, 11), [1.0; 4]);
         let side = SolidColorBuffer::new((300, 1), [1.0; 4]);
         let origin = Point::from((400, 300));
         for step in 0..=100 {
             let by = SMALL + (1.0 - SMALL) * step as f64 / 100.0;
             for x in [103, 217, 350] {
-                let a = Scaled::new(piece(&corner, x, 120), origin, by).geometry(Scale::from(1.0));
-                let b = Scaled::new(piece(&side, x + 11, 120), origin, by).geometry(Scale::from(1.0));
+                let a = Scaled::stretched(piece(&corner, x, 120), origin, (by, by)).geometry(Scale::from(1.0));
+                let b = Scaled::stretched(piece(&side, x + 11, 120), origin, (by, by)).geometry(Scale::from(1.0));
                 assert_eq!(a.loc.x + a.size.w, b.loc.x, "by {by} at {x}");
                 assert_eq!(a.loc.y, b.loc.y);
-
                 assert_eq!(b.size.h, 1, "by {by} at {x}");
             }
         }
+    }
+
+    fn paced(reduced: bool) -> Pace {
+        Pace { time: Duration::from_millis(240), ease: Ease::Out, reduced }
+    }
+
+    #[test]
+    fn the_compositor_takes_the_sheets_one_motion_time_and_easing() {
+        let sheet = trindle_toolkit::theme::sheet();
+        let pace = pace();
+        assert_eq!(pace.time, sheet.motion_time);
+        assert_eq!(pace.ease, if sheet.motion_ease_both { Ease::Cubic } else { Ease::Out });
+        let half = paced(false).share(Duration::from_millis(120));
+        assert_eq!(half, f64::from(Ease::Out.at(0.5)), "the toolkit's easing, not one of the compositor's own");
+    }
+
+    #[test]
+    fn with_motion_reduced_every_window_motion_is_over_at_once() {
+        let pace = paced(true);
+        assert!(!pace.moves());
+        assert_eq!(pace.at(crate::rig::origin()), 1.0);
+        assert!(!Pace { time: Duration::ZERO, ..paced(false) }.moves(), "a time of nought is no motion");
+    }
+
+    fn screen() -> Rectangle<i32, Logical> {
+        Rectangle::new((0, 0).into(), (1000, 800).into())
+    }
+
+    #[test]
+    fn a_window_glides_from_its_old_frame_to_its_new_one() {
+        let from = Rectangle::new((100.0, 100.0).into(), (400.0, 300.0).into());
+        let frame = Rectangle::new((0, 0).into(), (1000, 800).into());
+        let how = Arriving::Reshaping { from, to: (1000.0, 800.0).into() };
+        let start = arriving_look(how, 0.0, Point::default(), frame, screen(), Scale::from(1.0));
+        assert_eq!(start.by, (0.4, 0.375), "it starts at its old size");
+        assert_eq!(start.shift, Point::from((100, 100)), "and where it stood");
+        assert_eq!(start.alpha, 1.0);
+        let half = arriving_look(how, 0.5, Point::default(), frame, screen(), Scale::from(1.0));
+        assert!(half.by.0 > 0.4 && half.by.0 < 1.0 && half.shift.x > 0 && half.shift.x < 100, "{half:?}");
+        let end = arriving_look(how, 1.0, Point::default(), frame, screen(), Scale::from(1.0));
+        assert_eq!((end.by, end.shift), ((1.0, 1.0), Point::default()), "it ends where it now is");
+        let mid = between(from, frame.to_f64(), 0.5);
+        assert_eq!(mid, Rectangle::new((50.0, 50.0).into(), (700.0, 550.0).into()));
+    }
+
+    #[test]
+    fn windows_slide_aside_as_the_desktop_changes() {
+        let away = leaving_look(Leaving::Aside(-1.0), 0.5, Point::default(), screen(), Scale::from(1.0));
+        assert_eq!((away.shift, away.alpha), (Point::from((-500, 0)), 0.5), "going forward, the old desktop slides off to the left");
+        let coming = arriving_look(Arriving::Aside(1.0), 0.5, Point::default(), screen(), screen(), Scale::from(1.0));
+        assert_eq!((coming.shift, coming.alpha), (Point::from((500, 0)), 0.5), "and the new one comes in from the right");
+        let there = arriving_look(Arriving::Aside(1.0), 1.0, Point::default(), screen(), screen(), Scale::from(1.0));
+        assert_eq!(there, Look::still(Point::default()));
     }
 
     fn stored(id: &ObjectId) {
@@ -589,7 +777,7 @@ mod tests {
     fn a_closed_window_is_gone_from_both_lists_when_its_way_out_is_over() {
         let id = ObjectId::null();
         stored(&id);
-        send_away(id.clone(), None);
+        send_away(id.clone(), Leaving::Closing);
         assert!(is_going(&id) && is_stored(&id));
         settle(&[(id.clone(), true)]);
         assert!(!is_going(&id), "a closed window kept going for ever");
@@ -600,10 +788,10 @@ mod tests {
     fn a_minimized_window_keeps_what_it_showed_and_a_restore_cancels_its_going() {
         let id = ObjectId::null();
         stored(&id);
-        send_away(id.clone(), Some((10.0, 20.0).into()));
+        send_away(id.clone(), Leaving::IntoTab((10.0, 20.0).into()));
         call_back(&id);
         assert!(!is_going(&id), "a restored window was still going away");
-        send_away(id.clone(), Some((10.0, 20.0).into()));
+        send_away(id.clone(), Leaving::IntoTab((10.0, 20.0).into()));
         settle(&[(id.clone(), false)]);
         assert!(!is_going(&id));
         assert!(is_stored(&id), "a minimized window lost its pictures before coming back");

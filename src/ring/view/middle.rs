@@ -1,4 +1,4 @@
-//! The middle of the ring: the tool rows, the time and date, the All apps and battery bands and the cover for the tray.
+//! The middle of the ring.
 
 use crate::ring::{Job, kept, menu_button, quick, sni};
 use crate::ring::ctx::{msg, Msg};
@@ -8,7 +8,7 @@ use crate::toolkit::input::{Input, Keysym};
 use crate::toolkit::text::Style;
 use crate::toolkit::widget::{button, column, drawing, layers, Length, Node, placed, Pointer, row};
 
-use super::{ALL, Face, FAVOURITES};
+use super::{ALL, Face};
 use super::paint::{fill_round, paint_ring, Scene};
 
 pub(super) const SEGMENT: f64 = 28.0;
@@ -32,22 +32,21 @@ pub(super) fn core() -> f32 {
 
 pub(super) fn tool_rows() -> [Vec<(&'static str, &'static str, &'static str)>; 2] {
     [
-        vec![("settings", "preferences-system-symbolic", t!("ring-settings")),
-             ("store", "system-software-install-symbolic", t!("ring-tool-apps")),
+        vec![("settings", crate::common::icons::SETTINGS_ICON, t!("ring-settings")),
+             ("store", crate::common::icons::APPS_ICON, t!("ring-tool-apps")),
              ("activity", "power-profile-performance-symbolic", t!("ring-tool-activity")),
              ("drives", "drive-harddisk-symbolic", t!("ring-tool-drives"))],
-        vec![("clipboard", "edit-paste-symbolic", t!("ring-tool-clipboard")),
+        vec![("clipboard", crate::common::icons::CLIPBOARD_ICON, t!("ring-tool-clipboard")),
              ("screenshot", "camera-photo-symbolic", t!("ring-tool-screenshot")),
-             ("notes", "preferences-system-notifications-symbolic", t!("ring-tool-notifications")),
+             ("notes", crate::common::icons::NOTIFICATIONS_ICON, t!("ring-tool-notifications")),
              ("magnifier", "zoom-in-symbolic", t!("ring-tool-magnifier")),
-             ("eye-dropper", "color-select-symbolic", t!("ring-tool-eye-dropper")),
+             ("eye-dropper", crate::common::icons::EYE_DROPPER_ICON, t!("ring-tool-eye-dropper")),
              ("report", "dialog-warning-symbolic", t!("ring-tool-report"))],
     ]
 }
 
 pub(super) fn centre_of(upper: Vec<Node<Msg>>, status: Vec<Node<Msg>>, clock: Node<Msg>, lower: Vec<Node<Msg>>, foot: Option<Node<Msg>>) -> Node<Msg> {
     let mut tools = vec![band(lower)];
-
     tools.extend(foot);
     let gap = crate::toolkit::theme::sheet().ring_band_gap;
     column(vec![
@@ -102,14 +101,11 @@ pub(super) fn strip_of(content: Node<Msg>, across: f32) -> Node<Msg> {
 }
 
 impl Face {
-
     pub(super) fn backdrop(&self, bare: bool) -> Node<Msg> {
         let lay = self.lay.clone();
         let (seg, all, dim) = (self.segment_lit(), self.level == ALL, self.dim);
-
         let top = self.tray.battery().map(|_| self.top_hover);
-        let empty = lay.placed.is_empty() && self.level == FAVOURITES;
-        let scene = Scene { seg, top, bare, empty, all, dim };
+        let scene = Scene { seg, top, bare, all, dim };
         drawing((self.size.0 as f32, self.size.1 as f32), "", move |pm, pen| {
             paint_ring(pm, pen, &lay, &scene);
         })
@@ -128,7 +124,6 @@ impl Face {
         let (cx, cy) = (self.size.0 / 2.0, self.size.1 / 2.0);
         let d = ((x as f64 - cx).powi(2) + (y as f64 - cy).powi(2)).sqrt();
         if !self.quick.is_open() && !self.power && crate::voice::available() && d <= CENTRE / 2.0 {
-
             if kept::own_press() {
                 self.listen(crate::voice::MAX_SECONDS as u32);
             }
@@ -186,7 +181,6 @@ impl Face {
         let m = CENTRE / 2.0;
         let half = (m * m - (m - SEGMENT).powi(2)).sqrt() as f32;
         let top = cy + m as f32 - SEGMENT as f32;
-
         let lit = self.segment_lit();
         let node = drawing((2.0 * half, SEGMENT as f32), t!("ring-all-apps"), move |canvas, pen| {
             let size = (ALL_ICON * pen.scale).round();
@@ -203,7 +197,6 @@ impl Face {
             })
             .on_pointer(|p| match p {
                 Pointer::Up(_, _) => msg(Face::toggle_level),
-
                 Pointer::Hover(_, _) => Msg::unless(|f| f.segment_hover = true, |f| f.segment_hover),
                 Pointer::Leave => Msg::unless(|f| f.segment_hover = false, |f| !f.segment_hover),
                 _ => Msg::idle(),
@@ -211,19 +204,23 @@ impl Face {
         placed(node, move |_, _| (cx - half, top))
     }
 
-    fn tool(&self, key: &'static str, icon: &str, tip: &str, job: Job) -> Node<Msg> {
-        button(icon, tip).size(core()).tinted(job.share()).on_press(msg(move |f| f.use_tool(key)))
+    pub(super) fn tool(&self, key: &'static str, icon: &str, tip: &str, job: Job) -> Node<Msg> {
+        self.tool_at(key, icon, tip, job, core())
+    }
+
+    pub(super) fn tool_at(&self, key: &'static str, icon: &str, tip: &str, job: Job, size: f32) -> Node<Msg> {
+        button(icon, tip).size(size).tinted(job.share()).on_press(msg(move |f| f.use_tool(key)))
     }
 
     pub(super) fn centre(&self) -> Node<Msg> {
         let mut upper: Vec<Node<Msg>> = tool_rows()[0].iter().map(|(k, i, t)| self.tool(k, i, t, Job::Programs)).collect();
-
-        upper.push(self.updates.button(core()).tinted(Job::Programs.share()));
-        let power = button("system-shutdown-symbolic", t!("ring-power")).size(core()).tinted(Job::Computer.share()).spoken(t!("ring-power-spoken")).on_press(msg(|f| f.show_power(true)));
-        let status: Vec<Node<Msg>> = std::iter::once(power).chain(self.tray.buttons(core())).collect();
+        upper.push(self.updates.button(core()));
+        let power = button(crate::common::icons::POWER_ICON, t!("ring-power")).size(core()).tinted(Job::Computer.share()).spoken(t!("ring-power-spoken")).on_press(msg(|f| f.show_power(true)));
+        let desktops = self.desktops_button(core()).map(|b| b.tinted(Job::Computer.share()));
+        let status: Vec<Node<Msg>> = std::iter::once(power).chain(desktops).chain(self.tray.buttons(core())).collect();
         let mut lower: Vec<Node<Msg>> = tool_rows()[1].iter().map(|(k, i, t)| self.tool(k, i, t, Job::Tools)).collect();
         lower.extend(self.tray.keyboard_button(core()));
-
+        lower.extend(self.layout_button(core()).map(|b| b.tinted(Job::Tools.share())));
         let foot = sni::tray().map(|t| t.strip()).filter(|(_, w)| *w > 0.0).map(|(strip, width)| strip_of(strip, width));
         let clock = if self.level == ALL && !self.typed.is_empty() {
             self.finding()
@@ -269,7 +266,7 @@ impl Face {
 }
 
 pub(super) fn tray_cover() -> Node<Msg> {
-    let close = button("window-close-symbolic", t!("ring-close")).size(core()).tinted(Job::Tray.share()).on_press(msg(|f| f.quick.hide()));
+    let close = button(crate::common::icons::CLOSE_ICON, t!("ring-close")).size(core()).tinted(Job::Tray.share()).on_press(msg(|f| f.quick.hide()));
     let gap = crate::toolkit::theme::sheet().ring_band_gap;
     quick::on_disc(column(vec![quick::tray_rows(), band(vec![close])]).gap(gap).centred(), Some(CENTRE as f32))
 }

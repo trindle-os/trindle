@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Hearing the computer wake from sleep or hibernation, when what the screens showed may be gone.
 
 use std::{
     io,
@@ -41,7 +42,6 @@ impl Woken {
         // SAFETY: reads at most the buffer's own length into it.
         let read = unsafe { libc::read(self.0.as_raw_fd(), ticks.as_mut_ptr().cast(), ticks.len()) };
         if read >= 0 {
-
             self.arm()?;
             return Ok(false);
         }
@@ -76,7 +76,6 @@ pub(super) fn watch(handle: &LoopHandle<'static, Compose<UdevData>>) {
                 Ok(PostAction::Continue)
             }
             Ok(false) => Ok(PostAction::Continue),
-
             Err(err) => {
                 warn!(?err, "stopped listening for the computer waking");
                 Ok(PostAction::Remove)
@@ -102,7 +101,6 @@ mod tests {
     #[test]
     fn a_new_wake_watch_is_quiet_and_armed_on_the_wall_clock() {
         let woken = Woken::new().expect("a wake watch");
-
         assert!(!readable(&woken));
         assert!(!woken.heard().unwrap());
         let mut now = libc::itimerspec {
@@ -111,7 +109,6 @@ mod tests {
         };
         // SAFETY: `now` lives for the call.
         assert_eq!(unsafe { libc::timerfd_gettime(woken.0.as_raw_fd(), &mut now) }, 0);
-
         assert!(now.it_value.tv_sec > 100 * 365 * 24 * 3600, "{}", now.it_value.tv_sec);
         assert_eq!(now.it_interval.tv_sec, 0);
         assert!(!readable(&woken));

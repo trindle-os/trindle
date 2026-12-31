@@ -1,5 +1,4 @@
-# Where new versions of Trindle come from. Debian's own sources are
-# untouched: this adds Trindle itself and nothing else.
+# Where new versions of Trindle come from.
 Types: deb
 URIs: https://apt.trindle.org
 Suites: stable

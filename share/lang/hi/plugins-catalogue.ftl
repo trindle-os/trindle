@@ -31,7 +31,7 @@ plugins-refused-not-signed = Trindle की प्लगइन सूची प�
 plugins-refused-no-number = Trindle की प्लगइन सूची में कोई संस्करण संख्या नहीं है, इसलिए Trindle ने उसे इस्तेमाल नहीं किया।
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-plugins-refused-older = Trindle ने इस प्लगइन सूची का इस्तेमाल नहीं किया, क्योंकि यह पहले इस्तेमाल की गई सूची से पुरानी है।
+plugins-refused-older = Trindle ने प्लगइन सूची का इस्तेमाल नहीं किया, क्योंकि वह पहले इस्तेमाल की गई सूची से पुरानी है।
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 plugins-refused-unreadable = Trindle की प्लगइन सूची पर हस्ताक्षर हैं, पर उसे पढ़ा नहीं जा सकता, इसलिए Trindle ने उसे इस्तेमाल नहीं किया: { $why }
@@ -49,7 +49,7 @@ plugins-catalogue-too-big = सूची बहुत बड़ी है।
 plugins-catalogue-not-one = यह प्लगइन सूची नहीं है, क्योंकि { $file } में Format वाला कोई [Catalogue] भाग नहीं है।
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = इस सूची का फ़ॉर्मैट Trindle के इस संस्करण के पढ़ सकने वाले फ़ॉर्मैट से नया है। Trindle Format={ $format } को पढ़ सकता है।
+plugins-catalogue-newer = सूची का फ़ॉर्मैट इंस्टॉल किए गए Trindle के पढ़ सकने वाले फ़ॉर्मैट से नया है। Trindle Format={ $format } को समर्थन देता है।
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

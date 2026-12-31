@@ -61,10 +61,10 @@ store-upd-firmware-restart = Aygıt yazılımı güncellemesini bitirmek için y
 store-upd-checking = Güncellemeler denetleniyor.
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = { $name } güncelleniyor. Kurulurken çalışmaya devam edebilirsiniz.
+store-upd-updating-one = { $name } güncelleniyor.
 
 # Headline while all the updates go in.
-store-upd-installing-all = Güncellemeler kuruluyor. Kurulurken çalışmaya devam edebilirsiniz.
+store-upd-installing-all = Güncellemeler kuruluyor.
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = Güncellemelerin kurulumunu tamamlamak için bilgisayarı yeniden başlatın.
@@ -73,13 +73,13 @@ store-upd-restart = Güncellemelerin kurulumunu tamamlamak için bilgisayarı ye
 store-upd-gone-in-restart = Kurulumu bitirmek için yeniden başlatın.
 
 # Added to the headline with no internet.
-store-upd-no-more = Bu bilgisayar internete bağlı değil, bu yüzden Trindle daha fazla güncelleme arayamıyor.
+store-upd-no-more = Çevrimdışı, bu yüzden Trindle daha fazla güncelleme arayamıyor.
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = Hazır güncelleme yok
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle'ın bildiği bekleyen güncelleme yok. Bu bilgisayar internete bağlı değilken daha fazlasını arayamaz.
+store-upd-nothing-known = Bilinen bekleyen güncelleme yok. Çevrimdışı, bu yüzden Trindle daha fazlasını arayamıyor.
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = uygulamalar
@@ -106,7 +106,7 @@ store-upd-not-checked = İnternet olmadan denetlenemez
 store-upd-too-long = Denetim çok uzun sürdü.
 
 # Tip of the round button that checks again.
-store-upd-check-again = Yeniden denetle
+store-upd-check-again = Güncellemeleri denetle
 
 # Main button while the check runs.
 store-upd-checking-main = Denetleniyor
@@ -127,6 +127,13 @@ store-upd-install-n =
 store-upd-restart-now = Şimdi yeniden başlat
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = Daha sonra hatırlat
+store-upd-remind-none = Yok
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [one] Hatırlatma 1 saat sonra gelir.
+       *[other] Hatırlatma { $n } saat sonra gelir.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = Hatırlatma kaydedilemedi: { $why }.
 # One answer in the Remind me later box.
@@ -177,17 +184,9 @@ store-upd-from = Kaynak: { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = Ortak bir parça, kaynak: { $from }
 
-# Note under the Apps card.
-store-upd-yours-alone = Bu uygulamalar yalnızca size ait olduğundan parolasız güncellenir. Bir uygulamanın güncellemesi, gerek duyduğu ortak parçaları da kurar.
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = Bekletilen bir güncelleme mevcut sürümünde kalır. Güncellemelere yeniden izin verene kadar, tüm güncellemeleri kurduğunuzda burada ve halkada dışarıda bırakılır.
-
 # Heading of the Apps card.
 store-upd-card-apps = Uygulamalar
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = Her eklenti güncel.
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -207,13 +206,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = Eklentiler
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = Bekletilen bir şey yok.
+store-upd-nothing-held = Bekletilen bir şey yok
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = Bekletilmiyor
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = Güncellemelere yeniden izin verdiğinizde bu, burada ve halkada diğerleriyle birlikte kurulur.
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = Bir aygıtın yazılımı
@@ -227,39 +223,29 @@ store-upd-card-held = Bekletilenler
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } sürümünden { $to } sürümüne
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [one] 1 güncelleme, tek başına kurulur
-       *[other] { $n } güncelleme, birlikte kurulur
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = { $total } Debian güncellemesinden { $shown } tanesi gösteriliyor.
+store-upd-debian-showing = { $total } Debian güncellemesinden { $shown } tanesi gösteriliyor
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = Bu bilgisayarda Trindle { $version } var.
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = Güvenlik güncellemeleri
 
 # On the security card: its state.
 store-upd-security-on = Açık, her gün
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = Bir güncellemeyi bekletmek güvenlik güncellemelerini asla durdurmaz.
+store-upd-card-auto = Otomatik güncelleme
+store-upd-auto-off = Kapalı
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = Bu bilgisayarda aygıt yazılımı güncelleyicisi yok.
+store-upd-fw-none = Aygıt yazılımı güncelleyicisi yok
 
 # Firmware card: restart to finish.
 store-upd-fw-restart = Bitirmek için yeniden başlatın
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = Sürüm { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = Yeni aygıt yazılımı, bilgisayar yeniden başladığında kurulur.
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = Aygıt yazılımını güncel tutmak için fwupd kurun.
@@ -272,6 +258,7 @@ store-upd-fw-no-list = fwupd en yeni listeyi getiremedi.
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub'a ulaşılamadı.
+store-upd-no-plugin-catalogue = Eklenti kataloğuna ulaşılamadı.
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle Debian listelerini alamadı.
@@ -286,10 +273,10 @@ store-upd-not-held-list = Trindle güncellemeyi bekletemedi, çünkü bekletilen
 store-upd-not-released-list = Trindle güncellemelere yeniden izin veremedi, çünkü bekletilen güncellemelerin listesini kaydedemedi: { $why }.
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = Uygulamalar'da bekletildi, ancak Trindle bunu Flatpak'te değiştiremedi. Uygulamaları güncelleyen başka bir program onu yine de kurabilir.
+store-upd-held-not-told = Uygulamalar'da bekletildi, ancak Trindle Flatpak'te aynı değişikliği yapamadı. Uygulamaları güncelleyen başka bir program onu yine de kurabilir.
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Uygulamalar'da güncellemelere yeniden izin verildi, ancak Trindle bunu Flatpak'te değiştiremedi, bu yüzden Flatpak onu yine de dışarıda bırakabilir. Önce bekletin, sonra güncellemelere yeniden izin verin.
+store-upd-released-not-told = Uygulamalar'da güncellemelere yeniden izin verildi, ancak Trindle Flatpak'te aynı değişikliği yapamadı, bu yüzden Flatpak onu yine de dışarıda bırakabilir. Önce bekletin, sonra güncellemelere yeniden izin verin.
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak şunu söyledi: { $why }
@@ -323,4 +310,3 @@ store-upd-stopped-all = Durduruldu. Devam etmek için yeniden Kur'a basın.
 
 # Note under the Apps card.
 store-upd-steam-restarts = Steam, çalışan oyun kalmayınca yeniden başlar.
-

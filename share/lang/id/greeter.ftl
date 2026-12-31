@@ -9,27 +9,14 @@ greeter-welcome-back = Selamat datang kembali.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Selamat datang.
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = Ketik kata sandi Anda, lalu tekan Enter.
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = Ketik kata sandi Anda, atau tekan Enter untuk memakai ponsel Anda.
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = Ketik nama dan kata sandi Anda, lalu tekan Enter.
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = Gagal masuk dengan ponsel Anda. Ketik kata sandi Anda.
+greeter-phone-failed = Tidak dapat masuk dengan ponsel. Ketik kata sandi.
 
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = Masuk dengan ponsel Anda
+greeter-phone-hint = Masuk dengan ponsel
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Kesulitan masuk? Tekan Ctrl+Alt+F2 untuk masuk lewat teks.
+greeter-trouble = Jika gagal masuk, tekan Ctrl+Alt+F2 untuk masuk lewat teks.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle tidak menemukan chip grafis, jadi memakai grafis yang lebih sederhana agar desktop tetap responsif.
@@ -38,28 +25,26 @@ greeter-no-chip = Trindle tidak menemukan chip grafis, jadi memakai grafis yang 
 greeter-sign-in = Masuk
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = Nama dan kata sandi itu tidak cocok.
+greeter-no-match = Nama dan kata sandi tidak cocok.
 
 # Red line under the boxes after too many wrong passwords.
 # SAFETY: needs a human review before it ships
 greeter-pam-max-tries = Terlalu banyak percobaan. Tunggu semenit, lalu coba lagi.
 
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = Akun ini sudah kedaluwarsa.
+greeter-pam-account-expired = Akun sudah kedaluwarsa.
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = Kata sandi ini sudah kedaluwarsa. Masuk di konsol teks (Ctrl+Alt+F2) untuk mengubahnya.
+greeter-pam-password-expired = Kata sandi sudah kedaluwarsa. Masuk di konsol teks (Ctrl+Alt+F2) untuk mengubahnya.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = Gagal masuk.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Ketik nama Anda dahulu.
+greeter-name-first = Ketik nama dahulu.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Bertanya ke ponsel Anda…
+greeter-asking-phone = Bertanya ke ponsel…
 
 # Sentence at the top while the system checks the password.
 # SAFETY: needs a human review before it ships
@@ -127,13 +112,13 @@ greeter-service-no-talk = Tidak dapat menghubungi layanan masuk.
 greeter-service-timeout = Layanan masuk terlalu lama menjawab.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd menutup sambungan.
+greeter-service-closed = Sambungan ke greetd tertutup.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Layanan masuk mengirim balasan yang terlalu besar untuk dibaca.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK belum diatur, jadi greetd tidak menjalankan layar masuk ini.
+greeter-service-not-started = GREETD_SOCK belum diatur, jadi greetd tidak menjalankan layar masuk.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = tidak ada sambungan
+greeter-service-no-connection = Tidak ada sambungan

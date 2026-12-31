@@ -1,4 +1,4 @@
-//! Drives as a Toolkit app: its messages, its drawing and its keys.
+//! Drives as a Toolkit app.
 
 use crate::toolkit::input::{Input, Keysym};
 use crate::toolkit::ui::App;
@@ -7,6 +7,7 @@ use crate::toolkit::{popup, t};
 use super::{Do, Drives, Msg, help, plan, spot};
 use super::steps::Said;
 use super::steps::STANDING_TRIES;
+use super::actions::ROOM_ROW;
 
 impl Drives {
     pub(super) fn handle(&mut self, d: Do) {
@@ -14,6 +15,9 @@ impl Drives {
             Do::Objects(o) => self.got(o),
             Do::Cap { kind, method, yes } => self.cap(&kind, method, yes),
             Do::Done { drive, row, res, standing } => {
+                if row.ends_with(ROOM_ROW) {
+                    super::job::log_step(&format!("make room: ended, {}", if res.is_ok() { "made" } else { "not made" }));
+                }
                 if let Some(files) = self.swapped.remove(&spot(&drive, &row)) {
                     return self.swap_back(drive, row, files, res, standing);
                 }
@@ -21,7 +25,6 @@ impl Drives {
                 match (res, standing) {
                     (Ok(w), false) => self.say(&drive, &row, w, true),
                     (Err(e), false) => self.say(&drive, &row, e, false),
-
                     (Ok(said), true) | (Err(said), true) => {
                         self.say(&drive, &row, plan::standing_words(&said), false);
                         self.keep_taking_back(drive, row, said, STANDING_TRIES);
@@ -48,7 +51,9 @@ impl Drives {
             Do::Gone => self.missing = Some((t!("disks-missing-service"), "udisks2")),
             Do::Disarm(n) => {
                 if n == self.arms {
-                    self.armed = None;
+                    if let Some(key) = self.armed.take() {
+                        super::job::log_step(&format!("{} not pressed again in time, disarmed", super::job::arm_kind(&key)));
+                    }
                 }
             }
             Do::Redraw => self.said.retain(Said::fresh),

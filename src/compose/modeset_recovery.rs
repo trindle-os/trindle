@@ -11,6 +11,35 @@ const STEPS: [Duration; 4] = [
 
 pub const CAP: Duration = Duration::from_secs(15);
 
+pub const SETUPS_PER_MODE: u32 = 2;
+
+pub const MODE_STEPS: u32 = 4;
+
+pub const FORGET_AFTER: Duration = Duration::from_secs(300);
+
+#[derive(Debug, Default)]
+pub struct StepDown {
+    setups: u32,
+    steps: u32,
+    last: Option<Instant>,
+}
+
+impl StepDown {
+    pub fn setup(&mut self, now: Instant) -> bool {
+        if self.last.is_some_and(|at| now.duration_since(at) > FORGET_AFTER) {
+            self.setups = 0;
+        }
+        self.last = Some(now);
+        self.setups = self.setups.saturating_add(1);
+        let down = self.setups >= SETUPS_PER_MODE && self.steps < MODE_STEPS;
+        if down {
+            self.setups = 0;
+            self.steps += 1;
+        }
+        down
+    }
+}
+
 const LINE_AT_CAP_EVERY: u32 = 20;
 
 pub fn wait_after(attempt: u32) -> Duration {
@@ -19,9 +48,7 @@ pub fn wait_after(attempt: u32) -> Duration {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Decision {
-
     Wait(Duration),
-
     SetUp { attempt: u32, say: bool, slow: bool },
 }
 
@@ -32,7 +59,6 @@ pub struct Backoff {
 }
 
 impl Backoff {
-
     pub fn refused(&mut self, now: Instant) -> Decision {
         if let Some(at) = self.next_at {
             if now < at {
@@ -62,9 +88,7 @@ impl Backoff {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Retaken {
-
     AsWas,
-
     StartedOver,
 }
 
@@ -108,7 +132,7 @@ mod tests {
     }
 
     fn run(card: &mut FakeCard, seconds: u64) -> (Vec<Duration>, Option<Duration>, Backoff) {
-        let start = Instant::now();
+        let start = crate::rig::origin();
         let mut backoff = Backoff::default();
         let mut setups = Vec::new();
         let frame = Duration::from_millis(66);
@@ -167,7 +191,6 @@ mod tests {
         let (setups, ended, _) = run(&mut card, 120);
         assert!(ended.is_none());
         let gaps: Vec<Duration> = setups.windows(2).map(|w| w[1] - w[0]).collect();
-
         let slack = Duration::from_millis(70);
         for (i, gap) in gaps.iter().enumerate() {
             let want = wait_after(i as u32 + 1);
@@ -177,7 +200,6 @@ mod tests {
         assert!(*gaps.last().unwrap() >= CAP, "the last gaps are at the cap");
         assert_eq!(wait_after(1), Duration::from_millis(250));
         assert_eq!(wait_after(50), CAP);
-
         assert!(setups.len() < 20, "{} set-ups", setups.len());
         assert!(card.commits < 40, "{} commits", card.commits);
         assert!(setups.len() > 8, "it keeps trying at the cap");
@@ -186,7 +208,7 @@ mod tests {
     #[test]
     fn it_says_so_at_the_cap_and_then_now_and_then() {
         let mut b = Backoff::default();
-        let mut t = Instant::now();
+        let mut t = crate::rig::origin();
         let mut said = Vec::new();
         for _ in 0..80 {
             match b.refused(t) {
@@ -206,9 +228,34 @@ mod tests {
     }
 
     #[test]
+    fn refusals_between_good_frames_still_lead_to_smaller_modes_a_limited_number_of_times() {
+        let mut down = StepDown::default();
+        let mut t = crate::rig::origin();
+        let mut asked = Vec::new();
+        for n in 1..=40 {
+            if down.setup(t) {
+                asked.push(n);
+            }
+            t += Duration::from_secs(20);
+        }
+        let want: Vec<u32> = (1..=MODE_STEPS).map(|n| n * SETUPS_PER_MODE).collect();
+        assert_eq!(asked, want, "a smaller mode every few set-ups, then no more");
+    }
+
+    #[test]
+    fn a_screen_that_was_fine_for_a_long_time_is_not_shrunk_by_one_odd_refusal() {
+        let mut down = StepDown::default();
+        let mut t = crate::rig::origin();
+        for _ in 0..10 {
+            assert!(!down.setup(t), "one refusal every ten minutes is not a short card");
+            t += FORGET_AFTER + Duration::from_secs(1);
+        }
+    }
+
+    #[test]
     fn a_wait_names_how_long_is_left() {
         let mut b = Backoff::default();
-        let t = Instant::now();
+        let t = crate::rig::origin();
         assert!(matches!(b.refused(t), Decision::SetUp { attempt: 1, .. }));
         assert_eq!(b.refused(t + Duration::from_millis(100)), Decision::Wait(Duration::from_millis(150)));
         assert!(matches!(b.refused(t + Duration::from_millis(250)), Decision::SetUp { attempt: 2, .. }));
@@ -216,7 +263,6 @@ mod tests {
 
     #[test]
     fn resume_and_recovery_share_one_function() {
-
         let mut card = FakeCard::new(None);
         assert_eq!(retake(true, |f| card.activate(f)), Ok(Retaken::AsWas));
         assert_eq!((card.gentle_calls, card.full_setups), (1, 0));
@@ -227,11 +273,9 @@ mod tests {
         });
         assert_eq!(r, Ok(Retaken::StartedOver));
         assert_eq!(calls, vec![false, true]);
-
         let mut card = FakeCard::new(None);
         assert_eq!(retake(false, |f| card.activate(f)), Ok(Retaken::StartedOver));
         assert_eq!((card.gentle_calls, card.full_setups), (0, 1));
-
         let r: Result<Retaken, &str> = retake(false, |_| Err("no"));
         assert_eq!(r, Err("no"));
     }

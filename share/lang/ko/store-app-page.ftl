@@ -5,9 +5,9 @@
 ## The page of one app (src/store/app_page.rs)
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 # Under the app's name when only the maker is known.
-store-app-line-by = 만든 곳: { $by }.
+store-app-line-by = 만든 곳: { $by }
 # Under the app's name: its one line, then who made it.
 store-app-line-both = { $said }, 만든 곳: { $by }
 # The state beside the dot while the app is being taken off.
@@ -41,7 +41,7 @@ store-app-busy-installing = 설치하는 중
 # Tip and spoken name of the round button that gives up a download.
 store-app-stop = 중지
 # Tip and spoken name of the round button that takes the app off.
-store-app-remove = 삭제
+store-app-remove = 제거
 # Round button beside Update or Release that opens the app.
 store-app-open-round = 열기
 # Main button that releases an app whose updates are held back.
@@ -55,9 +55,9 @@ store-app-install = 설치
 # Button that opens the app's website.
 store-app-website = 웹사이트
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = 이 앱에는 사진이 없어요.
+store-app-no-pictures = 사진 없음
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle이 이 사진을 가져오지 못했어요.
+store-app-picture-missed = Trindle이 사진을 가져오지 못했어요.
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = 사진을 가져오는 중…
 # In the picture frame when the computer has no internet.
@@ -93,28 +93,32 @@ store-app-rating-from = { $stars }  { $n ->
        *[other] 평가 { $count }개
     }
 # Under the stars when nobody has rated the app.
-store-app-rating-none = 아직 평가가 없어요.
+store-app-rating-none = 아직 평가 없음
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = 보여 줄 평가가 없어요.
+store-app-rating-none-offline = 표시할 평가 없음
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = 평가를 찾는 중…
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = GNOME의 오픈 리뷰 서비스에서 가져왔어요.
+store-app-rating-source = 출처: GNOME 오픈 리뷰 서비스
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = 이 컴퓨터는 인터넷에 연결되어 있지 않아요.
+store-app-rating-offline = 컴퓨터가 인터넷에 연결되어 있지 않아요
 # Name of the Rating card.
 store-app-rating = 평가
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = 이 앱에는 설명이 없어요.
+store-app-no-description = 설명 없음
 # Name of the About card.
 store-app-about = 소개
 # Heading of a review that has no title.
 store-app-review-no-title = 제목 없음
 # Under What people say when nobody has written.
-store-app-people-none = 아직 이 앱에 대한 글이 없어요.
+store-app-people-none = 아직 리뷰 없음
 # Under What people say when there is no internet.
 store-app-people-offline = 리뷰를 읽으려면 인터넷에 연결하세요.
 # Under What people say while reviews are being fetched.
 store-app-people-looking = 리뷰를 불러오는 중…
 # Name of the card of reviews.
 store-app-people = 리뷰
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }

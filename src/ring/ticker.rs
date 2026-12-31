@@ -8,13 +8,11 @@ use crate::toolkit::event::{Flow, Loop};
 
 #[derive(Default)]
 pub struct Ticker {
-
     run: Rc<Cell<u32>>,
     made: Cell<u32>,
 }
 
 impl Ticker {
-
     fn begin(&self) -> Option<u32> {
         if self.run.get() != 0 {
             return None;
@@ -40,7 +38,6 @@ impl Ticker {
 pub struct Burst(Rc<Cell<bool>>);
 
 impl Burst {
-
     fn arm(&self) -> bool {
         !self.0.replace(true)
     }

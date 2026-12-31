@@ -8,10 +8,10 @@ settings-display-title = Tela
 settings-display-keywords = tela monitor resolução tamanho escala zoom maior menor girar rotação atualização luz noturna quente luz azul noite olhos
 
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = As mudanças valem na hora. Se a tela ficar estranha, não faça nada. Ela volta sozinha após 15 segundos, a menos que você pressione Manter. A luz noturna deixa a tela mais quente à noite.
+settings-display-help = As mudanças valem na hora. Se a tela ficar estranha, não faça nada: ela volta após 15 segundos, a menos que Manter seja pressionado.
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-settings-display-foot-keep = Manter esta disposição?
+settings-display-foot-keep = Manter a disposição?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = Verificando as telas…
@@ -103,19 +103,16 @@ settings-display-size = Tamanho
 settings-display-rotation = Rotação
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = Usar esta tela
+settings-display-use = Usar tela
 
 # Small words under that line for the only display in use.
-settings-display-use-only = Você não pode desligar a única tela em uso.
-
-# Words behind the i of a display's card.
-settings-display-card-about = As mudanças valem na hora. Se a tela ficar estranha, não faça nada. Ela volta sozinha após 15 segundos, a menos que você pressione Manter. A resolução recomendada é a que a tela foi feita para usar. O tamanho padrão é o que o Trindle escolheu para esta tela.
+settings-display-use-only = A única tela em uso não pode ser desligada.
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = Posição de { $display }
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = Posicione-a
+settings-display-place-it = Posição
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display } em relação a { $other }
@@ -123,43 +120,33 @@ settings-display-relative = { $display } em relação a { $other }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = Disposição
 
-# Words behind the i of that card.
-settings-display-arrangement-about = Defina onde as telas ficam umas ao lado das outras, para o ponteiro poder passar pela borda que elas dividem.
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = Você precisa de duas telas para colocar uma ao lado da outra.
+settings-display-arrangement-waits = Posicionar telas exige duas telas.
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = Não foi possível mudar isso.
+settings-display-refused = Não foi possível mudar as telas. Tente de novo.
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
-        [one] As telas mudaram. Elas voltam em { $seconds } segundo, a menos que você pressione Manter.
-        [many] As telas mudaram. Elas voltam em { $seconds } segundos, a menos que você pressione Manter.
-       *[other] As telas mudaram. Elas voltam em { $seconds } segundos, a menos que você pressione Manter.
+        [one] As telas mudaram. Elas voltam em { $seconds } segundo, a menos que Manter seja pressionado.
+       *[other] As telas mudaram. Elas voltam em { $seconds } segundos, a menos que Manter seja pressionado.
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = Não foi possível desfazer a mudança. { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = A disposição está em uso agora, mas o Trindle não conseguiu salvá-la para o próximo login.
+settings-display-not-kept = A disposição está em uso, mas não foi possível salvá-la para o próximo login. Tente de novo.
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = Nada foi mudado
 
 # Small words under that line.
-settings-display-refused-change = Não foi possível fazer essa mudança.
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = As mudanças valem na hora
+settings-display-refused-change = Não foi possível mudar as telas. Tente de novo.
 
 # Title of the night light card.
 settings-display-night-title = Luz noturna
-
-# Words behind the i of that card.
-settings-display-night-about = A tela fica mais quente à noite, o que cansa menos os olhos. Ela segue o pôr e o nascer do sol, calculados pelo seu fuso horário, ou os horários que você definir. Se o Trindle não conseguir saber onde você está pelo fuso horário, ele usa os horários que você definiu.
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = Luz noturna
@@ -177,7 +164,7 @@ settings-display-when-sun = Do pôr ao nascer do sol
 settings-display-when-times = Horários definidos
 
 # Heading of the When line, and name of its list.
-settings-display-when = Quando
+settings-display-when = Horário
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = De
@@ -215,7 +202,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = Nenhuma tela
 
 # Name of the large picture of the displays.
-settings-display-your-displays = Suas telas
+settings-display-your-displays = Telas
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = O Trindle não encontrou nenhuma tela.
@@ -230,13 +217,37 @@ settings-display-none-heading = Nenhuma tela encontrada
 settings-display-graphics-title = Gráficos
 
 # Words behind the i of that card.
-settings-display-graphics-about = Este computador tem uma placa de vídeo NVIDIA que usa o driver aberto. Ela funciona, mas uma placa de 2022 em diante vai parecer lenta, porque o driver aberto não consegue aumentar a velocidade da placa. Você pode instalar o driver próprio da NVIDIA no lugar.
+settings-display-graphics-about = A placa de vídeo NVIDIA usa o driver aberto. Ela funciona, mas uma placa de cerca de 2022 em diante parece lenta, porque o driver aberto não consegue aumentar a velocidade da placa. O driver próprio da NVIDIA pode ser instalado no lugar.
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = Placa NVIDIA com o driver aberto
-
-# Small words under that line.
-settings-display-nvidia-about = Placas de 2022 em diante podem ficar lentas.
+settings-display-nvidia = Driver aberto da NVIDIA
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = O que fazer a respeito
+settings-display-nvidia-help = Ajuda com o driver
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = Igual nas duas
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = Tela principal
+
+# Name of the list of screens apps open on.
+settings-display-main = Tela dos aplicativos
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = Tela com o ponteiro
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = Toque e caneta
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = Automático
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = Rotação automática
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = Teclas de brilho
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = Telas externas

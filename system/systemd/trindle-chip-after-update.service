@@ -1,0 +1,29 @@
+# Once, after an update the package's own install step saw, when apt and dpkg have finished.
+[Unit]
+Description=Trindle's security chip after an update
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/trindle/bin/trindle-unlock --chip-after-apt
+TimeoutStartSec=70min
+ProtectSystem=strict
+ReadWritePaths=/run -/swap
+PrivateNetwork=yes
+PrivateTmp=yes
+ProtectHome=yes
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+CapabilityBoundingSet=~CAP_SYS_MODULE
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectHostname=yes
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+ProtectProc=invisible

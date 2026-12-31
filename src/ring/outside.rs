@@ -1,9 +1,4 @@
-//! The two notices about ordinary programs outside a box: one reached the
-//! network, one has the person's files open. Looked for every few seconds
-//! on a thread of its own (`common::outside`); said once for each program
-//! per login, even when the ring restarts after an update (the list of what
-//! was said lives in the login's own runtime folder), and never again once
-//! the person pressed Allow. It tells; it stops nothing.
+//! The two notices about ordinary programs outside a box.
 
 use std::fmt::Write as _;
 use std::cell::RefCell;
@@ -20,9 +15,7 @@ use crate::toolkit::t;
 
 const LOOK: Duration = Duration::from_secs(5);
 const FIRST: Duration = Duration::from_secs(10);
-
 const NAMED: usize = 3;
-
 const PREFIX: &str = "outside:";
 
 struct Batch {
@@ -94,7 +87,6 @@ fn said_in(path: &Path) -> HashSet<(Kind, String)> {
 }
 
 fn keep_said(path: &Path, said: &HashSet<(Kind, String)>) {
-
     let text: String = said.iter().filter(|(_, key)| !key.contains(['\t', '\n']))
         .fold(String::new(), |mut s, (k, key)| { let _ = writeln!(s, "{}\t{key}", k.word()); s });
     let _ = crate::common::files::write_text(path, &text);
@@ -108,7 +100,7 @@ fn shown(seen: &Seen, launchers: &[crate::common::apps::Entry]) -> String {
 }
 
 pub fn body(names: &[String]) -> String {
-    let shown = names.iter().take(NAMED).cloned().collect::<Vec<_>>().join(", ");
+    let shown = crate::common::words_list::names(&names[..names.len().min(NAMED)]);
     t!("ring-outside-body", names = shown, more = names.len().saturating_sub(NAMED) as i64)
 }
 
@@ -159,6 +151,57 @@ mod tests {
         assert_eq!(said_in(&path), said);
         let _ = std::fs::remove_file(&path);
         assert!(said_in(&path).is_empty());
+    }
+
+    fn words_of(file: &str, prefix: &str) -> Vec<(String, String)> {
+        let mut found: Vec<(String, String)> = Vec::new();
+        let mut keep = false;
+        for line in file.lines() {
+            if let Some((name, rest)) = line.split_once(" =").filter(|(n, _)| !n.starts_with([' ', '#']) && !n.is_empty()) {
+                keep = name.starts_with(prefix);
+                if keep {
+                    found.push((name.to_string(), rest.to_string()));
+                }
+            } else if keep && line.starts_with(' ') {
+                if let Some(last) = found.last_mut() {
+                    last.1.push(' ');
+                    last.1.push_str(line.trim());
+                }
+            } else {
+                keep = false;
+            }
+        }
+        found
+    }
+
+    fn outside_words() -> Vec<(String, String)> {
+        let mut all = words_of(include_str!("../../share/lang/en/ring-notices.ftl"), "ring-outside-");
+        all.extend(words_of(include_str!("../../share/lang/en/settings-permissions.ftl"), "settings-outside-"));
+        all
+    }
+
+    #[test]
+    fn the_outside_notice_never_claims_to_protect_the_home_folder() {
+        let all = outside_words();
+        assert!(all.len() >= 9, "the notice's words were found: {all:?}");
+        for (name, words) in &all {
+            let low = words.to_lowercase();
+            for claim in ["protect", "safe", "secure", "shield", "guard", "block", "prevent", "keeps your files", "home folder"] {
+                assert!(!low.contains(claim), "{name} says {claim}: {words}");
+            }
+        }
+        let about = all.iter().find(|(n, _)| n == "settings-outside-about").unwrap();
+        assert!(about.1.contains("can't stop such programs"), "the card says plainly it is a notice, not a wall");
+    }
+
+    #[test]
+    fn the_outside_notice_never_says_all_programs_or_nothing_else() {
+        for (name, words) in outside_words() {
+            let low = words.to_lowercase();
+            for claim in ["all programs", "all your programs", "every program", "nothing else", "nothing more", "everything", "any program"] {
+                assert!(!low.contains(claim), "{name} says {claim}: {words}");
+            }
+        }
     }
 
     #[test]

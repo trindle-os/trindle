@@ -1,18 +1,23 @@
-//! The fence for AI programs: they run in a room of their own without the person's files.
+//! The fence for AI programs.
 
 use crate::toolkit::t;
 use std::ffi::OsString;
+use std::os::fd::{AsRawFd, OwnedFd, RawFd};
 use std::path::{Path, PathBuf};
 
+use zeroize::Zeroizing;
+
+use super::boxed::opened::{bind_words, held};
+use super::fence_guard::StandIns;
+
 use crate::common::files::{data_home, home};
+use crate::common::system_programs::BWRAP;
 
 pub const DEFAULT_PROGRAMS: &[&str] = &["claude", "codex", "cursor-agent", "gemini", "aider", "opencode", "goose", "amp"];
 
 pub const INSIDE: &str = "trindle-fence-inside";
 pub const STAND_INS: &[&str] = &["ssh", "sudo", "pkexec", "doas", "su", SHARE_ASK];
-
 pub const SHARE_ASK: &str = "trindle-share";
-
 pub const TRINDLE_AT: &str = "/tmp/.trindle";
 pub const BROKER_ENV: &str = "TRINDLE_FENCE_BROKER";
 pub const PROXY_ENV: &str = "TRINDLE_FENCE_PROXY";
@@ -20,7 +25,6 @@ pub const PROXY_ENV: &str = "TRINDLE_FENCE_PROXY";
 const ALWAYS_PRIVATE: &[&str] = &["snap", "Mail", "mail", "Thunderbird", "Passwords", "Keys"];
 
 const HIDDEN_DIRS: &[&str] = &["/media", "/mnt", "/var/mail", "/var/spool/mail", "/var/lib/docker"];
-
 const RUN_KEPT: &[&str] = &["/run/systemd/resolve/stub-resolv.conf", "/run/systemd/resolve/resolv.conf", "/run/NetworkManager/resolv.conf",
                             "/run/resolvconf/resolv.conf"];
 
@@ -41,7 +45,6 @@ fn lines(path: &Path) -> Vec<String> {
 }
 
 fn not_saved(e: std::io::Error) -> &'static str {
-
     crate::common::damaged::said(&e).map_or_else(|| t!("store-fence-not-saved"), |said| Box::leak(said.into_boxed_str()))
 }
 
@@ -49,7 +52,6 @@ fn write(path: &Path, lines: &[String]) -> std::io::Result<()> {
     if let Some(d) = path.parent() {
         std::fs::create_dir_all(d)?;
     }
-
     crate::common::damaged::may_write(path, t!("common-unreadable-name-fence"))?;
     crate::common::files::write_text(path, &if lines.is_empty() { String::new() } else { lines.join("\n") + "\n" })
 }
@@ -191,7 +193,6 @@ fn read_shares(file: &Path, home: &Path) -> Vec<Share> {
             Some(p) => (true, p),
             None => (false, l.as_str()),
         };
-
         if let Ok(real) = shareable(Path::new(p), home) {
             if real == Path::new(p) && !out.iter().any(|s| s.path == real) {
                 out.push(Share { path: real, read_only });
@@ -345,7 +346,7 @@ pub fn secret_name(name: &str) -> bool {
 
 pub fn clean_env(host: &[(String, String)]) -> Vec<(String, String)> {
     host.iter()
-        .filter(|(k, v)| (SAFE_NAMES.contains(&k.as_str()) || k.starts_with("LC_")) && !secret_name(k) && !v.contains('\0') && !k.contains('='))
+        .filter(|(k, v)| (SAFE_NAMES.contains(&k.as_str()) || (k.starts_with("LC_") && !secret_name(k))) && !v.contains('\0') && !k.contains('='))
         .cloned()
         .collect()
 }
@@ -360,51 +361,67 @@ fn env_name_ok(k: &str) -> bool {
         && !k.starts_with(|c: char| c.is_ascii_digit()) && !reserved(k)
 }
 
-pub fn typed_env(root: &Path) -> Vec<(String, String)> {
-    lines(&root.join("env")).into_iter().filter_map(|l| {
+pub type Typed = (String, Zeroizing<String>);
+
+const MOST_TYPED: u64 = 64 * 1024;
+
+pub fn typed_env(root: &Path) -> Vec<Typed> {
+    use std::io::Read;
+    let mut bytes = Zeroizing::new(Vec::with_capacity(MOST_TYPED as usize + 1));
+    let read = std::fs::File::open(root.join("env")).and_then(|f| f.take(MOST_TYPED + 1).read_to_end(&mut bytes));
+    if read.is_err() || bytes.len() as u64 > MOST_TYPED {
+        return Vec::new();
+    }
+    let Ok(text) = std::str::from_utf8(&bytes) else { return Vec::new() };
+    text.lines().map(str::trim).filter_map(|l| {
         let (k, v) = l.split_once('=')?;
-        env_name_ok(k).then(|| (k.to_string(), v.to_string()))
+        env_name_ok(k).then(|| (k.to_string(), Zeroizing::new(v.to_string())))
     }).collect()
 }
 
-pub fn set_typed_env(root: &Path, text: &str) -> Result<(), &'static str> {
-    let mut keep = Vec::new();
+pub fn parse_typed(text: &str) -> Result<Vec<Typed>, &'static str> {
+    let mut all = Vec::new();
     for l in text.lines().map(str::trim).filter(|l| !l.is_empty()) {
-        let Some((k, _)) = l.split_once('=') else { return Err(t!("store-fence-bad-env")) };
+        let Some((k, v)) = l.split_once('=') else { return Err(t!("store-fence-bad-env")) };
         if !env_name_ok(k) {
             return Err(t!("store-fence-bad-env-capitals"));
         }
-        keep.push(l.to_string());
+        all.push((k.to_string(), Zeroizing::new(v.to_string())));
     }
+    Ok(all)
+}
 
-    let text = if keep.is_empty() { String::new() } else { keep.join("\n") + "\n" };
+pub fn set_typed_env(root: &Path, typed: &[Typed]) -> Result<(), &'static str> {
+    if typed.iter().any(|(k, v)| !env_name_ok(k) || v.contains('\n')) {
+        return Err(t!("store-fence-bad-env-capitals"));
+    }
+    let mut text = Zeroizing::new(String::with_capacity(typed.iter().map(|(k, v)| k.len() + v.len() + 2).sum()));
+    for (k, v) in typed {
+        text.push_str(k);
+        text.push('=');
+        text.push_str(v);
+        text.push('\n');
+    }
     std::fs::create_dir_all(root).map_err(|_| t!("store-fence-not-saved"))?;
     crate::common::files::write_whole_private(&root.join("env"), text.as_bytes()).map_err(|_| t!("store-fence-not-saved"))?;
     Ok(())
 }
 
 pub struct Fence {
-
     pub home: PathBuf,
     pub private: PathBuf,
-    pub shared: Vec<Share>,
-
+    pub shared: Vec<(Share, RawFd)>,
+    pub guarded: Vec<(PathBuf, RawFd, bool)>,
     pub trindle: PathBuf,
     pub broker: Option<PathBuf>,
-
-    pub program: Option<PathBuf>,
+    pub program: Option<(PathBuf, RawFd)>,
     pub cwd: PathBuf,
     pub env: Vec<(String, String)>,
     pub seccomp: i32,
-
     pub secrets: Option<i32>,
-
     pub hide_dirs: Vec<PathBuf>,
-
     pub run_kept: Vec<PathBuf>,
-
     pub no_network: bool,
-
     pub proxy: Option<PathBuf>,
     pub extra: Vec<String>,
 }
@@ -436,13 +453,10 @@ pub fn walls(f: &Fence, command: &[String]) -> Vec<String> {
         add(&["--tmpfs", "/home"]);
     }
     add(&["--bind", &f.private.to_string_lossy(), &home]);
-    for s in &f.shared {
-        let p = s.path.to_string_lossy();
-        add(&[if s.read_only { "--ro-bind" } else { "--bind" }, &p, &p]);
-    }
-    if let Some(p) = &f.program {
-        let p = p.to_string_lossy();
-        add(&["--ro-bind", &p, &p]);
+    let shares = f.shared.iter().map(|(s, fd)| bind_words(*fd, &s.path, s.read_only));
+    let guarded = f.guarded.iter().map(|(p, fd, read_only)| bind_words(*fd, p, *read_only));
+    for w in shares.chain(guarded).chain(f.program.iter().map(|(p, fd)| bind_words(*fd, p, true))) {
+        add(&[&w[0], &w[1], &w[2]]);
     }
     let t = TRINDLE_AT;
     add(&["--dir", t, "--dir", &format!("{t}/bin"), "--ro-bind", &f.trindle.to_string_lossy(), &format!("{t}/{INSIDE}")]);
@@ -480,7 +494,6 @@ pub fn env_for(host: &[(String, String)], home: &Path, wrappers: &Path) -> Vec<(
     let p = format!("{TRINDLE_AT}/bin:{}/.local/bin:{}", home.display(), if kept.is_empty() { "/usr/local/bin:/usr/bin:/bin".to_string() } else { kept.join(":") });
     env.push(("PATH".into(), p));
     env.push(("HOME".into(), home.to_string_lossy().into_owned()));
-
     env.push(("npm_config_prefix".into(), format!("{}/.local", home.display())));
     env.push(("PYTHONUSERBASE".into(), format!("{}/.local", home.display())));
     env.push(("PIP_USER".into(), "1".into()));
@@ -496,9 +509,8 @@ fn landlock_version() -> i64 {
 pub fn scope_abstract_sockets() -> Result<(), String> {
     let v = landlock_version();
     if v < 6 {
-        return Err("this computer's kernel is too old to keep programs off its abstract sockets (needs Linux 6.12)".into());
+        return Err(t!("store-fence-kernel-old").to_string());
     }
-
     let attr: [u64; 3] = [0, 0, 1];
     // SAFETY: attr is a valid landlock_ruleset_attr of 24 bytes.
     let fd = unsafe { libc::syscall(444, attr.as_ptr(), std::mem::size_of_val(&attr), 0u32) };
@@ -583,7 +595,6 @@ fn memfd_of(bytes: &[u8]) -> Option<std::os::fd::OwnedFd> {
 }
 
 fn keep_open(fd: &impl std::os::fd::AsFd) {
-    use std::os::fd::AsRawFd;
     let raw = fd.as_fd().as_raw_fd();
     // SAFETY: only the close-on-exec flag changes.
     unsafe {
@@ -594,13 +605,12 @@ fn keep_open(fd: &impl std::os::fd::AsFd) {
     }
 }
 
-pub fn secret_args(typed: &[(String, String)]) -> Vec<u8> {
-    let mut out = Vec::new();
-    for (k, v) in typed {
-        for part in ["--setenv", k, v] {
-            out.extend_from_slice(part.as_bytes());
-            out.push(0);
-        }
+pub fn secret_args(typed: &[Typed]) -> Zeroizing<Vec<u8>> {
+    let parts = typed.iter().flat_map(|(k, v)| ["--setenv", k.as_str(), v.as_str()]);
+    let mut out = Zeroizing::new(Vec::with_capacity(parts.clone().map(|p| p.len() + 1).sum()));
+    for part in parts {
+        out.extend_from_slice(part.as_bytes());
+        out.push(0);
     }
     out
 }
@@ -611,17 +621,13 @@ pub struct Start<'a> {
     pub host_env: Vec<(String, String)>,
     pub cwd: PathBuf,
     pub trindle: PathBuf,
-
     pub command: Vec<String>,
     pub program: Option<PathBuf>,
     pub approver: Option<super::fence_broker::Approver>,
     pub extra_env: Vec<(String, String)>,
-
     pub name: Option<String>,
-
     #[cfg(test)]
     pub run_dir: Option<PathBuf>,
-
     #[cfg(test)]
     pub net_test: Option<(super::fence_net::Resolver, bool, u16)>,
 }
@@ -648,18 +654,27 @@ pub fn run(s: &Start) -> i32 {
         eprintln!("{}", t!("store-fence-start-home", path = private.display().to_string(), why = e.to_string()));
         return 1;
     }
-    let first = !s.root.join("seen").exists();
-    let _ = crate::common::files::write_whole(&s.root.join("seen"), b"");
-    if first {
-        eprintln!("{}", t!("store-fence-signin"));
-    }
     let mut shared = shared(s.root, &s.home);
     for once in take_once(s.root, &s.home) {
         if !shared.iter().any(|x| x.path == once.path) {
             shared.push(once);
         }
     }
-    let (cwd, in_shared) = start_dir(&s.cwd, &shared, &s.home);
+    shared.sort_by(|a, b| a.path.cmp(&b.path));
+    let mut kept = Kept::default();
+    let (shared, left_out) = held_shares(shared, &mut kept);
+    for _ in 0..left_out {
+        eprintln!("{}", t!("store-fence-share-left-out"));
+    }
+    let folders: Vec<Share> = shared.iter().map(|(x, _)| x.clone()).collect();
+    let (stand_ins, guarded) = match guards(s, &folders, &mut kept) {
+        Ok(g) => g,
+        Err(e) => {
+            eprintln!("{}", t!("store-fence-start-home", path = s.root.display().to_string(), why = e.to_string()));
+            return 1;
+        }
+    };
+    let (cwd, in_shared) = start_dir(&s.cwd, &folders, &s.home);
     if !in_shared {
         eprintln!("{}", t!("store-fence-private"));
     }
@@ -678,7 +693,6 @@ pub fn run(s: &Start) -> i32 {
     let _ = std::fs::create_dir_all(&run_dir);
     let broker = super::fence_broker::start(&run_dir, s.root, &s.home, s.approver.clone());
     let mut env = env_for(&s.host_env, &s.home, &wrappers(s.root));
-
     let limit = net_limit(s.root);
     let proxy = match &limit {
         Some(hosts) => match start_proxy(s, hosts, &run_dir, &mut env) {
@@ -689,16 +703,17 @@ pub fn run(s: &Start) -> i32 {
     };
     env.extend(s.extra_env.iter().cloned());
     let (hide_dirs, run_kept) = hidden_here(|p| std::fs::symlink_metadata(p).is_ok_and(|m| !m.file_type().is_symlink()));
-    let program = s.program.as_ref().filter(|p| p.starts_with(&s.home)).cloned();
+    let program = s.program.as_ref().filter(|p| p.starts_with(&s.home)).and_then(|p| kept.hold(p, std::fs::Metadata::is_file).map(|fd| (p.clone(), fd)));
+    let extra = own_settings_args(s, &mut kept);
     let fence = Fence {
-        home: s.home.clone(), private, shared, trindle: s.trindle.clone(), broker, program, cwd, env,
-        seccomp: std::os::fd::AsRawFd::as_raw_fd(&seccomp), secrets: secrets.as_ref().map(std::os::fd::AsRawFd::as_raw_fd),
-        hide_dirs, run_kept, no_network: limit.is_some(), proxy, extra: own_settings_args(s),
+        home: s.home.clone(), private, shared, guarded, trindle: s.trindle.clone(), broker, program, cwd, env,
+        seccomp: seccomp.as_raw_fd(), secrets: secrets.as_ref().map(AsRawFd::as_raw_fd),
+        hide_dirs, run_kept, no_network: limit.is_some(), proxy, extra,
     };
     let args: Vec<OsString> = walls(&fence, &s.command).into_iter().map(OsString::from).collect();
-    let status = std::process::Command::new("bwrap").args(args).status();
+    let status = std::process::Command::new(BWRAP).args(args).status();
     let _ = std::fs::remove_dir_all(&run_dir);
-    drop((seccomp, secrets));
+    drop((seccomp, secrets, kept, stand_ins));
     exit_code(status)
 }
 
@@ -720,11 +735,40 @@ fn start_proxy(s: &Start, hosts: &[String], run_dir: &Path, env: &mut Vec<(Strin
     Some(socket)
 }
 
-fn own_settings_args(s: &Start) -> Vec<String> {
+#[derive(Default)]
+struct Kept(Vec<OwnedFd>);
+
+fn held_shares(shared: Vec<Share>, kept: &mut Kept) -> (Vec<(Share, RawFd)>, usize) {
+    let asked = shared.len();
+    let held: Vec<(Share, RawFd)> = shared.into_iter().filter_map(|x| kept.hold(&x.path, std::fs::Metadata::is_dir).map(|fd| (x, fd))).collect();
+    let left_out = asked - held.len();
+    (held, left_out)
+}
+
+fn guards(s: &Start, shares: &[Share], kept: &mut Kept) -> std::io::Result<(StandIns, Vec<(PathBuf, RawFd, bool)>)> {
+    let found = super::fence_guard::find(shares, &s.home);
+    let stand_ins = StandIns::make(s.root, &found)?;
+    let held = found.bound.into_iter().filter_map(|(p, read_only)| kept.hold(&p, |m| m.is_file() || m.is_dir()).map(|fd| (p, fd, read_only))).collect();
+    Ok((stand_ins, held))
+}
+
+impl Kept {
+    fn hold(&mut self, p: &Path, kind: fn(&std::fs::Metadata) -> bool) -> Option<RawFd> {
+        let fd = held(p, kind)?;
+        keep_open(&fd);
+        let raw = fd.as_raw_fd();
+        self.0.push(fd);
+        Some(raw)
+    }
+}
+
+fn own_settings_args(s: &Start, kept: &mut Kept) -> Vec<String> {
     let name = s.program.as_ref().and_then(|p| p.file_name()).map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let mut extra: Vec<String> = Vec::new();
     for p in own_settings_binds(s.root, &s.home, s.name.as_deref().unwrap_or(&name)) {
-        extra.extend(["--bind".to_string(), p.to_string_lossy().into_owned(), p.to_string_lossy().into_owned()]);
+        if let Some(fd) = kept.hold(&p, |m| m.is_file() || m.is_dir()) {
+            extra.extend(bind_words(fd, &p, false));
+        }
     }
     extra
 }
@@ -743,13 +787,19 @@ fn exit_code(status: std::io::Result<std::process::ExitStatus>) -> i32 {
 }
 
 pub fn share_main(path: &str) -> i32 {
-    match share(&root(), &home(), Path::new(path), false, true) {
-        Ok(_) => 0,
+    match share_asked(&root(), &home(), Path::new(path)) {
+        Ok(()) => 0,
         Err(why) => {
             eprintln!("{why}");
             1
         }
     }
+}
+
+pub(crate) fn share_asked(root: &Path, home: &Path, path: &Path) -> Result<(), String> {
+    let thing = crate::common::password_ask::shown_path(&path.to_string_lossy());
+    crate::common::password_ask::ask(crate::common::password_ask::Guard::AiShare, &thing)?;
+    share(root, home, path, false, true).map(|_| ()).map_err(String::from)
 }
 
 pub fn main_for(name: &str, args: &[String]) -> i32 {

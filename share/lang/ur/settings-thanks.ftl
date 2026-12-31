@@ -2,7 +2,7 @@
 # machine translated (Urdu), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = سب کی بنیاد میں
+settings-thanks-kind-underneath-it-all = بنیادیں
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = ڈیسک ٹاپ
@@ -74,7 +74,7 @@ settings-thanks-project-smithay = Trindle کے ونڈو سسٹم کے Rust بن�
 settings-thanks-project-alacritty = ٹرمینل، جو Rust میں لکھا گیا ہے
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = کمپیوٹر شروع کرتا ہے، آپ کو لاگ ان کراتا ہے اور اسے سلا دیتا ہے
+settings-thanks-project-systemd = کمپیوٹر شروع کرتا ہے، لوگوں کو لاگ ان کراتا ہے اور اسے سلا دیتا ہے
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = گرافکس چپ کو چلاتا ہے
@@ -145,15 +145,12 @@ settings-thanks-project-udisks = ڈرائیوز اور USB اسٹکس
 # What the project "CUPS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-cups = پرنٹنگ
 
-# SAFETY: needs a human review before it ships
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = نظام میں تبدیلی سے پہلے آپ کا پاس ورڈ مانگتا ہے
+settings-thanks-project-polkit = نظام میں تبدیلی سے پہلے پاس ورڈ مانگتا ہے
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = پرانے X11 پروگرام چلاتا ہے
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = ٹچ کے لیے اسکرین پر موجود کی بورڈ
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = اسنیپ شاٹس
@@ -164,8 +161,6 @@ settings-thanks-project-btrfs = ڈسک کی وہ ترتیب جو اسنیپ شا
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = فرم ویئر اپ ڈیٹس
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = دوسرے پروگراموں کو نیٹ ورک شیئرز اور فون استعمال کرنے دیتا ہے
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = وہ ڈرائیوز فارمیٹ اور چیک کرتا ہے جو Windows اور کیمرے پڑھ سکتے ہیں
@@ -180,7 +175,7 @@ settings-thanks-project-avahi = نیٹ ورک پر پرنٹر تلاش کرتا 
 settings-thanks-project-hplip = HP پرنٹرز اور اسکینرز
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = آواز سے کنٹرول، اسی کمپیوٹر پر
+settings-thanks-project-whisper-cpp = کمپیوٹر پر آواز سے کنٹرول
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = ٹائٹل بار اور شروع ہونے والی اسکرین پر حروف بناتا ہے، اور Trindle جو بھی حرف دکھاتا ہے اس کی شکل بناتا ہے
@@ -255,7 +250,7 @@ settings-thanks-included-voice-control-name = آواز سے کنٹرول
 settings-thanks-included-voice-control = whisper.cpp (MIT) اور Whisper ماڈل۔
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = دونوں صرف تب اس کمپیوٹر پر ڈاؤن لوڈ ہوتے ہیں جب آپ آواز سے کنٹرول چالو کرتے ہیں۔ ان کے لائسنس اسی فولڈر میں ہیں جس میں وہ ڈاؤن لوڈ ہوتے ہیں۔
+settings-thanks-included-voice-control-where = دونوں صرف تب ڈاؤن لوڈ ہوتے ہیں جب آواز سے کنٹرول چالو ہو۔ ان کے لائسنس ڈاؤن لوڈ فولڈر میں ہیں۔
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus آئیکنز
@@ -283,13 +278,13 @@ settings-thanks-keywords = شکریہ کریڈٹ منصوبے اوپن سورس 
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    ان سب کا شکریہ جو یہ پروجیکٹ بناتے ہیں۔ اگر ان میں سے کوئی آپ کے لیے اہم ہے تو دل پر کلک کر کے دیکھیں کہ آپ عطیہ کہاں دے سکتے ہیں۔
+    فہرست کے پروجیکٹ بنانے والے سب لوگوں کا شکریہ۔
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle { $n } آزاد منصوبے پر بنا ہے، جو رضاکاروں نے بنایا۔ شکریہ۔
-       *[other] Trindle { $n } آزاد منصوبوں پر بنا ہے، جن میں سے زیادہ تر رضاکاروں نے بنائے۔ شکریہ۔
+        [one] Trindle { $n } آزاد منصوبے پر بنا ہے، جو رضاکاروں نے بنایا۔
+       *[other] Trindle { $n } آزاد منصوبوں پر بنا ہے، جن میں سے زیادہ تر رضاکاروں نے بنائے۔
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -314,7 +309,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Rust لائبریریاں
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = فہرست پڑھی جا رہی ہے۔
+settings-thanks-rust-reading = فہرست پڑھی جا رہی ہے
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -324,10 +319,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle کو یہ فہرست اس کمپیوٹر پر نہیں ملی۔
+settings-thanks-rust-missing = فہرست کمپیوٹر پر نہیں ملی۔
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = پوری فہرست متنی صفحے کے طور پر کھولیں
+settings-thanks-open-list = فہرست بطور متن کھولیں
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = فہرست کھولی نہیں جا سکی۔

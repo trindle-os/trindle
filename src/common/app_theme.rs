@@ -1,18 +1,12 @@
-//! Trindle's look for other people's programs: GNOME's shapes and spacing,
-//! in Trindle's colours and accent. GNOME-style programs (GTK 4 and
-//! libadwaita) take the colours as named values they already draw with;
-//! older GTK 3 programs, whose theme has its colours baked in, are painted
-//! over widget by widget. Written for the look chosen now, at each login and
-//! whenever the look or accent changes, into trindle.css beside the user's
-//! own gtk.css, which only gains a line bringing it in.
+//! Trindle's look for other people's programs.
 
 use super::files::{config_home, read_text, write_text};
 use super::style::{accent, light};
 use crate::toolkit::colour::Colour;
 use crate::toolkit::theme;
 
-const FILE: &str = "trindle.css";
-const IMPORT: &str = "@import url(\"trindle.css\");";
+pub(crate) const FILE: &str = "trindle.css";
+pub(crate) const IMPORT: &str = "@import url(\"trindle.css\");";
 
 struct Look {
     window: String,
@@ -26,21 +20,16 @@ struct Look {
     shade: &'static str,
     accent: String,
     on_accent: String,
-
     accent_text: String,
-
     select: String,
     on_select: String,
-
     select_side: String,
-
     danger: String,
     on_danger: String,
     success: String,
     on_success: String,
     warning: String,
     on_warning: String,
-
     danger_text: String,
     success_text: String,
     warning_text: String,
@@ -52,16 +41,12 @@ fn look() -> Look {
     let light = t.light;
     let c = |name: &str| theme::named(name, light).css();
     let solid = |c: Colour| Colour { a: 1.0, ..c };
-
     let written = |c: Colour| Colour::parse(&solid(c).css()).unwrap_or(c);
     let read_on = |c: Colour, under: &[Colour]| theme::clear(solid(c), under, theme::AIM_WORDS).css();
-
     let select = written(theme::over(theme::alpha(t.accent, if light { 0.30 } else { 0.42 }), t.panel));
     let (success, warning) = (solid(theme::good()), solid(Colour::parse(if light { "#8f6c03" } else { "#ffc006" }).unwrap_or(t.accent)));
-
     let grounds: Vec<_> = ["trindle-page", "trindle-card", "trindle-well", "trindle-box"].iter().map(|name| written(theme::named(name, light))).collect();
     let words = |c: Colour| read_on(c, &grounds);
-
     Look {
         danger_text: words(t.danger_text),
         success_text: words(t.fg),
@@ -69,7 +54,6 @@ fn look() -> Look {
         window: c("trindle-page"),
         view: c("trindle-card"),
         bar: if light { c("trindle-well") } else { c("trindle-card") },
-
         side: if light { c("trindle-well") } else { c("trindle-page") },
         card: if light { c("trindle-card") } else { c("trindle-box") },
         pop: if light { c("trindle-card") } else { c("trindle-box") },
@@ -122,9 +106,12 @@ fn gtk4(l: &Look) -> String {
 }
 
 fn gtk3(l: &Look) -> String {
-    let Look { window, view, bar, side, card, pop, fg, line, accent, on_accent, accent_text, danger, on_danger, select, on_select, select_side, .. } = l;
+    format!("{}{}", gtk3_base(l), gtk3_gimp(l))
+}
+
+fn gtk3_base(l: &Look) -> String {
+    let Look { window, view, bar, side, card, pop, fg, line, accent, on_accent, accent_text, danger, on_danger, select, on_select, .. } = l;
     let (dim_card, dim_view, dim_pop, dim_window) = (dim(fg, &[card]), dim(fg, &[view]), dim(fg, &[pop]), dim(fg, &[window]));
-    let dim_text = dim(fg, &[view, window, bar, side, card, pop]);
     format!(r#"{header}
 @define-color theme_bg_color {window};
 @define-color theme_fg_color {fg};
@@ -165,6 +152,51 @@ menuitem:disabled, menuitem:disabled label {{ background-color: {pop}; color: {d
 window.background label:disabled, .background label:disabled {{ background-color: {window}; color: {dim_window}; }}
 button.suggested-action {{ background-image: none; background-color: {accent}; border-color: {accent}; color: {on_accent}; }}
 button.destructive-action {{ background-image: none; background-color: {danger}; border-color: {danger}; color: {on_danger}; }}
+/* GIMP writes its own words colour on every part, so a filled button's words must be written on its parts too. */
+button.suggested-action label, button.suggested-action image {{ background-color: {accent}; color: {on_accent}; }}
+button.destructive-action label, button.destructive-action image {{ background-color: {danger}; color: {on_danger}; }}
+/* Filled until it can be pressed: then it is dimmed as every other button that cannot, words and all. */
+button.suggested-action:disabled, button.suggested-action:disabled label, button.suggested-action:disabled image,
+button.destructive-action:disabled, button.destructive-action:disabled label, button.destructive-action:disabled image {{
+  background-color: {card}; border-color: {line}; color: {dim_card}; }}
+/* GIMP fills every upright box with its window colour, which left a box of it round a title and inside a button. */
+headerbar .vertical, .titlebar .vertical {{ background-color: {bar}; color: {fg}; }}
+button .vertical {{ background-color: transparent; }}
+/* GIMP draws its menus and their rows in its window colour: here they are menus, as everywhere else. */
+menu menuitem, #gtk-combobox-popup-menu {{ background-color: {pop}; color: {fg}; }}
+menu menuitem:hover {{ background-color: mix({pop}, {fg}, 0.10); color: {fg}; }}
+/* GIMP's own selected text and slider fills would otherwise stay its grey, beside the sheet's navy. */
+entry selection, spinbutton selection, textview selection, .view selection {{ background-color: {select}; color: {on_select}; }}
+GimpSpinScale entry progress, progressbar trough progress {{ background-image: none; background-color: mix({view}, {fg}, 0.14); color: {fg}; }}
+"#, header = header(), tips = tips())
+}
+
+fn gtk3_gimp(l: &Look) -> String {
+    let Look { window, view, bar, side, card, pop, fg, line, accent, on_accent, select, on_select, select_side, .. } = l;
+    let dim_card = dim(fg, &[card]);
+    let dim_text = dim(fg, &[view, window, bar, side, card, pop]);
+    let hover = mixed(card, fg, 0.06);
+    let dim_gimp = dim(fg, &[view, window, bar, side, card, pop, &hover]);
+    let select_gimp = readable_under(fg, select, window);
+    format!(r#"
+/* GIMP's own theme draws every panel, dock, dialog and slider in colours of its own names: given the sheet's, none stays its grey. */
+@define-color fg-color {fg};
+@define-color bg-color {window};
+@define-color widget-bg-color {view};
+@define-color extreme-bg-color {window};
+@define-color hover-color {hover};
+@define-color selected-color {select_gimp};
+@define-color extreme-selected-color {select_side};
+@define-color dimmed-fg-color {dim_gimp};
+@define-color disabled-fg-color {dim_gimp};
+@define-color disabled-button-color {dim_card};
+@define-color border-color {line};
+@define-color strong-border-color {line};
+@define-color stronger-border-color {line};
+@define-color edge-border-color {line};
+@define-color scrollbar-slider-color mix({fg}, {view}, 0.45);
+@define-color scrollbar-trough-color {window};
+@define-color ruler-color alpha({window}, 0.3);
 
 headerbar button.titlebutton, .titlebar button.titlebutton {{
   background-image: none; background-color: mix({card}, {fg}, 0.10); color: {fg}; border: none; box-shadow: none;
@@ -185,7 +217,20 @@ switch:checked, progressbar progress, scale highlight {{
   background-image: none; background-color: {accent}; color: {on_accent}; border-color: {accent}; }}
 levelbar block.filled {{ background-image: none; background-color: mix({fg}, {view}, 0.35); color: {view}; border-color: transparent; }}
 check:checked, radio:checked {{ background-image: none; background-color: {accent}; border-color: {accent}; color: {on_accent}; }}
-"#, header = header(), tips = tips())
+"#)
+}
+
+fn mixed(a: &str, b: &str, f: f32) -> String {
+    let (Some(a), Some(b)) = (Colour::parse(a), Colour::parse(b)) else { return a.to_string() };
+    Colour { r: a.r + (b.r - a.r) * f, g: a.g + (b.g - a.g) * f, b: a.b + (b.b - a.b) * f, a: 1.0 }.css()
+}
+
+fn readable_under(ink: &str, under: &str, away: &str) -> String {
+    use crate::toolkit::theme::{contrast, AIM_WORDS};
+    let Some(i) = Colour::parse(ink) else { return away.to_string() };
+    (0..=10).map(|n| mixed(under, away, n as f32 / 10.0))
+        .find(|g| Colour::parse(g).is_some_and(|g| contrast(i, g) >= AIM_WORDS))
+        .unwrap_or_else(|| away.to_string())
 }
 
 fn dim(ink: &str, grounds: &[&str]) -> String {
@@ -209,6 +254,10 @@ fn tips() -> String {
             k.label_weight, k.label_outline.css(), k.label_shadow.y, k.label_shadow.blur, k.label_shadow.alpha)
 }
 
+pub(crate) fn is_ours(text: &str) -> bool {
+    text.starts_with(header())
+}
+
 fn header() -> &'static str {
     "/* Trindle's colours, written by Trindle whenever the look changes in\n   \
      Settings. Anything of your own belongs in gtk.css, which is left alone. */"
@@ -223,6 +272,9 @@ pub(crate) fn import_into(own: &std::path::Path) -> std::io::Result<()> {
 }
 
 pub fn write() {
+    if !super::flatpak_on::installed() {
+        return;
+    }
     let l = look();
     for (dir, text) in [("gtk-4.0", gtk4(&l)), ("gtk-3.0", gtk3(&l))] {
         let dir = config_home().join(dir);
@@ -230,7 +282,7 @@ pub fn write() {
         if read_text(&file) != text {
             let _ = write_text(&file, &text);
         }
-
+        // tried again the next time the look changes.
         let _ = import_into(&dir.join("gtk.css"));
     }
     gimp_follows(&config_home().join("GIMP"));
@@ -378,7 +430,6 @@ mod tests {
             let l = super::look();
             crate::common::style::ASKED_FOR_TEST.with(|a| *a.borrow_mut() = None);
             let grounds = [("the window", &l.window), ("the files", &l.view), ("a bar", &l.bar), ("the side", &l.side), ("a card", &l.card)];
-
             let green = crate::toolkit::theme::clear(c(&l.success), &grounds.map(|(_, g)| c(g)), crate::toolkit::theme::AIM_WORDS).css();
             let before = [("An error", &l.danger_text), ("A success", &green), ("A warning", &l.warning_text)];
             let after = [("An error", &l.danger_text), ("A success", &l.success_text), ("A warning", &l.warning_text)];
@@ -400,6 +451,46 @@ mod tests {
                     }
                 }
                 pix.save_png(dir.join(format!("other-programs-words-{}-{when}.png", if light { "light" } else { "dark" }))).unwrap();
+            }
+        }
+    }
+
+    #[test]
+    fn words_on_a_filled_button_are_written_on_its_label_too() {
+        let css = super::gtk3(&super::look());
+        for part in ["button.suggested-action label", "button.destructive-action label", "entry selection", "button.suggested-action:disabled label",
+                     "headerbar .vertical", "button .vertical", "menu menuitem,"] {
+            assert!(css.contains(part), "{part} is not written");
+        }
+    }
+
+    #[test]
+    fn gimps_own_colour_names_are_all_given_the_sheets_colours() {
+        const GIMP: [&str; 17] = ["fg-color", "bg-color", "border-color", "dimmed-fg-color", "disabled-fg-color", "disabled-button-color",
+            "hover-color", "widget-bg-color", "selected-color", "extreme-bg-color", "extreme-selected-color", "strong-border-color",
+            "stronger-border-color", "edge-border-color", "scrollbar-slider-color", "scrollbar-trough-color", "ruler-color"];
+        let named = |css: &str, name: &str| css.lines().find_map(|l| l.strip_prefix(&format!("@define-color {name} "))?.strip_suffix(';').map(str::to_string));
+        let mix = |v: &str| -> Colour {
+            let Some(args) = v.strip_prefix("mix(").and_then(|m| m.strip_suffix(')')) else { return Colour::parse(v).unwrap_or_else(|| panic!("{v}")) };
+            let p: Vec<Colour> = args.split(',').take(2).map(|c| Colour::parse(c.trim()).unwrap()).collect();
+            let f: f32 = args.rsplit(',').next().unwrap().trim().parse().unwrap();
+            Colour::parse(&Colour { r: p[0].r + (p[1].r - p[0].r) * f, g: p[0].g + (p[1].g - p[0].g) * f, b: p[0].b + (p[1].b - p[0].b) * f, a: 1.0 }.css()).unwrap()
+        };
+        for light in [false, true] {
+            for accent in crate::toolkit::theme::drawn::highlights() {
+                crate::common::style::ASKED_FOR_TEST.with(|a| *a.borrow_mut() = Some((light, accent.clone())));
+                let css = super::gtk3(&super::look());
+                crate::common::style::ASKED_FOR_TEST.with(|a| *a.borrow_mut() = None);
+                for name in GIMP {
+                    assert!(named(&css, name).is_some(), "{name} is left to GIMP");
+                }
+                for ground in ["bg-color", "widget-bg-color", "extreme-bg-color", "hover-color", "selected-color", "extreme-selected-color"] {
+                    let g = mix(&named(&css, ground).unwrap());
+                    for ink in ["fg-color", "dimmed-fg-color", "disabled-fg-color"].into_iter().filter(|i| !ground.contains("selected") || *i == "fg-color") {
+                        let i = mix(&named(&css, ink).unwrap());
+                        assert!(contrast(i, g) >= WORDS, "light {light} {accent}: {ink} on {ground}: {:.2}", contrast(i, g));
+                    }
+                }
             }
         }
     }
@@ -485,21 +576,17 @@ mod tests {
         assert!(css.contains("--window-bg-color: #000001;"));
         assert!(css.contains("--accent-bg-color: #00000a;"));
         assert_eq!(css.matches("@define-color").count(), css.matches("  --").count());
-
         for pair in ["--accent-fg-color: #00000b;", "--destructive-fg-color: #000013;", "--error-fg-color: #000013;", "--success-fg-color: #000014;",
                      "--warning-fg-color: #000015;"] {
             assert!(css.contains(pair), "{pair}");
         }
-
         for words in ["--destructive-color: #000016;", "--error-color: #000016;", "--success-color: #000017;", "--warning-color: #000018;"] {
             assert!(css.contains(words), "{words}");
         }
-
         assert!(super::gtk3(&l).contains("selection { background-color: #000010; color: #000012; }"));
         assert!(super::gtk3(&l).contains("@define-color theme_selected_bg_color #000010;"));
         assert!(super::gtk3(&l).contains("@define-color theme_selected_fg_color #000012;"));
         assert!(super::gtk3(&l).contains("button.destructive-action { background-image: none; background-color: #00000d; border-color: #00000d; color: #000013; }"));
-
         let tip = "tooltip, tooltip.background { background-color: #2e4468; color: #f3f7fd; border: 1px solid rgba(200, 222, 255, 0.2); \
                    border-radius: 9999px;";
         assert!(css.contains(tip) && super::gtk3(&l).contains(tip), "{css}");

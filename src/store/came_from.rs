@@ -8,9 +8,7 @@ use crate::toolkit::t;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum CameFrom {
-
     GitHub(String),
-
     Site(String),
     NotKnown,
 }
@@ -29,7 +27,7 @@ impl CameFrom {
     pub fn words(&self, stars: Option<u64>) -> String {
         match self {
             CameFrom::GitHub(repo) => match stars {
-                Some(n) => t!("store-from-github-stars", repo = repo.as_str(), stars = crate::common::thousands(n)),
+                Some(n) => t!("store-from-github-stars", repo = repo.as_str(), n = n, stars = crate::common::thousands(n)),
                 None => t!("store-from-github", repo = repo.as_str()),
             },
             CameFrom::Site(url) => t!("store-from-site", site = super::origin::host_of(url).unwrap_or_else(|| url.clone())),

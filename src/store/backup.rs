@@ -1,8 +1,4 @@
 //! Backup and restore of apps, their data and Trindle's settings.
-//! Writes Flat's .fmpack; Trindle's part sits under trindle/, which Flat ignores.
-//! A backup is a file anyone can write: all of one that is put on the disk
-//! goes through `put_back`, which follows no link and leaves the folder it
-//! is given by no route.
 
 use std::path::{Path, PathBuf};
 
@@ -61,10 +57,11 @@ pub fn backup(parts: Parts, dest: PathBuf, done: impl FnOnce(Result<String, Stri
 }
 
 fn sh(args: &[&str]) -> Result<String, String> {
-
+    if crate::common::run::flatpak_off(args) {
+        return Err(crate::toolkit::t!("store-flat-no-flatpak").to_string());
+    }
     let out = crate::common::run::parsed(crate::common::gentle::program(&mut std::process::Command::new(args[0]))).args(&args[1..]).stdin(std::process::Stdio::null()).output()
         .map_err(|e| e.to_string())?;
-
     if out.status.success() || (args[0] == "tar" && out.status.code() == Some(1)) {
         Ok(String::from_utf8_lossy(&out.stdout).to_string())
     } else {
@@ -80,11 +77,15 @@ fn private_file(path: &Path) -> std::io::Result<()> {
 
 fn make_pack(parts: Parts, dest: &Path) -> Result<String, String> {
     let stage = crate::common::files::private_temp("trindle-backup").map_err(|e| e.to_string())?;
+    let result = made_whole(dest, |spare| pack_into(parts, spare, &stage));
+    let _ = std::fs::remove_dir_all(&stage);
+    result
+}
 
+fn made_whole(dest: &Path, build: impl FnOnce(&Path) -> Result<String, String>) -> Result<String, String> {
     let Some(name) = dest.file_name() else { return Err(t!("store-because-no-name").into()) };
     let spare = dest.with_file_name(crate::common::files::spare_name(name, 0));
-    let result = private_file(&spare).map_err(|e| e.to_string()).and_then(|()| pack_into(parts, &spare, &stage));
-    let _ = std::fs::remove_dir_all(&stage);
+    let result = private_file(&spare).map_err(|e| e.to_string()).and_then(|()| build(&spare));
     let result = result.and_then(|size| std::fs::rename(&spare, dest).map(|()| size).map_err(|e| e.to_string()));
     if result.is_err() {
         let _ = std::fs::remove_file(&spare);
@@ -97,10 +98,10 @@ fn pack_into(parts: Parts, dest: &Path, stage: &Path) -> Result<String, String> 
     std::fs::create_dir_all(stage.join("apps")).map_err(err)?;
     std::fs::create_dir_all(stage.join("overrides/app")).map_err(err)?;
     let apps = flatpak_apps();
-
     let zstd = sh(&["bash", "-c", "printf x | tar --zstd -cf - -T /dev/null >/dev/null 2>&1"]).is_ok();
-    let overrides = home().join(".local/share/flatpak/overrides");
-    let packed = if parts.data { pack_data(stage, &apps, zstd, &overrides)? } else { Vec::new() };
+    let data = home().join(".local/share");
+    let overrides = data.join("flatpak/overrides");
+    let packed = if parts.data { pack_data(stage, &apps, zstd, &data)? } else { Vec::new() };
     let global = std::fs::read_to_string(overrides.join("global")).ok();
     if let Some(t) = &global {
         std::fs::write(stage.join("overrides/global"), t).map_err(err)?;
@@ -151,7 +152,7 @@ fn lossy(p: &Path) -> String {
     p.to_string_lossy().to_string()
 }
 
-fn flatpak_apps() -> Vec<Value> {
+pub(super) fn flatpak_apps() -> Vec<Value> {
     let mut apps: Vec<Value> = Vec::new();
     for l in sh(&["flatpak", "list", "--app", "--columns=name,application,version,branch,arch,origin,installation"])
         .unwrap_or_default().lines()
@@ -173,7 +174,7 @@ fn flatpak_apps() -> Vec<Value> {
     apps
 }
 
-fn pack_data(stage: &Path, apps: &[Value], zstd: bool, overrides: &Path) -> Result<Vec<Value>, String> {
+fn pack_data(stage: &Path, apps: &[Value], zstd: bool, data: &Path) -> Result<Vec<Value>, String> {
     let (flag, ext) = if zstd { ("--zstd", "tar.zst") } else { ("--gzip", "tar.gz") };
     let var_app = home().join(APP_DATA);
     let mut packed: Vec<Value> = Vec::new();
@@ -186,7 +187,7 @@ fn pack_data(stage: &Path, apps: &[Value], zstd: bool, overrides: &Path) -> Resu
         let file = stage.join(&blob);
         sh(&["tar", flag, "-cpf", &lossy(&file), &format!("--exclude={id}/cache"), "-C", &lossy(&var_app), &id])?;
         let sha = sh(&["sha256sum", &lossy(&file)])?.split_whitespace().next().unwrap_or_default().to_string();
-        let own = std::fs::read_to_string(overrides.join(&id)).ok();
+        let own = super::boxed::flathub::own_in(data, &id).map_err(|e| format!("{id}: {e}"))?;
         if let Some(t) = &own {
             std::fs::write(stage.join("overrides/app").join(&id), t).map_err(|e| e.to_string())?;
         }
@@ -226,7 +227,6 @@ fn pack_home(parts: &Parts, stage: &Path) -> Result<bool, String> {
     let has_home = !wanted.is_empty();
     if has_home {
         let mut args: Vec<String> = vec!["tar".into(), "-czf".into(), lossy(&stage.join(HOME_PART)),
-
             "--exclude=.config/trindle/github-key".into(), "-C".into(), lossy(&home())];
         args.extend(wanted);
         let argv: Vec<&str> = args.iter().map(String::as_str).collect();
@@ -242,7 +242,6 @@ pub fn restore_trindle_part(pack: PathBuf, say: impl Fn(&str) + 'static, done: i
     };
     let w = work.clone();
     on_thread(move || -> Result<Face, String> {
-
         let listing = put_back::list_of(&pack, None).map_err(super::refusal::explained)?;
         home_part_from(&pack, &listing, &w, &home())?;
         Ok(face_from(&pack, None, FACE_PART, &listing))
@@ -297,14 +296,14 @@ fn send_face(data: Vec<u8>, then: impl FnOnce(Option<String>) + 'static) {
     let helper = crate::common::run::admin_helper();
     let user = user();
     on_thread(move || {
-        let child = Command::new("pkexec").args([&helper, "face", &user])
+        let child = Command::new(crate::common::system_programs::PKEXEC).args([&helper, "face", &user])
             .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::piped()).spawn();
         let mut child = match child {
             Ok(child) => child,
             Err(e) => return Some(t!("store-refusal-pkexec", why = e.to_string())),
         };
         if let Some(mut input) = child.stdin.take() {
-
+            // A helper that never ran reads nothing: how it ended says so.
             let _ = input.write_all(&data);
         }
         match child.wait_with_output() {
@@ -341,6 +340,26 @@ pub(super) fn home_part_into(pack: &Path, work: &Path, home: &Path) -> Result<()
 #[cfg(test)]
 mod tests {
     use super::with_face;
+
+    #[test]
+    fn a_backup_that_fails_never_takes_away_a_good_one_with_the_same_name() {
+        let dir = std::env::temp_dir().join(format!("trindle-backup-whole-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let dest = dir.join("trindle-backup.fmpack");
+        std::fs::write(&dest, "the good one").unwrap();
+        let failed = super::made_whole(&dest, |spare| {
+            std::fs::write(spare, "half of a new one").unwrap();
+            Err("the disk is full".into())
+        });
+        assert_eq!(failed, Err("the disk is full".to_string()));
+        assert_eq!(std::fs::read_to_string(&dest).unwrap(), "the good one");
+        assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "the half-made file is cleared away");
+        let whole = super::made_whole(&dest, |spare| std::fs::write(spare, "new").map(|()| "3 B".to_string()).map_err(|e| e.to_string()));
+        assert_eq!(whole, Ok("3 B".to_string()));
+        assert_eq!(std::fs::read_to_string(&dest).unwrap(), "new");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn a_backup_file_is_private_from_the_start() {
@@ -382,25 +401,23 @@ mod tests {
         let big = pack("big.fmpack", Some(&vec![7u8; crate::admin::MAX_FACE + 1]));
         let why = face_out(&big, None, FACE_PART).unwrap_err();
         assert!(why.contains(super::put_back::too_big()), "{why}");
-
         let whole = std::fs::read(&big).unwrap();
         std::fs::write(top.join("cut.fmpack"), &whole[..whole.len() / 2]).unwrap();
         assert!(face_out(&top.join("cut.fmpack"), None, FACE_PART).is_err());
-
-        assert_eq!(with_face(Ok(()), Some(why.clone())), Err(format!("Everything was put back except your account picture. {why}")));
+        assert_eq!(with_face(Ok(()), Some(why.clone())), Err(format!("Everything was restored except the account picture. {why}")));
         let _ = std::fs::remove_dir_all(&top);
     }
 
     #[test]
     fn a_picture_that_was_not_put_back_is_said_with_the_rest() {
         assert_eq!(with_face(Ok(()), None), Ok(()));
-        assert_eq!(with_face(Err("Nothing was put back, because the backup file could not be read.".into()), None), Err("Nothing was put back, because the backup file could not be read.".to_string()));
+        assert_eq!(with_face(Err("Nothing was restored, because the backup file could not be read.".into()), None), Err("Nothing was restored, because the backup file could not be read.".to_string()));
         let closed = admin_error("Error executing command as another user: Request dismissed");
         assert_eq!(closed, NO_PASSWORD);
         assert_eq!(with_face(Ok(()), Some(closed.clone())),
-                   Err("Everything was put back except your account picture. That wasn't done, because no administrator's password was given.".to_string()));
-        assert_eq!(with_face(Err("Settings and data were put back, but these apps were not installed, because Flatpak refused them: org.example.Notes.".into()), Some(closed)),
-                   Err("Settings and data were put back, but these apps were not installed, because Flatpak refused them: org.example.Notes. Trindle didn't put back your account picture either. \
+                   Err("Everything was restored except the account picture. That wasn't done, because no administrator's password was given.".to_string()));
+        assert_eq!(with_face(Err("Settings and data were restored, but these apps were not installed, because Flatpak refused them: org.example.Notes.".into()), Some(closed)),
+                   Err("Settings and data were restored, but these apps were not installed, because Flatpak refused them: org.example.Notes. The account picture wasn't restored either. \
                         That wasn't done, because no administrator's password was given.".to_string()));
     }
 }

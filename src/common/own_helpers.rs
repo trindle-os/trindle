@@ -2,93 +2,88 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::common::files;
+use trindle_shared::hands_record::{checked, path_in, read_kept, Record, CHECKED, FOLDER};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Helper {
-
     Reader,
-
     Keyboard,
-
-    Clicker,
-}
-
-impl Helper {
-
-    pub(crate) const fn word(self) -> &'static str {
-        match self {
-            Helper::Reader => "screen-reader",
-            Helper::Keyboard => "on-screen-keyboard",
-            Helper::Clicker => "clicking-helper",
-        }
-    }
 }
 
 pub const OWN_KEY: &str = "TRINDLE_OWN_KEY";
 
-pub(crate) const MOST: u64 = 4096;
-
 #[cfg(test)]
 thread_local! {
-
-    static AT: std::cell::RefCell<Option<PathBuf>> = const { std::cell::RefCell::new(None) };
+    static AT: std::cell::RefCell<Option<(PathBuf, u32)>> = const { std::cell::RefCell::new(None) };
 }
 
 #[cfg(test)]
 pub fn kept_at<R>(file: &Path, during: impl FnOnce() -> R) -> R {
-    let before = AT.with(|at| at.replace(Some(file.to_path_buf())));
+    // SAFETY: asks the kernel for this process's own user id. It reads
+    // nothing and cannot fail.
+    kept_at_by(file, unsafe { libc::geteuid() }, during)
+}
+
+#[cfg(test)]
+pub fn kept_at_by<R>(file: &Path, owner: u32, during: impl FnOnce() -> R) -> R {
+    let before = AT.with(|at| at.replace(Some((file.to_path_buf(), owner))));
     let out = during();
     AT.with(|at| *at.borrow_mut() = before);
     out
 }
 
 #[cfg(test)]
-pub(crate) fn file() -> Option<PathBuf> {
+pub(crate) fn kept() -> Option<(PathBuf, u32)> {
     AT.with(|at| at.borrow().clone())
 }
 
+fn stamp(record: &Path) -> PathBuf {
+    if cfg!(test) {
+        return record.with_file_name(Path::new(CHECKED).file_name().unwrap_or_default());
+    }
+    PathBuf::from(CHECKED)
+}
+
 #[cfg(not(test))]
-pub(crate) fn file() -> Option<PathBuf> {
-    Some(files::home().join(".local/state/trindle/own-helpers"))
+pub(crate) fn kept() -> Option<(PathBuf, u32)> {
+    // SAFETY: asks the kernel for this process's own user id. It reads
+    // nothing and cannot fail.
+    Some((place_for(unsafe { libc::getuid() }), 0))
+}
+
+pub(crate) fn place_for(uid: u32) -> PathBuf {
+    path_in(Path::new(FOLDER), uid)
+}
+
+pub(crate) fn record() -> Record {
+    kept().map(|(file, owner)| read_kept(&file, owner)).unwrap_or_default()
 }
 
 pub fn on(helper: Helper) -> bool {
-    file().is_some_and(|file| words(&file).iter().any(|w| w == helper.word()))
+    let record = record();
+    match helper {
+        Helper::Reader => record.reader,
+        Helper::Keyboard => record.keyboard,
+    }
 }
-
-pub(crate) const DEVICE: &str = "device ";
 
 pub fn allowed_devices() -> Vec<String> {
-    file().map(|file| words(&file).iter().filter_map(|w| w.strip_prefix(DEVICE)).map(String::from).collect()).unwrap_or_default()
+    record().devices()
 }
 
-pub(crate) fn words(file: &Path) -> Vec<String> {
-    use std::os::unix::fs::MetadataExt;
-    if !std::fs::symlink_metadata(file).is_ok_and(|m| m.is_file()) {
-        return Vec::new();
+pub fn paired(at: &str) -> Option<bool> {
+    let (file, owner) = kept()?;
+    if !checked(&stamp(&file), owner) {
+        return None;
     }
-    let Ok(opened) = files::open_file(file) else { return Vec::new() };
-    let Ok(meta) = opened.metadata() else { return Vec::new() };
-    // SAFETY: asks the kernel for this process's own user id. It reads
-
-    let me = unsafe { libc::getuid() };
-    if !meta.is_file() || meta.uid() != me || meta.mode() & 0o022 != 0 || meta.len() > MOST {
-        return Vec::new();
-    }
-    let mut text = String::new();
-    if std::io::Read::read_to_string(&mut std::io::Read::take(opened, MOST), &mut text).is_err() {
-        return Vec::new();
-    }
-    text.lines().map(str::trim).filter(|l| !l.is_empty()).map(String::from).collect()
+    read_kept(&file, owner).bond(at).map(|b| b.keys)
 }
 
 #[cfg(test)]
-pub const WRITTEN_IN: [(&str, &str); 4] = [
+pub const WRITTEN_IN: [(&str, &str); 3] = [
     ("common/screen_reader.rs", "own_helpers_set::switch(Helper::Reader, on, own)"),
-    ("settings/panels/keyboard/changed_keys.rs", "own_helpers_set::allow_device(&name, on, own)"),
+    ("settings/panels/keyboard/changed_keys.rs", "own_helpers_set::allow_device(id, on, own)"),
     ("settings/panels/keyboard/devices.rs", "own_helpers_set::switch(Helper::Keyboard, on, own)"),
-    ("settings/panels/keyboard/devices.rs", "own_helpers_set::switch(Helper::Clicker, on, own)"),
 ];
 
 #[cfg(test)]
@@ -109,23 +104,18 @@ mod tests {
         let file = dir.join("state/own-helpers");
         kept_at(&file, || {
             assert!(!on(Helper::Reader) && !on(Helper::Keyboard), "a helper was on with nothing written");
-
             switch(Helper::Reader, true, false).unwrap();
             assert!(!on(Helper::Reader), "a press that was not the person's switched the screen reader on");
-
             switch(Helper::Reader, true, true).unwrap();
             assert!(on(Helper::Reader) && !on(Helper::Keyboard));
             switch(Helper::Keyboard, true, true).unwrap();
             assert!(on(Helper::Reader) && on(Helper::Keyboard));
-
             switch(Helper::Keyboard, true, false).unwrap();
             assert!(on(Helper::Reader) && !on(Helper::Keyboard), "a helper stayed on for a press that was not the person's");
-
             switch(Helper::Reader, false, false).unwrap();
             assert!(!on(Helper::Reader));
-
             use std::os::unix::fs::PermissionsExt;
-            assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
+            assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o640);
         });
         let _ = std::fs::remove_dir_all(dir);
     }
@@ -140,15 +130,13 @@ mod tests {
             std::fs::set_permissions(&file, std::fs::Permissions::from_mode(mode)).unwrap();
         };
         kept_at(&file, || {
-            write(0o600);
+            write(0o640);
             assert!(on(Helper::Reader) && on(Helper::Keyboard));
-
-            for mode in [0o620, 0o602, 0o666] {
+            for mode in [0o620, 0o602, 0o666, 0o644, 0o600] {
                 write(mode);
-                assert!(!on(Helper::Reader) && !on(Helper::Keyboard), "a file others may write ({mode:o}) counted");
+                assert!(!on(Helper::Reader) && !on(Helper::Keyboard), "a file not as root keeps it ({mode:o}) counted");
             }
-
-            write(0o600);
+            write(0o640);
             let real = dir.join("real");
             std::fs::rename(&file, &real).unwrap();
             std::os::unix::fs::symlink(&real, &file).unwrap();
@@ -156,19 +144,45 @@ mod tests {
             assert!(switch(Helper::Reader, true, true).is_err(), "the mark was written through a link");
             assert_eq!(std::fs::read_to_string(&real).unwrap(), "screen-reader\non-screen-keyboard\n");
             std::fs::remove_file(&file).unwrap();
-
             std::fs::create_dir(&file).unwrap();
             assert!(!on(Helper::Reader));
             std::fs::remove_dir(&file).unwrap();
-            std::fs::write(&file, format!("screen-reader\n{}", "x".repeat(5000))).unwrap();
-            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o600)).unwrap();
+            std::fs::write(&file, format!("screen-reader\n{}", "x".repeat(trindle_shared::hands_record::MOST as usize))).unwrap();
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o640)).unwrap();
             assert!(!on(Helper::Reader), "a file too long to be the mark counted");
-
             std::fs::write(&file, "screen-reader-not\nscreen\n").unwrap();
             assert!(!on(Helper::Reader));
         });
-
         assert!(!on(Helper::Reader) && switch(Helper::Reader, true, true).is_err());
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_mark_counts_only_in_roots_record_and_never_in_a_file_the_persons_programs_write() {
+        assert_eq!(place_for(1000), Path::new("/var/lib/trindle/hands/1000"));
+        let dir = folder("roots");
+        let file = dir.join("1000");
+        std::fs::write(&file, format!("screen-reader\non-screen-keyboard\ndevice 0FAC:0ADE\nbluetooth AA:BB:CC:DD:EE:FF public {} pointer\n", "0".repeat(64))).unwrap();
+        {
+            use std::os::unix::fs::PermissionsExt;
+            std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o640)).unwrap();
+        }
+        // SAFETY: asks the kernel for this process's own user id.
+        let me = unsafe { libc::geteuid() };
+        kept_at_by(&file, me, || {
+            assert!(on(Helper::Reader) && on(Helper::Keyboard) && paired("aa:bb:cc:dd:ee:ff").is_none(), "a bond counted with no finished check of root's");
+            assert_eq!(allowed_devices(), ["0FAC:0ADE"]);
+            std::fs::write(stamp(&file), "").unwrap();
+            {
+                use std::os::unix::fs::PermissionsExt;
+                std::fs::set_permissions(stamp(&file), std::fs::Permissions::from_mode(0o644)).unwrap();
+            }
+            assert_eq!(paired("aa:bb:cc:dd:ee:ff"), Some(false));
+        });
+        kept_at_by(&file, me + 1, || {
+            assert!(!on(Helper::Reader) && !on(Helper::Keyboard), "a file the person's programs can write switched a helper on");
+            assert!(allowed_devices().is_empty() && paired("AA:BB:CC:DD:EE:FF").is_none(), "a file the person's programs can write let a device in");
+        });
         let _ = std::fs::remove_dir_all(dir);
     }
 
@@ -178,20 +192,19 @@ mod tests {
         let file = dir.join("own-helpers");
         kept_at(&file, || {
             assert!(allowed_devices().is_empty());
-            assert!(allow_device("keyd virtual keyboard", true, false).is_err(), "a press not the person's allowed a device");
+            assert!(allow_device("0fac:0ade", true, false).is_err(), "a press not the person's allowed a device");
             assert!(allowed_devices().is_empty());
-            allow_device("keyd virtual keyboard", true, true).unwrap();
+            allow_device("0fac:0ade", true, true).unwrap();
             switch(Helper::Reader, true, true).unwrap();
-            assert_eq!(allowed_devices(), ["keyd virtual keyboard"]);
+            assert_eq!(allowed_devices(), ["0FAC:0ADE"]);
             assert!(on(Helper::Reader), "allowing a device lost a helper's mark");
-
-            allow_device("ydotoold virtual device", true, true).unwrap();
-            assert!(allow_device("keyd virtual keyboard", false, false).is_err());
+            allow_device("1234:5678", true, true).unwrap();
+            assert!(allow_device("0FAC:0ADE", false, false).is_err());
             assert_eq!(allowed_devices().len(), 2);
-            allow_device("keyd virtual keyboard", false, true).unwrap();
-            assert_eq!(allowed_devices(), ["ydotoold virtual device"]);
-
-            allow_device("screen-reader\nscreen-reader", true, true).unwrap();
+            allow_device("0fac:0ade", false, true).unwrap();
+            assert_eq!(allowed_devices(), ["1234:5678"]);
+            assert!(allow_device("keyd virtual keyboard", true, true).is_err(), "a device was allowed by its name");
+            assert!(allow_device("screen-reader\nscreen-reader", true, true).is_err());
             switch(Helper::Reader, false, false).unwrap();
             assert!(!on(Helper::Reader));
         });
@@ -220,7 +233,6 @@ mod tests {
         }
         all.sort();
         assert!(all.len() > 100, "the source was not found");
-
         let (write, said, heard) = (["own_helpers_set::", "switch("].concat(), ["crate::own_helpers::", "OWN_KEY"].concat(), ["common::own_helpers::", "OWN_KEY"].concat());
         let allow = ["own_helpers_set::", "allow_device("].concat();
         let (mut writes, mut says, mut hears) = (Vec::new(), Vec::new(), Vec::new());

@@ -1,8 +1,4 @@
-//! An update replaces Trindle's program on disk, but one that runs all session
-//! long, such as the ring and its tab, carries on as the old one until it
-//! starts again: new buttons would wait for the next sign-in. This looks now
-//! and then and, once the update has finished and nothing would be cut short,
-//! starts the program afresh as the new one.
+//! An update replaces Trindle's program on disk, but one that runs all session long, such as the ring and its tab, carries on as the old one until it starts again.
 
 use std::os::unix::fs::MetadataExt;
 use std::os::unix::net::UnixStream;
@@ -15,41 +11,32 @@ use crate::toolkit::event::{Flow, Loop};
 use crate::toolkit::t;
 
 const LOOK_SECS: u64 = 30;
-
 const SOON: i64 = 3 * LOOK_SECS as i64;
 const REPLACED: &str = " (deleted)";
 
 pub const INSTALLED: &str = "/usr/lib/trindle/bin/trindle";
-
 const COMPOSE: &str = "/usr/lib/trindle/bin/trindle-compose";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Rule {
-
     InPlace,
-
     HandsOver,
-
     Package,
-
     Brief,
-
     Stays,
 }
 
 pub struct Part {
     pub name: &'static str,
     pub rule: Rule,
-
     #[cfg(test)]
     pub why: &'static str,
 }
 
 impl Part {
-
     pub fn said(&self) -> &'static str {
         match self.name {
-            "trindle-ring" => t!("common-renewed-ring"),
+            "trindle-ring" => crate::common::t_ring_or_bar!(t!("common-renewed-ring"), t!("common-renewed-ring-bar")),
             "trindle-portal" => t!("common-renewed-portal"),
             "trindle-wallpaper" => t!("common-renewed-wallpaper"),
             "trindle-clipboard" => t!("common-renewed-clipboard"),
@@ -116,9 +103,11 @@ pub const PARTS: &[Part] = &[
     part("trindle-report", Rule::Brief, WINDOW),
     part("trindle-voice-setup", Rule::Brief, WINDOW),
     part("trindle-terminal", Rule::Brief, "It starts the person's terminal and is gone."),
+    part("xdg-terminal-exec", Rule::Brief, "It starts the person's terminal and is gone."),
     part("trindle-icons", Rule::Brief, JOB),
     part("trindle-scale", Rule::Brief, JOB),
     part("trindle-brightness", Rule::Brief, JOB),
+    part("trindle-display", Rule::Brief, JOB),
     part("trindle-admin", Rule::Brief, JOB),
     part("trindle-windows-grub", Rule::Brief, JOB),
 ];
@@ -164,11 +153,8 @@ fn is_installer(comm: &str, cmdline: &str) -> bool {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Renew {
-
     InPlace,
-
     InPlaceAs(&'static [&'static str]),
-
     Leave,
 }
 
@@ -192,7 +178,10 @@ pub fn due_program(name: &'static str) -> Option<PathBuf> {
 
 pub fn become_new(program: &Path, name: &'static str, args: &[String]) {
     rule_of(name, Rule::InPlace);
-    let e = Command::new(program).arg0(name).args(args).exec();
+    let mut cmd = Command::new(program);
+    cmd.arg0(name).args(args);
+    let _handed = super::handed::hand_again(&mut cmd, name);
+    let e = cmd.exec();
     eprintln!("{name}: could not start the updated program: {e}");
 }
 
@@ -207,6 +196,7 @@ fn renew(program: &Path, name: &str, how: Renew) {
         Renew::InPlace => cmd.args(std::env::args().skip(1)).env(IN_PLACE, "1"),
         Renew::InPlaceAs(args) => cmd.args(args).env(IN_PLACE, "1"),
     };
+    let _handed = super::handed::hand_again(&mut cmd, name);
     let e = cmd.exec();
     eprintln!("{name}: could not start the updated program: {e}");
 }
@@ -214,7 +204,7 @@ fn renew(program: &Path, name: &str, how: Renew) {
 pub fn named(part: &str) {
     let Ok(name) = std::ffi::CString::new(&part.as_bytes()[..part.len().min(15)]) else { return };
     // SAFETY: PR_SET_NAME copies at most 16 bytes from the string it is
-
+    // handed, which is ended by a zero and lives until the call returns.
     unsafe { libc::prctl(libc::PR_SET_NAME, name.as_ptr() as libc::c_ulong, 0, 0, 0) };
 }
 
@@ -239,11 +229,21 @@ pub fn watch_apart(name: &'static str, resting: impl Fn() -> bool + Send + 'stat
     });
 }
 
-pub fn watch_with(events: &Loop, mut act: impl FnMut(&Path) -> Flow + 'static) {
+pub fn watch_with(events: &Loop, act: impl FnMut(&Path) -> Flow + 'static) {
     adopt_children();
-    events.every(Duration::from_secs(LOOK_SECS), move || match new_program() {
-        Some(program) => act(&program),
-        None => Flow::Continue,
+    let (act, done) = (std::cell::RefCell::new(act), std::rc::Rc::new(std::cell::Cell::new(false)));
+    let d = done.clone();
+    let look = crate::common::afresh::Afresh::new(events, new_program, move |found| if let Some(program) = found {
+        if !d.get() && matches!((act.borrow_mut())(&program), Flow::Stop) {
+            d.set(true);
+        }
+    });
+    events.every(Duration::from_secs(LOOK_SECS), move || {
+        if done.get() {
+            return Flow::Stop;
+        }
+        look.ask();
+        Flow::Continue
     });
 }
 
@@ -274,17 +274,14 @@ pub fn waiting() -> (Vec<&'static str>, Vec<&'static str>) {
     // SAFETY: getuid cannot fail.
     let me = unsafe { libc::getuid() };
     let (mut said, mut lagging) = (Vec::new(), Vec::new());
-
     let Ok(put) = std::fs::metadata(INSTALLED).map(|m| m.ctime()) else { return (said, lagging) };
     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
     let settled = now - put >= SOON;
     let Ok(dir) = std::fs::read_dir("/proc") else { return (said, lagging) };
     for p in dir.flatten() {
-
         if p.metadata().map(|m| m.uid()).ok() != Some(me) {
             continue;
         }
-
         let Ok(file) = std::fs::read_link(p.path().join("exe")) else { continue };
         let file = file.to_string_lossy();
         let cmdline = std::fs::read(p.path().join("cmdline")).unwrap_or_default();
@@ -323,7 +320,6 @@ fn lags(words: &[String], exe: &str) -> Option<&'static str> {
     let name = words.first()?.rsplit('/').next()?;
     let part = part_named(name).filter(|p| !p.said().is_empty() && matches!(p.rule, Rule::InPlace | Rule::HandsOver))?;
     let held = name == "trindle-clipboard" && words.get(1).is_some_and(|w| w == "copy");
-
     let job = name == "trindle-plugin" && !is_keeper(words);
     (exe.strip_suffix(REPLACED) == Some(INSTALLED) && !held && !job).then_some(part.said())
 }
@@ -363,10 +359,18 @@ pub fn not_traceable() -> bool {
     unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) == 0 }
 }
 
-pub const CLOSED: &[&str] = &["trindle-ring", "trindle-screenshot", "trindle-keyring", "trindle-lock"];
+pub const CLOSED: &[&str] = &["trindle-ring", "trindle-screenshot", "trindle-keyring", "trindle-lock", "trindle-settings", "trindle-apps", "trindle-store"];
+
+pub const HANDS_ON: &[&str] = &["trindle-ring", "trindle-screenshot", "trindle-settings", "trindle-apps", "trindle-store"];
 
 pub fn close(part: &str) -> bool {
-    !CLOSED.contains(&part) || not_traceable()
+    !CLOSED.contains(&part) || HANDS_ON.contains(&part) || not_traceable()
+}
+
+pub fn closed_now(part: &str) {
+    if CLOSED.contains(&part) && !not_traceable() {
+        eprintln!("{part}: this system would not mark it as closed to other programs");
+    }
 }
 
 fn adopt_children() {
@@ -377,6 +381,10 @@ fn adopt_children() {
 }
 
 const IN_PLACE: &str = "TRINDLE_RENEWED_IN_PLACE";
+
+pub fn in_place() -> bool {
+    std::env::var_os(IN_PLACE).is_some()
+}
 
 fn adopt(which: impl Fn(libc::pid_t) -> bool) {
     let Ok(tasks) = std::fs::read_dir("/proc/self/task") else { return };
@@ -411,7 +419,6 @@ mod tests {
             assert!(!PARTS[..i].iter().any(|q| q.name == p.name), "{} is in the table twice", p.name);
             assert!(p.why.trim().len() > 20, "{} has neither a rule with its safe time nor a written reason", p.name);
         }
-
         let code: &[(&str, &str, &str)] = &[
             ("trindle-ring", crate::common::source::code(include_str!("../ring/mod.rs")), "renewed::watch(lp, \"trindle-ring\""),
             ("trindle-portal", crate::common::source::code(include_str!("../screenshot/portal.rs")), "renewed::watch(&events, \"trindle-portal\""),
@@ -429,7 +436,6 @@ mod tests {
             };
             assert!(text.contains(call), "{} is said to renew and its code never asks to: {call}", p.name);
         }
-
         let postinst = include_str!("../../tools/deb/postinst");
         for p in PARTS.iter().filter(|p| p.rule == Rule::Package) {
             assert!(postinst.contains(&format!("restart {}.service", p.name)), "the package never restarts {}", p.name);
@@ -441,21 +447,18 @@ mod tests {
         use super::{may_start, INSTALLED};
         use std::path::Path;
         assert!(may_start(Path::new(INSTALLED), 0, 0o100755, true));
-
         assert!(!may_start(Path::new("/home/john/trindle/target/release/trindle"), 0, 0o100755, true));
         assert!(!may_start(Path::new("/usr/bin/trindle-portal"), 0, 0o100755, true));
         assert!(!may_start(Path::new(INSTALLED), 1000, 0o100755, true));
         assert!(!may_start(Path::new(INSTALLED), 0, 0o100775, true));
         assert!(!may_start(Path::new(INSTALLED), 0, 0o100757, true));
         assert!(!may_start(Path::new(INSTALLED), 0, 0o100755, false));
-
         assert!(!super::trusted(&std::env::current_exe().unwrap()));
     }
 
     #[test]
     fn whose_a_file_is_is_read_off_the_file_itself() {
         use super::{may_start, of_file, INSTALLED};
-        use std::os::unix::fs::PermissionsExt;
         use std::path::Path;
         // SAFETY: getuid cannot fail.
         let me = unsafe { libc::getuid() };
@@ -463,17 +466,13 @@ mod tests {
         let _ = std::fs::remove_dir_all(&folder);
         std::fs::create_dir_all(&folder).unwrap();
         let mine = folder.join("trindle");
-        std::fs::write(&mine, b"#!/bin/sh\n").unwrap();
-        std::fs::set_permissions(&mine, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(&mine, b"#!/bin/sh\n");
         let started = |file: &Path| of_file(file).is_some_and(|(owner, mode, ordinary)| may_start(Path::new(INSTALLED), owner, mode, ordinary));
         assert_eq!(of_file(&mine).map(|(owner, mode, ordinary)| (owner, mode & 0o777, ordinary)), Some((me, 0o755, true)));
-
         let roots = Path::new("/usr/bin/env");
         assert_eq!(of_file(roots).map(|(owner, mode, ordinary)| (owner, mode & 0o022, ordinary)), Some((0, 0, true)), "{roots:?} is not root's alone here");
         assert!(started(roots));
-
         assert_eq!(started(&mine), me == 0);
-
         let link = folder.join("link");
         std::os::unix::fs::symlink(roots, &link).unwrap();
         assert_eq!(of_file(&link).map(|(_, _, ordinary)| ordinary), Some(false));
@@ -484,36 +483,71 @@ mod tests {
     #[test]
     fn every_part_that_is_closed_is_marked_as_the_program_starts() {
         const INNER: &str = "TRINDLE_TEST_CLOSED";
-        if let Ok(part) = std::env::var(INNER) {
-            assert!(super::close(&part));
+        if let Ok(asked) = std::env::var(INNER) {
+            let (part, running) = asked.split_once(' ').map_or((asked.as_str(), false), |(p, _)| (p, true));
+            assert!(super::close(part));
+            if running {
+                super::closed_now(part);
+            }
             // SAFETY: prctl with PR_GET_DUMPABLE only reads a flag.
             println!("dumpable {}", unsafe { libc::prctl(libc::PR_GET_DUMPABLE, 0, 0, 0, 0) });
             return;
         }
-        let started_as = |part: &str| {
+        let started_as = |asked: &str| {
             let out = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "common::renewed::tests::every_part_that_is_closed_is_marked_as_the_program_starts", "--nocapture", "--test-threads=1"])
-                .env(INNER, part).output().unwrap();
+                .env(INNER, asked).output().unwrap();
             let said = String::from_utf8_lossy(&out.stdout).into_owned();
-            assert!(out.status.success(), "{part}: {said}");
+            assert!(out.status.success(), "{asked}: {said}");
             said.contains("dumpable 0")
         };
-        for part in ["trindle-keyring", "trindle-ring", "trindle-screenshot", "trindle-lock"] {
-            assert!(super::CLOSED.contains(&part), "{part} is not on the list of closed parts");
+        let running = |part: &str| started_as(&format!("{part} running"));
+        for part in ["trindle-keyring", "trindle-lock"] {
+            assert!(super::CLOSED.contains(&part) && !super::HANDS_ON.contains(&part), "{part} is not on the list of closed parts");
             assert!(started_as(part), "{part} can be looked inside by the person's other programs");
+        }
+        for part in ["trindle-ring", "trindle-screenshot", "trindle-settings", "trindle-apps", "trindle-store"] {
+            assert!(super::CLOSED.contains(&part) && super::HANDS_ON.contains(&part), "{part} is not on the list of parts marked once running");
+            assert!(!started_as(part), "{part} was marked before it could hand its words on");
+            assert!(running(part), "{part} can be looked inside by the person's other programs once it is the one running");
+        }
+        for &part in super::HANDS_ON {
+            assert!(super::CLOSED.contains(&part), "{part} is marked once running but is not on the list of closed parts");
         }
         for &part in super::CLOSED {
             assert!(super::part_named(part).is_some(), "{part} is not a part of Trindle");
-            assert!(started_as(part), "{part} is on the list and is not marked");
+            assert!(started_as(part) || super::HANDS_ON.contains(&part), "{part} is on the list and is not marked");
+            assert!(running(part), "{part} is on the list and is not marked");
         }
-
-        for part in ["trindle-settings", "bash", ""] {
-            assert!(!started_as(part), "{part} was marked");
+        for part in ["trindle-text", "bash", ""] {
+            assert!(!started_as(part) && !running(part), "{part} was marked");
         }
-
         let main = crate::common::source::code(include_str!("../main.rs"));
-        let (call, first) = (main.find("common::renewed::close(&part)").expect("the program never marks its closed parts"), main.find("run_part(&part, args)").unwrap());
+        let (call, first) = (main.find("common::renewed::close(part)").expect("the program never marks its closed parts"), main.find("run_part(part, args)").unwrap());
         assert!(call < first, "the parts are started before they are marked");
+    }
+
+    #[test]
+    fn a_part_that_hands_its_words_on_is_marked_as_soon_as_it_is_the_one() {
+        let code = |text: &'static str| crate::common::source::code(text);
+        let first_then = |file: &str, text: &'static str, holds: &str, then: &str| {
+            let text = code(text);
+            let at = text.find(holds).unwrap_or_else(|| panic!("{file}: {holds} is gone"));
+            let after = &text[at + holds.len()..];
+            let (marked, started) = (after.find("closed_now(").or_else(|| after.find("mark();")), after.find(then));
+            assert!(marked.is_some_and(|m| started.is_none_or(|s| m < s)), "{file}: {then} comes before the mark once it holds its name");
+        };
+        first_then("settings/window.rs", include_str!("../settings/window.rs"), "once::claim(bus, events, NAME, PATH, move || {", "start(");
+        first_then("store/launch.rs", include_str!("../store/launch.rs"), "once::claim(&bus, &events, NAME, PATH, move || {", "start(");
+        first_then("ring/mod.rs", include_str!("../ring/mod.rs"), "Claim::Ring => {", "start(");
+        first_then("screenshot/mod.rs", include_str!("../screenshot/mod.rs"), "return ev.quit();\n        }", "l.show()");
+        for (file, text, part) in [("settings/mod.rs", include_str!("../settings/mod.rs"), "fn main("), ("store/launch.rs", include_str!("../store/launch.rs"), "fn main(")] {
+            let text = code(text);
+            let main = &text[text.find(part).unwrap_or_else(|| panic!("{file}: no main"))..];
+            let alone = main.find("Bus::session(").map(|at| &main[at..]).unwrap_or_default();
+            let marked = alone.find("closed_now(").or_else(|| alone.find("alone();"));
+            assert!(marked.is_some_and(|m| alone.find("open(").is_some_and(|o| m < o)), "{file}: without a bus it opens before it is marked");
+        }
     }
 
     #[test]
@@ -521,14 +555,12 @@ mod tests {
         const INNER: &str = "TRINDLE_TEST_NAMED";
         if std::env::var_os(INNER).is_some() {
             super::named("trindle-nightlight");
-
             print!("{}", std::fs::read_to_string("/proc/thread-self/comm").unwrap());
             return;
         }
         let out = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", "common::renewed::tests::a_part_is_listed_under_its_own_name_however_it_was_started", "--nocapture", "--test-threads=1"])
             .env(INNER, "1").output().unwrap();
-
         assert!(String::from_utf8_lossy(&out.stdout).contains("trindle-nightli\n"), "{}", String::from_utf8_lossy(&out.stdout));
     }
 
@@ -536,7 +568,6 @@ mod tests {
     fn a_part_systemd_runs_as_its_own_unit_does_not_hand_over() {
         use super::a_unit_of_its_own;
         assert!(a_unit_of_its_own(Some("4321"), 4321));
-
         assert!(!a_unit_of_its_own(Some("900"), 4321));
         assert!(!a_unit_of_its_own(None, 4321));
         assert!(!a_unit_of_its_own(Some(""), 4321));
@@ -547,26 +578,22 @@ mod tests {
         use super::{lags, sentence, waits};
         assert_eq!(sentence(&[], &[]), None);
         assert_eq!(sentence(&["the desktop itself"], &[]).as_deref(),
-            Some("This update is already in use, except for the desktop itself, which will switch to the new version after you next log out."));
+            Some("The update is already in use, except for the desktop itself, which switches to the new version after the next log out."));
         assert_eq!(sentence(&["the desktop itself", "plugins running in the background"], &[]).as_deref(),
-            Some("This update is already in use, except for the desktop itself and plugins running in the background, which will switch to the new version after you next log out."));
+            Some("The update is already in use, except for the desktop itself and plugins running in the background, which switches to the new version after the next log out."));
         let all = sentence(&["a", "b", "c"], &[]).unwrap();
         assert!(all.contains("except for a, b and c,"));
         assert!(!all.contains("reboot") && !all.contains("restart"));
         let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-
         let (trindle, compose) = ("/usr/lib/trindle/bin/trindle (deleted)", "/usr/lib/trindle/bin/trindle-compose (deleted)");
         assert_eq!(waits(compose, &words(&["/usr/lib/trindle/bin/trindle-compose", "--start"])), Some("the desktop itself"));
-
         assert_eq!(waits(trindle, &words(&["trindle-plugin", "run", "org.example.flow", "background"])), None);
         assert_eq!(lags(&words(&["trindle-plugin", "run", "org.example.flow", "background"]), trindle), Some("plugins running in the background"));
         assert_eq!(waits(trindle, &words(&["trindle-mcp"])), Some("the link an AI assistant is using"));
-
         assert_eq!(waits(trindle, &words(&["trindle-plugin", "run", "org.example.flow", "shortcut"])), None);
         assert_eq!(waits(trindle, &words(&["trindle-portal"])), None);
         assert_eq!(waits(trindle, &words(&["trindle-session"])), None);
         assert_eq!(waits("/usr/bin/bash", &words(&["bash"])), None);
-
         assert_eq!(waits("/usr/lib/trindle/bin/trindle-compose", &words(&["trindle-compose", "--start"])), None);
         assert_eq!(waits("/usr/lib/trindle/bin/trindle", &words(&["trindle-mcp"])), None);
     }
@@ -576,18 +603,14 @@ mod tests {
         use super::{lags, part_named, sentence, Rule, INSTALLED, PARTS, SOON};
         let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
         let old = format!("{INSTALLED} (deleted)");
-
         for p in PARTS.iter().filter(|p| matches!(p.rule, Rule::InPlace | Rule::HandsOver)) {
             assert!(!p.said().is_empty(), "{} renews by itself and has no name to be said by while it has not", p.name);
-
             let started: &[&str] = if p.name == "trindle-plugin" { &["trindle-plugin", "run", "org.example.One", "background"] } else { &[p.name] };
             assert_eq!(lags(&words(started), &old), Some(p.said()), "{}", p.name);
-
             assert_eq!(lags(&words(started), INSTALLED), None, "{}", p.name);
         }
         assert_eq!(lags(&words(&["/usr/lib/trindle/bin/trindle-keyring"]), &old), part_named("trindle-keyring").map(|p| p.said()));
         assert_eq!(lags(&words(&["trindle-keyring", "--renewed"]), &old), part_named("trindle-keyring").map(|p| p.said()));
-
         assert_eq!(lags(&words(&["trindle-keyring"]), "/home/john/trindle/target/release/trindle (deleted)"), None);
         assert_eq!(lags(&words(&["trindle-compose"]), "/usr/lib/trindle/bin/trindle-compose (deleted)"), None);
         assert_eq!(lags(&words(&["trindle-settings"]), &old), None);
@@ -598,13 +621,11 @@ mod tests {
         assert_eq!(lags(&words(&["trindle-clipboard", "watch"]), &old), part_named("trindle-clipboard").map(|p| p.said()));
         assert_eq!(lags(&words(&["bash"]), &old), None);
         assert_eq!(lags(&[], &old), None);
-
         assert_eq!(SOON, 3 * super::LOOK_SECS as i64);
-
         assert_eq!(sentence(&["the desktop itself"], &["the keyring", "the wallpaper"]).as_deref(),
-            Some("This update is already in use, except for the desktop itself, the keyring and the wallpaper, which will switch to the new version the next time you log out, at the latest."));
+            Some("The update is already in use, except for the desktop itself, the keyring and the wallpaper, which switches to the new version by the next log out at the latest."));
         assert_eq!(sentence(&[], &["the keyring"]).as_deref(),
-            Some("This update is already in use, except for the keyring, which will switch to the new version the next time you log out, at the latest."));
+            Some("The update is already in use, except for the keyring, which switches to the new version by the next log out at the latest."));
     }
 
     #[test]
@@ -616,7 +637,6 @@ mod tests {
                      "/tmp/usr/lib/trindle/bin/trindle-compose (deleted)", "/usr/lib/trindle/bin/trindle-compose (deleted) (deleted)", " (deleted)", ""] {
             assert_eq!(waits(file, &named), None, "{file}");
         }
-
         assert_eq!(waits("/usr/lib/trindle/bin/trindle (deleted)", &named), None);
         assert_eq!(waits("/usr/lib/trindle/bin/trindle-compose (deleted)", &words(&["trindle-mcp"])), None);
         assert_eq!(waits("/home/john/trindle (deleted)", &words(&["trindle-plugin", "run", "org.example.flow", "background"])), None);
@@ -627,7 +647,6 @@ mod tests {
     fn a_program_becomes_the_new_one_only_when_nothing_would_be_cut_short() {
         use super::due;
         assert!(due(true, false, true, true));
-
         assert!(!due(false, false, true, true));
         assert!(!due(true, true, true, true));
         assert!(!due(true, false, false, true));
@@ -654,11 +673,9 @@ mod tests {
             assert!(super::not_traceable());
             assert_eq!(dumpable(), 0);
         }
-
         assert!(super::replaced().is_none());
         assert!(std::fs::read_link("/proc/self/exe").is_ok());
         assert!(std::fs::read_dir("/proc/self/task").is_ok());
-
         println!("ready");
         let _ = std::io::Read::read(&mut std::io::stdin(), &mut [0u8; 1]);
     }
@@ -685,7 +702,6 @@ mod tests {
         }
         assert!(std::fs::read_to_string(format!("/proc/{pid}/cmdline")).is_ok_and(|c| !c.is_empty()));
         assert!(std::fs::read_to_string(format!("/proc/{pid}/status")).is_ok_and(|s| s.contains("VmRSS:")));
-
         // SAFETY: getuid cannot fail.
         let me = unsafe { libc::getuid() };
         let whose = std::fs::metadata(format!("/proc/{pid}")).map(|m| std::os::unix::fs::MetadataExt::uid(&m)).ok();
@@ -706,7 +722,6 @@ mod tests {
                 .env(INNER, how).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().unwrap();
             let mut lines = std::io::BufReader::new(inner.stdout.take().unwrap()).lines();
             assert!(lines.by_ref().any(|l| l.is_ok_and(|l| l.contains("ready"))), "the inner program ({how}) never got as far as waiting");
-
             (inner, lines)
         };
         let end = |(mut inner, lines): (std::process::Child, std::io::Lines<std::io::BufReader<std::process::ChildStdout>>)| {
@@ -716,14 +731,11 @@ mod tests {
         };
         // SAFETY: getuid cannot fail.
         let root = unsafe { libc::getuid() } == 0;
-
         let traced_freely = std::fs::read_to_string("/proc/sys/kernel/yama/ptrace_scope").map_or(true, |s| matches!(s.trim(), "0" | "1"));
-
         let plain = start("plain");
         let pid = plain.0.id();
         plain_program_is_open(pid, traced_freely);
         end(plain);
-
         let marked = start("marked");
         let pid = marked.0.id();
         marked_program_is_closed(pid, root);
@@ -738,16 +750,10 @@ mod tests {
     #[test]
     fn a_child_left_behind_is_cleared_up() {
         let pid = std::process::Command::new("true").spawn().unwrap().id();
-        std::thread::sleep(std::time::Duration::from_millis(200));
         let stat = format!("/proc/{pid}/stat");
-        assert!(std::fs::read_to_string(&stat).unwrap().contains(") Z "));
+        assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || std::fs::read_to_string(&stat).is_ok_and(|s| s.contains(") Z "))));
         super::adopt(|p| p as u32 == pid);
-        for _ in 0..50 {
-            if !std::path::Path::new(&stat).exists() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || !std::path::Path::new(&stat).exists());
         assert!(!std::path::Path::new(&stat).exists());
     }
 }

@@ -7,57 +7,44 @@ settings-permissions-title = Permissões
 # Words people may search for to find the Permissions page, separated by spaces.
 settings-permissions-keywords = permissões permitir privacidade flatpak flathub sandbox internet rede arquivos som microfone câmera bluetooth notificações plugins deb x11 xwayland programas antigos steam wine java tela terminal computador thunderbolt usb4 dock dispositivos
 
-# SAFETY: needs a human review before it ships
-# Help line at the foot of the Permissions page.
-settings-permissions-help = Esta página mostra o que cada aplicativo pode usar. Aplicativos do Flathub, programas instalados na própria pasta e plugins rodam cada um em uma caixa própria, com limites definidos por padrão. Uma mudança em um aplicativo do Flathub vale na próxima vez que ele iniciar. Dispositivos Thunderbolt e USB4 que você permitiu sempre se conectam sem perguntar. Esqueça um dispositivo se quiser ser perguntado de novo.
-
 # Red words when a permission could not be changed and nothing more is known.
-settings-permissions-not-changed = Não foi possível mudar.
+settings-permissions-not-changed = Não foi possível mudar a permissão. Tente de novo.
 
 # Words beside a plugin when its change was saved but the plugin could not be started again.
 settings-permissions-plugin-not-restarted = Salvo, mas o Trindle não conseguiu reiniciar o plugin. A mudança vale na próxima vez que ele iniciar.
 
 # Said beside an app, plugin or switch once a permission change is saved.
 settings-permissions-saved = Salvo
-
-# SAFETY: needs a human review before it ships
-# Help text of the AppImages card (the information button).
-settings-permissions-loose-images = Cada AppImage roda em uma caixa própria, com uma pasta pessoal privada. A mudança vale na próxima vez que o AppImage iniciar.
-
-# SAFETY: needs a human review before it ships
-# Help text of the Started from Folders card (the information button).
-settings-permissions-loose-programs = Cada programa que você inicia pelo Folders roda em uma caixa própria, com uma pasta pessoal privada. A mudança vale na próxima vez que o programa iniciar.
+settings-permissions-version-and-note = { $version }. { $note }
+settings-permissions-next-opening = Salvo. Vale a partir da próxima abertura.
 
 # A permission's name and what is true with it off, one after another in a card's help text: { $title } is the permission, { $words } what it means.
 settings-permissions-title-and-words = { $title }: { $words }
 
-# SAFETY: needs a human review before it ships
 # Under the Allow older programs switch.
-settings-permissions-older-why = Cada um roda separado. Se isto estiver desligado, eles não abrem.
+settings-permissions-older-why = Cada um roda separado. Se desligado, eles não abrem.
 
 # SAFETY: needs a human review before it ships
 # Heading of the card with the switch for older programs.
 settings-permissions-older = Programas antigos
 
-# SAFETY: needs a human review before it ships
 # Label and tip of the switch that lets older programs open.
-settings-permissions-allow-older = Permitir programas antigos
+settings-permissions-allow-older = Abrir programas antigos
 
 # Help text on the Thunderbolt and USB4 card when the ports only carry screens.
-settings-permissions-lets-in-screens = Estas portas são só para telas, então nenhum dispositivo alcança a memória deste computador. Não há nada a perguntar.
+settings-permissions-lets-in-screens = As portas são só para telas, então nenhum dispositivo alcança a memória do computador. Nada a perguntar.
 
 # Help text on the Thunderbolt and USB4 card when the ports only carry USB and screens.
-settings-permissions-lets-in-usb = Estas portas são só para USB e telas, então nenhum dispositivo alcança a memória deste computador. Não há nada a perguntar.
+settings-permissions-lets-in-usb = As portas são só para USB e telas, então nenhum dispositivo alcança a memória do computador. Nada a perguntar.
 
-# SAFETY: needs a human review before it ships
 # Help text on the Thunderbolt and USB4 card when the ports let every device in.
-settings-permissions-lets-in-all = Estas portas deixam todo dispositivo se conectar, então não há nada a perguntar. Isso é definido no firmware do computador.
+settings-permissions-lets-in-all = As portas deixam todo dispositivo se conectar, então não há nada a perguntar. O firmware do computador decide.
 
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the ports only carry screens.
-settings-permissions-short-screens = Só telas usam estas portas.
+settings-permissions-short-screens = Só telas usam as portas.
 
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the ports only carry USB and screens.
-settings-permissions-short-usb = Só USB e telas usam estas portas.
+settings-permissions-short-usb = Só USB e telas usam as portas.
 
 # SAFETY: needs a human review before it ships
 # Under Nothing to ask on the Thunderbolt and USB4 card, when the firmware lets every device in.
@@ -69,22 +56,21 @@ settings-permissions-version = Versão { $v }
 # Under a plugin's name when it asks for nothing: its version number is { $v }.
 settings-permissions-version-asks-nothing = Versão { $v }. Não pede nada.
 
-# Under a plugin's name: its version number is { $v }, and { $notes } lists what it may do that matters most, such as "it can act as you and it can type into your windows".
-settings-permissions-version-notes = Versão { $v }: { $notes }.
+# Under a plugin's name, with no full stop, since more may follow: its version number is { $v }, and { $notes } lists what it may do that matters most, such as "it can act as you and it can type into your windows".
+settings-permissions-version-notes = Versão { $v }: { $notes }
 
 # Under a plugin's name: the words so far are { $sub }, then the ports it listens on in { $detail }.
 settings-permissions-sub-listen = { $sub }. { $detail }
 
 # Red words when a Thunderbolt or USB4 device could not be forgotten.
-settings-permissions-not-forgotten = Não foi possível esquecer.
+settings-permissions-not-forgotten = Não foi possível remover o dispositivo. Tente de novo.
 
 # SAFETY: needs a human review before it ships
 # Heading of the Thunderbolt and USB4 card.
 settings-permissions-thunder = Thunderbolt e USB4
 
-# SAFETY: needs a human review before it ships
 # Help text of the Thunderbolt and USB4 card: { $about } is a further sentence, or nothing.
-settings-permissions-thunder-about = Dispositivos Thunderbolt e USB4 que você permitiu sempre se conectam sem perguntar. Esqueça um dispositivo se quiser ser perguntado de novo. { $about }
+settings-permissions-thunder-about = Dispositivos Thunderbolt e USB4 permitidos sempre se conectam sem perguntar. Remova um dispositivo para ser perguntado de novo. { $about }
 
 # Heading of a line on the Thunderbolt and USB4 card while it is read.
 settings-permissions-ports = Portas
@@ -104,9 +90,6 @@ settings-permissions-memory-apart = Proteção da memória
 # Heading of the line on the Thunderbolt and USB4 card when the computer has no such ports.
 settings-permissions-no-ports = Nenhuma porta Thunderbolt ou USB4
 
-# Under the heading when the computer has no Thunderbolt or USB4 ports.
-settings-permissions-nothing-to-ask = Então não há nada a perguntar.
-
 # Under Devices allowed when the computer has no Thunderbolt or USB4 ports.
 settings-permissions-none-plug = Nenhum dispositivo se conecta assim.
 
@@ -118,25 +101,22 @@ settings-permissions-nothing-ask = Nada a perguntar
 settings-permissions-every-one = Todos. As portas decidem.
 
 # Help text of the Thunderbolt and USB4 card when the computer keeps devices away from memory.
-settings-permissions-iommu = Este computador também impede que os dispositivos acessem memória que não é deles, então o risco é menor. Se você esquecer um dispositivo, ele continua conectado até você desconectá-lo.
+settings-permissions-iommu = O computador também impede que os dispositivos acessem outra memória, então o risco é menor. Um dispositivo removido continua conectado até ser desconectado.
 
 # Help text of the Thunderbolt and USB4 card when the computer does not keep devices away from memory.
-settings-permissions-no-iommu = Se você esquecer um dispositivo, ele continua conectado até você desconectá-lo. Na próxima vez que você o conectar, o Trindle perguntará de novo.
+settings-permissions-no-iommu = Um dispositivo removido continua conectado até ser desconectado. Ao conectá-lo de novo, a pergunta é feita de novo.
 
-# SAFETY: needs a human review before it ships
 # Heading of the line on the Thunderbolt and USB4 card that lists the devices.
-settings-permissions-asked-before = Você é consultado sobre novos dispositivos
+settings-permissions-asked-before = Consulta sobre novos dispositivos
 
 # Red words when the list of allowed Thunderbolt devices could not be read: the reason is { $why }.
 settings-permissions-devices-not-read = O Trindle não conseguiu ler a lista de dispositivos permitidos: { $why }
 
-# SAFETY: needs a human review before it ships
 # Shown when no Thunderbolt or USB4 device has been allowed always.
-settings-permissions-no-device = Nenhum dispositivo tem permissão para se conectar sem perguntar ainda.
+settings-permissions-no-device = Nenhum dispositivo permitido ainda
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that forgets an allowed Thunderbolt or USB4 device.
-settings-permissions-forget-device = Esquecer este dispositivo
+settings-permissions-forget-device = Remover dispositivo
 
 # Name given to a Thunderbolt or USB4 device that has none.
 settings-permissions-a-device = Um dispositivo Thunderbolt
@@ -161,17 +141,16 @@ settings-permissions-reading-each =
     }
 
 # Headline when no app or plugin is kept in a box of its own.
-settings-permissions-no-apps = Você não instalou nenhum aplicativo ou plugin que rode em caixa própria.
+settings-permissions-no-apps = Nenhum aplicativo ou plugin em caixa própria
 
 # Headline when exactly one app is kept in a box of its own.
-settings-permissions-one-app = Um aplicativo roda em uma caixa própria e só pode usar o que você permitir aqui.
+settings-permissions-one-app = Um aplicativo roda em caixa própria e só pode usar o que Permissões permite.
 
 # Headline: how many apps and plugins are kept in a box of their own.
 settings-permissions-many-apps =
     { $n ->
-        [one] { $n } aplicativo ou plugin roda em uma caixa própria e só pode usar o que você permitir aqui.
-        [many] { $n } de aplicativos e plugins rodam cada um em uma caixa própria e só podem usar o que você permitir aqui.
-       *[other] { $n } aplicativos e plugins rodam cada um em uma caixa própria e só podem usar o que você permitir aqui.
+        [one] { $n } aplicativo ou plugin roda em caixa própria e só pode usar o que Permissões permite.
+       *[other] { $n } aplicativos e plugins rodam cada um em caixa própria e só podem usar o que Permissões permite.
     }
 
 # Heading of the card for apps from Flathub.
@@ -189,35 +168,24 @@ settings-permissions-appimages = AppImages
 # Heading of the card for programs started from Folders.
 settings-permissions-from-folders = Iniciados pelo Folders
 
-# Tab name on Settings, Permissions, beside Started from Folders.
 settings-permissions-other = Outras configurações
 
 # Under a kind of app on the Permissions page when none is installed.
-settings-permissions-none-installed = Nenhum instalado.
+settings-permissions-none-installed = Nenhum instalado
 
 # Under a kind of app on the Permissions page when none has been run.
-settings-permissions-none-run = Nenhum ainda.
+settings-permissions-none-run = Nenhum ainda
 
-# SAFETY: needs a human review before it ships
-# Help text of the Flathub apps card (the information button).
-settings-permissions-flathub-about = Cada aplicativo do Flathub roda em uma caixa própria e só pode usar o que é permitido aqui. A mudança vale na próxima vez que o aplicativo iniciar.
-
-# SAFETY: needs a human review before it ships
-# Help text of the In their own folder card (the information button).
-settings-permissions-debs-about = Programas que vieram com o Trindle, como o Terminal, e programas que você instalou de arquivos .deb. Cada um roda na própria pasta, com limites definidos por padrão.
-
-# SAFETY: needs a human review before it ships
 # Help text of the Plugins card (the information button).
-settings-permissions-plugins-about = Plugins começam com limites, e você só pode permitir o que o plugin pede. Um plugin que roda em segundo plano reinicia na hora quando você muda algo.
+settings-permissions-plugins-about = Plugins começam com limites, e só o que um plugin pede pode ser permitido. Um plugin em segundo plano reinicia na hora após uma mudança.
 
-# Typing codes card: every short code Trindle swaps for words as you type.
+# Typing codes card: every short code Trindle swaps for words as words are typed.
 # SAFETY: needs a human review before it ships
 settings-permissions-codes = Códigos de digitação
 
-# SAFETY: needs a human review before it ships
-settings-permissions-codes-about = Códigos curtos que o Trindle troca por palavras enquanto você digita. Cada um mostra o plugin de onde vem.
+settings-permissions-codes-about = Códigos curtos que o Trindle troca por palavras durante a digitação. Cada um mostra o plugin de onde vem.
 
-settings-permissions-codes-none = Nenhum código está ativo
+settings-permissions-codes-none = Nenhum código ativo
 
 # Button on a plugin's row: stops that plugin's codes.
 # SAFETY: needs a human review before it ships
@@ -248,47 +216,40 @@ settings-permissions-codes-unread-line = Não foi possível ler a pasta de plugi
 # Red words under that line.
 settings-permissions-codes-unread = O Trindle não conseguiu ler a pasta de plugins, então alguns códigos podem estar faltando.
 
-settings-permissions-not-added = Aberto a partir do Folders, fora de Aplicativos
-
 settings-permissions-kind-tip = Tipo de aplicativo
 
-
-
 # Heading of the card for programs that are not in a box.
-settings-outside-heading = Programas fora de uma caixa
+settings-outside-heading = Fora de uma caixa
 
 # Help text of that card (the information button): what Trindle can and cannot do for them.
-settings-outside-about = O Trindle verifica a cada poucos segundos e avisa o que encontrar. Ele não pode impedir estes programas e pode deixar passar um que rode só por um instante. Programas em uma caixa só podem usar o que a caixa permite.
+settings-outside-about = O Trindle verifica a cada poucos segundos e informa o que encontra. Não pode impedir esses programas e pode deixar passar um que rode só por um instante. Programas em uma caixa só podem usar o que a caixa permite.
 
 # Label of the switch for the notice about the network.
-settings-outside-network = Avisar quando programas usarem a rede
+settings-outside-network = Avisar sobre uso da rede
 
 # Label of the switch for the notice about the person's files.
-settings-outside-files = Avisar quando programas abrirem meus arquivos
-
-# Under those two switches.
-settings-outside-once = Uma vez para cada programa.
+settings-outside-files = Avisar sobre acesso a arquivos
 
 # Tip of the round button that makes a program be said again; { $name } is the program.
-settings-outside-forget = Parar de ignorar { $name }
+settings-outside-forget = Remover { $name }
 
 # Under a program marked fine for the network.
-settings-outside-fine-network = Acessar a rede é permitido.
+settings-outside-fine-network = Usar a rede não é informado.
 
 # Under a program marked fine for the person's files.
-settings-outside-fine-files = Ter os seus arquivos abertos é permitido.
+settings-outside-fine-files = Ter arquivos abertos não é informado.
 
 # The line in the card when no program is marked fine.
-settings-outside-no-fine = Nenhum programa está marcado como permitido.
+settings-outside-no-fine = Nenhum programa ignorado
 
 # Heading of the card for downloaded files.
 settings-downloads-heading = Arquivos baixados
 
 # Help text of that card (the information button).
-settings-downloads-about = Arquivos em Downloads, e arquivos que o seu navegador marcou como baixados, abrem em uma caixa. O programa que abre um deles recebe só esse arquivo. Ele só pode lê-lo e não pode usar a internet nem as suas pastas. Isto não vale para o botão Abrir do próprio navegador, que inicia o programa por conta própria.
+settings-downloads-about = Arquivos em Downloads, e arquivos que o navegador marcou como baixados, abrem em uma caixa. O programa que abre um deles recebe só esse arquivo, somente leitura, sem internet nem pastas. O botão Abrir do próprio navegador não está incluído, pois ele inicia o programa por conta própria.
 
 # Label of the switch that opens downloaded files in a box.
-settings-downloads-box = Abrir arquivos baixados em uma caixa
+settings-downloads-box = Abrir em uma caixa
 
 # Tip of the switch that opens one type of downloaded file as normal; { $kind } is the type, such as pdf.
 settings-downloads-normal = Abrir arquivos { $kind } normalmente
@@ -296,8 +257,8 @@ settings-downloads-normal = Abrir arquivos { $kind } normalmente
 # Name of a file type in the list; { $kind } is the ending, such as pdf.
 settings-downloads-type = Arquivos { $kind }
 
-# Under a file type's switch.
-settings-downloads-normal-sub = Eles abrem normalmente, com a internet.
-
 # The line in the card when no downloaded file has been opened in a box yet.
-settings-downloads-none = Nenhum tipo de arquivo ainda. Um tipo aparece aqui quando um arquivo baixado abre em uma caixa.
+settings-downloads-none = Nenhum tipo de arquivo ainda
+
+# Behind the i beside a box's folders switch (AppImages and programs started from Folders); "this" and "it" are that switch.
+settings-permissions-files-off-about = Com esta opção desativada, o aplicativo recebe só o arquivo aberto com ele. Para salvar em qualquer outro lugar, ela precisa estar ativada.

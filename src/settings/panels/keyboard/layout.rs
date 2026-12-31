@@ -1,4 +1,4 @@
-//! Keyboard: the layout and the second layout, the variant, the Caps Lock choice and the keys that switch between layouts.
+//! Keyboard.
 
 use std::collections::HashMap;
 
@@ -40,30 +40,24 @@ impl Keyboard {
                 .or_else(|| self.names.get(layout).cloned())
                 .unwrap_or_else(|| layout.to_uppercase())
         };
-        let mut words = t!("settings-keyboard-top-typing", layout = name(&c.first, &c.first_var));
+        let mut sentences = vec![t!("settings-keyboard-top-typing", layout = name(&c.first, &c.first_var))];
         if !c.second.is_empty() {
-            words.push(' ');
-            words.push_str(&t!("settings-keyboard-top-second", layout = name(&c.second, &c.second_var)));
+            sentences.push(t!("settings-keyboard-top-second", layout = name(&c.second, &c.second_var)));
         }
-        let acts = match c.caps.as_str() {
-            "caps:none" => Some(t!("settings-keyboard-top-caps-nothing").to_string()),
-            "ctrl:nocaps" => Some(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-ctrl"))),
-            "caps:escape" => Some(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-escape"))),
-            "caps:backspace" => Some(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-backspace"))),
-            _ => None,
-        };
-        if let Some(acts) = acts {
-            words.push(' ');
-            words.push_str(&acts);
+        match c.caps.as_str() {
+            "caps:none" => sentences.push(t!("settings-keyboard-top-caps-nothing").to_string()),
+            "ctrl:nocaps" => sentences.push(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-ctrl"))),
+            "caps:escape" => sentences.push(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-escape"))),
+            "caps:backspace" => sentences.push(t!("settings-keyboard-top-caps-acts", key = t!("settings-keyboard-caps-as-backspace"))),
+            _ => {}
         }
         let mut changed: Vec<(u32, Option<&str>)> = self.table.changes.iter().map(|c| (c.from, c.device.as_deref())).collect();
         changed.sort();
         changed.dedup();
         if !changed.is_empty() {
-            words.push(' ');
-            words.push_str(&t!("settings-keyboard-top-changed", n = changed.len()));
+            sentences.push(t!("settings-keyboard-top-changed", n = changed.len()));
         }
-        words
+        crate::common::words_list::sentences(&sentences)
     }
 
     fn set(&mut self, kit: &mut Kit, what: Change) {
@@ -108,7 +102,6 @@ impl Keyboard {
             key,
             t!("settings-keyboard-in-use"),
         );
-
         if !kept {
             self.chosen = Chosen::load();
         }
@@ -129,7 +122,6 @@ impl Keyboard {
         let variants = Options::of(std::iter::once((String::new(), t!("settings-keyboard-standard").to_string()))
             .chain(self.variants.get(&c.first).cloned().unwrap_or_default()));
         vec![group(t!("settings-keyboard-layout-title")).icon("input-keyboard-symbolic")
-            .about(t!("settings-keyboard-layout-about"))
             .rows(vec![
                 line(t!("settings-keyboard-layout")).key(FIRST).control(Self::pick(FIRST, &self.layouts, &c.first, t!("settings-keyboard-layout"), Change::First)).node(kit),
                 line(t!("settings-keyboard-variant")).key(VARIANT).control(Self::pick(VARIANT, &variants, &c.first_var, t!("settings-keyboard-variant"), Change::FirstVar)).node(kit),
@@ -214,7 +206,6 @@ pub(super) struct Chosen {
     pub(super) second: String,
     pub(super) second_var: String,
     pub(super) caps: String,
-
     pub(super) others: Vec<String>,
 }
 
@@ -223,7 +214,6 @@ fn is_ours(option: &str) -> bool {
 }
 
 impl Chosen {
-
     pub(super) fn options(&self) -> Vec<&str> {
         let mut options = Vec::new();
         if !self.second.is_empty() {

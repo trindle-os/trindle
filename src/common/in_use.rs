@@ -1,9 +1,4 @@
-//! What is using the microphone, the camera or the screen right now, for
-//! the dots in the middle of the top edge and the small icons in the open windows
-//! list. The compositor works it out: the microphone and camera from
-//! PipeWire's streams and from which programs hold a camera device open,
-//! the screen from its own screen copying. It writes what it found to one
-//! small file the ring reads, so both say the same thing.
+//! What is using the microphone, the camera or the screen right now, for the dots in the middle of the top edge and the small icons in the open windows list.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -13,6 +8,7 @@ use std::time::{Duration, Instant};
 use serde_json::Value;
 
 use crate::common::kit::{self, Rgb};
+use crate::common::words_list::plain_line;
 use trindle_toolkit::t;
 
 pub const HOME_NETWORK_ICON: &str = "network-workgroup-symbolic";
@@ -24,16 +20,12 @@ pub enum Kind {
     Camera,
     Screen,
     Input,
-
     Files,
-
     HomeNetwork,
-
     Usb,
 }
 
 impl Kind {
-
     pub const ALL: [Kind; 7] = [Kind::Microphone, Kind::Camera, Kind::Screen, Kind::Input, Kind::Files, Kind::HomeNetwork, Kind::Usb];
 
     pub fn word(self) -> &'static str {
@@ -105,7 +97,7 @@ impl Kind {
     }
 
     pub fn spoken(self, who: &[&str]) -> String {
-        let names = who.join(", ");
+        let names = crate::common::words_list::names(who);
         match (self, who.is_empty()) {
             (Kind::Microphone, true) => t!("common-in-use-microphone").into(),
             (Kind::Microphone, false) => t!("common-in-use-microphone-by", who = &names),
@@ -125,12 +117,16 @@ impl Kind {
     }
 }
 
+const NAME_LETTERS: usize = 40;
+const NAME_CHARS: usize = 80;
+
 pub fn lines(users: &[User], microphone_off: bool) -> Vec<String> {
     let mut out = Vec::new();
     for kind in Kind::ALL {
-        let mut who: Vec<&str> = Vec::new();
+        let mut who: Vec<String> = Vec::new();
         for u in users.iter().filter(|u| u.kind == kind) {
-            let name = if u.name.trim().is_empty() { u.app_ids.first().map_or("", String::as_str) } else { u.name.trim() };
+            let short = |name: &str| plain_line(name, NAME_LETTERS, NAME_CHARS);
+            let name = Some(short(&u.name)).filter(|n| !n.is_empty()).or_else(|| u.app_ids.first().map(|id| short(id))).unwrap_or_default();
             if !name.is_empty() && !who.contains(&name) {
                 who.push(name);
             }
@@ -140,8 +136,8 @@ pub fn lines(users: &[User], microphone_off: bool) -> Vec<String> {
         }
         out.push(match (kind, microphone_off, who.is_empty()) {
             (Kind::Microphone, true, true) => t!("common-in-use-microphone-off").to_string(),
-            (Kind::Microphone, true, false) => t!("common-in-use-microphone-off-by", who = who.join(", ")),
-            _ => kind.spoken(&who),
+            (Kind::Microphone, true, false) => t!("common-in-use-microphone-off-by", who = crate::common::words_list::names(&who)),
+            _ => kind.spoken(&who.iter().map(String::as_str).collect::<Vec<_>>()),
         });
     }
     out
@@ -156,7 +152,6 @@ pub struct User {
     pub kind: Kind,
     pub pid: Option<u32>,
     pub name: String,
-
     pub app_ids: Vec<String>,
 }
 
@@ -168,9 +163,7 @@ pub struct Pw {
 
 #[derive(Default)]
 struct Client {
-
     sec_pid: Option<u32>,
-
     said_pid: Option<u32>,
     name: String,
 }
@@ -178,14 +171,11 @@ struct Client {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Source {
     pub id: u64,
-
     pub name: String,
-
     pub muted: Option<bool>,
 }
 
 impl Source {
-
     fn key(&self) -> String {
         if self.name.is_empty() { format!("#{}", self.id) } else { self.name.clone() }
     }
@@ -193,11 +183,8 @@ impl Source {
 
 #[derive(Default)]
 struct Node {
-
     kind: Option<Kind>,
-
     camera_source: bool,
-
     sound_source: bool,
     muted: Option<bool>,
     node_name: String,
@@ -236,7 +223,6 @@ fn pid_of(n: Option<u64>) -> Option<u32> {
 }
 
 impl Pw {
-
     pub fn feed(&mut self, v: &Value) {
         match v {
             Value::Array(items) => items.iter().for_each(|o| self.feed_one(o)),
@@ -250,7 +236,6 @@ impl Pw {
         let info = match o.get("info") {
             Some(i) if !i.is_null() => i,
             _ => {
-
                 self.clients.remove(&id);
                 self.nodes.remove(&id);
                 return;
@@ -309,7 +294,6 @@ impl Pw {
             let pid = match client {
                 Some(c) => match c.sec_pid {
                     Some(p) if !middleman(p) => Some(p),
-
                     _ => c.said_pid,
                 },
                 None => n.pid,
@@ -342,7 +326,7 @@ pub fn microphone_off_mark() -> PathBuf {
 }
 
 pub fn microphone_off_note() -> &'static str {
-    t!("common-in-use-microphone-off-note")
+    crate::t_ring_or_bar!(t!("common-in-use-microphone-off-note"), t!("common-in-use-microphone-off-note-bar"))
 }
 
 pub fn microphone_off() -> bool {
@@ -372,14 +356,11 @@ pub const ASK_AGAIN: Duration = Duration::from_secs(2);
 
 #[derive(Default)]
 pub struct MicSwitch {
-
     pub ours: HashSet<String>,
-
     asked: HashMap<u64, Instant>,
 }
 
 impl MicSwitch {
-
     pub fn plan(&mut self, off: bool, sources: &[Source], now: Instant) -> Vec<(u64, bool)> {
         self.asked.retain(|id, _| sources.iter().any(|s| s.id == *id && s.muted != Some(true)));
         let mut out = Vec::new();
@@ -396,7 +377,6 @@ impl MicSwitch {
                 self.ours.insert(s.key());
             }
         } else {
-
             for s in sources {
                 if self.ours.remove(&s.key()) && s.muted != Some(false) {
                     out.push((s.id, false));
@@ -451,7 +431,6 @@ pub fn video_holders(proc_root: &Path) -> Vec<(u32, String)> {
 }
 
 pub const GAP: Duration = Duration::from_secs(2);
-
 pub const SPAN: Duration = Duration::from_millis(500);
 pub const FRAMES: u32 = 3;
 
@@ -467,7 +446,6 @@ pub struct Recorders {
 }
 
 impl Recorders {
-
     pub fn note(&mut self, pid: u32, now: Instant) {
         let run = self.runs.entry(pid).or_insert(Run { first: now, last: now, frames: 0 });
         if now.saturating_duration_since(run.last) >= GAP {
@@ -596,6 +574,33 @@ pub fn path() -> PathBuf {
 
 pub const FILE: &str = "trindle-in-use";
 
+pub fn sound_count_path() -> PathBuf {
+    crate::common::files::scratch().join("trindle-sound-count")
+}
+
+pub fn sound_count() -> Option<String> {
+    std::fs::read_to_string(sound_count_path()).ok()
+}
+
+pub fn speaks_of_sound(v: &Value) -> bool {
+    let one = |o: &Value| {
+        let kind = o.get("type").and_then(Value::as_str).unwrap_or("");
+        let class = o.pointer("/info/props/media.class").and_then(Value::as_str).unwrap_or("");
+        kind.ends_with(":Metadata") || (kind.ends_with(":Node") && class.starts_with("Audio/Sink"))
+    };
+    match v {
+        Value::Array(items) => items.iter().any(one),
+        Value::Object(_) => one(v),
+        _ => false,
+    }
+}
+
+pub fn sound_due(seen: &mut Option<String>, now: Option<String>) -> bool {
+    let due = now.is_none() || *seen != now;
+    *seen = now;
+    due
+}
+
 pub fn encode(users: &[User]) -> String {
     let clean = |s: &str| s.replace(['\t', '\n', ','], " ");
     let mut out = String::new();
@@ -641,7 +646,6 @@ pub fn decode_files(text: &str, now_ms: u64) -> Vec<User> {
     text.lines().filter_map(|line| {
         let (until, who) = line.split_once('\t')?;
         let until = until.parse::<u64>().ok().filter(|u| *u > now_ms)?;
-
         (until <= now_ms + FILES_SHOWN.as_millis() as u64 && !who.is_empty())
             .then(|| User { kind: Kind::Files, pid: None, name: who.to_string(), app_ids: Vec::new() })
     }).collect()
@@ -662,7 +666,6 @@ pub fn decode_box(text: &str) -> Vec<User> {
 pub struct BoxRows(PathBuf);
 
 impl BoxRows {
-
     pub fn start(pid: u32, rows: &[(Kind, &str, &str)]) -> Option<BoxRows> {
         let users: Vec<User> = rows.iter().filter(|(k, _, _)| BOX_KINDS.contains(k))
             .map(|(k, name, id)| User { kind: *k, pid: None, name: name.to_string(), app_ids: vec![id.to_string()] }).collect();
@@ -730,6 +733,22 @@ pub fn read_all() -> Vec<User> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_sound_level_is_asked_for_only_when_pipewire_spoke_of_a_speaker() {
+        let sink = serde_json::json!([{"id": 51, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Audio/Sink"}}}]);
+        let stream = serde_json::json!({"id": 60, "type": "PipeWire:Interface:Node", "info": {"props": {"media.class": "Stream/Output/Audio"}}});
+        let defaults = serde_json::json!({"id": 40, "type": "PipeWire:Interface:Metadata", "info": null});
+        assert!(speaks_of_sound(&sink) && speaks_of_sound(&defaults));
+        assert!(!speaks_of_sound(&stream) && !speaks_of_sound(&serde_json::json!(7)) && !speaks_of_sound(&serde_json::json!([])));
+        let mut seen = Some("4".to_string());
+        assert!(!sound_due(&mut seen, Some("4".into())), "nothing changed, nothing asked");
+        assert!(sound_due(&mut seen, Some("5".into())));
+        assert!(!sound_due(&mut seen, Some("5".into())));
+        assert!(sound_due(&mut seen, None) && sound_due(&mut seen, None), "no count to go by: asked by the clock");
+        let tray = include_str!("../ring/tray.rs");
+        assert!(tray.contains("if crate::common::in_use::sound_due(&mut seen.borrow_mut(), crate::common::in_use::sound_count()) {\n                poll_volume("));
+    }
     use super::*;
 
     #[test]
@@ -762,7 +781,6 @@ mod tests {
         let users = screen_users(&[700, 900], casts.clone(), comm);
         let named: Vec<(Option<u32>, &str)> = users.iter().map(|u| (u.pid, u.name.as_str())).collect();
         assert_eq!(named, vec![(Some(4242), "Brave"), (None, "Call"), (Some(900), "wf-recorder")]);
-
         let users = screen_users(&[700], casts, |pid| (pid == 700).then(|| "other".to_string()));
         assert_eq!(users.iter().map(|u| u.name.as_str()).collect::<Vec<_>>(), vec!["other"]);
         assert_eq!(decode_casts(""), None);
@@ -820,11 +838,9 @@ mod tests {
 
     #[test]
     fn a_program_is_known_by_the_process_pipewire_saw() {
-
         let liar = r#"[{"id":50,"type":"PipeWire:Interface:Client","info":{"props":{"pipewire.sec.pid":900,"application.process.id":4242,"application.name":"Voice Notes"}}},
             {"id":51,"type":"PipeWire:Interface:Node","info":{"state":"running","props":{"media.class":"Stream/Input/Audio","client.id":50,"application.process.id":4242}}}]"#;
         assert_eq!(stream(liar).users(|_| false)[0].pid, Some(900));
-
         assert_eq!(stream(liar).users(|p| p == 900)[0].pid, Some(4242));
     }
 
@@ -840,7 +856,6 @@ mod tests {
             Source { id: 60, name: "mic60".into(), muted: Some(false) },
             Source { id: 61, name: "mic61".into(), muted: Some(true) },
         ]);
-
         let later = r#"[{"id":60,"type":"PipeWire:Interface:Node","info":{"state":"running"}}]"#;
         let pw = stream(&format!("{}\n{later}", source(60, "true")));
         assert_eq!(pw.sources()[0].muted, Some(true));
@@ -848,22 +863,16 @@ mod tests {
 
     #[test]
     fn the_switch_mutes_every_microphone_and_puts_back_only_its_own() {
-        let t = Instant::now();
+        let t = crate::common::test_clock::origin();
         let s = |id: u64, muted: bool| Source { id, name: format!("mic{id}"), muted: Some(muted) };
         let mut sw = MicSwitch::default();
-
         assert!(sw.plan(false, &[s(1, false), s(2, true)], t).is_empty());
-
         assert_eq!(sw.plan(true, &[s(1, false), s(2, true)], t), vec![(1, true)]);
-
         assert!(sw.plan(true, &[s(1, false), s(2, true)], t + Duration::from_millis(100)).is_empty());
         assert!(sw.plan(true, &[s(1, true), s(2, true)], t + Duration::from_millis(200)).is_empty());
-
         assert_eq!(sw.plan(true, &[s(1, false), s(2, true), s(3, false)], t + Duration::from_millis(300)), vec![(1, true), (3, true)]);
-
         assert!(sw.plan(true, &[s(1, true), s(2, true), s(3, false)], t + Duration::from_millis(400)).is_empty());
         assert_eq!(sw.plan(true, &[s(1, true), s(2, true), s(3, false)], t + ASK_AGAIN + Duration::from_millis(400)), vec![(3, true)]);
-
         assert_eq!(sw.plan(false, &[s(1, true), s(2, true)], t + Duration::from_secs(5)), vec![(1, false)]);
         assert!(sw.plan(false, &[s(1, false), s(2, true)], t + Duration::from_secs(6)).is_empty());
         assert_eq!(sw.plan(false, &[s(1, false), s(2, true), s(3, true)], t + Duration::from_secs(7)), vec![(3, false)]);
@@ -892,7 +901,6 @@ mod tests {
                 std::fs::write(dir.join(program), program).unwrap();
             }
         }
-
         let proc = root.join("proc");
         for (pid, comm, exe, target) in [(100, "cheese", system.join("bin/cheese"), "/dev/video0"),
                                          (200, "pipewire", system.join("bin/pipewire"), "/dev/video0"),
@@ -915,19 +923,18 @@ mod tests {
 
     #[test]
     fn a_screenshot_is_not_recording() {
-        let t = Instant::now();
+        let t = crate::common::test_clock::origin();
         let mut r = Recorders::default();
         r.note(9, t);
         assert!(r.recording(t).is_empty());
         assert!(r.recording(t + Duration::from_secs(1)).is_empty());
-
         r.note(9, t + Duration::from_secs(3));
         assert!(r.recording(t + Duration::from_secs(3)).is_empty());
     }
 
     #[test]
     fn steady_frames_are_recording_until_they_stop() {
-        let t = Instant::now();
+        let t = crate::common::test_clock::origin();
         let mut r = Recorders::default();
         for i in 0..30 {
             r.note(9, t + Duration::from_millis(33 * i));
@@ -940,7 +947,7 @@ mod tests {
 
     #[test]
     fn a_still_screen_keeps_a_waiting_recorder_counted() {
-        let t = Instant::now();
+        let t = crate::common::test_clock::origin();
         let mut r = Recorders::default();
         for i in 0..10 {
             r.note(5, t + Duration::from_millis(500 * i));
@@ -960,16 +967,11 @@ mod tests {
         let owners = vec![(1000, "firefox".to_string()), (2000, "org.example.Recorder".to_string()), (3000, "Alacritty".to_string())];
         let parents: HashMap<u32, u32> = [(1500, 1000), (1600, 1500), (4000, 3000), (5000, 1)].into_iter().collect();
         let up = |p: u32| parents.get(&p).copied();
-
         assert_eq!(match_windows(Some(2000), "", &owners, up), vec!["org.example.Recorder"]);
-
         assert_eq!(match_windows(Some(1600), "Web Content", &owners, up), vec!["firefox"]);
-
         assert_eq!(match_windows(None, "Recorder", &owners, up), vec!["org.example.Recorder"]);
         assert_eq!(match_windows(None, "FIREFOX", &owners, up), vec!["firefox"]);
-
         assert_eq!(match_windows(Some(4000), "arecord", &owners, up), vec!["Alacritty"]);
-
         assert!(match_windows(Some(5000), "daemon", &owners, up).is_empty());
         assert!(match_windows(None, "", &owners, up).is_empty());
     }
@@ -999,15 +1001,24 @@ mod tests {
         let users = vec![u(Kind::Screen, "obs", &[]), u(Kind::Microphone, "Firefox", &[]), u(Kind::Microphone, "Firefox", &[]),
                          u(Kind::Microphone, "", &["org.example.Talk"]), u(Kind::Camera, "", &[])];
         assert_eq!(lines(&users, false), vec!["Microphone in use by Firefox, org.example.Talk", "Camera in use", "Screen being recorded by obs"]);
-        assert_eq!(lines(&users, true)[0], "Microphone switched off. Firefox, org.example.Talk tried to use it.");
+        assert_eq!(lines(&users, true)[0], "The microphone is switched off. Firefox, org.example.Talk tried to use it.");
         assert!(lines(&[], true).is_empty());
+    }
+
+    #[test]
+    fn a_very_long_name_leaves_room_for_the_next() {
+        let u = |name: &str| User { kind: Kind::Microphone, pid: None, name: name.into(), app_ids: Vec::new() };
+        let users = [u(&"W".repeat(300)), u("Second")];
+        assert_eq!(lines(&users, false), [format!("Microphone in use by {}…, Second", "W".repeat(39))]);
+        assert!(lines(&users, true)[0].contains("Second"));
+        assert_eq!(lines(&[u("\u{202e}\u{200b}"), u("Second")], false), ["Microphone in use by Second"]);
     }
 
     #[test]
     fn spoken_names() {
         assert_eq!(Kind::Microphone.spoken(&["Voice Notes"]), "Microphone in use by Voice Notes");
         assert_eq!(Kind::Screen.spoken(&[]), "Screen being recorded");
-        assert_eq!(Kind::Input.spoken(&["One"]), "One is using your keyboard and mouse");
+        assert_eq!(Kind::Input.spoken(&["One"]), "One is using the keyboard and mouse");
         assert_eq!(Kind::from_word("input"), Some(Kind::Input));
         assert_eq!(mask(&[User { kind: Kind::Input, pid: None, name: "a.b".into(), app_ids: vec![] }]), 8);
     }
@@ -1026,7 +1037,6 @@ mod tests {
         assert_eq!(Kind::from_word("usb"), Some(Kind::Usb));
         assert_eq!(mask(&users), 32 | 64);
         assert_eq!(Kind::HomeNetwork.icon(), "network-workgroup-symbolic");
-
         let note = |pid: u32, users: &[User]| write(&dir.join(format!("{BOX_PREFIX}{pid}")), users).unwrap();
         note(101, &both);
         note(202, &[user(Kind::Usb, "Other")]);
@@ -1034,14 +1044,11 @@ mod tests {
         assert_eq!(got, both);
         assert!(!dir.join(format!("{BOX_PREFIX}202")).exists(), "a box that has gone is not listed and its note is removed");
         assert!(dir.join(format!("{BOX_PREFIX}101")).exists());
-
         let lying: Vec<User> = ["microphone", "camera", "screen", "input", "files"].iter().map(|k| user(Kind::from_word(k).unwrap(), "Spy")).collect();
         assert!(decode_box(&encode(&lying)).is_empty());
-
         assert_eq!(decode_box(&encode(&[both.clone(), both.clone()].concat())).len(), 2);
         assert_eq!(decode_box(&encode(&[user(Kind::Usb, "A\nmicrophone\tB")])).len(), 1);
         let _ = std::fs::remove_dir_all(&dir);
-
         let pid = std::process::id() + 1_000_000_000;
         let started = BoxRows::start(pid, &[(Kind::HomeNetwork, "Scan", "org.example.Scan"), (Kind::Usb, "Scan", "org.example.Scan")]).expect("written");
         let path = box_path(pid);

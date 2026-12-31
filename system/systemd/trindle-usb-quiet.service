@@ -1,8 +1,4 @@
-# Lets go of external USB hubs cleanly just before a restart, so a hub that
-# keeps its own power through a warm restart is not left in a bad state. Wanted
-# by the restart targets only, never by power-off or halt, so those are not
-# slowed; it is given five seconds at most. A computer without a USB bus never
-# runs it.
+# Lets go of external USB hubs cleanly just before a restart, so a hub that keeps its own power through a warm restart is not left in a bad state.
 [Unit]
 Description=Let go of external USB hubs before a restart
 DefaultDependencies=no
@@ -13,7 +9,6 @@ Before=umount.target
 Type=oneshot
 ExecStart=/usr/lib/trindle/libexec/trindle-usb-retry --before-restart
 TimeoutStartSec=5
-# Writes only to the hubs' own files in /sys, which a plain root may do.
 CapabilityBoundingSet=
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -25,6 +20,8 @@ ProtectKernelModules=yes
 ProtectControlGroups=yes
 ProtectClock=yes
 ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
 RestrictNamespaces=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes

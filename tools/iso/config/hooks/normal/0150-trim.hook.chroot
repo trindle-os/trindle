@@ -1,0 +1,13 @@
+#!/bin/sh
+# NetworkManager is the only network manager on the image, so Debian's ifupdown (its networking.service runs at every start for a file that names only lo) goes.
+set -e
+
+gone=$(apt-get -s purge ifupdown | awk '/^(Remv|Purg)/ { print $2 }')
+if [ -z "$gone" ]; then
+    exit 0
+fi
+if [ "$gone" != ifupdown ]; then
+    echo "0150-trim: purging ifupdown would also remove: $gone" >&2
+    exit 1
+fi
+DEBIAN_FRONTEND=noninteractive apt-get purge -y ifupdown

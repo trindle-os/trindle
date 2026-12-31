@@ -24,8 +24,8 @@ chosen-inplace-not-renamed = Trindle không đổi tên được { $name }: { $w
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] Đã có một thư mục tên { $name } ở đây.
-       *[other] Đã có một tệp tên { $name } ở đây.
+        [folder] Đã có thư mục tên { $name }.
+       *[other] Đã có tệp tên { $name }.
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

@@ -1,7 +1,4 @@
-//! The kernel's Thunderbolt and USB4 ports and the devices plugged into
-//! them, as /sys/bus/thunderbolt/devices shows them. Everything a device
-//! says about itself here (its name, its maker, its id) comes from the
-//! device, so it is cleaned before anything shows or keeps it.
+//! The kernel's Thunderbolt and USB4 ports and the devices plugged into them, as /sys/bus/thunderbolt/devices shows them.
 
 use std::fmt::Write as _;
 use std::fs;
@@ -10,17 +7,11 @@ use std::path::{Path, PathBuf};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Level {
-
     None,
-
     User,
-
     Secure,
-
     DpOnly,
-
     UsbOnly,
-
     NoPcie,
     Unknown,
 }
@@ -57,32 +48,22 @@ impl Level {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Domain {
-
     pub number: String,
     pub level: Level,
-
     pub iommu: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Device {
-
     pub kernel: String,
-
     pub dir: PathBuf,
-
     pub unique_id: String,
     pub vendor: String,
     pub name: String,
-
     pub authorized: u8,
-
     pub domain: String,
-
     pub reachable: bool,
-
     pub depth: usize,
-
     pub has_key: bool,
 }
 
@@ -132,7 +113,6 @@ pub fn devices(sys: &Path) -> Vec<Device> {
         let (domain, _) = device_name(&kernel)?;
         let dir = e.path();
         let authorized = read(&dir.join("authorized"));
-
         if !dir.join("authorized").is_file() {
             return None;
         }
@@ -160,16 +140,12 @@ pub fn devices(sys: &Path) -> Vec<Device> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum How {
-
     Plain,
-
     NewKey(String),
-
     Key(String),
 }
 
 fn put(path: &Path, value: &str) -> io::Result<()> {
-
     fs::OpenOptions::new().write(true).truncate(true).open(path)?.write_all(value.as_bytes())
 }
 
@@ -229,7 +205,6 @@ pub mod fake {
     pub fn unplug(sys: &Path, kernel: &str) {
         let bus = super::bus(sys);
         let real = fs::canonicalize(bus.join(kernel)).unwrap();
-
         for e in fs::read_dir(&bus).unwrap().flatten() {
             if fs::read_link(e.path()).is_ok_and(|to| to.starts_with(&real)) {
                 fs::remove_file(e.path()).unwrap();

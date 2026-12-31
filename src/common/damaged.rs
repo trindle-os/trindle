@@ -1,10 +1,4 @@
-//! A lesser file of the person's own (clipboard history, launch counts,
-//! last-used apps, the folders the chooser remembers, the eye dropper's
-//! colours, Text's recent files) that has been damaged. It is set aside
-//! under another name beside itself and a fresh one is started, so what was
-//! left of it can still be looked at and the next write does not lose it.
-//! The program says so in a few words where the person is working
-//! (`take_notes`).
+//! A lesser file of the person's own (clipboard history, launch counts, last-used apps, the folders the chooser remembers, the eye dropper's colours, Text's recent files) that has been damaged.
 
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -98,7 +92,6 @@ pub fn read_whole(path: &Path, what: &str, sound: impl Fn(&str) -> bool) -> Stri
 
 fn aside(path: &Path, what: &str) -> String {
     let to = aside_name(path);
-
     match super::files::rename_new(path, &to) {
         Ok(()) => note(words(what)),
         Err(e) => eprintln!("trindle: {} is damaged and could not be set aside: {e}", path.display()),
@@ -129,7 +122,6 @@ mod tests {
         assert!(!f.exists());
         assert!(std::fs::read_to_string(d.join("usage.damaged")).unwrap().contains("not a count"));
         assert!(take_notes().contains(&words("Launch counts")));
-
         std::fs::write(&f, [0xff, 0xfe, 0x00]).unwrap();
         assert_eq!(read(&f, "Launch counts", |_| true), "");
         assert!(d.join("usage.damaged1").exists() && d.join("usage.damaged").exists());

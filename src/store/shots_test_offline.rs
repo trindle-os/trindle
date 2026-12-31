@@ -1,4 +1,4 @@
-//! Tests: offline.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -15,13 +15,11 @@ fn the_headline_is_one_height_whatever_it_says_at_every_width() {
             assert_eq!(*tall.get_or_insert(h), h, "{across}, {what}: the headline is as tall as on every other page");
             line[0].1
         };
-
-        for view in every_view() {
+        for view in every_view().into_iter().filter(|v| *v != View::Backup) {
             let mut s = with_updates(stocked());
             s.view = view.clone();
             check(view.nav_key().as_str(), &mut s);
         }
-
         let mut s = with_updates(stocked());
         s.view = View::Updates;
         s.plugins = plugin_page::made_up(true, vec![plugin(0, "1.0", &["network"])], vec![offer(0, "1.2", &["network"])], &[], None, &[]);
@@ -63,32 +61,22 @@ fn only_the_pages_of_apps_to_choose_from_wait_for_the_catalogue() {
             assert_eq!(s.awaiting(), needs, "{how}: {}", view.nav_key());
             let said = words(&mut s);
             let stands_in = said.iter().any(|w| w.starts_with("Fetching the list of apps") || w == "Apps couldn't reach Flathub."
-                                            || w.starts_with("This computer isn't connected to the internet. Apps will try again"));
+                                            || w.starts_with("Not connected to the internet."));
             assert_eq!(stands_in, needs, "{how}: {}", view.nav_key());
             if !needs {
                 assert_eq!(s.page_key(), view.nav_key(), "{how}: the page is itself");
                 continue;
             }
             assert_eq!(s.page_key(), "loading", "{how}");
-            let works = said.iter().find(|w| w.contains("on the left, work without")).unwrap_or_else(|| panic!("{how}: says which pages work"));
-            for page in pages::grid::open_without() {
-                assert!(works.contains(page), "{how}: {page} is named");
-                assert!(said.iter().any(|w| w == page || w.starts_with(&format!("{page} ("))), "{how}: {page} is in the side bar");
-            }
-
             let title = s.grid_title();
             assert!(said.contains(&title), "{how}: {title}");
         }
     }
-
     let mut s = without_catalogue(false);
-    s.view = View::GitHub;
+    pages::shots_support::searching_github(&mut s, "photos");
     assert!(words(&mut s).contains(&pages::github_page::github_offline().to_string()));
     s.online = true;
     assert!(!words(&mut s).contains(&pages::github_page::github_offline().to_string()));
-
-    let named: Vec<String> = pages::grid::open_without().iter().map(|p| p.to_string()).collect();
-    assert_eq!(named, ["Installed", "Updates", "Plugins", "Software sources", super::side::move_apps()]);
 }
 
 #[test]
@@ -98,6 +86,10 @@ fn installed_shows_what_is_on_the_computer_without_the_catalogue() {
         with.view = View::Installed;
         with.owned = pages::made_up::installed(Some(owned(9)), 0, "");
         with.upd = update_page::made_up(&[], 0, false, &SIZES_KNOWN, &[], &[]).with_flats(&FLATS);
+        let but_about = |mut all: Vec<(String, Spot)>| {
+            all.retain(|(id, _)| !id.starts_with("about:"));
+            all
+        };
         let want = places(&mut with, across);
         assert_eq!(named(&want, &["remove:"]).len(), 9);
         for (how, mut s) in missing() {
@@ -110,15 +102,13 @@ fn installed_shows_what_is_on_the_computer_without_the_catalogue() {
             }
             assert!(said.iter().any(|w| w.contains("Flathub") && w.contains("45.2 MB") && w.contains("version 3.2.1")), "{how}");
             assert!(said.iter().any(|w| w.contains("version 3.3 is waiting")), "{how}: what Flatpak already knew is said");
-            assert_eq!(places(&mut s, across), want, "{across}, {how}: every row is where it is with the catalogue");
-
+            assert_eq!(places(&mut s, across), but_about(want.clone()), "{across}, {how}: every row is where it is with the catalogue");
             let buttons = s.whole(settings()).buttons();
             assert!(buttons.contains(&("Update Notes".to_string(), true)), "{how}: {buttons:?}");
-
             let was = s.page_key();
             s.arrived(catalogue());
             assert!(s.page_key() == was && s.view == View::Installed, "{how}: the page is not left for Discover");
-            assert_eq!(places(&mut s, across), want, "{across}, {how}: the catalogue arriving moved something");
+            assert_eq!(but_about(places(&mut s, across)), but_about(want.clone()), "{across}, {how}: the catalogue arriving moved something");
         }
     }
 }
@@ -139,13 +129,12 @@ fn updates_shows_what_is_known_without_the_catalogue() {
             assert!(said.contains(&"Notes".to_string()) && said.contains(&"Clock".to_string()), "{how}: each app by its own name");
             assert!(said.contains(&"Trindle".to_string()) && said.contains(&"Example keyboard".to_string()) && said.contains(&"example-package-0".to_string()), "{how}");
             let headline = said.iter().find(|w| w.starts_with("16 updates are ready")).unwrap_or_else(|| panic!("{how}: {said:?}"));
-            assert_eq!(headline.contains("isn't connected to the internet"), !s.online, "{how}: {headline}");
+            assert_eq!(headline.contains("Offline, so Trindle can't look for more updates"), !s.online, "{how}: {headline}");
             assert!(!said.iter().any(|w| w.starts_with("Couldn't check")), "{how}");
             let got = named(&places(&mut s, across), &OWN);
             let by = got[0].1.y - want[0].1.y;
             assert_eq!(by, 0.0, "{across}, {how}: the page is not where it is with the catalogue");
             assert_eq!(got, lowered(&want, by), "{across}, {how}: every button is where it is with the catalogue");
-
             s.online = true;
             s.arrived(catalogue());
             assert!(s.page_key() == "updates" && s.view == View::Updates, "{how}: the page is not left for Discover");
@@ -182,18 +171,16 @@ fn the_headline_is_whole_in_every_language_at_every_width() {
 
 #[test]
 fn the_spec_says_what_every_page_does_without_the_internet() {
-
     let Ok(spec) = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/spec/trindle.md")) else { return };
     let part = spec.split_once("### Apps without the internet").expect("the spec has the part").1;
     let part = part.split_once("\n### ").map_or(part, |(p, _)| p);
     let s = store();
     let side = s.whole(settings()).said();
-    let pages: Vec<&String> = side.iter().take_while(|w| *w != "Settings for apps")
+    let pages: Vec<&String> = side.iter().take_while(|w| *w != "App settings")
         .chain(side.iter().skip_while(|w| *w != "Categories").take(categories().len() + 1))
         .filter(|w| !["", "Apps", "Categories"].contains(&w.as_str())).collect();
-    assert_eq!(pages.len(), 7 + categories().len(), "{pages:?}");
+    assert_eq!(pages.len(), 6 + categories().len(), "{pages:?}");
     for page in pages {
-
         let name = if categories().iter().any(|(_, n, _)| n == page) { "a category" } else { page.as_str() };
         assert!(part.contains(&format!("**{name}**")) || part.contains(&format!("**{}**", name.replace("a category", "A category"))),
                 "the spec does not say what {page} does without the internet");

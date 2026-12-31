@@ -5,13 +5,10 @@
 settings-snap-title = Snapshot
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = snapshot snapshots pulihkan batalkan kembalikan cadangan backup pembaruan rusak btrfs snapper menu boot grub versi sebelumnya lebih lama file terhapus salinan restore undo rollback
+settings-snap-keywords = snapshot snapshots pulihkan batalkan kembalikan cadangan backup pembaruan rusak btrfs snapper menu boot grub versi sebelumnya lebih lama file terhapus salinan restore undo rollback folder beranda harian tersembunyi titik hidden dot files daily home
 
-# Help line at the foot of the Snapshots page.
-settings-snap-help = Snapshot adalah salinan sistem seperti sebelum dan sesudah setiap perubahan perangkat lunak, dan setiap kali Anda membuatnya. Memulihkan snapshot mengembalikan seluruh sistem ke keadaan itu saat Anda memulai ulang berikutnya. File Anda sendiri tetap apa adanya jika folder Home berada di bagian disk tersendiri, seperti yang disiapkan pemasang Trindle. Jika komputer tidak mau menyala, pilih snapshot Trindle di menu boot. Versi sebelumnya menyimpan salinan harian file milik setiap orang, terpisah dari snapshot sistem.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle tidak membuat salinan karena disk hampir penuh.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Trindle tidak mengambil snapshot karena disk hampir penuh.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = hari ini pukul { $time }
@@ -23,7 +20,10 @@ settings-snap-yesterday = kemarin pukul { $time }
 settings-snap-on = pada { $date }
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = Komputer tidak mau dimulai ulang. Mulai ulang dari ring.
+settings-snap-not-restart = Tidak dapat memulai ulang komputer. Mulai ulang dari ring.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = Tidak dapat memulai ulang komputer. Mulai ulang dari Bilah.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Membuat snapshot
@@ -38,9 +38,8 @@ settings-snap-freed = Dibebaskan
 # Said beside a snapshot while it is restored.
 settings-snap-restoring = Memulihkan
 
-# SAFETY: needs a human review before it ships
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-settings-snap-restored = Saat Anda memulai ulang berikutnya, sistem akan seperti pada snapshot { $n }. Apa pun yang berubah sejak itu disisihkan, tidak hilang.
+settings-snap-restored = Setelah mulai ulang berikutnya, sistem kembali ke snapshot { $n }. Perubahan sejak itu disisihkan, tidak hilang.
 
 # SAFETY: needs a human review before it ships
 # Said beside a snapshot while it is deleted.
@@ -50,65 +49,59 @@ settings-snap-deleting = Menghapus
 # Said beside a snapshot once it is deleted.
 settings-snap-deleted = Dihapus
 
-# SAFETY: needs a human review before it ships
 # Said beside a setting while the administrator's password is awaited.
-settings-snap-waiting = Menunggu kata sandi Anda…
+settings-snap-waiting = Menunggu kata sandi…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Salinan dibuat setiap hari
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Satu snapshot diambil setiap hari
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = Tidak ada salinan baru
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = Tidak ada snapshot lagi
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Disimpan
 
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
-# Said beside the earlier copies while they are cleared.
-settings-snap-clearing = Membersihkan
+settings-snap-clearing = Menghapus
 
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
-# Said beside the earlier copies once they are cleared.
-settings-snap-cleared = Dibersihkan
+settings-snap-cleared = Dihapus
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Belum ada salinan
-       *[other] { $n } salinan
+        [0] Belum ada snapshot
+       *[other] { $n } snapshot
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = Salinan pertama dibuat dalam sehari.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = Memakan { $size }, diukur { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Ruangnya diukur setiap hari.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Hapus semua
 
-# SAFETY: needs a human review before it ships
-# Tip of the button that clears all earlier copies, and its label while working.
-settings-snap-clear-all = Bersihkan semuanya sekarang
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Snapshot folder beranda
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Versi sebelumnya
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Mengambil satu snapshot sehari dari seluruh folder beranda setiap orang di komputer, termasuk folder tersembunyi seperti .config. Setiap snapshot disimpan selama jumlah hari yang dipilih, lalu dihapus. Folders dapat mengembalikan versi lama file apa pun, atau file yang terhapus karena salah: klik kanan file itu dan pilih Versi sebelumnya. Setiap orang hanya melihat apa yang dapat dilihatnya pada hari itu, jadi folder beranda pribadi tetap pribadi. File yang dapat dibuka orang lain tetap terbuka bagi mereka dalam snapshot itu sampai dihapus. Folder beranda di disk tersendiri tidak disertakan. Snapshot ini terpisah dari snapshot sistem. Snapshot memakai ruang disk: file yang dihapus atau diubah tetap memakan ruang sampai snapshot terakhir yang menyimpannya dihapus. Menghapusnya langsung membebaskan ruang untuk semua orang dan tidak dapat dibatalkan. Tidak ada snapshot yang diambil saat disk hampir penuh. Kata sandi administrator diperlukan untuk mengubah apa pun di sini.
 
-# SAFETY: needs a human review before it ships
-# Help text of the Earlier versions card (the information button).
-settings-snap-earlier-about = Trindle dapat menyimpan salinan harian file semua orang. Dengan begitu Anda dapat membuka versi file yang lebih lama, atau mengembalikan file yang terhapus karena salah, dari Folders. Dalam salinan, setiap orang hanya melihat apa yang dapat dilihatnya pada hari itu, jadi folder Home pribadi tetap pribadi. File yang saat itu terbuka bagi orang lain tetap terbuka bagi mereka dalam salinan itu sampai salinannya dihapus. Salinan ini terpisah dari snapshot sistem, dan keduanya tidak saling mengubah. Salinan memakai ruang disk. File yang Anda hapus atau ubah tetap memakan ruang sampai salinan terakhir yang menyimpannya dihapus. Membersihkan salinan membebaskan ruang itu saat itu juga untuk semua orang, dan tidak dapat dibatalkan. Tidak ada salinan yang dibuat saat disk hampir penuh. Anda memerlukan kata sandi administrator untuk mengubah semua ini.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Snapshot harian folder beranda
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Simpan versi file Anda sebelumnya
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Setiap folder beranda secara utuh, termasuk folder tersembunyi, sekali sehari. Disimpan selama { $time }.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = File yang dihapus disimpan selama { $time }, lalu ruangnya dibebaskan.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Simpan snapshot selama
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Simpan salinan tiap hari selama
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Berapa lama salinan tiap hari disimpan
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Lama penyimpanan
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Memeriksa snapshot…
@@ -117,12 +110,12 @@ settings-snap-looking = Memeriksa snapshot…
 settings-snap-not-read = Snapshot tidak dapat dibaca.
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = Anda memulai dari snapshot { $n }, jadi apa pun yang Anda lakukan sekarang tidak disimpan.
+settings-snap-started-from = Dimulai dari snapshot { $n }, jadi apa pun yang dilakukan sekarang tidak disimpan.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-       *[other] Anda dapat kembali ke { $n } snapshot. Yang terbaru dari { $when }.
+       *[other] { $n } snapshot. Yang terbaru dibuat { $when }.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -131,13 +124,11 @@ settings-snap-none-yet = Belum ada snapshot. Satu dibuat sebelum setiap perubaha
 # Under a snapshot's number and date when it is kept until deleted: { $what } is what it was taken for.
 settings-snap-kept-until-deleted = { $what }, disimpan sampai dihapus
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that restores the system to a snapshot, and its label while working.
-settings-snap-restore-this = Pulihkan snapshot ini
+settings-snap-restore-this = Pulihkan snapshot
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that deletes a snapshot.
-settings-snap-delete-this = Hapus snapshot ini
+settings-snap-delete-this = Hapus snapshot
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = Mulai ulang sekarang
@@ -152,19 +143,19 @@ settings-snap-not-set-up-about = Snapshot belum disiapkan. Memasang ulang paket 
 settings-snap-another-kind = jenis lain
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Snapshot memerlukan Btrfs. Komputer ini menggunakan { $fs }.
+settings-snap-need-btrfs = Snapshot memerlukan Btrfs. Sistem menggunakan { $fs }.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Snapshot memerlukan sistem di Btrfs, dan komputer ini menggunakan { $fs }. Untuk memakai snapshot, pilih Btrfs untuk sistem saat Anda memasang Debian.
+settings-snap-need-btrfs-about = Snapshot memerlukan Btrfs. Sistem menggunakan { $fs }. Pilih Btrfs untuk sistem saat memasang Debian.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = Tidak ada snapshot di komputer ini.
+settings-snap-no-snapshots = Tidak ada snapshot
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Tidak ada snapshot
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Tidak ada snapshot di komputer ini
+settings-snap-no-snapshots-line = Tidak ada snapshot
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Memuat…
@@ -175,15 +166,11 @@ settings-snap-not-read-line = Snapshot tidak dapat dibaca
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Belum ada
 
-# SAFETY: needs a human review before it ships
-# Help text of the Snapshots card (the information button).
-settings-snap-list-about = Setiap snapshot dapat mengembalikan seluruh sistem ke keadaan semula saat Anda memulai ulang berikutnya. Anda memerlukan kata sandi administrator untuk memulihkan atau menghapusnya.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
 settings-snap-take-now = Buat snapshot sekarang
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Mulai ulang secara normal untuk melakukan ini.
+settings-snap-not-while = Mulai ulang secara normal dulu.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -191,15 +178,11 @@ settings-snap-set-aside =
        *[other] { $n } sistem lama disisihkan setelah pemulihan
     }
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that frees the space the set aside systems use.
-settings-snap-free-them = Bebaskan ruang yang dipakainya
+settings-snap-free-them = Hapus
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Buat satu
-
-# Help text of the Take one card (the information button).
-settings-snap-take-about = Buat snapshot sebelum mencoba sesuatu yang mungkin ingin Anda batalkan. Snapshot yang Anda buat disimpan sampai Anda menghapusnya. Jika Anda memulai dari snapshot, mulai ulang secara normal terlebih dahulu, atau snapshot baru Anda tidak akan disimpan. Setiap pemulihan menyisihkan sistem seperti sebelumnya, jadi tidak ada yang hilang. Dengan file sistem terkunci, hanya pemasangan dan pembaruan yang dapat mengubahnya, dan masing-masing mendapat snapshot sebelum dan sesudahnya. Anda memerlukan kata sandi administrator untuk mengubah kunci.
+settings-snap-take-one = Snapshot baru
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = Dimulai dari snapshot { $n }
@@ -207,27 +190,19 @@ settings-snap-started-line = Dimulai dari snapshot { $n }
 # Under the Started from snapshot heading.
 settings-snap-nothing-kept = Perubahan tidak akan disimpan.
 
-# SAFETY: needs a human review before it ships
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = File Anda juga ada di dalam snapshot
-
-# SAFETY: needs a human review before it ships
-# Under the Your files are in the snapshots too heading.
-settings-snap-files-back = Pemulihan juga mengembalikan file Anda.
+settings-snap-files-too = File pribadi dalam snapshot
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = Sebelum memulihkan
 
-# SAFETY: needs a human review before it ships
 # Help text of the Before restoring card (the information button).
-settings-snap-before-about = Karena Anda memulai dari snapshot, apa pun yang Anda lakukan sekarang tidak disimpan. Untuk mempertahankan sistem seperti ini, tekan Pulihkan snapshot ini di sebelahnya dalam daftar, lalu mulai ulang. Di komputer ini folder Home mungkin bagian dari sistem. Jika demikian, memulihkan snapshot juga mengembalikan file Anda sendiri ke keadaan saat itu, jadi salin dulu semua yang baru ke tempat yang aman.
-
+settings-snap-before-about = Dimulai dari snapshot, jadi apa pun yang dilakukan sekarang tidak disimpan. Untuk mempertahankan sistem seperti sekarang, klik Pulihkan snapshot di sebelahnya dalam daftar, lalu mulai ulang. Folder Home mungkin bagian dari sistem. Jika demikian, memulihkan juga mengembalikan file pribadi ke keadaan semula, jadi salin dulu semua yang baru ke tempat yang aman.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = File sistem terkunci
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Hanya pemasangan dan pembaruan yang membuka kuncinya.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Terkunci

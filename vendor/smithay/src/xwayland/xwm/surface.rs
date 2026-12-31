@@ -380,6 +380,13 @@ impl X11Surface {
         self.state.lock().unwrap().pid
     }
 
+    /// Trindle: the resource base of the X client that made this window, the
+    /// same for every window of that client; None once the server is gone.
+    pub fn client_base(&self) -> Option<u32> {
+        let conn = self.conn.upgrade()?;
+        Some(self.window & !conn.setup().resource_id_mask)
+    }
+
     /// Returns if the window is considered to be a popup.
     ///
     /// Corresponds to the internal `_NET_WM_STATE_MODAL` state of the underlying X11 window.

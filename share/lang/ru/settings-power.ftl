@@ -4,10 +4,7 @@
 settings-power-title = Питание
 
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
-settings-power-keywords = батарея аккумулятор ожидание сон спящий режим выключение перезагрузка выход экран выключить простой затемнение блокировка пароль пин-код pin цифры кофе не засыпать зарядка заряд ограничение 80 состояние батареи
-
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Выберите режим питания и то, когда экран тускнеет, блокируется и выключается. На ноутбуке это настраивается отдельно для батареи и для зарядки. Чашка в кольце не даёт экрану погаснуть. Отсюда же можно заблокировать компьютер, перезагрузить его и выключить.
+settings-power-keywords = батарея аккумулятор ожидание сон спящий режим выключение перезагрузка выход экран выключить простой затемнение блокировка пароль пин-код pin keypad цифры кофе не засыпать зарядка заряд ограничение 80 состояние батареи
 
 # Choice in a list of how long to wait.
 settings-power-time-never = Никогда
@@ -74,10 +71,10 @@ settings-power-lid-nothing = Ничего
 settings-power-lid-shut-down = Выключить
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Затемнять экран через
+settings-power-timer-dim = Затемнять через
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Показывать движущиеся часы через
+settings-power-timer-clock = Часы через
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Экран выключается через
@@ -86,10 +83,10 @@ settings-power-timer-off = Экран выключается через
 settings-power-timer-suspend = Переходить в спящий режим через
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle не смог оставить экран включённым, потому что не удалось сохранить ваш выбор.
+settings-power-no-awake = Trindle не удалось сохранить выбор, поэтому не удалось оставить экран включённым. Повторите попытку.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle не смог сохранить ваш выбор, поэтому экран останется включённым.
+settings-power-no-sleep = Trindle не удалось сохранить выбор, поэтому экран остаётся включённым. Повторите попытку.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Экономия батареи
@@ -122,10 +119,10 @@ settings-power-hours-minutes = { $h } ч { $m } мин
 settings-power-minutes = { $m } мин
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Питание от сети. В этом компьютере нет батареи.
+settings-power-top-no-battery = Питание от сети. Батареи нет.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Питание от сети, режим «{ $mode }». В этом компьютере нет батареи.
+settings-power-top-no-battery-mode = Питание от сети, режим «{ $mode }». Батареи нет.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Заряжается, { $percent }%.
@@ -149,19 +146,19 @@ settings-power-top-battery-left = Заряд батареи { $percent }%, хв�
 settings-power-top-looking = Проверка батареи…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Не удалось сменить режим питания.
+settings-power-mode-failed = Не удалось сменить режим питания. Повторите попытку.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Режим питания
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Сохранено
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Предупредить, когда заряд упадёт до
+settings-power-warn-name = Предупреждать при заряде
 
 # Heading of the line for the battery warning.
-settings-power-warn = Предупредить, когда заряд упадёт до
+settings-power-warn = Предупреждать при заряде
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = Никогда
@@ -175,36 +172,26 @@ settings-power-card-battery = Батарея
 # Title of the battery card when there is no battery picture and no power modes.
 settings-power-card-looking-after = Забота о батарее
 
-# Words behind the i of the battery card.
-settings-power-battery-about = Экономия батареи снижает нагрев и продлевает время работы. Производительность работает быстрее. Сбалансированный режим находится между ними. Предупреждение появляется один раз в середине экрана, когда батарея разряжается. Остановка на 80% лучше для ноутбука, который почти всё время подключён к сети, и помогает батарее прослужить больше лет. Выключите это перед днём вдали от розетки.
-
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = Ожидание вашего пароля…
+settings-power-limit-waiting = Ожидание пароля…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Остановка на 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Заряжается до полной
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Не давать экрану гаснуть
+settings-power-awake = Не гасить экран
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Экран
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = Пока включено «Не давать экрану гаснуть», ничего из этого не происходит. Чашка в кольце тоже включает и выключает это. Затемняться могут только экраны с собственной регулировкой яркости, например у ноутбука. Движущиеся часы затемняют экран и показывают только время, которое медленно плывёт по экрану. Движение мыши или нажатие клавиши всё возвращает. На ноутбуке каждое время задаётся дважды: отдельно для батареи и отдельно для зарядки.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Выключение экрана и сон
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Нажатие клавиши или движение мыши снова включает экран. Спящий режим приостанавливает работу компьютера, пока вы его не разбудите. На ноутбуке каждое время задаётся дважды: отдельно для батареи и отдельно для зарядки. Если подключён второй экран, закрытие крышки ничего не делает, и вы можете продолжать работать на большом экране.
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = Когда крышка закрыта
+settings-power-lid = Крышка закрыта
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = От батареи
@@ -219,7 +206,6 @@ settings-power-named-battery = { $title }: от батареи
 settings-power-named-charger = { $title }: от сети
 
 # Heading of the lock the screen line, and name of its switch.
-# SAFETY: needs a human review before it ships
 settings-power-lock = Блокировать экран
 
 # Heading of the lock after line, and the name of its list.
@@ -227,37 +213,26 @@ settings-power-lock = Блокировать экран
 settings-power-lock-after-name = Блокировать через
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-# SAFETY: needs a human review before it ships
 settings-power-lock-sleep = Блокировать при переходе в сон
 
 # Heading of the line, and name of its button, that locks the screen now.
 # SAFETY: needs a human review before it ships
 settings-power-lock-now = Заблокировать сейчас
 
-# Small words under the lock now line.
-settings-power-lock-now-about = Или нажмите Super и L.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle не смог заблокировать экран, потому что экран блокировки не запустился.
+settings-power-lock-now-failed = Trindle не удалось запустить экран блокировки. Повторите попытку.
 
 # Title of the locking card.
 settings-power-lock-title = Блокировка
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = Когда вы отходите, экран блокируется. На нём ничего не видно, пока вы не разблокируете его паролем или четырёхзначным PIN-кодом, если вы его задали. Для входа в систему всегда нужен пароль. «Блокировать через» - это время, которое компьютер можно оставить без дела до блокировки, независимо от времени экрана и сна. До этого момента PIN-код при возвращении не нужен. Если отключить блокировку, PIN-код тоже удаляется. По истечении времени, заданного в пункте «PIN-код действует», или после пяти неверных попыток потребуется пароль.
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-add = Разблокировать ещё и по PIN-коду
+settings-power-pin-add = Также разблокировать PIN-кодом
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
 settings-power-pin-works-name = PIN-код действует
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = Больше не использовать PIN-код
+settings-power-pin-stop = Убрать PIN-код
 
 # Heading of the line shown when a PIN is kept.
 # SAFETY: needs a human review before it ships
@@ -268,21 +243,19 @@ settings-power-pin-kept = PIN-код задан
 settings-power-pin-new = Новый PIN-код
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = Сохранить этот PIN-код
+settings-power-pin-keep = Сохранить PIN-код
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Ваш пароль
+settings-power-pin-password = Пароль
 
 # Red words under the PIN box when no password was typed.
 settings-power-pin-need-password = Сначала введите пароль, потом сохраните PIN-код.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = Пароль неверный, поэтому Trindle не сохранил PIN-код.
+settings-power-pin-wrong-password = Пароль неверный, поэтому PIN-код не сохранён. Повторите попытку.
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle не смог удалить PIN-код, поэтому он по-прежнему разблокирует экран.
+settings-power-pin-not-removed = Не удалось удалить PIN-код, поэтому он по-прежнему разблокирует экран. Повторите попытку.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
@@ -300,15 +273,11 @@ settings-power-log-out = Выйти
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Сеанс
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = При выходе закрываются все окна, и вы возвращаетесь на экран входа. Спящий режим приостанавливает работу компьютера, пока вы его не разбудите. Каждой кнопке нужно второе нажатие для подтверждения, как и выбору питания в кольце, поэтому случайное нажатие ничего не сделает.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Не удаётся связаться с системной службой.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = Компьютер не смог этого сделать.
+settings-power-would-not = Не удалось выполнить действие. Повторите попытку.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = Проверка батареи.
@@ -355,3 +324,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Показывать меню загрузки
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Сжатая память

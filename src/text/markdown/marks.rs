@@ -1,4 +1,4 @@
-//! Reading the inline marks of a paragraph into spans: emphasis, code, links and entities.
+//! Reading the inline marks of a paragraph into spans.
 
 use super::blocks::label;
 use super::{Refs, plain};
@@ -116,7 +116,6 @@ const NONE: usize = usize::MAX;
 
 struct Seen {
     pairs: Vec<usize>,
-
     shut: Vec<(char, usize)>,
 }
 
@@ -357,7 +356,6 @@ fn emphasis(c: &[char], i: usize, refs: &Refs, seen: &mut Seen, out: &mut Vec<Sp
     let ch = c[i];
     let n = run(c, i, ch);
     let fits = if ch == '~' { n == 2 } else { n <= 3 };
-
     let found = if fits && opens(c, i, n, ch) && !seen.shut.contains(&(ch, n)) {
         let found = closer(c, i, n, ch);
         if found.is_none() {

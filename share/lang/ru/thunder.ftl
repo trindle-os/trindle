@@ -1,12 +1,10 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Why it asks, in one plain sentence, under the device's name.
-# SAFETY: needs a human review before it ships
-thunder-why = Устройства Thunderbolt и USB4 могут напрямую обращаться к памяти этого компьютера, поэтому разрешайте только то, которое вы знаете и которому доверяете.
+thunder-why = Устройства Thunderbolt и USB4 могут напрямую обращаться к памяти компьютера. Разрешайте только надёжные устройства.
 
 # Title of the question. $name is the device's name.
-# SAFETY: needs a human review before it ships
-thunder-let-connect = Разрешить подключение устройства { $name }?
+thunder-let-connect = Разрешить { $name }?
 
 # The device's name when it has none.
 thunder-no-name = Устройство Thunderbolt
@@ -15,19 +13,17 @@ thunder-no-name = Устройство Thunderbolt
 thunder-no-maker = Изготовитель неизвестен.
 
 # Under the device's name: who made it. $maker is the maker's name.
-thunder-made-by = Изготовитель: { $maker }.
+thunder-made-by = Изготовитель: { $maker }
 
 # Warning under the question when the device gives the name of one allowed before, but cannot be proved to be it.
-# SAFETY: needs a human review before it ships
-thunder-doubt = У него то же название, что у устройства, которое вы разрешали раньше, но Trindle не удалось проверить, то ли это устройство.
+thunder-doubt = У устройства то же название, что у ранее разрешённого, но Trindle не удалось подтвердить, что это оно.
 
 # Button that refuses the device.
 # SAFETY: needs a human review before it ships
 thunder-never = Не разрешать
 
 # Button that lets the device in this time only.
-# SAFETY: needs a human review before it ships
-thunder-once = Разрешить в этот раз
+thunder-once = Разрешить один раз
 
 # Button that lets the device in every time.
 # SAFETY: needs a human review before it ships

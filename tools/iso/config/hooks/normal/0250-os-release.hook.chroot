@@ -1,5 +1,5 @@
 #!/bin/sh
-# live-build copies Debian's os-release over /etc/os-release at bootstrap; put the link back to Trindle's.
+# live-build copies Debian's os-release over /etc/os-release at bootstrap.
 set -e
 dpkg-divert --quiet --local --remove --no-rename /etc/os-release 2>/dev/null || true
 rm -f /etc/os-release

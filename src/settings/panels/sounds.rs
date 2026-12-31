@@ -1,5 +1,4 @@
-//! Event sounds (login, logout, shutdown, charger, low battery): the ones that
-//! come with Trindle, ones of your own, or off.
+//! Event sounds (login, logout, shutdown, charger, low battery).
 
 use std::path::PathBuf;
 
@@ -8,31 +7,24 @@ use crate::common::files::{set_setting, setting};
 use crate::common::run;
 use crate::common::sounds::{self, MOMENTS, OFF, SOUNDS};
 use crate::settings::ui::{confirm, dropdown, group, headline, line, no_more, on, page, ran, replace_rows, Clashes, Kit, Msg, Page, Raw, not_saved, no_chooser};
-use crate::toolkit::bus::Listen;
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::Asking;
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::widget::{button, slider, Length, Node};
 use std::time::Duration;
 use crate::toolkit::t;
 
 const ADD_KEY: &str = "sounds:add";
-
 const ASK_KEY: &str = "sounds:replace";
 
 const VOLUME_SETTLE_MS: u64 = 400;
 
 #[derive(Default)]
 pub struct Sounds {
-
     volumes: Vec<u32>,
-
     moved: u32,
-
     own: Vec<(String, String)>,
-
     picked: Vec<(&'static str, Option<String>)>,
-
-    asking: Option<Listen>,
-
+    asking: Option<Asking>,
     taken: Clashes,
 }
 
@@ -58,7 +50,7 @@ fn volume_key(group: &str) -> String {
 
 fn volume_line(kit: &Kit, at: usize, title: &'static str, percent: u32) -> Node<Msg> {
     let group = sounds::VOLUMES[at].0;
-    line(title).sub(format!("{percent}%")).key(volume_key(group))
+    line(title).sub(crate::common::words_list::percent(percent)).key(volume_key(group))
         .control(slider(percent as f32, 0.0, sounds::VOLUME_FULL as f32, sounds::VOLUME_STEP as f32, title, move |v| {
             on::<Sounds>(move |me, k| me.louder(k, at, v))
         }).width(Length::Fixed(220.0)))
@@ -85,7 +77,6 @@ fn play(kit: &mut Kit, key: &str, path: &std::path::Path, percent: u32) {
 }
 
 impl Sounds {
-
     fn read_picked(&mut self) {
         self.picked = MOMENTS.iter().map(|&(m, _)| (m, sounds::chosen(m))).collect();
     }
@@ -139,7 +130,9 @@ impl Sounds {
     }
 
     fn ask(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for(ADD_KEY) else { return };
+        if kit.session_for(ADD_KEY).is_none() {
+            return;
+        }
         let globs = ["*.wav", "*.ogg", "*.oga", "*.opus", "*.flac", "*.mp3"].iter().map(|g| g.to_string()).collect();
         let ask = Ask { title: t!("settings-sounds-chooser-title").into(), filters: vec![(t!("settings-sounds-chooser-filter").into(), globs)], ..Ask::default() };
         let back = kit.then::<Sounds, Vec<PathBuf>>(|me, k, paths| {
@@ -150,7 +143,7 @@ impl Sounds {
                 k.unanswered(ADD_KEY);
             }
         });
-        self.asking = chooser::open_many(&bus, &kit.events, ask, back);
+        self.asking = chooser::open_many(&kit.events, ask, back);
         kit.started(ADD_KEY, self.asking.is_some(), no_chooser());
     }
 
@@ -224,7 +217,6 @@ impl Sounds {
         if kit.settle_quietly(&key, std::fs::remove_file(sounds::own_dir().join(name)), t!("settings-sounds-not-removed")).is_none() {
             return;
         }
-
         for &(moment, _) in MOMENTS {
             if setting(&format!("sound_{moment}")) == id {
                 kit.settle_quietly(&moment_key(moment), set_setting(&format!("sound_{moment}"), ""),
@@ -272,7 +264,7 @@ impl Sounds {
     }
 
     fn own_rows(&self, kit: &Kit) -> Vec<Node<Msg>> {
-        let add = button("list-add-symbolic", t!("settings-sounds-add")).on_press(on::<Sounds>(|me, k| me.ask(k)));
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-sounds-add")).on_press(on::<Sounds>(|me, k| me.ask(k)));
         let folder = button("folder-symbolic", t!("settings-sounds-open-folder")).on_press(on::<Sounds>(|_, k| {
             let dir = sounds::own_dir();
             if k.settle_quietly(ADD_KEY, std::fs::create_dir_all(&dir), t!("settings-sounds-folder-not-made")).is_some() {
@@ -300,7 +292,7 @@ impl Sounds {
             let hear = button("audio-volume-high-symbolic", t!("settings-sounds-hear"))
                 .on_press(on::<Sounds>(move |_, k| hear(k, &heard_under, &playing, sounds::VOLUME_FULL)));
             let gone = id.clone();
-            let remove = confirm::<Sounds>(&key, "user-trash-symbolic", t!("settings-sounds-remove"), move |me, k| me.remove(k, &gone));
+            let remove = confirm::<Sounds>(&key, crate::common::icons::REMOVE_ICON, t!("settings-sounds-remove"), move |me, k| me.remove(k, &gone));
             mine.push(line(name.clone()).key(key).control(hear).control(remove).node(kit));
         }
 
@@ -324,9 +316,6 @@ impl Page for Sounds {
     fn keywords(&self) -> &'static str {
         t!("settings-sounds-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-sounds-help")
-    }
     fn shown(&mut self, _kit: &mut Kit) {
         self.own = sounds::own();
         self.read_picked();
@@ -341,17 +330,14 @@ impl Page for Sounds {
         page(kit, self.title(), self.help(), vec![
             self.top(),
             group(t!("settings-sounds-coming-title")).icon("system-log-out-symbolic")
-                .about([t!("settings-sounds-coming-about"), t!("settings-sounds-moment-logout-about")].join(" "))
                 .rows(coming)
                 .span(3, 4)
                 .node(kit),
             group(t!("settings-sounds-power-title")).icon("battery-full-charging-symbolic")
-                .about(t!("settings-sounds-power-about"))
                 .rows(power)
                 .span(3, 4)
                 .node(kit),
             group(t!("settings-sounds-own-title")).icon("folder-symbolic")
-                .about(t!("settings-sounds-own-about"))
                 .rows(mine)
                 .span(3, 4)
                 .node(kit),
@@ -433,7 +419,7 @@ mod tests {
                 let asks = events.post(|_: crate::settings::ui::Do| {});
                 let mut kit = Kit::new(events, asks, None, None);
                 kit.current = page.id().to_string();
-                let s = crate::settings::Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), tall: 900.0 };
+                let s = crate::settings::Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), wide: 1180.0, tall: 900.0 };
                 let mut ui = Ui::new(s.view(), crate::toolkit::theme::Theme::new(false, "#fbc711"));
                 let mut pix = tiny_skia::Pixmap::new(1280, 900).unwrap();
                 ui.paint(&mut pix.as_mut(), 1.0);
@@ -450,10 +436,8 @@ mod tests {
         let files = [dir.join("ping.wav")];
         std::fs::write(&files[0], b"RIFF a ping").unwrap();
         assert_eq!(newly(&copied_in(&files, &dir.join("own"))), 1);
-
         assert_eq!(newly(&copied_in(&files, &dir.join("own"))), 0, "a sound that was there all along was counted as added");
         assert_eq!(std::fs::read_dir(dir.join("own")).unwrap().count(), 1);
-
         std::fs::write(&files[0], b"RIFF another ping").unwrap();
         let asked = copied_in(&files, &dir.join("own"));
         assert_eq!(newly(&asked), 0);

@@ -1,6 +1,4 @@
-//! StatusNotifierItem watcher and host for other programs' tray icons, which
-//! sit in a row at the bottom of the ring's centre. Item menus are read over
-//! com.canonical.dbusmenu and shown as a card beside the icon.
+//! StatusNotifierItem watcher and host for other programs' tray icons, which sit in a row at the bottom of the ring's centre.
 
 pub(super) mod look;
 mod outside;
@@ -22,7 +20,8 @@ use crate::ring::{chosen, Job, plugins};
 use crate::ring::ctx::{Ctx, Do, Msg, msg};
 use crate::toolkit::t;
 use crate::toolkit::bus::{Asked, Bus, Listen, Offer, Props, Served};
-use crate::toolkit::input::{Input, Keysym};
+use crate::common::caller::Held;
+use crate::toolkit::event::Loop;
 use crate::toolkit::widget::{self, Length, Node, Pointer};
 
 pub const WATCHER: &str = "org.kde.StatusNotifierWatcher";
@@ -34,6 +33,8 @@ const ITEM: &str = "org.kde.StatusNotifierItem";
 const MENU: &str = "com.canonical.dbusmenu";
 
 const WAIT: Duration = Duration::from_secs(5);
+
+const ASK_GAP: Duration = Duration::from_secs(1);
 
 const MENU_WAIT: Duration = Duration::from_secs(2);
 
@@ -60,7 +61,6 @@ pub(super) fn row_gap() -> f32 {
 
 #[derive(Default)]
 struct Shown {
-
     id: String,
     menu_path: String,
     is_menu: bool,
@@ -72,14 +72,30 @@ struct Shown {
 struct Item {
     service: String,
     path: String,
-
     pid: u32,
-
     anchor: String,
     st: RefCell<Shown>,
     hearing: RefCell<Vec<Listen>>,
-
     outside: RefCell<Outside>,
+    pace: RefCell<Pace>,
+}
+
+#[derive(Default)]
+struct Pace {
+    waits: bool,
+    again: bool,
+}
+
+impl Pace {
+    fn heard(&mut self) -> bool {
+        self.again = self.waits;
+        !std::mem::replace(&mut self.waits, true)
+    }
+
+    fn ended(&mut self) -> bool {
+        self.waits = false;
+        std::mem::take(&mut self.again)
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -90,13 +106,9 @@ struct Want {
 
 #[derive(Default)]
 struct Outside {
-
     wanted: Option<Want>,
-
     out: Option<Want>,
-
     shown: Option<Want>,
-
     stand_in: Option<Rc<Look>>,
 }
 
@@ -121,13 +133,29 @@ struct Entry {
     kids: Vec<Entry>,
 }
 
+const SECOND: &str = "SecondaryActivate";
+
+fn press_item(bus: &Bus, lp: &Loop, service: &str, path: &str, how: &'static str, done: impl FnOnce(bool) + 'static) {
+    let (bus, lp, service, path) = (bus.clone(), lp.clone(), service.to_string(), path.to_string());
+    let press = move |token: Option<String>| {
+        if let Some(token) = token {
+            bus.call(&service, &path, ITEM).method("ProvideXdgActivationToken", &(token,), false, Some(WAIT), &lp, |_| {});
+        }
+        bus.call(&service, &path, ITEM).method(how, &(0i32, 0i32), false, Some(WAIT), &lp, move |r| done(r.is_ok()));
+    };
+    if how == SECOND {
+        press(None);
+    } else {
+        crate::common::run::vouched(press);
+    }
+}
+
 struct Target {
     bus: Bus,
     ctx: Rc<Ctx>,
     service: String,
     path: String,
-
-    pid: Rc<Cell<u32>>,
+    process: Rc<RefCell<Option<Held>>>,
 }
 
 const ITEMS_MOST: usize = 64;
@@ -144,7 +172,6 @@ fn key(service: &str, path: &str) -> String {
 }
 
 impl Tray {
-
     pub fn ids(&self) -> Vec<String> {
         let mut all: Vec<String> = plugins::ids();
         all.extend(self.items.borrow().iter().filter(|i| i.st.borrow().visible).map(|i| i.st.borrow().id.clone()));
@@ -162,23 +189,23 @@ impl Tray {
         all
     }
 
+    pub fn split(&self, in_panel: bool) -> (Vec<Node<Msg>>, Vec<Node<Msg>>) {
+        chosen::partition(self.icons(in_panel), &chosen::shown())
+    }
+
     pub fn strip(&self) -> (Node<Msg>, f32) {
         let button = crate::toolkit::theme::sheet().ring_button;
         let all = self.icons(false);
         if all.is_empty() {
             return (widget::space().width(Length::Fixed(0.0)).height(Length::Fixed(0.0)), 0.0);
         }
-        let shown = chosen::shown();
-        let mut all: Vec<Option<(String, Node<Msg>)>> = all.into_iter().map(Some).collect();
-        let mut row: Vec<Node<Msg>> = Vec::new();
-        for id in &shown {
-            let at = all.iter().position(|a| a.as_ref().is_some_and(|(i, _)| i == id));
-            row.extend(at.and_then(|at| all[at].take()).map(|(_, n)| n));
+        let (mut row, hidden) = chosen::partition(all, &chosen::shown());
+        if !hidden.is_empty() {
+            row.push(
+                widget::button(crate::common::icons::MORE_ICON, t!("ring-tray-all")).size(button).tinted(Job::Tray.share())
+                    .on_press(msg(|f| f.open_quick("tray"))),
+            );
         }
-        row.push(
-            widget::button("view-more-symbolic", t!("ring-tray-all")).size(button).tinted(Job::Tray.share())
-                .on_press(msg(|f| f.open_quick("tray"))),
-        );
         let n = row.len() as f32;
         (widget::row(row).gap(row_gap()).width(Length::Shrink), n * button + (n - 1.0) * row_gap())
     }
@@ -202,18 +229,17 @@ impl Tray {
                     l.paint(c, r, ink, pen);
                 }
             })
-            .on_press(press);
-
+            .on_press(press)
+            .on_menu_request(msg(move |_| {
+                if let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) {
+                    t.menu(&i);
+                }
+            }));
         let size = crate::toolkit::theme::sheet().ring_button;
-        let (kw, kit) = (self.me.clone(), Rc::downgrade(item));
-        let menu = widget::drawing((size, size), "", |_, _| {}).on_pointer(move |p| {
+        let (w, it) = (self.me.clone(), Rc::downgrade(item));
+        let middle = widget::drawing((size, size), "", |_, _| {}).on_pointer(move |p| {
             let (w, it) = (w.clone(), it.clone());
             match p {
-                Pointer::Menu(..) => msg(move |_| {
-                    if let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) {
-                        t.menu(&i);
-                    }
-                }),
                 Pointer::Middle(..) => msg(move |_| {
                     if let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) {
                         t.middle(&i);
@@ -221,22 +247,9 @@ impl Tray {
                 }),
                 _ => Msg::idle(),
             }
-        })
-        .on_keys(move |input| {
-            let opens = match input {
-                Input::Key { sym: Keysym::Menu, .. } => true,
-                Input::Key { sym: Keysym::F10, mods, .. } => mods.shift,
-                _ => false,
-            };
-            let (w, it) = (kw.clone(), kit.clone());
-            opens.then(|| msg(move |_| {
-                if let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) {
-                    t.menu(&i);
-                }
-            }))
         });
         let key = if in_panel { format!("panel:{}", item.anchor) } else { item.anchor.clone() };
-        Some(widget::layers(vec![button, menu])
+        Some(widget::layers(vec![button, middle])
             .width(Length::Fixed(size))
             .height(Length::Fixed(size))
             .key(key))
@@ -253,7 +266,6 @@ impl Tray {
                     return asked.reply(&());
                 }
                 let arg = asked.message().body().deserialize::<String>().unwrap_or_default();
-
                 let (service, path) = if arg.starts_with('/') {
                     (asked.sender(), arg)
                 } else {
@@ -286,7 +298,6 @@ impl Tray {
     fn offer_watcher(&self) {
         let Ok(served) = self.bus.serve(WATCHER_PATH, self.watcher_offer()) else { return };
         *self.served.borrow_mut() = Some(served);
-
         let w = self.me.clone();
         self.bus.own(WATCHER, true, &self.ctx.lp, move |got| {
             let Some(t) = w.upgrade() else { return };
@@ -297,7 +308,6 @@ impl Tray {
                 eprintln!("trindle-ring: another tray has taken the tray's name");
             }
         });
-
         let w = self.me.clone();
         let watching = self.bus.watch(WATCHER, &self.ctx.lp, move |owner| {
             let Some(t) = w.upgrade() else { return };
@@ -314,8 +324,9 @@ impl Tray {
         let then = move |owner: Option<String>| {
             let Some(t) = w.upgrade() else { return };
             if owner.as_deref() == Some(sender.as_str()) {
-                t.ask_bus("GetConnectionUnixProcessID", sender, move |t, m| {
-                    if let Some(pid) = m.and_then(|m| m.body().deserialize::<u32>().ok()) {
+                let w = t.me.clone();
+                crate::common::caller::process_of(&t.bus, &t.ctx.lp, &sender, None, move |held| {
+                    if let (Some(t), Some(pid)) = (w.upgrade(), held.and_then(|h| h.pid())) {
                         t.add(pid, &service, &path);
                     }
                 });
@@ -353,6 +364,7 @@ impl Tray {
             st: RefCell::new(Shown::default()),
             hearing: RefCell::new(Vec::new()),
             outside: RefCell::default(),
+            pace: RefCell::default(),
         });
         self.items.borrow_mut().push(item.clone());
         let _ = self.bus.emit(WATCHER_PATH, WATCHER, "StatusNotifierItemRegistered", &(key(service, path),));
@@ -375,7 +387,6 @@ impl Tray {
         });
         match gone {
             Ok(l) => item.hearing.borrow_mut().push(l),
-
             Err(_) => return self.remove(&item),
         }
         self.refresh(&item);
@@ -389,6 +400,17 @@ impl Tray {
     }
 
     fn refresh(&self, item: &Rc<Item>) {
+        if !item.pace.borrow_mut().heard() {
+            return;
+        }
+        let (w, it) = (self.me.clone(), Rc::downgrade(item));
+        self.ctx.lp.after(ASK_GAP, move || {
+            if let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) {
+                if i.pace.borrow_mut().ended() {
+                    t.refresh(&i);
+                }
+            }
+        });
         let (w, it) = (self.me.clone(), Rc::downgrade(item));
         self.bus.call(&item.service, &item.path, "org.freedesktop.DBus.Properties")
             .method("GetAll", &(ITEM,), false, Some(WAIT), &self.ctx.lp, move |r| {
@@ -410,11 +432,9 @@ impl Tray {
         let look = in_set
             .or_else(|| pixmap.map(|px| Look::Pixels { px, cache: RefCell::new(None) }))
             .unwrap_or_else(|| Look::shape(self.ctx.icons.clone(), crate::common::apps::generic_icon_for(&item.service, &field("Title"))));
-
         let tip = props.get("ToolTip").and_then(|v| part(v, 2)).and_then(text).filter(|s| !s.is_empty())
             .or_else(|| Some(field("Title")).filter(|s| !s.is_empty()))
             .unwrap_or_else(|| field("Id"));
-
         let system = matches!(field("Category").as_str(), "Hardware" | "SystemServices")
             || SYSTEM_IDS.contains(&field("Id").as_str());
         {
@@ -468,51 +488,34 @@ impl Tray {
             return self.menu(item);
         }
         let (w, it) = (self.me.clone(), Rc::downgrade(item));
-        let (bus, lp, service, path) = (self.bus.clone(), self.ctx.lp.clone(), item.service.clone(), item.path.clone());
-
-        crate::common::run::vouched(move |token| {
-            if let Some(token) = token {
-                bus.call(&service, &path, ITEM)
-                    .method("ProvideXdgActivationToken", &(token,), false, Some(WAIT), &lp, |_| {});
+        press_item(&self.bus, &self.ctx.lp, &item.service, &item.path, "Activate", move |worked| {
+            let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) else { return };
+            if !worked {
+                t.menu(&i);
+            } else {
+                t.ctx.face(|f| f.close());
             }
-            bus.call(&service, &path, ITEM)
-                .method("Activate", &(0i32, 0i32), false, Some(WAIT), &lp.clone(), move |r| {
-                    let (Some(t), Some(i)) = (w.upgrade(), it.upgrade()) else { return };
-
-                    if r.is_err() {
-                        t.menu(&i);
-                    } else {
-
-                        t.ctx.face(|f| f.close());
-                    }
-                });
         });
     }
 
     fn middle(&self, item: &Rc<Item>) {
-        self.bus.call(&item.service, &item.path, ITEM)
-            .method("SecondaryActivate", &(0i32, 0i32), false, Some(WAIT), &self.ctx.lp, |_| {});
+        press_item(&self.bus, &self.ctx.lp, &item.service, &item.path, SECOND, |_| {});
     }
 
     fn menu(&self, item: &Rc<Item>) {
         let menu_path = item.st.borrow().menu_path.clone();
         let path = menu_path.clone();
-
-        let pid = Rc::new(Cell::new(0u32));
-        let got = pid.clone();
-        self.bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")
-            .method("GetConnectionUnixProcessID", &(item.service.as_str(),), false, Some(WAIT), &self.ctx.lp, move |r| {
-                got.set(r.ok().and_then(|m| m.body().deserialize::<u32>().ok()).unwrap_or(0));
-            });
+        let process: Rc<RefCell<Option<Held>>> = Rc::default();
+        let got = process.clone();
+        crate::common::caller::process_of(&self.bus, &self.ctx.lp, &item.service, Some(WAIT), move |held| *got.borrow_mut() = held);
         let (w, service, anchor, id) = (self.me.clone(), item.service.clone(), item.anchor.clone(), item.st.borrow().id.clone());
         let show = move |t: &Rc<Tray>, entries: Vec<Entry>| {
             let entries = Rc::new(entries);
             let open = Rc::new(RefCell::new(HashSet::new()));
-            let to = Rc::new(Target { bus: t.bus.clone(), ctx: t.ctx.clone(), service, path, pid });
+            let to = Rc::new(Target { bus: t.bus.clone(), ctx: t.ctx.clone(), service, path, process });
             let card: Rc<dyn Fn() -> Node<Msg>> = Rc::new(move || menu_card(&entries, &open, &to, &id));
             t.ctx.face(move |f| f.show_beside(&anchor, card));
         };
-
         if menu_path.is_empty() || menu_path == "/" {
             if let Some(t) = w.upgrade() {
                 show(&t, Vec::new());
@@ -520,7 +523,6 @@ impl Tray {
             return;
         }
         let at = self.bus.call(&item.service, &menu_path, MENU);
-
         at.method("AboutToShow", &(0i32,), false, Some(MENU_WAIT), &self.ctx.lp, |_| {});
         at.method("GetLayout", &(0i32, -1i32, Vec::<String>::new()), false, Some(WAIT), &self.ctx.lp, move |r| {
             let Some(t) = w.upgrade() else { return };

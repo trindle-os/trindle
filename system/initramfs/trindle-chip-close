@@ -1,0 +1,72 @@
+#!/bin/sh
+# Closes the security chip for the rest of this start once the disk is open.
+PREREQ="cryptroot"
+prereqs() { echo "$PREREQ"; }
+case "${1:-}" in
+    prereqs) prereqs; exit 0 ;;
+esac
+
+closed=/run/trindle-chip-closed
+system=
+[ "${1:-}" = --system ] && system=1
+[ -e "$closed" ] && exit 0
+last=
+case "$0" in */init-bottom/*) last=1 ;; esac
+keyed() {
+    [ -e /usr/lib/trindle/chip-steps ] && [ "$(cat /sys/class/tpm/tpm0/tpm_version_major 2>/dev/null)" = 2 ]
+}
+stop() {
+    if ! keyed; then
+        echo "trindle-chip-close: the security chip could not be closed; it gives no key at this start, so the start goes on" >&2
+        return 0
+    fi
+    [ -x /usr/bin/trindle-unlock ] && /usr/bin/trindle-unlock --spin-stop
+    printf '%s\n' "" \
+        "The security chip could not be closed, so this start stops" \
+        "and the computer switches off in 30 seconds." \
+        "To start without the chip, switch it off in the computer's" \
+        "start-up settings; the disk password then opens the disk." >&2
+    sleep 30
+    echo o > /proc/sysrq-trigger
+    while :; do sleep 3600; done
+}
+if [ ! -e /dev/tpmrm0 ]; then
+    [ -n "$last" ] && [ -e /sys/class/tpm/tpm0 ] && stop
+    [ -z "$system" ] && exit 0
+    echo "trindle-chip-close: the security chip's device is missing" >&2
+    exit 1
+fi
+case "$system$last$0" in
+    1*|*/panic/*) ;;
+    *)
+        open=
+        for m in /dev/mapper/*; do
+            [ -e "$m" ] && [ "${m##*/}" != control ] && open=1
+        done
+        [ -n "$open" ] || exit 0
+        ;;
+esac
+extend() {
+    TPM2TOOLS_TCTI=device:/dev/tpmrm0 tpm2_pcrextend 9:sha256=5472696e646c653a20746865206469736b206973206f70656e206e6f772e0a00 >/dev/null
+}
+tries=1
+[ -n "$last" ] && tries=3
+while :; do
+    if extend; then
+        : > "$closed"
+        exit 0
+    fi
+    tries=$((tries - 1))
+    [ "$tries" -gt 0 ] || break
+    sleep 1
+done
+if [ -n "$last" ]; then
+    if keyed && ! TPM2TOOLS_TCTI=device:/dev/tpmrm0 tpm2_pcrread sha256:9 >/dev/null 2>&1; then
+        echo "trindle-chip-close: the security chip does not answer, so it gives no key; the start goes on and the running system tries again" >&2
+        exit 0
+    fi
+    stop
+    exit 0
+fi
+echo "trindle-chip-close: the security chip could not be closed; the running system tries again" >&2
+[ -z "$system" ]

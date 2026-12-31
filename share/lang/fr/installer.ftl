@@ -17,7 +17,7 @@ installer-stop-privacy = Confidentialité
 installer-stop-password = Mot de passe
 
 # Name of the fifth stop on that line, the page about the person.
-installer-stop-you = Vous
+installer-stop-you = Compte
 
 # Name of the sixth stop on that line, the page that says what is about to happen.
 installer-stop-ready = Prêt
@@ -60,7 +60,7 @@ installer-restart = Redémarrer maintenant
 installer-try-keyboard = Essayer le clavier
 
 # Name of the box on the first page where the person types to try the keyboard.
-installer-try-keyboard-box = Saisissez du texte ici pour essayer le clavier
+installer-try-keyboard-box = Saisir pour essayer le clavier
 
 # SAFETY: needs a human review before it ships
 # Note beside Install after one press, when the second press writes beside another system.
@@ -82,32 +82,34 @@ installer-missing-keyboard = Choisissez un clavier
 installer-missing-time = Choisir le fuseau
 
 # Note beside Next on the disk page while no disk is chosen.
-installer-missing-disk = Choisissez où installer Trindle
+installer-missing-disk = Choisir un disque
 
 # Note beside Next on the disk page while the disks are read again, after one turned out not to be the disk shown.
 installer-disks-rereading = Nouvelle lecture des disques
 
 # Note beside Next on the disk password page while no password has been typed twice.
-installer-missing-disk-password = Saisissez deux fois le mot de passe du disque. Il doit être identique les deux fois
+installer-missing-disk-password = Saisir deux fois le même mot de passe du disque
 
 # Note beside Next on the account page while the sign-in name is not good.
 installer-missing-username = Saisissez un identifiant de connexion
 
 # Note beside Next on the account page while the computer's name is not good.
-installer-missing-hostname = Donnez un nom à cet ordinateur
+installer-missing-hostname = Saisir un nom d'ordinateur
 
 # Note beside Next on the account page while no password has been typed twice.
-installer-missing-password = Saisissez deux fois votre mot de passe. Il doit être identique les deux fois
+installer-missing-password = Saisir deux fois le mot de passe
+
+# Note beside Next on the account page while neither Ring nor Bar is chosen.
+installer-missing-ring-or-bar = Choisir anneau ou barre
+
+installer-flatpak-no-browser = Aucun navigateur web ne sera installé
 
 # Title of the first page.
 installer-welcome-title = Bienvenue dans { $name }
 
-# Sentence under the title of the first page.
-installer-welcome-help = Choisissez votre langue, et Trindle y adapte le reste.
-
 # Head of the card for choosing the computer's language (dates, spelling, other programs), and the name of its search box.
 installer-language = Langue
-# Label beside the box at the right of the first page's sentence, for choosing the language of Trindle's own words (only those Trindle has).
+# Head of the card for choosing the language of Trindle's own words (only those Trindle has), and the name of its search box.
 installer-trindle-language = Langue de Trindle
 
 # Head of the card for choosing the keyboard, and the name of its search box.
@@ -120,22 +122,19 @@ installer-time = Fuseau horaire
 installer-select = Sélectionner
 
 # Title of the disk page.
-installer-disks-title = Où installer { $name }
+installer-disks-title = Disque pour { $name }
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title of the disk page.
-installer-disks-help = Tout ce qui se trouve sur le disque que vous choisissez est remplacé, sauf si vous choisissez d'installer à côté de l'existant.
+installer-disks-help = Remplace tout le contenu du disque choisi, sauf si l'installation à côté de l'existant est choisie.
 
-# Shown on the disk page when no disk is big enough.
+# Shown when the chosen disk is too small for the install.
 installer-disks-none = Trindle n'a pas trouvé de disque assez grand. Il lui faut 20 Go.
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to erase a whole disk.
-installer-disks-whole = Utiliser tout le disque, en remplaçant tout ce qu'il contient
+installer-disks-whole = Effacer tout le disque
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice to keep a partition and share the disk; it says which one.
-installer-disks-share = Garder { $what } et partager le disque
+installer-disks-share = Partager le disque avec { $what }
 
 # Under the slider that decides how much of a shared partition is kept: the size each side gets.
 installer-disks-split = { $kept } conservés pour l'existant, { $mine } pour Trindle
@@ -165,51 +164,50 @@ installer-disk-empty = Vide
 installer-disk-has-files = Contient des fichiers, mais aucun système que Trindle reconnaît
 
 # Head of the card with the choice about a swap file, with the size of this computer's memory.
-installer-swap-title = Un fichier d'échange de { $gb } Go
+installer-swap-title = Fichier d'échange, { $gb } Go
 
 # Name of the switch that makes a swap file.
 installer-swap-switch = Créer un fichier d'échange
 
-# Under the swap file's head when Secure Boot is on.
-installer-swap-secure-boot = Le démarrage sécurisé (Secure Boot) est activé : cet ordinateur ne peut donc pas se mettre en veille prolongée, mais le fichier d'échange aide quand la mémoire manque. Trindle ne le crée que si le disque a largement de la place en réserve.
+# Name of the card on the account page that asks whether to put Flatpak on; Yes and No follow it. Nothing is chosen at first.
+installer-flatpak = Installer Flatpak
 
-# Under the swap file's head when the computer can hibernate.
-installer-swap-note = Un fichier d'échange permet à l'ordinateur de se mettre en veille prolongée, ce qui garde tout ouvert quand il est éteint. Il offre aussi de la place en plus quand la mémoire manque. Sans lui, l'ordinateur ne peut pas se mettre en veille prolongée. Trindle n'en crée un que si le disque a largement de la place en réserve.
+# The two answers to that card's question.
+installer-flatpak-yes = Oui
+installer-flatpak-no = Non
+
+# An answer's whole name for a screen reader, for either question on the account page: { $question } is the card's name, { $answer } is Yes or No.
+installer-answer-said = { $question } : { $answer }
+
+# Under the swap file's head when Secure Boot is on.
+installer-swap-secure-boot = Le démarrage sécurisé (Secure Boot) est activé, donc la veille prolongée est impossible, mais un fichier d'échange aide quand la mémoire manque. Il n'est créé que si le disque a largement la place.
 
 # Title of the page about encrypting the disk.
 installer-privacy-title = Chiffrement du disque
 
-# Sentence under the title of that page.
-installer-privacy-help = Personne ne peut lire un disque chiffré s'il le retire de cet ordinateur.
-
 # Head of the card with the three choices.
-installer-privacy-locked = Comment le disque est verrouillé
+installer-privacy-locked = Verrouillage du disque
 
-# SAFETY: needs a human review before it ships
 # Name and words of the choice not to encrypt the disk.
-installer-privacy-none = Ne pas chiffrer le disque
+installer-privacy-none = Ne pas chiffrer
 
 # Name and words of the choice to encrypt the disk with a password typed at start-up.
-installer-privacy-password = Le chiffrer, et demander le mot de passe au démarrage de l'ordinateur
+installer-privacy-password = Chiffrer, mot de passe au démarrage
 
 # Name and words of the choice to encrypt the disk and let the computer's TPM chip unlock it.
-installer-privacy-chip-choice = Le chiffrer, et laisser la puce TPM de cet ordinateur le déverrouiller
+installer-privacy-chip-choice = Chiffrer, déverrouiller avec la puce TPM
 
 # Head of the card about the TPM chip.
-installer-privacy-about = À propos de la puce
+installer-privacy-about = Puce TPM
 
-# SAFETY: needs a human review before it ships
 # In the card about the chip, on a computer that has one.
-installer-privacy-chip = Cet ordinateur a une puce TPM. Au premier démarrage après l'installation, il demande une fois le mot de passe, le temps de configurer la puce. Ensuite, la puce déverrouille le disque et vous ne saisissez rien. Gardez le mot de passe, car il vous servira si la puce est remplacée ou si le disque est déplacé vers un autre ordinateur.
+installer-privacy-chip = L'ordinateur a une puce TPM. Le premier démarrage après l'installation demande une fois le mot de passe, le temps de configurer la puce. Ensuite, la puce déverrouille le disque. Garder le mot de passe : il sera nécessaire si la puce est remplacée ou si le disque est déplacé vers un autre ordinateur.
 
 # In the card about the chip, on a computer that has none Trindle can use.
-installer-privacy-no-chip = Cet ordinateur n'a aucune puce TPM que Trindle puisse utiliser : le mot de passe sera donc demandé à chaque démarrage. Sur un ordinateur qui en a une, la puce peut déverrouiller le disque toute seule.
+installer-privacy-no-chip = L'ordinateur n'a aucune puce TPM que Trindle puisse utiliser, donc le mot de passe est demandé à chaque démarrage.
 
 # Title of the disk password page.
-installer-disk-title = Le mot de passe du disque
-
-# Sentence under the title of the disk password page.
-installer-disk-help = Vous le saisissez avant toute autre chose au démarrage de l'ordinateur.
+installer-disk-title = Mot de passe du disque
 
 # Head of the card with the disk password boxes, and the name of the first box.
 installer-disk-password = Mot de passe du disque
@@ -218,45 +216,45 @@ installer-disk-password = Mot de passe du disque
 installer-disk-suggest = Suggérer une phrase secrète
 
 # Label and name of the second box of a password, where it is typed again.
-installer-same-again = Saisissez-le à nouveau
+installer-same-again = Répéter le mot de passe
 
 # Red line under the password boxes when the two do not match.
 installer-mismatch = Les deux mots de passe ne correspondent pas.
 
-# SAFETY: needs a human review before it ships
 # Head of the card that tells the person to write the password down.
-installer-disk-write-down = Notez-le
+installer-disk-write-down = Copie papier
 
-# SAFETY: needs a human review before it ships
 # Words in that card.
-installer-disk-write-down-text = Notez ce mot de passe sur papier et gardez-le en lieu sûr, loin de l'ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque, pas même vous. Il n'y a aucun moyen de revenir en arrière. Une phrase secrète de quatre mots ordinaires est facile à saisir et difficile à deviner.
+installer-disk-write-down-text = Noter le mot de passe sur papier et le garder en lieu sûr, loin de l'ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque. Il n'existe aucun autre moyen d'y accéder. Une phrase secrète de quatre mots ordinaires est facile à saisir et difficile à deviner.
 
 # Title of the account page.
-installer-you-title = À propos de vous
-
-# Sentence under the title of the account page.
-installer-you-help = C'est le compte avec lequel vous vous connectez.
+installer-you-title = Compte utilisateur
 
 # Head of the card with the name boxes.
-installer-account = Votre compte
+installer-account = Noms
 
 # Label and name of the box for the person's name.
-installer-your-name = Votre nom
+installer-your-name = Nom complet
+
+# Grey example words in the empty Full name, Login name and Computer name boxes: a made-up person's name, then a login name in a-z.
+installer-your-name-example = Jean Dupont
+installer-user-name-example = jean
+installer-host-name-example = laptop
 
 # Label and name of the box for the sign-in name.
 installer-user-name = Identifiant de connexion
 
 # Label and name of the box for the computer's name.
-installer-host-name = Nom de cet ordinateur
+installer-host-name = Nom de l'ordinateur
 
 # Head of the card with the password boxes.
-installer-your-password = Votre mot de passe
+installer-your-password = Mot de passe
 
 # Label and name of the first password box.
 installer-password = Mot de passe
 
 # Label of the strength meter and the name a screen reader gives it.
-installer-strength = Difficulté à deviner
+installer-strength = Robustesse du mot de passe
 
 # Red line under the account boxes: the sign-in name is empty.
 installer-user-needed = Saisissez un identifiant de connexion.
@@ -274,60 +272,54 @@ installer-user-letters = Utilisez seulement a-z, 0-9, - et _.
 installer-user-taken = Le système utilise déjà ce nom.
 
 # Red line under the account boxes: the computer's name is empty.
-installer-host-needed = Donnez un nom à cet ordinateur.
+installer-host-needed = Donner un nom à l'ordinateur.
 
 # Red line under the account boxes: the computer's name uses letters it may not.
-installer-host-letters = Seulement lettres, chiffres et -.
+installer-host-letters = Utilisez seulement des lettres, des chiffres et -.
 
 # Under the strength meter: how long a computer would take to guess the password, when it is at once.
-installer-guess-now = Un ordinateur devinerait ceci immédiatement.
+installer-guess-now = Deviné immédiatement.
 
 # Under the strength meter: how long a computer would take to guess the password, in minutes.
 installer-guess-minutes =
     { $n ->
-        [one] Un ordinateur devinerait ceci en { $n } minute environ.
-        [many] Un ordinateur devinerait ceci en { $n } minutes environ.
-       *[other] Un ordinateur devinerait ceci en { $n } minutes environ.
+        [one] Deviné en { $n } minute environ.
+       *[other] Deviné en { $n } minutes environ.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in hours.
 installer-guess-hours =
     { $n ->
-        [one] Un ordinateur devinerait ceci en { $n } heure environ.
-        [many] Un ordinateur devinerait ceci en { $n } heures environ.
-       *[other] Un ordinateur devinerait ceci en { $n } heures environ.
+        [one] Deviné en { $n } heure environ.
+       *[other] Deviné en { $n } heures environ.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in days.
 installer-guess-days =
     { $n ->
-        [one] Un ordinateur devinerait ceci en { $n } jour environ.
-        [many] Un ordinateur devinerait ceci en { $n } jours environ.
-       *[other] Un ordinateur devinerait ceci en { $n } jours environ.
+        [one] Deviné en { $n } jour environ.
+       *[other] Deviné en { $n } jours environ.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in years.
 installer-guess-years =
     { $n ->
-        [one] Un ordinateur mettrait { $n } an environ à deviner ceci.
-        [many] Un ordinateur mettrait { $n } ans environ à deviner ceci.
-       *[other] Un ordinateur mettrait { $n } ans environ à deviner ceci.
+        [one] Il faudrait { $n } an environ pour le deviner.
+       *[other] Il faudrait { $n } ans environ pour le deviner.
     }
 
 # Under the strength meter: the password is too strong to guess in any time worth saying.
-installer-guess-never = Un ordinateur mettrait plus de temps que toute l'histoire connue à deviner ceci.
+installer-guess-never = Il faudrait plus de temps que toute l'histoire connue pour le deviner.
 
 # Title of the Ready page.
 installer-ready-title = Prêt à installer
-
-# Head of the card that lists what will happen.
-installer-ready-nothing-changed = Rien n'a encore changé
 
 # Head of the card about security updates.
 installer-ready-security = Mises à jour de sécurité
 
 # In the card about security updates.
-installer-ready-security-text = { $name } installe tout seul chaque jour les correctifs de sécurité de Debian. Vous pouvez désactiver cela dans Paramètres, À propos de cet ordinateur.
+installer-ready-security-text = { $name } installe chaque jour les correctifs de sécurité de Debian. Désactivation dans Réglages, À propos de l'ordinateur.
+installer-ready-notice = Logiciel libre et open source sous GNU GPL version 3, sans garantie.
 
 # SAFETY: needs a human review before it ships
 # Sentence under the title when a whole disk will be replaced.
@@ -338,7 +330,7 @@ installer-ready-replaced = Tout ce qui se trouve sur { $disk } sera remplacé.
 installer-ready-kept = Tout ce qui se trouve sur { $part } est conservé, mais faites d'abord une sauvegarde. Une coupure de courant pendant la réduction peut faire perdre des fichiers.
 
 # Sentence under the title when no disk has been chosen.
-installer-ready-none = Aucun disque n'a encore été choisi.
+installer-ready-none = Aucun disque choisi
 
 # SAFETY: needs a human review before it ships
 # Name of a row in the list: the whole disk will be used.
@@ -352,9 +344,8 @@ installer-ready-whole-text = Tout ce qu'il contient est remplacé par { $name }.
 # Name of a row in the list: the install goes beside a partition.
 installer-ready-beside = À côté de { $part }
 
-# SAFETY: needs a human review before it ships
 # Words of that row.
-installer-ready-beside-text = { $part } est réduite à { $size }, et { $name } s'installe dans l'espace ainsi libéré.
+installer-ready-beside-text = { $part } est réduite à { $size }, et { $name } s'installe dans l'espace libéré.
 
 # Name of a row in the list when no disk is chosen.
 installer-ready-no-disk = Aucun disque
@@ -372,10 +363,10 @@ installer-ready-plain-text = Quiconque retire le disque peut le lire.
 installer-ready-locked = Chiffré
 
 # Words of that row when a password is typed at each start.
-installer-ready-locked-password = Vous saisissez son mot de passe à chaque démarrage de l'ordinateur.
+installer-ready-locked-password = Le mot de passe est saisi à chaque démarrage.
 
 # Words of that row when the TPM chip unlocks the disk.
-installer-ready-locked-chip = Vous saisissez le mot de passe une fois, puis la puce TPM de cet ordinateur déverrouille le disque.
+installer-ready-locked-chip = Le mot de passe est saisi une fois, puis la puce TPM déverrouille le disque.
 
 # Added to the end of the disk's row on the last page when a swap file is to be made, with its size in GB.
 installer-ready-swap = Plus un fichier d'échange de { $gb } Go.
@@ -384,10 +375,10 @@ installer-ready-swap = Plus un fichier d'échange de { $gb } Go.
 installer-privacy-chip-off = Nécessite une puce TPM que Trindle peut utiliser.
 
 # In the card about the chip when the disk is not being encrypted, on a computer that has a chip.
-installer-privacy-chip-none = Cet ordinateur a une puce TPM, qui peut déverrouiller un disque chiffré.
+installer-privacy-chip-none = L'ordinateur a une puce TPM, qui peut déverrouiller un disque chiffré.
 
 # In the card about the chip when the disk is not being encrypted, on a computer with no chip Trindle can use.
-installer-privacy-no-chip-none = Cet ordinateur n'a aucune puce TPM que Trindle puisse utiliser.
+installer-privacy-no-chip-none = L'ordinateur n'a aucune puce TPM que Trindle puisse utiliser.
 
 # Words of the language row: Trindle's language (its own name), the keyboard and the time zone chosen.
 installer-ready-language = Trindle en { $trindle }, clavier { $keyboard }, heure { $zone }.
@@ -399,46 +390,46 @@ installer-installing-title = Installation de { $name }
 installer-tour = Une courte visite
 
 # Title of the last page.
-installer-done-title = { $name } est installé
+installer-done-title = { $name } installé
 
-# Sentence under the title of the last page.
-installer-done-help = Retirez la clé USB, puis redémarrez.
-
-# SAFETY: needs a human review before it ships
 # Head of the card that repeats the warning about the disk password.
-installer-done-keep = Gardez le mot de passe du disque en lieu sûr
+installer-done-keep = Mot de passe du disque
 
-# SAFETY: needs a human review before it ships
 # In that card when the TPM chip unlocks the disk.
-installer-keep-chip = Le disque est chiffré. Au premier démarrage de l'ordinateur, il demande une fois le mot de passe du disque, le temps de configurer la puce. Ensuite, le disque s'ouvre tout seul. Notez ce mot de passe sur papier et gardez-le en lieu sûr, loin de cet ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque, pas même vous.
+installer-keep-chip = Le disque est chiffré. Le premier démarrage demande une fois le mot de passe du disque, le temps de configurer la puce, puis le disque s'ouvre tout seul. Noter le mot de passe sur papier et le garder en lieu sûr, loin de l'ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque.
 
-# SAFETY: needs a human review before it ships
 # In that card when the password is typed at each start.
-installer-keep-password = Le disque est chiffré. Si ce n'est pas déjà fait, notez dès maintenant le mot de passe du disque sur papier et gardez-le en lieu sûr, loin de cet ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque, pas même vous.
+installer-keep-password = Le disque est chiffré. Si ce n'est pas déjà fait, noter le mot de passe du disque sur papier et le garder en lieu sûr, loin de l'ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque.
 
 # Title of the first slide.
 installer-slide-ring = Tout dans un seul cercle
+# Title of the first slide.
+# Shown instead of installer-slide-ring when the desktop has the bar.
+installer-slide-ring-bar = Tout dans un seul menu
 
 # Words of the first slide.
-installer-slide-ring-text = Déplacez le pointeur au bord de l'écran et double-cliquez : l'anneau s'ouvre, avec vos programmes tout autour, l'heure et les interrupteurs au milieu.
+installer-slide-ring-text = Déplacer le pointeur au bord de l'écran et cliquer pour ouvrir l'anneau. Les programmes sont tout autour, l'heure et les interrupteurs au milieu.
+# Words of the first slide.
+# Shown instead of installer-slide-ring-text when the desktop has the bar.
+installer-slide-ring-text-bar = Appuyer sur le bouton à l'extrémité gauche de la barre, ou sur la touche Super, pour ouvrir le menu. Les programmes sont dans le menu, avec les curseurs de son et de luminosité et les interrupteurs à côté.
 
 # Title of the second slide.
 installer-slide-snapshots = Annuler une mauvaise mise à jour
 
 # Words of the second slide.
-installer-slide-snapshots-text = Trindle prend un instantané du système avant et après chaque changement de logiciel. Dans Paramètres, vous pouvez remettre tout le système dans n'importe lequel d'entre eux. Si l'ordinateur ne démarre plus, vous pouvez le faire depuis le menu de démarrage.
+installer-slide-snapshots-text = Trindle prend un instantané du système avant et après chaque changement de logiciel. Remettre le système dans l'un d'eux depuis Réglages, ou depuis le menu de démarrage si l'ordinateur ne démarre plus.
 
 # Title of the third slide.
 installer-slide-apps = Des applications qui ne gênent pas
 
 # Words of the third slide.
-installer-slide-apps-text = Applications Flathub, celles de Debian, AppImages et sources de logiciels au même endroit, avec des sauvegardes que vous pouvez emporter sur un autre ordinateur.
+installer-slide-apps-text = Applications Flathub, applications de Debian, AppImages et sources de logiciels au même endroit, avec des sauvegardes transportables sur un autre ordinateur.
 
 # Title of the fourth slide.
-installer-slide-yours = Personnalisez-le
+installer-slide-yours = Personnaliser
 
 # Words of the fourth slide.
-installer-slide-yours-text = Choisissez le thème clair ou sombre, vos propres sons, et profitez d'un presse-papiers qui se souvient de ce que vous avez copié.
+installer-slide-yours-text = Choisir le thème clair ou sombre, des sons, et utiliser un presse-papiers qui garde en mémoire ce qui a été copié.
 
 # Title of the fifth slide.
 installer-slide-small = Petit et silencieux
@@ -450,37 +441,31 @@ installer-slide-small-text = Le bureau consomme peu de mémoire et démarre en q
 installer-tour-ring = L'anneau, c'est tout le bureau
 
 # Note on the ring picture, at the corner of the screen.
-installer-tour-ring-corner = Placez le pointeur dans ce coin et l'anneau s'ouvre
+installer-tour-ring-corner = Cliquer au bord de l'écran pour ouvrir l'anneau
 
 # Note on the ring picture, at the time.
 installer-tour-ring-time = L'heure et la date sont au milieu
 
 # Note on the ring picture, at the programs.
-installer-tour-ring-programs = Vos programmes sont tout autour
+installer-tour-ring-programs = Les programmes sont tout autour
 
 # Note on the ring picture, at the switches.
-installer-tour-ring-switches = Des interrupteurs pour le son, l'écran, toutes vos applications, le maintien éveillé et l'extinction
+installer-tour-ring-switches = Interrupteurs pour le son, l'écran, toutes les applications, le maintien éveillé et l'extinction
 
 # Title of the tour slide about Settings.
 installer-tour-settings = Les paramètres, en mots simples
 
-# Note on the Settings picture, at the search box.
-installer-tour-settings-search = Saisissez ici pour trouver un réglage
-
 # Note on the Settings picture, at Network.
-installer-tour-settings-network = Réseau, c'est là que vous rejoignez un réseau Wi-Fi
+installer-tour-settings-network = Rejoindre un réseau Wi-Fi dans Réseau
 
 # Note on the Settings picture, at the light or dark choice.
-installer-tour-settings-dark = Clair ou sombre, quand vous voulez
+installer-tour-settings-dark = Clair ou sombre, à tout moment
 
 # Note on the Settings picture, at the colours.
-installer-tour-settings-colours = Vingt couleurs, ou saisissez la vôtre
+installer-tour-settings-colours = Vingt couleurs, ou en saisir une autre
 
 # Title of the tour slide about Apps.
 installer-tour-apps = Les applications, pour tout le reste
-
-# Note on the Apps picture, at the search box.
-installer-tour-apps-search = Recherchez un programme par son nom ou par ce qu'il fait
 
 # Note on the Apps picture, at the list.
 installer-tour-apps-many = Des milliers de programmes gratuits, de Flathub et de Debian
@@ -489,19 +474,25 @@ installer-tour-apps-many = Des milliers de programmes gratuits, de Flathub et de
 installer-tour-apps-updates = Des mises à jour pour tout, y compris Trindle lui-même
 
 # Title of the tour slide about voice control.
-installer-tour-voice = Parlez à votre ordinateur
+installer-tour-voice = Parler à l'ordinateur
 
 # Note on the voice picture, at where voice control lives.
 installer-tour-voice-where = La commande vocale est dans Paramètres, puis Anneau
+# Note on the voice picture, at where voice control lives.
+# Shown instead of installer-tour-voice-where when the desktop has the bar.
+installer-tour-voice-where-bar = La commande vocale est dans Paramètres, puis Barre
 
 # Note on the voice picture, at the button that adds voice.
 installer-tour-voice-add = Appuyez une fois sur Ajouter la commande vocale. Le téléchargement fait environ 150 Mo et prend quelques minutes
 
 # Note on the voice picture, about what to say.
 installer-tour-voice-say = Touchez ensuite le milieu de l'anneau et dites le nom d'une application, « plus fort » ou « paramètres Wi-Fi »
+# Note on the voice picture, about what to say.
+# Shown instead of installer-tour-voice-say when the desktop has the bar.
+installer-tour-voice-say-bar = Maintenez ensuite le bouton du menu appuyé et dites le nom d'une application, « plus fort » ou « paramètres Wi-Fi »
 
 # Note on the voice picture, about where speech is understood.
-installer-tour-voice-private = Trindle comprend ce que vous dites sur cet ordinateur, et cela n'est jamais envoyé ailleurs
+installer-tour-voice-private = La parole est comprise sur l'ordinateur et jamais envoyée ailleurs
 
 # Title of the tour slide about snapshots.
 installer-tour-snapshots = Revenez à l'état d'avant un changement
@@ -510,37 +501,28 @@ installer-tour-snapshots = Revenez à l'état d'avant un changement
 installer-tour-snapshots-before = Trindle prend un instantané avant chaque mise à jour
 
 # Note on the snapshots picture, about going back.
-installer-tour-snapshots-back = Si quelque chose casse, vous pouvez revenir à l'état précédent depuis le menu de démarrage
+installer-tour-snapshots-back = En cas de panne, revenir en arrière depuis le menu de démarrage
 
 # Name of the picture of the ring, and the head of its card.
 installer-live-caption = L'anneau, avec tout à l'intérieur
-
-# Sentence under the title of the welcome from a stick.
-installer-live-help = Vous utilisez la clé USB : rien n'a donc été modifié sur cet ordinateur.
+# Name of the picture of the bar with its menu open, and the head of its card, when the bar is chosen.
+installer-live-caption-bar = La barre, avec son menu
 
 # Head of the card with the three first things to do.
 installer-live-begin = Pour commencer
 
 # Name of the first thing to do.
 installer-live-open = Ouvrir l'anneau
-
-# Line under it.
-installer-live-open-line = Double-cliquez au bord de l'écran, ou appuyez sur Super.
+# Name of the first thing to do when the bar is chosen: its menu.
+installer-live-open-bar = Ouvrir le menu
 
 # Name of the second thing to do.
-installer-live-speak = Utilisez votre voix
-
-# Line under it when voice control is there.
-installer-live-speak-line = Touchez le milieu de l'anneau et dites ce que vous voulez.
-
-# Line under it when voice control has to be added.
-installer-live-speak-add = Une fois Trindle installé, ajoutez la commande vocale dans Paramètres, sous Anneau.
+installer-live-speak = Utiliser la commande vocale
 
 # Name of the third thing to do.
 installer-live-tab = Tout dans l'anneau
-
-# Line under it.
-installer-live-tab-line = Vous y trouverez ce qui est ouvert, vos notifications et le presse-papiers.
+# Name of the third thing to do when the bar is chosen.
+installer-live-tab-bar = Tout dans le menu
 
 # The choice of the dark look.
 installer-live-dark = Sombre
@@ -549,22 +531,22 @@ installer-live-dark = Sombre
 installer-live-light = Clair
 
 # Name the screen reader gives to the choice between dark and light.
-installer-live-look = Clair ou sombre, pour tout le bureau
+installer-live-look = Clair ou sombre
 
-# Name of the round button that closes this window and opens the ring.
+# Name of the round button that closes this window and, with the ring, opens it.
 installer-live-around = Regarder d'abord autour
 
 # Name of the main button that opens the installer.
 installer-live-install = Installer { $name }
 
 # Foot of the install page while room is made on the disk.
-installer-step-room = Création d'espace
+installer-step-room = Partitionnement du disque
 
 # Foot of the install page while the disk is prepared.
 installer-step-prepare = Préparation du disque
 
 # Foot of the install page while a place is made beside another system.
-installer-step-place = Préparation de la place pour Trindle
+installer-step-place = Création des partitions pour Trindle
 
 # Foot of the install page while the disk is looked at.
 installer-step-check = Vérification de ce qui se trouve déjà sur le disque
@@ -585,10 +567,13 @@ installer-step-copy = Copie de Trindle sur le disque
 installer-step-settings = Écriture des réglages
 
 # Foot of the install page while the person's account is made.
-installer-step-account = Création de votre compte
+installer-step-account = Création du compte
 
 # Foot of the install page while the stick's own parts are taken out.
-installer-step-live-parts = Retrait des extras live
+installer-step-live-parts = Retrait des fichiers utiles seulement sur la clé USB
+
+# Foot of the install page while Flatpak is put in from the stick, when it was chosen.
+installer-step-flatpak = Ajout de Flatpak
 
 # Foot of the install page while the start-up files are made.
 installer-step-startup = Création des fichiers de démarrage
@@ -615,7 +600,7 @@ installer-write-failed = Impossible d'écrire { $path } : { $why }
 installer-not-a-disk = { $dev } n'est pas un disque.
 
 # Red line at the foot: something given as a disk is not on this computer.
-installer-not-a-disk-here = { $dev } n'est pas un disque de cet ordinateur.
+installer-not-a-disk-here = { $dev } n'est pas un disque.
 
 # Red line at the foot: no disk was chosen.
 installer-no-disk-chosen = Aucun disque n'a été choisi.
@@ -645,7 +630,7 @@ installer-bad-password = Un mot de passe ne peut pas contenir de saut de ligne.
 installer-needs-root = La seconde partie de l'installateur doit s'exécuter en tant que root.
 
 # Red line at the foot: there is no boot partition to share.
-installer-no-boot-partition = Ce disque n'a pas de partition de démarrage à partager : Trindle ne peut donc pas s'installer à côté de ce qui s'y trouve déjà.
+installer-no-boot-partition = Le disque n'a pas de partition de démarrage à partager, donc Trindle ne peut pas s'installer à côté de ce qui s'y trouve déjà.
 
 # Red line at the foot: the partition just made cannot be found.
 installer-new-part-missing = Trindle n'a pas trouvé la nouvelle partition.
@@ -662,7 +647,9 @@ installer-cannot-shrink = Trindle ne peut pas réduire les partitions { $fs }.
 installer-cannot-shrink-unknown = Trindle ne peut pas réduire une partition de type inconnu.
 
 # Red line at the foot: encrypting needs a password and there is none.
-installer-disk-password-needed = Il faut un mot de passe pour chiffrer le disque.
+installer-disk-password-needed = Un mot de passe est nécessaire pour chiffrer le disque.
+# Red line under the disk password boxes, and at the foot: with the chip and PIN, a password of 4 to 12 digits would be taken for the PIN at start-up.
+installer-disk-password-like-pin = Un mot de passe de 4 à 12 chiffres serait lu comme le PIN.
 
 # Red line at the foot: the copy of the system could not start.
 installer-copy-no-start = Impossible de copier le système : { $why }
@@ -671,10 +658,10 @@ installer-copy-no-start = Impossible de copier le système : { $why }
 installer-copy-failed = Impossible de copier le système. { $why }
 
 # Red line at the foot: there is not enough room for a swap file.
-installer-swap-no-room = Pas de place pour un fichier d'échange.
+installer-swap-no-room = Il n'y a pas assez de place pour un fichier d'échange.
 
 # Under the swap file switch when the chosen disk or space is too small for one; the switch is then off and cannot be turned on.
-installer-swap-too-small = Cet espace est trop petit pour un fichier d'échange.
+installer-swap-too-small = L'espace est trop petit pour un fichier d'échange.
 
 # Red line at the foot: the swap file's place on the disk cannot be read.
 installer-swap-unreadable = Trindle n'a pas pu lire où se trouve le fichier d'échange sur le disque.
@@ -686,15 +673,13 @@ installer-fstab-unidentified = Trindle n'a pas pu identifier les nouvelles parti
 installer-timezone-failed = Impossible de définir le fuseau horaire : { $why }
 
 # Red line at the foot: the boot menu could not be installed.
-installer-boot-failed = Trindle n'a pas pu installer le menu de démarrage sur cet ordinateur.
+installer-boot-failed = Trindle n'a pas pu installer le menu de démarrage.
 
 # Name of that button after one press, when a second press goes ahead.
-installer-sure = Sûr ?
-
-
+installer-sure = Confirmer l'installation
 
 # Note on the ring picture, at the tab at the edge.
-installer-tour-ring-foot = Voyez ce qui est ouvert, utilisez le presse-papiers et videz l'écran d'un seul bouton
+installer-tour-ring-foot = Voyez ce qui est ouvert, utilisez le presse-papiers et affichez le bureau d'un seul bouton
 
 # Red line at the foot: the chosen disk is the stick Trindle started from.
 installer-disk-is-stick = { $dev } est la clé depuis laquelle Trindle fonctionne.
@@ -718,18 +703,15 @@ installer-halting = Arrêt en cours
 installer-halt-stuck = Trindle n'a pas pu libérer le disque. Redémarrez l'ordinateur pour réessayer.
 
 # The copy is done and the person is still answering.
-installer-step-waiting = Copie terminée. En attente de vos réponses.
+installer-step-waiting = Copie terminée. En attente des réponses.
 
-
-
-installer-already-running = Un autre installateur est déjà en cours sur cet ordinateur.
-
+installer-already-running = Un autre installateur est déjà en cours.
 
 # Shown beside the disabled Next button on the first page, and as the reason the install will not start, when the computer has under 1 GB of memory.
-installer-memory-short = Trindle a besoin d'au moins 1 Go de mémoire, et cet ordinateur en a moins.
+installer-memory-short = Trindle a besoin d'au moins 1 Go de mémoire, et l'ordinateur en a moins.
 
 # Shown beside the disabled Next button on the privacy page, and as the reason the install will not start, when the disk is to be encrypted on a computer that did not start by UEFI.
-installer-lock-needs-uefi = Un disque ne peut être chiffré que sur un ordinateur qui démarre en UEFI, et celui-ci ne le fait pas.
+installer-lock-needs-uefi = Le chiffrement du disque exige un démarrage UEFI, que l'ordinateur n'utilise pas.
 
 # Red words when the Windows partition chosen to share the disk was hibernated or left in Windows' fast start-up; { $part } is the partition.
 installer-windows-asleep = Windows sur { $part } a été mis en veille prolongée ou éteint avec le démarrage rapide. La réduire maintenant pourrait lui faire perdre ses fichiers. Démarrez Windows, choisissez Redémarrer, puis réessayez.
@@ -744,16 +726,19 @@ installer-snapshots-menu-failed = Trindle est installé, mais il n'a pas pu ajou
 installer-done-problems = Tout n'a pas été configuré
 
 # Red line under the disk password boxes: the computer gave no random numbers, so no passphrase could be made.
-installer-suggest-failed = Trindle n'a pas pu créer de phrase secrète. Saisissez la vôtre.
+installer-suggest-failed = Trindle n'a pas pu créer de phrase secrète. En saisir une à la place.
 
 # Red words on the disk page: the disk was swapped for another after the list was read.
 installer-disk-changed = { $dev } n'est pas le disque qui était affiché. Choisissez de nouveau le disque.
+
+# Note under a disk, and the red line at the foot if it is tried anyway: the computer's firmware is 32-bit, which starts only one system by itself, so Trindle cannot share a disk there.
+installer-whole-disk-only = Le micrologiciel est en 32 bits, donc Trindle a besoin du disque entier.
 
 # Red line at the foot: a disk with an old-style partition table cannot be shared with.
 installer-no-gpt = { $dev } n'utilise pas de table de partitions GPT : Trindle ne peut donc pas s'installer à côté de ce qui s'y trouve déjà.
 
 # Red line at the foot: the boot partition on the disk is too small to share.
-installer-boot-partition-small = La partition de démarrage de ce disque est trop petite pour être partagée : Trindle ne peut donc pas s'installer à côté de ce qui s'y trouve déjà.
+installer-boot-partition-small = La partition de démarrage du disque est trop petite pour être partagée, donc Trindle ne peut pas s'installer à côté de ce qui s'y trouve déjà.
 
 # Note on the last page: the swap file was not made, with why.
 installer-swap-failed = Trindle est installé, mais il n'a pas pu créer le fichier d'échange : { $why }
@@ -768,10 +753,10 @@ installer-ready-replaced-known = Tout ce qui se trouve sur { $disk } sera rempla
 installer-disk-named = { $what }, { $dev }
 
 # Red line at the foot: a program the installer runs stopped before it had all it was given.
-installer-run-stopped = { $program } s'est arrêté avant d'avoir tout ce dont il avait besoin : { $why }
+installer-run-stopped = { $program } s'est arrêté avant d'avoir terminé : { $why }
 
 # Red words on the last page: the TPM chip could not be set up to open the disk, so the disk password is asked for at every start.
-installer-chip-not-set-up = La puce TPM n'a pas pu être configurée, donc le disque demandera son mot de passe à chaque démarrage de l'ordinateur.
+installer-chip-not-set-up = La puce TPM n'a pas pu être configurée, donc le disque demande son mot de passe à chaque démarrage de l'ordinateur.
 
 # Red words on the last page: the keyboard for the disk password screen could not be set, so it may be the American one.
 installer-start-keyboard-failed = Trindle est installé, mais l'écran du mot de passe du disque peut utiliser un clavier américain.
@@ -779,11 +764,17 @@ installer-start-keyboard-failed = Trindle est installé, mais l'écran du mot de
 # Red words on the last page: the login screen could not be switched on; { $why } is the reason.
 installer-login-screen-failed = Trindle est installé, mais il n'a pas pu activer l'écran de connexion : { $why }
 
+# Red words on the last page: Flatpak was chosen and could not be put in; { $why } is the reason. It can be switched on later in Apps.
+installer-flatpak-failed = Trindle est installé, mais Flatpak n'a pas pu être ajouté : { $why }
+
+# Red words on the last page: Flatpak is on, but its parts could not be marked to go with it when it is switched off; { $why } is the reason.
+installer-flatpak-parts-kept = Flatpak est ajouté, mais ses composants resteront à sa désactivation : { $why }
+
 # Red words on the last page: Trindle could not be set to take its own updates; { $why } is the reason.
 installer-updates-held = Trindle est installé, mais il ne recevra pas encore ses propres mises à jour : { $why }
 
-# Red words on the last page: earlier versions of people's files (home snapshots) could not be switched on.
-installer-home-snapshots-failed = Trindle est installé, mais les versions antérieures de vos fichiers sont désactivées. Vous pouvez les activer dans Réglages, Instantanés.
+# Red words on the last page: daily snapshots of the home folder could not be switched on.
+installer-home-snapshots-failed = Trindle est installé, mais les instantanés quotidiens du dossier personnel sont désactivés. Les activer dans Réglages, Instantanés.
 
 # Red words on the last page: Trindle could not be added to the computer's own start-up list; { $why } is the reason.
 installer-firmware-entry-failed = Trindle est installé, mais il n'a pas pu s'ajouter à la liste de démarrage de l'ordinateur : { $why }
@@ -792,7 +783,7 @@ installer-firmware-entry-failed = Trindle est installé, mais il n'a pas pu s'aj
 installer-live-account-left = Impossible de retirer le compte { $user } de la clé du nouveau système.
 
 # Under the swap file's switch when a size smaller than memory is chosen.
-installer-swap-no-hibernate = Moins que la mémoire de cet ordinateur : il ne pourra pas se mettre en veille prolongée.
+installer-swap-no-hibernate = Plus petit que la mémoire de l'ordinateur : pas de veille prolongée possible.
 
 # In the swap size list: the size of the computer's memory, which hibernating needs.
 installer-swap-size-hibernate = { $gb } Go, assez pour la veille prolongée
@@ -805,3 +796,61 @@ installer-swap-size-tip = Taille du fichier d'échange
 
 # Why logind holds off sleep and shutting down while the installer changes the disk (shown by systemd-inhibit --list).
 installer-power-held = Trindle est en cours d'installation
+
+# Shown on the disk page when no disk can be used: none was found, or none is big enough.
+installer-disks-hidden = Trindle n'a trouvé aucun disque utilisable. Il lui faut 20 Go. Certains portables cachent le disque : réglez le mode de stockage du BIOS sur AHCI. Si Windows est dessus, configurez d'abord Windows pour AHCI, sinon il ne démarrera pas.
+
+# Red words on the last page: Flatpak's packages on the stick could not be read.
+installer-flatpak-list-bad = les paquets de Flatpak sur la clé USB sont illisibles
+
+# Red words on the last page: the stick's copy of Flatpak's packages could not be taken off the new system; { $why } is the reason.
+installer-flatpak-copy-kept = Trindle est installé, mais la copie de Flatpak de la clé USB est toujours sur le disque : { $why }
+
+
+# Name of the choice to encrypt the disk and let the computer's TPM chip unlock it once a PIN is typed at start-up.
+installer-privacy-chip-pin-choice = Chiffrer, déverrouiller avec la puce TPM et le PIN
+
+# In the card about the chip, on a computer that has one, when the chip and PIN is chosen.
+installer-privacy-chip-pin = L'ordinateur a une puce TPM. Le premier démarrage après l'installation demande une fois le mot de passe, le temps de configurer la puce. Ensuite, la puce déverrouille le disque quand le PIN est saisi, et se verrouille d'elle-même après quelques PIN incorrects. Garder le mot de passe : il sera nécessaire si le PIN est oublié, si la puce est remplacée ou si le disque est déplacé vers un autre ordinateur.
+
+# Label and name of the box for the PIN the chip asks for at start-up.
+installer-pin = PIN
+
+# Label and name of the second box, where the PIN is typed again.
+installer-pin-again = Répéter le PIN
+
+# Red line under the PIN boxes when the PIN is not 6 to 12 digits.
+installer-pin-digits = Le PIN doit avoir de 6 à 12 chiffres.
+
+# Red line under the PIN boxes when the two do not match.
+installer-pin-mismatch = Les deux PIN ne correspondent pas.
+
+# Note beside Next on the disk password page while no PIN has been typed twice.
+installer-missing-pin = Saisissez deux fois le même PIN
+
+# Red line at the foot: the chip and PIN was chosen and there is no PIN of 6 to 12 digits.
+installer-pin-needed = Un PIN de 6 à 12 chiffres est nécessaire pour la puce.
+
+# Words of the encryption row on the last page when the TPM chip unlocks the disk once the PIN is typed.
+installer-ready-locked-chip-pin = Le mot de passe est saisi une fois, puis la puce TPM déverrouille le disque avec le PIN.
+
+# In the card on the last page when the TPM chip unlocks the disk with a PIN.
+installer-keep-chip-pin = Le disque est chiffré. Le premier démarrage demande une fois le mot de passe du disque, le temps de configurer la puce, puis la puce déverrouille le disque avec le PIN. Noter le mot de passe sur papier et le garder en lieu sûr, loin de l'ordinateur. Sans lui, personne ne pourra jamais ouvrir le disque.
+
+# Words of the desktop row on the last page (its name is Ring or Bar) when Flatpak is to be added.
+installer-ready-flatpak = Avec Flatpak.
+
+# Words of the desktop row on the last page when Flatpak is not to be added.
+installer-ready-no-flatpak = Sans Flatpak.
+
+## Beta note on the first page
+
+# Heading of the beta note on the first page, above the line asking for feedback.
+installer-beta-title = Trindle bêta
+# Line under the beta heading.
+installer-beta-line = Vos retours sont les bienvenus.
+# Button in the beta note that opens the report window.
+installer-beta-send = Signaler un problème ou donner un avis
+installer-privacy-chip-bios = Nécessite un démarrage UEFI.
+installer-privacy-chip-32 = Nécessite un démarrage UEFI 64 bits.
+installer-chip-needs-64 = La puce TPM nécessite un démarrage UEFI 64 bits, que l'ordinateur n'a pas.

@@ -1,6 +1,4 @@
-//! The tray row in the ring's centre: volume, Bluetooth, network, battery,
-//! the on-screen keyboard (when turned on in Settings) and screen
-//! brightness. Items hide when their service is missing.
+//! The tray row in the ring's centre.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -23,7 +21,6 @@ use super::ticker::{Burst, Ticker};
 use crate::toolkit::t;
 
 const VOLUME_EVERY: Duration = Duration::from_secs(2);
-
 const BURST_WAIT: Duration = Duration::from_millis(500);
 
 const UPOWER: &str = "org.freedesktop.UPower";
@@ -63,10 +60,8 @@ pub struct TrayRow {
     bluetooth: Slot,
     network: Slot,
     battery: Slot,
-
     active: Rc<Cell<bool>>,
     volume_tick: Ticker,
-
     looks: Vec<Rc<dyn Fn()>>,
     busy: Rc<Cell<bool>>,
     keyboard: bool,
@@ -112,11 +107,14 @@ impl TrayRow {
         }
         let (weak, busy, slot) = (Rc::downgrade(&self.ctx), self.busy.clone(), self.volume.clone());
         poll_volume(&weak, &busy, &slot);
+        let seen = RefCell::new(crate::common::in_use::sound_count());
         self.volume_tick.start(&self.ctx.lp, VOLUME_EVERY, move || {
             if weak.strong_count() == 0 {
                 return Flow::Stop;
             }
-            poll_volume(&weak, &busy, &slot);
+            if crate::common::in_use::sound_due(&mut seen.borrow_mut(), crate::common::in_use::sound_count()) {
+                poll_volume(&weak, &busy, &slot);
+            }
             Flow::Continue
         });
         self.looks.iter().for_each(|look| look());
@@ -201,7 +199,6 @@ impl TrayRow {
                 if !watch.borrow_mut().due(Instant::now()) {
                     return;
                 }
-
                 std::thread::spawn(|| bt_audio::keep_note(&bt_audio::revive(&bt_audio::UserSystemd)));
             });
         });
@@ -215,35 +212,47 @@ impl TrayRow {
     }
 
     pub fn buttons(&self, size: f32) -> Vec<Node<Msg>> {
-        let mut items: Vec<Node<Msg>> = Vec::new();
-        let mut add = |slot: &Slot, panel: &'static str| {
-            if let Some(s) = slot.borrow().as_ref() {
-                let node = button(s.icon.clone(), s.tip.clone()).size(size).on_press(msg(move |f| f.open_quick(panel)));
-                items.push(attention::filled(node, &s.icon, attention::net_need(&s.icon).filter(|_| panel == "network"), size));
-            }
-        };
-        add(&self.volume, "audio");
-        add(&self.bluetooth, "bluetooth");
-        add(&self.network, "network");
-        if self.brightness {
-            items.push(
-                button("display-brightness-symbolic", t!("ring-tray-brightness")).size(size).on_press(msg(|f| f.open_quick("brightness"))),
-            );
-        }
-
-        items.insert(self.volume.borrow().is_some() as usize, super::mic::switch(size));
-
-        items.push(self.keep_awake(size));
-        items.into_iter().map(|n| n.tinted(super::Job::Computer.share())).collect()
+        self.row(size, true)
     }
 
-    fn keep_awake(&self, size: f32) -> Node<Msg> {
+    pub fn buttons_for_bar(&self, size: f32) -> Vec<Node<Msg>> {
+        self.row(size, false)
+    }
+
+    fn row(&self, size: f32, keep_awake: bool) -> Vec<Node<Msg>> {
+        let slot = |slot: &Slot, panel: &'static str| {
+            slot.borrow().as_ref().map(|s| {
+                let node = button(s.icon.clone(), s.tip.clone()).size(size).on_press(msg(move |f| f.open_quick(panel)));
+                attention::filled(node, &s.icon, attention::net_need(&s.icon).filter(|_| panel == "network"), size)
+            })
+        };
+        let here = |slot: &Slot| slot.borrow().is_some();
+        with_keep_awake(row_order(here(&self.volume), here(&self.bluetooth), here(&self.network), self.brightness), keep_awake)
+            .into_iter().filter_map(|part| match part {
+            Part::Sound => slot(&self.volume, "audio"),
+            Part::Microphone => Some(super::mic::switch(size)),
+            Part::Bluetooth => slot(&self.bluetooth, "bluetooth"),
+            Part::Network => slot(&self.network, "network"),
+            Part::Brightness => Some(button("display-brightness-symbolic", t!("ring-tray-brightness")).size(size).on_press(msg(|f| f.open_quick("brightness")))),
+            Part::KeepAwake => Some(self.keep_awake(size)),
+        }).map(|n| n.tinted(super::Job::Computer.share())).collect()
+    }
+
+    pub fn keep_awake(&self, size: f32) -> Node<Msg> {
         let on = crate::session::idle::keep_awake();
         let node = button(self.cup.clone(), t!("ring-tray-keep-awake"))
             .size(size)
             .on(on)
             .on_press(msg(|_| crate::session::idle::set_keep_awake(!crate::session::idle::keep_awake())));
         attention::filled(node, &self.cup, attention::when(on, Need::KeepAwake), size)
+    }
+
+    pub fn cup_icon(&self) -> String {
+        self.cup.clone()
+    }
+
+    pub fn has_keyboard(&self) -> bool {
+        self.keyboard
     }
 
     pub fn keyboard_button(&self, size: f32) -> Option<Node<Msg>> {
@@ -316,7 +325,6 @@ fn network(ctx: &Weak<Ctx>, bus: &Bus, slot: &Slot) {
         let primary = get_path(&p, "PrimaryConnection");
         let kind = get_str(&p, "PrimaryConnectionType");
         if primary.is_empty() || primary == "/" || get_u32(&p, "State") < 50 {
-
             return if get_bool(&p, "WirelessHardwareEnabled") {
                 set("network-wireless-offline-symbolic", t!("ring-tray-not-connected"))
             } else {
@@ -370,7 +378,6 @@ fn bluetooth(ctx: &Weak<Ctx>, bus: &Bus, slot: &Slot) {
     let Some(c) = ctx.upgrade() else { return };
     let (ctx, slot) = (ctx.clone(), slot.clone());
     bus.call(BLUEZ, "/", OBJECT_MANAGER).method("GetManagedObjects", &(), false, None, &c.lp, move |r| {
-
         type Objects = HashMap<OwnedObjectPath, HashMap<String, Props>>;
         let Some((objects,)) = r.ok().and_then(|m| m.body().deserialize::<(Objects,)>().ok()) else {
             return put(&ctx, &slot, None);
@@ -390,7 +397,7 @@ fn bluetooth(ctx: &Weak<Ctx>, bus: &Bus, slot: &Slot) {
             None => None,
             Some(false) => shown("bluetooth-disabled-symbolic", t!("ring-tray-bt-off")),
             Some(true) if !connected.is_empty() => {
-                shown("bluetooth-active-symbolic", &t!("ring-tray-bt-connected", names = connected.join(", ")))
+                shown("bluetooth-active-symbolic", &t!("ring-tray-bt-connected", names = crate::common::words_list::names(&connected)))
             }
             Some(true) => shown("bluetooth-active-symbolic", t!("ring-tray-bt-on")),
         };
@@ -399,7 +406,7 @@ fn bluetooth(ctx: &Weak<Ctx>, bus: &Bus, slot: &Slot) {
 }
 
 const CUP: &str = include_str!("../../share/icons/trindle-keep-awake-symbolic.svg");
-pub const CUP_ICON: &str = "trindle-keep-awake-symbolic";
+pub use crate::common::icons::CUP_ICON;
 
 pub fn install_cup_icon() -> Option<PathBuf> {
     cup_icon_in(&std::env::var_os("XDG_RUNTIME_DIR").map(PathBuf::from)?)
@@ -428,13 +435,13 @@ fn running(exe: &std::path::Path) -> Vec<std::os::fd::OwnedFd> {
     let Ok(dir) = std::fs::read_dir("/proc") else { return Vec::new() };
     dir.flatten()
         .filter_map(|e| e.file_name().to_str().and_then(|n| n.parse::<libc::pid_t>().ok()))
+        .filter(|pid| crate::common::run::may_signal(*pid))
         .filter_map(|pid| {
             // SAFETY: pidfd_open takes two numbers and gives back a descriptor or -1, checked here.
             let fd = unsafe { libc::syscall(libc::SYS_pidfd_open, pid, 0) };
             // SAFETY: a descriptor just made, owned by nothing else.
             let fd = (fd >= 0).then(|| unsafe { std::os::fd::OwnedFd::from_raw_fd(fd as libc::c_int) })?;
             let mine = std::fs::metadata(format!("/proc/{pid}")).is_ok_and(|m| m.uid() == me);
-
             let same = |p: std::path::PathBuf| p == exe || p.as_os_str().to_str().and_then(|p| p.strip_suffix(" (deleted)")) == exe.to_str();
             (mine && std::fs::read_link(format!("/proc/{pid}/exe")).is_ok_and(same)).then_some(fd)
         })
@@ -452,14 +459,56 @@ pub fn keyboard() {
         return;
     }
     for fd in held {
-
         // SAFETY: the descriptor is a process checked above; no signal info is given.
         unsafe { libc::syscall(libc::SYS_pidfd_send_signal, fd.as_raw_fd(), libc::SIGRTMIN(), std::ptr::null::<libc::siginfo_t>(), 0) };
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Part {
+    Sound,
+    Microphone,
+    Bluetooth,
+    Network,
+    Brightness,
+    KeepAwake,
+}
+
+fn row_order(sound: bool, bluetooth: bool, network: bool, brightness: bool) -> Vec<Part> {
+    [(Part::Sound, sound), (Part::Microphone, true), (Part::Bluetooth, bluetooth), (Part::Network, network), (Part::Brightness, brightness), (Part::KeepAwake, true)]
+        .into_iter().filter(|(_, here)| *here).map(|(part, _)| part).collect()
+}
+
+fn with_keep_awake(parts: Vec<Part>, keep_awake: bool) -> Vec<Part> {
+    parts.into_iter().filter(|part| keep_awake || !matches!(part, Part::KeepAwake)).collect()
+}
+
 #[cfg(test)]
 mod tests {
+    use super::{row_order, with_keep_awake, Part::*};
+
+    #[test]
+    fn the_bars_row_leaves_out_keep_awake_alone() {
+        let full = row_order(true, true, true, true);
+        assert_eq!(with_keep_awake(full.clone(), true), full);
+        assert_eq!(with_keep_awake(full, false), [Sound, Microphone, Bluetooth, Network, Brightness]);
+    }
+
+    #[test]
+    fn the_tray_row_is_always_in_the_same_order_and_a_missing_service_is_left_out() {
+        assert_eq!(row_order(true, true, true, true), [Sound, Microphone, Bluetooth, Network, Brightness, KeepAwake]);
+        for n in 0..16u8 {
+            let [s, b, w, d] = [1, 2, 4, 8].map(|bit| n & bit != 0);
+            let full = row_order(true, true, true, true);
+            let got = row_order(s, b, w, d);
+            let kept: Vec<_> = full.iter().copied().filter(|p| got.contains(p)).collect();
+            assert_eq!(got, kept, "{n}: the order changed");
+            for (part, here) in [(Sound, s), (Bluetooth, b), (Network, w), (Brightness, d), (Microphone, true), (KeepAwake, true)] {
+                assert_eq!(got.contains(&part), here, "{n}: {part:?}");
+            }
+        }
+    }
+
     #[test]
     fn the_cup_icon_is_laid_out_alone_with_no_theme_file_beside_it() {
         let runtime = std::env::temp_dir().join(format!("trindle-cup-{}-{:?}", std::process::id(), std::thread::current().id()));

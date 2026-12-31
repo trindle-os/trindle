@@ -1,12 +1,4 @@
 //! How a plugin allowed "copied" is handed the files the person just copied.
-//! The program that starts
-//! the plugin's box (trindle-boxed, outside every box) makes a socket in the
-//! box's own run folder and binds that one file into the box, as it does the
-//! box's Wayland socket; nothing else of the person's is let in. On it the
-//! plugin may say `LIST`. Trindle, not the plugin, then reads the clipboard,
-//! judges every address (src/common/copied.rs), opens each regular file
-//! itself and answers with a list and, with each batch, one descriptor a
-//! file, passed with SCM_RIGHTS.
 
 use std::io::{self, Read, Write};
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
@@ -17,27 +9,18 @@ use std::time::{Duration, Instant};
 
 use crate::common::copied::{self, Entry, Gate, Limits, Roots, Stop};
 use crate::common::selection::{Held, Reader};
+use trindle_shared::clipboard_from::{self, Change};
 
 pub const BATCH: usize = 250;
-
 const BODY_MAX: usize = 60_000;
-
 const REQUEST_MAX: usize = 64;
-
 const IDLE: Duration = Duration::from_secs(60);
-
 const SEND_FOR: Duration = Duration::from_secs(30);
-
 const BUSY: usize = 100;
-
 const PARTING: Duration = Duration::from_secs(2);
-
 const STALL: Duration = Duration::from_secs(120);
-
 const PATIENCE: Duration = Duration::from_secs(60);
-
 const CONNECTIONS: usize = 4;
-
 const MAX_FDS: usize = 253;
 
 fn cvt(n: isize) -> io::Result<usize> {
@@ -46,7 +29,7 @@ fn cvt(n: isize) -> io::Result<usize> {
 
 fn owned(fd: RawFd) -> OwnedFd {
     // SAFETY: only called with descriptors the kernel has just made for this
-
+    // process, from a message it received, that nothing else owns.
     unsafe { OwnedFd::from_raw_fd(fd) }
 }
 
@@ -69,7 +52,7 @@ pub fn send_message(sock: RawFd, body: &[u8], fds: &[RawFd]) -> io::Result<()> {
         msg.msg_control = control.as_mut_ptr() as *mut libc::c_void;
         msg.msg_controllen = space as _;
         // SAFETY: `control` is as big as CMSG_SPACE says and aligned for a
-
+        // cmsghdr; the header and its data are written inside it.
         unsafe {
             let c = libc::CMSG_FIRSTHDR(&msg);
             (*c).cmsg_level = libc::SOL_SOCKET;
@@ -80,7 +63,7 @@ pub fn send_message(sock: RawFd, body: &[u8], fds: &[RawFd]) -> io::Result<()> {
     }
     loop {
         // SAFETY: `msg` points at `iov` and `control`, which live through the
-
+        // call; MSG_NOSIGNAL so a gone reader is an error, not a signal.
         let n = unsafe { libc::sendmsg(sock, &msg, libc::MSG_NOSIGNAL) };
         match cvt(n) {
             Ok(n) if n == data.len() => return Ok(()),
@@ -105,17 +88,17 @@ pub fn recv_message(sock: RawFd, max: usize) -> io::Result<Option<(Vec<u8>, Vec<
     msg.msg_controllen = space as _;
     let n = loop {
         // SAFETY: `msg` points at `iov` and `control`, which live through the
-
+        // call and are as big as it says.
         let n = unsafe { libc::recvmsg(sock, &mut msg, libc::MSG_CMSG_CLOEXEC) };
         match cvt(n) {
             Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
             other => break other?,
         }
     };
-
     let mut fds: Vec<OwnedFd> = Vec::new();
     // SAFETY: the kernel filled `control` with well-formed headers, which
-
+    // CMSG_FIRSTHDR and CMSG_NXTHDR walk within msg_controllen; the data of
+    // an SCM_RIGHTS header is a run of descriptors, each read unaligned.
     unsafe {
         let mut c = libc::CMSG_FIRSTHDR(&msg);
         while !c.is_null() {
@@ -244,7 +227,7 @@ fn pump(rx: mpsc::Receiver<Job>, live: Arc<AtomicUsize>) {
         let mut polls: Vec<libc::pollfd> =
             active.iter().map(|a| libc::pollfd { fd: a.job.dst.as_raw_fd(), events: libc::POLLOUT, revents: 0 }).collect();
         // SAFETY: `polls` is a run of pollfd of the length given; each names a
-
+        // descriptor held open in `active`.
         unsafe { libc::poll(polls.as_mut_ptr(), polls.len() as libc::nfds_t, 100) };
         let mut done = vec![false; active.len()];
         for (i, a) in active.iter_mut().enumerate() {
@@ -303,11 +286,9 @@ fn step(a: &mut Active, chunk: &mut [u8]) -> (bool, bool) {
 }
 
 pub struct Serve {
-
     pub clipboard: Box<dyn Fn() -> Option<Held> + Send + Sync>,
-
+    pub copied_by: Box<dyn Fn() -> Option<Change> + Send + Sync>,
     pub allowed: Box<dyn Fn() -> bool + Send + Sync>,
-
     pub note: Box<dyn Fn() + Send + Sync>,
     pub roots: Roots,
     pub limits: Limits,
@@ -339,11 +320,8 @@ fn part(sock: RawFd, text: &str) {
         }
         set_timeout(sock, libc::SO_RCVTIMEO, left);
         match recv_message(sock, REQUEST_MAX) {
-
             Ok(Some(_)) => {}
-
             Err(e) if e.kind() == io::ErrorKind::InvalidData => {}
-
             _ => return,
         }
     }
@@ -361,13 +339,11 @@ pub fn serve_connection(sock: OwnedFd, s: &Serve) {
         }
         match recv_message(raw, REQUEST_MAX) {
             Ok(Some((body, fds))) => {
-
                 if s.dead.load(Ordering::SeqCst) || !(s.allowed)() {
                     part(raw, "ERR\tnot_allowed");
                     return;
                 }
                 if !fds.is_empty() {
-
                     drop(fds);
                     part(raw, "ERR\tbad_request");
                     return;
@@ -404,12 +380,10 @@ pub fn serve_connection(sock: OwnedFd, s: &Serve) {
 fn list(sock: RawFd, s: &Serve) -> Result<(), Fail> {
     let plan = judged(s)?;
     (s.note)();
-
     copied::gather(&plan, &s.limits, &mut |_| Ok(())).map_err(|e| match e {
         Stop::TooBig => Fail::Refuse("too_big"),
         Stop::Gone => Fail::Gone,
     })?;
-
     let mut batch = Batch::default();
     let mut busy = false;
     let result = copied::gather(&plan, &s.limits, &mut |entry| send_entry(sock, s, entry, &mut batch, &mut busy));
@@ -428,7 +402,11 @@ fn list(sock: RawFd, s: &Serve) -> Result<(), Fail> {
 fn judged(s: &Serve) -> Result<copied::Plan, Fail> {
     let now = Instant::now();
     s.gate.lock().unwrap_or_else(|e| e.into_inner()).rate(now).map_err(Fail::Refuse)?;
-    let held = (s.clipboard)().ok_or(Fail::Refuse("unavailable"))?;
+    let (held, unboxed) = clipboard_from::unboxed(&*s.copied_by, &*s.clipboard);
+    let held = held.ok_or(Fail::Refuse("unavailable"))?;
+    if !unboxed {
+        return Err(Fail::Refuse("boxed"));
+    }
     Gate::recent(Instant::now(), held.copied_at).map_err(Fail::Refuse)?;
     if held.kinds.iter().any(|(_, d)| d.len() as u64 > copied::LIST_MAX) {
         return Err(Fail::Refuse("too_big"));
@@ -445,7 +423,6 @@ fn send_entry(sock: RawFd, s: &Serve, entry: Entry, batch: &mut Batch, busy: &mu
         Entry::Dir { rel } => format!("D\t0\t{rel}\n"),
         Entry::File { rel, size, fd } => {
             if s.pump.busy() >= BUSY {
-
                 batch.send(sock).map_err(|_| Stop::Gone)?;
                 if !s.pump.wait_below(BUSY, PATIENCE, &s.dead) {
                     *busy = true;
@@ -485,7 +462,6 @@ impl Batch {
         let body = format!("FILES\n{}", self.text);
         let raw: Vec<RawFd> = self.fds.iter().map(|f| f.as_raw_fd()).collect();
         let sent = send_message(sock, body.as_bytes(), &raw);
-
         *self = Batch::default();
         sent
     }
@@ -498,7 +474,6 @@ pub struct Guard {
 }
 
 impl Guard {
-
     pub fn socket(&self) -> String {
         self.socket.to_string_lossy().into_owned()
     }
@@ -512,12 +487,11 @@ impl Drop for Guard {
     }
 }
 
-fn listener(path: &Path) -> io::Result<OwnedFd> {
+pub(crate) fn listener(path: &Path) -> io::Result<OwnedFd> {
     // SAFETY: socket only makes a descriptor.
     let raw = unsafe { libc::socket(libc::AF_UNIX, libc::SOCK_SEQPACKET | libc::SOCK_CLOEXEC, 0) };
     cvt(raw as isize)?;
     let fd = owned(raw);
-
     let (dir, name) = (path.parent().unwrap_or(Path::new("/")), path.file_name().unwrap_or_default());
     let held = std::fs::File::open(dir)?;
     let by_fd = format!("/proc/self/fd/{}/{}", held.as_raw_fd(), name.to_string_lossy());
@@ -533,14 +507,14 @@ fn listener(path: &Path) -> io::Result<OwnedFd> {
         addr.sun_path[i] = *b as _;
     }
     // SAFETY: `addr` is a filled sockaddr_un of the size given and `fd` is a
-
+    // socket this function holds.
     cvt(unsafe { libc::bind(fd.as_raw_fd(), &addr as *const _ as *const libc::sockaddr, std::mem::size_of::<libc::sockaddr_un>() as u32) } as isize)?;
     // SAFETY: listen on the bound socket.
     cvt(unsafe { libc::listen(fd.as_raw_fd(), 4) } as isize)?;
     Ok(fd)
 }
 
-fn from_me(fd: RawFd) -> bool {
+pub(crate) fn from_me(fd: RawFd) -> bool {
     let mut cred = libc::ucred { pid: 0, uid: 0, gid: 0 };
     let mut len = std::mem::size_of::<libc::ucred>() as u32;
     // SAFETY: a ucred and its size, which live through the call.
@@ -568,6 +542,7 @@ pub fn start(run: &Path, app_id: &str, at: &Path) -> Option<Guard> {
     let noted = last.clone();
     let serve = Arc::new(Serve {
         clipboard: Box::new(move || reader.ask(&copied::KINDS, copied::LIST_MAX + 1)),
+        copied_by: Box::new(move || clipboard_from::path().and_then(|at| clipboard_from::read(&at))),
         allowed: Box::new(move || crate::store::boxed::allowed_at(&keep, &["copied"]).iter().any(|a| a == "copied")),
         note: Box::new(move || *noted.lock().unwrap_or_else(|e| e.into_inner()) = Some(Instant::now())),
         roots: Roots::for_person(),
@@ -601,7 +576,6 @@ fn accept_loop(lis: OwnedFd, s: &Arc<Serve>) {
             return;
         }
         if !(s.allowed)() {
-
             s.dead.store(true, Ordering::SeqCst);
             return;
         }

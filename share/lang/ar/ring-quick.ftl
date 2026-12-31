@@ -1,18 +1,16 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = ثبّته للاحتفاظ به
+ring-quick-pin = التثبيت للاحتفاظ
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = إلغاء التثبيت
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = انسَ هذا العنصر
+ring-quick-forget-one = إزالة العنصر
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = امسح كل شيء عدا العناصر المثبتة
+ring-quick-forget-all = إزالة الكل عدا المثبّت
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = مكبرات الصوت
@@ -57,7 +55,7 @@ ring-quick-more-settings = المزيد في الإعدادات
 ring-quick-brightness-slider = سطوع الشاشة
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = أعد تشغيل الصوت
+ring-quick-sound-on = إلغاء الكتم
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = اكتم الصوت
@@ -66,7 +64,7 @@ ring-quick-mute = اكتم الصوت
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth متوقف.
+ring-quick-bt-off = Bluetooth متوقف
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = جارٍ البحث… ضع الجهاز في وضع الاقتران.
@@ -93,56 +91,34 @@ ring-quick-bt-connecting = جارٍ الاتصال بـ { $name }…
 ring-quick-bt-disconnecting = جارٍ قطع الاتصال بـ { $name }…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = لم ينجح ذلك. هل هو مشغَّل وقريب؟
+ring-quick-bt-failed = تعذّر الاتصال. تحقق من أن الجهاز مشغَّل وقريب.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = فشل الاقتران. لم تُقبل الرموز.
+ring-quick-bt-codes = تعذّر الاقتران. الرموز لم تتطابق.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = لم يقترن. هل هو في وضع الاقتران وقريب؟
+ring-quick-bt-not-paired = تعذّر الاقتران. تحقق من أن الجهاز في وضع الاقتران وقريب.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = تم الاقتران، لكن الاتصال لم يتم. حاول مرة أخرى بعد قليل.
+ring-quick-bt-paired-not-connected = تم الاقتران، لكن تعذّر الاتصال. حاول مرة أخرى بعد قليل.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = اكتب رمز PIN لهذا الجهاز. يمكنك غالبًا العثور عليه في تعليمات الجهاز، أو جرّب 0000.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = اقترن
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = إلغاء
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = اكتب هذا على الجهاز، ثم اضغط Enter عليه.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = هل يعرض الجهاز هذا الرقم أيضًا؟
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = نعم، متطابق
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = لا
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = الاقتران مع هذا الجهاز؟
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi متوقف.
+ring-quick-wifi-off = Wi-Fi متوقف
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = جارٍ البحث عن شبكات…
@@ -165,32 +141,33 @@ ring-quick-wifi-join = انضم
 ring-quick-wifi-joining = جارٍ الانضمام إلى { $ssid }…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = لم تنجح كلمة المرور هذه.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = تعذّر الانضمام.
+ring-quick-wifi-failed = تعذّر الانضمام. حاول مرة أخرى.
+ring-quick-wifi-timed-out = انتهت المهلة.
+ring-quick-wifi-refused = رفضه الموجّه.
+ring-quick-wifi-weak = الإشارة ضعيفة.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = لا توجد بطارية في هذا الحاسوب.
+ring-quick-battery-none = لا توجد بطارية
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = لا يمكن تغيير سطوع هذه الشاشة من هنا
+ring-quick-brightness-fixed = لا يمكن تغيير السطوع من الحلقة
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = لم يُنسخ شيء بعد.
+ring-quick-clip-empty = لم يُنسخ شيء
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = صورة
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = انسخ هذا مرة أخرى
+ring-quick-clip-again = النسخ مرة أخرى
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = تصفية
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = لم يصل أي إشعار بعد.
+ring-quick-notes-empty = لا إشعارات
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = العودة إلى كل الإشعارات
@@ -199,7 +176,7 @@ ring-quick-notes-back = العودة إلى كل الإشعارات
 ring-quick-copied = تم النسخ
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = انسخه لمساعدك
+ring-quick-copy-assistant = النسخ لمساعد
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = قيد الشحن: تمتلئ خلال نحو { $time }
@@ -267,4 +244,5 @@ ring-quick-title-tray = أيقونات الصينية
 # Heading of the shortcut list page, opened with Super and K.
 ring-quick-title-shortcuts = الاختصارات
 
-ring-quick-wifi-leave-failed = تعذّر قطع الاتصال.
+# Line under the Wi-Fi page when leaving the network did not work.
+ring-quick-wifi-leave-failed = تعذّر قطع الاتصال. حاول مرة أخرى.

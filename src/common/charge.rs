@@ -1,14 +1,10 @@
-//! Stopping charging at 80%: kinder to the battery of a laptop that spends
-//! most of its time plugged in. The laptop's own firmware does the stopping;
-//! Linux only tells it where. Not every laptop lets it be told, and on one
-//! that does not, nothing here is offered.
+//! Stopping charging at 80%.
 
 use std::path::{Path, PathBuf};
 
 use crate::toolkit::t;
 
 pub const LIMIT: u32 = 80;
-
 pub const STATE: &str = "/etc/trindle/charge-limit";
 pub const SERVICE: &str = "trindle-charge-limit.service";
 
@@ -48,6 +44,17 @@ pub fn on_battery() -> bool {
     laptop() && !plugged_in(Path::new(SUPPLIES))
 }
 
+pub fn on_battery_in(root: &Path) -> bool {
+    laptop_in(root) && !plugged_in(root)
+}
+
+pub fn percent_in(root: &Path) -> Option<u32> {
+    let dir = std::fs::read_dir(root).ok()?;
+    dir.flatten().map(|e| e.path())
+        .filter(|p| std::fs::read_to_string(p.join("type")).is_ok_and(|t| t.trim() == "Battery") && !std::fs::read_to_string(p.join("scope")).is_ok_and(|s| s.trim() == "Device"))
+        .find_map(|p| std::fs::read_to_string(p.join("capacity")).ok()?.trim().parse().ok())
+}
+
 pub fn true_state(upower: u32) -> u32 {
     match upower {
         2 | 6 if !on_battery() => 5,
@@ -79,7 +86,6 @@ fn framework_held() -> Option<String> {
 
 fn framework_wake() {
     let Some(name) = framework_held() else { return };
-
     // a laptop that takes it no way at all is said then.
     let _ = std::fs::write(FWK_PARAM, "Y\n");
     // As above.
@@ -88,10 +94,8 @@ fn framework_wake() {
 
 const FWK_DOOR: &str = "/dev/cros_ec";
 const VENDOR: &str = "/sys/class/dmi/id/sys_vendor";
-
 const FWK_LIMIT: u32 = 0x3E03;
 const FWK_SET: u8 = 1 << 1;
-
 const EC_XCMD: libc::c_ulong = 0xC014_EC00;
 const EC_HEAD: usize = 20;
 
@@ -118,7 +122,8 @@ fn framework_tell(top: u8) -> Result<(), String> {
         .map_err(|e| t!("charge-no-firmware-door", error = e.to_string()))?;
     let mut msg = fwk_limit_command(top);
     // SAFETY: the request reads and writes only within `msg`, which holds
-
+    // the 20-byte heading and the 3 bytes it says follow (the 2 bytes of
+    // answer fit in those), and lives until the call returns.
     let got = unsafe { libc::ioctl(door.as_raw_fd(), EC_XCMD, msg.as_mut_ptr()) };
     let result = u32::from_ne_bytes([msg[16], msg[17], msg[18], msg[19]]);
     if got < 0 || result != 0 {
@@ -133,7 +138,6 @@ pub fn on() -> bool {
 
 pub fn apply(limit: bool) -> Result<(), String> {
     framework_wake();
-
     let told = framework_tell(if limit { LIMIT as u8 } else { 100 });
     tell(&batteries(), limit, told)
 }
@@ -147,7 +151,6 @@ fn tell(batteries: &[PathBuf], limit: bool, told: Result<(), String>) -> Result<
         let write = |p: &Path, v: u32| std::fs::write(p, format!("{v}\n"))
             .map_err(|e| t!("charge-could-not-set", path = p.display().to_string(), error = e.to_string()));
         if limit {
-
             if start.exists() {
                 write(&start, LIMIT - 5)?;
             }
@@ -155,7 +158,6 @@ fn tell(batteries: &[PathBuf], limit: bool, told: Result<(), String>) -> Result<
         } else {
             write(&end, 100)?;
             if start.exists() {
-
                 write(&start, 0)?;
             }
         }
@@ -168,7 +170,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_framework_command_is_laid_out_as_the_kernel_takes_it() {
+    fn the_firmware_command_is_laid_out_as_the_kernel_takes_it() {
         let msg = fwk_limit_command(80);
         assert_eq!(msg.len(), EC_HEAD + 3);
         let word = |i: usize| u32::from_ne_bytes([msg[i], msg[i + 1], msg[i + 2], msg[i + 3]]);
@@ -208,7 +210,6 @@ mod tests {
         std::fs::write(battery.join(START), "75\n").unwrap();
         assert_eq!(tell(std::slice::from_ref(&battery), false, Ok(())), Ok(()));
         assert_eq!(std::fs::read_to_string(battery.join(START)).unwrap(), "0\n");
-
         std::fs::remove_file(battery.join(START)).unwrap();
         std::fs::create_dir(battery.join(START)).unwrap();
         let said = tell(std::slice::from_ref(&battery), false, Ok(())).unwrap_err();

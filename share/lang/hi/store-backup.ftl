@@ -11,7 +11,7 @@ store-refusal-part = Trindle ने बैकअप का केवल एक �
 store-because-outside = बैकअप में कोई लिंक या कुछ और है जो उस फ़ोल्डर के बाहर पहुँचेगा जिसमें वह जाता है
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = इस कंप्यूटर पर वहाँ पहले से कुछ है जहाँ बैकअप के एक हिस्से को जाना है
+store-because-in-the-way = कंप्यूटर पर वहाँ पहले से कुछ है जहाँ बैकअप के एक हिस्से को जाना है
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = बैकअप खोलने के लिए कोई जगह नहीं है
@@ -44,13 +44,13 @@ store-because-none = कोई कारण नहीं बताया गय�
 store-because-permission = Trindle को वहाँ लिखने की अनुमति नहीं है
 
 # The reason when the disk is full.
-store-because-space = इस कंप्यूटर पर जगह नहीं बची है
+store-because-space = कंप्यूटर पर जगह नहीं बची है
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = इस कंप्यूटर का वह हिस्सा केवल पढ़ने के लिए है
+store-because-read-only = कंप्यूटर का वह हिस्सा केवल पढ़ने के लिए है
 
 # The reason when the person's disk quota is used up.
-store-because-quota = इस खाते के लिए अनुमत जगह पूरी हो चुकी है
+store-because-quota = खाते के लिए अनुमत जगह पूरी हो चुकी है
 
 # The reason when a file or program is missing.
 store-because-missing = इसके लिए ज़रूरी कोई फ़ाइल या प्रोग्राम मौजूद नहीं है
@@ -71,10 +71,10 @@ store-because-too-big = यह इतना बड़ा है कि पढ़
 store-because-checksum = बैकअप में इसकी सेटिंग्स खराब हो गई हैं या बदल दी गई हैं
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = आपके खाते की तस्वीर को छोड़कर सब कुछ वापस रख दिया गया। { $why }
+store-refusal-picture-only = खाते की तस्वीर को छोड़कर सब कुछ वापस रख दिया गया। { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle ने आपके खाते की तस्वीर भी वापस नहीं रखी। { $why }
+store-refusal-picture-too = { $words } खाते की तस्वीर भी वापस नहीं रखी गई। { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = पासवर्ड माँगा नहीं जा सका: { $why }
@@ -95,29 +95,29 @@ store-backup-about = लगभग { $size }
 store-backup-step-trindle = Trindle की सेटिंग्स और AppImage वापस रखे जा रहे हैं…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle ने आपकी सेटिंग्स और डेटा वापस रख दिए, पर Flatpak ये ऐप्स इंस्टॉल नहीं कर सका: { $failed }।
+store-not-installed-failed = सेटिंग्स और डेटा वापस रख दिए गए, पर Flatpak ऐप्स इंस्टॉल नहीं कर सका: { $failed }।
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle ने आपकी सेटिंग्स और डेटा वापस रख दिए, पर उसने ये ऐप्स इंस्टॉल नहीं किए: { $refused }।
+store-not-installed-refused = सेटिंग्स और डेटा वापस रख दिए गए, पर ऐप्स इंस्टॉल नहीं हुए: { $refused }।
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [one] Trindle ने 1 ऐप छोड़ दिया, क्योंकि उसका नाम सही नहीं था।
-       *[other] Trindle ने { $n } ऐप छोड़ दिए, क्योंकि उनके नाम सही नहीं थे।
+        [one] Trindle ने 1 ऐप छोड़ दिया, क्योंकि उसका नाम इस्तेमाल नहीं किया जा सकता।
+       *[other] Trindle ने { $n } ऐप छोड़ दिए, क्योंकि उनके नाम इस्तेमाल नहीं किए जा सकते।
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = { $name } स्रोत एन्क्रिप्टेड नहीं है, इसलिए Trindle ने उसे इस्तेमाल नहीं किया
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = { $name } स्रोत इस कंप्यूटर पर नहीं है, और बैकअप यह नहीं बताता कि वह कहाँ है
+store-flat-no-address = { $name } स्रोत कंप्यूटर पर नहीं है, और बैकअप नहीं बताता कि वह कहाँ है
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = { $name } की सेटिंग्स (क्योंकि बैकअप में उनकी प्रति जाँच में पास नहीं हुई)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (क्योंकि इसके स्रोत का नाम सही नहीं है)
+store-flat-source-name = { $name } (क्योंकि उसके स्रोत का नाम इस्तेमाल नहीं किया जा सकता)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (क्योंकि { $why })
@@ -127,6 +127,9 @@ store-flat-flatpak-refused = { $name } (Flatpak इसे इंस्टॉल 
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = सब कुछ (क्योंकि बैकअप खोलने के लिए कोई जगह नहीं है)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = सभी Flatpak ऐप्स (क्योंकि Flatpak इंस्टॉल नहीं है)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = हर ऐप की अनुमतियाँ
@@ -153,8 +156,8 @@ store-flat-summary-installed =
 # Summary of a restore: how many apps had their settings put back.
 store-flat-summary-settings =
     { $n ->
-        [one] एक ऐप की सेटिंग वापस रखी गई।
-       *[other] { $n } ऐप की सेटिंग वापस रखी गईं।
+        [one] एक ऐप की सेटिंग्स वापस रखी गईं।
+       *[other] { $n } ऐप की सेटिंग्स वापस रखी गईं।
     }
 
 # Summary of a restore: how many apps were already installed and left alone.
@@ -165,7 +168,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = छोड़े गए: { $list }
-
+store-flat-summary-failed = छोड़े गए: { $list }।
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle ने सिर्फ़ वे अनुमतियाँ वापस रखीं जो पहुँच कम करती हैं।

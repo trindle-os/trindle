@@ -17,25 +17,17 @@ store-grid-updates-waiting =
 store-grid-home-line = Flathub 上有 { $apps } 可供选择；{ $more }。
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = 你的所有应用都是最新的
+store-grid-home-uptodate = 一切都是最新的
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }。
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = 没有与“{ $text }”匹配的应用。
+store-grid-none-found = 没有与“{ $text }”匹配的应用
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = 这里还没有应用。
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = 请试试更短的词，或在左边选择一个类别。
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = 请在上方按名称搜索，或在左边选择其他类别。
+store-grid-none-here = 列表中还没有应用
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = 显示 { $shown } 个，共 { $apps }。
+store-grid-showing = 显示 { $shown } 个，共 { $apps } 个
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = 再显示 { $next } 个
@@ -47,19 +39,7 @@ store-wait-fetching = 正在从 Flathub 获取应用列表。第一次需要一�
 store-wait-no-reach = “应用”无法连接到 Flathub。
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = 这台电脑没有连接互联网。连上后，“应用”会再试一次。
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = 可供选择的应用通过互联网来自 Flathub。
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = 左边的 { $pages } 和应用设置不需要它也能使用。
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = 左边的 { $pages } 和应用设置不需要 Flathub 也能使用。
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = 左边的 { $pages } 和应用设置不需要互联网也能使用。
+store-wait-offline = 未连接互联网。连接后会重新获取列表。
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = 重试
@@ -72,9 +52,6 @@ store-no-browser = 没有可以打开 { $url } 的网页浏览器。请先在“
 
 # Said in the card or under the title while the lists are being read.
 store-looking = 正在查找……
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = 它现在已在“已安装”中，也在圆环里
 
 # Said under an app's row when it was taken off, and the word on its dial.
 # SAFETY: needs a human review before it ships
@@ -105,7 +82,7 @@ store-tab-deb-files = Deb 文件
 store-tab-plugins = 插件
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = 还没有安装任何东西。你可以在“发现”中找到值得试试的应用。
+store-installed-nothing = 还没有安装任何内容。在“发现”中查找应用。
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -213,13 +190,10 @@ store-installed-other-busy = { $who } { $back }
 store-installed-add-appimage = 添加 AppImage
 
 # Placeholder of the typing box on the Installed page.
-store-installed-search = 搜索已安装的内容
+store-installed-search = 搜索已安装
 
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = 无法添加该 AppImage。
-
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = 你安装的所有内容都会显示在这里：来自“发现”或 GitHub 的应用、AppImage、来自 .deb 文件的程序以及插件。
 
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = 没有与“{ $find }”匹配的已安装内容。
@@ -264,16 +238,16 @@ store-add-no-chooser = Trindle 无法打开文件选择器。
 store-add-adding = 正在添加……
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } 已经安装了。你可以在“已安装”中找到它。
+store-add-already = { $name } 已安装。在“已安装”中查看。
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = 已添加。现在它在你的列表中了。
+store-add-in-ring = 已添加到列表。
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = 这不是这台电脑可以使用的 Flatpak 引用。
+store-add-bad-ref = 这不是电脑可以使用的 Flatpak 引用。
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } 已安装。
+store-add-installed-ref = 已安装 { $name }
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak 无法安装它。
@@ -283,19 +257,30 @@ store-add-ref-failed = Trindle 无法安装 { $name }。{ $why }
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = 正在替换……
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = 为 Intel 或 AMD 电脑构建，不适用于这台电脑。
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = 为 ARM 电脑构建，不适用于这台电脑。
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = 为 32 位电脑构建，不适用于这台电脑。
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = 为其他类型的电脑构建。
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = 不是 AppImage。
+store-add-link = 不会打开链接。请选择 AppImage 文件本身。
+store-add-unreadable = 无法读取文件。
 
 # Heading of the question when an AppImage has the name of one already there.
 store-replace-head = { $name } 已经在这里了
 
 # Small heading over the AppImage being brought.
-store-replace-new = 新的这个
+store-replace-new = 新的
 
 # Small heading over the AppImage already there.
-store-replace-old = 已经在这里的这个
+store-replace-old = 现有的
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = 跳过并保留旧的
+store-replace-skip = 保留旧的
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -305,31 +290,25 @@ store-replace-do = 替换
 store-job-no-reason = 它没有完成，也没有给出原因。
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = 显示问题出在哪里
+store-show-behind = 显示问题
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = 搜索应用（按回车键也会搜索 GitHub）
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = 没有互联网连接，Trindle 无法搜索 GitHub。
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = 在 AppImageHub 上（{ $n }）
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle 无法搜索 GitHub，因为这台电脑没有连接互联网。
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = 正在检查 GitHub……
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = GitHub 上没有更多了。
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
        *[other] 正在 { $n } 个项目中查找 AppImage 和 Flatpak 文件……
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = GitHub 上的匹配项中，没有一个带有适用于这台电脑的 AppImage 或 Flatpak 文件。
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = GitHub 上的匹配项中，没有一个带有适用于电脑的 AppImage 或 Flatpak 文件。
 
 # Heading of the card of matches from GitHub.
 store-gh-on = 在 GitHub 上
@@ -337,12 +316,9 @@ store-gh-on = 在 GitHub 上
 # Heading of the card that holds the search box.
 store-gh-search-card = 搜索 GitHub
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = GitHub 上以 AppImage 或 Flatpak 文件提供的应用。没有人检查这些文件，所以请只安装你信任的人提供的。
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = 这台电脑没有连接互联网时，无法搜索 GitHub。
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = 没有互联网连接时无法搜索 GitHub。
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak 和 AppImage
@@ -367,11 +343,7 @@ store-gh-key = GitHub 密钥
 store-gh-key-stored = 已保存 GitHub 密钥
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = 你几乎肯定不需要它。没有密钥时，GitHub 允许这台电脑每小时发出 60 次请求；有密钥时允许 5,000 次。密钥只是提高这个上限。它只用来查看公开文件，别无他用。它不会让 Trindle 进入你的账户，创建时你也不用勾选任何权限。它保存在这台电脑的密钥环中，只会发送给 GitHub。
-
-# In the GitHub key's box: how to make a key.
-store-gh-key-how = 在 GitHub 上创建一个密钥，随便取个名字，保持所有权限不变。按“Generate token”，然后把显示的内容粘贴到这里。
+store-gh-key-words = 几乎肯定不需要密钥。没有密钥时，GitHub 允许电脑每小时发出 60 次请求；有密钥时允许 5,000 次。密钥只用来查看公开文件，别无他用，也不会让 Trindle 进入 GitHub 账户。它保存在密钥环中，只会发送给 GitHub。
 
 # Red words under the GitHub key's box when the key could not be removed.
 # SAFETY: needs a human review before it ships
@@ -384,28 +356,22 @@ store-gh-key-not-kept = 无法保存它：{ $why }
 store-gh-key-keep-empty = 留空即保留原密钥
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
 store-gh-key-paste = 粘贴密钥
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = 删除密钥
 
 # Link in the GitHub key's box to the page where a key is made.
 store-gh-key-make = 在 GitHub 上创建密钥
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = 保存密钥
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = 它最新的发布版本中，没有任何内容可以安装在这台电脑上。
+store-gh-nothing-installs = 其最新发布版本中没有可以安装在电脑上的内容。
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = 已添加
-
-# Line under the title of the Move your apps page.
-store-bk-line = 你的应用和设置，放在一个可以带到任何地方的文件里。
 
 # Heading of the card that makes a backup.
 store-bk-card = 备份
@@ -417,7 +383,7 @@ store-bk-making-tip = 正在制作备份
 store-bk-make = 制作备份
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = 在 Folders 中显示
+store-bk-show = 打开文件夹
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = 应用
@@ -425,7 +391,7 @@ store-bk-apps = 应用
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-       *[other] 你的 { $n } 个 Flatpak 应用的列表。
+       *[other] { $n } 个 Flatpak 应用的列表。
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -444,10 +410,10 @@ store-bk-settings = Trindle 设置
 store-bk-now = { $sub } 目前 { $size }。
 
 # Name of the row that says where the backup goes.
-store-bk-where = 保存位置
+store-bk-where = 备份位置
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = 你的主文件夹，名为 { $name }
+store-bk-where-sub = 主文件夹，名为 { $name }
 
 # Heading of the card that puts a backup back.
 store-bk-back-card = 恢复备份
@@ -456,14 +422,13 @@ store-bk-back-card = 恢复备份
 store-bk-choose = 选择备份文件
 
 # Note in the card that puts a backup back.
-# SAFETY: needs a human review before it ships
-store-bk-back-note = 恢复时会安装备份中的应用，并恢复其数据和设置。你的文档和图片不在备份中，请自己把它们复制过去。
+store-bk-back-note = 恢复时会安装应用，并恢复其数据和设置。文档和图片不在备份中，需另行复制。
 
 # Said while a backup is being made.
-store-bk-making = 正在备份。这可能需要几分钟。
+store-bk-making = 正在备份。可能需要几分钟。
 
 # Said when a backup is made: the file and its size.
-store-bk-made = 备份文件是 { $path }（{ $size }）。请把它复制到 U 盘或云存储中带走。
+store-bk-made = 备份文件是 { $path }（{ $size }）。复制到 U 盘或云存储即可带到别处。
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = 没有选择备份，因为 Trindle 无法连接到文件选择器。
@@ -506,8 +471,7 @@ store-src-no-program = { $what }。软件源已添加，但程序没有安装。
 store-src-other-way = { $what }。通过其他方式安装。
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = 删除它及其软件源
+store-src-remove-both = 连同软件源删除
 
 # Link to a maker's page, naming the program.
 store-src-open = 打开 { $name }
@@ -541,22 +505,19 @@ store-src-program = 要安装的程序
 store-src-program-hint = 可选
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = 添加此软件源
+store-src-add-this = 添加软件源
 
 # Heading of the card that adds another source.
 store-src-another = 添加另一个软件源
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = 软件源可以为整台电脑安装更新，所以只添加你信任的制作者。每个都需要管理员密码。
+store-src-another-note = 软件源可以为整台电脑安装更新，所以只添加可信的制作者。每个软件源都需要管理员密码。
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = 删除此软件源
+store-src-remove-this = 删除软件源
 
 # Heading of the card of sources already on the computer.
-store-src-already = 已在这台电脑上
+store-src-already = 已在电脑上
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = 两个地址都必须以 https:// 开头
@@ -573,13 +534,10 @@ store-src-starting = 正在启动
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = 正在打开 Tailscale 的登录页面……
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = 请在已打开的页面上登录。登录后 Trindle 会自动继续。
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = 已连接
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 store-bk-http-line = 通往应用的链接没有加密。
 
 # Title of the card shown before a restore from an http address over the internet.
@@ -587,12 +545,10 @@ store-bk-http-line = 通往应用的链接没有加密。
 store-bk-http-title = 未加密
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = 这个连接没有加密。别人可能在传输途中看到所发送的内容，或者把备份换成另一个。
+store-bk-http-card = 该连接未加密。别人可能在传输途中看到所发送的内容，或把备份换成另一个。
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = 我明白并接受这个风险
+store-bk-http-tick = 接受风险
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -604,7 +560,7 @@ store-bk-http-cancel = 取消
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = 要移除 { $name } 吗？
+store-flatpak-ask-head = 要卸载 { $name } 吗？
 
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = 它保存的数据占用 { $size }。
@@ -621,15 +577,13 @@ store-flatpak-ask-undone = 删除的数据无法恢复。
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = 移除但保留数据
+store-flatpak-keep = 卸载但保留数据
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = 移除并删除其数据
+store-flatpak-wipe = 连同数据卸载
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = 仅删除其数据
+store-flatpak-data-only = 仅删除数据
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = 它没有可删除的已保存数据。
@@ -639,7 +593,7 @@ store-flatpak-data-only-none = 它没有可删除的已保存数据。
 store-flatpak-cancel = 取消
 
 # Said under the card or the row once only the data has been deleted.
-store-flatpak-data-gone = 其已保存的数据已删除。
+store-flatpak-data-gone = 已保存的数据已删除
 
 # Words while only the data is being deleted.
 store-flatpak-data-going = 正在删除其已保存的数据...
@@ -648,7 +602,8 @@ store-flatpak-data-going = 正在删除其已保存的数据...
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = 无法测量其已保存数据的大小。
 
-store-hub-warning = AppImageHub 只列出项目。没有人审查或扫描它们，也不一定有签名。Trindle 在带有独立私有主文件夹的隔离环境中运行每个 AppImage。一开始它可以使用互联网和声音，但看不到你的任何文件。
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub 只列出项目。没有人审查或扫描它们，也不一定有签名。Trindle 在带有独立私有主文件夹的隔离环境中运行每个 AppImage。一开始它可以使用互联网、声音以及文档、下载、图片、音乐、视频和桌面文件夹。每一项都可以在“权限”中关闭。
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = AppImage 自称的来源只是参考，Trindle 不会检查。
@@ -657,7 +612,10 @@ store-from-hint = AppImage 自称的来源只是参考，Trindle 不会检查。
 store-from-github = 在 GitHub：{ $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = 在 GitHub：{ $repo }，{ $stars } 个星标
+store-from-github-stars =
+    { $n ->
+       *[other] 在 GitHub：{ $repo }，{ $stars } 个星标
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = 不在 GitHub。来自 { $site }
@@ -666,7 +624,7 @@ store-from-site = 不在 GitHub。来自 { $site }
 store-from-unknown = 来源不明
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = 打开其网站
+store-from-site-open = 打开网站
 
 # When an app was last updated.
 store-age-updated = 最后更新：{ $date }
@@ -692,11 +650,6 @@ store-browse-about = 添加之前
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
 
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-       *[other] AppImageHub 列出了 { $count } 个 AppImage。
-    }
-
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = 正在获取 AppImageHub 的列表…
 
@@ -704,36 +657,31 @@ store-browse-fetching = 正在获取 AppImageHub 的列表…
 store-browse-failed = Trindle 无法获取 AppImageHub 的列表。
 
 # The same with no internet and no copy kept.
-store-browse-offline = 这台电脑未连接互联网时，无法获取 AppImageHub 的列表。
+store-browse-offline = 没有互联网连接时无法获取 AppImageHub 的列表。
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub 里没有这一类。
+store-browse-none = 没有列出 AppImage
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = 显示 { $n } 个中的 { $shown } 个。
+store-browse-showing = 显示 { $shown } 个，共 { $n } 个
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = 添加到 Trindle 的应用
+store-browse-add = 添加到应用
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = 查看详情和文件
-
+store-browse-details = 详情和文件
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = 检查更新已关闭
 
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = OpenAI 签署其下载包后，ChatGPT 就会回来。
-
+store-chatgpt-returns = OpenAI 为其下载签名后，ChatGPT 就会回来。
 
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = 在 Flathub 和 AppImageHub 上有 { $apps } 可供选择；{ $more }。
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = 在 AppImageHub 上有 { $apps } 可供选择。
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = 全部
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -751,13 +699,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage 未经检查，没有人审核或扫描它们。
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle 会在一个带有私有主文件夹的隔离环境中运行每个 AppImage：一开始它可能使用网络和声音，但看不到你的任何文件。
+store-appimage-warn-box = Trindle 在带有独立私有主文件夹的隔离环境中运行每个 AppImage。一开始它可以使用互联网、声音以及文档、下载、图片、音乐、视频和桌面文件夹。每一项都可以在“权限”中关闭。
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = 不再显示
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = 确定
+store-appimage-warn-ok = 继续
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = 取消
@@ -766,14 +714,87 @@ store-appimage-warn-cancel = 取消
 store-cli-backed-up = 已备份（{ $size }）
 
 # Printed by the command line after Trindle's own settings were put back.
-store-cli-settings-back = 已恢复 Trindle 的设置
+store-cli-settings-back = Trindle 的设置已恢复
+
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
+
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = 卸载 Flatpak
+
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = 将删除 Flatpak、用它安装的所有应用以及这些应用的数据，涉及所有账户。无法恢复。
+
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = 没有网络连接。Flatpak 需要通过网络安装。
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Flatpak 应用正在运行。请先关闭它们。
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = 在 Flathub 和 Debian 上有 { $apps } 可供选择；{ $more }。
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = 在 AppImageHub 和 Debian 上有 { $apps } 可供选择；{ $more }。
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = 在 Flathub、AppImageHub 和 Debian 上有 { $apps } 可供选择；{ $more }。
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = 在 Debian 上有 { $apps } 可供选择。
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = 电脑上还没有 Debian 的应用列表。下次检查更新时会获取。
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = 全部
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian：{ $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } 没有响应
+store-source-fetching = 正在获取结果
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = 安装 { $name }
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = 卸载 { $name }
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = 为所有人卸载 { $name }
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = 该应用不在 Debian 的应用列表中。
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = 这台电脑上还没有 Debian 的应用列表。请检查更新，然后重试。
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = 无法连接到 Debian 的服务器。请检查网络连接，然后重试。
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = 无法从 Debian 下载 { $name }。请几分钟后重试。
+store-debian-large = { $name } 下载量较大：{ $size }。再次点击安装即可下载。
 
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub（Flatpak）
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = { $name } 的下载中途停止了。请重试。
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub（AppImage）
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = 为 { $name } 收到的文件不正确，因此没有安装任何内容。
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = 磁盘空间不足，无法容纳 { $name }。请释放一些空间，然后重试。
+store-too-many-installs = 同时最多只能有 { $most } 个文件等待安装。

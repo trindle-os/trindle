@@ -33,7 +33,6 @@ where
     ) {
         match request {
             wl_buffer::Request::Destroy => {
-                // Handled in the destroyed callback.
             }
 
             _ => unreachable!(),
@@ -192,12 +191,8 @@ where
 
         let zwp_dmabuf = data_init.init(resource, data);
 
-        // Immediately send format info to the client if we are the correct version.
-        //
-        // These events are deprecated in version 4 of the protocol.
         if zwp_dmabuf.version() < zwp_linux_dmabuf_v1::REQ_GET_DEFAULT_FEEDBACK_SINCE {
             for (fourcc, modifiers) in &*global_data.formats {
-                // Modifier support got added in version 3
                 if zwp_dmabuf.version() < zwp_linux_dmabuf_v1::EVT_MODIFIER_SINCE {
                     if modifiers.contains(&Modifier::Invalid) || modifiers.contains(&Modifier::Linear) {
                         zwp_dmabuf.format(*fourcc as u32);
@@ -250,7 +245,6 @@ where
                     return;
                 }
 
-                // Plane index should not be too large
                 if plane_idx as usize >= MAX_PLANES {
                     params.post_error(
                         zwp_linux_buffer_params_v1::Error::PlaneIdx,
@@ -261,7 +255,6 @@ where
 
                 let mut planes = data.planes.lock().unwrap();
 
-                // Is the index already set?
                 if planes.iter().any(|plane| plane.plane_idx == plane_idx) {
                     params.post_error(
                         zwp_linux_buffer_params_v1::Error::PlaneSet,
@@ -300,7 +293,6 @@ where
                 format,
                 flags,
             } => {
-                // create_dmabuf performs an implicit ensure_unused function call.
                 if let Some(dmabuf) = data.create_dmabuf(params, width, height, format, flags, None) {
                     if state.dmabuf_state().globals.contains_key(&data.id) {
                         let notifier = ImportNotifier::new(
@@ -311,7 +303,6 @@ where
                         );
                         state.dmabuf_imported(&DmabufGlobal { id: data.id }, dmabuf, notifier);
                     } else {
-                        // If the dmabuf global was destroyed, we cannot import any buffers.
                         params.failed();
                     }
                 }
@@ -324,11 +315,8 @@ where
                 format,
                 flags,
             } => {
-                // Client is killed if the if statement is not taken.
-                // create_dmabuf performs an implicit ensure_unused function call.
                 if let Some(dmabuf) = data.create_dmabuf(params, width, height, format, flags, None) {
                     if state.dmabuf_state().globals.contains_key(&data.id) {
-                        // The buffer isn't technically valid during data_init, but the client is not allowed to use the buffer until ready.
                         let buffer = data_init.init(buffer_id, dmabuf.clone());
                         let notifier = ImportNotifier::new(
                             params.clone(),
@@ -338,8 +326,6 @@ where
                         );
                         state.dmabuf_imported(&DmabufGlobal { id: data.id }, dmabuf, notifier);
                     } else {
-                        // Buffer import failed. The protocol documentation heavily implies killing the
-                        // client is the right thing to do here.
                         params.post_error(
                             zwp_linux_buffer_params_v1::Error::InvalidWlBuffer,
                             "dmabuf global was destroyed on server",

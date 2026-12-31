@@ -1,4 +1,4 @@
-//! Tests: menu.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -10,22 +10,20 @@ fn the_right_click_menu_has_folders_lines_on_a_thing_and_two_on_empty_room() {
         let what = format!("{:?}", mode());
         let i = at(&c, "Letters");
         c.update(Msg::Menu(i, 300.0, 200.0));
-        assert_eq!(lines(&c), ["Rename", "Copy", "Copy location", "Cut", "Paste", "New folder", "Pin to the sidebar", "Move to Trash", "Delete permanently"], "{what}");
+        assert_eq!(lines(&c), ["Rename", "Copy", "Copy location", "Cut", "Paste", "New folder", "Pin to sidebar", "Move to the Bin", "Delete permanently"], "{what}");
         c.update(Msg::Pop(PopupMsg::Close));
         if let Some(f) = c.entries.iter().position(|e| e.name == "list.txt") {
             c.update(Msg::Menu(f, 300.0, 200.0));
-            assert_eq!(lines(&c), ["Rename", "Copy", "Copy location", "Cut", "Paste", "New folder", "Move to Trash", "Delete permanently"], "{what}: a file is not pinned");
+            assert_eq!(lines(&c), ["Rename", "Copy", "Copy location", "Cut", "Paste", "New folder", "Move to the Bin", "Delete permanently"], "{what}: a file is not pinned");
             c.update(Msg::Pop(PopupMsg::Close));
         }
         c.update(Msg::Menu(i, 300.0, 200.0));
-
         let key = |sym| Input::Key { sym, text: None, mods: Default::default(), repeat: false };
         let nowhere = Keyboard { keys: true, text: false, arrows: true };
         assert!(matches!(c.intercept_with(&key(Keysym::Down), nowhere), Some(Msg::Pop(PopupMsg::Move(1)))), "{what}");
         assert!(matches!(c.intercept_with(&key(Keysym::Return), nowhere), Some(Msg::Pop(PopupMsg::PickHovered))), "{what}");
         c.update(Msg::Pop(popup::key(Keysym::Escape)));
         assert!(c.menu.is_none(), "{what}: Escape closes it");
-
         c.update(Msg::RoomMenu(false));
         assert_eq!(lines(&c), ["Paste", "New folder"], "{what}");
         assert!(c.chosen.is_none() && c.picked.is_empty(), "{what}: nothing is picked on the empty room");
@@ -36,18 +34,14 @@ fn the_right_click_menu_has_folders_lines_on_a_thing_and_two_on_empty_room() {
         c.update(Msg::RoomMenu(true));
         assert_eq!(c.menu.as_ref().and_then(|(menu, _)| menu.hover), Some(0), "{what}: opened by a key, its first line is lit");
         c.update(Msg::Pop(PopupMsg::Close));
-
         c.update(Msg::Choose(i));
         assert!(c.intercept_with(&key(Keysym::Menu), nowhere).is_none(), "{what}");
-
         assert!(matches!(c.intercept_with(&key(Keysym::F2), nowhere), Some(Msg::Rename)), "{what}");
         assert!(c.intercept_with(&key(Keysym::F2), Keyboard { keys: true, text: true, arrows: true }).is_none(), "{what}");
-
         fn asks<M>(n: &Node<M>) -> bool {
             matches!(&n.what, crate::toolkit::widget::What::List { menu: Some(_), .. }) || n.items().iter().any(|i| asks(i))
         }
         assert!(asks(&c.view()), "{what}");
-
         c.at = Where::Recent;
         c.entries = vec![Entry { name: "notes.txt".into(), path: dir.join("in/notes.txt"), folder: false, size: 9, when: 0 }];
         c.update(Msg::Menu(0, 300.0, 200.0));
@@ -61,21 +55,19 @@ fn the_right_click_menu_has_folders_lines_on_a_thing_and_two_on_empty_room() {
 
 #[test]
 fn rename_changes_a_name_in_the_list_and_keeps_the_thing_picked() {
-
     let (dir, mut c) = menu_chooser("rename", Mode::Open { many: false, folder: true });
     let i = at(&c, "Letters");
     c.update(Msg::Menu(i, 300.0, 200.0));
     c.update(Msg::Choose(i));
     pick(&mut c, "Rename");
     assert!(c.view().said().contains(&"entry: New name for Letters".to_string()), "{:?}", c.view().said());
-    for (typed, why) in [("Albums", "A folder called Albums already exists here."), ("a/b", "A name can't have a slash."), ("", "A name can't be empty."),
+    for (typed, why) in [("Albums", "A folder called Albums already exists."), ("a/b", "A name can't have a slash."), ("", "A name can't be empty."),
                          ("..", "The system uses that name.")] {
         c.update(Msg::RenameText(typed.into()));
         c.update(Msg::RenameDone);
         assert!(c.renaming.is_some() && c.view().said().contains(&why.to_string()), "{typed:?}: {:?}", c.view().said());
         assert!(dir.join("in/Letters/one.txt").is_file(), "{typed:?}: nothing is changed");
     }
-
     c.update(Msg::RenameText("Post".into()));
     assert!(!c.view().said().iter().any(|w| w.starts_with("That name") || w.starts_with("A name")));
     c.update(Msg::RenameDone);
@@ -83,7 +75,6 @@ fn rename_changes_a_name_in_the_list_and_keeps_the_thing_picked() {
     let now = at(&c, "Post");
     assert_eq!((c.chosen, c.picked.clone()), (Some(now), vec![now]), "it stays picked under its new name");
     assert!(c.ready());
-
     c.update(Msg::Rename);
     c.update(Msg::RenameText("Gone".into()));
     c.update(Msg::RenameStop);
@@ -92,13 +83,11 @@ fn rename_changes_a_name_in_the_list_and_keeps_the_thing_picked() {
     c.update(Msg::RenameText("Albums".into()));
     c.update(Msg::RenameLeft);
     assert!(c.renaming.is_none() && dir.join("in/Post").is_dir() && dir.join("in/Albums").is_dir());
-
     c.update(Msg::Rename);
     c.update(Msg::RenameText("Mail".into()));
     c.update(Msg::RenameLeft);
     assert!(dir.join("in/Mail/one.txt").is_file());
     std::fs::remove_dir_all(&dir).unwrap();
-
     let (dir, mut c) = menu_chooser("rename-save", Mode::Save);
     let i = at(&c, "notes.txt");
     c.update(Msg::Choose(i));
@@ -115,7 +104,6 @@ fn rename_changes_a_name_in_the_list_and_keeps_the_thing_picked() {
 fn rename_in_the_menu_is_of_the_row_the_menu_was_opened_on() {
     let (dir, mut c) = menu_chooser("rename-row", Mode::Open { many: true, folder: false });
     let (first, last) = (at(&c, "list.txt"), at(&c, "notes.txt"));
-
     c.update(Msg::Choose(first));
     c.update(Msg::Pick(vec![first]));
     c.update(Msg::Choose(last));
@@ -126,7 +114,6 @@ fn rename_in_the_menu_is_of_the_row_the_menu_was_opened_on() {
     c.update(Msg::RenameText("shopping.txt".into()));
     c.update(Msg::RenameDone);
     assert!(dir.join("in/shopping.txt").is_file() && dir.join("in/notes.txt").is_file(), "the wrong thing was renamed");
-
     let chosen = at(&c, "notes.txt");
     c.update(Msg::Choose(chosen));
     c.update(Msg::Rename);
@@ -140,7 +127,6 @@ fn rename_in_the_menu_is_of_the_same_thing_after_the_list_is_read_again() {
     let row = at(&c, "notes.txt");
     c.update(Msg::Choose(row));
     c.update(Msg::Menu(row, 300.0, 200.0));
-
     std::fs::write(dir.join("in/a first.txt"), b"new").unwrap();
     std::fs::write(dir.join("in/mid.txt"), b"new").unwrap();
     c.update(Msg::Changed);
@@ -150,7 +136,6 @@ fn rename_in_the_menu_is_of_the_same_thing_after_the_list_is_read_again() {
     c.update(Msg::RenameText("minutes.txt".into()));
     c.update(Msg::RenameDone);
     assert!(dir.join("in/minutes.txt").is_file() && dir.join("in/list.txt").is_file() && dir.join("in/mid.txt").is_file(), "the wrong thing was renamed");
-
     let row = at(&c, "list.txt");
     c.update(Msg::Choose(row));
     c.update(Msg::Menu(row, 300.0, 200.0));
@@ -167,7 +152,6 @@ fn what_is_pasted_goes_into_the_folder_paste_was_pressed_in() {
     let notes = dir.join("in/notes.txt");
     c.update(Msg::Open(at(&c, "Albums")));
     let pressed_in = c.folder().map(Path::to_path_buf).unwrap();
-
     c.go(Where::Folder(dir.join("in/Letters")));
     c.update(Msg::Pasted(Some((vec![notes.clone()], false)), pressed_in));
     assert!(dir.join("in/Albums/notes.txt").is_file(), "it did not go where Paste was pressed");
@@ -180,16 +164,13 @@ fn a_cut_by_another_program_is_pasted_as_a_copy() {
     let (dir, mut c) = menu_chooser("paste-foreign", Mode::Open { many: false, folder: false });
     let (notes, list) = (dir.join("in/notes.txt"), dir.join("in/list.txt"));
     let albums = dir.join("in/Albums");
-
     c.update(Msg::Pasted(Some((vec![notes.clone()], true)), albums.clone()));
     assert!(dir.join("in/Albums/notes.txt").is_file(), "it is pasted");
     assert!(notes.is_file(), "a file this chooser never cut was moved away");
-
     let i = at(&c, "list.txt");
     c.update(Msg::Choose(i));
     c.update(Msg::Menu(i, 300.0, 200.0));
     pick(&mut c, "Cut");
-
     c.update(Msg::Pasted(Some((vec![notes.clone()], true)), dir.join("in/Letters")));
     assert!(notes.is_file() && dir.join("in/Letters/notes.txt").is_file());
     c.update(Msg::Pasted(Some((vec![list.clone()], true)), albums));
@@ -224,12 +205,10 @@ fn a_paste_onto_a_taken_name_asks_and_does_what_was_answered() {
         done(c)
     };
     assert!(turn(&mut c, &|c| c.listed));
-
     c.update(Msg::Pasted(Some((vec![notes.clone(), list.clone()], false)), albums.clone()));
     assert!(turn(&mut c, &|c| c.asking.is_some()), "nothing was asked");
     assert_eq!(c.asking.as_ref().map(|a| a.name.as_str()), Some("notes.txt"));
     assert_eq!(std::fs::read(albums.join("notes.txt")).unwrap(), b"old notes", "nothing is replaced before the answer");
-
     let view = c.view();
     let said = view.worded();
     assert!(said.iter().any(|(tip, words)| tip == "Replace" && words.as_deref() == Some("Replace")), "{said:?}");
@@ -241,7 +220,6 @@ fn a_paste_onto_a_taken_name_asks_and_does_what_was_answered() {
     assert_eq!(std::fs::read(albums.join("notes.txt")).unwrap(), b"the notes");
     assert_eq!(std::fs::read(albums.join("list.txt")).unwrap(), b"old list");
     assert_eq!(std::fs::read_dir(&albums).unwrap().count(), 2, "no copy under another name");
-
     c.update(Msg::Pasted(Some((vec![notes.clone(), list.clone()], false)), albums.clone()));
     assert!(turn(&mut c, &|c| c.asking.is_some()));
     c.update(Msg::SameForRest(true));
@@ -249,7 +227,6 @@ fn a_paste_onto_a_taken_name_asks_and_does_what_was_answered() {
     assert!(turn(&mut c, &|c| c.reply.is_none()));
     assert!(c.asking.is_none());
     assert_eq!(std::fs::read_dir(&albums).unwrap().count(), 4, "both kept, each under a new name");
-
     std::fs::write(dir.join("in/Letters/notes.txt"), b"letters notes").unwrap();
     c.update(Msg::Pasted(Some((vec![notes.clone()], false)), dir.join("in/Letters")));
     assert!(turn(&mut c, &|c| c.asking.is_some()));
@@ -267,12 +244,10 @@ fn ctrl_c_x_v_and_delete_do_the_menus_acts() {
     let ctrl = crate::toolkit::input::Mods { ctrl: true, ..Default::default() };
     let key = |sym, mods| Input::Key { sym, text: None, mods, repeat: false };
     let none = crate::toolkit::input::Mods::default();
-
     for sym in [Keysym::c, Keysym::x, Keysym::v] {
         assert!(c.intercept_with(&key(sym, ctrl), typing).is_none());
     }
     assert!(c.intercept_with(&key(Keysym::Delete, none), typing).is_none());
-
     let shift = crate::toolkit::input::Mods { shift: true, ..Default::default() };
     assert!(c.intercept_with(&key(Keysym::Delete, shift), typing).is_none());
     assert!(matches!(c.intercept_with(&key(Keysym::Delete, shift), nowhere), Some(Msg::Key(Act::Delete))));
@@ -280,7 +255,6 @@ fn ctrl_c_x_v_and_delete_do_the_menus_acts() {
         let m = c.intercept_with(&key(sym, mods), nowhere).unwrap_or_else(|| panic!("{sym:?} is not taken"));
         c.update(m);
     };
-
     let i = at(&c, "list.txt");
     c.update(Msg::Choose(i));
     press(&mut c, Keysym::c, ctrl);
@@ -288,7 +262,6 @@ fn ctrl_c_x_v_and_delete_do_the_menus_acts() {
     c.update(Msg::Open(at(&c, "Albums")));
     press(&mut c, Keysym::v, ctrl);
     assert!(dir.join("in/Albums/list.txt").is_file() && dir.join("in/list.txt").is_file());
-
     c.go(Where::Folder(dir.join("in")));
     let i = at(&c, "notes.txt");
     c.update(Msg::Choose(i));
@@ -296,16 +269,14 @@ fn ctrl_c_x_v_and_delete_do_the_menus_acts() {
     c.go(Where::Folder(dir.join("in/Letters")));
     press(&mut c, Keysym::v, ctrl);
     assert!(dir.join("in/Letters/notes.txt").is_file() && !dir.join("in/notes.txt").exists());
-
     let i = at(&c, "notes.txt");
     c.update(Msg::Choose(i));
     press(&mut c, Keysym::Delete, none);
     assert!(!dir.join("in/Letters/notes.txt").exists());
     assert!(std::fs::read_dir(dir.join("Trash")).unwrap().count() > 0, "it went to the Trash");
-
     c.chosen = None;
     press(&mut c, Keysym::Delete, none);
-    assert_eq!(c.said, "Nothing is chosen.");
+    assert_eq!(c.said, "Nothing chosen");
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
@@ -317,10 +288,8 @@ fn delete_permanently_asks_first_and_then_deletes_for_good() {
     c.update(Msg::Menu(i, 300.0, 200.0));
     pick(&mut c, "Delete permanently");
     assert!(c.deleting.is_some() && dir.join("in/list.txt").exists(), "it asks and does nothing yet");
-
     c.update(Msg::DeleteNo);
     assert!(c.deleting.is_none() && dir.join("in/list.txt").exists());
-
     let shift = crate::toolkit::input::Mods { shift: true, ..Default::default() };
     let nowhere = Keyboard { keys: true, text: false, arrows: true };
     let m = c.intercept_with(&Input::Key { sym: Keysym::Delete, text: None, mods: shift, repeat: false }, nowhere).unwrap();
@@ -330,7 +299,6 @@ fn delete_permanently_asks_first_and_then_deletes_for_good() {
     assert!(!dir.join("in/list.txt").exists() && c.failed.is_empty(), "{}", c.failed);
     assert_eq!(std::fs::read_dir(dir.join("Trash")).map(|d| d.flatten().filter(|e| e.file_name() == "files").flat_map(|e| std::fs::read_dir(e.path()).unwrap().flatten()).count()).unwrap_or(0), 0, "nothing in the Trash");
     assert!(!c.entries.iter().any(|e| e.name == "list.txt") && c.deleting.is_none());
-
     let i = at(&c, "Letters");
     c.update(Msg::Choose(i));
     c.update(Msg::Menu(i, 300.0, 200.0));
@@ -345,7 +313,7 @@ fn pin_and_unpin_in_the_menu_keep_folders_pins() {
     let (dir, mut c) = menu_chooser("pin", Mode::Open { many: false, folder: false });
     let i = at(&c, "Albums");
     c.update(Msg::Menu(i, 300.0, 200.0));
-    pick(&mut c, "Pin to the sidebar");
+    pick(&mut c, "Pin to sidebar");
     assert!(lent::is_pinned(&c.pins, &dir.join("in/Albums")));
     c.update(Msg::Menu(i, 300.0, 200.0));
     assert!(lines(&c).contains(&"Unpin".to_string()));
@@ -357,11 +325,9 @@ fn pin_and_unpin_in_the_menu_keep_folders_pins() {
 #[test]
 fn copy_cut_paste_and_the_trash_are_folders_own() {
     let (dir, mut c) = menu_chooser("acts", Mode::Open { many: false, folder: false });
-
     c.update(Msg::RoomMenu(false));
     pick(&mut c, "Paste");
-    assert!(c.view().said().contains(&"Nothing is cut or copied.".to_string()));
-
+    assert!(c.view().said().contains(&"Nothing cut or copied".to_string()));
     let i = at(&c, "notes.txt");
     c.update(Msg::Choose(i));
     c.update(Msg::Menu(i, 300.0, 200.0));
@@ -372,12 +338,10 @@ fn copy_cut_paste_and_the_trash_are_folders_own() {
     pick(&mut c, "Paste");
     assert!(dir.join("in/Albums/notes.txt").is_file() && dir.join("in/notes.txt").is_file());
     assert_eq!(c.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["notes.txt"], "the list shows it");
-
     c.update(Msg::RoomMenu(false));
     pick(&mut c, "Paste");
     assert_eq!(std::fs::read_dir(dir.join("in/Albums")).unwrap().count(), 2);
     assert_eq!(std::fs::read(dir.join("in/Albums/notes.txt")).unwrap(), b"the notes");
-
     c.go(Where::Folder(dir.join("in")));
     let i = at(&c, "Letters");
     c.update(Msg::Choose(i));
@@ -388,7 +352,6 @@ fn copy_cut_paste_and_the_trash_are_folders_own() {
     c.update(Msg::RoomMenu(false));
     pick(&mut c, "Paste");
     assert!(dir.join("in/Albums/Letters/one.txt").is_file() && !dir.join("in/Letters").exists());
-
     c.go(Where::Folder(dir.join("in")));
     let i = at(&c, "Albums");
     c.update(Msg::Choose(i));
@@ -399,16 +362,14 @@ fn copy_cut_paste_and_the_trash_are_folders_own() {
     pick(&mut c, "Paste");
     assert!(c.failed.starts_with("Trindle couldn't copy one item: ") && c.failed.contains("Albums"), "{}", c.failed);
     assert!(!dir.join("in/Albums/Albums").exists());
-
     c.go(Where::Folder(dir.join("in")));
     let i = at(&c, "list.txt");
     c.update(Msg::Choose(i));
     c.update(Msg::Menu(i, 300.0, 200.0));
-    pick(&mut c, "Move to Trash");
+    pick(&mut c, "Move to the Bin");
     assert!(!dir.join("in/list.txt").exists() && c.failed.is_empty(), "{}", c.failed);
     assert_eq!(std::fs::read(dir.join("Trash/files/list.txt")).unwrap(), b"the list");
     assert!(!c.entries.iter().any(|e| e.name == "list.txt") && c.chosen.is_none());
-
     c.update(Msg::RoomMenu(false));
     pick(&mut c, "New folder");
     assert!(dir.join("in/New folder").is_dir());
@@ -526,7 +487,6 @@ fn shoot_the_chooser_saving_over_a_name() {
 fn the_file_chooser_draws_only_pairs_the_table_holds() {
     use crate::toolkit::theme::{drawn, Theme};
     let shoot = |c: &Chooser, state: &str| {
-
         for _ in 0..2 {
             drawn::window(state, c.view(), Theme::for_page("filechooser"), SIZE, false);
         }
@@ -607,4 +567,42 @@ fn no_line_of_the_menu_is_cut_in_any_language() {
             std::fs::remove_dir_all(&dir).unwrap();
         });
     }
+}
+
+#[test]
+fn the_empty_room_under_the_rows_is_always_there_to_press() {
+    let code = crate::common::source::code(include_str!("../draw.rs"));
+    let contents = &code[code.find("fn contents").unwrap()..];
+    let contents = &contents[..contents.find("\n    }\n").unwrap()];
+    assert_eq!(contents.matches("self.empty_room(").count(), 3, "waiting, empty and full each end in the room");
+    let room = &code[code.find("fn empty_room").unwrap()..];
+    let room = &room[..room.find("\n    }\n").unwrap()];
+    assert!(room.contains("Pointer::Menu(..)") && room.contains("Msg::RoomMenu(false)") && room.contains("Length::Fill"), "it fills what is left and opens the room's menu");
+    let (dir, mut c) = menu_chooser("room", Mode::Save);
+    for (listed, empty) in [(false, true), (true, true), (true, false)] {
+        c.listed = listed;
+        if empty {
+            c.entries.clear();
+        }
+        let _ = c.view();
+        c.update(Msg::RoomMenu(false));
+        assert!(c.menu.is_some(), "listed {listed}, empty {empty}: the room opens its menu");
+        c.update(Msg::Pop(PopupMsg::Close));
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_folder_cut_and_pasted_is_never_moved_inside_itself_or_its_own_subfolder() {
+    let dir = std::env::temp_dir().join(format!("trindle-chooser-inside-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("Albums/Old")).unwrap();
+    std::fs::write(dir.join("Albums/one.txt"), b"one").unwrap();
+    for into in [dir.join("Albums"), dir.join("Albums/Old")] {
+        let failed = lent::bring(vec![dir.join("Albums")], &into, true);
+        assert!(!failed.is_empty(), "{} was accepted: a folder went inside itself", into.display());
+        assert!(dir.join("Albums/one.txt").is_file() && dir.join("Albums/Old").is_dir(), "nothing was lost from {}", into.display());
+        assert!(!dir.join("Albums/Albums").exists() && !dir.join("Albums/Old/Albums").exists());
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
 }

@@ -1,5 +1,4 @@
 //! Screen-lock PIN, accepted only for a limited time after locking.
-//! Stored as a yescrypt hash (libcrypt) in a 0600 file.
 
 use std::ffi::{c_char, c_int, c_ulong, c_void, CStr, CString};
 
@@ -10,7 +9,6 @@ use super::files::{config_path, setting};
 use crate::toolkit::t;
 
 pub const LENGTH: usize = 4;
-
 pub const WINDOWS: &[u32] = &[15, 30, 45, 60, 75, 90, 105, 120];
 pub const TRIES: u32 = 5;
 
@@ -21,7 +19,6 @@ extern "C" {
 }
 
 const CRYPT_DATA: usize = 32768;
-
 const SALT_MOST: usize = 192;
 
 fn file() -> PathBuf {
@@ -30,24 +27,24 @@ fn file() -> PathBuf {
 
 fn hash_with(pin: &str, setting: &str) -> Option<String> {
     let (k, s) = (CString::new(pin).ok()?, CString::new(setting).ok()?);
-
     let mut data = Zeroizing::new(vec![0u8; CRYPT_DATA]);
     // SAFETY: both strings are NUL-terminated and outlive the call, and
-
+    // `data` is writable for the CRYPT_DATA bytes it is told of. The answer
+    // is a pointer into `data`, which lives until after it is copied below.
     let out = unsafe { crypt_rn(k.as_ptr(), s.as_ptr(), data.as_mut_ptr().cast(), CRYPT_DATA as c_int) };
     if out.is_null() {
         return None;
     }
     // SAFETY: not null, and crypt's answer is NUL-terminated.
     let h = unsafe { CStr::from_ptr(out) }.to_string_lossy().to_string();
-
     (!h.starts_with('*')).then_some(h)
 }
 
 fn new_salt() -> Option<String> {
     let mut out = [0 as c_char; SALT_MOST];
     // SAFETY: a NUL-terminated prefix, a null rbytes, which is how libcrypt
-
+    // is told to draw its own randomness, and an output buffer writable for
+    // the length it is told.
     let salt = unsafe { crypt_gensalt_rn(c"$y$".as_ptr(), 0, std::ptr::null(), 0, out.as_mut_ptr(), SALT_MOST as c_int) };
     if salt.is_null() {
         return None;
@@ -75,7 +72,6 @@ pub fn set(pin: &str) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-
     super::files::write_whole_private(&path, format!("{hash}\n").as_bytes()).map_err(|e| e.to_string())
 }
 

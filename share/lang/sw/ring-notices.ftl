@@ -52,7 +52,7 @@ ring-act-pin = Bandika
 ring-act-snooze = Ahirisha
 
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = Futa zote
+ring-act-clear-all = Ondoa zote
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = Imenakiliwa
@@ -61,7 +61,7 @@ ring-act-copied = Imenakiliwa
 ring-act-copy = Nakili ujumbe
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = Bofya ili kumkabidhi msaidizi wako.
+ring-crash-click = Bofya kunakili maelezo kwa msaidizi.
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -109,10 +109,7 @@ ring-lid-nothing = Hakuna
 ring-lid-shut-down = Zima
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = Unaweza kuchagua kinachotokea ukifunga kifuniko katika Mipangilio, chini ya Nguvu.
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = Shikilia popote ili kukuza
+ring-lid-reason = Chagua kinachotokea kifuniko kinapofungwa kwenye Mipangilio, chini ya Nguvu.
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = Kikuza
@@ -120,17 +117,14 @@ ring-magnify-name = Kikuza
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = Acha kukuza
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-# SAFETY: needs a human review before it ships
-ring-mic-off-tip = Zima maikrofoni kwa programu zote
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = Nyamazisha
 
-# Tip of the switch in the ring that turns the microphone back on.
-# SAFETY: needs a human review before it ships
-ring-mic-on-tip = Washa maikrofoni
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = Rudisha sauti
 
 # Line in the ring when something other than the person pressed the microphone switch on.
-# SAFETY: needs a human review before it ships
-ring-mic-own-press = Ni wewe tu unayeweza kuwasha maikrofoni tena.
+ring-mic-own-press = Washa maikrofoni tena kwa kipanya au kibodi ya kompyuta yenyewe.
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle haikuweza kubadilisha swichi ya maikrofoni: { $why }
@@ -145,7 +139,7 @@ ring-goes-other-program = Imetumwa na programu nyingine
 ring-goes-not-started = Haikuweza kuanzishwa
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = Imenakiliwa kwa msaidizi wako
+ring-notes-copied = Imenakiliwa kwa msaidizi
 
 # Screen reader name of a notification circle.
 ring-notes-name = Arifa
@@ -157,10 +151,10 @@ ring-notes-moving = Arifa inasogezwa. Achilia ili kuiweka, au bonyeza Escape ili
 ring-notes-moved = Imesogezwa
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = Imerudishwa
+ring-notes-put-back = Uhamishaji umeghairiwa
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = Ibandike ili kuisogeza
+ring-notes-pin-to-move = Bandika ili kusogeza
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -170,7 +164,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = Hadi uifunge
+ring-notify-until-closed = Hadi ifungwe
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = Jana { $clock }
@@ -188,27 +182,23 @@ ring-notify-top-left = Juu kushoto
 ring-notify-top-right = Juu kulia
 
 # Title of the notice when a plugin that asks for permissions has been given none.
-# SAFETY: needs a human review before it ships
-ring-plugin-needs = { $name } inahitaji ruhusa yako
+ring-plugin-needs = { $name } inahitaji ruhusa
 
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
-# SAFETY: needs a human review before it ships
 ring-plugin-cannot-work =
     { $asks ->
-        [one] Haiwezi kufanya kazi bado. Hujaruhusu ruhusa moja inayoomba.
-       *[other] Haiwezi kufanya kazi bado. Hujaruhusu hata moja kati ya ruhusa { $asks } inazoomba.
+        [one] Haiwezi kufanya kazi bado. Ruhusa yake moja haijaruhusiwa.
+       *[other] Haiwezi kufanya kazi bado. Hakuna hata moja kati ya ruhusa { $asks } iliyoruhusiwa.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = Imenakiliwa. { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = Imefikia mtandao
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = Ina faili zako wazi
+ring-outside-files = Ina faili wazi
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -220,3 +210,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = Picha ilikuwa na ukubwa usio sahihi.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = Kuwasha upya kunahitajika
+
+# Line under that heading.
+ring-restart-line = Masasisho yamesakinishwa kiotomatiki. Kuwasha upya kutayakamilisha.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = Sasisho muhimu
+
+# Line under the critical heading.
+ring-restart-critical-line = Masasisho yamesakinishwa kiotomatiki. Washa upya haraka iwezekanavyo.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = Sawa
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = Uwashaji ujao utaomba nenosiri la diski.
+ring-clicker-on = Msaidizi wa kubofya umewashwa
+ring-act-switch-off = Zima
+ring-act-keep = Acha

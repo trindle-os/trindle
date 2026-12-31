@@ -1,4 +1,4 @@
-//! Speaking to the ring: listening to the microphone and doing what was heard.
+//! Speaking to the ring.
 
 use std::rc::Rc;
 use std::time::{Duration, Instant};
@@ -111,12 +111,10 @@ impl Face {
     fn heard_updates(&mut self) {
         self.updates.notice();
         if let Some(other) = self.updates.other() {
-
             self.ctx.face(move |f| f.say(other.sentence(), ANSWER_SECONDS));
         } else {
             let ctx = self.ctx.clone();
-
-            updates::waiting(None, crate::common::update_checks::may_ask_network(true, false), move |w, _| {
+            updates::waiting(None, crate::common::update_checks::may_ask_network(true, false), true, move |w, _| {
                 let words = w.spoken();
                 ctx.face(move |f| f.say(&words, ANSWER_SECONDS));
             });
@@ -153,10 +151,10 @@ fn heard_of_the_computer(ctx: &Rc<Ctx>, action: commands::Action, words: &mut St
         }
         A::KeepAwake(on) => crate::session::idle::set_keep_awake(on),
         A::Radio("wifi", on) => ask(ctx, &["nmcli", "radio", "wifi", if on { "on" } else { "off" }]),
-        A::Radio(_, on) => ask(ctx, &["bluetoothctl", "power", if on { "on" } else { "off" }]),
+        A::Radio(_, on) => ask(ctx, &crate::common::run::bluetooth_power(on).each_ref().map(String::as_str)),
         A::Brightness(way) => {
             if crate::session::brightness::backlight().is_none() {
-                *words = t!("ring-brightness-fixed").into();
+                *words = crate::common::t_ring_or_bar!(t!("ring-brightness-fixed"), t!("ring-brightness-fixed-bar")).into();
             } else if !spawn(&["trindle-brightness", way]) {
                 *words = t!("ring-could-not-open").into();
             }
@@ -168,7 +166,6 @@ fn heard_of_the_computer(ctx: &Rc<Ctx>, action: commands::Action, words: &mut St
                 tray::keyboard();
             }
         }
-
         _ => {}
     }
 }

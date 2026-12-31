@@ -1,17 +1,10 @@
-//! Whether the person has allowed a plugin "summon": its made-up keys and
-//! clicks may bring the ring out over a full-screen window, as their own
-//! do. The compositor asks here each time
-//! such a key or click runs the ring's command, so taking the permission
-//! away takes effect at the next key, with nothing to restart.
+//! Whether the person has allowed a plugin "summon".
 
 use std::path::Path;
 
 pub const WORD: &str = "summon";
-
 const CONTROL: &str = "control";
-
 const RECORD: &str = "allowed";
-
 const MOST: u64 = 4096;
 
 pub fn good(id: &str) -> bool {
@@ -60,21 +53,16 @@ mod tests {
         };
         record("org.example.steer", "network\ncontrol\nsummon\n");
         assert!(allowed_in(&dir, "org.example.steer"));
-
         assert!(!allowed_in(&dir, "org.example.none"));
         record("org.example.empty", "");
         record("org.example.control", "control\n");
         assert!(!allowed_in(&dir, "org.example.empty") && !allowed_in(&dir, "org.example.control"));
-
         record("org.example.alone", "summon\n");
         assert!(!allowed_in(&dir, "org.example.alone"));
-
         record("org.example.near", "control\nsummons\nnot summon\n");
         assert!(!allowed_in(&dir, "org.example.near"));
-
         record("org.example.steer", "network\ncontrol\n");
         assert!(!allowed_in(&dir, "org.example.steer"));
-
         record("org.example.steer", "control\nsummon\n");
         for odd in ["", ".", "..", "../org.example.steer", "org.example.steer/", "-x", "a/b"] {
             assert!(!allowed_in(&dir, odd), "{odd:?}");

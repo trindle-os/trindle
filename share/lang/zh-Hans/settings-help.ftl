@@ -23,13 +23,10 @@ settings-help-area-access = 看与听
 settings-help-area-devices = 网络、声音与设备
 
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = 保障安全
+settings-help-area-safe = 安全
 
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = 这台电脑
-
-# The sentence at the top of Help before anything is typed.
-settings-help-start = 初次使用 Trindle？请先看“欢迎”，或输入你要找的内容。
+settings-help-area-computer = 电脑
 
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = 没有与“{ $typed }”相符的内容。请换一个更短的词。
@@ -62,10 +59,12 @@ settings-help-search = 搜索帮助
 settings-help-back = 返回“{ $title }”
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = 在单独窗口中打开帮助
+settings-help-program = 帮助窗口
 
 # The hint on that row's button.
 settings-help-program-open = 打开帮助
 
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = 无法打开帮助。
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

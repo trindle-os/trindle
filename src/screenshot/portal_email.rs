@@ -1,5 +1,4 @@
-//! The Email portal: a new email in the person's own mail program, with the
-//! addresses, subject, words and files the program asked for filled in.
+//! The Email portal.
 
 use std::collections::HashMap;
 use std::os::fd::{AsFd, OwnedFd};
@@ -36,9 +35,7 @@ const MAX_ADDRESSES: usize = 50;
 const MAX_ADDRESS: usize = 254;
 const MAX_SUBJECT: usize = 200;
 const MAX_BODY: usize = 20_000;
-
 const KEEP: Duration = Duration::from_secs(2 * 60 * 60);
-
 const STAGE: &str = "trindle-mail";
 
 #[derive(Debug, PartialEq, Clone, Copy)]
@@ -77,7 +74,6 @@ struct Mail {
     bcc: Vec<String>,
     subject: String,
     body: String,
-
     files: Vec<String>,
 }
 
@@ -97,9 +93,7 @@ fn body_ok(s: &str) -> bool {
 }
 
 impl Mail {
-
     fn from(options: &Options) -> Result<Mail, Why> {
-
         let list = |key: &str| -> Result<Vec<String>, Why> {
             match options.get(key) {
                 None => Ok(Vec::new()),
@@ -152,7 +146,6 @@ impl Mail {
     }
 
     fn compose(&self) -> String {
-
         let quoted = |s: &str| format!("'{}'", s.replace('\'', "\u{2019}"));
         let mut parts = Vec::new();
         for (key, all) in [("to", &self.to), ("cc", &self.cc), ("bcc", &self.bcc), ("attachment", &self.files)] {
@@ -325,7 +318,7 @@ fn start(mail: &Mail, token: Option<String>) -> Result<(), Why> {
 fn tell(kit: &Kit, why: Why) {
     let hold = kit.events.hold();
     kit.bus.call("org.freedesktop.Notifications", "/org/freedesktop/Notifications", "org.freedesktop.Notifications")
-        .method("Notify", &("Trindle", 0u32, "mail-send-symbolic", t!("screenshot-mail-failed"), why.words(), Vec::<String>::new(),
+        .method("Notify", &("Trindle", 0u32, crate::common::icons::SEND_ICON, t!("screenshot-mail-failed"), why.words(), Vec::<String>::new(),
                             HashMap::<&str, Value>::new(), -1i32),
                 false, Some(Duration::from_secs(2)), &kit.events, move |_| drop(hold));
 }
@@ -597,9 +590,9 @@ mod tests {
         let folder = folder.expect("folder");
         assert_eq!(mail.files.len(), 1);
         assert!(folder.is_dir());
-        sweep(&root, SystemTime::now());
+        sweep(&root, crate::common::test_clock::wall());
         assert!(folder.is_dir(), "a new copy stays for the mail program");
-        sweep(&root, SystemTime::now() + KEEP + Duration::from_secs(5));
+        sweep(&root, crate::common::test_clock::wall() + KEEP + Duration::from_secs(3600));
         assert!(!folder.exists(), "an old copy is removed");
 
         let refused = handle(&options(), Some(&root), &|_| Err(Why::NoApp));

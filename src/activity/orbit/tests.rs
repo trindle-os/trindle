@@ -9,12 +9,9 @@ use super::motion::{GAP, REST, settle, thread_at};
 fn the_rim_names_the_thread_under_the_pointer() {
     let g = room(400.0, 400.0);
     let on_rim = g.rim + BAR_FULL / 2.0;
-
     assert_eq!(thread_at(&g, g.cx + 1.0, g.cy - on_rim, 8), Some(0));
     assert_eq!(thread_at(&g, g.cx - 1.0, g.cy - on_rim, 8), Some(7));
-
     assert_eq!(thread_at(&g, g.cx + on_rim, g.cy + 1.0, 4), Some(1));
-
     assert_eq!(thread_at(&g, g.cx, g.cy, 8), None);
     assert_eq!(thread_at(&g, g.cx, g.cy - on_rim - 60.0, 8), None);
     assert_eq!(thread_at(&g, g.cx + 1.0, g.cy - on_rim, 0), None);
@@ -32,7 +29,6 @@ fn overlap(items: &[(f64, f64, f64)]) -> f64 {
 
 #[test]
 fn bubbles_settle_apart_and_inside_the_room() {
-
     let mut items: Vec<(f64, f64, f64)> = (0..14).map(|i| {
         let r = [0.35, 0.22, 0.18, 0.12, 0.1][i.min(4)];
         let a = i as f64 * 2.4;

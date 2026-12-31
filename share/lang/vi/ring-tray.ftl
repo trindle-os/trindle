@@ -13,7 +13,7 @@ ring-updates-none = Mọi thứ đều đã mới nhất
 # Answer to a spoken question about updates when the updates button installs them all; "it" for one, "them" for more.
 ring-updates-spoken-all =
     { $n ->
-       *[other] Có { $n } bản cập nhật đang chờ. Hãy dùng nút cập nhật cạnh Ứng dụng để cài chúng.
+       *[other] Có { $n } bản cập nhật đang chờ.
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -23,7 +23,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = Có { $n } bản cập nhật đang chờ. Hãy dùng nút cập nhật cạnh Ứng dụng để cài { $put } bản trong số đó. { $look }.
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -38,9 +37,9 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
-       *[other] Cài { $n } bản cập nhật
+       *[other] Xem { $n } bản cập nhật
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -50,9 +49,9 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
-       *[other] Cài { $put } bản cập nhật; { $look }
+ring-updates-see-and-look =
+    { $n ->
+       *[other] Xem { $n } bản cập nhật; { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -117,23 +116,21 @@ ring-tray-bt-on = Bluetooth đang bật
 ring-tray-icon = Biểu tượng khay
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = Tất cả biểu tượng khay
+ring-tray-all = Thêm
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = Không có biểu tượng khay
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = Hiện trong vòng
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = Bỏ khỏi vòng
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = Vòng đã có bốn biểu tượng. Hãy bỏ bớt một cái trước.
-
-
+ring-tray-full = Đã đạt tối đa bốn biểu tượng khay.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = Đã đạt số biểu tượng khay tối đa.
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = Việc kiểm tra đang tắt
+ring-updates-off = Đã tắt kiểm tra cập nhật
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = Khởi động lại để cài đặt xong
+ring-updates-restart = Khởi động lại để hoàn tất
+

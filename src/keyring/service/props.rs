@@ -7,7 +7,6 @@ use crate::toolkit::bus::Props;
 use super::{COLLECTION, ITEM, Keyring, PORTAL, SERVICE, Target, collection_path, item_path, op, props};
 
 impl Keyring {
-
     pub(super) fn props_for(&self, path: &str, iface: &str) -> Props {
         let locked = self.locked();
         let pairs = match (self.target(path), iface) {

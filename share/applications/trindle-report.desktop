@@ -1,7 +1,7 @@
 [Desktop Entry]
 NoDisplay=true
 Name=Report a problem
-Comment=Write down what went wrong and keep a report to send
+Comment=Describe a problem and keep a report to send
 Exec=trindle-report
 Icon=trindle-report
 Terminal=false

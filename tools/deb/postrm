@@ -1,6 +1,8 @@
 #!/bin/sh
-# After the package's own copies are gone: give Debian's identity files back to base-files (taking the divert off earlier would delete them with ours).
+# After the package's own copies are gone.
 set -e
+
+dpkg-maintscript-helper rm_conffile /etc/initramfs-tools/scripts/local-top/trindle-chip-close 1:0.9.5~build97~ trindle -- "$@"
 
 if [ "$1" = remove ]; then
     for f in /usr/lib/os-release /etc/issue /etc/issue.net; do
@@ -8,13 +10,12 @@ if [ "$1" = remove ]; then
     done
 fi
 
-# What Trindle kept for itself goes on purge; the boot menu is then made again
-# without Trindle's look (on remove its theme is gone, so it is made again too).
 if [ "$1" = purge ]; then
     rm -rf /var/lib/trindle /etc/trindle
+    rm -f /etc/apt/sources.list.d/trindle-contrib.sources
 fi
 case "$1" in
-    remove|purge) [ -x /usr/sbin/update-grub ] && [ -d /boot/grub ] && { update-grub >/dev/null 2>&1 || echo "trindle: update-grub failed; run it again before restarting" >&2; } ;;
+    remove|purge) [ -x /usr/sbin/update-grub ] && [ -d /boot/grub ] && { rm -f /boot/grub/trindle-snapshots.cfg; flock -w 900 /run/trindle-grub.lock update-grub >/dev/null 2>&1 || echo "trindle: update-grub failed; run it again before restarting" >&2; } ;;
 esac
 
 exit 0

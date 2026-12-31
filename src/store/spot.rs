@@ -1,26 +1,18 @@
 //! Bringing the page to the card of Updates that was asked for, and lighting its edge.
 
-use std::cell::Cell;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use crate::toolkit::event::Flow;
-use crate::toolkit::motion::{tween, Ease};
+use crate::toolkit::motion;
 use crate::toolkit::ui::Shown;
 use super::{Do, Store, View};
 
 pub(super) const SPOT: &str = "firmware";
 pub(super) const SPOT_PLUGINS: &str = "plugins";
-
 const SPOT_LIT: Duration = Duration::from_millis(2500);
-const SPOT_EASE_MS: u64 = 700;
-
 const SPOT_KEPT: Duration = Duration::from_secs(5);
 
-const SPOT_STEP: f32 = 0.2;
-
 impl Store {
-
     fn spot_wanted(&self) -> Option<bool> {
         if self.view != View::Updates || self.detail.is_some() || (self.spot_target() == SPOT && self.firmware.is_empty()) {
             return None;
@@ -29,6 +21,17 @@ impl Store {
             return Some(true);
         }
         self.spot.kept.filter(|t| *t > Instant::now()).map(|_| false)
+    }
+
+    pub(super) fn plugin_spot(&self) -> Option<String> {
+        let id = self.spot.plugin.as_deref()?;
+        (self.view == View::Plugins && self.detail.is_none() && super::plugin_page::has(&self.plugins, id)).then(|| format!("plugin:{id}"))
+    }
+
+    pub(super) fn plugin_lit(&mut self) {
+        if let Some(id) = self.spot.plugin.take() {
+            *self.plugins.glows.entry(id).or_insert(0) += 1;
+        }
     }
 
     fn spot_target(&self) -> &'static str {
@@ -45,41 +48,33 @@ impl Store {
         self.spot.kept = Some(Instant::now() + SPOT_KEPT);
         let (asks, back) = (self.asks.clone(), self.asks.clone());
         let lp = self.events.clone();
-        if !crate::common::graphics::moving() {
-            self.fade_in.lit = 1.0;
-            self.events.after(SPOT_LIT, move || { back.send(Do::Lit(0.0)); });
-            return;
-        }
-        tween(&self.events, SPOT_EASE_MS, Ease::Out, move |t| { asks.send(Do::Lit(t)); }, || {});
+        motion::fade(&self.events, move |t| { asks.send(Do::Lit(t)); }, || {});
         self.events.after(SPOT_LIT, move || {
-            tween(&lp, SPOT_EASE_MS, Ease::Out, move |t| { back.send(Do::Lit(1.0 - t)); }, || {});
+            motion::fade(&lp, move |t| { back.send(Do::Lit(1.0 - t)); }, || {});
         });
     }
 }
 
 pub(super) fn bring_into_view(shown: &Rc<Shown<Store>>) {
-    let Some(light) = shown.with(Store::spot_wanted) else { return };
-
-    let key = shown.with(Store::spot_target);
-    let Some((area, from, aim)) = shown.aim_at(key, 8.0) else { return };
+    let plugin = shown.with(Store::plugin_spot);
+    let (light, key) = match &plugin {
+        Some(key) => (true, key.clone()),
+        None => {
+            let Some(light) = shown.with(Store::spot_wanted) else { return };
+            (light, shown.with(Store::spot_target).to_string())
+        }
+    };
+    let Some((area, from, aim)) = shown.aim_at(&key, 8.0) else { return };
     if light {
-        shown.change(Store::spot_lit);
+        shown.change(if plugin.is_some() { Store::plugin_lit } else { Store::spot_lit });
     }
-    if !crate::common::graphics::moving() || (aim - from).abs() < 1.0 {
+    if (aim - from).abs() < 1.0 {
         shown.scroll_area(&area, aim);
         return;
     }
-    let (w, now) = (Rc::downgrade(shown), Cell::new(from));
+    let w = Rc::downgrade(shown);
     let events = shown.with(|s| s.events.clone());
-    events.every(Duration::from_millis(16), move || {
-        let Some(shown) = w.upgrade() else { return Flow::Stop };
-        let at = now.get();
-        if (aim - at).abs() < 1.0 {
-            shown.scroll_area(&area, aim);
-            return Flow::Stop;
-        }
-        now.set(at + (aim - at) * SPOT_STEP);
-        shown.scroll_area(&area, now.get());
-        Flow::Continue
-    });
+    motion::slide(&events, move |k| if let Some(shown) = w.upgrade() {
+        shown.scroll_area(&area, from + (aim - from) * k);
+    }, || {});
 }

@@ -1,4 +1,4 @@
-//! The word sheet of "Your own words": Trindle's English with a box for a translation, given a check value on export and read as hostile text on import.
+//! The word sheet of "Your own words".
 
 use std::fmt::Write as _;
 use std::collections::BTreeMap;
@@ -11,27 +11,22 @@ use crate::toolkit::t;
 
 pub const KIND: &str = "Trindle word sheet";
 pub const VERSION: &str = "1";
-
 pub const NOTES: [&str; 2] = [
     "# Change only the third column. Every other part of this sheet is locked.",
     "# A sheet changed anywhere else, or not made by Trindle, is rejected whole and nothing is installed.",
 ];
 const DOMAIN: &str = "trindle-word-sheet/1";
-
 pub const FILE_MOST: u64 = 8 << 20;
 const LINE_MOST: usize = 16 << 10;
-
 const WORDS_MOST: usize = 2000;
 const WORDS_TIMES: usize = 8;
 const WORDS_LEAST: usize = 120;
-
 const PART: &str = "zz-sheet-";
 const PART_MOST: usize = 400 << 10;
-
 const NOT_MORE: &[&str] = &["<", ">", "://", "../", "~/", "file:", "javascript:", "\\", "&#", "&lt", "&gt", "`", "$(", "${", "%n", "\u{1b}", "NUMBER("];
 
-pub const WAY_BACK: [&str; 8] = ["settings-region-title", "settings-words-heading", "settings-words-reset", "settings-words-reset-sub",
-                                 "settings-words-reset-own-sub", "settings-language-heading", "settings-language-pick", "settings-language-auto"];
+pub const WAY_BACK: [&str; 6] = ["settings-region-title", "settings-words-heading", "settings-words-reset", "settings-language-heading",
+                                 "settings-language-pick", "settings-language-auto"];
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
@@ -60,7 +55,6 @@ pub enum Why {
     Links(String),
     Placeholders(String),
     NotSheet,
-
     NotSaved,
     NameLength,
     NamePlain,
@@ -213,14 +207,12 @@ pub fn check_words(row: &Row, words: &str) -> Result<String, Why> {
         return Ok(String::new());
     }
     let key = &row.key;
-
     if words.chars().count() > WORDS_MOST.min((row.english.chars().count() * WORDS_TIMES).max(WORDS_LEAST)) {
         return Err(Why::Long(key.clone()));
     }
     if unfit(words, &['\n', '\u{200e}', '\u{200f}']) || words.contains('\u{fffd}') {
         return Err(Why::Characters(key.clone()));
     }
-
     let (theirs, english) = (words.replace("->", ""), row.english.replace("->", ""));
     for bad in NOT_MORE {
         if theirs.matches(bad).count() > english.matches(bad).count() {
@@ -296,7 +288,6 @@ pub fn import(bytes: &[u8], rows: &[Row]) -> Result<Sheet, Why> {
     let mut lines = all.into_iter();
     let tag = read_head(&mut lines, rows)?;
     let words = read_rows(&mut lines, rows)?;
-
     match (lines.next(), lines.next()) {
         (Some(""), None) | (None, _) => Ok(Sheet { lang: tag, words }),
         _ => Err(Why::Count),
@@ -381,7 +372,6 @@ pub fn as_ftl(words: &BTreeMap<String, String>) -> Vec<String> {
     let mut files = vec![String::new()];
     for (key, w) in words {
         let mut lines = w.lines();
-
         let first = lines.next().unwrap_or("");
         let mut one = if first.is_empty() { format!("{key} =\n") } else { format!("{key} = {first}\n") };
         for l in lines {

@@ -1,4 +1,4 @@
-//! Network: reading what NetworkManager knows (devices, Wi-Fi, saved and visible networks) and arranging it for the page.
+//! Network.
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -11,7 +11,6 @@ use zbus::Message;
 use zbus::zvariant::{OwnedObjectPath, Value};
 
 impl Network {
-
     pub(super) fn soon(&mut self, kit: &mut Kit) {
         self.wait += 1;
         let n = self.wait;
@@ -85,7 +84,6 @@ impl Network {
             self.next.wired.push(Wired { path: path.to_string(), name: get_str(&dev, "Interface"), state: get_u32(&dev, "State") });
             self.one_done();
         } else if kind == DEVICE_WIFI && self.enabled && !std::mem::replace(&mut self.next.wifi_read, true) {
-
             let first = self.wifi_device.replace(path.to_string()).is_none();
             if first {
                 self.scan(kit);
@@ -156,7 +154,6 @@ impl Network {
                 if me.round != round {
                     return;
                 }
-
                 type Groups = HashMap<String, Props>;
                 let groups = r.ok().and_then(|m| m.body().deserialize::<(Groups,)>().ok()).map(|(g,)| g).unwrap_or_default();
                 if let Some(wifi) = groups.get("802-11-wireless") {
@@ -208,8 +205,8 @@ impl Network {
             strength,
             secure: get_u32(&props, "Flags") & 1 != 0 || get_u32(&props, "WpaFlags") != 0 || get_u32(&props, "RsnFlags") != 0,
             enterprise: (get_u32(&props, "WpaFlags") | get_u32(&props, "RsnFlags")) & KEY_MGMT_802_1X != 0,
+            mgmt: super::join::key_mgmt(get_u32(&props, "WpaFlags"), get_u32(&props, "RsnFlags")),
         };
-
         let f = &mut self.next;
         let holding_active = f.aps.get(&name).is_some_and(|old| old.path == f.active_ap);
         if path == f.active_ap || (!holding_active && f.aps.get(&name).is_none_or(|old| ap.strength > old.strength)) {
@@ -245,7 +242,6 @@ const DEVICE_ETHERNET: u32 = 1;
 fn ssid_text(raw: &[u8]) -> String {
     match std::str::from_utf8(raw) {
         Ok(s) => s.to_string(),
-
         Err(_) => raw.iter().map(|&b| b as char).collect(),
     }
 }

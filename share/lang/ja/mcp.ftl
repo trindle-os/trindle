@@ -16,9 +16,9 @@ mcp-title-ask = アシスタントからの依頼
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Trindle に接続したアシスタントが、次のことをしようとしています:
 # Button that refuses the change the assistant asked for.
-mcp-no = いいえ
+mcp-no = 許可しない
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = はい、実行します
+mcp-yes = 許可
 
 ## What the question says, one line for each kind of change (src/mcp/tools.rs)
 
@@ -59,4 +59,4 @@ mcp-ask-app-setting = { $id } の { $file } で、{ $key } を { $from } から 
 # The same question when the setting is not in the file yet and is added.
 mcp-ask-app-setting-new = { $id } の { $file } に、{ $key } を { $to } として追加する。{ $id } が開いている場合は、先に閉じます
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = { $id } のキャッシュを消去する。{ $id } が開いている場合は先に閉じ、元に戻せるようキャッシュのコピーを残します
+mcp-ask-cache = { $id } のキャッシュを空にする。{ $id } が開いている場合は先に閉じ、元に戻せるようキャッシュのコピーを残します

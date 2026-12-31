@@ -1,15 +1,10 @@
-//! The clipboard shared between two computers, both ways, as a plugin
-//! allowed "control" does it: against a running trindle-compose only (the
-//! headless harness, never the real desktop), as secctx.rs's tests are.
-//! TRINDLE_SECCTX_TEST names the harness's runtime folder and
-//! WAYLAND_DISPLAY its socket.
+//! The clipboard shared between two computers, both ways, as a plugin allowed "control" does it.
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::os::fd::{AsFd, AsRawFd, OwnedFd};
 use std::path::PathBuf;
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
 
 use wayland_client::backend::ObjectId;
 use wayland_client::globals::{registry_queue_init, GlobalList, GlobalListContents};
@@ -55,41 +50,31 @@ use capture::trindle_input_capture_manager_v1::{Side, TrindleInputCaptureManager
 use capture::trindle_input_capture_v1::{self, TrindleInputCaptureV1};
 
 const TEXT: &str = "text/plain;charset=utf-8";
-
 const CTRL: u32 = 29;
 const C: u32 = 46;
 
 #[derive(Default)]
 struct Told {
-
     configured: bool,
     has_keyboard: bool,
-
     enters: usize,
     keys: Vec<(u32, bool)>,
     mods: u32,
     pointer_in: bool,
     ctrl_down: bool,
-
     copies_asked: (usize, u32),
     data_manager: Option<wl_data_device_manager::WlDataDeviceManager>,
     data_device: Option<wl_data_device::WlDataDevice>,
-
     copy_next: Option<Vec<u8>>,
     kinds: HashMap<ObjectId, Vec<String>>,
     offered: Option<wl_data_offer::WlDataOffer>,
-
     offers: usize,
-
     control_kinds: HashMap<ObjectId, Vec<String>>,
     control_offered: Option<ZwlrDataControlOfferV1>,
     control_offers: usize,
-
     serving: Vec<u8>,
     cancelled: usize,
-
     capture: Vec<String>,
-
     capture_keys: Vec<(u32, bool)>,
 }
 
@@ -130,7 +115,6 @@ struct Three {
     window: Program,
     boxed: Program,
     taker: Program,
-
     outer: Option<Program>,
 }
 
@@ -145,17 +129,20 @@ impl Three {
     }
 
     fn until(&mut self, what: &str, done: impl Fn(&Three) -> bool) {
-        let end = Instant::now() + Duration::from_secs(10);
-        while !done(self) {
-            assert!(Instant::now() < end, "never happened: {what}");
+        for _ in 0..10_000 {
+            if done(self) {
+                return;
+            }
             self.turn();
+            crate::common::test_clock::let_pass(1);
         }
+        assert!(done(self), "never happened: {what}");
     }
 
     fn settle(&mut self) {
-        let end = Instant::now() + Duration::from_millis(400);
-        while Instant::now() < end {
+        for _ in 0..400 {
             self.turn();
+            crate::common::test_clock::let_pass(1);
         }
     }
 
@@ -166,14 +153,14 @@ impl Three {
             let _ = std::fs::File::from(from).read_to_end(&mut data);
             let _ = tx.send(data);
         });
-        let end = Instant::now() + Duration::from_secs(10);
-        loop {
+        for _ in 0..10_000 {
             if let Ok(data) = rx.try_recv() {
                 return data;
             }
-            assert!(Instant::now() < end, "what was copied never came");
             self.turn();
+            crate::common::test_clock::let_pass(1);
         }
+        panic!("what was copied never came")
     }
 }
 
@@ -235,7 +222,6 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Told {
                 told.enters += 1;
             }
             wl_keyboard::Event::Leave { .. } => told.has_keyboard = false,
-
             wl_keyboard::Event::Modifiers { mods_depressed, .. } => {
                 told.ctrl_down = mods_depressed & 4 != 0;
                 told.mods = mods_depressed;
@@ -247,7 +233,6 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for Told {
                     return;
                 }
                 told.copies_asked = (told.copies_asked.0 + 1, serial);
-
                 let Some(data) = told.copy_next.take() else { return };
                 let source = told.data_manager.as_ref().unwrap().create_data_source(qh, ());
                 source.offer(TEXT.into());
@@ -389,7 +374,6 @@ fn copied_by_made_up_keys_reaches_the_box(three: &mut Three, keys: &ZwpVirtualKe
 }
 
 fn shown_window(three: &mut Three) -> crate::common::shm::Memory {
-
     let qh = three.window.queue.handle();
     let globals = &three.window.globals;
     let compositor: wl_compositor::WlCompositor = globals.bind(&qh, 1..=4, ()).unwrap();
@@ -422,13 +406,11 @@ fn a_clipboard_is_shared_both_ways_by_a_box_allowed_control() {
     let Ok(run) = std::env::var("TRINDLE_SECCTX_TEST") else { return };
     let run = PathBuf::from(run);
     let plain = run.join(std::env::var("WAYLAND_DISPLAY").unwrap());
-
     let (close_read, close_write) = secctx::close_pipe().unwrap();
     let socket = run.join("shared-clipboard-test");
     secctx::listen(&socket, "shared-clipboard-test", CONTROL, &close_read).unwrap();
 
     let mut three = Three { window: Program::at(&plain), boxed: Program::at(&socket), taker: Program::at(&plain), outer: None };
-
     assert!(three.boxed.has("zwlr_data_control_manager_v1") && three.boxed.has("zwp_virtual_keyboard_manager_v1"));
     assert!(!three.boxed.has("trindle_input_capture_manager_v1") && !three.boxed.has("ext_image_copy_capture_manager_v1"));
 
@@ -464,7 +446,6 @@ fn a_clipboard_is_shared_both_ways_by_a_box_allowed_control() {
     three.until("the box's own copy was taken", |t| t.boxed.told.control_offers > box_told);
     three.settle();
     assert_eq!(three.window.told.cancelled, 1, "the window's copy gave way to the box's");
-
     assert_eq!(three.window.told.offers, window_told, "a window without the keyboard was told of a copy");
 
     taken.release(0.5);
@@ -491,14 +472,12 @@ const SUPER: u32 = 125;
 const ESCAPE: u32 = 1;
 
 fn now_ms() -> u32 {
-    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
-    START.get_or_init(Instant::now).elapsed().as_millis() as u32 + 1000
+    static LAST: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(1000);
+    LAST.fetch_add(15, std::sync::atomic::Ordering::SeqCst) + 15
 }
 
 struct Hands {
-
     keys: ZwpVirtualKeyboardV1,
-
     mouse: ZwlrVirtualPointerV1,
 }
 
@@ -528,26 +507,28 @@ fn cross_by_push(three: &mut Three, hands: &Hands, left: bool) {
     let before = times(three, "activated");
     hands.place(500, 500);
     three.settle();
-    let end = Instant::now() + Duration::from_secs(10);
-    while times(three, "activated") == before {
-        assert!(Instant::now() < end, "a push against the armed side never crossed");
+    for _ in 0..700 {
+        if times(three, "activated") != before {
+            return;
+        }
         hands.mouse.motion(now_ms(), if left { -300.0 } else { 300.0 }, 0.0);
         hands.mouse.frame();
         three.turn();
-        std::thread::sleep(Duration::from_millis(15));
+        crate::common::test_clock::let_pass(15);
     }
+    assert!(times(three, "activated") != before, "a push against the armed side never crossed");
 }
 
 fn typed_reaches_window(three: &mut Three, hands: &Hands, key: u32) -> bool {
     let from = three.window.told.keys.len();
     hands.key(key, true);
     hands.key(key, false);
-    let end = Instant::now() + Duration::from_secs(2);
-    while Instant::now() < end {
+    for _ in 0..2000 {
         three.turn();
         if three.window.told.keys[from..] == [(key, true), (key, false)] {
             return true;
         }
+        crate::common::test_clock::let_pass(1);
     }
     println!("typed {key}, the window was sent {:?}", &three.window.told.keys[from..]);
     false
@@ -582,10 +563,8 @@ fn typing_works_after_the_pointer_comes_back() {
     let left = true;
     let plugin = typing_plugin(&mut three, left);
     let _memory = typing_window(&mut three);
-
     let ring = std::env::var_os("TRINDLE_RING").is_some();
     if ring {
-
         tap(&mut three, &hands, ESCAPE);
         tap(&mut three, &hands, ESCAPE);
     }
@@ -634,9 +613,9 @@ fn check(wrong: &mut Vec<String>, ok: bool, what: String) {
 fn tap(three: &mut Three, hands: &Hands, key: u32) {
     hands.key(key, true);
     hands.key(key, false);
-    let end = Instant::now() + Duration::from_millis(1200);
-    while Instant::now() < end {
+    for _ in 0..1200 {
         three.turn();
+        crate::common::test_clock::let_pass(1);
     }
 }
 
@@ -654,7 +633,6 @@ fn typing_hands(three: &Three) -> Hands {
 }
 
 fn typing_plugin(three: &mut Three, left: bool) -> Plugin {
-
     let qh = three.boxed.queue.handle();
     let seat: wl_seat::WlSeat = three.boxed.globals.bind(&qh, 1..=1, ()).unwrap();
     let made_up_keys = three.boxed.globals.bind::<ZwpVirtualKeyboardManagerV1, _, _>(&qh, 1..=1, ()).unwrap()
@@ -673,7 +651,6 @@ fn typing_plugin(three: &mut Three, left: bool) -> Plugin {
 }
 
 fn typing_window(three: &mut Three) -> crate::common::shm::Memory {
-
     let qh = three.window.queue.handle();
     let globals = &three.window.globals;
     let compositor: wl_compositor::WlCompositor = globals.bind(&qh, 1..=4, ()).unwrap();
@@ -699,7 +676,6 @@ fn typing_window(three: &mut Three) -> crate::common::shm::Memory {
 }
 
 fn find_the_window(three: &mut Three, hands: &Hands) -> (u32, u32) {
-
     let mut over = None;
     'found: for y in (100..1000).step_by(100) {
         for x in (100..1000).step_by(100) {
@@ -715,13 +691,11 @@ fn find_the_window(three: &mut Three, hands: &Hands) -> (u32, u32) {
 }
 
 fn round_with_the_ring(three: &mut Three, rig: &Typing, wrong: &mut Vec<String>, round: i32) {
-
     tap(three, &rig.hands, SUPER);
     check(wrong, !three.window.told.has_keyboard, format!("round {round}: the open ring has the keyboard"));
     tap(three, &rig.hands, ESCAPE);
     tap(three, &rig.hands, ESCAPE);
     check(wrong, typed_reaches_window(three, &rig.hands, A), format!("round {round}: typing after the ring was opened and closed"));
-
     tap(three, &rig.hands, SUPER);
     cross_by_push(three, &rig.hands, rig.left);
     typed_reaches_capture(three, &rig.hands, A);
@@ -734,13 +708,11 @@ fn round_with_the_ring(three: &mut Three, rig: &Typing, wrong: &mut Vec<String>,
 }
 
 fn round_across_and_back(three: &mut Three, rig: &Typing, wrong: &mut Vec<String>, round: i32) {
-
     let enters = three.window.told.enters;
     cross_by_push(three, &rig.hands, rig.left);
     three.until("the window lost the keyboard", |t| !t.window.told.has_keyboard);
     typed_reaches_capture(three, &rig.hands, A);
     if round == 2 {
-
         let told = three.boxed.told.control_offers;
         let source = rig.plugin.control.create_data_source(&three.boxed.queue.handle(), ());
         source.offer(TEXT.into());
@@ -773,7 +745,6 @@ fn round_key_held_across(three: &mut Three, rig: &Typing, wrong: &mut Vec<String
 }
 
 fn round_key_pressed_while_away(three: &mut Three, rig: &Typing, wrong: &mut Vec<String>, round: i32) {
-
     cross_by_push(three, &rig.hands, rig.left);
     rig.hands.key(A, true);
     three.until("the capture was handed the press", |t| t.boxed.told.capture_keys.last() == Some(&(A, true)));
@@ -787,10 +758,8 @@ fn round_key_pressed_while_away(three: &mut Three, rig: &Typing, wrong: &mut Vec
 }
 
 fn round_made_up_keys(three: &mut Three, rig: &Typing, wrong: &mut Vec<String>, round: i32) {
-
     rig.plugin.made_up_keys.key(now_ms(), SHIFT, 1);
     rig.plugin.made_up_keys.key(now_ms(), SHIFT, 0);
     three.settle();
     check(wrong, typed_reaches_window(three, &rig.hands, A), format!("round {round}: typing after the plugin's made-up keys"));
 }
-

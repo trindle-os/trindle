@@ -19,7 +19,6 @@ fn the_highlight_swatches_are_the_real_palette() {
     seen.sort();
     seen.dedup();
     assert_eq!(seen.len(), 19, "every swatch is different");
-
 }
 
 #[test]
@@ -60,7 +59,7 @@ fn shoot_unread_appearance() {
     let asks = events.post(|_: Do| {});
     let mut kit = Kit::new(events.clone(), asks, None, None);
     kit.current = "appearance".into();
-    let s = Settings { kit, pages: vec![Box::new(Appearance::default())], current: 0, search: String::new(), tall: h };
+    let s = Settings { kit, pages: vec![Box::new(Appearance::default())], current: 0, search: String::new(), wide: 1180.0, tall: h };
     let mut ui = Ui::new(s.view(), crate::toolkit::theme::Theme::new(false, "#fbc711"));
     let mut pix = tiny_skia::Pixmap::new(w as u32, h as u32).unwrap();
     ui.paint(&mut pix.as_mut(), 1.0);
@@ -75,32 +74,29 @@ fn the_themes_are_read_off_the_window_and_a_ring_turns_until_they_come() {
     use crate::toolkit::ui::{App as _, Ui};
     static READ_ELSEWHERE: AtomicBool = AtomicBool::new(false);
     static ASKING: std::sync::Mutex<Option<std::thread::ThreadId>> = std::sync::Mutex::new(None);
+    static STOPPED: std::sync::OnceLock<crate::common::test_clock::Gate> = std::sync::OnceLock::new();
     fn slow() -> themes::Seen {
-
-        std::thread::sleep(std::time::Duration::from_millis(1500));
         let here = std::thread::current().id();
-        READ_ELSEWHERE.store(ASKING.lock().unwrap().is_some_and(|asking| asking != here), Ordering::SeqCst);
+        let elsewhere = ASKING.lock().unwrap().is_some_and(|asking| asking != here);
+        if elsewhere {
+            STOPPED.get_or_init(Default::default).wait();
+        }
+        READ_ELSEWHERE.store(elsewhere, Ordering::SeqCst);
         themes::Seen { listed: themes::Listed { themes: vec![themes::from_sheet("", style::CSS)], said: vec![themes::list_slow()] }, ..themes::Seen::default() }
     }
     *ASKING.lock().unwrap() = Some(std::thread::current().id());
     let mut s = showing(Appearance { reader: Some(slow), accent: style::DEFAULT_ACCENT.into(), ..Appearance::default() }, 2400.0);
-    let began = std::time::Instant::now();
     s.with::<Appearance>(|page, kit| page.read_themes(kit));
-
-    assert!(began.elapsed() < std::time::Duration::from_millis(1200), "asking held the window up for {:?}", began.elapsed());
     let keys = |s: &crate::settings::Settings| {
         let mut ui = Ui::new(s.view(), Theme::new(false, style::DEFAULT_ACCENT));
         ui.lay_at(1180, 2400);
         ui.boxes().iter().map(|b| b.0.clone()).collect::<Vec<String>>()
     };
-
     let waiting = keys(&s);
     assert!(waiting.iter().any(|k| k == THEMES_WAIT), "the ring turns: {waiting:?}");
     assert!(!waiting.iter().any(|k| k.starts_with("theme-trouble:") || k.starts_with("theme-picture:")), "{waiting:?}");
-
-    while began.elapsed() < std::time::Duration::from_secs(20) && !READ_ELSEWHERE.load(Ordering::SeqCst) {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
+    STOPPED.get_or_init(Default::default).open();
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || READ_ELSEWHERE.load(Ordering::SeqCst));
     assert!(READ_ELSEWHERE.load(Ordering::SeqCst), "the themes were read on a thread that is not the window's");
     s.with::<Appearance>(|page, _| page.took(slow_answer()));
     let after = keys(&s);
@@ -132,7 +128,7 @@ fn showing(page: Appearance, tall: f32) -> crate::settings::Settings {
     let asks = events.post(|_: Do| {});
     let mut kit = Kit::new(events.clone(), asks, None, None);
     kit.current = "appearance".into();
-    crate::settings::Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), tall }
+    crate::settings::Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), wide: 1180.0, tall }
 }
 
 #[test]
@@ -164,7 +160,6 @@ fn every_themes_tile_offers_exactly_the_looks_it_has() {
                 for t in &all {
                     widths.push(one_themes_tile(&what, t, (chosen, saved), h, (&at, &is), &window));
                 }
-
                 assert!(widths.iter().all(|x| *x == widths[0]), "{what}: {widths:?}");
                 let pressed: Vec<String> = ui.pressables().into_iter().filter(|(id, _)| id.starts_with("theme-look:")).map(|(id, kind)| format!("{id} {kind}")).collect();
                 assert_eq!(pressed, ["theme-look:default:dark button", "theme-look:default:light button", "theme-look:snug:dark button",
@@ -179,7 +174,6 @@ type Boxes<'a> = (&'a dyn Fn(&str) -> Option<(Rect, Option<Rect>)>, &'a dyn Fn(f
 fn one_themes_tile(what: &str, t: &themes::Theme, (chosen, saved): (&themes::Theme, bool), h: u32, (at, is): Boxes, window: &crate::toolkit::theme::Theme) -> (f32, f32) {
     let (pic, _) = at(&picture_key(&t.id)).unwrap_or_else(|| panic!("{what}: {} has no picture", t.name));
     assert!(pic.w >= 96.0 && pic.h == SAMPLE.1, "{what}: {}'s picture, {pic:?}", t.name);
-
     let light = t.light(saved);
     let sample = crate::toolkit::theme::sample(&t.css, light, style::DEFAULT_ACCENT).theme;
     assert_eq!(sample.light, light, "{what}: {}", t.name);
@@ -196,7 +190,6 @@ fn one_themes_tile(what: &str, t: &themes::Theme, (chosen, saved): (&themes::The
         assert!(dark.y >= pic.y - 0.5 && lit.y + lit.h <= pic.y + pic.h + 0.5, "{what}: {}'s looks are beside its picture", t.name);
         assert!(dark.h >= 28.0 && dark.w >= 44.0 && lit.h >= 28.0, "{what}: {}'s looks can be pressed", t.name);
         wide = dark.x + dark.w - pic.x;
-
         for (l, b) in [(false, dark), (true, lit)] {
             if b.y + b.h > h as f32 {
                 continue;
@@ -229,7 +222,6 @@ fn a_theme_that_cannot_be_used_says_why_on_its_tile() {
         for t in all.iter().filter(|t| t.refused.is_none()) {
             assert!(at(&picture_key(&t.id)).is_some() && at(&refused_key(&t.id)).is_none(), "{w} wide: {}", t.name);
         }
-
         let mut pix = tiny_skia::Pixmap::new(w, h).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
         let red = window.danger_text;
@@ -241,11 +233,9 @@ fn a_theme_that_cannot_be_used_says_why_on_its_tile() {
             })
             .count();
         assert!(reds > 40, "{w} wide: {reds} red pixels in {said:?}");
-
         let pressed: Vec<String> = ui.pressables().into_iter().map(|(id, _)| id).filter(|id| id.contains("far-too-big")).collect();
         assert_eq!(pressed, ["twice:theme:far-too-big"], "{w} wide");
     }
-
     assert!(themes::too_big().contains(&format!("{} KB", crate::common::sheet::THEME_MOST / 1024)));
 }
 
@@ -262,11 +252,9 @@ fn a_theme_in_use_that_cannot_be_used_is_said_in_the_headline_and_in_red() {
         let troubles: Vec<_> = ui.boxes().iter().filter(|b| b.0.starts_with("theme-trouble:")).map(|b| b.1).collect();
         (troubles, ui)
     };
-
     let fine = Appearance { themes: all.clone(), ..Appearance::made_up() };
     assert!(!fine.top_words().contains("can't be used") && fine.troubles().is_empty());
     assert!(laid(fine).0.is_empty());
-
     let gone = Appearance { themes: all.clone(), theme: String::new(), unusable: Some(("Harbour".into(), themes::gone())), ..Appearance::made_up() };
     assert_eq!(gone.top_words(), "Trindle's own look is in use because the Harbour theme can't be used. Its file is no longer there.");
     assert_eq!(gone.troubles(), ["Trindle can't use the Harbour theme. Its file is no longer there."]);
@@ -285,15 +273,12 @@ fn a_theme_in_use_that_cannot_be_used_is_said_in_the_headline_and_in_red() {
         })
         .count();
     assert!(reds > 40, "{reds} red pixels in {said:?}");
-
     let big = Appearance { themes: all.clone(), theme: String::new(), unusable: Some(("Far too big".into(), themes::too_big())), ..Appearance::made_up() };
-    assert!(big.top_words().starts_with("Trindle's own look is in use because the Far too big theme can't be used. This file is too big"));
+    assert!(big.top_words().starts_with("Trindle's own look is in use because the Far too big theme can't be used. The file is too big"));
     assert!(big.troubles().is_empty());
-
     let more = Appearance { themes: all.clone(), said: vec![themes::not_all(), themes::own_too_big()], ..Appearance::made_up() };
     assert_eq!(more.troubles(), [themes::not_all(), themes::own_too_big()]);
     assert_eq!(laid(more).0.len(), 2);
-
     for said in [themes::list_slow(), themes::not_all(), themes::own_too_big(), themes::own_not_a_sheet(), themes::own_too_slow(), themes::own_no_target(), themes::own_hard_to_read()] {
         let one = Appearance { themes: all.clone(), said: vec![said], ..Appearance::made_up() };
         assert_eq!(one.troubles(), [said]);
@@ -322,7 +307,6 @@ fn a_search_for_dark_light_or_look_leads_to_the_theme_card() {
         let b = boxes.iter().find(|b| b.0 == look_key("", look)).map(|b| b.1).unwrap_or_else(|| panic!("no {}", look_name(look)));
         assert!(b.y > 0.0 && b.y + b.h <= 800.0, "{} is in sight before anything is scrolled: {b:?}", look_name(look));
     }
-
     let said = s.view().said();
     let at = |what: &str| said.iter().position(|w| w == what).unwrap_or_else(|| panic!("no {what}: {said:?}"));
     assert!(at("Theme") < at("button: Dark") && at("button: Dark") < at("button: Light") && at("button: Light") < at("Colour")
@@ -341,7 +325,6 @@ fn shoot_the_theme_card() {
     let name = std::env::var("TRINDLE_SHOT_NAME").unwrap_or_else(|_| "theme-card".into());
     let theme = std::env::var("TRINDLE_SHOT_THEME").unwrap_or_default();
     let mut all = the_themes_that_come();
-
     if let Ok(old) = std::env::var("TRINDLE_SHOT_OLD_NAME") {
         let css = include_str!("../../../../share/themes/snug.css").replace("\"Snug\"", &format!("\"{old}\""));
         all.retain(|t| t.id != "snug");
@@ -353,7 +336,7 @@ fn shoot_the_theme_card() {
     let mut kit = Kit::new(events.clone(), asks, None, None);
     kit.current = "appearance".into();
     kit.icon = "applications-graphics-symbolic";
-    let mut s = Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), tall: 0.0 };
+    let mut s = Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), wide: 1180.0, tall: 0.0 };
     std::fs::create_dir_all(&out).unwrap();
     for (w, h, tail) in [(1180u32, 800u32, ""), (700, 1100, "-narrow")] {
         s.tall = h as f32;
@@ -376,21 +359,18 @@ fn the_page_is_drawn_in_hostile_themes_and_the_way_back_stays_readable() {
     kit.current = "appearance".into();
     let mut page = Appearance { trial: Trial::at(14), trials: 1, ..Appearance::made_up() };
     let sheets = crate::toolkit::theme::hostile_sheets_for_tests(40);
-
     for (n, css) in sheets.iter().enumerate().take(6) {
         page.themes.push(themes::Theme { id: format!("hostile-{n}"), name: format!("Hostile {n}"), about: "\u{202e}x".repeat(60), author: "John Smith".into(),
                                          version: "1".into(), mine: true, css: css.clone(), only: crate::common::sheet::one_look(css), refused: None });
     }
-
     page.themes.push(themes::Theme { refused: Some(themes::too_big()), ..themes::from_sheet("too-big", "") });
-    let s = Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), tall: 900.0 };
+    let s = Settings { kit, pages: vec![Box::new(page)], current: 0, search: String::new(), wide: 1180.0, tall: 900.0 };
     let safe = safe();
     for (n, css) in sheets.iter().enumerate() {
         let look = sample(css, n % 2 == 1, ["#fbc711", "#000000", "#ffffff"][n % 3]).theme;
         let mut ui = Ui::new(s.view(), look);
         let mut pix = tiny_skia::Pixmap::new(1100, 900).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
-
         let is = |p: &tiny_skia::PremultipliedColorU8, c: Colour| {
             (p.red() as i32 - (c.r * 255.0) as i32).abs() <= 1 && (p.green() as i32 - (c.g * 255.0) as i32).abs() <= 1
                 && (p.blue() as i32 - (c.b * 255.0) as i32).abs() <= 1
@@ -474,5 +454,27 @@ fn a_themes_name_keeps_its_whole_width_in_every_language() {
                 }
             }
         });
+    }
+}
+
+#[test]
+fn a_theme_tiles_picture_is_drawn_from_the_themes_values_never_a_stored_picture() {
+    use crate::toolkit::ui::Ui;
+    let pixel = |panel: Colour| {
+        let mut sample = crate::toolkit::theme::sample("", false, "#2295f1");
+        sample.theme.panel = panel;
+        let mut pix = tiny_skia::Pixmap::new(SAMPLE.0 as u32, SAMPLE.1 as u32).unwrap();
+        let node = super::looks::theme_sample("Made up", "dark", sample).width(crate::toolkit::widget::Length::Fixed(SAMPLE.0)).height(crate::toolkit::widget::Length::Fixed(SAMPLE.1));
+        Ui::new(node, crate::toolkit::theme::Theme::new(false, "#2295f1")).paint(&mut pix.as_mut(), 1.0);
+        let p = pix.pixel(14, 12).unwrap();
+        (p.red(), p.green(), p.blue())
+    };
+    assert_eq!(pixel(Colour::rgb(1.0, 0.0, 0.0)), (255, 0, 0), "the card of the picture takes the theme's own card colour");
+    assert_eq!(pixel(Colour::rgb(0.0, 0.0, 1.0)), (0, 0, 255));
+    let code = crate::common::source::code(include_str!("looks.rs"));
+    let drawn = &code[code.find("fn theme_sample").unwrap()..];
+    let drawn = &drawn[..drawn.find("\n}\n").unwrap()];
+    for stored in ["Pixmap::decode", "include_bytes", "Image", "png", "svg", "read("] {
+        assert!(!drawn.contains(stored), "the picture is not a stored one: {stored}");
     }
 }

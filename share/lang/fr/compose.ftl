@@ -11,6 +11,9 @@ compose-capture-unknown-program = Un programme
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = L'anneau s'est arrêté. Appuyez sur Super pour le relancer.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = La barre s'est arrêtée. Appuyez sur Super pour la relancer.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = La capture d'écran s'est arrêtée et a été fermée.
@@ -25,7 +28,7 @@ compose-flow-not-locked = L'écran n'est pas verrouillé.
 compose-flow-no-pin = Aucun code PIN n'est défini.
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = Le temps accordé pour le code PIN est écoulé.
+compose-flow-late = Le code PIN a expiré.
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = Trop d'essais.
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
         [one] Code PIN incorrect. 1 essai restant.
        *[other] Code PIN incorrect. { $left } essais restants.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Pavé tactile activé
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Pavé tactile désactivé

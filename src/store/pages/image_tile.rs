@@ -1,4 +1,4 @@
-//! An AppImage as a tile on Discover, a kind and results: the Flatpaks' design, its line saying what it is; and how an AppImage stands on this computer.
+//! An AppImage as a tile on Discover, a kind and results.
 
 use std::path::{Path, PathBuf};
 
@@ -23,7 +23,7 @@ pub(crate) enum Standing {
 }
 
 pub(crate) fn key_of(f: &Found) -> String {
-    if f.repo.is_empty() { format!("site:{}", f.site) } else { format!("gh:{}", f.repo) }
+    if f.repo.is_empty() { format!("site:{}:{}", f.site, f.name) } else { format!("gh:{}", f.repo) }
 }
 
 pub(crate) fn installed_path(s: &Store, f: &Found) -> Option<PathBuf> {

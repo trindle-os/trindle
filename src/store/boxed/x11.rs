@@ -1,8 +1,11 @@
 //! A box's own Xwayland, held for as long as the box runs.
 
+use std::path::Path;
+
 use crate::toolkit::t;
 use std::process::{Command, Stdio};
 use crate::common::x11_rooms::{self, Answer};
+use super::run::code_of;
 
 pub(super) fn x11_socket(n: u32) -> String {
     format!("/tmp/.X11-unix/X{n}")
@@ -25,7 +28,6 @@ impl XHold {
                     let Ok(line) = line else { break };
                     let Some(now) = x11_rooms::Told::parse(&line) else { continue };
                     let mut was = told.lock().unwrap_or_else(|e| e.into_inner());
-
                     if *was != Some(x11_rooms::Told::Failed) {
                         *was = Some(now);
                     }
@@ -100,23 +102,37 @@ pub(super) fn unasked(name: &str, why: &str) -> (Option<u32>, Option<XHold>) {
 }
 
 pub(crate) fn tell(summary: &str, body: &str) {
-    let _ = Command::new("busctl").args(["--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+    let _ = Command::new(crate::common::system_programs::BUSCTL).args(["--user", "--", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
         "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "Apps", "0", "dialog-warning-symbolic", summary, body, "0", "0", "-1"])
         .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
 }
 
+pub(crate) fn tell_once_a_login(key: &str, summary: &str, body: &str) {
+    if std::env::var_os("XDG_RUNTIME_DIR").is_some_and(|d| first_notice(&Path::new(&d).join("trindle-told"), key)) {
+        tell(summary, body);
+    }
+}
+
+fn first_notice(at: &Path, key: &str) -> bool {
+    let name: String = key.chars().filter(|c| *c != '/').take(200).collect();
+    std::fs::create_dir_all(at).is_ok()
+        && std::fs::OpenOptions::new().write(true).create_new(true).open(at.join(format!("{name}.told"))).is_ok()
+}
+
 pub(super) fn run_own_x11(app: &str, command: &[String]) -> i32 {
-    use std::os::unix::process::{CommandExt, ExitStatusExt};
+    let opened = || flathub_opened(app, command);
+    super::opening::Opening::flathub(app).run(app, opened, |_| opened())
+}
+
+fn flathub_opened(app: &str, command: &[String]) -> i32 {
     let made = || {
         let mut c = Command::new(&command[0]);
         c.args(&command[1..]);
         c
     };
-    let permissions = crate::common::run::text(&["flatpak", "info", "--show-permissions", app]);
+    let permissions = crate::common::run::text(&[crate::common::system_programs::FLATPAK, "info", "--show-permissions", app]);
     if !crate::common::access::flatpak_uses_x11(&permissions) {
-        let e = made().exec();
-        eprintln!("trindle-boxed: could not start {}: {e}", command[0]);
-        return 1;
+        return code_of(made().spawn());
     }
     let mut tries = 0;
     loop {
@@ -127,18 +143,8 @@ pub(super) fn run_own_x11(app: &str, command: &[String]) -> i32 {
             Some(n) => c.env("DISPLAY", format!(":{n}")),
             None => c.env_remove("DISPLAY"),
         };
-        let Some(held) = held else {
-            let e = c.exec();
-            eprintln!("trindle-boxed: could not start {}: {e}", command[0]);
-            return 1;
-        };
-        let code = match c.spawn().and_then(|mut child| child.wait()) {
-            Ok(s) => s.code().unwrap_or_else(|| 128 + s.signal().unwrap_or(0)),
-            Err(e) => {
-                eprintln!("trindle-boxed: could not start {}: {e}", command[0]);
-                1
-            }
-        };
+        let code = code_of(c.spawn());
+        let Some(held) = held else { return code };
         let next = x_next(held.told(code), tries);
         drop(held);
         match next {
@@ -149,5 +155,20 @@ pub(super) fn run_own_x11(app: &str, command: &[String]) -> i32 {
                 return code;
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::first_notice;
+
+    #[test]
+    fn an_app_started_over_and_over_is_told_of_once() {
+        let d = crate::common::files::private_temp("trindle-notice-test").unwrap();
+        let at = d.join("not-opened");
+        assert!(first_notice(&at, "org.example.One") && first_notice(&at, "../two"));
+        assert!(!first_notice(&at, "org.example.One") && !first_notice(&at, "../two"));
+        assert_eq!(std::fs::read_dir(&d).unwrap().count(), 1, "nothing beside its folder");
+        std::fs::remove_dir_all(d).unwrap();
     }
 }

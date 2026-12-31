@@ -1,5 +1,4 @@
-//! Voice command parsing: pure text in, one Action out. Matching is loose,
-//! since transcriptions vary ("Thunder bird").
+//! Voice command parsing.
 
 use crate::toolkit::t;
 
@@ -37,7 +36,6 @@ const INSTALL: &[&str] = &["install", "get", "download", "find in apps", "search
 const PANELS: &[(&str, &[&str])] = &[
     ("ring", &["favourites", "favorites", "ring"]),
     ("display", &["display", "screen", "monitor", "resolution", "brightness"]),
-
     ("sounds", &["sounds", "sound effects", "chime"]),
     ("audio", &["sound", "audio", "speakers", "microphone", "headphones"]),
     ("network", &["network", "wifi", "wi-fi", "wireless", "internet", "ethernet"]),
@@ -48,7 +46,6 @@ const PANELS: &[(&str, &[&str])] = &[
     ("power", &["power", "battery", "suspend settings"]),
     ("default-apps", &["default apps", "default applications"]),
     ("printers", &["printer", "printers", "printing"]),
-
     ("disks", &["drive", "drives", "disk", "disks", "usb"]),
     ("region", &["language", "region"]),
     ("datetime", &["date", "time zone", "timezone", "clock"]),
@@ -129,7 +126,6 @@ fn best_app(words: &str, apps: &[Named]) -> Option<usize> {
     if target.is_empty() {
         return None;
     }
-
     if FILE_MANAGER.contains(&target.as_str()) {
         let folders = crate::common::apps::own_key("files");
         if let Some(i) = apps.iter().position(|a| folders.is_some_and(|o| o.knows(a.id))) {
@@ -213,7 +209,7 @@ fn ring_tool(text: &str) -> Option<(Action, String)> {
 pub fn interpret(heard: &str, apps: &[Named]) -> (Action, String) {
     let text = clean(heard);
     if text.is_empty() {
-        return (Action::Nothing, t!("voice-nothing-heard").into());
+        return (Action::Nothing, crate::common::t_ring_or_bar!(t!("voice-nothing-heard"), t!("voice-nothing-heard-bar")).into());
     }
     if let Some(done) = ring_tool(&text).or_else(|| computer_words(&text)) {
         return done;
@@ -293,7 +289,6 @@ fn settings_words(text: &str) -> Option<(Action, String)> {
     if has(text, "settings") || has(text, "setting") {
         for (panel, keys) in PANELS {
             if keys.iter().any(|k| text.contains(k)) {
-
                 return Some(say(Action::Settings(Some(panel)), if *panel == "disks" { t!("voice-drives") } else { t!("voice-settings") }));
             }
         }
@@ -346,7 +341,6 @@ mod tests {
         assert_eq!(act("Can you start the calculator please"), Action::Open(5));
         assert_eq!(act("Thunder bird"), Action::Open(3));
         assert_eq!(act("open libre office writer"), Action::Open(4));
-
         assert_eq!(act("open folders"), Action::Open(1));
         assert_eq!(act("open files"), Action::Open(1));
         assert_eq!(act("files"), Action::Open(1));
@@ -383,7 +377,6 @@ mod tests {
         assert_eq!(act("open activities"), Action::Tool("activity"));
         assert_eq!(act("show the keyboard"), Action::Keyboard);
         assert_eq!(act("any updates"), Action::Updates);
-
         assert_eq!(act("bluetooth settings"), Action::Settings(Some("bluetooth")));
         assert_eq!(act("keyboard settings"), Action::Settings(Some("keyboard")));
         assert!(matches!(act("turn off the computer"), Action::Confirm(_)));

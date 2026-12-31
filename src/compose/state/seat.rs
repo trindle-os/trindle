@@ -1,8 +1,9 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The seat: cursor, tablets, text input, shortcut inhibiting and pointer constraints.
 
 use super::{remember_num_lock, Compose, Backend};
 
-use tracing::warn;
+use tracing::{info, warn};
 
 use smithay::{
     backend::input::TabletToolDescriptor, delegate_cursor_shape, delegate_input_method_manager,
@@ -49,16 +50,15 @@ impl<BackendData: Backend> SeatHandler for Compose<BackendData> {
         let wl_surface = target.and_then(WaylandFocus::wl_surface);
 
         let focus = wl_surface.as_ref().and_then(|s| dh.get_client(s.id()).ok());
+        info!(target: CLIPBOARD_LOG, program = ?focus.as_ref().map(|c| c.id()), "the keyboard and the clipboard go to a program");
         set_data_device_focus(dh, seat, focus.clone());
         set_primary_focus(dh, seat, focus);
-
         self.handle.insert_idle(|state| {
             let keys = state.seat.get_keyboard().and_then(|k| k.current_focus()).and_then(|f| f.wl_surface().map(|s| s.into_owned()));
             state.pointer_hold_follows_keyboard(keys.as_ref());
         });
     }
     fn cursor_image(&mut self, _seat: &Seat<Self>, image: CursorImageStatus) {
-
         if self.capture.is_active() {
             return;
         }
@@ -67,7 +67,6 @@ impl<BackendData: Backend> SeatHandler for Compose<BackendData> {
 
     fn led_state_changed(&mut self, _seat: &Seat<Self>, led_state: LedState) {
         self.backend_data.update_led_state(led_state);
-
         if let Some(on) = led_state.num {
             remember_num_lock(on);
         }
@@ -78,22 +77,23 @@ impl<BackendData: Backend> SeatHandler for Compose<BackendData> {
 }
 delegate_seat!(@<BackendData: Backend + 'static> Compose<BackendData>);
 
-impl<BackendData: Backend + 'static> Compose<BackendData> {
+pub(crate) const CLIPBOARD_LOG: &str = "trindle_compose::clipboard";
 
+impl<BackendData: Backend + 'static> Compose<BackendData> {
     pub fn give_keyboard(&mut self, target: Option<KeyboardFocusTarget>, serial: smithay::utils::Serial) {
         let Some(keyboard) = self.seat.get_keyboard() else { return };
         let to_nothing = target.is_none();
         keyboard.set_focus(self, target, serial);
         if to_nothing {
             let seat = self.seat.clone();
-            self.focus_changed(&seat, None);
+            let now = keyboard.current_focus();
+            self.focus_changed(&seat, now.as_ref());
         }
     }
 }
 
 impl<BackendData: Backend> TabletSeatHandler for Compose<BackendData> {
     fn tablet_tool_image(&mut self, _tool: &TabletToolDescriptor, image: CursorImageStatus) {
-
         if self.capture.is_active() {
             return;
         }
@@ -101,7 +101,6 @@ impl<BackendData: Backend> TabletSeatHandler for Compose<BackendData> {
     }
 }
 delegate_tablet_manager!(@<BackendData: Backend + 'static> Compose<BackendData>);
-
 delegate_cursor_shape!(@<BackendData: Backend + 'static> Compose<BackendData>);
 
 delegate_text_input_manager!(@<BackendData: Backend + 'static> Compose<BackendData>);
@@ -137,7 +136,6 @@ impl<BackendData: Backend> KeyboardShortcutsInhibitHandler for Compose<BackendDa
     }
 
     fn new_inhibitor(&mut self, inhibitor: KeyboardShortcutsInhibitor) {
-
         if !inhibitor.wl_surface().client().is_some_and(|c| crate::virtual_input::from_box(&c)) {
             inhibitor.activate();
         }
@@ -152,7 +150,6 @@ delegate_relative_pointer!(@<BackendData: Backend + 'static> Compose<BackendData
 
 impl<BackendData: Backend> PointerConstraintsHandler for Compose<BackendData> {
     fn new_constraint(&mut self, surface: &WlSurface, pointer: &PointerHandle<Self>) {
-
         let Some(current_focus) = pointer.current_focus() else {
             return;
         };
@@ -174,7 +171,6 @@ impl<BackendData: Backend> PointerConstraintsHandler for Compose<BackendData> {
         if with_pointer_constraint(surface, pointer, |constraint| {
             constraint.is_some_and(|c| c.is_active())
         }) {
-
             let Some((under, origin)) = self.surface_under(pointer.current_location()) else { return };
             if under.wl_surface().as_deref() == Some(surface) {
                 pointer.set_location(origin + location);
@@ -192,7 +188,6 @@ fn root_of(surface: &WlSurface) -> WlSurface {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub(crate) fn may_hold_pointer(&self, surface: &WlSurface) -> bool {
         self.seat
             .get_keyboard()
@@ -218,11 +213,9 @@ impl<BackendData: Backend> Compose<BackendData> {
         if ours {
             return;
         }
-
         let keys_root = keys.map(root_of);
         let others: Vec<WlSurface> = self.space.elements().filter_map(|w| w.wl_surface().map(|s| s.into_owned()))
             .filter(|s| Some(root_of(s)) != keys_root).collect();
-
         let mut surfaces = Vec::new();
         for root in others {
             smithay::wayland::compositor::with_surface_tree_downward(&root, (), |_, _, _| smithay::wayland::compositor::TraversalAction::DoChildren(()),

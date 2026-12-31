@@ -1,7 +1,9 @@
 //! The label on pointing for a window with no room for one.
 
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::rc::Rc;
+
+use crate::ring::fading::{Fader, Held};
 
 use crate::toolkit::theme;
 use crate::toolkit::ui::{label_layout, label_pill, App, Outside, Shown};
@@ -14,11 +16,8 @@ pub const NAME: &str = "trindle-label";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Beside {
-
     pub right: bool,
-
     pub across: i32,
-
     pub middle: i32,
 }
 
@@ -54,7 +53,6 @@ impl App for Words {
             let layout = label_layout(pen.fonts, &words, pen.scale, f32::MAX);
             let gap = (theme::sheet().label_gap * pen.scale).round();
             let edge = (room() as f32 * pen.scale).round();
-
             let under = Rect { x: 0.0, y: edge - gap, w: canvas.width() as f32, h: 0.0 };
             label_pill(canvas, pen.fonts, pen.scale, &layout, under, canvas.height() as f32, theme::sheet().label_ink);
         })
@@ -65,14 +63,14 @@ impl App for Words {
 
 pub struct LabelWindow {
     ctx: Rc<Ctx>,
-    win: RefCell<Option<Shown<Words>>>,
-
+    win: Held<Words>,
+    fader: Fader,
     right: Cell<bool>,
 }
 
 impl LabelWindow {
     pub fn new(ctx: &Rc<Ctx>) -> LabelWindow {
-        LabelWindow { ctx: ctx.clone(), win: RefCell::new(None), right: Cell::new(false) }
+        LabelWindow { ctx: ctx.clone(), win: Held::default(), fader: Fader::default(), right: Cell::new(false) }
     }
 
     pub fn show(&self, out: Option<Outside>, at: impl FnOnce(Rect) -> Option<Beside>) {
@@ -98,17 +96,20 @@ impl LabelWindow {
                 });
                 let Some(shown) = Shown::open(&self.ctx.lp, &self.ctx.display, kind, size, Words { words: out.words }) else { return };
                 shown.see_through();
-
                 shown.window.set_input_region(Some(&[]));
                 self.right.set(at.right);
                 *win = Some(shown);
             }
         }
+        drop(win);
+        if self.fader.seen() < 1.0 {
+            self.fader.fade(&self.ctx.lp, &self.win, true);
+        }
     }
 
     pub fn hide(&self) {
-        if let Some(w) = &*self.win.borrow() {
-            w.window.set_visible(false);
+        if self.win.borrow().is_some() && self.fader.seen() > 0.0 {
+            self.fader.fade(&self.ctx.lp, &self.win, false);
         }
     }
 
@@ -139,15 +140,11 @@ mod tests {
         let at = Beside { right: false, across: 170, middle: 300 };
         let ((w, h), [top, right, bottom, left]) = placed((120.0, 30.0), at, 800);
         assert_eq!((right, bottom), (0, 0));
-
         assert_eq!(left, 170 + theme::sheet().label_gap.round() as i32 - room());
         assert!(w as i32 >= 120 + 2 * room() && h as i32 >= 30 + 2 * room());
-
         assert_eq!(top + h as i32 / 2, 300);
-
         let (_, m) = placed((120.0, 30.0), Beside { right: true, ..at }, 800);
         assert_eq!((m[1], m[3]), (left, 0));
-
         let ((_, h), m) = placed((120.0, 30.0), Beside { middle: 2, ..at }, 800);
         assert_eq!(m[0], 0);
         let (_, m) = placed((120.0, 30.0), Beside { middle: 799, ..at }, 800);
@@ -176,7 +173,6 @@ mod tests {
                 let ((cw, ch), _) = placed((w, h), Beside { right: false, across: 170, middle: 100 }, 800);
                 let mut label = tiny_skia::Pixmap::new((cw as f32 * scale) as u32, (ch as f32 * scale) as u32).unwrap();
                 ui.paint(&mut label.as_mut(), scale);
-
                 let k = scale;
                 let (sw, sh) = (((cw as f32 + 200.0) * k) as u32, ((ch as f32 + 100.0) * k) as u32);
                 let mut screen = tiny_skia::Pixmap::new(sw, sh).unwrap();

@@ -106,9 +106,6 @@ where
                         .content_type = content_type;
                 })
             }
-            // Switch back to not specifying the content type of this surface.
-            // This is equivalent to setting the content type to none,
-            // including double buffering semantics.
             wp_content_type_v1::Request::Destroy => {
                 let Some(surface) = data.wl_surface() else {
                     return;
@@ -133,8 +130,5 @@ where
     }
 
     fn destroyed(_state: &mut D, _client: ClientId, _object: &WpContentTypeV1, _data: &ContentTypeUserData) {
-        // Nothing to do here, graceful Destroy is already handled with double buffering
-        // and in case of client close WlSurface destroyed handler will clean up the data anyway,
-        // so there is no point in queuing new update
     }
 }

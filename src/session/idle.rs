@@ -1,8 +1,6 @@
-//! trindle-idle: notices the computer being left alone and does what
-//! Settings, Power says, in turn: dim the screen, show the moving clock,
-//! lock, turn the screens off, sleep. Any movement undoes the first ones.
-//! It also locks before the computer sleeps, and when logind asks.
+//! trindle-idle.
 
+use crate::toolkit::t;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -30,11 +28,8 @@ const LOGIN: &str = "org.freedesktop.login1";
 const LOGIN_PATH: &str = "/org/freedesktop/login1";
 const MANAGER: &str = "org.freedesktop.login1.Manager";
 const SESSION: &str = "org.freedesktop.login1.Session";
-
 const DIM_TO: f64 = 0.4;
-
 const DIM_LEAST: f64 = 0.02;
-
 const ANSWER: Duration = Duration::from_secs(10);
 
 fn minutes(key: &str) -> u32 {
@@ -83,9 +78,7 @@ fn stop_running() {
     let Some(pid) = std::fs::read_to_string(pidfile()).ok().and_then(|p| p.trim().parse::<i32>().ok()) else { return };
     let ours = std::fs::read_to_string(format!("/proc/{pid}/comm")).is_ok_and(|c| c.trim() == "trindle-idle");
     if ours && pid != std::process::id() as i32 {
-        // SAFETY: a signal to the pid in our own pidfile, just checked to be a
-
-        unsafe { libc::kill(pid, libc::SIGTERM) };
+        crate::common::run::signal_found(pid, libc::SIGTERM);
     }
 }
 
@@ -160,22 +153,29 @@ enum Step {
 }
 
 fn plan() -> Vec<(Step, u32)> {
+    static SLEEPS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    let sleeps = *SLEEPS.get_or_init(|| !crate::common::boot::from_stick() && crate::common::graphics::virtual_machine().is_none());
+    steps_for(has_backlight().is_some(), sleeps, minutes, |key| setting(key) == "on")
+}
+
+fn steps_for(backlight: bool, sleeps: bool, minutes: impl Fn(&str) -> u32, on: impl Fn(&str) -> bool) -> Vec<(Step, u32)> {
     let mut steps = Vec::new();
     let mut add = |step, after: u32| {
         if after > 0 {
             steps.push((step, after));
         }
     };
-    if has_backlight().is_some() {
+    if backlight {
         add(Step::Dim, minutes("dim_after"));
     }
     add(Step::Screensaver, minutes("screensaver_after"));
-
-    if setting("lock") == "on" {
+    if on("lock") {
         add(Step::Lock, minutes("lock_after"));
     }
     add(Step::Blank, minutes("blank_after"));
-    add(Step::Sleep, minutes("suspend_after"));
+    if sleeps {
+        add(Step::Sleep, minutes("suspend_after"));
+    }
     steps
 }
 
@@ -196,15 +196,10 @@ struct State {
     seat: Option<wl_seat::WlSeat>,
     outputs: Vec<wl_output::WlOutput>,
     power: Option<ZwlrOutputPowerManagerV1>,
-
     off: Vec<ZwlrOutputPowerV1>,
-
     steps: Vec<Step>,
-
     fired: Vec<Step>,
-
     was_bright: Option<(String, u32)>,
-
     system: Option<(Bus, Loop)>,
 }
 
@@ -233,6 +228,7 @@ impl State {
             Step::Lock => spawn(&["trindle-lock", "--resting"]),
             Step::Blank => self.screens(false, qh),
             Step::Sleep => {
+                eprintln!("trindle-idle: nothing was touched for the minutes Settings gives, so the computer sleeps");
                 if let Some((bus, events)) = &self.system {
                     bus.call(LOGIN, LOGIN_PATH, MANAGER).method("Suspend", &(false,), false, Some(ANSWER), events, |_| {});
                 }
@@ -255,7 +251,6 @@ impl State {
             }
             Step::Screensaver => spawn(&["trindle-screensaver", "--stop"]),
             Step::Blank => self.screens(true, qh),
-
             Step::Lock | Step::Sleep => {}
         }
     }
@@ -289,19 +284,14 @@ fn set_brightness(name: &str, value: u32) {
 mod hold;
 
 thread_local! {
-
     static DELAY: RefCell<Option<zbus::zvariant::OwnedFd>> = const { RefCell::new(None) };
-
     static FELL_BACK: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 #[derive(Debug, PartialEq, Eq)]
 enum BeforeSleep {
-
     Locked,
-
     FellBack,
-
     Open,
 }
 
@@ -316,7 +306,7 @@ fn lock_or_hold(lock: impl FnMut() -> bool, fallback: impl FnOnce() -> bool) -> 
 }
 
 fn hold_off_sleep(bus: &Bus, events: &Loop) {
-    let args = ("sleep", "Trindle", "Locking the screen first", "delay");
+    let args = ("sleep", "Trindle", &t!("session-sleep-lock-reason"), "delay");
     bus.call(LOGIN, LOGIN_PATH, MANAGER).method("Inhibit", &args, false, Some(ANSWER), events, |r| {
         match r.and_then(|m| m.body().deserialize::<zbus::zvariant::OwnedFd>().map_err(Into::into)) {
             Ok(fd) => DELAY.with(|d| *d.borrow_mut() = Some(fd)),
@@ -369,7 +359,6 @@ fn before_sleep() {
                 FELL_BACK.with(|f| f.set(true));
             }
             BeforeSleep::Open => {
-
                 record("nothing would lock before sleep: sleep is held off as long as logind allows");
                 eprintln!("trindle-idle: nothing would lock before sleep");
                 return;
@@ -399,11 +388,11 @@ fn watch_logind(bus: &Bus, events: &Loop, screens_on: impl Fn() + 'static) -> Rc
         if going {
             before_sleep();
         } else {
-
             if FELL_BACK.with(|f| f.replace(false)) {
                 spawn(&["trindle-lock", "--now"]);
             }
             screens_on();
+            super::mic_wake::after_sleep();
             hold_off_sleep(&b, &e);
         }
     });
@@ -411,7 +400,6 @@ fn watch_logind(bus: &Bus, events: &Loop, screens_on: impl Fn() + 'static) -> Rc
         Ok(l) => hearing.borrow_mut().push(l),
         Err(e) => record(&format!("not hearing logind's sleep: {}", e.text)),
     }
-
     let (b, h) = (bus.clone(), hearing.clone());
     bus.call(LOGIN, LOGIN_PATH, MANAGER).method("GetSessionByPID", &(std::process::id(),), false, Some(ANSWER), events,
                                                 move |r| {
@@ -445,7 +433,6 @@ fn hears_all(hearing: &Option<Rc<RefCell<Vec<Listen>>>>) -> bool {
 }
 
 pub fn main(args: Vec<String>) -> i32 {
-
     if let Some(i) = args.iter().position(|a| a == "--keep-awake") {
         let on = match args.get(i + 1).map(String::as_str) {
             Some("on") => true,
@@ -455,7 +442,6 @@ pub fn main(args: Vec<String>) -> i32 {
         set_keep_awake(on);
         return 0;
     }
-
     let awake_at_start = awake();
     let Ok(conn) = Connection::connect_to_env() else {
         eprintln!("trindle-idle: no desktop to watch");
@@ -469,12 +455,12 @@ pub fn main(args: Vec<String>) -> i32 {
     let queue = Rc::new(RefCell::new(queue));
     let state = Rc::new(RefCell::new(state));
     let hearing = RefCell::new(listen_logind(&events, &state, &qh, &conn));
-
     stop_running();
     if let Err(e) = std::fs::write(pidfile(), std::process::id().to_string()) {
         record(&format!("pid file not written, so the session may start a second watcher: {e}"));
     }
     put_brightness_back();
+    super::mic_wake::start();
     super::wayland_loop::dispatch_on(&events, &queue, &state, &conn);
     let (ev, st, q, c) = (events.clone(), state.clone(), qh.clone(), conn.clone());
     events.every(AWAKE_CHECK, move || {
@@ -484,7 +470,6 @@ pub fn main(args: Vec<String>) -> i32 {
             hearing.replace(listen_logind(&ev, &st, &q, &c));
         }
         if awake() != awake_at_start {
-
             record(if awake_at_start { "no longer kept awake: timers back" } else { "kept awake: timers stopped, sleep and lock still heard" });
             start_again();
         }
@@ -495,7 +480,6 @@ pub fn main(args: Vec<String>) -> i32 {
         ev.quit();
         Flow::Stop
     });
-
     let st = state.clone();
     crate::common::renewed::watch(&events, "trindle-idle", move || {
         st.try_borrow().is_ok_and(|s| s.fired.is_empty()).then_some(crate::common::renewed::Renew::InPlace)
@@ -557,7 +541,6 @@ fn leave(state: &Rc<RefCell<State>>, qh: &QueueHandle<State>, conn: &Connection)
         st.resumed(step, qh);
     }
     let _ = conn.flush();
-
     if std::fs::read_to_string(pidfile()).is_ok_and(|p| p.trim() == std::process::id().to_string()) {
         let _ = std::fs::remove_file(pidfile());
     }
@@ -583,7 +566,6 @@ impl Dispatch<ExtIdleNotificationV1, usize> for State {
 impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
     fn event(state: &mut Self, registry: &wl_registry::WlRegistry, event: wl_registry::Event, _: &GlobalListContents,
              _: &Connection, qh: &QueueHandle<Self>) {
-
         if let wl_registry::Event::Global { name, interface, version } = event {
             if interface == "wl_output" {
                 state.outputs.push(registry.bind(name, version.min(4), qh, ()));
@@ -614,9 +596,19 @@ ignore!(ExtIdleNotifierV1, wl_seat::WlSeat, wl_output::WlOutput, ZwlrOutputPower
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_stick_or_a_virtual_machine_blanks_but_never_sleeps_by_itself() {
+        use super::Step;
+        let minutes = |key: &str| match key { "blank_after" => 10, "suspend_after" => 30, _ => 0 };
+        let steps = |sleeps| super::steps_for(false, sleeps, minutes, |_| false);
+        assert_eq!(steps(true), vec![(Step::Blank, 10), (Step::Sleep, 30)]);
+        assert_eq!(steps(false), vec![(Step::Blank, 10)], "nothing would wake it again");
+        let plan = include_str!("idle.rs").split_once("fn plan()").unwrap().1.split_once("\n}\n").unwrap().0;
+        assert!(plan.contains("from_stick()") && plan.contains("virtual_machine()"));
+    }
+
+    #[test]
     fn dimming_always_shows_but_never_goes_black() {
         assert_eq!(super::dimmed(1000, 1000), Some(400));
-
         assert_eq!(super::dimmed(300, 1000), Some(120));
         assert_eq!(super::dimmed(30, 1000), Some(20));
         assert_eq!(super::dimmed(20, 1000), None);
@@ -631,7 +623,6 @@ mod tests {
         let main = crate::common::source::code(include_str!("idle.rs"));
         let main = &main[main.find("pub fn main(").unwrap()..];
         let main = &main[..main.find("\n}\n").unwrap()];
-
         let watcher = &main[main.find("let awake_at_start").expect("the watcher's own start")..];
         let listening = watcher.find("listen_logind(").expect("main listens to logind");
         assert!(!watcher[..listening].contains("return 0") && !main.contains("if keep_awake() || held()"),
@@ -671,13 +662,11 @@ mod tests {
     #[test]
     fn a_lock_before_sleep_is_waited_for_only_so_long() {
         use std::process::Command;
-        use std::time::{Duration, Instant};
+        use std::time::Duration;
         crate::common::needs::programs(&["sleep", "true", "false"]);
         let short = Duration::from_millis(300);
-        let since = Instant::now();
-        let hung = super::finished_within(Command::new("sleep").arg("30"), short);
-        assert!(hung.is_err_and(|e| e.contains("not done")));
-        assert!(since.elapsed() < Duration::from_secs(5), "waited past its limit");
+        let hung = crate::common::test_clock::prompt(crate::common::test_clock::TURNS, move || super::finished_within(Command::new("sleep").arg("30"), short));
+        assert!(hung.expect("waited past its limit").is_err_and(|e| e.contains("not done")));
         assert_eq!(super::finished_within(&mut Command::new("true"), short), Ok(true));
         assert_eq!(super::finished_within(&mut Command::new("false"), short), Ok(false));
         assert!(super::finished_within(&mut Command::new("/nonexistent/trindle-lock"), short).is_err());
@@ -692,7 +681,6 @@ mod tests {
 
     #[test]
     fn a_step_set_to_never_is_left_out() {
-
         assert!(super::plan().iter().all(|(_, m)| *m > 0));
     }
 }

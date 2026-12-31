@@ -7,7 +7,6 @@ use crate::plugins::manifest::check;
 fn what_a_choice_offers_is_the_files_else_its_own() {
     let mut p = check(&folder_with("offers", &FOUND.replace("ChoicesFrom=found.txt", "Choices=a;b\nChoicesFrom=found.txt"))).unwrap();
     let f = p.fields.remove(0);
-
     assert_eq!(choices_of("no.such.plugin.id", &f), [("a".to_string(), "a".to_string()), ("b".to_string(), "b".to_string())]);
 }
 
@@ -17,11 +16,9 @@ fn a_failed_swap_leaves_the_old_program_whole_and_no_new_folder() {
     let (app, fresh) = (at.join("app"), at.join("app.new"));
     std::fs::create_dir_all(&app).unwrap();
     std::fs::write(app.join("old"), "old").unwrap();
-
     assert!(swap_in_with(&at, &fresh, &|a, b| std::fs::rename(a, b)).is_err());
     assert_eq!(std::fs::read_to_string(app.join("old")).unwrap(), "old", "the old program is back");
     assert!(!fresh.exists() && !at.join("app.old").exists());
-
     std::fs::create_dir_all(&fresh).unwrap();
     std::fs::write(fresh.join("new"), "new").unwrap();
     assert!(swap_in_with(&at, &fresh, &|a, b| std::fs::rename(a, b)).is_ok());
@@ -62,7 +59,7 @@ fn a_second_install_of_a_plugin_waits_for_the_first() {
         let _held = install_lock(&dir).unwrap();
         flag.store(true, Ordering::SeqCst);
     });
-    std::thread::sleep(std::time::Duration::from_millis(300));
+    crate::common::test_clock::let_pass(300);
     assert!(!got.load(Ordering::SeqCst), "the second went ahead while the first held it");
     drop(first);
     second.join().unwrap();
@@ -85,4 +82,43 @@ fn a_failed_swap_keeps_the_old_versions_allowances() {
     assert!(swap_then_revoke(&at, &fresh, &p, true, &|a, b| std::fs::rename(a, b)).is_ok());
     assert_eq!(std::fs::read_to_string(at.join("asked")).unwrap(), "", "taken away once it is in");
     let _ = std::fs::remove_dir_all(&at);
+}
+
+fn listing(dir: &Path, out: &mut Vec<(std::path::PathBuf, u64)>) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let meta = std::fs::symlink_metadata(e.path()).unwrap();
+        out.push((e.path(), meta.len()));
+        if meta.is_dir() {
+            listing(&e.path(), out);
+        }
+    }
+}
+
+#[test]
+fn a_plugin_is_installed_only_into_the_folder_it_is_given_never_system_wide() {
+    let sandbox = std::env::temp_dir().join(format!("trindle-install-only-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&sandbox);
+    let (root, neighbour) = (sandbox.join("plugins"), sandbox.join("neighbour"));
+    std::fs::create_dir_all(&root).unwrap();
+    std::fs::create_dir_all(&neighbour).unwrap();
+    std::fs::write(neighbour.join("keep"), "mine").unwrap();
+    let outside = |sandbox: &Path| {
+        let mut all = Vec::new();
+        listing(sandbox, &mut all);
+        all.retain(|(p, _)| !p.starts_with(sandbox.join("plugins")));
+        all
+    };
+    let before = outside(&sandbox);
+    let from = folder_with("install-only", GOOD);
+    let p = put_in(&root, &from).unwrap().plugin;
+    assert!(root.join(&p.id).join("app").join(crate::plugins::manifest::MANIFEST).is_file(), "it is in the folder it was given");
+    assert_eq!(outside(&sandbox), before, "something was written beside the plugins folder");
+    put_in(&root, &from).unwrap();
+    assert_eq!(outside(&sandbox), before);
+    let source = include_str!("../install.rs");
+    for system_wide in ["pkexec", "\"/usr", "\"/etc", "\"/opt", "trindle-admin"] {
+        assert!(!source.contains(system_wide), "installing a plugin reaches for {system_wide}");
+    }
+    let _ = std::fs::remove_dir_all(&sandbox);
+    let _ = std::fs::remove_dir_all(from);
 }

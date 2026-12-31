@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Drives
-Comment=Drives and USB sticks: space, health, names, formatting and parts
+Comment=Drives and USB sticks: space, health, names, formatting and partitions
 Exec=trindle-drives
 Icon=trindle-drives
 Terminal=false

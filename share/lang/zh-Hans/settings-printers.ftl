@@ -2,7 +2,7 @@
 # machine translated (Simplified Chinese), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = 还没有打印机。Trindle 在网络中找到的打印机会列在下方。
+settings-printers-sum-none = 还没有打印机。在网络中找到的打印机会列在下方。
 
 # Sentence at the top of the page when the printer used first is paused.
 settings-printers-sum-paused = { $name } 已暂停，暂时无法打印。
@@ -17,10 +17,10 @@ settings-printers-sum-ready = 可以使用 { $name } 打印。
 settings-printers-sum-state = { $name } 状态：{ $state }。
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } 已设置，但你还没有选择默认打印机。
+settings-printers-sum-one-unchosen = { $name } 已设置，但尚未选择默认打印机。
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = 已设置 { $n } 台打印机，但你还没有选择默认打印机。
+settings-printers-sum-many-unchosen = 已设置 { $n } 台打印机，但尚未选择默认打印机。
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = 该任务已不存在。
@@ -29,7 +29,7 @@ settings-printers-bad-job = 该任务已不存在。
 settings-printers-cancelled = 已取消
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = 检查失败。
+settings-printers-lpstat-failed = 无法检查打印机。请再试一次。
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = 打印服务没有运行，或无法连接。
@@ -68,15 +68,10 @@ settings-printers-job = { $printer } 上的任务 { $number }
 settings-printers-job-sub = { $user }，{ $size }，{ $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = 取消此任务
+settings-printers-cancel-job = 停止打印
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = 打印任务
-
-# Help text (i button) of the Print jobs card.
-# SAFETY: needs a human review before it ships
-settings-printers-jobs-about = 所有打印机上等待打印的全部任务。此页面打开时，Trindle 每隔几秒会更新一次列表。已经打印出的页面无法取消。
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS 没有响应
@@ -103,14 +98,13 @@ settings-printers-state-printing = 正在打印
 settings-printers-default-state = 默认，{ $state }
 
 # Tip of the star button that makes a printer the one used first.
-settings-printers-make-default = 设为默认打印机
+settings-printers-make-default = 设为默认
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = 打印测试页
+settings-printers-test-page = 测试页
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = 移除这台打印机
+settings-printers-remove = 移除打印机
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = 搜索需要 cups-filters
@@ -119,7 +113,7 @@ settings-printers-needs-filters = 搜索需要 cups-filters
 settings-printers-install-filters = 要安装它，请运行：sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = 添加这台打印机
+settings-printers-add-found = 添加打印机
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = 没有发现新的打印机
@@ -128,7 +122,7 @@ settings-printers-nothing-new = 没有发现新的打印机
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = 添加
+settings-printers-add-it = 添加打印机
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = 按地址添加
@@ -136,20 +130,14 @@ settings-printers-by-address = 按地址添加
 # Heading of the card for adding printers.
 settings-printers-add-card = 添加打印机
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle 会先查找主动通告自己的打印机，然后逐台检查网络中的设备。打印机必须已开机，并且在同一网络中。有些打印机不会主动通告，有些网络也不会转发通告。这时请改用地址添加，例如 192.168.1.50。你可以在打印机自己的屏幕上，网络设置里找到这个地址。
-
 # Name of the page in the list of settings pages.
 settings-printers-title = 打印机
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = 打印机 打印 扫描仪
 
-# Help text at the top of the page.
-settings-printers-help = Trindle 会自动找到网络中的打印机。要使用某台打印机，请按它旁边的“添加这台打印机”。
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = 这台电脑没有安装打印功能。
+settings-printers-top-not-installed = 未安装打印功能。
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = 查看中…
@@ -161,7 +149,7 @@ settings-printers-top-silent = Trindle 无法连接到打印服务，所以目�
 settings-printers-printing = 打印
 
 # Help text (i button) of that card.
-settings-printers-printing-about = 打印需要 CUPS，但这台电脑上没有。安装后，Trindle 会自动找到网络中的打印机。
+settings-printers-printing-about = 打印需要 CUPS，但尚未安装。安装后，Trindle 会自动找到网络中的打印机。
 
 # Line in that card.
 settings-printers-unavailable = 无法使用打印功能
@@ -181,15 +169,11 @@ settings-printers-none = 还没有打印机
 # Heading of the card that lists the printers.
 settings-printers-card = 打印机
 
-# Help text (i button) of the Printers card.
-# SAFETY: needs a human review before it ships
-settings-printers-card-about = 这台电脑上设置的所有打印机。你的账户需要属于 lpadmin 组才能进行更改。
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = 例如：1-3, 5
+printers-bad-range = 请使用页码，例如 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = 1 到 99 份。
+printers-bad-copies = 份数为 1 到 99
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = 单面
@@ -222,17 +206,16 @@ printers-orientation-portrait = 纵向
 printers-orientation-landscape = 横向
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = 你无权这样做。你的账户需要属于 lpadmin 组。之后请注销并重新登录。
+printers-not-allowed = 不允许。账户需要属于 lpadmin 组。添加后请注销并重新登录。
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS 拒绝了请求。
+printers-refused = CUPS 未接受请求。
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = 不允许使用这个打印机名称。
+printers-bad-name = 不允许使用该打印机名称。请另选一个。
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = 这台电脑没有安装打印功能。
+printers-not-installed = 未安装打印功能。
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } 已不再设置。
@@ -241,22 +224,28 @@ printers-gone = { $name } 已不再设置。
 printers-paused = { $name } 已暂停。
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = 文档发送时间过长。
+printers-too-slow = 文档发送时间过长。请再试一次。
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle 无法取消该打印任务。
+settings-printers-not-cancelled = 无法取消任务。请再试一次。
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle 无法将其设为默认打印机。
+settings-printers-not-default = 无法设为默认打印机。请再试一次。
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle 无法发送测试页。
+settings-printers-not-sent = 无法发送测试页。请检查打印机已打开，然后再试一次。
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle 无法移除该打印机。
+settings-printers-not-removed = 无法移除打印机。请再试一次。
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle 无法添加该打印机。
+settings-printers-not-added = 无法添加打印机。请检查打印机已打开，然后再试一次。
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle 无法读取打印机列表。
+settings-printers-not-read = 无法读取打印机列表。请再试一次。
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = 无标题文档
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = 打印机
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = 无法打印。{ $why }

@@ -8,18 +8,18 @@
 # shown, sentence case, UK English, no em dashes, and never written inline in
 # the code. Keys start with the part of Trindle that shows them.
 
-## Report a problem (the window opened from the ring, and after a crash)
+## Report a problem or give feedback (the window opened from the ring, and after a crash)
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = 문제 보고
+report-title-note = 문제 보고 또는 의견 보내기
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = 문제가 생겼어요. 보고서를 보낼까요?
+report-title-crash = 충돌 보고서
 # Under the title: what a report holds, and what it never holds.
-report-summary = 보고서에는 내가 쓴 글, 컴퓨터 정보, 이번 부팅의 오류, Trindle의 로그가 들어가요. Trindle이 모은 내용에서 이름과 주소(이메일, 네트워크, Wi-Fi)는 지워요. 로그에는 파일 이름과 웹 주소가 남을 수 있어요. 내 파일과 비밀번호는 보내지 않아요.
+report-summary = 입력한 글, 컴퓨터 정보, 이번 부팅의 오류, Trindle의 로그를 보내요. Trindle이 모은 내용에서 이름과 주소(이메일, 네트워크, Wi-Fi)는 지워요. 로그에는 파일 이름과 웹 주소가 남을 수 있어요. 파일과 비밀번호는 보내지 않아요.
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = 무슨 일이 있었나요?
+report-what-doing = 세부 내용
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = 어떤 앱인가요?
+report-app-box = 앱
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = 모르겠어요
 # Dropdown choice: the app is not one of Trindle's own.
@@ -43,9 +43,7 @@ report-save = 저장
 # Written where the Send button would be, when Buildmorphic says it is not taking reports or cannot be reached.
 report-not-taken = 아직 보고서를 보낼 수 없어요.
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = 확인하는 중.
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle은 베타 버전이에요. 보고서는 익명이에요. 이름, 이메일 주소, 홈 폴더는 지워요. 사용자 이름은 선택이에요.
+report-checking = 확인하는 중…
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic 사용자 이름 (선택)
 # Red words when a report posted by hand could not get through. $why is the reason, such as "No connection."
@@ -53,18 +51,18 @@ report-try-again = Trindle이 보고서를 보내지 못했어요. { $why } 보�
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = 한꺼번에 들어온 보고서가 너무 많아요.
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = 연결을 기다리는 중.
+report-waiting = 연결을 기다리는 중
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = 연결을 기다리는 중. { $why }
 # Under the typing box after the report was sent.
-report-sent = 보냈어요. 감사합니다.
-report-sent-as-bug = 보냈어요. 버그 보고서 번호는 { $number }번이에요. 감사합니다.
+report-sent = 보냈어요
+report-sent-as-bug = 버그 보고서 { $number }번으로 보냈어요
 # Under the typing box while the report is being posted.
-report-sending = 보내는 중.
+report-sending = 보내는 중…
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Downloads/{ $name }(으)로 저장했어요.
+report-saved-as = Downloads/{ $name }(으)로 저장했어요
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = 이메일 주소가 아니라 Buildmorphic 사용자 이름을 입력하세요. @는 쓸 수 없어요.
+report-no-at = 이메일 주소가 아니라 Buildmorphic 사용자 이름을 입력하세요(@ 없이).
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = 사용자 이름은 2자에서 31자까지이고, 소문자, 숫자, 하이픈만 쓸 수 있어요.
 # Red words in Settings, Crash reports, when the GitHub name holds letters that are not allowed.
@@ -94,26 +92,26 @@ report-answered = 서버가 { $code }을(를) 보냈어요.
 report-say-more = 무슨 일이 있었는지 조금 더 써 주세요.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = 로그를 읽는 중.
+report-reading-log = 로그를 읽는 중…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = 보고서와 함께 보낼 로그가 없어서 보낼 수 없어요. 대신 저장하세요.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = 사진은 선택이에요. 프로젝트 소유자만 볼 수 있어요.
+report-picture-line = 원하면 사진을 추가하세요. 프로젝트 소유자만 볼 수 있어요.
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = PNG 사진 고르기
+report-picture-choose = PNG 고르기
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = 스크린샷 찍기
 # Tooltip of the round button that takes the picture off the report.
-report-picture-remove = 사진 제거
+report-picture-remove = 사진 빼기
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = 내 사진, { $width } x { $height }
+report-picture-name = 사진, { $width } x { $height }
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = PNG 사진 고르기
+report-picture-choose-title = PNG 고르기
 report-picture-filter = PNG 사진
 # Under the picture while it is being read.
-report-picture-reading = 읽는 중.
+report-picture-reading = 사진을 읽는 중…
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = 스크린샷을 찍을 수 없었어요.
 report-picture-no-chooser = Trindle이 파일 선택 창을 열 수 없었어요.
@@ -122,4 +120,4 @@ report-picture-not-png = PNG 사진이 아니에요.
 report-picture-too-big = { $megabytes } MB를 넘어요.
 report-picture-too-large = 사진이 너무 커요. 가로 { $side } 픽셀, 세로 { $side } 픽셀까지 가능해요.
 report-picture-damaged = 사진이 손상되었어요.
-report-picture-unreadable = 읽을 수 없었어요.
+report-picture-unreadable = Trindle이 사진을 읽지 못했어요.

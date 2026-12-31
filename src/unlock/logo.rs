@@ -1,7 +1,4 @@
-//! The computer maker's logo, as the firmware showed it while switching on
-//! (ACPI's BGRT). It stays on the screen above the turning mark, the way other
-//! systems do it, so the start looks like one piece from the power button on
-//! instead of the logo vanishing into black.
+//! The computer maker's logo, as the firmware showed it while switching on (ACPI's BGRT).
 
 pub struct Logo {
     pub width: usize,
@@ -12,7 +9,6 @@ pub struct Logo {
 }
 
 impl Logo {
-
     pub fn firmware() -> Option<Logo> {
         let dir = "/sys/firmware/acpi/bgrt";
         let number = |f: &str| std::fs::read_to_string(format!("{dir}/{f}")).ok()?.trim().parse::<usize>().ok();
@@ -59,7 +55,6 @@ fn from_bmp(b: &[u8], x: usize, y: usize) -> Option<Logo> {
     let bytes = bits / 8;
     let mut pixels = Vec::with_capacity(width * height);
     for row in 0..height {
-
         let from = if rows > 0 { height - 1 - row } else { row };
         let line = b.get(start + from * stride..start + from * stride + width * bytes)?;
         pixels.extend(line.chunks_exact(bytes).map(|p| (p[2], p[1], p[0])));
@@ -69,7 +64,6 @@ fn from_bmp(b: &[u8], x: usize, y: usize) -> Option<Logo> {
 
 #[cfg(test)]
 mod tests {
-
     fn two_by_two() -> Vec<u8> {
         let mut b = vec![0u8; 54];
         b[..2].copy_from_slice(b"BM");
@@ -77,7 +71,6 @@ mod tests {
         b[18..22].copy_from_slice(&2u32.to_le_bytes());
         b[22..26].copy_from_slice(&2u32.to_le_bytes());
         b[28..30].copy_from_slice(&24u16.to_le_bytes());
-
         b.extend([255, 0, 0, 255, 255, 255, 0, 0]);
         b.extend([0, 0, 255, 0, 255, 0, 0, 0]);
         b
@@ -98,7 +91,6 @@ mod tests {
         let mut logo = super::from_bmp(&two_by_two(), 0, 0).unwrap();
         (logo.width, logo.height, logo.x, logo.y) = (768, 256, 576, 284);
         assert_eq!(logo.place(1920, 1080), Some((576, 284)));
-
         assert_eq!(logo.place(2560, 1600), Some((896, 483)));
         assert_eq!(logo.place(640, 480), None);
     }

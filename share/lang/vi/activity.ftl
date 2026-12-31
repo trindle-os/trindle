@@ -5,7 +5,7 @@
 activity-title = Hoạt động
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = Giới thiệu trang này
+activity-about-page = Giới thiệu Hoạt động
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = Thử lại
@@ -14,7 +14,7 @@ activity-try-again = Thử lại
 activity-cannot-read = Trindle không kiểm tra được hoạt động của máy tính.
 
 # In place of the room when no program is running.
-activity-no-programs = Chưa có chương trình nào đang chạy.
+activity-no-programs = Không có chương trình nào đang chạy
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = Trindle chưa thể hiện chương trình nào cho đến khi kiểm tra được hoạt động của máy tính.
@@ -35,14 +35,16 @@ activity-processor = Bộ xử lý
 activity-room-spoken = Bong bóng chương trình, to nhỏ theo mức dùng bộ nhớ
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = Đây là những gì máy tính của bạn đang làm ngay lúc này. Mỗi chương trình hiện thành một bong bóng trong vòng tròn. Bong bóng càng to thì chương trình càng dùng nhiều bộ nhớ. Vòng tròn càng đầy thì càng nhiều bộ nhớ đang được dùng.
+activity-help-1 = Hoạt động cho thấy máy tính đang làm gì ngay lúc này. Mỗi chương trình hiện thành một bong bóng trong vòng tròn. Bong bóng càng to thì dùng càng nhiều bộ nhớ. Vòng tròn càng đầy thì càng nhiều bộ nhớ đang được dùng.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = Bong bóng của một chương trình sáng lên và đập nhịp khi chương trình đang làm việc. Nhịp càng nhanh và càng sáng thì càng làm việc nhiều. Màu lạnh là làm việc ít, màu cam là làm việc nặng, màu đỏ là làm việc hết sức. Mỗi thanh quanh viền là một luồng, tức một phần của bộ xử lý lo việc. Thanh càng dài và màu càng nóng thì càng bận. Khi mọi thanh đều dài và đỏ, máy tính đang làm việc hết sức. Bong bóng sáng nhất cho biết chương trình nào đang làm việc nhiều nhất.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-# SAFETY: needs a human review before it ships
-activity-help-3 = Bấm vào một bong bóng, hoặc một chương trình trong danh sách, để xem nó đang làm gì bằng số liệu dễ hiểu. Bạn cũng có thể dừng một chương trình đã ngừng phản hồi. Bấm nút dừng hai lần, Trindle sẽ yêu cầu chương trình đóng lại. Mọi thứ chưa lưu trong đó có thể bị mất. Hai bong bóng xám cho thấy phần còn lại. Màn hình Trindle là phần vẽ màn hình, vòng tròn, thẻ và hình nền. Linux và các chương trình khác là chính Linux cùng các chương trình chăm sóc máy tính.
+activity-help-3 = Nhấp vào một bong bóng, hoặc một chương trình trong danh sách, để xem nó đang làm gì bằng số liệu dễ hiểu. Để dừng một chương trình đã ngừng phản hồi, nhấn nút dừng hai lần. Trindle sẽ yêu cầu chương trình đóng lại, và mọi thứ chưa lưu trong đó có thể bị mất. Hai bong bóng xám cho thấy phần còn lại. Màn hình nền Trindle là phần vẽ màn hình, vòng tròn, thẻ và hình nền. Linux và các chương trình khác là chính Linux cùng các chương trình chăm sóc máy tính.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = Nhấp vào một bong bóng, hoặc một chương trình trong danh sách, để xem nó đang làm gì bằng số liệu dễ hiểu. Để dừng một chương trình đã ngừng phản hồi, nhấn nút dừng hai lần. Trindle sẽ yêu cầu chương trình đóng lại, và mọi thứ chưa lưu trong đó có thể bị mất. Hai bong bóng xám cho thấy phần còn lại. Màn hình nền Trindle là phần vẽ màn hình, Thanh, thẻ và hình nền. Linux và các chương trình khác là chính Linux cùng các chương trình chăm sóc máy tính.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle tính bộ nhớ cẩn thận, giống như các công cụ như smem. Bộ nhớ hai chương trình dùng chung được chia cho cả hai, và bộ nhớ đã chuyển ra tệp hoán đổi cũng được tính, nên không có gì bị tính hai lần hay bỏ sót. Các thẻ bên cạnh hình cho thấy bộ nhớ, bộ xử lý, ổ đĩa và tệp hoán đổi đầy đến đâu. Một vòng chỉ chuyển sang màu cam, rồi đỏ, khi nó gần đầy.
@@ -57,16 +59,16 @@ activity-looking = Đang xem…
 activity-unread = Trindle không kiểm tra được máy tính.
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = Máy tính của bạn đang làm việc hết sức: { $a } đang dùng { $threads }.
+activity-flat-out-one = Máy tính đang làm việc hết sức: { $a } đang dùng { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = Máy tính của bạn đang làm việc hết sức: { $a } và { $b } đang dùng { $threads }.
+activity-flat-out-two = Máy tính đang làm việc hết sức: { $a } và { $b } đang dùng { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = Máy tính của bạn đang làm việc hết sức trên { $threads }. { $a } bận nhất.
+activity-flat-out-busiest = Máy tính đang làm việc hết sức trên { $threads }. { $a } bận nhất.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = Máy tính của bạn đang làm việc hết sức trên { $threads }.
+activity-flat-out = Máy tính đang làm việc hết sức trên { $threads }.
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = Bộ nhớ gần đầy. { $b } đang dùng nhiều nhất.
@@ -90,7 +92,7 @@ activity-doing-most = { $a } đang làm phần lớn công việc ngay lúc này
 activity-two-keeping-busy = { $a } và { $b } đang làm máy tính bận.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } đang làm việc nặng, nhưng máy tính còn dư nhiều.
+activity-plenty-to-spare = { $a } đang dùng nhiều thời gian bộ xử lý nhất.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = Máy tính không làm việc nhiều, nhưng mức dùng bộ nhớ đang tăng. { $b } đang dùng nhiều nhất.
@@ -140,7 +142,7 @@ activity-effort-resting = Đang rảnh
 activity-effort-little = Làm việc nhẹ
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = Đang chạy hết công suất
+activity-effort-flat-out = Hoạt động hết công suất
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = Làm việc nặng
@@ -199,7 +201,7 @@ activity-linux-itself = Chính Linux
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Chính Trindle
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Màn hình Trindle
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -231,12 +233,6 @@ activity-stop-again = Bấm lần nữa để dừng { $title }
 # SAFETY: needs a human review before it ships
 activity-stop = Dừng { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 phần
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } phần riêng biệt
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = Đã chạy được
 
@@ -244,16 +240,13 @@ activity-running-for = Đã chạy được
 activity-made-of = Các phần
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = Chưa kiểm tra được mục này.
+activity-ring-not-read = Chưa đọc được
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = Đang dùng { $used }. Riêng Trindle dùng { $ours }.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = Mức độ bận của { $threads } trong hai phút qua.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = Đã dùng { $used }; còn trống { $free }.
+activity-disk-sentence = Đã dùng { $used }, còn trống { $free }
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = trên { $amount }
@@ -265,20 +258,21 @@ activity-disk = Ổ đĩa
 activity-swap-file = Tệp hoán đổi
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = Đang dùng { $used }.
+activity-swap-sentence = Đang dùng { $used }
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = Nhiệt độ
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = Nhiệt độ bộ xử lý
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = trên 100°C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = Máy tính này không có tệp hoán đổi, nên không có gì được chuyển ra khỏi bộ nhớ.
-
+activity-no-swap = Máy tính không có tệp hoán đổi, nên không có gì được chuyển ra khỏi bộ nhớ.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } không phản hồi, nên Trindle đã buộc nó thoát
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+       *[other] { $n } phần riêng
+    }

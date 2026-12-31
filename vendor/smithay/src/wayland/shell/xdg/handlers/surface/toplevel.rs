@@ -52,7 +52,6 @@ where
                 let old_parent = get_parent(toplevel);
                 let changed = old_parent != parent_surface;
 
-                // Parent is not double buffered, we can set it directly
                 if !set_parent(toplevel, parent_surface) {
                     toplevel.post_error(xdg_toplevel::Error::InvalidParent, "invalid parent toplevel");
                 }
@@ -63,7 +62,6 @@ where
                 }
             }
             xdg_toplevel::Request::SetTitle { title } => {
-                // Title is not double buffered, we can set it directly
                 let changed = with_surface_toplevel_role_data(toplevel, |role| {
                     if role.title.as_ref() != Some(&title) {
                         role.title = Some(title);
@@ -79,7 +77,6 @@ where
                 }
             }
             xdg_toplevel::Request::SetAppId { app_id } => {
-                // AppId is not double buffered, we can set it directly
                 let changed = with_surface_toplevel_role_data(toplevel, |role| {
                     if role.app_id.as_ref() != Some(&app_id) {
                         role.app_id = Some(app_id);
@@ -95,14 +92,12 @@ where
                 }
             }
             xdg_toplevel::Request::ShowWindowMenu { seat, serial, x, y } => {
-                // This has to be handled by the compositor
                 let handle = make_toplevel_handle(toplevel);
                 let serial = Serial::from(serial);
 
                 XdgShellHandler::show_window_menu(state, handle, seat, serial, (x, y).into());
             }
             xdg_toplevel::Request::Move { seat, serial } => {
-                // This has to be handled by the compositor
                 let handle = make_toplevel_handle(toplevel);
                 let serial = Serial::from(serial);
 
@@ -110,7 +105,6 @@ where
             }
             xdg_toplevel::Request::Resize { seat, serial, edges } => {
                 if let WEnum::Value(edges) = edges {
-                    // This has to be handled by the compositor
                     let handle = make_toplevel_handle(toplevel);
                     let serial = Serial::from(serial);
 
@@ -144,8 +138,6 @@ where
                 XdgShellHandler::unfullscreen_request(state, handle);
             }
             xdg_toplevel::Request::SetMinimized => {
-                // This has to be handled by the compositor, may not be
-                // supported and just ignored
                 let handle = make_toplevel_handle(toplevel);
                 XdgShellHandler::minimize_request(state, handle);
             }
@@ -187,7 +179,6 @@ where
     }
 }
 
-// Utility functions allowing to factor out a lot of the upcoming logic
 fn with_surface_toplevel_role_data<F, T>(toplevel: &xdg_toplevel::XdgToplevel, f: F) -> T
 where
     F: FnOnce(&mut XdgToplevelSurfaceRoleAttributes) -> T,
@@ -217,13 +208,6 @@ pub fn get_parent(toplevel: &xdg_toplevel::XdgToplevel) -> Option<wl_surface::Wl
     with_surface_toplevel_role_data(toplevel, |data| data.parent.clone())
 }
 
-/// Sets the parent of the specified toplevel surface and returns whether the parent was successfully set.
-///
-/// The parent must be a toplevel surface.
-///
-/// The parent of a surface is not double buffered and therefore may be set directly.
-///
-/// If the parent is `None`, the parent-child relationship is removed.
 pub fn set_parent(toplevel: &xdg_toplevel::XdgToplevel, parent: Option<wl_surface::WlSurface>) -> bool {
     if let Some(parent) = &parent {
         let data = toplevel.data::<XdgShellSurfaceUserData>().unwrap();
@@ -256,7 +240,6 @@ pub fn send_toplevel_configure(
 ) {
     let data = resource.data::<XdgShellSurfaceUserData>().unwrap();
     let (width, height) = configure.state.size.unwrap_or_default().into();
-    // convert the Vec<State> (which is really a Vec<u32>) into Vec<u8>
     let states = {
         let mut states: Vec<xdg_toplevel::State> =
             configure.state.states.into_filtered_states(resource.version());
@@ -268,13 +251,11 @@ pub fn send_toplevel_configure(
     };
     let serial = configure.serial;
 
-    // send bounds if requested
     if send_bounds && resource.version() >= xdg_toplevel::EVT_CONFIGURE_BOUNDS_SINCE {
         let bounds = configure.state.bounds.unwrap_or_default();
         resource.configure_bounds(bounds.w, bounds.h);
     }
 
-    // send the capabilities if requested
     if send_capabilities && resource.version() >= xdg_toplevel::EVT_WM_CAPABILITIES_SINCE {
         let mut capabilities = configure
             .state
@@ -292,10 +273,7 @@ pub fn send_toplevel_configure(
         resource.wm_capabilities(capabilities);
     }
 
-    // Send the toplevel configure
     resource.configure(width, height, states);
 
-    // Send the base xdg_surface configure event to mark
-    // The configure as finished
     data.xdg_surface.configure(serial.into());
 }

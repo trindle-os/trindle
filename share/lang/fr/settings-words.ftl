@@ -2,13 +2,7 @@
 # machine translated (French), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Vos propres mots
-
-# Under the heading.
-settings-words-about = Changez n'importe quel mot affiché par Trindle, dans n'importe quelle langue, et partagez vos changements.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Ne modifiez que la dernière colonne. Si vous modifiez autre chose, ou si la feuille n'est pas une feuille de Trindle, Trindle ne l'acceptera pas.
+settings-words-heading = Mots personnels
 
 # The line that picks which language the boxes are for.
 settings-words-language = Langue
@@ -16,20 +10,18 @@ settings-words-language = Langue
 # The name of the language list for the screen reader.
 settings-words-language-tip = Langue de la feuille
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Enregistrer la feuille
-
-# Under the export line.
-settings-words-export-sub = L'anglais à gauche, votre langue à côté. Modifiez la partie de droite.
+settings-words-export = Exporter la feuille
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Enregistrer la feuille de mots
 
 # The line that imports a sheet, and its button's tip.
 settings-words-import = Ouvrir une feuille
-
-# Under the import line.
-settings-words-import-sub = Si quelque chose y est incorrect, rien n'est installé.
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Ouvrir une feuille de mots
@@ -92,29 +84,22 @@ settings-words-placeholders = Les marqueurs de { $key } ne correspondent pas à 
 settings-words-not-sheet = Trindle n'a pas pu lire le fichier.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Réglages affiche vos mots tout de suite, les autres programmes au prochain démarrage.
+settings-words-next-start = Réglages affiche les mots tout de suite. Les autres programmes les affichent à leur prochain démarrage.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Le code de contrôle ne correspond pas.
 
-settings-words-reset = Revenir aux mots de Trindle
-
-settings-words-reset-sub = Remet les mots de Trindle. Les vôtres sont gardés dans une sauvegarde.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Restaurer les mots
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Partager votre feuille
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Ouvre une page pour l'envoyer vous-même. Trindle ne l'envoie jamais.
+settings-words-offer = Envoyer la feuille
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Créez votre propre langue
-
-# Under the start line.
-settings-words-start-sub = Donnez-lui le nom que vous voulez. Elle commence comme une copie de l'anglais.
+settings-words-start = Nouvelle langue
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Nom de votre langue
+settings-words-name-tip = Nom de la langue
 
 # Beside the start line when the language was made.
 settings-words-started = Créée
@@ -126,10 +111,7 @@ settings-words-name-length = Utilisez de 1 à 30 lettres
 settings-words-name-plain = Utilisez uniquement des lettres, sans mise en forme, chemins ni caractères cachés.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Vous en avez déjà une avec ce nom.
+settings-words-name-taken = Une langue porte déjà ce nom.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (la vôtre)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Supprime votre langue et garde une sauvegarde de ses mots.
+settings-words-own-label = { $name } (personnelle)

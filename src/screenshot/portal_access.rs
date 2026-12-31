@@ -1,6 +1,4 @@
-//! The Access and Account portals. Access asks the person a program's own
-//! question, with Deny and Allow and any choices the program offers. Account
-//! shows who the person is, and tells the program only after Allow.
+//! The Access and Account portals.
 
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -112,14 +110,13 @@ fn picture_bytes(path: &Path) -> Option<Vec<u8>> {
 }
 
 fn full_name() -> Option<String> {
-
     // SAFETY: passwd is plain C data for which all zero bytes (null pointers, nought numbers) is valid.
     let mut entry: libc::passwd = unsafe { std::mem::zeroed() };
     let mut buf = vec![0u8; 4096];
     let mut found: *mut libc::passwd = std::ptr::null_mut();
     loop {
         // SAFETY: entry and buf outlive the call, buf's length is passed, and
-
+        // found is set to null or to entry; pw_gecos then points into buf.
         let rc = unsafe { libc::getpwuid_r(libc::getuid(), &mut entry, buf.as_mut_ptr().cast(), buf.len(), &mut found) };
         if rc == libc::ERANGE && buf.len() < (1 << 20) {
             buf.resize(buf.len() * 2, 0);

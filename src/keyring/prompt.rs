@@ -9,7 +9,7 @@ use crate::toolkit::event::Loop;
 use crate::toolkit::t;
 use crate::toolkit::ui::{App, Shown};
 use crate::toolkit::tiles::tile_head;
-use crate::toolkit::widget::{button, card, column, entry, label, main_action, note, row, space, spinner, Length, Node, Tone};
+use crate::toolkit::widget::{button, card, column, label, main_action, note, row, secret_entry, space, spinner, Length, Node, SecretText, Tone};
 use crate::toolkit::window::{Display, Kind};
 
 pub type Answer = Box<dyn FnOnce(Result<(), String>)>;
@@ -18,7 +18,7 @@ const SIZE: (u32, u32) = (440, 240);
 
 #[derive(Clone)]
 enum Msg {
-    Pass(Zeroizing<String>),
+    Pass(SecretText),
     Submit,
     Cancel,
     Answer(Result<(), String>),
@@ -31,12 +31,10 @@ enum Out {
 
 struct Prompt {
     why: String,
-
     program: Option<String>,
     password: Zeroizing<String>,
     busy: bool,
     said: Option<(String, Tone)>,
-
     turn: u32,
     out: crate::toolkit::event::Post<Out>,
 }
@@ -48,7 +46,7 @@ impl App for Prompt {
         match msg {
             Msg::Pass(t) => {
                 if !self.busy {
-                    self.password = t;
+                    self.password = Zeroizing::new(t.to_string());
                 }
             }
             Msg::Submit => {
@@ -56,7 +54,7 @@ impl App for Prompt {
                     return;
                 }
                 if self.password.is_empty() {
-                    self.said = Some((t!("keyring-type-first").into(), Tone::Plain));
+                    self.said = Some((t!("common-password-first").into(), Tone::Plain));
                     return;
                 }
                 self.busy = true;
@@ -79,21 +77,20 @@ impl App for Prompt {
     }
 
     fn view(&self) -> Node<Msg> {
-        let password = entry(self.password.to_string(), t!("keyring-password"), |t| Msg::Pass(Zeroizing::new(t))).key("pass")
-            .secret().first().grab(self.turn).width(Length::Fill);
+        let password = secret_entry(&self.password, t!("keyring-password"), Msg::Pass).key("pass")
+            .first().grab(self.turn).width(Length::Fill);
         let password = if self.busy { password } else { password.on_submit(Msg::Submit) };
         let said = match &self.said {
             Some((words, tone)) => label(words.clone()).tone(*tone),
             None => space(),
         };
-
-        let unlock = main_action("changes-allow-symbolic", t!("keyring-unlock")).off(self.busy);
+        let unlock = main_action(crate::common::icons::UNLOCK_ICON, t!("keyring-unlock")).off(self.busy);
         let unlock = if self.busy { unlock } else { unlock.on_press(Msg::Submit) };
         let mut buttons = vec![said.width(Length::Fill)];
         if self.busy {
             buttons.push(spinner());
         }
-        buttons.push(button("window-close-symbolic", t!("keyring-cancel")).on_press(Msg::Cancel));
+        buttons.push(button(crate::common::icons::CLOSE_ICON, t!("keyring-cancel")).on_press(Msg::Cancel));
         buttons.push(unlock);
         let mut parts = vec![
             tile_head("dialog-password-symbolic", t!("keyring-password"), vec![]),
@@ -138,7 +135,6 @@ pub fn ask(events: &Loop, display: &Rc<Display>, title: &str, why: &str, program
     let kind = Kind::Window { title: title.into(), app_id: "trindle-keyring".into() };
     let shown = Shown::open(events, display, kind, SIZE, app)?;
     let shown = Rc::new(shown);
-
     shown.set_look(crate::toolkit::theme::held);
     shown.fit();
     shown.window.on_close(move || {
@@ -176,6 +172,14 @@ mod tests {
     }
 
     #[test]
+    fn it_is_measured_with_the_fonts_it_is_drawn_with() {
+        crate::common::screen::tests::measured_as_drawn(module_path!(), "it_is_measured_with_the_fonts_it_is_drawn_with", SIZE.0, |events| Prompt {
+            why: "Unlock the login keyring so programs can use the passwords kept in it.".into(), program: Some("Editor".into()),
+            password: Zeroizing::new(String::new()), busy: false, said: None, turn: 0, out: events.post(|_: Out| {}),
+        });
+    }
+
+    #[test]
     fn the_password_box_takes_typing_as_it_opens_and_after_a_refusal() {
         use crate::toolkit::input::{Input, Mods};
         use crate::toolkit::ui::Ui;
@@ -186,7 +190,7 @@ mod tests {
         let mut pix = tiny_skia::Pixmap::new(440, 280).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
         let typed = |t: &str| Input::Key { sym: crate::toolkit::input::Keysym::NoSymbol, text: Some(t.into()), mods: Mods::default(), repeat: false };
-        let now = std::time::Instant::now();
+        let now = crate::common::test_clock::origin();
         let said = |ui: &mut Ui<Msg>, prompt: &mut Prompt, t: &str| {
             let reply = ui.input(&typed(t), now);
             assert!(reply.messages.iter().any(|m| matches!(m, Msg::Pass(_))), "{t} typed into a box just opened went nowhere");

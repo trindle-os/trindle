@@ -4,6 +4,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = リングを開く
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = バーのメニューを開く
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = ターミナルを開く
 # Words for the key that opens Settings.
@@ -18,6 +21,9 @@ ring-shortcuts-desktop = デスクトップを表示する
 ring-shortcuts-activity = アクティビティを開く
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = キーボードを通知に移す
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = キーボードをフローティングボタンに移す
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = スクリーンリーダーのオンとオフ
 # Words for the keys that make the window in front fill the screen, or give it back its size.
@@ -34,10 +40,22 @@ ring-shortcuts-previous-window = 前のウィンドウ
 ring-shortcuts-snap-left = ウィンドウを左半分に
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = ウィンドウを右半分に
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = 前のデスクトップ
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = 次のデスクトップ
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = ウィンドウを前のデスクトップへ
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = ウィンドウを次のデスクトップへ
+ring-shortcuts-desktop-wheel = 前または次のデスクトップ
+ring-shortcuts-desktop-wheel-keys = Super+スクロール
+ring-shortcuts-window-desktop-wheel = ウィンドウを前または次のデスクトップへ
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+スクロール
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = スクリーンショットを撮る
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = 問題を報告する
+ring-shortcuts-report = 問題の報告・フィードバック
 # Words for the key that takes a screenshot of the whole screen without asking.
 ring-shortcuts-screenshot-whole = 画面全体のスクリーンショット
 # Words for the key that makes the sound louder.
@@ -54,6 +72,9 @@ ring-shortcuts-brightness-up = 画面を明るくする
 ring-shortcuts-brightness-down = 画面を暗くする
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = リングと補助部分を再起動する
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = バーと補助部分を再起動する
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = すべてを再起動する
 # Words for the key that opens this list.
@@ -67,7 +88,7 @@ ring-shortcuts-reader-keys = スクリーンリーダーがオンの間、読み
 # The keys the screen reader takes while it is on.
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = 自分のショートカット
+ring-shortcuts-other = カスタムショートカット
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = { $command } を実行する
 # Words for a plugin's shortcut; { $plugin } is the plugin and { $label } what its shortcut does.
@@ -91,4 +112,34 @@ ring-shortcuts-key-brightness-down = 暗くするキー
 # Heading over the shortcuts of plugins on the list.
 ring-shortcuts-heading-plugins = プラグイン
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = 自分で設定したもの
+ring-shortcuts-heading-yours = カスタム
+
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = キーボードをバーに移す
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = キーボードの照明を明るくする
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = キーボードの照明を暗くする
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = キーボードの照明のオンとオフ
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = 画面を切り替える
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = タッチパッドのオンとオフ
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = タッチパッド オン
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = タッチパッド オフ
+
+ring-shortcuts-move = ウィンドウを移動
+ring-shortcuts-resize = ウィンドウのサイズを変更
+ring-shortcuts-key-drag = ドラッグ
+ring-shortcuts-key-right-drag = 右ボタンでドラッグ
+ring-shortcuts-key-middle-drag = 中ボタンでドラッグ

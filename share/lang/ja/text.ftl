@@ -25,7 +25,7 @@ text-save-as = 名前を付けて保存
 # The words a screen reader gives the Save as button, with its shortcut.
 text-save-as-key = 名前を付けて保存 (Ctrl+Shift+S)
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = このファイルは、開いたあとに変更されました。
+text-changed-elsewhere = ファイルは、開いたあとに変更されました。
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = それでも保存
 # Button beside that line: read the file again from disk and drop the unsaved changes here.
@@ -47,7 +47,7 @@ text-export-html = Web ページとしてエクスポート
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
 text-export-pdf = PDF としてエクスポート
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = 長い行を折り返す
+text-wrap = 行を折り返す
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = 行番号
 # Button in the menu that opens the Text settings.
@@ -59,7 +59,7 @@ text-close-bar = バーを閉じる
 # Words the screen reader gives the button that shows the finished look of the text, with its shortcut.
 text-finished-look = プレビュー
 # Menu item that copies everything in the text.
-text-copy-all = テキストをすべてコピー
+text-copy-all = すべてコピー
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = 切り取り
 text-copy = コピー
@@ -88,7 +88,7 @@ text-windows-endings = Windows の改行
 # Status bar item: the encoding the file is read and written in. $name is the encoding's name.
 text-encoding = エンコーディング: { $name }
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = このテキストはまだファイルになっていません。
+text-no-file = まだファイルなし
 
 ## The find bar (src/text/mod.rs)
 
@@ -107,11 +107,11 @@ text-replace-with = 置換後
 # Button on the replace bar that replaces the word found.
 text-replace = 置換
 # The words a screen reader gives the Replace button.
-text-replace-spoken = 見つかった語を置換
+text-replace-spoken = 一致箇所を置換
 # Button on the replace bar that replaces every word found.
 text-replace-all = すべて置換
 # The words a screen reader gives the Replace all button.
-text-replace-all-spoken = 見つかったすべての語を置換
+text-replace-all-spoken = 一致箇所をすべて置換
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = 一致なし
 # Words on the find bar when a find has matches. $at is which one is shown, $n how many there are.
@@ -138,24 +138,24 @@ text-back = テキストに戻る
 ## The spelling bar (src/text/mod.rs)
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = をあなたの単語に追加しました
+text-spell-added = を辞書に追加しました
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = は辞書にありません。候補もありません
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = は辞書にありません。次のどれですか?
+text-spell-offers = は辞書にありません
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = このつづりを使う
+text-use-spelling = 候補を使う
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = 自分の単語に追加
+text-add-word = 辞書に追加
 # Heading over the list of suggested spellings.
 text-suggestions = つづりの候補
 
 ## Recent files (src/text/mod.rs)
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = 開いたり保存したりしたファイルがここに表示されます。
+text-files-here = 開いたり保存したりしたファイルはまだありません
 # Button that clears the list of recent files.
-text-clear-list = 一覧を消去
+text-clear-list = すべて外す
 
 ## The Text settings (src/text/mod.rs)
 
@@ -164,13 +164,11 @@ text-settings-title = Text の設定
 # Heading of the group on the settings page for when Text starts.
 text-starting = 起動時
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = Text を開いたとき
+text-when-opens = 起動時
 # First choice: Text opens the files it had open last time.
 text-reopen = 前回のファイルを開く
 # Second choice: Text opens with an empty page.
 text-start-blank = 空の状態で始める
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = どちらを選んでも、保存していない作業は残り、復元されます。
 # Heading of the group on the settings page for how the text looks.
 text-showing = テキストの表示
 # Label of the size slider: how big the text is.
@@ -180,7 +178,7 @@ text-text-size = 文字サイズ
 # Heading of the group on the settings page for spelling.
 text-spelling = スペルチェック
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = Hunspell の辞書がインストールされていません。
+text-no-hunspell = Hunspell の辞書がインストールされていません
 # Label of the list of spelling languages.
 text-language = 言語
 # Name of the list of spelling languages, read out by a screen reader.
@@ -195,35 +193,33 @@ text-own-font = Trindle 標準
 ## Saving and the file dialogs (src/text/mod.rs)
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = ファイルを次の形式で読み込む
+text-read-as = 読み込む形式
 # Heading over the encodings a file is saved in.
 text-save-in = 保存形式
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = 次に保存するときから、ファイルはこのエンコーディングになります。
 # Words saying the text has changes that are not saved to its file. $path is the file.
-text-changes-not-saved = { $name } に未保存の変更があります。
+text-changes-not-saved = { $name } の未保存の変更
 # Words saying the text has changes and no file yet.
-text-not-saved = このテキストはファイルに保存されていません。
+text-not-saved = ファイルに未保存
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 text-save-named = { $name } を保存しますか?
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-       *[other] 保存するタブがあと { $left } 個あります。
+       *[other] 保存するタブがあと { $left } 個
     }
 # Button in the question before closing that closes the tab without saving it.
 text-close-no-save = 保存せずに閉じる
 # Button in the question before closing that keeps the tab open.
-text-keep-open = 開いたままにする
+text-keep-open = キャンセル
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
 # Shown when the file chosen is a folder. $name is the file's path.
 text-is-folder = { $name } はフォルダーです。
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = ここから開けるのは Web アドレスだけです。
+text-link-not-opened = 開けるのは Web アドレスだけです。
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } は大きすぎて、ここでは開けません。
+text-too-big = { $name } は大きすぎて開けません。
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle は { $name } を開けませんでした: { $reason }
 # Shown when a file could not be written. $name is the file's path and $reason why.
@@ -237,9 +233,9 @@ text-work-not-kept = Trindle は { $folder } に作業内容を保存できま�
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = 設定を保存できませんでした: { $reason }
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle は { $word } をあなたの辞書に追加できませんでした: { $reason }
+text-word-not-added = Trindle は { $word } を辞書に追加できませんでした: { $reason }
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle は一覧を消去できませんでした: { $reason }
+text-list-not-cleared = Trindle は一覧を削除できませんでした: { $reason }
 # Shown when the file chooser could not be opened.
 text-chooser-failed = ファイル選択を開けませんでした。
 # Shown when the file chooser cannot be used because there is no session bus.
@@ -267,3 +263,5 @@ text-untitled-file = 無題.txt
 
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
+text-too-many = 一度に開ける文書は { $most } 件までです。
+text-not-opened = 一度に指定されたファイルが多すぎます：{ $count } 個は開きませんでした。

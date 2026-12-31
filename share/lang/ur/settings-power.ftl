@@ -7,9 +7,6 @@ settings-power-title = پاور
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = بیٹری معطل نیند شٹ ڈاؤن ری اسٹارٹ لاگ آؤٹ اسکرین بند بیکار مدھم لاک پاس ورڈ پن کی پیڈ کیفین جاگتا رکھیں چارج چارجنگ حد 80 بیٹری کی صحت
 
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = اپنا پاور موڈ چنیں، اور یہ بھی کہ اسکرین کب مدھم، لاک اور بند ہو۔ لیپ ٹاپ پر آپ یہ بیٹری اور چارجر کے لیے الگ الگ مقرر کرتے ہیں۔ حلقے میں پیالی اسکرین کو جاگتا رکھتی ہے۔ آپ یہیں سے لاک، ری اسٹارٹ اور شٹ ڈاؤن بھی کر سکتے ہیں۔
-
 # Choice in a list of how long to wait.
 settings-power-time-never = کبھی نہیں
 
@@ -75,10 +72,10 @@ settings-power-lid-nothing = کچھ نہیں
 settings-power-lid-shut-down = شٹ ڈاؤن
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = اس کے بعد اسکرین مدھم کریں
+settings-power-timer-dim = مدھم ہونے کا وقت
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = اس کے بعد چلتی گھڑی دکھائیں
+settings-power-timer-clock = گھڑی دکھانے کا وقت
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = اس کے بعد اسکرین بند
@@ -88,10 +85,10 @@ settings-power-timer-off = اس کے بعد اسکرین بند
 settings-power-timer-suspend = اس کے بعد سلا دیں
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle اسکرین کو جاگتا نہیں رکھ سکا کیونکہ وہ آپ کا انتخاب محفوظ نہیں کر سکا۔
+settings-power-no-awake = Trindle انتخاب محفوظ نہیں کر سکا، اس لیے اسکرین کو جاگتا نہیں رکھ سکا۔ دوبارہ کوشش کریں۔
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle آپ کا انتخاب محفوظ نہیں کر سکا، اس لیے اسکرین جاگتی رہے گی۔
+settings-power-no-sleep = Trindle انتخاب محفوظ نہیں کر سکا، اس لیے اسکرین جاگتی رہتی ہے۔ دوبارہ کوشش کریں۔
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = بیٹری بچت
@@ -124,10 +121,10 @@ settings-power-hours-minutes = { $h } گھنٹے { $m } منٹ
 settings-power-minutes = { $m } منٹ
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = پلگ لگا ہے۔ اس کمپیوٹر میں بیٹری نہیں ہے۔
+settings-power-top-no-battery = پلگ لگا ہے۔ بیٹری نہیں ہے۔
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = پلگ لگا ہے، { $mode } موڈ میں۔ اس کمپیوٹر میں بیٹری نہیں ہے۔
+settings-power-top-no-battery-mode = پلگ لگا ہے، { $mode } موڈ میں۔ بیٹری نہیں ہے۔
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = چارج ہو رہی ہے، { $percent }%۔
@@ -151,19 +148,19 @@ settings-power-top-battery-left = بیٹری { $percent }% پر ہے، تقری�
 settings-power-top-looking = بیٹری کی جانچ ہو رہی ہے…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = پاور موڈ بدلا نہیں جا سکا۔
+settings-power-mode-failed = پاور موڈ بدلا نہیں جا سکا۔ دوبارہ کوشش کریں۔
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = پاور موڈ
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = محفوظ ہو گیا
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = بیٹری اس سطح پر آنے پر خبردار کریں
+settings-power-warn-name = خبردار کرنے کی سطح
 
 # Heading of the line for the battery warning.
-settings-power-warn = اس سطح پر آنے پر خبردار کریں
+settings-power-warn = خبردار کرنے کی سطح
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = کبھی نہیں
@@ -177,33 +174,23 @@ settings-power-card-battery = بیٹری
 # Title of the battery card when there is no battery picture and no power modes.
 settings-power-card-looking-after = بیٹری کی دیکھ بھال
 
-# Words behind the i of the battery card.
-settings-power-battery-about = بیٹری بچت موڈ ٹھنڈا چلتا ہے اور بیٹری زیادہ دیر چلاتا ہے۔ کارکردگی موڈ تیز چلتا ہے۔ متوازن دونوں کے بیچ میں ہے۔ جیسے جیسے بیٹری ختم ہوتی ہے، انتباہ اسکرین کے بیچ میں ایک بار آتا ہے۔ 80% پر رکنا اس لیپ ٹاپ کے لیے بہتر ہے جو زیادہ تر پلگ لگا رہتا ہے، اور بیٹری کو کئی سال زیادہ چلنے میں مدد دیتا ہے۔ ساکٹ سے دور پورا دن گزارنے سے پہلے اسے بند کر دیں۔
-
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = آپ کے پاس ورڈ کا انتظار ہے…
+settings-power-limit-waiting = پاس ورڈ کا انتظار ہے…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = 80% پر رک جاتی ہے
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = پوری چارج ہوتی ہے
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = اسکرین کو جاگتا رکھیں
+settings-power-awake = جاگتا رکھیں
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = اسکرین
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = جب اسکرین کو جاگتا رکھیں چالو ہو تو ان میں سے کچھ نہیں ہوتا۔ حلقے میں پیالی بھی اسے چالو اور بند کرتی ہے۔ صرف وہی اسکرینیں مدھم ہو سکتی ہیں جن کی اپنی روشنی کا کنٹرول ہو، جیسے لیپ ٹاپ کی۔ چلتی گھڑی اسکرین کو اندھیرا کر دیتی ہے اور صرف وقت دکھاتی ہے، جو آہستہ آہستہ گھومتا ہے۔ ماؤس ہلانے یا کوئی کلید دبانے سے سب کچھ واپس آ جاتا ہے۔ لیپ ٹاپ پر آپ ہر وقت دو بار مقرر کرتے ہیں: ایک بار بیٹری کے لیے اور ایک بار چارجر کے لیے۔
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = اسکرین بند اور نیند
-
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = کوئی کلید دبانے یا ماؤس ہلانے سے اسکرین دوبارہ چالو ہو جاتی ہے۔ سلا دینا کمپیوٹر کو اس وقت تک روک دیتا ہے جب تک آپ اسے جگائیں۔ لیپ ٹاپ پر آپ ہر وقت دو بار مقرر کرتے ہیں: ایک بار بیٹری کے لیے اور ایک بار چارجر کے لیے۔ دوسری اسکرین لگی ہو تو ڈھکنا بند کرنے سے کچھ نہیں ہوتا، تاکہ آپ بڑی اسکرین پر کام جاری رکھ سکیں۔
 
 # Heading of the line for what closing the lid does.
 settings-power-lid = ڈھکنا بند ہونے پر
@@ -221,7 +208,6 @@ settings-power-named-battery = { $title }: بیٹری پر
 settings-power-named-charger = { $title }: پلگ لگا ہو
 
 # Heading of the lock the screen line, and name of its switch.
-# SAFETY: needs a human review before it ships
 settings-power-lock = اسکرین لاک کریں
 
 # Heading of the lock after line, and the name of its list.
@@ -229,38 +215,27 @@ settings-power-lock = اسکرین لاک کریں
 settings-power-lock-after-name = اس کے بعد لاک کریں
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-# SAFETY: needs a human review before it ships
-settings-power-lock-sleep = کمپیوٹر کے سوتے وقت لاک کریں
+settings-power-lock-sleep = نیند پر لاک کریں
 
 # Heading of the line, and name of its button, that locks the screen now.
 # SAFETY: needs a human review before it ships
 settings-power-lock-now = ابھی لاک کریں
 
-# Small words under the lock now line.
-settings-power-lock-now-about = یا Super اور L دبائیں۔
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle اسکرین لاک نہیں کر سکا کیونکہ لاک اسکرین شروع نہیں ہوئی۔
+settings-power-lock-now-failed = Trindle لاک اسکرین شروع نہیں کر سکا۔ دوبارہ کوشش کریں۔
 
 # Title of the locking card.
 # SAFETY: needs a human review before it ships
 settings-power-lock-title = لاک کرنا
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = جب آپ دور ہوں تو اسکرین لاک ہو جاتی ہے۔ جب تک آپ اپنے پاس ورڈ سے، یا اگر آپ نے چار ہندسوں کا PIN مقرر کیا ہو تو اس سے، اسے کھول نہ دیں، اس پر کچھ نظر نہیں آتا۔ لاگ ان کے لیے ہمیشہ آپ کا پاس ورڈ چاہیے۔ "اس کے بعد لاک کریں" وہ وقت ہے جتنی دیر کمپیوٹر کو چھوڑا جا سکتا ہے، پھر وہ لاک ہو جاتا ہے، اسکرین اور نیند کے اوقات جو بھی ہوں۔ تب تک واپس آنے پر PIN کی ضرورت نہیں۔ لاک کرنا بند کرنے سے PIN بھی ہٹ جاتا ہے۔ "PIN اتنی دیر کام کرتا ہے" میں مقرر وقت کے بعد، یا پانچ غلط کوششوں کے بعد، اس کی جگہ آپ کو پاس ورڈ چاہیے ہوگا۔
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
 settings-power-pin-add = PIN سے بھی کھولیں
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
-settings-power-pin-works-name = PIN اتنی دیر کام کرتا ہے
+settings-power-pin-works-name = PIN کام کرنے کی مدت
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = PIN کا استعمال بند کریں
+settings-power-pin-stop = PIN ہٹائیں
 
 # Heading of the line shown when a PIN is kept.
 # SAFETY: needs a human review before it ships
@@ -271,21 +246,19 @@ settings-power-pin-kept = PIN مقرر ہے
 settings-power-pin-new = نیا PIN
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = یہ PIN محفوظ کریں
+settings-power-pin-keep = PIN محفوظ کریں
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = آپ کا پاس ورڈ
+settings-power-pin-password = پاس ورڈ
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = پہلے اپنا پاس ورڈ لکھیں، پھر PIN محفوظ کریں۔
+settings-power-pin-need-password = پہلے پاس ورڈ لکھیں، پھر PIN محفوظ کریں۔
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = وہ پاس ورڈ درست نہیں ہے، اس لیے Trindle نے PIN محفوظ نہیں کیا۔
+settings-power-pin-wrong-password = پاس ورڈ درست نہیں ہے، اس لیے PIN محفوظ نہیں ہوا۔ دوبارہ کوشش کریں۔
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle PIN ہٹا نہیں سکا، اس لیے یہ اب بھی اسکرین کھولتا ہے۔
+settings-power-pin-not-removed = PIN ہٹایا نہیں جا سکا، اس لیے وہ اب بھی اسکرین کھولتا ہے۔ دوبارہ کوشش کریں۔
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 # SAFETY: needs a human review before it ships
@@ -302,15 +275,11 @@ settings-power-log-out = لاگ آؤٹ
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = سیشن
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = لاگ آؤٹ ہر ونڈو بند کر کے آپ کو لاگ ان اسکرین پر واپس لے جاتا ہے۔ سلا دینا کمپیوٹر کو اس وقت تک روک دیتا ہے جب تک آپ اسے جگائیں۔ ہر بٹن کی تصدیق کے لیے دوسری بار دبانا پڑتا ہے، حلقے کے پاور انتخاب کی طرح، تاکہ ایک غلطی سے کچھ نہ ہو۔
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = سسٹم سروس تک نہیں پہنچا جا سکتا۔
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = کمپیوٹر یہ نہیں کر سکا۔
+settings-power-would-not = کام مکمل نہیں ہو سکا۔ دوبارہ کوشش کریں۔
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = بیٹری کی جانچ ہو رہی ہے۔
@@ -353,3 +322,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = بوٹ مینو دکھائیں
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = کمپریسڈ میموری

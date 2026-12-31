@@ -37,8 +37,7 @@ plugins-refused-not-signed = Trindle 的插件目录不是用 Trindle 的密钥�
 plugins-refused-no-number = Trindle 的插件目录没有版本号，所以 Trindle 没有使用它。
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-# SAFETY: needs a human review before it ships
-plugins-refused-older = Trindle 没有使用这份插件目录，因为它比之前用过的目录更旧。
+plugins-refused-older = Trindle 没有使用该插件目录，因为它比之前用过的目录更旧。
 
 # SAFETY: needs a human review before it ships
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
@@ -57,7 +56,7 @@ plugins-catalogue-too-big = 这份目录太大。
 plugins-catalogue-not-one = 它不是插件目录，因为 { $file } 没有带 Format 的 [Catalogue] 部分。
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = 这份目录使用的格式比这个版本的 Trindle 能读取的更新。Trindle 支持 Format={ $format }。
+plugins-catalogue-newer = 该目录使用的格式比已安装的 Trindle 能读取的更新。Trindle 支持 Format={ $format }。
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

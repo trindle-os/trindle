@@ -10,7 +10,6 @@ const GIB: u64 = 1 << 30;
 
 pub const SYSTEM_MOUNTS: &[&str] = &[
     "/", "/boot", "/boot/efi", "/efi", "/home", "/usr", "/var",
-
     "/run/live/medium", "/lib/live/mount/medium",
 ];
 
@@ -267,7 +266,6 @@ fn align_up(n: u64) -> u64 {
 }
 
 pub fn gaps(disk: u64, table: &str, parts: &[(u64, u64)]) -> Vec<(u64, u64)> {
-
     let end = if table == "gpt" { disk.saturating_sub(MIB) } else { disk };
     let mut parts = parts.to_vec();
     parts.sort();
@@ -323,9 +321,7 @@ pub fn resize_range(size: u64, used: Option<u64>, room: u64, mode: u64) -> (u64,
 
 #[derive(Default)]
 pub struct Health {
-
     pub failing: bool,
-
     pub troubles: Vec<String>,
     pub kelvin: f64,
     pub hours: u64,
@@ -351,12 +347,12 @@ pub fn health_parts(h: &Health) -> (String, String, bool) {
     if h.hours > 0 {
         facts.push(t!("disks-health-hours", n = h.hours, hours = crate::common::thousands(h.hours)));
     }
-    let facts = facts.join(", ");
+    let facts = crate::common::words_list::names(&facts);
     if h.failing {
         return (t!("disks-health-failing").into(), facts, false);
     }
     if !h.troubles.is_empty() {
-        return (t!("disks-health-attention", troubles = h.troubles.join(", ")), facts, false);
+        return (t!("disks-health-attention", troubles = crate::common::words_list::names(&h.troubles)), facts, false);
     }
     (t!("disks-health-ok").into(), facts, true)
 }
@@ -371,23 +367,18 @@ pub const FREE: [&str; 4] = ["Mount", "Unmount", "Eject", "PowerOff"];
 pub fn no_password() -> &'static str {
     t!("disks-no-password")
 }
-
 pub fn one_at_a_time() -> &'static str {
     t!("disks-one-at-a-time")
 }
-
 pub fn change_going() -> &'static str {
     t!("disks-change-going")
 }
-
 pub fn not_sure() -> &'static str {
     t!("disks-not-sure")
 }
-
 pub fn standing() -> &'static str {
     t!("disks-standing")
 }
-
 pub fn taken_back() -> &'static str {
     t!("disks-taken-back")
 }
@@ -417,7 +408,6 @@ fn service_not_asked() -> String {
 pub struct Did {
     pub what: String,
     pub changes: bool,
-
     pub mounts: Option<(String, bool)>,
 }
 
@@ -468,7 +458,7 @@ fn listed(name: Listed, of: &[Did]) -> String {
     if of.is_empty() {
         return String::new();
     }
-    let steps = of.iter().map(|s| s.what.as_str()).collect::<Vec<_>>().join(", ");
+    let steps = crate::common::words_list::names(&of.iter().map(|s| s.what.as_str()).collect::<Vec<_>>());
     match name {
         Listed::Done => t!("disks-list-done", steps = steps),
         Listed::Failed => t!("disks-list-failed", steps = steps),
@@ -489,11 +479,9 @@ fn told_in_order(first: String, lists: impl IntoIterator<Item = String>) -> Stri
 pub fn no_service() -> &'static str {
     t!("disks-no-service")
 }
-
 pub fn closed() -> &'static str {
     t!("disks-closed")
 }
-
 pub fn stays_open() -> &'static str {
     t!("disks-stays-open")
 }
@@ -512,18 +500,17 @@ pub fn left_unmounted(steps: &[Did], done: usize) -> Vec<String> {
 
 pub fn run_summed(steps: &[Did], done: usize, stopped: Option<&Stopped>, back: &[(String, Option<Stopped>)]) -> String {
     let done = done.min(steps.len());
-    let mut words = match stopped {
+    let words = match stopped {
         Some(stopped) => sentence(&run_stopped(steps, done, stopped)),
         None => {
-
             let next = (done + 1).min(steps.len());
             told_in_order(closed().to_string(), [listed(Listed::Done, &steps[..done]), listed(Listed::NotKnown, &steps[done..next]), listed(Listed::NotDone, &steps[next..])])
         }
     };
     let midway = stopped.is_none().then(|| steps.get(done)).flatten();
-
     let did_nothing = stopped.is_some_and(|s| s.refused);
     let changed = steps[..done].iter().any(|s| s.changes) || (!did_nothing && steps.get(done).is_some_and(|s| s.changes));
+    let mut states = Vec::new();
     for dev in left_unmounted(steps, done) {
         let state = match back.iter().find(|(tried, _)| *tried == dev) {
             Some((_, None)) => continue,
@@ -531,12 +518,13 @@ pub fn run_summed(steps: &[Did], done: usize, stopped: Option<&Stopped>, back: &
             None if changed => t!("disks-left-unmounted", dev = &dev),
             None => t!("disks-still-unmounted", dev = &dev),
         };
-        words = format!("{words} {state}");
+        states.push(state);
     }
     if let Some((dev, false)) = midway.and_then(|s| s.mounts.as_ref()) {
-        words = format!("{words} {}", t!("disks-may-be-unmounted", dev = dev));
+        states.push(t!("disks-may-be-unmounted", dev = dev));
     }
-    words
+    states.insert(0, words);
+    crate::common::words_list::sentences(&states)
 }
 
 pub fn noted(drive: &str, row: &str, steps: &[Did], done: usize) -> String {
@@ -632,12 +620,10 @@ pub fn plain_error(e: &str) -> String {
     if busy(e) {
         t!("disks-busy").into()
     } else if let Some(heard) = refused::heard_udisks("", e) {
-
         refusal_words(heard.settled(|| None))
     } else if l.contains("no space left") || l.contains("too small") {
         t!("disks-no-room").into()
     } else {
-
         let e = e.trim();
         e.rsplit_once("exit code ").and_then(|(_, rest)| rest.split_once(": ")).map(|(_, why)| why.trim())
             .unwrap_or(e).to_string()
@@ -757,7 +743,6 @@ mod tests {
             OnDrive { dev: "sdb1", drive: "/usb" },
         ];
         assert_eq!(system_drives(&blocks, &devs, true, &["/nvme", "/sata", "/other"]), set(&["/nvme", "/sata"]));
-
         assert_eq!(system_drives(&blocks, &devs, false, &["/nvme", "/other"]), set(&["/nvme", "/sata", "/other"]));
         assert_eq!(system_drives(&blocks, &HashSet::new(), true, &["/other"]), set(&["/other"]));
     }
@@ -778,20 +763,15 @@ mod tests {
     #[test]
     fn free_space() {
         let disk = 4096 * MIB;
-
         let g = gaps(disk, "gpt", &[(1024 * MIB, 1024 * MIB)]);
         assert_eq!(g, vec![(MIB, 1023 * MIB), (2048 * MIB, 2047 * MIB)]);
         assert_eq!(room_after(1024 * MIB, 1024 * MIB, &g), 2047 * MIB);
         assert_eq!(room_after(MIB, 1023 * MIB, &g), 0);
-
         assert!(gaps(disk, "gpt", &[(MIB, 4094 * MIB)]).is_empty());
         assert!(gaps(disk, "dos", &[(MIB, 4094 * MIB)]).is_empty());
         assert_eq!(gaps(disk, "dos", &[(MIB, 4000 * MIB)]), vec![(4001 * MIB, 95 * MIB)]);
-
         assert!(gaps(disk, "gpt", &[(MIB, 1000 * MIB), (1001 * MIB + 4096, 3093 * MIB)]).is_empty());
-
         assert_eq!(gaps(disk, "dos", &[(MIB, 2048 * MIB), (2 * MIB, 100 * MIB)]), vec![(2049 * MIB, 2047 * MIB)]);
-
         assert_eq!(gaps(disk, "dos", &[]), vec![(MIB, 4095 * MIB)]);
     }
 
@@ -812,13 +792,9 @@ mod tests {
         let (min, max) = resize_range(10 * gb, Some(4 * gb), 5 * gb, ext4);
         assert!(min >= 4 * gb + 4 * gb / 10 && min < 5 * gb);
         assert_eq!(max, 15 * gb);
-
         assert_eq!(resize_range(10 * gb, Some(MIB), 0, ext4).0, align_up(257 * MIB));
-
         assert_eq!(resize_range(10 * gb, None, 5 * gb, ext4), (10 * gb, 15 * gb));
-
         assert_eq!(resize_range(10 * gb, Some(gb), 0, ONLINE_GROW), (10 * gb, 10 * gb));
-
         assert_eq!(resize_range(10 * gb, Some(10 * gb), 0, ext4).0, 10 * gb);
     }
 
@@ -828,7 +804,7 @@ mod tests {
         assert_eq!(health_line(&h), ("Healthy, 38 °C, used for 2,140 hours".into(), true));
         assert_eq!(health_line(&Health::default()), ("Healthy".into(), true));
         let bad = Health { failing: true, kelvin: 0.0, hours: 1, ..Default::default() };
-        assert_eq!(health_line(&bad), ("Failing. Copy anything you want to keep off it now, used for 1 hour".into(), false));
+        assert_eq!(health_line(&bad), ("Failing. Copy needed files to another drive now, used for 1 hour".into(), false));
         let worn = Health { troubles: vec![nvme_trouble("spare").unwrap().into(), "too hot".into()], ..Default::default() };
         assert_eq!(health_line(&worn), ("Needs attention: running out of spare space, too hot".into(), false));
         assert_eq!(nvme_trouble("unknown"), None);
@@ -839,7 +815,6 @@ mod tests {
     #[test]
     fn errors_in_words() {
         assert!(plain_error("Error unmounting /dev/sdb1: target is busy").starts_with("Something is still using it"));
-
         assert_eq!(plain_error("Not authorized to perform operation"), refusal_words(Refused::Unclear));
         assert_eq!(plain_error("The authentication dialog was dismissed"), no_password());
         assert_eq!(plain_error("Something odd\n"), "Something odd");
@@ -857,9 +832,9 @@ mod tests {
         let wrong = stopped(&refusal.0, refusal.1, || Some(true));
         assert_eq!(wrong, Stopped { why: "The administrator's password wasn't accepted, so nothing changed.".into(), refused: true });
         let not_allowed = stopped(&refusal.0, refusal.1, || Some(false));
-        assert_eq!(not_allowed.why, "Your account isn't allowed to do that, even with the right password, so nothing changed.");
+        assert_eq!(not_allowed.why, "The account isn't allowed to do that, even with the right password, so nothing changed.");
         let unclear = stopped(&refusal.0, refusal.1, || None);
-        assert_eq!(unclear.why, "The administrator's password wasn't accepted, or your account isn't allowed to do that, so nothing changed.");
+        assert_eq!(unclear.why, "The administrator's password wasn't accepted, or the account isn't allowed to do that, so nothing changed.");
         let nothing_asked = stopped(&format!("{udisks}NotAuthorizedCanObtain"), "Not authorized to perform operation", unasked);
         assert_eq!(nothing_asked.why, "The password box never appeared, so nothing changed.");
         let mut all = vec![closed.why, wrong.why, not_allowed.why, unclear.why, nothing_asked.why];
@@ -875,7 +850,6 @@ mod tests {
         for r in crate::common::refused::ALL {
             assert!(all.contains(&refusal_words(r)), "{r:?}");
         }
-
         let busy = stopped(&format!("{udisks}DeviceBusy"), "Error unmounting /dev/sdb1: target is busy", unasked);
         assert!(!busy.refused && busy.why.starts_with("Something is still using it"));
         assert_eq!(stopped(&format!("{udisks}Failed"), "", unasked), Stopped { why: format!("{udisks}Failed"), refused: false });
@@ -900,7 +874,6 @@ mod tests {
         assert_eq!(puts_back(steps, at, stop), stop.refused && !changed, "{case}");
         assert!(!words.contains('\u{2014}'), "{case}");
         if !changed {
-
             assert_eq!(words, stop.why, "{case}");
             assert_eq!(words.contains("nothing changed"), stop.refused, "{case}");
             return;
@@ -909,7 +882,6 @@ mod tests {
         assert!(words.contains("stopped part-way"), "{case}");
         let reason = stop.why.strip_suffix(", so nothing changed.").unwrap_or(stop.why.trim_end_matches('.'));
         assert!(words.starts_with(reason), "{case}");
-
         let under = |list: &str| -> Vec<String> {
             let Some((_, rest)) = words.split_once(&format!(" {list}: ")) else { return Vec::new() };
             let end = [" Done: ", " Failed: ", " Not done: "].iter().filter_map(|next| rest.find(next)).min().unwrap_or(rest.len());
@@ -957,14 +929,12 @@ mod tests {
     }
 
     fn check_the_wording(runs: &[Vec<Did>; 5], stops: &[Stopped]) {
-
         let erase = &runs[1];
         assert_eq!(run_stopped(erase, 1, &stops[0]),
-                   "You didn't enter a password, so the work stopped part-way. Done: erasing the whole drive. Not done: making the new part.");
+                   "No password was entered, so the work stopped part-way. Done: erasing the whole drive. Not done: making the new part.");
         assert_eq!(run_stopped(erase, 0, &stops[0]), no_password());
         assert_eq!(run_stopped(erase, 1, &stops[5]),
                    "Example reason. The work stopped part-way. Done: erasing the whole drive. Failed: making the new part.");
-
         for (kind, method) in [("Filesystem", "Unmount"), ("Filesystem", "Mount"), ("Drive", "Eject"), ("Drive", "PowerOff"), ("Block", "Format"),
                                ("PartitionTable", "CreatePartitionAndFormat"), ("Partition", "Delete"), ("Partition", "Resize"),
                                ("Filesystem", "Resize"), ("Filesystem", "Repair"), ("Filesystem", "Check"), ("Filesystem", "SetLabel"),
@@ -987,7 +957,7 @@ mod tests {
             None => assert!(words.starts_with(closed()) && !words.contains("nothing changed"), "{case}"),
         }
         for dev in ["sdb1", "sdb2"] {
-            let said = words.matches(&format!("{dev} was unmounted for this")).count();
+            let said = words.matches(&format!("{dev} was unmounted for the change")).count() + words.matches(&format!("{dev} is still unmounted after the change")).count();
             let mounted_again = back.iter().any(|(d, why)| d == dev && why.is_none());
             let want = usize::from(left.contains(&dev) && !mounted_again);
             assert_eq!(said, want, "{case}: {dev} is named {said} times and is {}left unmounted", if want == 1 { "" } else { "not " });
@@ -995,12 +965,11 @@ mod tests {
                 assert!(words.contains(&not_put_back(dev, cannot)), "{case}");
             } else if want == 1 {
                 let may_have = stop.as_ref().is_none_or(|s| !s.refused) && steps[at].changes;
-                let state = if changed || may_have { format!("{dev} was unmounted for this and is not mounted now.") }
-                            else { format!("{dev} was unmounted for this and is still unmounted. Mount it from its row.") };
+                let state = if changed || may_have { format!("{dev} was unmounted for the change and remains unmounted.") }
+                            else { format!("{dev} is still unmounted after the change. Mount it from its row.") };
                 assert!(words.contains(&state), "{case}");
             }
         }
-
         if stop.is_none() {
             for (n, step) in steps.iter().enumerate() {
                 let list = match n.cmp(&at) { std::cmp::Ordering::Less => " Done: ", std::cmp::Ordering::Equal => " Not known: ", std::cmp::Ordering::Greater => " Not done: " };
@@ -1018,7 +987,6 @@ mod tests {
         let changed = steps[..at].iter().any(|s| s.changes);
         let again = stop.as_ref().is_some_and(|s| puts_back(steps, at, s));
         assert_eq!(again, stop.as_ref().is_some_and(|s| s.refused) && !changed, "mounted again only when the stop did nothing and nothing changed");
-
         let all_back: Vec<(String, Option<Stopped>)> = if again { left.iter().map(|d| (d.to_string(), None)).collect() } else { Vec::new() };
         let mut one_not = all_back.clone();
         if let Some(first) = one_not.first_mut() {
@@ -1031,26 +999,22 @@ mod tests {
 
     fn check_unmounted_tail(runs: &[Vec<Did>; 6], seen: i32) {
         assert!(seen > 300, "{seen}");
-
         let never = stopped("org.freedesktop.DBus.Error.UnknownMethod", "No such method", || None);
         assert!(never.refused && never.why.ends_with(", so nothing changed."), "{never:?}");
         assert_eq!(run_summed(&runs[2], 3, Some(&never), &[]),
                    format!("{}, so the work stopped part-way. Done: unmounting sdb1, unmounting sdb2, erasing the whole drive. \
-                    Not done: making the new part. sdb1 was unmounted for this and is not mounted now. sdb2 was unmounted for this and is not mounted now.",
+                    Not done: making the new part. sdb1 was unmounted for the change and remains unmounted. sdb2 was unmounted for the change and remains unmounted.",
                            t!("disks-service-not-asked")));
         assert!(!stopped("org.freedesktop.UDisks2.Error.Failed", "Example reason", || None).refused);
-
         let failed = Stopped { why: "Example reason".into(), refused: false };
         assert_eq!(run_summed(&runs[1], 1, Some(&failed), &[]),
-                   "Example reason. sdb1 was unmounted for this and is not mounted now.");
-
+                   "Example reason. sdb1 was unmounted for the change and remains unmounted.");
         let busy = Stopped { why: "Something is still using it.".into(), refused: false };
         assert_eq!(run_summed(&runs[2], 1, Some(&busy), &[]),
-                   "Something is still using it. sdb1 was unmounted for this and is still unmounted. Mount it from its row.");
+                   "Something is still using it. sdb1 is still unmounted after the change. Mount it from its row.");
         assert_eq!(run_summed(&runs[1], 1, None, &[]),
-                   "Drives was closed while this change was being made. Done: unmounting sdb1. Not known: renaming sdb1. Not done: mounting sdb1 again. \
-                    sdb1 was unmounted for this and is not mounted now.");
-
+                   "Drives was closed during the change. Done: unmounting sdb1. Not known: renaming sdb1. Not done: mounting sdb1 again. \
+                    sdb1 was unmounted for the change and remains unmounted.");
         for not in ["", "1\t0\n/d\n", "2\t0\n/d\n\n0\t-\tx\n", "1\t5\n/d\n\n0\t-\tx\n", "1\t0\n/d\n\n0\tq\tx\n", "1\tmany\n/d\n\n0\t-\tx\n"] {
             assert_eq!(read_noted(not), None, "{not:?}");
         }
@@ -1068,7 +1032,6 @@ mod tests {
         let mut seen = 0;
         for steps in &runs {
             for at in 0..steps.len() {
-
                 let mut left: Vec<&str> = Vec::new();
                 for step in &steps[..at] {
                     match &step.mounts {
@@ -1081,7 +1044,6 @@ mod tests {
                 for stop in &stops {
                     check_unmounted_case(steps, at, stop, &left, &cannot, &mut seen);
                 }
-
                 assert_eq!(read_noted(&noted("/d/usb", "/b/Photos:name", steps, at)), Some(("/d/usb".to_string(), "/b/Photos:name".to_string(), steps.clone(), at)));
             }
         }
@@ -1095,9 +1057,9 @@ mod tests {
         assert_eq!(taken_back_words("Formatted"), format!("Formatted. {}", taken_back()));
         assert!(standing().contains("couldn't cancel the password") && standing().contains("For a few minutes") && standing().contains("trying again"));
         let needs = Stopped { why: refusal_words(Refused::Unasked), refused: true };
-        assert_eq!(not_put_back("sdb1", &needs), "sdb1 was unmounted for this. Mount it again from its row and enter its password when asked.");
+        assert_eq!(not_put_back("sdb1", &needs), "sdb1 was unmounted for the change. Mount it again from its row and enter its password when asked.");
         let failed = Stopped { why: "Something odd.".into(), refused: false };
-        assert_eq!(not_put_back("sdb1", &failed), "sdb1 was unmounted for this and could not be mounted again (Something odd). Mount it from its row.");
+        assert_eq!(not_put_back("sdb1", &failed), "sdb1 was unmounted for the change and could not be mounted again (Something odd). Mount it from its row.");
         assert_eq!(folder_not_kept("/mnt/example", one_at_a_time()),
                    format!("Formatting is done, but Trindle couldn't give it the folder /mnt/example again. {} Choose the folder again from its row.", one_at_a_time()));
         for words in [standing(), taken_back(), &folder_not_kept("/mnt/example", "No reason"), &not_put_back("sdb1", &failed)] {

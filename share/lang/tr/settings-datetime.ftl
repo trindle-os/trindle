@@ -7,10 +7,6 @@ settings-datetime-title = Tarih ve saat
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = saat dilimi saat tarih zaman
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Saat dilimini ya da otomatik saati değiştirmek için yöneticinin parolası gerekir.
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = Şimdiki saat
 
@@ -66,13 +62,13 @@ settings-datetime-not-real = Bu geçerli bir tarih değil.
 settings-datetime-it-is = { $date } tarihinde saat { $time }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Saat hizmeti yanıt vermiyor, bu yüzden saat buradan değiştirilemez.
+settings-datetime-service-down = Saat hizmeti yanıt vermiyor. Saat Ayarlar'dan değiştirilemez.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = { $date } tarihinde saat { $time }. Saat kendini otomatik ayarlıyor.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = { $date } tarihinde saat { $time }. Bilgisayar internete bağlanınca saat kendini ayarlayacak.
+settings-datetime-it-is-checks = { $date }, saat { $time }. Bilgisayar internete bağlanınca saat kendini ayarlar.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = { $date } tarihinde saat { $time }. Saat elle ayarlanmış.
@@ -86,9 +82,6 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = { $date } tarihinde saat { $time }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = Halkanın ortasındaki saat 24 ya da 12 saatlik biçimde, saniyeli ya da saniyesiz gösterilebilir. Bu yalnızca halkanın saatini değiştirir. Programlardaki tarih ve saatler Bölge ve dil bölümünde seçtiğiniz biçimlere uyar.
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = Saat
 
@@ -99,7 +92,7 @@ settings-datetime-service-down-line = Saat hizmeti yanıt vermiyor
 settings-datetime-needs-timesyncd = Önce systemd-timesyncd kurun.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Saati otomatik ayarla
+settings-datetime-set-auto = Otomatik saat
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Saat dilimi
@@ -108,21 +101,16 @@ settings-datetime-time-zone = Saat dilimi
 settings-datetime-set-date-time = Tarihi ve saati ayarla
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Saati elle ayarla
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Otomatik saat açıkken saat, bilgisayar bağlı olduğu sürece internetteki zaman sunucularıyla kendini denetler. Kapalıyken tarih ve saati elle yazarsınız. Saat dilimi, gece ışığına güneşin ne zaman battığını da söyler. İkisi için de yöneticinin parolası gerekir. Halkanın ortasındaki saat 24 ya da 12 saatlik biçimde, saniyeli ya da saniyesiz gösterilebilir. Bu yalnızca halkanın saatini değiştirir. Programlardaki tarih ve saatler Bölge ve dil bölümünde seçtiğiniz biçimlere uyar.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Otomatik saat açıkken saat, bilgisayar bağlı olduğu sürece internetteki zaman sunucularıyla kendini denetler. Kapalıyken tarih ve saati elle yazarsınız. Saat dilimi, gece ışığına güneşin ne zaman battığını da söyler. İkisi için de yöneticinin parolası gerekir. Saati internetten ayarlamak için systemd-timesyncd gerekir: sudo apt install systemd-timesyncd. Halkanın ortasındaki saat 24 ya da 12 saatlik biçimde, saniyeli ya da saniyesiz gösterilebilir. Bu yalnızca halkanın saatini değiştirir. Programlardaki tarih ve saatler Bölge ve dil bölümünde seçtiğiniz biçimlere uyar.
+settings-datetime-by-hand = Elle ayarla
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Şöyle göster
+settings-datetime-show-as = Saat biçimi
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = Halkanın saati
+settings-datetime-rings-clock = Halka saati
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Çubuk saati

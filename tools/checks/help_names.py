@@ -16,8 +16,6 @@ def main(path):
                 break
             key, _, text = line.rstrip("\n").partition("\t")
             rows.append((key, text))
-    # Help often sends people to another app's buttons, so a label anywhere in Trindle counts. A short help line
-    # can't vouch for itself: it holds the verb too, so it never equals the name it sends people to.
     labels = {norm(t) for _, t in rows if 0 < len(t.split()) <= 6}
     for key, text in rows:
         if "help" not in key:
@@ -25,7 +23,6 @@ def main(path):
         for m in VERB.finditer(text):
             if m.group(1).split()[0] in STOP:
                 continue
-            # Read on from the name, past the verb's match, so "press Yes, it matches" finds "Yes, it matches".
             rest = text[m.start(1):].replace("’", "'").lower()
             if any(rest.startswith(l) and not rest[len(l):len(l) + 1].isalnum() for l in labels):
                 continue

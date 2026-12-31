@@ -1,4 +1,4 @@
-//! What the compositor tells the lock screen: outputs, the lock, the pointer, touch and buffers.
+//! What the compositor tells the lock screen.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -23,7 +23,6 @@ const BTN_LEFT: u32 = 0x110;
 impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
     fn event(state: &mut Self, registry: &wl_registry::WlRegistry, event: wl_registry::Event, _: &GlobalListContents,
              _: &Connection, qh: &QueueHandle<Self>) {
-
         if let wl_registry::Event::Global { name, interface, version } = event {
             if interface == "wl_output" {
                 let o = registry.bind::<wl_output::WlOutput, _, _>(name, version.min(4), qh, ());
@@ -48,19 +47,10 @@ impl Dispatch<ExtSessionLockV1, ()> for State {
         match event {
             ext_session_lock_v1::Event::Locked => {
                 state.locked = true;
-
-                if let Err(e) = state.tries.save(&super::tries::file()) {
-                    eprintln!("trindle-lock: the count of wrong tries was not kept: {e}");
-                }
                 state.reader.locked();
             }
             ext_session_lock_v1::Event::Finished => {
-                if state.locked {
-
-                    super::lock_ended();
-                } else {
-                    state.refused = true;
-                }
+                state.refused = !state.locked;
                 state.done = true;
             }
             _ => {}
@@ -90,7 +80,6 @@ impl Dispatch<wl_seat::WlSeat, ()> for State {
             if caps.contains(wl_seat::Capability::Keyboard) {
                 seat.get_keyboard(qh, ());
             }
-
             if caps.contains(wl_seat::Capability::Touch) {
                 seat.get_touch(qh, ());
             }
@@ -113,12 +102,10 @@ impl Dispatch<wl_pointer::WlPointer, ()> for State {
                 let was_on_phone = on_phone(state, state.pointer_at);
                 let was_on_eye = on_eye(state, state.pointer_at);
                 state.pointer_at = (surface_x, surface_y);
-
                 if state.resting.is_none() && !was_on_eye && on_eye(state, state.pointer_at) {
                     state.eye.named = Some(Instant::now());
                     redraw(state, qh);
                 }
-
                 if state.resting.is_none() && !was_on_phone && on_phone(state, state.pointer_at) {
                     state.phone_hint = Some(Instant::now());
                     redraw(state, qh);
@@ -146,7 +133,6 @@ impl Dispatch<wl_touch::WlTouch, ()> for State {
     fn event(state: &mut Self, _: &wl_touch::WlTouch, event: wl_touch::Event, _: &(), _: &Connection,
              qh: &QueueHandle<Self>) {
         if let wl_touch::Event::Down { surface, x, y, .. } = event {
-
             if state.resting.is_some() {
                 return wake(state, qh);
             }
@@ -158,7 +144,6 @@ impl Dispatch<wl_touch::WlTouch, ()> for State {
 impl Dispatch<wl_buffer::WlBuffer, Arc<AtomicBool>> for State {
     fn event(_: &mut Self, _: &wl_buffer::WlBuffer, event: wl_buffer::Event, busy: &Arc<AtomicBool>,
              _: &Connection, _: &QueueHandle<Self>) {
-
         if let wl_buffer::Event::Release = event {
             busy.store(false, Ordering::Relaxed);
         }

@@ -20,17 +20,17 @@ plugins-refused-no-key = Trindle can't check the plugin catalogue because its ve
 # Red line under Trindle's own plugins when the catalogue came with no signature.
 plugins-refused-no-signature = Trindle's plugin catalogue has no signature, so Trindle didn't use it.
 # Red line under Trindle's own plugins when the signature is the wrong size.
-plugins-refused-wrong-size = The signature on Trindle's plugin catalogue is the wrong size, so Trindle didn't use the catalogue.
+plugins-refused-wrong-size = The signature on Trindle's plugin catalogue has an incorrect size, so Trindle didn't use the catalogue.
 # Red line under Trindle's own plugins when the signature is not Trindle's.
 plugins-refused-not-signed = Trindle's plugin catalogue isn't signed with Trindle's key, so Trindle didn't use it.
 # Red line under Trindle's own plugins when the catalogue does not say which number it is.
 plugins-refused-no-number = Trindle's plugin catalogue has no version number, so Trindle didn't use it.
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-plugins-refused-older = Trindle didn't use this plugin catalogue because it's older than one it used before.
+plugins-refused-older = Trindle didn't use the plugin catalogue because it's older than one it used before.
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 plugins-refused-unreadable = Trindle's plugin catalogue is signed but can't be read, so Trindle didn't use it: { $why }
 # Red line under Trindle's own plugins: why the catalogue was not used, then that an earlier one is still shown. { $why } is the sentence saying why.
-plugins-catalogue-last-good = { $why } The last good one is shown.
+plugins-catalogue-last-good = { $why } The last valid one is shown.
 # Why a signed catalogue cannot be read: it is not text.
 plugins-catalogue-not-text = It isn't text.
 # Why a downloaded catalogue cannot be used: it is too big to be one.
@@ -38,7 +38,7 @@ plugins-catalogue-too-big = The catalogue is too big.
 # Why a file cannot be read as a catalogue. { $file } is the catalogue's file name.
 plugins-catalogue-not-one = It isn't a plugin catalogue, because { $file } has no [Catalogue] part with a Format.
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = This catalogue uses a newer format than this version of Trindle can read. Trindle supports Format={ $format }.
+plugins-catalogue-newer = The catalogue uses a newer format than the installed Trindle can read. Trindle supports Format={ $format }.
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =
     { $id } is left out: { $why ->

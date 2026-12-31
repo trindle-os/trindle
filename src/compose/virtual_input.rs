@@ -1,4 +1,13 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! A made-up mouse and keyboard as one more input device, so what they do
+//! goes the same way as a real mouse and keyboard: the screen edges, the
+//! shortcuts, focus, this computer's own keyboard layout. Used by the
+//! virtual pointer (protocols::virtual_pointer) and, for a plugin allowed
+//! "control", by the virtual keyboard (virtual_keyboard.rs).
+//!
+//! What a plugin's box may do with them is decided in
+//! Compose::virtual_input (input_handler/): nothing while the screen
+//! is locked, and no press while Pocketkey's question is showing.
 
 use smithay::backend::input::{
     AbsolutePositionEvent, Axis, AxisRelativeDirection, AxisSource, ButtonState, Device, DeviceCapability, Event,
@@ -41,7 +50,6 @@ fn micros(ms: u32) -> u64 {
 #[derive(Debug)]
 pub struct Key {
     pub time: u32,
-
     pub code: u32,
     pub pressed: bool,
 }
@@ -56,7 +64,6 @@ pub struct Motion {
 #[derive(Debug)]
 pub struct Absolute {
     pub time: u32,
-
     pub x: f64,
     pub y: f64,
 }
@@ -93,7 +100,6 @@ timed!(Key, Motion, Absolute, Button, Scroll);
 
 impl KeyboardKeyEvent<Virtual> for Key {
     fn key_code(&self) -> Keycode {
-
         Keycode::new(self.code.saturating_add(8))
     }
     fn state(&self) -> KeyState {
@@ -204,13 +210,16 @@ pub enum Did {
 }
 
 impl Did {
-
     pub fn is_press(&self) -> bool {
         match self {
             Did::Key(k) => k.pressed,
             Did::Button(b) => b.pressed,
             _ => false,
         }
+    }
+
+    pub fn lets_go(&self) -> bool {
+        matches!(self, Did::Key(Key { pressed: false, .. }) | Did::Button(Button { pressed: false, .. }))
     }
 
     pub fn taken(&self) -> crate::capture::Taken {
@@ -220,7 +229,6 @@ impl Did {
             Did::Motion(m) => Taken::Motion { time: m.time, dx: m.dx, dy: m.dy },
             Did::Absolute(_) => Taken::Other,
             Did::Button(b) => Taken::Button { time: b.time, button: b.button, pressed: b.pressed },
-
             Did::Scroll(s) => Taken::Scroll {
                 time: s.time,
                 amount: [s.amount(Axis::Vertical), s.amount(Axis::Horizontal)],
@@ -248,7 +256,6 @@ pub fn from_box(client: &Client) -> bool {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Maker {
     pub from_box: bool,
-
     pub plugin: Option<String>,
 }
 
@@ -257,10 +264,10 @@ pub fn maker(client: &Client) -> Maker {
 }
 
 fn abilities(client: &Client) -> (bool, bool) {
-    client.get_data::<ClientState>()
-        .and_then(|s| s.security_context.as_ref())
-        .and_then(|c| c.sandbox_engine.as_deref())
-        .map_or((false, false), crate::sandbox::abilities)
+    let Some(context) = client.get_data::<ClientState>().and_then(|s| s.security_context.as_ref()) else { return (false, false) };
+    let (control, capture) = context.sandbox_engine.as_deref().map_or((false, false), crate::sandbox::abilities);
+    let (pressed_control, pressed_capture) = context.app_id.as_deref().map_or((false, false), crate::hands_kept::steers);
+    (control && pressed_control, capture && pressed_capture)
 }
 
 pub fn app_id_of(client: &Client) -> Option<String> {
@@ -285,7 +292,6 @@ mod tests {
     fn keys_and_scrolls_read_as_a_real_device_would() {
         let k = Key { time: 5, code: 30, pressed: true };
         assert_eq!(k.key_code(), Keycode::new(38));
-
         assert_eq!(Key { time: 0, code: u32::MAX - 7, pressed: true }.key_code(), Keycode::new(u32::MAX));
         assert_eq!(Event::<Virtual>::time_msec(&k), 5);
         let s = Scroll { time: 1, source: AxisSource::Wheel, amount: [0.0, 15.0], v120: [None, Some(120.0)], stopped: [false; 2] };

@@ -1,4 +1,4 @@
-//! The resting clock: the screen left alone shows only the time, drifting slowly about.
+//! The resting clock.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -17,7 +17,6 @@ use super::{Kept, Screen, State};
 use super::pen::{look, Pen};
 
 pub(in crate::session) fn drift(seconds: f64, w: f64, h: f64) -> (f64, f64) {
-
     let (mx, my) = (w * 0.18, h * 0.16);
     let bounce = |t: f64, from: f64, to: f64| {
         let span = (to - from).max(1.0);
@@ -71,7 +70,6 @@ pub(super) fn rest_frame(state: &mut State, qh: &QueueHandle<State>, seconds: f6
             continue;
         }
         let (pw, ph) = (w * scale, h * scale);
-
         let (fits, gone): (Vec<Kept>, Vec<Kept>) = std::mem::take(&mut screen.kept).into_iter().partition(|k| k.size == (pw, ph));
         screen.kept = fits;
         state.old.extend(gone);
@@ -93,7 +91,6 @@ fn free_picture(screen: &mut Screen, shm: &wl_shm::WlShm, qh: &QueueHandle<State
             screen.kept.push(new);
             Some(screen.kept.len() - 1)
         }
-
         None => None,
     }
 }
@@ -124,7 +121,6 @@ fn put_clock(kept: &mut Kept, surface: &wl_surface::WlSurface, face: &Face, (x, 
     surface.set_buffer_scale(scale);
     surface.attach(Some(&kept.buffer), 0, 0);
     match was {
-
         None => surface.damage_buffer(0, 0, pw, ph),
         Some(was) => {
             for part in [was, place] {
@@ -137,10 +133,8 @@ fn put_clock(kept: &mut Kept, surface: &wl_surface::WlSurface, face: &Face, (x, 
 }
 
 pub(super) struct Face {
-
     says: String,
     scale: i32,
-
     across: f64,
     img: Pixmap,
 }
@@ -150,7 +144,7 @@ impl Face {
         let now = crate::common::clock::Local::now();
         let wide = {
             let mut none = [0u8; 4];
-            let probe = Pen { px: PixmapMut::from_bytes(&mut none, 1, 1)?, scale: scale as f32, fonts, t: theme };
+            let probe = Pen { px: PixmapMut::from_bytes(&mut none, 1, 1)?, scale: scale as f32, fonts, icons: None, t: theme };
             let (time, date) = clock_lines(&now);
             [(time, 96.0), (date, 22.0)].iter()
                 .map(|(text, size)| probe.width(&probe.layout(text, *size, false))).fold(0.0, f64::max)
@@ -158,7 +152,7 @@ impl Face {
         let across = wide + 2.0 * CLOCK_BESIDE;
         let s = f64::from(scale);
         let mut img = Pixmap::new(((across * s).ceil() as u32).max(1), (((CLOCK_ABOVE + CLOCK_BELOW) * s).ceil() as u32).max(1))?;
-        let mut pen = Pen { px: img.as_mut(), scale: scale as f32, fonts, t: theme };
+        let mut pen = Pen { px: img.as_mut(), scale: scale as f32, fonts, icons: None, t: theme };
         draw_clock(&mut pen, across / 2.0, CLOCK_ABOVE);
         Some(Face { says, scale, across, img })
     }

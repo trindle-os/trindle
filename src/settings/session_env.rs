@@ -1,6 +1,4 @@
-//! This person's own session environment, such as the keyboard layout, in
-//! ~/.config/trindle/environment. Read after Trindle's own, so it wins; the
-//! compositor notices the file change and takes it up by itself.
+//! This person's own session environment, such as the keyboard layout, in ~/.config/trindle/environment.
 
 use std::path::PathBuf;
 

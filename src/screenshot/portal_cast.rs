@@ -1,6 +1,4 @@
-//! The ScreenCast portal: browsers, video calls and recorders share the
-//! screen, one screen, every screen as one picture, or one window, through
-//! PipeWire, on Trindle's own compositor.
+//! The ScreenCast portal.
 
 mod casting;
 mod desktop;
@@ -70,18 +68,13 @@ const SESSION_XML: &str = r#"<interface name="org.freedesktop.impl.portal.Sessio
 
 const MONITOR: u32 = 1;
 const WINDOW: u32 = 2;
-
 const HIDDEN: u32 = 1;
 const EMBEDDED: u32 = 2;
 const METADATA: u32 = 4;
-
 const VENDOR: &str = "Trindle";
 const RESTORE_VERSION: u32 = 1;
-
 const START_WAIT: Duration = Duration::from_secs(15);
-
 const RETRY: Duration = Duration::from_millis(8);
-
 const FRAME_GAP: Duration = Duration::from_nanos(1_000_000_000 / 60);
 
 type Kept = (String, String, String, String);
@@ -105,7 +98,6 @@ struct Casting {
     kit: Kit,
     capture: RefCell<Option<Rc<Capture>>>,
     pw: RefCell<Option<Rc<PipeWire>>>,
-
     cards: RefCell<Vec<(u64, Rc<gbm::Device>)>>,
     sessions: RefCell<HashMap<String, Rc<Session>>>,
     me: Weak<Casting>,
@@ -114,12 +106,11 @@ struct Casting {
 struct Session {
     path: String,
     app_name: String,
-    app_pid: Cell<Option<u32>>,
+    app: RefCell<Option<crate::common::caller::Held>>,
     wants: RefCell<Wants>,
     casts: RefCell<Vec<Rc<Cast>>>,
     served: RefCell<Option<Served>>,
     picker: RefCell<Option<Rc<Shown<Picker>>>>,
-
     request: RefCell<Option<Served>>,
     started: Cell<bool>,
     closed: Cell<bool>,
@@ -128,7 +119,6 @@ struct Session {
 struct Part {
     capture: Option<u64>,
     size: (u32, u32),
-
     at: (i32, i32, u32, u32),
     memory: Option<crate::common::shm::Memory>,
     buffer: Option<cast_capture::Buffer>,
@@ -139,11 +129,9 @@ struct Part {
 struct Cast {
     choice: Choice,
     parts: RefCell<Vec<Part>>,
-
     desktop: bool,
     stream: RefCell<Option<Stream>>,
     size: Cell<(u32, u32)>,
-
     filling: RefCell<Option<stream::Buffer>>,
     spare: RefCell<Option<stream::Buffer>>,
     streaming: Cell<bool>,
@@ -151,9 +139,7 @@ struct Cast {
     seq: Cell<u64>,
     retrying: Cell<bool>,
     failed: Cell<bool>,
-
     pointer: RefCell<Option<Pointer>>,
-
     sent: Cell<Option<Instant>>,
     gap: Cell<Duration>,
     held: RefCell<Option<(stream::Buffer, Vec<(i32, i32, u32, u32)>)>>,
@@ -196,7 +182,6 @@ struct Pointer {
     hotspot: (i32, i32),
     picture: Vec<u8>,
     size: (u32, u32),
-
     pending: bool,
 }
 
@@ -232,7 +217,7 @@ fn sender_of(path: &str) -> Option<String> {
 fn tell_in_use(casting: &Casting) {
     let casts: Vec<in_use::Cast> = casting.sessions.borrow().values()
         .filter(|s| s.started.get() && !s.closed.get())
-        .flat_map(|s| s.casts.borrow().iter().map(|_| in_use::Cast { pid: s.app_pid.get(), name: s.app_name.clone() }).collect::<Vec<_>>())
+        .flat_map(|s| s.casts.borrow().iter().map(|_| in_use::Cast { pid: s.app.borrow().as_ref().and_then(|h| h.pid()), name: s.app_name.clone() }).collect::<Vec<_>>())
         .collect();
     let path = in_use::casts_path();
     if casts.is_empty() {
@@ -268,7 +253,6 @@ pub(super) fn offer(kit: &Kit) -> Offer {
             }
         }),
         props: Box::new(move || {
-
             Props::from([
                 ("AvailableSourceTypes".to_string(), OwnedValue::from(MONITOR | WINDOW)),
                 ("AvailableCursorModes".to_string(), OwnedValue::from(HIDDEN | EMBEDDED | METADATA)),

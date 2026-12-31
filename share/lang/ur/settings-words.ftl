@@ -2,37 +2,29 @@
 # machine translated (Urdu), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = آپ کے اپنے الفاظ
-
-# Under the heading.
-settings-words-about = Trindle جو بھی لفظ دکھاتا ہے اسے کسی بھی زبان میں بدلیں، اور اپنی تبدیلیاں شیئر کریں۔
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = صرف آخری کالم بدلیں۔ اگر آپ کچھ اور بدلیں، یا شیٹ Trindle کی اپنی نہ ہو، تو Trindle اسے قبول نہیں کرے گا۔
+settings-words-heading = اپنے الفاظ
 
 # The line that picks which language the boxes are for.
 settings-words-language = زبان
 
 # The name of the language list for the screen reader.
-settings-words-language-tip = فہرست کی زبان
+settings-words-language-tip = شیٹ کی زبان
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = شیٹ محفوظ کریں
-
-# Under the export line.
-settings-words-export-sub = بائیں طرف انگریزی، اس کے ساتھ آپ کی زبان۔ دائیں طرف کا حصہ بدلیں۔
+settings-words-export = شیٹ برآمد کریں
 
 # Title of the window that asks where to save the sheet.
-settings-words-export-title = الفاظ کی فہرست محفوظ کریں
+settings-words-export-title = الفاظ کی شیٹ محفوظ کریں
 
 # The line that imports a sheet, and its button's tip.
 settings-words-import = شیٹ کھولیں
 
-# Under the import line.
-settings-words-import-sub = اگر اس میں کچھ بھی غلط ہو تو کچھ انسٹال نہیں ہوتا۔
-
 # Title of the window that asks which sheet to open.
-settings-words-import-title = الفاظ کی فہرست کھولیں
+settings-words-import-title = الفاظ کی شیٹ کھولیں
 
 # Under the import button when a sheet was installed.
 settings-words-imported = انسٹال ہو گئی
@@ -92,29 +84,22 @@ settings-words-placeholders = { $key } کے پلیس ہولڈر انگریزی �
 settings-words-not-sheet = Trindle فائل نہیں پڑھ سکا۔
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = سیٹنگز آپ کے الفاظ ابھی دکھاتی ہے، دوسرے پروگرام اگلی بار شروع ہونے پر۔
+settings-words-next-start = سیٹنگز الفاظ فوراً دکھاتی ہے۔ دوسرے پروگرام اگلی بار شروع ہونے پر دکھاتے ہیں۔
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = جانچ کوڈ مطابقت نہیں رکھتا۔
 
-settings-words-reset = Trindle کے الفاظ پر واپس
-
-settings-words-reset-sub = Trindle کے الفاظ واپس لگا دیتا ہے۔ آپ کے الفاظ بیک اپ کے طور پر رکھے جاتے ہیں۔
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = الفاظ بحال کریں
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = اپنی شیٹ شیئر کریں
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = ایک صفحہ کھلتا ہے جہاں سے آپ اسے خود بھیج سکتے ہیں۔ Trindle اسے کبھی نہیں بھیجتا۔
+settings-words-offer = شیٹ بھیجیں
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = اپنی زبان شروع کریں
-
-# Under the start line.
-settings-words-start-sub = اسے کوئی بھی نام دیں۔ یہ انگریزی کی کاپی کے طور پر شروع ہوتی ہے۔
+settings-words-start = نئی زبان
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = آپ کی زبان کا نام
+settings-words-name-tip = زبان کا نام
 
 # Beside the start line when the language was made.
 settings-words-started = شروع کر دی گئی
@@ -126,10 +111,7 @@ settings-words-name-length = 1 سے 30 حروف استعمال کریں
 settings-words-name-plain = صرف حروف استعمال کریں، کوئی فارمیٹنگ، راستے یا چھپے ہوئے حروف نہیں۔
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = اس نام کی زبان آپ کے پاس پہلے سے ہے۔
+settings-words-name-taken = اس نام کی زبان پہلے سے موجود ہے۔
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (آپ کی اپنی)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = آپ کی زبان ہٹا دیتا ہے اور اس کے الفاظ کا بیک اپ رکھتا ہے۔
+settings-words-own-label = { $name } (اپنی)

@@ -35,6 +35,12 @@ settings-window-in-folders-name = Cài đặt riêng của Folders
 settings-window-in-folders-keywords =
     thư mục tệp quản lý tệp khởi động ngăn nhà gần đây ổ đĩa usb thẻ nhớ sd cắm vào mở tháo danh sách đuôi tệp phần mở rộng tên đánh dấu ô chọn hàng gọn bình thường rộng
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub ứng dụng phần mềm nguồn cài đặt gỡ bật tắt steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = Không có trang nào khớp. Hãy thử từ ngắn hơn, hoặc xem trong Trợ giúp.
 

@@ -1,10 +1,4 @@
-//! Security updates that install by themselves, through Debian's
-//! unattended-upgrades. On unless the person switches the separate Security updates
-//! switch off; the Check for updates switch never touches them. The file
-//! below is shipped by tools/system-files.sh: it turns the security fixes
-//! on over Trindle's own 20auto-upgrades, which keeps every other update
-//! from going in unasked, and narrows Debian's list to its security
-//! archive alone.
+//! Security updates that install by themselves, through Debian's unattended-upgrades.
 
 use std::path::Path;
 

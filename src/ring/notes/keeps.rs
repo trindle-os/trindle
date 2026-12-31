@@ -1,4 +1,4 @@
-//! Pinned and snoozed circles kept across a restart: what each said, where a pinned one was put and when a snoozed one is due.
+//! Pinned and snoozed circles kept across a restart.
 
 use crate::common::files::{config_path, read_text, write_text};
 
@@ -13,6 +13,10 @@ pub struct Kept {
     pub body: String,
     pub put: Option<(f32, f32)>,
     pub wake: Option<u64>,
+}
+
+pub fn keepable(note: &crate::ring::notify::Note) -> bool {
+    note.settings.is_empty()
 }
 
 fn clean(s: &str) -> String {
@@ -70,6 +74,16 @@ mod tests {
         assert_eq!(back[0].summary, "Hello there");
         assert_eq!(back[0].body, "Two lines");
         assert_eq!((back[1].put, back[1].wake), (None, Some(1_800_000_000_000)));
+    }
+
+    #[test]
+    fn a_notice_that_leads_to_settings_is_not_kept_across_a_restart() {
+        let note = |settings: &str| crate::ring::notify::Note {
+            id: 1, app: "Trindle".into(), icon: String::new(), desktop: String::new(), summary: "Security chip".into(), body: String::new(),
+            at: crate::common::clock::Local::at(crate::common::test_clock::unix()), urgent: false, pinned: true, handoff: String::new(), drive: String::new(),
+            allow: String::new(), clicker: false, settings: settings.into(),
+        };
+        assert!(keepable(&note("")) && !keepable(&note("hardware")));
     }
 
     #[test]

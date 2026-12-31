@@ -6,10 +6,6 @@ settings-datetime-title = Дата и время
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = часовой пояс часы дата время
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Для смены часового пояса или автоматического времени нужен пароль администратора.
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = Текущее время
 
@@ -65,13 +61,13 @@ settings-datetime-not-real = Такой даты не существует.
 settings-datetime-it-is = Сейчас { $time }, { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Служба времени не отвечает, поэтому изменить время здесь нельзя.
+settings-datetime-service-down = Служба времени не отвечает. Изменить время в Настройках нельзя.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Сейчас { $time }, { $date }. Часы настраиваются автоматически.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Сейчас { $time }, { $date }. Часы настроятся сами, как только компьютер подключится к интернету.
+settings-datetime-it-is-checks = Сейчас { $time }, { $date }. Часы настроятся сами, когда компьютер подключится к интернету.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Сейчас { $time }, { $date }. Часы установлены вручную.
@@ -85,9 +81,6 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Сейчас { $time }, { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = Часы в середине кольца могут показывать 24 или 12 часов, с секундами или без. Это меняет только часы кольца. Даты и время в программах следуют форматам, выбранным в разделе «Регион и язык».
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = Часы
 
@@ -98,8 +91,7 @@ settings-datetime-service-down-line = Служба времени не отве�
 settings-datetime-needs-timesyncd = Сначала установите systemd-timesyncd.
 
 # Label of the switch for automatic time, and heading of its line.
-# SAFETY: needs a human review before it ships
-settings-datetime-set-auto = Устанавливать время автоматически
+settings-datetime-set-auto = Автоматическое время
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Часовой пояс
@@ -108,21 +100,16 @@ settings-datetime-time-zone = Часовой пояс
 settings-datetime-set-date-time = Установить дату и время
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Установить время вручную
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Если автоматическое время включено, часы сверяются с серверами времени в интернете, когда компьютер подключён. Если оно выключено, дату и время вводят вручную. По часовому поясу ночной свет узнаёт, когда садится солнце. Для обоих нужен пароль администратора. Часы в середине кольца могут показывать 24 или 12 часов, с секундами или без. Это меняет только часы кольца. Даты и время в программах следуют форматам, выбранным в разделе «Регион и язык».
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Если автоматическое время включено, часы сверяются с серверами времени в интернете, когда компьютер подключён. Если оно выключено, дату и время вводят вручную. По часовому поясу ночной свет узнаёт, когда садится солнце. Для обоих нужен пароль администратора. Чтобы брать время из интернета, нужна systemd-timesyncd: sudo apt install systemd-timesyncd. Часы в середине кольца могут показывать 24 или 12 часов, с секундами или без. Это меняет только часы кольца. Даты и время в программах следуют форматам, выбранным в разделе «Регион и язык».
+settings-datetime-by-hand = Установка вручную
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Показывать так
+settings-datetime-show-as = Формат часов
 
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = Часы кольца
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Часы панели

@@ -1,20 +1,10 @@
-//! Which page of Help explains which failure of a plugin. Red words on the
-//! Plugins page of Apps get a quiet More beside them (`common::more`); the
-//! messages are grouped by cause, so one page covers several of them. The
-//! pages are the sections of site/content/plugins.md (in the trindle-help repository) named below, and the
-//! test in `common::more` fails for an address with no section there. The
-//! words that Apps itself says of a plugin (it could not be removed, the
-//! PIN-less phone does not answer, a permission was not kept) are on the
-//! Apps page `apps#a-plugin-is-not-working`.
+//! Which page of Help explains which failure of a plugin.
 
 use crate::common::more::fixed_part as fixed;
 
 pub const FILE: &str = "plugins#a-plugin-was-refused-by-the-check";
-
 pub const BACKGROUND: &str = "plugins#a-plugin-s-background-part-is-not-running";
-
 pub const GET: &str = "plugins#a-plugin-would-not-download-or-go-in";
-
 pub const LIST: &str = "plugins#the-plugin-list-could-not-be-used";
 
 pub fn of_words(words: &str) -> Option<&'static str> {
@@ -38,7 +28,6 @@ pub const PAGES: &[&str] = &[FILE, BACKGROUND, GET, LIST];
 
 #[cfg(test)]
 pub const MESSAGES: &[crate::common::more::Entry] = &[
-
     ("plugins-check-no-manifest", FILE),
     ("plugins-check-no-plugin-part", FILE),
     ("plugins-check-interface-other", FILE),
@@ -52,6 +41,10 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("plugins-ring-needs-icon", FILE),
     ("plugins-ring-icon-missing", FILE),
     ("plugins-ring-needs-label", FILE),
+    ("plugins-float-needs-permission", FILE),
+    ("plugins-float-needs-part", FILE),
+    ("plugins-type-needs-float", FILE),
+    ("plugins-selection-needs-float", FILE),
     ("plugins-needs-run", FILE),
     ("plugins-settings-needs-fields", FILE),
     ("plugins-field-bad-name", FILE),
@@ -63,6 +56,9 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("plugins-choice-default", FILE),
     ("plugins-note-needs-textfrom", FILE),
     ("plugins-note-default", FILE),
+    ("plugins-button-default", FILE),
+    ("plugins-list-needs-rowsfrom", FILE),
+    ("plugins-list-default", FILE),
     ("plugins-field-kind", FILE),
     ("plugins-switch-default", FILE),
     ("plugins-background-needs-permission", FILE),
@@ -89,6 +85,8 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("plugins-showwhen-switch", FILE),
     ("plugins-showwhen-not-choice", FILE),
     ("plugins-showwhen-note", FILE),
+    ("plugins-showwhen-button", FILE),
+    ("plugins-showwhen-list", FILE),
     ("plugins-listen-fault", FILE),
     ("plugins-listen-needs-network", FILE),
     ("plugins-listen-needs-listen", FILE),
@@ -101,14 +99,12 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("plugins-shortcut-keys-twice", FILE),
     ("plugins-shortcut-keys-needed", FILE),
     ("plugins-install-check", FILE),
-
     ("plugins-swap-not-running", BACKGROUND),
     ("plugins-bg-no-program", BACKGROUND),
     ("plugins-bg-slow", BACKGROUND),
     ("plugins-bg-no-session", BACKGROUND),
     ("plugins-bg-which-session", BACKGROUND),
     ("store-plugins-not-running", BACKGROUND),
-
     ("plugins-download-failed", GET),
     ("plugins-download-curl", GET),
     ("plugins-unpack-failed", GET),
@@ -120,7 +116,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("plugins-install-note", GET),
     ("plugins-copy-failed", GET),
     ("plugins-update-not-installed", GET),
-
     ("plugins-refused-no-key", LIST),
     ("plugins-refused-no-signature", LIST),
     ("plugins-refused-wrong-size", LIST),

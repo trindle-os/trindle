@@ -1,4 +1,4 @@
-//! Games, Steam's fiddly fixes: the stronger graphics chip and the community Proton build for chosen games, and a fresh start for one that will not start.
+//! Games, Steam's fiddly fixes.
 
 use std::path::Path;
 
@@ -7,7 +7,7 @@ use crate::common::run::capture;
 use crate::common::steam_files::{self as files, Game};
 use crate::settings::ui::{confirm, group, line, on, own_or_why, why, Kit, Msg};
 use crate::toolkit::t;
-use crate::toolkit::widget::{row, switch, Length, Node};
+use crate::toolkit::widget::{button, row, switch, Length, Node};
 
 const ALL: &str = "games:proton-all";
 const UP: &str = "games:steam-up";
@@ -25,14 +25,12 @@ pub struct Entry {
 #[derive(Default)]
 pub struct Steam {
     pub entries: Vec<Entry>,
-
     pub two_chips: bool,
-
     pub open: bool,
-
     pub tool: Option<String>,
     pub all_community: bool,
     pub installing: bool,
+    pub flatpak: bool,
 }
 
 impl Steam {
@@ -52,8 +50,21 @@ impl Games {
     }
 
     pub(super) fn read_steam(&mut self, kit: &mut Kit) {
+        if !self.steam.flatpak {
+            return;
+        }
         self.read_open(kit);
-        self.read_tool(kit, |_, _| {});
+        self.read_tool(kit, Games::mend_tool);
+    }
+
+    fn mend_tool(&mut self, kit: &mut Kit) {
+        let back = kit.then::<Games, (bool, String)>(|me, _, (ok, out)| {
+            me.steam.open = ok && out.lines().any(|l| l.trim() == files::STEAM);
+            if ok && !me.steam.open && files::mend_community(&files::root(), me.steam.tool.as_deref()).is_ok_and(|n| n > 0) {
+                me.look_steam();
+            }
+        });
+        capture(&["flatpak", "ps", "--columns=application"], None, move |ok, out, _| back((ok, out)));
     }
 
     pub(super) fn read_open(&mut self, kit: &mut Kit) {
@@ -156,12 +167,18 @@ impl Games {
         }
         let id = e.id;
         controls.push(switch(e.community, t!("settings-games-proton-one"), move |v| on::<Games>(move |me, k| me.set_community(k, id, v))));
-        controls.push(confirm::<Games>(&format!("games-fresh:{id}"), "edit-clear-symbolic", t!("settings-games-fresh"), move |me, k| me.fresh_start(k, id)));
+        controls.push(confirm::<Games>(&format!("games-fresh:{id}"), crate::common::icons::FRESH_START_ICON, t!("settings-games-fresh"), move |me, k| me.fresh_start(k, id)));
         line(e.name.as_str()).key(format!("games-game:{id}")).sub(t!("settings-games-game-sub"))
             .control(row(controls).gap(8.0).width(Length::Shrink).off_because(why)).node(kit)
     }
 
     pub(super) fn steam_card(&self, kit: &Kit) -> Node<Msg> {
+        if !self.steam.flatpak {
+            let go = button("network-server-symbolic", t!("settings-games-steam-flatpak-open"))
+                .on_press(on::<Games>(|_, _| crate::settings::open_in_apps("sources")));
+            return group(t!("settings-games-steam-title")).icon("input-gaming-symbolic").span(6, 8)
+                .rows(vec![line(t!("settings-games-steam-needs-flatpak")).control(go).node(kit)]).node(kit);
+        }
         let mut rows = Vec::new();
         if self.steam.open {
             rows.push(line(t!("settings-games-steam-open")).key(UP).sub(t!("settings-games-steam-open-sub")).node(kit));
@@ -174,7 +191,6 @@ impl Games {
         }
         rows.extend(self.steam.entries.iter().map(|e| self.game_row(kit, e)));
         group(t!("settings-games-steam-title")).icon("input-gaming-symbolic")
-            .about(format!("{} {}", t!("settings-games-steam-about"), t!("settings-games-proton-all-sub")))
             .span(6, 8)
             .rows(rows)
             .node(kit)

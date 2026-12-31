@@ -5,7 +5,7 @@
 ## Printers page (src/settings/panels/printers.rs)
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = プリンターはまだありません。Trindle がネットワークで見つけたプリンターは、下に表示されます。
+settings-printers-sum-none = プリンターはまだありません。ネットワークで見つかったプリンターは下に表示されます。
 # Sentence at the top of the page when the printer used first is paused.
 settings-printers-sum-paused = { $name } は一時停止中のため、今は印刷されません。
 # Sentence at the top of the page when the printer used first is printing.
@@ -23,7 +23,7 @@ settings-printers-bad-job = そのジョブはもうありません。
 # Shown beside a print job after it was cancelled.
 settings-printers-cancelled = キャンセルしました
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = 確認できませんでした。
+settings-printers-lpstat-failed = プリンターを確認できませんでした。もう一度試してください。
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = 印刷サービスが動いていないか、接続できません。
 # Words in the ring while the network is searched for printers.
@@ -49,11 +49,9 @@ settings-printers-job = ジョブ { $number } ({ $printer })
 # Small line under a print job: who sent it, how big it is and when.
 settings-printers-job-sub = { $user }、{ $size }、{ $when }
 # Tip of the cross button that cancels a print job.
-settings-printers-cancel-job = このジョブをキャンセル
+settings-printers-cancel-job = 印刷を中止
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = 印刷ジョブ
-# Help text (i button) of the Print jobs card.
-settings-printers-jobs-about = どのプリンターでも、印刷待ちのジョブがすべて表示されます。このページを開いている間、Trindle は数秒ごとに一覧を更新します。印刷済みのページはキャンセルできません。
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS が応答していません
 # Small line under "CUPS is not answering" in the Print jobs card.
@@ -73,35 +71,31 @@ settings-printers-default-state = 標準、{ $state }
 # Tip of the star button that makes a printer the one used first.
 settings-printers-make-default = 標準にする
 # Tip of the button that prints a test page.
-settings-printers-test-page = テストページを印刷
+settings-printers-test-page = テストページ
 # Tip of the bin button that removes a printer.
-settings-printers-remove = このプリンターを削除
+settings-printers-remove = プリンターを外す
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = 検索には cups-filters が必要です
 # Small line under it; the command is to be typed as it is.
 settings-printers-install-filters = インストールするには、次を実行します: sudo apt install cups-filters
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = このプリンターを追加
+settings-printers-add-found = プリンターを追加
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = 新しいものは見つかりませんでした
 # Placeholder of the box where a printer's address is typed.
 settings-printers-address-placeholder = 192.168.1.50
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = 追加
+settings-printers-add-it = プリンターを追加
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = アドレスで追加
 # Heading of the card for adding printers.
 settings-printers-add-card = プリンターを追加
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle はまず、自分から知らせてくるプリンターを探し、次にネットワーク上の機器を1台ずつ調べます。プリンターは電源が入っていて、同じネットワークにつながっている必要があります。自分から知らせないプリンターや、知らせを通さないネットワークもあります。その場合は、192.168.1.50 のように、アドレスで追加してください。アドレスは、プリンター本体の画面のネットワーク設定にあります。
 # Name of the page in the list of settings pages.
 settings-printers-title = プリンター
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = プリンター 印刷 スキャナー printer print scanner
-# Help text at the top of the page.
-settings-printers-help = Trindle は、ネットワーク上のプリンターを自動で見つけます。使うには、見つかったプリンターの横の「このプリンターを追加」を押してください。
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = このコンピューターには印刷機能が入っていません。
+settings-printers-top-not-installed = 印刷機能がインストールされていません。
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = 確認中…
 # Headline of the page when the printing service does not answer.
@@ -109,7 +103,7 @@ settings-printers-top-silent = Trindle が印刷サービスに接続できな�
 # Heading of the card shown when printing is not installed.
 settings-printers-printing = 印刷
 # Help text (i button) of that card.
-settings-printers-printing-about = 印刷には CUPS が必要ですが、このコンピューターには入っていません。インストールすると、Trindle がネットワーク上のプリンターを自動で見つけます。
+settings-printers-printing-about = 印刷には CUPS が必要ですが、インストールされていません。インストールすると、Trindle がネットワーク上のプリンターを自動で見つけます。
 # Line in that card.
 settings-printers-unavailable = 印刷は使えません
 # Small line under it; the command is to be typed as it is.
@@ -122,15 +116,12 @@ settings-printers-service = 印刷サービス
 settings-printers-none = プリンターはまだありません
 # Heading of the card that lists the printers.
 settings-printers-card = プリンター
-# Help text (i button) of the Printers card.
-settings-printers-card-about = このコンピューターに設定されているプリンターがすべて表示されます。変更するには、アカウントが lpadmin グループに入っている必要があります。
-
 ## The CUPS helper (src/common/cups.rs)
 
 # Red words under a page range box that cannot be used.
-printers-bad-range = 例: 1-3, 5
+printers-bad-range = 1-3, 5 のようにページ番号を指定してください
 # Red words under a copies box that cannot be used.
-printers-bad-copies = 1 から 99 部です。
+printers-bad-copies = 部数は 1 から 99 にしてください
 # Name of the choice to print on one side of the paper.
 printers-sides-one = 片面
 # Name of the choice to print on both sides, turning the page on its long edge.
@@ -152,28 +143,34 @@ printers-orientation-portrait = 縦向き
 # Name of the choice to print the page sideways (landscape).
 printers-orientation-landscape = 横向き
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-printers-not-allowed = この操作は許可されていません。アカウントが lpadmin グループに入っている必要があります。入れたあとで、ログアウトしてもう一度ログインしてください。
+printers-not-allowed = 許可されていません。アカウントが lpadmin グループに入っている必要があります。追加してから、ログアウトしてもう一度ログインしてください。
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS に拒否されました。
+printers-refused = CUPS がリクエストを受け付けませんでした。
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = そのプリンター名は使えません。
+printers-bad-name = そのプリンター名は使えません。別の名前を選んでください。
 # Red words when printing is not installed on the computer.
-printers-not-installed = このコンピューターには印刷機能が入っていません。
+printers-not-installed = 印刷機能がインストールされていません。
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } はもう設定されていません。
 # Red words when the printer chosen is paused.
 printers-paused = { $name } は一時停止中です。
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = 書類の送信に時間がかかりすぎました。
+printers-too-slow = 書類の送信に時間がかかりすぎました。もう一度試してください。
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle はジョブをキャンセルできませんでした。
+settings-printers-not-cancelled = ジョブをキャンセルできませんでした。もう一度試してください。
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle はそのプリンターを標準にできませんでした。
+settings-printers-not-default = 標準のプリンターにできませんでした。もう一度試してください。
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle はテストページを送信できませんでした。
+settings-printers-not-sent = テストページを送信できませんでした。プリンターの電源が入っているか確認して、もう一度試してください。
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle はプリンターを削除できませんでした。
+settings-printers-not-removed = プリンターを削除できませんでした。もう一度試してください。
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle はプリンターを追加できませんでした。
+settings-printers-not-added = プリンターを追加できませんでした。電源が入っているか確認して、もう一度試してください。
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle はプリンターの一覧を読み取れませんでした。
+settings-printers-not-read = プリンターの一覧を読み取れませんでした。もう一度試してください。
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = 無題の書類
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = Printer
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = 印刷できませんでした。{ $why }

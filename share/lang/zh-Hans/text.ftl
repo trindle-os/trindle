@@ -50,13 +50,13 @@ text-go-to-line-key = 转到行 (Ctrl+G)
 text-finished-key = 预览 (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = 导出为网页
+text-export-html = 导出网页
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = 导出为 PDF
+text-export-pdf = 导出 PDF
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = 长行自动换行
+text-wrap = 自动换行
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = 行号
@@ -68,13 +68,13 @@ text-settings = 设置
 text-close-tab = 关闭 { $name }
 
 # Tip of the button that closes the open bar.
-text-close-bar = 关闭此栏
+text-close-bar = 关闭栏
 
 # Words the screen reader gives the button that shows the finished look of the text, with its shortcut.
 text-finished-look = 预览
 
 # Menu item that copies everything in the text.
-text-copy-all = 复制全部文本
+text-copy-all = 全部复制
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = 剪切
@@ -115,7 +115,7 @@ text-windows-endings = Windows 换行符
 text-encoding = 编码：{ $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = 这段文本还没有文件。
+text-no-file = 还没有文件
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = 查找
@@ -139,13 +139,13 @@ text-replace-with = 替换为
 text-replace = 替换
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = 替换找到的词
+text-replace-spoken = 替换匹配项
 
 # Button on the replace bar that replaces every word found.
 text-replace-all = 全部替换
 
 # The words a screen reader gives the Replace all button.
-text-replace-all-spoken = 替换所有找到的词
+text-replace-all-spoken = 替换所有匹配项
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = 无匹配
@@ -162,7 +162,7 @@ text-replaced = { $n ->
     }
 
 # Words on the go to line bar when the number typed is not a line number.
-text-type-line = 请输入行号
+text-type-line = 输入行号
 
 # Placeholder of the go to line box: the range of lines that can be typed. $lines is the number of lines.
 text-goto-placeholder = 1 到 { $lines }
@@ -180,29 +180,28 @@ text-go-to-line = 转到行
 text-back = 返回文本
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = 已添加到你的词汇中
+text-spell-added = 已添加到词典
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = 不在词典中，也没有建议
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = 不在词典中。你是不是想写下面的某个词？
+text-spell-offers = 不在词典中
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = 使用此拼写
+text-use-spelling = 使用建议
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = 添加到我的词汇
+text-add-word = 添加到词典
 
 # Heading over the list of suggested spellings.
 text-suggestions = 建议的拼写
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = 你打开或保存的文件会显示在这里。
+text-files-here = 还没有打开或保存过文件
 
 # Button that clears the list of recent files.
-# SAFETY: needs a human review before it ships
-text-clear-list = 清空列表
+text-clear-list = 全部移除
 
 # Heading of the Text settings page.
 text-settings-title = 文本设置
@@ -211,16 +210,13 @@ text-settings-title = 文本设置
 text-starting = 启动
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = 打开文本时
+text-when-opens = 打开时
 
 # First choice: Text opens the files it had open last time.
-text-reopen = 重新打开之前的文件
+text-reopen = 重新打开文件
 
 # Second choice: Text opens with an empty page.
 text-start-blank = 从头开始
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = 无论选哪一项，你未保存的内容都会保留并恢复。
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = 文本外观
@@ -235,7 +231,7 @@ text-text-size = 文字大小
 text-spelling = 拼写
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = 没有安装 Hunspell 词典。
+text-no-hunspell = 未安装 Hunspell 词典
 
 # Label of the list of spelling languages.
 text-language = 语言
@@ -253,19 +249,16 @@ text-font = 字体
 text-own-font = Trindle 自带字体
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = 按以下编码读取文件
+text-read-as = 读取编码
 
 # Heading over the encodings a file is saved in.
 text-save-in = 保存编码
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = 下次保存时，文件会使用此编码。
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-text-changes-not-saved = { $name } 有未保存的更改。
+text-changes-not-saved = { $name } 有未保存的更改
 
 # Words saying the text has changes and no file yet.
-text-not-saved = 这段文本没有保存到文件。
+text-not-saved = 未保存到文件
 
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 # SAFETY: needs a human review before it ships
@@ -274,7 +267,7 @@ text-save-named = 保存 { $name }？
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-       *[other] 还有 { $left } 个标签页要保存。
+       *[other] 还有 { $left } 个标签页要保存
     }
 
 # Button in the question before closing that closes the tab without saving it.
@@ -282,7 +275,7 @@ text-more-after =
 text-close-no-save = 不保存并关闭
 
 # Button in the question before closing that keeps the tab open.
-text-keep-open = 保持打开
+text-keep-open = 取消
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -291,7 +284,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } 是一个文件夹。
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } 太大，无法在这里打开。
+text-too-big = { $name } 太大，无法打开。
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle 无法打开 { $name }：{ $reason }
@@ -306,16 +299,16 @@ text-cannot-save = Trindle 无法保存 { $name }：{ $reason }
 text-cannot-read = 无法读取 { $name }：{ $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle 无法将你的工作内容保存在 { $folder }：{ $reason }
+text-work-not-kept = Trindle 无法将工作内容保存在 { $folder }：{ $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = 无法保存设置：{ $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle 无法将 { $word } 添加到你的词典：{ $reason }
+text-word-not-added = Trindle 无法将 { $word } 添加到词典：{ $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle 无法清空列表：{ $reason }
+text-list-not-cleared = Trindle 无法移除列表：{ $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = 无法打开文件选择器。
@@ -353,9 +346,8 @@ text-untitled-file = 未命名.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = 自你打开后，此文件已被更改。
+text-changed-elsewhere = 文件在打开后已被更改。
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = 仍然保存
@@ -364,4 +356,6 @@ text-save-anyway = 仍然保存
 text-reload = 重新载入
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = 这里只能打开网址。
+text-link-not-opened = 只能打开网址。
+text-too-many = 同时最多只能打开 { $most } 个文档。
+text-not-opened = 一次打开的文件太多：有 { $count } 个未打开。

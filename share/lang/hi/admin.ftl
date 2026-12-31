@@ -2,13 +2,13 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
 # Red words in Settings when a new person's login name has letters, digits or marks that are not allowed.
-admin-login-invalid = यह मान्य लॉगिन नाम नहीं है।
+admin-login-invalid = वह लॉगिन नाम इस्तेमाल नहीं किया जा सकता।
 
 # Red words in Settings when a new person's login name is longer than 32 letters.
 admin-login-too-long = यह लॉगिन नाम बहुत लंबा है।
 
 # Red words in Settings when the account asked about does not exist. { $name } is the login name.
-admin-user-none = { $name } नाम का कोई उपयोगकर्ता नहीं है।
+admin-user-none = { $name } नाम का कोई व्यक्ति नहीं है।
 
 # Red words in Settings when the account asked about is the system's own and not a person's. { $name } is the login name.
 admin-user-system = { $name } सिस्टम का खाता है, इसलिए Trindle ने उसमें कोई बदलाव नहीं किया।
@@ -37,8 +37,7 @@ admin-user-exists = { $name } पहले से मौजूद है।
 admin-user-only-admin = { $name } अकेला प्रशासक है, इसलिए उसे प्रशासक ही रहना होगा।
 
 # Red words in Settings when a person tries to delete the account they are signed in to.
-# SAFETY: needs a human review before it ships
-admin-delete-self = आप अपना खुद का खाता नहीं हटा सकते।
+admin-delete-self = लॉग इन किया हुआ खाता हटाया नहीं जा सकता।
 
 # Red words in Settings when an account was deleted but its picture on the login screen could not be removed. { $name } is the login name; { $why } is the system's reason.
 # SAFETY: needs a human review before it ships
@@ -66,10 +65,10 @@ admin-language-unknown = Debian { $code } भाषा को नहीं प�
 admin-hostname-invalid = कंप्यूटर के नाम में केवल अक्षर, अंक और हाइफ़न हो सकते हैं। वह अधिकतम 63 वर्णों का हो सकता है और हाइफ़न से शुरू या खत्म नहीं हो सकता।
 
 # Red words in Settings when the 80% charging limit is on but could not be kept for the next start. { $why } is the system's reason.
-admin-charge-limit-lost = चार्जिंग सीमा अभी चालू है, पर कंप्यूटर बंद करने पर वह खो जाएगी: { $why }
+admin-charge-limit-lost = चार्जिंग सीमा अभी चालू है, पर कंप्यूटर बंद होने पर वह खो जाती है: { $why }
 
 # Red words in Settings when charging was set to full but the limit could not be taken off for good. { $why } is the system's reason.
-admin-charge-limit-returns = पूरी चार्जिंग अभी चालू है, पर अगली बार कंप्यूटर चालू होने पर सीमा लौट आएगी: { $why }
+admin-charge-limit-returns = पूरी चार्जिंग अभी चालू है, पर अगली बार कंप्यूटर चालू होने पर सीमा लौट आती है: { $why }
 
 # Red words in Settings when a radio's block would not come off. { $words } is why; { $said } is what the system added.
 admin-radio-refused = { $words } { $said }
@@ -100,6 +99,9 @@ admin-update-version-unknown = कुछ भी अपडेट नहीं ह
 # First line of the progress while Debian's updates go in.
 admin-step-installing-updates = अपडेट इंस्टॉल हो रहे हैं
 
+# Progress line while an update waits a few minutes after the last one finished, so two never run back to back.
+admin-step-waiting-last-update = पिछले अपडेट के कुछ मिनट बाद तक प्रतीक्षा
+
 # Last line of the progress after updates go in: what nothing needs any more is taken away.
 admin-step-tidying = सफ़ाई हो रही है
 
@@ -119,7 +121,7 @@ admin-device-invalid = यह ऐसा उपकरण नहीं है ज�
 admin-install-and-lists = { $first }; { $lists }
 
 # Red words in Settings when Tailscale cannot be turned on because it is not known who asked.
-admin-tailscale-who = Trindle नहीं जानता कि Tailscale किसे चाहिए।
+admin-tailscale-who = Trindle नहीं जान सकता कि Tailscale चालू करने को किसने कहा।
 
 # Red words in Settings when the site blocking did not start in time.
 admin-blocking-late = ब्लॉकिंग समय पर शुरू नहीं हुई।
@@ -147,7 +149,7 @@ admin-tool-stopped = { $tool } अपनी ज़रूरत की हर च
 admin-tool-failed = { $tool } विफल रहा।
 
 # Red words when a file could not be taken away. { $path } is the file; { $why } is the system's reason.
-admin-file-not-removed = { $path } हटाई नहीं जा सकी: { $why }
+admin-file-not-removed = Trindle { $path } हटा नहीं सका: { $why }
 
 # Red words when a system file could not be read, so nothing was changed. { $why } is the system's reason; { $path } is the file.
 admin-file-not-read = कुछ भी नहीं बदला गया, क्योंकि Trindle { $path } को पढ़ नहीं सका: { $why }
@@ -155,17 +157,17 @@ admin-file-not-read = कुछ भी नहीं बदला गया, क�
 # Red words when a step failed and what it had done could not be put back either. { $why } is the first failure; { $problem } is the second.
 admin-undone-failed = { $why } Trindle चीज़ों को पहले जैसा भी नहीं कर सका: { $problem }
 
-# Red words in Settings when the time chosen for keeping earlier versions is not one on offer.
-admin-home-keep-invalid = यह पुराने संस्करण रखने की मान्य अवधि नहीं है।
+# Red words in Settings when the time chosen for keeping home folder snapshots is not one on offer.
+admin-home-keep-invalid = वह अवधि विकल्पों में से नहीं है।
 
-# Red words in Settings when the folder the earlier versions are kept in is not there.
-admin-home-folder-missing = पुराने संस्करण नहीं मिल रहे।
+# Red words in Settings when the folder the home folder snapshots are kept in is not there.
+admin-home-folder-missing = Trindle को होम फ़ोल्डर के स्नैपशॉट नहीं मिल रहे।
 
-# Red words in Settings when something that is not a folder is where the earlier versions would go.
-admin-home-folder-blocked = जहाँ पुराने संस्करणों का फ़ोल्डर होना चाहिए, वहाँ एक फ़ाइल है।
+# Red words in Settings when something that is not a folder is where the home folder snapshots would go.
+admin-home-folder-blocked = जहाँ होम फ़ोल्डर के स्नैपशॉट वाला फ़ोल्डर होना चाहिए, वहाँ एक फ़ाइल है।
 
 # Red words in Folders when it is not known who asked for a step.
-admin-caller-unknown = पता नहीं किसने माँगा।
+admin-caller-unknown = Trindle नहीं जान सकता कि किसने कहा।
 
 # Red words when a step that must go through the administrator's password was started another way.
 admin-pkexec-only = यह केवल pkexec से चलता है।
@@ -183,8 +185,7 @@ admin-share-address-invalid = यह किसी कंप्यूटर क�
 admin-share-path-invalid = यह किसी साझा फ़ोल्डर का पाथ नहीं है।
 
 # Red words in Folders when the shared folder to close is not one of the person's own.
-# SAFETY: needs a human review before it ships
-admin-share-not-yours = यहाँ केवल आपके अपने साझा फ़ोल्डर बंद किए जा सकते हैं।
+admin-share-not-yours = यहाँ केवल व्यक्ति के अपने साझा फ़ोल्डर बंद किए जा सकते हैं।
 
 # Red words in Folders when no shared folder is open at the place named.
 admin-share-not-open = वहाँ कोई साझा फ़ोल्डर खुला नहीं है।
@@ -205,23 +206,25 @@ admin-share-too-many = बहुत ज़्यादा साझा फ़ो
 admin-tool-missing = { $tool } इंस्टॉल नहीं है। यह Debian के { $package } पैकेज के साथ आता है।
 
 # Red words in Folders when the login for a share could not be read.
-admin-login-unreadable = लॉगिन पढ़ा नहीं जा सका।
+admin-login-unreadable = Trindle लॉगिन की जानकारी पढ़ नहीं सका।
 
 # Red words in Folders when the list of what is open on this computer could not be read. { $why } is the system's reason.
-admin-mounts-unreadable = Trindle यह नहीं पढ़ सका कि इस कंप्यूटर पर क्या माउंट है: { $why }
+admin-mounts-unreadable = Trindle नहीं पढ़ सका कि क्या माउंट है: { $why }
 
 # Red words in Folders when a shared folder cannot be closed because a program is using it.
-# SAFETY: needs a human review before it ships
-admin-share-busy = कोई प्रोग्राम अब भी इस फ़ोल्डर में कुछ इस्तेमाल कर रहा है। प्रोग्राम बंद करें, फिर दोबारा कोशिश करें।
+admin-share-busy = कोई प्रोग्राम अब भी फ़ोल्डर में कुछ इस्तेमाल कर रहा है। प्रोग्राम बंद करें, फिर दोबारा कोशिश करें।
 
 # Red words in Folders when a shared folder's computer does not answer while it is being closed.
-admin-share-not-answering = वह कंप्यूटर जवाब नहीं दे रहा। लॉग आउट करने पर साझा फ़ोल्डर बंद हो जाएगा।
+admin-share-not-answering = वह कंप्यूटर जवाब नहीं दे रहा। लॉग आउट पर साझा फ़ोल्डर बंद हो जाता है।
+
+# Red words in Folders when a shared folder on a computer outside the local network was not opened, as no administrator's password was given.
+admin-share-outside = स्थानीय नेटवर्क से बाहर के कंप्यूटर के लिए व्यवस्थापक पासवर्ड आवश्यक है।
 
 # Red words when the number given for a person is not a user number.
 admin-user-id-invalid = यह उपयोगकर्ता आईडी नहीं है।
 
 # Red words in Settings when the group that may share folders could not be made.
-admin-sharing-group = sambashare समूह नहीं बन सका।
+admin-sharing-group = Trindle sambashare समूह बना नहीं सका।
 
 # First line of the progress while sharing is set up: the sharing software is fetched.
 admin-step-fetching-samba = Samba लाया जा रहा है
@@ -234,8 +237,7 @@ admin-step-setting-up-sharing = साझाकरण तैयार किय�
 admin-sharing-not-set-up = साझाकरण अभी तैयार नहीं है। पहले कोई फ़ोल्डर साझा करें।
 
 # Red words in Settings when this computer could not be hidden from others on the network. { $why } is the system's reason.
-# SAFETY: needs a human review before it ships
-admin-sharing-still-shown = यह कंप्यूटर अब भी नेटवर्क पर दूसरों को दिख रहा है: { $why }
+admin-sharing-still-shown = कंप्यूटर अब भी नेटवर्क पर दिख रहा है: { $why }
 
 # Red words in Settings when the snapshot asked for has a number that cannot be one.
 admin-snapshot-number-invalid = यह स्नैपशॉट संख्या नहीं है।
@@ -255,6 +257,9 @@ admin-key-fetch = Trindle { $url } से हस्ताक्षर कुं�
 # Red words in Apps when the address given for a signing key gave back something else.
 admin-key-invalid = उस पते ने हस्ताक्षर कुंजी वापस नहीं भेजी।
 
+# Red words in Apps when a known source's signing key is not the one Trindle was built with. { $url } is the address.
+admin-key-changed = { $url } से मिली हस्ताक्षर कुंजी ज्ञात कुंजी से मेल नहीं खाती। कुछ भी नहीं जोड़ा गया।
+
 # Red words in Apps when a source's file could not be read, so nothing was changed. { $path } is the file; { $why } is the system's reason.
 admin-source-file-unreadable = कुछ भी नहीं बदला गया, क्योंकि Trindle { $path } को पढ़ नहीं सका: { $why }
 
@@ -265,7 +270,7 @@ admin-step-fetching-key = इसकी हस्ताक्षर कुंज�
 admin-step-adding-source = इसे जोड़ा जा रहा है और इसकी सूची पढ़ी जा रही है
 
 # Red words in Apps when a source could not be used and an earlier one was kept. { $why } is the reason.
-admin-source-unusable = स्रोत इस्तेमाल नहीं हो सका। { $why }
+admin-source-unusable = Trindle इस स्रोत को इस्तेमाल नहीं कर सका। { $why }
 
 # Red words in Apps when a source could not be used and so was taken away again. { $why } is the reason.
 admin-source-unusable-removed = Trindle इस स्रोत का इस्तेमाल नहीं कर सका, इसलिए उसने इसे फिर हटा दिया। { $why }
@@ -295,7 +300,7 @@ admin-step-installing-it = इसे इंस्टॉल किया जा �
 admin-source-unknown = यह तैयार स्रोतों में से कोई नहीं है।
 
 # Red words in Apps when a program is not made for this kind of computer. { $name } is the program; { $arch } is the kind of processor.
-admin-source-arch = { $name } इस तरह के कंप्यूटर ({ $arch }) के लिए नहीं बना है।
+admin-source-arch = { $name } उस तरह के कंप्यूटर ({ $arch }) के लिए नहीं बना है।
 
 # Last line of the progress while a program is installed.
 admin-step-setting-up = इसे तैयार किया जा रहा है
@@ -353,16 +358,15 @@ admin-restore-list = Trindle अलग रखे गए सिस्टमों
 
 # Red words in Settings when systems set aside could not be removed. { $names } lists them.
 # SAFETY: needs a human review before it ships
-admin-restore-not-removed = { $names } हटाए नहीं जा सके
+admin-restore-not-removed = Trindle { $names } हटा नहीं सका।
 
 # Last line of an update's tidying when it took programs away: which, and that nothing needed them. Help address updates-removed.
-# SAFETY: needs a human review before it ships
-admin-tidied-away = Trindle ने इन्हें हटा दिया, क्योंकि अब इनकी किसी को ज़रूरत नहीं थी: { $list }।
+admin-tidied-away = हटाए गए, अब ज़रूरत नहीं: { $list }।
 
 # Red words in Settings and Apps when an update ended with packages still kept back. { $list } names them. Help address updates-kept-back.
-admin-update-kept-back = सभी अपडेट इंस्टॉल नहीं हुए। ये रोके गए: { $list }।
+admin-update-kept-back = सभी अपडेट इंस्टॉल नहीं हुए। रोके गए: { $list }।
 
-# Red words after an update when a driver (DKMS) would not build for the new kernel. The kernel and the rest of the update went in. { $driver } is the driver, { $feature } what is off. Help address updates-driver-off.
+# Red words after an update when a driver (DKMS) would not build for the new kernel. The kernel and the rest of the update went in. { $driver } is the driver, { $feature } what is off. Help address updates-driver-off. Keep "DKMS) will not build": Help finds its page by those words.
 admin-driver-off-known = { $feature } बंद है, क्योंकि उसका ड्राइवर ({ $driver }, DKMS) अभी नए Linux कर्नेल के लिए नहीं बन पा रहा।
 
 admin-driver-off = ड्राइवर ({ $driver }, DKMS) अभी नए Linux कर्नेल के लिए नहीं बन पा रहा। जिन सुविधाओं को इसकी ज़रूरत है, वे बंद हैं।
@@ -373,10 +377,10 @@ admin-driver-off-rest = कर्नेल और बाकी अपडेट �
 # The feature that the v4l2loopback driver gives.
 admin-driver-virtual-camera = वर्चुअल कैमरा
 
-admin-language-in-use = { $code } वह भाषा है जिसमें यह कंप्यूटर शुरू होता है, इसलिए इसे हटाया नहीं जा सकता।
+admin-language-in-use = { $code } वह भाषा है जिसमें कंप्यूटर शुरू होता है, इसलिए इसे हटाया नहीं जा सकता।
 
 # The kernel or chip has no split-lock slowing to turn off.
-admin-split-lock-none = इस कंप्यूटर में बंद करने के लिए कोई स्प्लिट-लॉक धीमापन नहीं है।
+admin-split-lock-none = बंद करने के लिए कोई स्प्लिट-लॉक धीमापन नहीं।
 
 # The drive chosen for games is not there, or is the computer's own.
 admin-games-drive-not-found = Trindle को वह ड्राइव नहीं मिली, या वह सिस्टम ड्राइव है।
@@ -391,7 +395,7 @@ admin-system-busy = सॉफ़्टवेयर में एक और ब�
 admin-system-not-opened = कुछ भी नहीं बदला गया, क्योंकि Trindle सिस्टम को अनलॉक नहीं कर सका: { $why }
 
 # The read-only system could not be locked again after a change.
-admin-system-left-open = Trindle सिस्टम को दोबारा लॉक नहीं कर सका। अगली बार चालू होने पर वह लॉक हो जाएगा: { $why }
+admin-system-left-open = Trindle सिस्टम को दोबारा लॉक नहीं कर सका। अगली बार चालू होने पर वह लॉक हो जाता है: { $why }
 
 # The system was locked, but /usr/local could not be kept writable on top of it.
 admin-system-local-locked = Trindle /usr/local को लिखने योग्य नहीं रख सका: { $why }
@@ -403,10 +407,10 @@ admin-system-root-only = इसे केवल root चला सकता ह�
 admin-system-needs-btrfs = Btrfs चाहिए।
 
 # Red words in Settings when a restore swapped the systems but could not finish tidying up. { $why } is the reason.
-admin-restore-finish-later = स्नैपशॉट अपनी जगह पर है, और कंप्यूटर उसी से शुरू होगा। Trindle पुराने सिस्टम की सफ़ाई पूरी नहीं कर सका। वह कंप्यूटर के अगली बार चालू होने पर फिर कोशिश करेगा: { $why }
+admin-restore-finish-later = स्नैपशॉट अपनी जगह पर है, और कंप्यूटर उसी से शुरू होता है। Trindle पुराने सिस्टम की सफ़ाई पूरी नहीं कर सका और कंप्यूटर के अगली बार चालू होने पर फिर कोशिश करता है: { $why }
 
 # Red words in Settings when too many ports are open already. { $most } is a number.
-admin-ports-too-many = आप ज़्यादा से ज़्यादा { $most } पोर्ट खोल सकते हैं।
+admin-ports-too-many = ज़्यादा से ज़्यादा { $most } पोर्ट खुले रह सकते हैं।
 
 # Red words in Settings when the list of open ports could not be kept. { $why } is the system's reason.
 admin-ports-not-kept = Trindle खुले पोर्ट की सूची सहेज नहीं सका: { $why }।
@@ -414,28 +418,30 @@ admin-ports-not-kept = Trindle खुले पोर्ट की सूची 
 # Red words in Settings when the firewall could not be switched off. { $why } is the system's reason.
 admin-firewall-still-on = फ़ायरवॉल अब भी चालू है: { $why }
 
-admin-plugin-ports-changed = यह प्लगइन अब उन पोर्ट से अलग पोर्ट माँग रहा है जिनकी आपने अनुमति दी थी। उन्हें खोलने के लिए इसे फिर से अनुमति दें।
+# Red line when a plugin now asks for other network ports than the ones the administrator's password was typed for.
+admin-plugin-ports-changed = प्लगइन अब अनुमति वाले पोर्ट से अलग नेटवर्क पोर्ट माँग रहा है। उन्हें खोलने के लिए फिर से अनुमति दें।
 
+# Red words when a program is asked to be set up for someone other than the person asking.
 admin-source-not-you = प्रोग्राम केवल उसी व्यक्ति के लिए जोड़ा जा सकता है जो उसे माँगता है।
 
-# Red words when a snapshot is put back and the name for the system set aside is already used.
+# Red words when a snapshot is put back and the name for the system set aside is already used. 
 admin-restore-name-taken = एक और रिस्टोर ने अभी-अभी यही नाम इस्तेमाल किया। कुछ सेकंड रुकें, फिर दोबारा कोशिश करें।
 
 # Said when a shared folder can't be disconnected. { $path } is the folder, { $error } the system's reason.
-admin-share-not-closed = { $path } को अलग नहीं किया जा सका: { $error }
+admin-share-not-closed = Trindle { $path } को अलग नहीं कर सका: { $error }
 
 # Said when shared folders don't answer while they are being disconnected. { $n } is how many.
 admin-shares-left =
     { $n ->
-        [one] 1 साझा फ़ोल्डर ने जवाब नहीं दिया, इसलिए वह अब भी जुड़ा है। कंप्यूटर बंद होने पर वह अलग हो जाएगा।
-       *[other] { $n } साझा फ़ोल्डरों ने जवाब नहीं दिया, इसलिए वे अब भी जुड़े हैं। कंप्यूटर बंद होने पर वे अलग हो जाएँगे।
+        [one] 1 साझा फ़ोल्डर ने जवाब नहीं दिया, इसलिए वह अब भी जुड़ा है। कंप्यूटर बंद होने पर वह अलग हो जाता है।
+       *[other] { $n } साझा फ़ोल्डरों ने जवाब नहीं दिया, इसलिए वे अब भी जुड़े हैं। कंप्यूटर बंद होने पर वे अलग हो जाते हैं।
     }
 
 # Red words in Drives when a swap file could not be switched off before making room. { $path } is the file, { $why } the system's reason.
-admin-swap-not-off = स्वैप फ़ाइल { $path } बंद नहीं हो सकी: { $why }
+admin-swap-not-off = Trindle स्वैप फ़ाइल { $path } बंद नहीं कर सका: { $why }
 
 # Red words in Drives when a swap file could not be switched back on after making room. { $path } is the file, { $why } the system's reason.
-admin-swap-not-on = स्वैप फ़ाइल { $path } दोबारा चालू नहीं हो सकी: { $why }
+admin-swap-not-on = Trindle स्वैप फ़ाइल { $path } दोबारा चालू नहीं कर सका: { $why }
 
 # Red words when Drives asks about a swap file that the system's own settings don't name.
 admin-swap-not-listed = { $path } सिस्टम की स्वैप फ़ाइलों में नहीं है।
@@ -444,16 +450,16 @@ admin-swap-not-listed = { $path } सिस्टम की स्वैप फ�
 admin-swap-not-safe = Trindle स्वैप फ़ाइल { $path } इस्तेमाल नहीं करेगा, क्योंकि दूसरे लोग { $why } को बदल या पढ़ सकते हैं।
 
 # Red words in Drives when, after making room, Trindle couldn't find where the swap file now starts, which waking from hibernation needs.
-admin-swap-resume-unread = स्वैप फ़ाइल अब कहाँ से शुरू होती है, यह नहीं मिला, इसलिए हाइबरनेशन से जागना शायद काम न करे।
+admin-swap-resume-unread = Trindle को नहीं मिला कि स्वैप फ़ाइल अब कहाँ है। हाइबरनेशन से जागना शायद काम न करे।
 
 # Said when the swap file moved and the running system couldn't be told: hibernation is refused until the computer restarts.
-admin-swap-resume-restart = रीस्टार्ट करने के बाद हाइबरनेट फिर से काम करेगा।
+admin-swap-resume-restart = रीस्टार्ट के बाद हाइबरनेट फिर से काम करता है।
 
 # Red words in Settings, Hardware, when Use the chip again is pressed while it is already running.
 admin-chip-busy = चिप पहले से तैयार हो रही है। इसके पूरा होने तक रुकें।
 
 # Red words in Settings, Hardware, when the disk password typed for Use the chip again is wrong.
-admin-chip-wrong-password = यह डिस्क का पासवर्ड नहीं है।
+admin-chip-wrong-password = डिस्क का पासवर्ड गलत है।
 
 # Red words in Settings, Hardware, after several wrong disk passwords in a row.
 admin-chip-wait = बहुत सारे गलत पासवर्ड। एक मिनट रुकें, फिर कोशिश करें।
@@ -475,6 +481,160 @@ admin-chip-no-slot = डिस्क में एक और कुंजी क
 
 # Red words in Settings, Hardware, when the chip couldn't be set up. The disk still opens with its password.
 admin-chip-not-sealed = चिप तैयार नहीं हो सकी। डिस्क अब भी पासवर्ड से खुलती है।
+# Red words in Settings, Hardware, when this start is not the recorded one, so it was not approved by the disk password.
+admin-chip-start-changed = स्टार्ट-अप फ़ाइलें अपडेट के बाहर बदलीं, इसलिए चिप सेट नहीं की गई।
+# Red words in Settings, Hardware: the start-up files were recorded after this start read its own (an update, a repair), so it was not kept for the chip.
+admin-chip-restart = इस शुरुआत में मौजूदा स्टार्ट-अप फ़ाइलें इस्तेमाल नहीं हुईं। रीस्टार्ट करें, फिर दोबारा कोशिश करें।
+# Red words in Settings, Hardware: the firmware loaded a driver or program from a disk before Trindle, so this start was not kept for the chip.
+admin-chip-firmware-loads = BIOS, Trindle से पहले किसी डिस्क से ड्राइवर या प्रोग्राम लोड करता है, इसलिए चिप सेट नहीं हुई। BIOS में इसे बंद करें, फिर रीस्टार्ट करें।
+# Red words in Settings, Hardware, beside Repair start-up files: this start is not the one the recorded start-up files make, for a reason a restart does not change.
+admin-chip-unusual-start = यह Trindle की सामान्य शुरुआत नहीं है, इसलिए चिप सेट नहीं हुई। डिस्क अब भी अपने पासवर्ड से खुलती है।
+# Red words in Settings, Hardware: this start has Secure Boot off, where it was on when the chip was set up or where nothing about its Secure Boot state was kept, so the chip was not set up.
+admin-chip-secure-boot-off = Secure Boot बंद है, इसलिए चिप सेट नहीं हुई। BIOS में इसे चालू करें, फिर रीस्टार्ट करें।
+# Red words in Settings, Hardware: Secure Boot's keys changed since the chip was set up, so nothing was sealed; the card then asks for a second press to approve the change.
+admin-chip-secure-boot = Secure Boot कुंजियाँ बदल गईं, इसलिए चिप सेट नहीं हुई।
+# Red words in Settings, Hardware: a forgotten password is replaced with the older chip key, which no longer opens the disk.
+admin-chip-dead-password = चिप अब डिस्क नहीं खोलती, इसलिए भूला हुआ पासवर्ड बदला नहीं जा सकता।
 
-# Red words in Settings, Hardware, when the chip works again but its old key couldn't be removed.
-admin-chip-old-kept = चिप फिर काम करती है, पर उसकी पुरानी कुंजी हटाई नहीं जा सकी।
+
+# Red words in Settings when the boot menu is changed on a computer that was started from a snapshot.
+admin-boot-menu-snapshot = कंप्यूटर स्नैपशॉट से चल रहा हो, तो बूट मेनू नहीं बदला जा सकता। पहले उसे सामान्य रूप से रीस्टार्ट करें।
+
+# Red words in Settings when the computer has no GRUB boot menu to change.
+admin-boot-menu-no-grub = ऐसा कोई बूट मेनू नहीं जिसे Trindle बदल सके।
+
+# Red words in Settings when another change to the boot menu is still going on.
+admin-boot-menu-busy = बूट मेनू में पहले से बदलाव हो रहा है। थोड़ी देर में फिर कोशिश करें।
+
+# Red words in Settings when the boot menu choice could not be saved. { $why } is the system's reason.
+admin-boot-menu-not-kept = Trindle बूट मेनू की पसंद सहेज नहीं सका: { $why }
+
+# Red words in Settings when making the boot menu took too long and was stopped. The old choice is back.
+admin-boot-menu-slow = बूट मेनू बनाने में बहुत समय लगा, इसलिए उसे जैसा था वैसा ही छोड़ दिया गया।
+
+# Red words in Settings when the boot menu could not be made. { $why } is the last thing the system said. The old choice is back.
+admin-boot-menu-failed = Trindle बूट मेनू बना नहीं सका: { $why }
+
+# Red words when installing an app from Debian would take other programs off the computer. { $list } names them.
+admin-install-would-remove = इंस्टॉल नहीं हुआ, क्योंकि इससे { $list } हट जाते।
+
+# Red words when the extra asked for is not one Apps offers.
+admin-extra-not-offered = यह एक्स्ट्रा में से कोई नहीं है।
+
+# Red words when taking an extra off would take other programs with it. { $list } names them.
+admin-extra-would-remove = हटाया नहीं गया, क्योंकि इससे { $list } भी हट जाते।
+
+# Said when taking Flatpak off could not delete a folder of it; place is the folder, why the computer's own words.
+admin-flatpak-not-removed = { $place } हटाया नहीं जा सका: { $why }
+
+# Said when an account's home folder is not that account's own folder (or is a link), so nothing in it was touched; name is the account.
+admin-flatpak-not-theirs = { $name } का होम फ़ोल्डर उनका अपना नहीं है, इसलिए उसमें Flatpak का डेटा छोड़ दिया गया।
+
+# Said when an account's home folder could not be opened, so nothing in it was touched; name is the account, why the computer's own words.
+admin-flatpak-home-skipped = { $name } का होम फ़ोल्डर खोला नहीं जा सका, इसलिए उसमें Flatpak का डेटा छोड़ दिया गया: { $why }
+
+# The feature that Broadcom's Wi-Fi driver (broadcom-sta) gives.
+admin-driver-wifi = Wi-Fi
+
+# Red words when the copy of the driver's packages isn't on this computer.
+admin-wl-missing = Wi-Fi ड्राइवर की प्रति कंप्यूटर पर नहीं है।
+
+# Red words when a file in the copy could be changed by someone other than the administrator, or is a link. { $path } is the file.
+admin-wl-not-trusted = इंस्टॉल नहीं हुआ, क्योंकि { $path } बदली जा सकती थी।
+
+# Red words when the list of the copy's packages is not as the install image wrote it.
+admin-wl-list-bad = इंस्टॉल नहीं हुआ, क्योंकि Wi-Fi ड्राइवर की प्रति खराब है।
+
+# Red words when installing would also bring in packages that aren't in the copy. { $list } names them.
+admin-wl-unlisted = इंस्टॉल नहीं हुआ, क्योंकि इसके लिए इंटरनेट से { $list } भी चाहिए।
+
+# Red words when the copy was made for another Linux kernel than the one running.
+admin-wl-other-kernel = Wi-Fi ड्राइवर की प्रति किसी दूसरे Linux कर्नेल के लिए है। केबल लगाएँ, या फ़ोन को USB से जोड़ें, फिर और खोलें।
+
+# Red words when the driver didn't build. It was taken off again so updates still go in.
+admin-wl-not-built = Wi-Fi ड्राइवर मौजूदा कर्नेल के लिए नहीं बन सकता, इसलिए उसे फिर हटा दिया गया।
+
+# Red words on the install stick with Secure Boot on: the driver's key can't be kept there.
+admin-wl-stick-secure-boot = Secure Boot चालू होने पर ड्राइवर तभी काम करता है जब Trindle इंस्टॉल हो। Trindle इंस्टॉल करें, फिर वहाँ ड्राइवर इंस्टॉल करें।
+
+# Red words when the password for the blue screen has anything but letters and numbers, or is too long.
+admin-wl-key-password = केवल अक्षर और अंक इस्तेमाल करें, अधिकतम 64।
+
+# Red words when the driver's key isn't there to approve.
+admin-wl-key-missing = ड्राइवर की कुंजी कंप्यूटर पर नहीं है। पहले ड्राइवर इंस्टॉल करें।
+
+# Red words in Settings, Power, when the computer has no compressed memory to switch.
+admin-zram-none = ऐसी कोई कंप्रेस्ड मेमोरी नहीं जिसे Trindle बदल सके।
+
+# Red words in Settings, Power, when compressed memory couldn't be switched on. { $why } is the system's reason.
+admin-zram-not-started = कंप्रेस्ड मेमोरी चालू नहीं की जा सकी: { $why }
+
+# Red words in Settings, Power, when compressed memory couldn't be switched off. { $why } is the system's reason.
+admin-zram-not-stopped = कंप्रेस्ड मेमोरी बंद नहीं की जा सकी: { $why }
+# Written to the system log at shut down, when a security update was still installing after the longest wait. { $seconds } is how long was waited, in seconds.
+admin-security-update-still = { $seconds } सेकंड बाद भी एक सुरक्षा अपडेट इंस्टॉल हो रहा था, इसलिए कंप्यूटर और इंतज़ार किए बिना बंद हो गया।
+
+# Red words when Flatpak is not switched off because Flatpak apps are running; { $list } names them.
+admin-flatpak-apps-open = Flatpak ऐप्स खुले हैं: { $list }। पहले उन्हें बंद करें, फिर Flatpak बंद करें।
+
+# Said after Flatpak is taken off when packages are still on the computer that were not there before Flatpak was put on; { $list } names them. Not a failure.
+admin-flatpak-left-behind = Flatpak चालू करने से पहले ये पैकेज कंप्यूटर पर नहीं थे, और अब भी वहीं हैं: { $list }।
+
+# Said after Flatpak is taken off when the kept list of what the computer had before could not be read; { $why } is the reason. Not a failure.
+admin-flatpak-record-unread = Flatpak चालू करने से पहले रखी गई पैकेज सूची पढ़ी नहीं जा सकी, इसलिए जाँचा नहीं गया कि क्या बचा है: { $why }
+
+# Why a folder of Flatpak's was left when Flatpak was removed: it fills { $why } in "Couldn't remove { $place }: { $why }".
+admin-flatpak-mounted = इसके अंदर कोई ड्राइव या साझा फ़ोल्डर माउंट है
+
+# Red words in Settings and Apps when Auto update did not run because the list of where updates come from could not be read.
+admin-update-sources-unknown = कुछ भी अपडेट नहीं हुआ। अपडेट के स्रोत पढ़े नहीं जा सके।
+
+# Red words in Settings, Hardware: the new PIN for the security chip is not 6 to 12 digits.
+admin-chip-pin = PIN में 6 से 12 अंक होने चाहिए।
+
+# Red words in Settings when automatic login is asked for an account that cannot log in. { $name } is the login name.
+admin-autologin-no-shell = { $name } लॉग इन नहीं कर सकता, इसलिए Trindle ने कुछ नहीं बदला।
+
+# Red words in Settings when the login screen's settings file is missing, so automatic login cannot be set.
+admin-autologin-no-config = स्वचालित लॉग इन सेट नहीं हो सका। लॉग इन स्क्रीन की सेटिंग नहीं मिलीं।
+
+# Red words in Settings when the login screen's settings already start someone automatically by another route.
+admin-autologin-other = स्वचालित लॉग इन पहले से किसी और तरीके से सेट है, इसलिए Trindle ने कुछ नहीं बदला।
+
+admin-cache-changed = { $path } की फ़ाइलें कॉपी होते समय बदल गईं, इसलिए कुछ भी नहीं ले जाया गया।
+admin-cache-kept = { $path } रखा गया: इसकी हर चीज़ नए फ़ोल्डर में नहीं है।
+admin-cache-refused = { $path } जैसा था वैसा ही छोड़ा गया: यह एक लिंक, माउंट है या उस व्यक्ति का अपना फ़ोल्डर नहीं है।
+admin-cache-failed = { $name } का कैश सबवॉल्यूम नहीं बनाया गया: { $why }
+
+# Red words in Settings, Hardware, when the PIN typed for the security chip is wrong.
+admin-chip-wrong-pin = पिन गलत है।
+
+# Red words in Settings, Hardware, when a new disk password was set and works but the old password's key slot could not be told apart and removed.
+admin-chip-old-password = नया पासवर्ड काम करता है। पुराना हटाया नहीं जा सका।
+# Red words in Settings, Hardware, when a file of the packages that make the start-up files is not as installed.
+admin-chip-repair-unsafe = स्टार्ट-अप फ़ाइलें इंस्टॉल किए गए पैकेज से मेल नहीं खातीं, इसलिए कुछ भी ठीक नहीं किया गया।
+# Red words in Settings, Hardware, when the EFI partition's fallback folder holds another system's loader.
+admin-chip-repair-fallback = फ़ॉलबैक स्टार्ट-अप फ़ोल्डर में किसी दूसरे सिस्टम का लोडर है, इसलिए कुछ भी ठीक नहीं किया गया।
+# Red words in Settings, Hardware, when the firmware's first boot entry is not Trindle's.
+admin-chip-repair-other-first = BIOS पहले Trindle के बजाय कुछ और शुरू करता है, इसलिए कुछ भी ठीक नहीं किया गया।
+# Red words in Settings, Hardware, when the firmware is set to load a driver or program from a disk before any system starts.
+admin-chip-repair-firmware-loads = BIOS Trindle से पहले किसी डिस्क से कोई ड्राइवर या प्रोग्राम लोड करता है, इसलिए कुछ भी ठीक नहीं किया गया।
+# Red words in Settings, Hardware, when the computer was started from a snapshot.
+admin-chip-repair-snapshot = स्नैपशॉट से स्टार्ट-अप फ़ाइलें ठीक नहीं की जा सकतीं। पहले सामान्य रूप से रीस्टार्ट करें।
+# Red words in Folders when a shared folder on a computer not used before was not opened, as no administrator's password was given.
+admin-share-new = पहले इस्तेमाल न किए गए कंप्यूटर के लिए व्यवस्थापक पासवर्ड आवश्यक है।
+
+# Red words when a Bluetooth device's own name or kind changed between the password box and pairing.
+admin-bt-not-as-shown = दिखाए जाने के बाद डिवाइस बदल गया। कुछ भी पेयर नहीं हुआ।
+
+# Red words when pairing again would remove the only keyboard connected.
+admin-bt-only-keyboard = केवल यही कीबोर्ड जुड़ा है। पहले कोई दूसरा कीबोर्ड जोड़ें।
+
+# Red words when a device paired before is not in pairing mode, so it is not removed.
+admin-bt-pairing-mode = पहले डिवाइस को पेयरिंग मोड में रखें। कुछ भी हटाया नहीं गया।
+
+# Red words when a typing device would be paired again with no screen to show its code on, so it is not removed.
+admin-bt-no-screen = पेयरिंग कोड दिखाने के लिए कोई स्क्रीन नहीं है। कुछ भी हटाया नहीं गया।
+
+# Red words when another file the system bus reads lets programs past Trindle's Bluetooth refusals, so nothing is paired.
+admin-bt-bus-open = ब्लूटूथ दूसरे प्रोग्रामों के लिए खुला है। कुछ भी पेयर नहीं किया गया।

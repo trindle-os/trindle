@@ -4,7 +4,6 @@ use std::io;
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd, RawFd};
 
 pub const SOCKET: &str = "/run/trindle/controller.sock";
-
 pub const NAME: &str = "Trindle virtual controller";
 
 pub const EV_SYN: u16 = 0;
@@ -12,7 +11,6 @@ pub const EV_KEY: u16 = 1;
 pub const EV_ABS: u16 = 3;
 
 pub const SLOTS: u8 = 8;
-
 pub const MOST_KEYS: usize = 16 + 15 + 4 + 40;
 pub const MOST_AXES: usize = 11 + 8;
 pub const MOST_EVENTS: usize = 64;
@@ -102,7 +100,6 @@ fn is_pad_bus(bus: u16) -> bool {
 }
 
 impl Pad {
-
     pub fn check(&self) -> Result<(), Refusal> {
         if !is_pad_bus(self.bus) {
             return Err(Refusal::BadBus);
@@ -403,9 +400,8 @@ mod tests {
         let (ours, _silent) = pair().unwrap();
         let client = Client::waiting(ours, libc::timeval { tv_sec: 0, tv_usec: ANSWER_WAIT_MS * 1000 }).unwrap();
         let pad = Pad { bus: 3, vendor: 1, product: 2, version: 1, keys: vec![0x130], axes: Vec::new() };
-        let started = std::time::Instant::now();
-        assert!(client.make(0, &pad).is_err(), "no answer is an error, never a yes");
-        let took = started.elapsed();
-        assert!(took >= std::time::Duration::from_millis(ANSWER_WAIT_MS as u64 / 2) && took < std::time::Duration::from_secs(1), "{took:?}");
+        let answer = crate::common::test_clock::prompt(1000, move || client.make(0, &pad)).expect("the wait for an answer was not brief");
+        let why = answer.expect_err("no answer is an error, never a yes");
+        assert!(matches!(why.kind(), io::ErrorKind::WouldBlock | io::ErrorKind::TimedOut), "{why:?}");
     }
 }

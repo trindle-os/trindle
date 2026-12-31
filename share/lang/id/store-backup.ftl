@@ -14,8 +14,7 @@ store-refusal-part = Trindle hanya mengembalikan sebagian cadangan, karena { $wh
 store-because-outside = cadangan berisi tautan atau hal lain yang akan menjangkau keluar dari folder tujuannya
 
 # The reason when something on this computer stands where part of the backup needs to go.
-# SAFETY: needs a human review before it ships
-store-because-in-the-way = sudah ada sesuatu di komputer ini di tempat yang diperlukan sebagian cadangan
+store-because-in-the-way = sudah ada sesuatu di komputer di tempat yang diperlukan sebagian cadangan
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = tidak ada tempat untuk mengekstrak cadangan
@@ -49,13 +48,13 @@ store-because-none = tidak ada alasan
 store-because-permission = Trindle tidak diizinkan menulis di sana
 
 # The reason when the disk is full.
-store-because-space = tidak ada ruang tersisa di komputer ini
+store-because-space = tidak ada ruang tersisa di komputer
 
 # The reason when a part of the computer is read-only.
 store-because-read-only = bagian komputer itu hanya bisa dibaca
 
 # The reason when the person's disk quota is used up.
-store-because-quota = ruang yang diizinkan untuk akun ini sudah habis
+store-because-quota = ruang yang diizinkan untuk akun sudah habis
 
 # The reason when a file or program is missing.
 store-because-missing = file atau program yang diperlukan tidak ada
@@ -76,11 +75,10 @@ store-because-too-big = terlalu besar untuk dibaca
 store-because-checksum = pengaturannya di cadangan rusak atau telah diubah
 
 # Said when the person's account picture was not put back; the reason follows.
-# SAFETY: needs a human review before it ships
-store-refusal-picture-only = Semuanya dikembalikan kecuali gambar akun Anda. { $why }
+store-refusal-picture-only = Semuanya dikembalikan kecuali gambar akun. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle juga tidak mengembalikan gambar akun Anda. { $why }
+store-refusal-picture-too = { $words } Gambar akun juga tidak dikembalikan. { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = Tidak bisa meminta kata sandi: { $why }
@@ -101,15 +99,15 @@ store-backup-about = sekitar { $size }
 store-backup-step-trindle = Mengembalikan pengaturan dan AppImage Trindle…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle mengembalikan pengaturan dan data Anda, tetapi Flatpak tidak dapat memasang aplikasi ini: { $failed }.
+store-not-installed-failed = Pengaturan dan data dikembalikan, tetapi Flatpak tidak dapat memasang aplikasi: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle mengembalikan pengaturan dan data Anda, tetapi tidak memasang aplikasi ini: { $refused }.
+store-not-installed-refused = Pengaturan dan data dikembalikan, tetapi aplikasi tidak dipasang: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-       *[other] Trindle melewati { $n } aplikasi, karena namanya tidak valid.
+       *[other] Trindle melewati { $n } aplikasi, karena namanya tidak dapat dipakai.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
@@ -117,13 +115,13 @@ store-flat-skipped =
 store-flat-not-secure = sumber { $name } tidak terenkripsi, jadi Trindle tidak memakainya
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = sumber { $name } tidak ada di komputer ini, dan cadangan tidak menyebut di mana letaknya
+store-flat-no-address = sumber { $name } tidak ada di komputer, dan cadangan tidak menyebut di mana letaknya
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = pengaturan { $name } (karena salinannya di cadangan tidak lolos pemeriksaan)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (karena nama sumbernya tidak valid)
+store-flat-source-name = { $name } (karena nama sumbernya tidak dapat dipakai)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (karena { $why })
@@ -133,6 +131,9 @@ store-flat-flatpak-refused = { $name } (Flatpak tidak dapat memasangnya: { $why 
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = semuanya (karena tidak ada tempat untuk mengekstrak cadangan)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = semua aplikasi Flatpak (karena Flatpak belum terpasang)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = izin untuk setiap aplikasi
@@ -159,7 +160,7 @@ store-flat-summary-installed =
 # Summary of a restore: how many apps had their settings put back.
 store-flat-summary-settings =
     { $n ->
-       *[other] Pengaturan dikembalikan untuk { $n } aplikasi.
+       *[other] Kembalikan pengaturan untuk { $n } aplikasi.
     }
 
 # Summary of a restore: how many apps were already installed and left alone.
@@ -169,8 +170,7 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = Dilewati: { $list }
-
+store-flat-summary-failed = Dilewati: { $list }.
 
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle hanya mengembalikan izin yang mencabut akses.

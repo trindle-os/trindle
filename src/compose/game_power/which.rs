@@ -1,18 +1,13 @@
-//! Whether a window filling the screen is a game's: started by Steam, Lutris or Heroic, running under Wine or Proton, or an installed app whose launcher file calls it a game.
+//! Whether a window filling the screen is a game's.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
 pub(super) const DEEPEST: usize = 64;
-
 const MOST_BYTES: u64 = 256 * 1024;
-
 const MOST_LAUNCHERS: usize = 4096;
-
 const LAUNCHED_BY: &[&[u8]] = &[b"LUTRIS_GAME_UUID=", b"HEROIC_APP_NAME="];
-
 const WINE: &[&str] = &["wine-preloader", "wine64-preloader", "wine", "wine64"];
-
 const LAUNCHERS: &[&str] = &["steam", "com.valvesoftware.steam", "net.lutris.lutris", "lutris", "com.heroicgameslauncher.hgl",
                              "heroic", "com.usebottles.bottles"];
 

@@ -2,8 +2,11 @@
 # SHA-256, the name published, where it is built (inside the folder that
 # holds the plugin repositories, TRINDLE_PLUGIN_SRC). Read only by
 # tools/catalogue-release.sh gather. Change a line only after looking at why
-# the package was rebuilt. Not built, not listed: trindle-talk and
-# trindle-screen-reader (no plugin archive exists yet).
-bb9bc7e4812df84ba925fcef975629630a302ccf03b06797662d2c2955c5ac29 org.trindle.Flow.tar.zst trindle-flow/target/plugin/org.trindle.Flow.tar.zst
+# the package was rebuilt. Not built, not listed: trindle-screen-reader (no
+# plugin archive exists yet). Benchmarks is pinned for the next catalogue;
+# catalogue 12 (7 Dec 2026) is the other four, with Flow 2.6.11; beta 5 brings Flow 2.6.13 and Talk 1.3.0.
+ef0e6e31a1acedb42acdd4c6e2ba1f74b619a36cc08021e63d70523063126207 org.trindle.Flow.tar.zst trindle-flow/target/plugin-2.6.13/org.trindle.Flow.tar.zst
 c7be5b6d9d0af72d493af9b61556057353a29a2d2dadebd2d7c007787d58174d org.trindle.Snippets.tar.zst trindle-snippets/dist/trindle-plugin/org.trindle.Snippets.tar.zst
 a5b242925960c4815736dadd448e2013e85602dce42aeb8268db9bb44d03b977 org.trindle.Scan.tar.zst trindle-scan/target/plugin-out/org.trindle.Scan.tar.zst
+92284d16182a23d1f3c3c8ccf2ad520c8634ea4bfa5689cd7819512b18be154c org.trindle.Talk.tar.zst trindle-talk/dist/1.3.0/org.trindle.Talk.tar.zst
+630ef637ec20218afffa5d9feeac080d3a6142a4a3d23635e7bd6dfd0fd358d1 org.trindle.Benchmarks.tar.zst trindle-benchmarks/target/plugin/org.trindle.Benchmarks.tar.zst

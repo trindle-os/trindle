@@ -2,47 +2,29 @@ use std::mem;
 
 use crate::utils::{Physical, Rectangle, Size};
 
-/// The recommended minimum tile side.
 const DEFAULT_MIN_TILE_SIDE: i32 = 16;
 
-/// The maximum ratio of the largest damage rectangle to the current damage bbox.
 const MAX_DAMAGE_TO_DAMAGE_BBOX_RATIO: f32 = 0.9;
 
-/// The gap between tiles damage to merge tiles into one.
 const TILE_DAMAGE_GAP_FRACTION: i32 = 4;
 
-/// State of the damage shaping.
 #[derive(Debug, Default)]
 pub struct DamageShaper<const MIN_TILE_SIDE: i32 = DEFAULT_MIN_TILE_SIDE> {
-    /// Cache for tiles to avoid re-allocation.
     tiles_cache: Vec<Tile>,
-    /// The damage accumulated during shaping.
     out_damage: Vec<Rectangle<i32, Physical>>,
 }
 
 impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
-    /// Shape damage rectangles.
     #[profiling::function]
     pub fn shape_damage(&mut self, in_damage: &mut Vec<Rectangle<i32, Physical>>) {
         self.out_damage.clear();
         self.tiles_cache.clear();
 
-        // Call the implementation without direction.
         self.shape_damage_impl(in_damage, None, false);
 
-        // The shaped damage is inside of `out_damage`, so swap it with `in_damage` since
-        // it's irrelevant.
         mem::swap(&mut self.out_damage, in_damage);
     }
 
-    // A divide and conquer hybrid damage shaping algorithm.
-    //
-    // The key idea is to split rectangles by non-overlapping segments on dominating axis (largest
-    // side of the damage bounding box).
-    //
-    // When damage is overlapping through the entire `in_damage` span we shape damage using the
-    // _tile_ based shaper, where the damage bounding box is split into tiles and damage is being
-    // computed for each tile individually by walking all the current damage rectangles.
     #[inline(never)]
     #[profiling::function]
     fn shape_damage_impl(
@@ -51,15 +33,12 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
         last_direction: Option<DamageSplitAxis>,
         invert_direction: bool,
     ) {
-        // Optimize small damage input.
         if in_damage.is_empty() {
             return;
         } else if in_damage.len() == 1 {
             self.out_damage.push(in_damage[0]);
             return;
         }
-
-        // Compute the effective damage bounding box and the maximum damaged area rectangle.
 
         let (x_min, y_min, x_max, y_max, max_damage_area) =
             in_damage
@@ -80,28 +59,12 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
 
         let damage_bbox = Rectangle::<i32, Physical>::new((x_min, y_min).into(), (bbox_w, bbox_h).into());
 
-        // Damage the current bounding box when there's a damage rect covering near all the area.
         if max_damage_area as f32 / (damage_bbox.size.w * damage_bbox.size.h) as f32
             > MAX_DAMAGE_TO_DAMAGE_BBOX_RATIO
         {
             self.out_damage.push(damage_bbox);
             return;
         }
-
-        // Now we try to split bounding box to process non-overlapping damage rects separately.
-        //
-        // The whole approach is recursive and splits viewport if and only if we have a gap
-        // in the current segment or rectangles touch each other, since the renderer excludes
-        // borders.
-        //
-        // Examples:
-        //      [0, 3], [1, 2] [2, 3] [3, 4]
-        //      will have a split at ^
-        //      [0, 3], [1, 2] [2, 3] [6, 10]
-        //      will have a split at ^
-        //
-        //  Resulting in recursively trying to shape damage before and after
-        //  split point.
 
         let mut direction = if bbox_w >= bbox_h {
             DamageSplitAxis::X
@@ -113,14 +76,10 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
             direction = direction.invert();
         }
 
-        // The coordinate where the first rectangle ends and where the potential overlap
-        // will end.
         let mut overlap_end = match direction {
             DamageSplitAxis::X => {
                 if Some(direction) != last_direction {
                     in_damage.sort_unstable_by(|lhs, rhs| {
-                        // Sort ascending by X and then descending by width, so when multiple
-                        // rectangles with the same X are present the first will overlap the most.
                         lhs.loc.x.cmp(&rhs.loc.x).then(rhs.size.w.cmp(&lhs.size.w))
                     });
                 }
@@ -129,8 +88,6 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
             DamageSplitAxis::Y => {
                 if Some(direction) != last_direction {
                     in_damage.sort_unstable_by(|lhs, rhs| {
-                        // Sort ascending by Y and then descending by height, so when multiple
-                        // rectangles with the same Y are present the first will overlap the most.
                         lhs.loc.y.cmp(&rhs.loc.y).then(rhs.size.h.cmp(&lhs.size.h))
                     });
                 }
@@ -138,7 +95,6 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
             }
         };
 
-        // The start of overlap.
         let mut overlap_start_idx = 0;
         for idx in overlap_start_idx + 1..in_damage.len() {
             let rect = in_damage[idx];
@@ -147,11 +103,9 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
                 DamageSplitAxis::Y => (rect.loc.y, rect.loc.y + rect.size.h),
             };
 
-            // NOTE the renderer excludes the boundary, otherwise we need `>`.
             if rect_start >= overlap_end {
                 self.shape_damage_impl(&mut in_damage[overlap_start_idx..idx], Some(direction), false);
 
-                // Advance the overlap.
                 overlap_start_idx = idx;
                 overlap_end = rect_end;
             } else {
@@ -159,12 +113,8 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
             }
         }
 
-        // When rectangle covers the entire bounding box and we've tried different direction of
-        // splitting perform the tiled based shaping.
         if overlap_start_idx == 0 && invert_direction {
-            // We pick more steps for edges which don't have full overlap.
             const NUM_TILES: i32 = 4;
-            // NOTE we need to revert direction back to use larger side preferences.
             let (tile_w, tile_h) = match direction.invert() {
                 DamageSplitAxis::X => (bbox_w / NUM_TILES, bbox_h / (NUM_TILES * 2)),
                 DamageSplitAxis::Y => (bbox_w / (NUM_TILES * 2), bbox_h / NUM_TILES),
@@ -198,8 +148,6 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
         for x in (bbox.loc.x..bbox.loc.x + bbox.size.w).step_by(tile_size.w as usize) {
             let mut tiles_in_column = 0;
             for y in (bbox.loc.y..bbox.loc.y + bbox.size.h).step_by(tile_size.h as usize) {
-                // NOTE the in_damage is constrained to the `bbox`, so it can't go outside
-                // the tile, even though some tiles could go outside the `bbox`.
                 let bbox = Rectangle::<i32, Physical>::new((x, y).into(), tile_size);
                 let mut tile = Tile {
                     bbox,
@@ -208,7 +156,6 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
                     merged_tiles: 0,
                 };
 
-                // Intersect damage regions with the given tile bounding box.
                 for damage_rect in in_damage.iter() {
                     if let Some(intersection) = tile.bbox.intersection(*damage_rect) {
                         tile.damage = if let Some(tile_damage) = tile.damage {
@@ -223,7 +170,6 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
                 self.tiles_cache.push(tile);
             }
 
-            // Try to reduce amount of damage by merging adjacent tiles.
             let num_tiles = self.tiles_cache.len();
             for idx in num_tiles - tiles_in_column..num_tiles - 1 {
                 let (damage, adjacent_damage) =
@@ -250,29 +196,21 @@ impl<const MIN_TILE_SIDE: i32> DamageShaper<MIN_TILE_SIDE> {
     }
 }
 
-/// Tile with the damage tracking information.
 #[derive(Debug)]
 struct Tile {
-    /// Bounding box for the given tile.
     bbox: Rectangle<i32, Physical>,
-    /// The accumulated damage in the tile.
     damage: Option<Rectangle<i32, Physical>>,
-    // To ensure that damage is constrained in tests.
     #[cfg(test)]
     merged_tiles: i32,
 }
 
-/// Direction to split damage bounding box.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum DamageSplitAxis {
-    /// Split damage bounding box on x axis.
     X,
-    /// Split damage bounding box on y axis.
     Y,
 }
 
 impl DamageSplitAxis {
-    /// Invert the split direction.
     fn invert(self) -> Self {
         match self {
             DamageSplitAxis::X => DamageSplitAxis::Y,
@@ -289,7 +227,6 @@ mod tests {
         DamageShaper::default()
     }
 
-    // Check that tiles align and not overlap.
     fn check_tiles(tiles: &[Tile]) {
         let mut xs: Vec<i32> = tiles.iter().map(|tile| tile.bbox.loc.x).collect();
         let rows = xs.iter().filter(|&&x| tiles[0].bbox.loc.x == x).count();
@@ -302,7 +239,6 @@ mod tests {
                 let tile = &tiles[col * rows + row];
                 assert_eq!(bbox, tile.bbox);
                 if let Some(damage) = tile.damage {
-                    // Ensure that all tile damage is within them.
                     assert!(tile.bbox.loc.x <= damage.loc.x && damage.size.w <= tile.bbox.size.w);
                     assert!(
                         tile.bbox.loc.y - tile.bbox.size.h * tile.merged_tiles <= damage.loc.y
@@ -340,8 +276,6 @@ mod tests {
         shaper.shape_damage(&mut to_shape);
         check_tiles(&shaper.tiles_cache);
 
-        // Re-shaping shouldn't trigger tile based algorithm and it should result in the same
-        // damage, given that end damage is not overlapping.
         let mut to_shape_again = to_shape.clone();
         shaper.shape_damage(&mut to_shape_again);
         to_shape_again.sort_by_key(|rect| rect.loc.x);
@@ -349,7 +283,6 @@ mod tests {
         assert_eq!(to_shape, to_shape_again);
         assert!(shaper.tiles_cache.is_empty());
 
-        // Having big chunk of damage shouldn't trigger tiling.
         let bbox = Rectangle::<i32, Physical>::from_size((3840, 2160).into());
         damage.push(bbox);
         shaper.shape_damage(&mut damage);

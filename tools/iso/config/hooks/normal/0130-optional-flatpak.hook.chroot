@@ -1,0 +1,30 @@
+#!/bin/sh
+# Flatpak is not installed in the image.
+set -eu
+root=${TRINDLE_HOOK_ROOT:-}
+dir=$root/opt/trindle/optional/flatpak
+packages="flatpak p11-kit"
+fail() { echo "0130-optional-flatpak: $*" >&2; exit 1; }
+
+for p in $packages; do
+    case $(dpkg-query -W -f '${db:Status-Abbrev}' "$p" 2>/dev/null || true) in
+        ii*) fail "$p is installed in the image; Flatpak is to be carried, not installed" ;;
+    esac
+done
+
+rm -rf "$dir"
+mkdir -p "$dir/partial"
+LC_ALL=C apt-get install -y -q --download-only --no-install-recommends -o "Dir::Cache::archives=$dir/" $packages
+rm -rf "$dir/partial" "$dir/lock"
+
+for f in "$dir"/*.deb; do
+    [ -f "$f" ] || fail "nothing was fetched"
+    printf '%s\t%s\n' "${f##*/}" "$(wc -c < "$f" | tr -d ' ')"
+done > "$dir/files.txt"
+for p in $packages; do
+    grep -q "^${p}_" "$dir/files.txt" || fail "$p was not fetched"
+done
+
+chmod -R go-w "$dir"
+bytes=$(awk -F '\t' '{ total += $2 } END { print total + 0 }' "$dir/files.txt")
+echo "flatpak carried: $(( (bytes + 1048575) / 1048576 )) MB"

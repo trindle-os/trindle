@@ -1,5 +1,5 @@
 #!/bin/bash
-# renewal-check.sh: shows every long-running part become the new program
+# renewal-check.sh.
 set -u
 export LC_ALL=C
 here=$(cd "$(dirname "$0")/.." && pwd)

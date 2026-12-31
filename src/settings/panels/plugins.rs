@@ -1,5 +1,4 @@
-//! Your plugins: each installed plugin's own settings, what it asks for,
-//! and removing it. Only listed once a plugin is installed.
+//! Your plugins.
 
 use std::collections::{BTreeMap, HashMap};
 use std::time::Duration;
@@ -9,6 +8,9 @@ use crate::plugins::{self, Field, Kind, Plugin};
 use crate::settings::ui::{confirm, dropdown, group, headline, in_words, line, on, page_with, Kit, Msg, Page, Rounds, not_saved};
 use crate::toolkit::t;
 use crate::toolkit::widget::{button, entry, main_action, note, switch, Length, Node};
+
+mod list;
+mod window;
 
 fn ask_again(key: String, id: String) -> Msg {
     on::<Plugins>(move |_, k| {
@@ -26,19 +28,17 @@ pub fn here() -> bool {
 #[derive(Default)]
 pub struct Plugins {
     all: Vec<Plugin>,
-
     values: HashMap<String, BTreeMap<String, String>>,
-
     rounds: Rounds,
-
     choices: HashMap<(String, String), Vec<(String, String)>>,
-
     notes: HashMap<(String, String), String>,
-
+    lists: HashMap<(String, String), Vec<String>>,
     standing: HashMap<String, (usize, usize)>,
-
+    unlisted: HashMap<String, String>,
+    asking: Option<list::Form>,
+    window: Option<window::Open>,
+    sure: Option<String>,
     pub(super) rows: super::plugin_rows::Cards,
-
     waiting: u8,
 }
 
@@ -47,7 +47,9 @@ struct Look {
     values: HashMap<String, BTreeMap<String, String>>,
     choices: HashMap<(String, String), Vec<(String, String)>>,
     notes: HashMap<(String, String), String>,
+    lists: HashMap<(String, String), Vec<String>>,
     standing: HashMap<String, (usize, usize)>,
+    unlisted: HashMap<String, String>,
 }
 
 fn look(all: &[Plugin]) -> Look {
@@ -56,7 +58,9 @@ fn look(all: &[Plugin]) -> Look {
         values: all.iter().map(|p| (p.id.clone(), plugins::values(p))).collect(),
         choices: each(|f| f.choices_from.is_some()).map(|(p, f)| ((p.id.clone(), f.name.clone()), plugins::choices_of(&p.id, f))).collect(),
         notes: each(|f| matches!(f.kind, Kind::Note(_))).map(|(p, f)| ((p.id.clone(), f.name.clone()), plugins::note_of(&p.id, f))).collect(),
+        lists: each(|f| matches!(f.kind, Kind::List { .. })).map(|(p, f)| ((p.id.clone(), f.name.clone()), plugins::rows_of(&p.id, f))).collect(),
         standing: all.iter().map(|p| (p.id.clone(), plugins::standing(p))).collect(),
+        unlisted: plugins::all_unlisted(all),
     }
 }
 
@@ -76,9 +80,13 @@ impl Plugins {
         let listed = |id: &str| self.all.iter().any(|p| p.id == id);
         let notes: HashMap<_, _> = seen.notes.into_iter().filter(|((id, _), _)| listed(id)).collect();
         let standing: HashMap<_, _> = seen.standing.into_iter().filter(|(id, _)| listed(id)).collect();
-        let mut changed = notes != self.notes || standing != self.standing;
+        let lists: HashMap<_, _> = seen.lists.into_iter().filter(|((id, _), _)| listed(id)).collect();
+        let unlisted: HashMap<_, _> = seen.unlisted.into_iter().filter(|(id, _)| listed(id)).collect();
+        let mut changed = notes != self.notes || standing != self.standing || unlisted != self.unlisted || lists != self.lists;
+        self.lists = lists;
         self.notes = notes;
         self.standing = standing;
+        self.unlisted = unlisted;
         for (key, now) in seen.choices.into_iter().filter(|((id, _), _)| listed(id)) {
             changed |= self.choices.insert(key, now.clone()).as_ref() != Some(&now);
         }
@@ -113,17 +121,23 @@ impl Plugins {
         let values = self.values.get(&p.id).unwrap_or(&none);
         p.fields.iter().filter(|f| {
             let offered = self.choices.get(&(p.id.clone(), f.name.clone())).map(Vec::as_slice).unwrap_or(&[]);
-            let said = !matches!(f.kind, Kind::Note(_)) || self.notes.get(&(p.id.clone(), f.name.clone())).is_some_and(|n| !n.is_empty());
-            said && plugins::field_shown(p, f, values, offered)
+            let key = (p.id.clone(), f.name.clone());
+            let said = match &f.kind {
+                Kind::Note(_) => self.notes.get(&key).is_some_and(|n| !n.is_empty()),
+                Kind::List { asking, window, .. } => window.is_some() || asking.add.is_some() || self.lists.get(&key).is_some_and(|r| !r.is_empty()),
+                _ => true,
+            };
+            said && plugins::with_of(p, &f.name).is_none() && plugins::field_shown(p, f, values, offered)
         }).collect()
     }
 
     fn says<'a>(&self, p: &'a Plugin) -> Says<'a> {
         let (asks, allowed) = self.standing.get(&p.id).copied().unwrap_or((0, 0));
         let needs = plugins::needs_words(&p.name, asks, allowed);
-        let about = match &needs {
-            Some(_) => t!("settings-plugins-version", v = &p.version),
-            None => t!("settings-plugins-version-settled", v = &p.version, settled = plugins::settled_words(asks)),
+        let settled = self.unlisted.get(&p.id).cloned().or_else(|| needs.is_none().then(|| plugins::settled_words(asks)));
+        let about = match settled {
+            None => t!("settings-plugins-version", v = &p.version),
+            Some(settled) => t!("settings-plugins-version-settled", v = &p.version, settled = settled),
         };
         let fields = self.shown_fields(p);
         let none = fields.is_empty().then(|| no_settings_words(&p.name, p.fields.is_empty()));
@@ -141,19 +155,19 @@ impl Plugins {
         };
         let says = self.says(p);
         let mut rows = Vec::new();
-
         if let Some(words) = &says.needs {
             rows.push(self.needs_row(kit, p, words));
         }
         rows.push(self.about_row(kit, p, &says));
-
         if let Some(words) = says.none {
             rows.push(note(words));
         }
         for f in says.fields {
-            rows.extend(self.field_row(kit, p, f));
+            match &f.kind {
+                Kind::List { .. } => rows.extend(self.list_rows(kit, p, f)),
+                _ => rows.extend(self.field_row(kit, p, f)),
+            }
         }
-
         group(p.name.clone()).known_as(format!("plugin:{}", p.id)).icon("application-x-addon-symbolic").about(longer).rows(rows).span(CARD_SPAN.0, CARD_SPAN.1).node(kit)
     }
 
@@ -173,7 +187,7 @@ impl Plugins {
             about = about.control(button(plugins::ALLOW_ICON, t!("settings-plugins-change")).on_press(ask_again(key.clone(), id)));
         }
         let id = p.id.clone();
-        about = about.control(confirm::<Plugins>(&key, "user-trash-symbolic", t!("settings-plugins-remove"), move |me, k| {
+        about = about.control(confirm::<Plugins>(&key, crate::common::icons::UNINSTALL_ICON, t!("settings-plugins-remove"), move |me, k| {
             if k.settle_quietly(&format!("plugin:{id}"), plugins::remove(&id), t!("settings-plugins-not-removed")).is_some() {
                 me.read();
             }
@@ -185,7 +199,6 @@ impl Plugins {
         let now = self.value(&p.id, &f.name);
         let key = field_key(&p.id, &f.name);
         let (id, name) = (p.id.clone(), f.name.clone());
-
         if let Kind::Note(_) = &f.kind {
             let words = self.notes.get(&(p.id.clone(), f.name.clone())).cloned().unwrap_or_default();
             return Some(if f.label.is_empty() { note(words).key(key) } else { line(f.label.clone()).sub(words).key(key).node(kit) });
@@ -199,19 +212,49 @@ impl Plugins {
                 let offered = self.choices.get(&(p.id.clone(), f.name.clone())).cloned().unwrap_or_default();
                 let chosen = offered.iter().position(|(value, _)| *value == now);
                 let labels: Vec<String> = offered.iter().map(|(_, label)| label.clone()).collect();
-                dropdown(&key, labels, chosen, &f.label, move |i| {
+                let values: Vec<&str> = offered.iter().map(|(value, _)| value.as_str()).collect();
+                dropdown(&format!("{key}:{}", values.join("|")), labels, chosen, &f.label, move |i| {
                     let (id, name, value) = (id.clone(), name.clone(), offered[i].0.clone());
                     on::<Plugins>(move |me, k| me.save(k, &id, &name, &value, true))
                 })
             }
-
             Kind::Text => entry(now, text_hint(&f.label), move |text| {
                 let (id, name) = (id.clone(), name.clone());
                 on::<Plugins>(move |me, k| me.typed(k, &id, &name, text.clone()))
             }).spoken(f.label.clone()).width(Length::Fixed(TEXT_WIDTH)),
-            Kind::Note(_) => return None,
+            Kind::Button { for_good: true, .. } => self.for_good_button(p, f),
+            Kind::Button { .. } => {
+                let key = key.clone();
+                button(DO_ICON, f.label.clone()).on_press(on::<Plugins>(move |_, k| {
+                    let started = run::spawn(&["trindle-plugin", "run", &id, "field", &name]);
+                    k.started(&key, started, t!("settings-plugins-field-failed"));
+                }))
+            }
+            Kind::Note(_) | Kind::List { .. } => return None,
         };
         Some(line(f.label.clone()).key(key).control(control).node(kit))
+    }
+
+    fn for_good_button(&self, p: &Plugin, f: &Field) -> Node<Msg> {
+        let key = field_key(&p.id, &f.name);
+        if self.sure.as_deref() != Some(key.as_str()) {
+            let armed = key.clone();
+            return button(crate::common::icons::DELETE_ICON, f.label.clone()).on_press(on::<Plugins>(move |me, k| {
+                me.sure = Some(armed.clone());
+                let mine = armed.clone();
+                k.after::<Plugins>(crate::toolkit::theme::sheet().armed, move |me, _| {
+                    if me.sure.as_deref() == Some(mine.as_str()) {
+                        me.sure = None;
+                    }
+                });
+            }));
+        }
+        let (id, name) = (p.id.clone(), f.name.clone());
+        main_action(crate::common::icons::DELETE_ICON, f.label.clone()).cannot_be_undone().on_press(on::<Plugins>(move |me, k| {
+            me.sure = None;
+            let started = run::spawn(&["trindle-plugin", "run", &id, "field", &name]);
+            k.started(&field_key(&id, &name), started, t!("settings-plugins-field-failed"));
+        }))
     }
 
     fn typed(&mut self, kit: &mut Kit, id: &str, name: &str, text: String) {
@@ -222,7 +265,6 @@ impl Plugins {
         kit.after::<Plugins>(TYPING_PAUSE, move |me, k| {
             if me.rounds.latest(&box_, mine) {
                 let value = me.value(&id, &name);
-
                 me.save(k, &id, &name, &value, false);
             }
         });
@@ -238,6 +280,8 @@ struct Says<'a> {
 }
 
 const CARD_SPAN: (u8, u8) = (4, 12);
+
+use crate::common::icons::OPEN_APP_ICON as DO_ICON;
 
 const TEXT_WIDTH: f32 = 220.0;
 const TEXT_HINT_MAX: usize = 22;
@@ -271,15 +315,12 @@ impl Page for Plugins {
     fn keywords(&self) -> &'static str {
         t!("settings-plugins-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-plugins-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
+        self.window = None;
         self.read();
         self.rows.read();
         self.rows.refresh(kit);
     }
-
     fn second(&mut self, kit: &mut Kit) -> bool {
         self.rows.second(kit);
         if self.waiting > 0 {
@@ -295,18 +336,24 @@ impl Page for Plugins {
         run::on_thread(move || look(&all), heard);
         false
     }
+    fn over(&self, kit: &Kit, room: (f32, f32)) -> Option<(Node<Msg>, Msg)> {
+        self.window_over(kit, room)
+    }
+    fn intercept(&self, input: &crate::toolkit::input::Input) -> Option<Msg> {
+        let escape = matches!(input, crate::toolkit::input::Input::Key { sym: crate::toolkit::input::Keysym::Escape, .. });
+        (escape && self.window.as_ref().is_some_and(|w| !w.going)).then(window::closing)
+    }
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let mut names: Vec<String> = self.all.iter().map(|p| p.name.clone()).collect();
         names.extend(self.rows.names());
         let words = t!("settings-plugins-installed", n = names.len(), list = in_words(&names));
-
         let mut items = vec![headline(words)];
         items.extend(self.all.iter().map(|p| self.card(kit, p)));
         items.extend(self.rows.nodes(kit));
         if self.all.is_empty() && self.rows.is_empty() {
             items.push(group(t!("settings-plugins-group")).rows(vec![line(t!("settings-plugins-none")).node(kit)]).grows().node(kit));
         }
-        let permissions = button("changes-prevent-symbolic", t!("settings-plugins-open-permissions")).key("plugins:permissions")
+        let permissions = button(crate::common::icons::SETTINGS_ICON, t!("settings-plugins-open-permissions")).key("plugins:permissions")
             .on_press(on::<Plugins>(|_, k| k.go_to("permissions")));
         page_with(kit, self.title(), self.help(), vec![permissions], items)
     }
@@ -314,7 +361,6 @@ impl Page for Plugins {
 
 #[cfg(test)]
 impl Plugins {
-
     pub(crate) fn made_up() -> Plugins {
         let field = |name: &str, label: &str, kind: Kind, default: &str| Field {
             name: name.into(), label: label.into(), kind, default: default.into(), choices_from: None, show_when: None,
@@ -322,7 +368,7 @@ impl Plugins {
         let plugin = |id: &str, name: &str, fields: Vec<Field>| Plugin {
             id: id.into(), name: name.into(), version: "1.2".into(), summary: String::new(),
             asks: ["network", "notifications"].iter().map(|a| a.to_string()).collect(),
-            ring: None, background: None, listen: Vec::new(), shortcuts: Vec::new(), fields,
+            ring: None, float: None, background: None, listen: Vec::new(), shortcuts: Vec::new(), fields,
         };
         let sides = Kind::Choice(vec!["Left".into(), "Right".into()]);
         let all = vec![
@@ -382,7 +428,7 @@ mod tests {
         let asks = ["network", "notifications", "background"].iter().map(|a| a.to_string()).collect();
         Plugin {
             id: "org.example.Pair".into(), name: "Pair".into(), version: "1.2".into(), summary: String::new(), asks,
-            ring: None, background: None, listen: Vec::new(), shortcuts: Vec::new(),
+            ring: None, float: None, background: None, listen: Vec::new(), shortcuts: Vec::new(),
             fields: vec![
                 field("role", "This computer", choice(&["Controls the other computer", "Is controlled by the other computer"]),
                       "Controls the other computer", None, None),
@@ -396,6 +442,34 @@ mod tests {
                       Some(("role", "Controls the other computer"))),
                 field("quiet", "Say nothing when it joins", Kind::Switch, "", None, Some(("start", "true"))),
             ],
+        }
+    }
+
+    #[test]
+    fn a_long_status_line_is_drawn_to_its_last_word() {
+        use crate::common::{shipped_languages::in_language, widest};
+        let english = "To let the other computer use the keyboard and mouse of this one, press Allow above, tick both, then wait until its name comes up here. ".repeat(2);
+        let arabic = "للسماح للكمبيوتر الآخر باستخدام لوحة المفاتيح والفأرة في هذا الكمبيوتر، اضغط على السماح في الأعلى، ثم انتظر حتى يظهر اسمه هنا. ".repeat(2);
+        let events = Loop::new();
+        for (tag, words, ends) in [("en_GB", &english, ["one", "two"]), ("ar", &arabic, ["نعم", "كلا"])] {
+            for label in ["", "State"] {
+                let drawn = |words: String| in_language(tag, || {
+                    let mut p = pair();
+                    p.fields = vec![field("state", label, Kind::Note("status.txt".into()), "", None, None)];
+                    let mut me = page_of(vec![p], 3);
+                    me.notes.insert(("org.example.Pair".into(), "state".into()), words);
+                    let kit = Kit::new(events.clone(), events.post(|_: Do| {}), None, None);
+                    let mut ui = Ui::new(me.view(&kit), Theme::new(true, "#fbc711"));
+                    let mut pix = tiny_skia::Pixmap::new(700, ui.natural_height(700.0).ceil() as u32).unwrap();
+                    ui.paint(&mut pix.as_mut(), 1.0);
+                    pix
+                });
+                let [one, two] = ends.map(|end| drawn(format!("{words}{end}")));
+                assert!(widest::note_lines(words, 700.0) > 1, "the line is too short to test with");
+                assert!(one.height() as f32 > drawn("x".into()).height() as f32 + widest::note_tall("x", 700.0) - 1.0, "{tag} {label}: the page is no taller for a long line");
+                assert_eq!(one.data(), drawn(format!("{words}{}", ends[0])).data(), "{tag} {label}: it is not drawn the same twice");
+                assert_ne!(one.data(), two.data(), "{tag} {label}: the end of the line is not drawn");
+            }
         }
     }
 
@@ -429,19 +503,78 @@ mod tests {
     fn the_card_follows_the_other_field_at_once_and_keeps_what_is_hidden() {
         let p = pair();
         let mut me = page_of(vec![p.clone()], 3);
-
         assert_eq!(names(&me.says(&p)), ["role", "name", "start", "side", "fast", "quiet"]);
         set(&mut me, "side", "Right");
-
         set(&mut me, "role", "Is controlled by the other computer");
         assert_eq!(names(&me.says(&p)), ["role", "name", "start", "quiet"]);
         assert_eq!(me.value("org.example.Pair", "side"), "Right", "a hidden field keeps its value");
-
         set(&mut me, "role", "Controls the other computer");
         assert_eq!(names(&me.says(&p)), ["role", "name", "start", "side", "fast", "quiet"]);
         assert_eq!(me.value("org.example.Pair", "side"), "Right");
         set(&mut me, "start", "false");
         assert!(!names(&me.says(&p)).contains(&"quiet".to_string()));
+    }
+
+    fn laid(me: &Plugins) -> Ui<Msg> {
+        let events = Loop::new();
+        let kit = Kit::new(events.clone(), events.post(|_: Do| {}), None, None);
+        let mut ui = Ui::new(me.view(&kit), Theme::new(true, "#fbc711"));
+        ui.lay_at(900, 1600);
+        ui
+    }
+
+    fn answers(ui: &Ui<Msg>, field: &str) -> (String, &'static str) {
+        let key = format!("dropdown:{}", field_key("org.example.Pair", field));
+        ui.pressables().into_iter().find(|(id, _)| id.contains(&key)).expect("the field's answers are on the page")
+    }
+
+    #[test]
+    fn the_choice_of_nothing_is_kept_and_shown() {
+        if crate::common::scratch_home::inside().is_none() {
+            return crate::common::scratch_home::rerun(module_path!(), "the_choice_of_nothing_is_kept_and_shown");
+        }
+        let mut p = pair();
+        p.fields.iter_mut().find(|f| f.name == "found").unwrap().default = "a".into();
+        std::fs::create_dir_all(plugins::home_of(&p.id)).unwrap();
+        let mut me = page_of(vec![p.clone()], 3);
+        me.choices.insert((p.id.clone(), "found".into()), vec![(String::new(), "Nobody".into()), ("a".into(), "Desk".into())]);
+        for (value, kind) in [("", "choice"), ("a", "choice"), ("gone", "dropdown"), ("", "choice")] {
+            plugins::set_value(&p.id, "found", value).unwrap();
+            me.values.insert(p.id.clone(), plugins::values(&p));
+            assert_eq!(me.value(&p.id, "found"), value, "not kept as chosen");
+            assert_eq!(answers(&laid(&me), "found").1, kind, "{value:?}");
+        }
+    }
+
+    #[test]
+    fn an_open_list_whose_choices_change_closes_and_chooses_nothing() {
+        use crate::toolkit::input::{Input, Keysym, Mods};
+        let key = |sym| Input::Key { sym, text: None, mods: Mods::default(), repeat: false };
+        let now = crate::common::test_clock::origin();
+        let row = |v: &str, l: &str| (v.to_string(), l.to_string());
+        let first = vec![row("", "Nobody"), row("b", "The computer in the sitting room"), row("c", "The computer in the kitchen")];
+        let renamed = vec![first[0].clone(), row("b", "The computer in the bedroom"), first[2].clone()];
+        let mut more = first.clone();
+        more.insert(1, row("a", "The computer in the attic"));
+        for (next, stays) in [(first.clone(), true), (renamed, true), (more, false), (first[..2].to_vec(), false)] {
+            let p = pair();
+            let mut me = page_of(vec![p.clone()], 3);
+            let at = (p.id.clone(), "found".to_string());
+            me.choices.insert(at.clone(), first.clone());
+            let events = Loop::new();
+            let kit = Kit::new(events.clone(), events.post(|_: Do| {}), None, None);
+            let mut ui = laid(&me);
+            ui.keyboard_to(&answers(&ui, "found").0);
+            ui.input(&key(Keysym::space), now);
+            ui.input(&key(Keysym::Down), now);
+            assert!(ui.dropdown_open(), "Space did not open it");
+            me.choices.insert(at, next.clone());
+            ui.set_view(me.view(&kit));
+            ui.lay_at(900, 1600);
+            assert_eq!(ui.dropdown_open(), stays, "{next:?}");
+            let told = ui.input(&key(Keysym::Return), now).messages.len();
+            assert_eq!(told, usize::from(stays), "{next:?}");
+        }
     }
 
     #[test]
@@ -463,17 +596,24 @@ mod tests {
         let p = pair();
         let none = page_of(vec![p.clone()], 0);
         let says = none.says(&p);
-        assert_eq!(says.needs.as_deref(), Some("Pair needs your permission before it can work. You've allowed none of the 3 permissions it asks for."));
-        assert_eq!(says.about, "Version 1.2.");
+        assert_eq!(says.needs.as_deref(), Some("Pair needs permission before it can work. None of the 3 permissions it asks for are allowed yet."));
+        assert_eq!(says.about, "Version 1.2");
         assert!(!says.change);
         let some = page_of(vec![p.clone()], 2);
-        assert_eq!(some.says(&p).needs.as_deref(), Some("You've allowed only 2 of the 3 permissions Pair asks for."));
+        assert_eq!(some.says(&p).needs.as_deref(), Some("Only 2 of the 3 permissions Pair asks for are allowed."));
         let all = page_of(vec![p.clone()], 3);
         let says = all.says(&p);
         assert_eq!(says.needs, None);
         assert_eq!(says.about, "Version 1.2. All 3 permissions it asks for are allowed.");
         assert!(says.change);
-
+        let mut short = page_of(vec![p.clone()], 3);
+        let look = |why: &[&str]| Look {
+            standing: [(p.id.clone(), (3, 3))].into(), unlisted: why.iter().map(|w| (p.id.clone(), w.to_string())).collect(), ..Look::default()
+        };
+        assert!(short.take(look(&["No list."])), "it is news");
+        assert_eq!(short.says(&p).about, "Version 1.2. No list.");
+        assert!(short.take(look(&[])));
+        assert_eq!(short.says(&p).about, "Version 1.2. All 3 permissions it asks for are allowed.");
         let mut plain = pair();
         plain.asks.clear();
         let me = page_of(vec![plain.clone()], 0);
@@ -491,10 +631,10 @@ mod tests {
             (view.said(), view.buttons())
         };
         let allow = |b: &[(String, bool)]| b.iter().filter(|(tip, _)| tip == "Allow").count();
-        for (allowed, words) in [(0, "Pair needs your permission"), (2, "You've allowed only 2 of the 3 permissions")] {
+        for (allowed, words) in [(0, "Pair needs permission"), (2, "Only 2 of the 3 permissions")] {
             let (said, buttons) = seen(allowed);
             let at = |w: &str| said.iter().position(|x| x.starts_with(w)).unwrap_or_else(|| panic!("{w} not in {said:?}"));
-            assert!(at(words) < at("Version 1.2."), "the words come before the rest of the card");
+            assert!(at(words) < at("Version 1.2"), "the words come before the rest of the card");
             assert!(at(words) < at("button: Allow"));
             assert_eq!(allow(&buttons), 1, "one Allow button: {buttons:?}");
             assert!(buttons.iter().any(|(tip, can)| tip == "Allow" && *can));
@@ -516,8 +656,7 @@ mod tests {
         let mut bare = pair();
         bare.fields.clear();
         let me = page_of(vec![bare.clone()], 3);
-        assert_eq!(me.says(&bare).none.as_deref(), Some("Pair has no settings of its own."));
-
+        assert_eq!(me.says(&bare).none.as_deref(), Some("Pair has no settings."));
         let mut hidden = pair();
         hidden.fields.retain(|f| f.name == "found");
         hidden.fields[0].show_when = None;
@@ -534,7 +673,7 @@ mod tests {
         let asks = events.post(|_: Do| {});
         let mut kit = Kit::new(events.clone(), asks, None, None);
         kit.current = "plugins".into();
-        let s = Settings { kit, pages: vec![Box::new(me)], current: 0, search: String::new(), tall: height };
+        let s = Settings { kit, pages: vec![Box::new(me)], current: 0, search: String::new(), wide: 1180.0, tall: height };
         let mut ui = Ui::new(s.view(), Theme::new(false, "#fbc711"));
         let mut pix = tiny_skia::Pixmap::new((width * scale) as u32, (height * scale) as u32).unwrap();
         ui.paint(&mut pix.as_mut(), scale);
@@ -553,13 +692,9 @@ mod tests {
         for gone in ["Where they show", "Walled off", "Their own settings", "Removing one"] {
             assert!(!said.iter().any(|w| w == gone), "{gone} is no longer a line on the page");
         }
-
-        for words in ["the ring", "settings", "notifications", "log in", "own box", "Permissions", "bin", "remove"] {
-            assert!(me.help().contains(words), "the i says: {words}");
-        }
+        assert!(me.help().is_empty(), "the page has no i");
         assert!(view.buttons().contains(&("Open Permissions".to_string(), true)));
-
-        let s = Settings { kit, pages: vec![Box::new(me)], current: 0, search: String::new(), tall: 692.0 };
+        let s = Settings { kit, pages: vec![Box::new(me)], current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
         let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
         ui.lay_at(1278, 692);
         let boxes = ui.boxes();
@@ -567,10 +702,8 @@ mod tests {
         let cards = ui.puzzle_cards_named();
         let first = cards.iter().filter(|c| c.0.as_ref().is_some_and(|k| k.starts_with("card:"))).map(|c| c.1.y).fold(f32::MAX, f32::min);
         assert!(button.y + button.h <= first, "above every card: {button:?}, the first card at {first}");
-
         let names: Vec<String> = cards.into_iter().filter_map(|c| c.0).collect();
         assert_eq!(names, ["card:plugin:org.example.Pair", "card:plugin:org.example.Weather"]);
-
         let none = Plugins::default();
         let events = Loop::new();
         let asks = events.post(|_: Do| {});

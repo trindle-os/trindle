@@ -1,4 +1,4 @@
-//! Tests: side bar.
+//! Tests.
 
 #[cfg(test)]
 use super::*;

@@ -5,10 +5,7 @@
 settings-audio-title = آڈیو
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = آواز بلندی سپیکر ہیڈ فون مائیکروفون مائیک خاموش ٹیسٹ
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = چنیں کون سے سپیکر یا ہیڈ فون آواز چلائیں، اور کون سا مائیکروفون استعمال ہو۔
+settings-audio-keywords = آواز بلندی سپیکر ہیڈ فون مائیکروفون مائیک خاموش ٹیسٹ ٹی وی ٹیلی ویژن آؤٹ پٹ hdmi displayport
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = PipeWire انسٹال نہ ہونے کی وجہ سے آواز نہیں ہے۔
@@ -53,7 +50,7 @@ settings-audio-in-plug = مائیکروفون یا ہیڈ سیٹ لگائیں۔
 settings-audio-device = آلہ
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = آواز کہاں چلتی ہے
+settings-audio-out-device-name = آؤٹ پٹ آلہ
 
 # Name of the list of microphones.
 settings-audio-in-device-name = مائیکروفون
@@ -82,14 +79,8 @@ settings-audio-test = ٹیسٹ
 # Name of the button that plays a test sound.
 settings-audio-test-button = ٹیسٹ آواز چلائیں
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = چنیں کون سے سپیکر یا ہیڈ فون آواز چلائیں۔ یہاں کی بلندی اور خاموش آپ کے کی بورڈ کی کلیدوں اور حلقے کے آواز کے دائرے کی طرح ہی کام کرتے ہیں۔
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = سطح
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = چنیں کون سا مائیکروفون استعمال ہو۔ جب تک یہ صفحہ کھلا ہے، پٹی اس کی پکڑی ہوئی آواز دکھاتی ہے۔ Trindle کچھ ریکارڈ یا محفوظ نہیں کرتا۔
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = آواز
@@ -98,7 +89,7 @@ settings-audio-failed-title = آواز
 settings-audio-failed-heading = PipeWire جواب نہیں دے رہا
 
 # Small words under that line.
-settings-audio-failed-about = ہو سکتا ہے لاگ ان کرتے وقت آواز شروع نہ ہوئی ہو۔
+settings-audio-failed-about = ہو سکتا ہے لاگ ان پر آواز شروع نہ ہوئی ہو۔
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle آواز کی بلندی بدل نہیں سکا۔ ہو سکتا ہے آواز شروع نہ ہوئی ہو۔ لاگ آؤٹ ہو کر دوبارہ لاگ ان کریں، پھر کوشش کریں۔
@@ -113,10 +104,7 @@ settings-audio-no-unmute = Trindle آواز دوبارہ چالو نہیں کر 
 settings-audio-not-chosen = اس آلے پر تبدیل نہیں ہو سکا۔
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = ٹیسٹ آواز اس آلے سے نہیں چلی۔
-
-
-
+settings-audio-test-failed = ٹیسٹ آواز نہیں چلی۔
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -150,3 +138,9 @@ settings-audio-bt-silent-about = ہو سکتا ہے اس کی آواز سیٹ ا
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle کو آواز کے آلات نہیں ملے۔
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI سے آواز
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = HDMI سے آواز چلائیں

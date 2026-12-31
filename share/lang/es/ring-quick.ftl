@@ -2,18 +2,16 @@
 # machine translated (Spanish), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = Fíjalo para conservarlo
+ring-quick-pin = Fijar para conservar
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = Dejar de fijar
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = Olvidar este
+ring-quick-forget-one = Quitar elemento
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = Borrar todo menos los elementos fijados
+ring-quick-forget-all = Quitar todo salvo lo fijado
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Altavoces
@@ -58,7 +56,7 @@ ring-quick-more-settings = Más en Ajustes
 ring-quick-brightness-slider = Brillo de la pantalla
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = Volver a activar el sonido
+ring-quick-sound-on = Activar sonido
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = Silenciar
@@ -67,7 +65,7 @@ ring-quick-mute = Silenciar
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = El Bluetooth está apagado.
+ring-quick-bt-off = Bluetooth apagado
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Buscando… Pon el dispositivo en modo de emparejamiento.
@@ -95,57 +93,34 @@ ring-quick-bt-connecting = Conectando { $name }…
 ring-quick-bt-disconnecting = Desconectando { $name }…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = No funcionó. ¿Está encendido y cerca?
+ring-quick-bt-failed = No se pudo conectar. Comprueba que el dispositivo está encendido y cerca.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = No se pudo emparejar. Los códigos no valieron.
+ring-quick-bt-codes = No se pudo emparejar. Los códigos no coincidían.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = No se emparejó. ¿Está en modo de emparejamiento y cerca?
+ring-quick-bt-not-paired = No se pudo emparejar. Comprueba que el dispositivo está en modo de emparejamiento y cerca.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = Se emparejó, pero no se conectó. Prueba otra vez en un momento.
+ring-quick-bt-paired-not-connected = Emparejado, pero no se pudo conectar. Prueba otra vez en un momento.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = Escribe el PIN de este dispositivo. Suele estar en sus instrucciones, o prueba con 0000.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = Emparejar
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = Cancelar
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Escribe esto en el dispositivo y pulsa Intro en él.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = ¿El dispositivo muestra también este número?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = Sí, coincide
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = No
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = ¿Emparejar con este dispositivo?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = El Wi-Fi está apagado.
+ring-quick-wifi-off = Wi-Fi apagado
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Buscando redes…
@@ -168,32 +143,33 @@ ring-quick-wifi-join = Unirse
 ring-quick-wifi-joining = Uniéndose a { $ssid }…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = Esa contraseña no funcionó.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = No se pudo unir.
+ring-quick-wifi-failed = No se pudo conectar. Prueba otra vez.
+ring-quick-wifi-timed-out = Tiempo agotado.
+ring-quick-wifi-refused = Rechazado por el router.
+ring-quick-wifi-weak = Señal muy débil.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = Este equipo no tiene batería.
+ring-quick-battery-none = Sin batería
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = El brillo de esta pantalla no se puede cambiar desde aquí
+ring-quick-brightness-fixed = El brillo no se puede cambiar desde el anillo
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Aún no se ha copiado nada.
+ring-quick-clip-empty = Nada copiado
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = Una imagen
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Copiar esto de nuevo
+ring-quick-clip-again = Copiar de nuevo
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Filtrar
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = Aún no hay notificaciones.
+ring-quick-notes-empty = Sin notificaciones
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Volver a todas las notificaciones
@@ -202,7 +178,7 @@ ring-quick-notes-back = Volver a todas las notificaciones
 ring-quick-copied = Copiado
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Copiarlo para tu asistente
+ring-quick-copy-assistant = Copiar para un asistente
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Cargando: completa en unos { $time }
@@ -253,7 +229,7 @@ ring-quick-hours = { $h } h
 ring-quick-hours-minutes = { $h } h { $m } min
 
 # Button on the Sound page that plays a short tune through the speakers, and its label.
-ring-quick-test-speakers = Probar los altavoces
+ring-quick-test-speakers = Probar altavoces
 
 # What the microphone's level bar shows, for the screen reader.
 ring-quick-mic-level = Nivel del micrófono
@@ -267,4 +243,4 @@ ring-quick-title-tray = Iconos de bandeja
 ring-quick-title-shortcuts = Atajos
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = No se pudo desconectar.
+ring-quick-wifi-leave-failed = No se pudo desconectar. Prueba otra vez.

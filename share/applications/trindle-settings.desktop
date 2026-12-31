@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Settings
-Comment=Display, sound, network and the rest of this computer
+Comment=Display, sound, network and other computer settings
 Exec=trindle-settings
 Icon=trindle-settings
 Terminal=false

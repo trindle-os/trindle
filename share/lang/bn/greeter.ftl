@@ -9,27 +9,14 @@ greeter-welcome-back = আবার স্বাগতম।
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = স্বাগতম।
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = আপনার পাসওয়ার্ড লিখুন, তারপর Enter চাপুন।
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = আপনার পাসওয়ার্ড লিখুন, অথবা ফোন ব্যবহার করতে Enter চাপুন।
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = আপনার নাম ও পাসওয়ার্ড লিখুন, তারপর Enter চাপুন।
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = আপনার ফোন আপনাকে লগ ইন করাতে পারেনি। পাসওয়ার্ড লিখুন।
+greeter-phone-failed = ফোন দিয়ে লগ ইন করা যায়নি। পাসওয়ার্ড লিখুন।
 
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = ফোন দিয়ে লগ ইন করুন
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = লগ ইনে সমস্যা? টেক্সট লগইনের জন্য Ctrl+Alt+F2 চাপুন।
+greeter-trouble = লগ ইন না হলে টেক্সট লগইনের জন্য Ctrl+Alt+F2 চাপুন।
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle কোনো গ্রাফিক্স চিপ খুঁজে পায়নি, তাই ডেস্কটপ দ্রুত রাখতে সহজ গ্রাফিক্স ব্যবহার করছে।
@@ -38,29 +25,26 @@ greeter-no-chip = Trindle কোনো গ্রাফিক্স চিপ খ
 greeter-sign-in = লগ ইন
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = এই নাম ও পাসওয়ার্ড মেলেনি।
+greeter-no-match = নাম ও পাসওয়ার্ড মেলেনি।
 
 # Red line under the boxes after too many wrong passwords.
 # SAFETY: needs a human review before it ships
 greeter-pam-max-tries = অনেকবার চেষ্টা হয়েছে। এক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = এই অ্যাকাউন্টের মেয়াদ শেষ হয়ে গেছে।
+greeter-pam-account-expired = অ্যাকাউন্টের মেয়াদ শেষ হয়ে গেছে।
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = এই পাসওয়ার্ডের মেয়াদ শেষ হয়ে গেছে। বদলাতে টেক্সট কনসোলে (Ctrl+Alt+F2) লগ ইন করুন।
+greeter-pam-password-expired = পাসওয়ার্ডের মেয়াদ শেষ হয়ে গেছে। বদলাতে টেক্সট কনসোলে (Ctrl+Alt+F2) লগ ইন করুন।
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = আপনাকে লগ ইন করানো যায়নি।
+greeter-login-failed = লগ ইন করা যায়নি।
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = আগে আপনার নাম লিখুন।
+greeter-name-first = আগে নাম লিখুন।
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = আপনার ফোনকে জিজ্ঞাসা করা হচ্ছে…
+greeter-asking-phone = ফোনকে জিজ্ঞাসা করা হচ্ছে…
 
 # Sentence at the top while the system checks the password.
 # SAFETY: needs a human review before it ships
@@ -127,13 +111,13 @@ greeter-service-no-talk = লগইন সেবায় পৌঁছানো 
 greeter-service-timeout = লগইন সেবা অনেক বেশি সময় নিয়েছে।
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd সংযোগ বন্ধ করে দিয়েছে।
+greeter-service-closed = greetd-এর সঙ্গে সংযোগ বন্ধ হয়ে গেছে।
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = লগইন সেবা এত বড় একটি উত্তর পাঠিয়েছে যা পড়া যায় না।
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK ঠিক করা নেই, তাই greetd এই লগইন পর্দা চালু করেনি।
+greeter-service-not-started = GREETD_SOCK ঠিক করা নেই, তাই greetd লগইন পর্দা চালু করেনি।
 
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = সংযোগ নেই

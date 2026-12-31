@@ -1,4 +1,4 @@
-//! Appearance: the highlight colour, chosen from the palette or typed, and the light or dark look.
+//! Appearance.
 
 use super::{Appearance, THEME, saved_accent};
 use super::looks::{look_name, look_name_lower};
@@ -12,7 +12,6 @@ use crate::toolkit::widget::{self, button, drawing, entry, row, Length, Node, Re
 use tiny_skia::{FillRule, Paint, PixmapMut, Transform};
 
 impl Appearance {
-
     pub(super) fn set_look(&mut self, kit: &mut Kit, light: bool) {
         self.off(kit, move || themes::set_look(light).inspect(|_| crate::toolkit::theme::reread()), move |me, kit, set| {
             if kit.settle_quietly(THEME, set, not_saved()).is_none() {
@@ -73,12 +72,10 @@ impl Appearance {
     pub(super) fn top_words(&self) -> String {
         let shape = if self.set == crate::icons::SQUARES { t!("settings-appearance-shape-square") } else { t!("settings-appearance-shape-round") };
         let theme = self.themes.iter().find(|t| t.id == self.theme && !t.id.is_empty());
-
         if let Some((name, why)) = &self.unusable {
             return t!("settings-appearance-top-unusable", theme = name, why = *why);
         }
         match theme {
-
             Some(t) if t.looks().len() == 2 => t!("settings-appearance-top-theme-look", theme = &t.name, look = look_name_lower(self.light), accent = self.accent_name(), shape = shape),
             Some(t) => t!("settings-appearance-top-theme", theme = &t.name, accent = self.accent_name(), shape = shape),
             None => t!("settings-appearance-top-look", look = look_name(self.light), accent = self.accent_name(), shape = shape),
@@ -110,9 +107,7 @@ impl Appearance {
             .key(ACCENT)
             .controls(vec![code, dot])
             .node(kit);
-
-        group(t!("settings-appearance-colour-title")).icon("color-select-symbolic")
-            .about(format!("{} {}", t!("settings-appearance-colour-about"), t!("settings-appearance-any-colour-about")))
+        group(t!("settings-appearance-colour-title")).icon("applications-graphics-symbolic")
             .rows(vec![line(t!("settings-appearance-highlight")).below(picker).node(kit), own])
             .span(6, 6)
             .node(kit)

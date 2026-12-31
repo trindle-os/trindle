@@ -2,13 +2,13 @@
 # machine translated (Indonesian), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = Oleh { $by }.
+store-app-line-by = Oleh { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, oleh { $by }.
+store-app-line-both = { $said }, oleh { $by }
 
 # The state beside the dot while the app is being taken off.
 # SAFETY: needs a human review before it ships
@@ -60,7 +60,7 @@ store-app-stop = Hentikan
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = Hapus
+store-app-remove = Copot pemasangan
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Buka
@@ -81,10 +81,10 @@ store-app-install = Pasang
 store-app-website = Situs web
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = Aplikasi ini tidak punya gambar.
+store-app-no-pictures = Tidak ada gambar
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle tidak dapat mengambil gambar ini.
+store-app-picture-missed = Trindle tidak dapat mengambil gambar.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Mengambil gambar…
@@ -134,25 +134,25 @@ store-app-rating-from = { $stars }  dari { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = Belum ada penilaian.
+store-app-rating-none = Belum ada penilaian
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = Tidak ada penilaian untuk ditampilkan.
+store-app-rating-none-offline = Tidak ada penilaian untuk ditampilkan
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Mencari penilaian…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = Dari layanan ulasan terbuka GNOME.
+store-app-rating-source = Dari layanan ulasan terbuka GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = Komputer ini tidak tersambung ke internet.
+store-app-rating-offline = Komputer tidak tersambung ke internet
 
 # Name of the Rating card.
 store-app-rating = Penilaian
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = Aplikasi ini tidak punya deskripsi.
+store-app-no-description = Tidak ada deskripsi
 
 # Name of the About card.
 store-app-about = Tentang
@@ -161,7 +161,7 @@ store-app-about = Tentang
 store-app-review-no-title = Tanpa judul
 
 # Under What people say when nobody has written.
-store-app-people-none = Belum ada yang menulis tentang aplikasi ini.
+store-app-people-none = Belum ada ulasan
 
 # Under What people say when there is no internet.
 store-app-people-offline = Sambungkan ke internet untuk membaca ulasan.
@@ -171,6 +171,10 @@ store-app-people-looking = Memuat ulasan…
 
 # Name of the card of reviews.
 store-app-people = Ulasan
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = Dibuat

@@ -1,4 +1,4 @@
-//! Keyboard: the mouse and touchpad, with a slider and a gauge for each speed.
+//! Keyboard.
 
 use std::time::Duration;
 
@@ -16,7 +16,6 @@ use crate::toolkit::widget::{choice, column, drawing, dropdown, slider, switch, 
 use tiny_skia::{LineCap, PathBuilder, PixmapMut, Stroke, Transform};
 
 impl Keyboard {
-
     fn slid(&self, which: Slide) -> (&'static str, f64, &'static Range, Option<&'static [f64; 3]>) {
         let p = &self.pointer;
         match which {
@@ -61,13 +60,12 @@ impl Keyboard {
         if which == Slide::Scroll {
             changes.push((pointer::TOUCHPAD_SCROLL, Some(touchpad.as_str())));
         }
-
         if !said(kit, key, update_env(&trindle_conf(), &changes)) {
             self.pointer = Pointer::load();
         }
     }
 
-    fn slider_line(&self, kit: &Kit, which: Slide, title: &str, sub: Option<&str>) -> Node<Msg> {
+    fn slider_line(&self, kit: &Kit, which: Slide, title: &str) -> Node<Msg> {
         let (key, value, range, paces) = self.slid(which);
         let share = ((value - range.least) / (range.most - range.least)) as f32;
         let figure = paces.map_or_else(|| along(value, range), |p| times(value, p));
@@ -95,34 +93,37 @@ impl Keyboard {
                 column(vec![pick, bar]).gap(12.0)
             }
         };
-        line(title).sub(sub.unwrap_or_default()).key(key)
+        line(title).key(key)
             .control(gauge(SLIDER_RING, share, figure))
             .below(below)
             .node(kit)
     }
 
+    pub(super) fn clicker_line(&self, kit: &Kit) -> Node<Msg> {
+        let why = (!crate::common::handed::trusted()).then(|| t!("settings-common-desktop-only"));
+        let control = switch(self.clicker, t!("settings-keyboard-clicker"), |b| on::<Keyboard>(move |me, k| me.clicking_helper(k, b))).off_because(why);
+        let line = line(t!("settings-keyboard-clicker")).key(CLICKER).control(control);
+        match why { Some(why) => line.sub(why), None => line }.node(kit)
+    }
+
     pub(super) fn mouse_cards(&self, kit: &Kit) -> Vec<Node<Msg>> {
         let p = &self.pointer;
-        let both = self.touchpad.then_some(t!("settings-keyboard-both"));
         let mouse = group(t!("settings-keyboard-mouse-title")).icon("input-mouse-symbolic")
-            .about(format!("{} {}", t!("settings-keyboard-mouse-about"), t!("settings-keyboard-clicker-about")))
             .rows(vec![
-                self.slider_line(kit, Slide::Speed, t!("settings-keyboard-pointer-speed"), both),
-                self.slider_line(kit, Slide::Scroll, t!("settings-keyboard-scroll-speed"), None),
+                self.slider_line(kit, Slide::Speed, t!("settings-keyboard-pointer-speed")),
+                self.slider_line(kit, Slide::Scroll, t!("settings-keyboard-scroll-speed")),
                 Self::switch_line(kit, pointer::MOUSE_NATURAL, p.mouse_natural, t!("settings-keyboard-natural")),
                 Self::switch_line(kit, pointer::LEFT_HANDED, p.left_handed, t!("settings-keyboard-left-handed")),
-                line(t!("settings-keyboard-clicker")).key(CLICKER)
-                    .control(switch(self.clicker, t!("settings-keyboard-clicker"), |b| on::<Keyboard>(move |me, k| me.clicking_helper(k, b))))
-                    .node(kit),
+                self.clicker_line(kit),
             ])
             .node(kit);
         let mut cards = vec![mouse];
         if self.touchpad {
             cards.push(group(t!("settings-keyboard-touchpad-title")).icon("input-touchpad-symbolic")
-                .about(t!("settings-keyboard-touchpad-about"))
                 .rows(vec![
-                    self.slider_line(kit, Slide::TouchpadScroll, t!("settings-keyboard-scroll-speed"), None),
+                    self.slider_line(kit, Slide::TouchpadScroll, t!("settings-keyboard-scroll-speed")),
                     Self::switch_line(kit, pointer::TAP, p.tap, t!("settings-keyboard-tap")),
+                    Self::switch_line(kit, pointer::TAP_DRAG, p.tap_drag, t!("settings-keyboard-tap-drag")),
                     Self::switch_line(kit, pointer::TOUCHPAD_NATURAL, p.touchpad_natural, t!("settings-keyboard-natural")),
                     Self::switch_line(kit, pointer::QUIET_TYPING, p.quiet_typing, t!("settings-keyboard-quiet")),
                 ])
@@ -204,4 +205,28 @@ fn gauge<M>(size: f32, share: f32, text: String) -> Node<M> {
         let layout = pen.fonts.layout(&text, &style, Some(w));
         pen.fonts.draw(canvas, &layout, 0.0, (h - layout.height) / 2.0, pen.theme.fg);
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_scroll_speed_control_never_changes_kind_under_a_drag() {
+        let events = crate::toolkit::event::Loop::new();
+        let asks = events.post(|_: crate::settings::ui::Do| {});
+        let kit = Kit::new(events, asks, None, None);
+        let mut page = Keyboard::made_up();
+        for which in [Slide::Scroll, Slide::TouchpadScroll] {
+            let (_, _, range, paces) = page.slid(which);
+            let steps = ((range.most - range.least) / range.step).round() as usize;
+            let paces = paces.expect("a scroll speed has its paces");
+            let kinds: Vec<bool> = (0..=steps).map(|i| {
+                page.set_value(which, range.least + i as f64 * range.step);
+                page.slider_line(&kit, which, "Scroll speed").said().iter().any(|s| s.starts_with("dropdown: "))
+            }).collect();
+            assert!(kinds.windows(2).all(|k| k[0] == k[1]), "slider {}: the control changed kind along it: {kinds:?}", which.place());
+            assert!(kinds.len() > 8 && paces.iter().all(|p| *p >= range.least && *p <= range.most), "the whole slider was tried");
+        }
+    }
 }

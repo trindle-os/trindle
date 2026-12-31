@@ -1,5 +1,4 @@
-//! "One moment, please": shown in the middle of the screen while the desktop
-//! is still coming up, and gone the moment it has.
+//! "One moment, please".
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -9,24 +8,19 @@ use crate::toolkit::t;
 use crate::common::filling;
 use crate::toolkit::bus::Bus;
 use crate::toolkit::event::{Flow, Loop};
+use crate::toolkit::motion;
 use crate::toolkit::ui::{App, Shown};
 use crate::toolkit::tiles::RingShare;
 use crate::toolkit::widget::{card, column, label, Length, Node, Tone};
 use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel};
 
 const RING: &str = "org.trindle.Ring";
-
 const SETTLE: Duration = Duration::from_millis(900);
 const LONGEST: Duration = Duration::from_secs(90);
-
 const SHOW_AFTER: Duration = Duration::from_millis(250);
-
 const RING_SIZE: f32 = 44.0;
 const EXPECTED_SECS: f64 = 8.0;
-const FADE: Duration = Duration::from_millis(300);
-const FRAME: Duration = Duration::from_millis(16);
 const CARD_WIDTH: f32 = 220.0;
-
 const MARGIN: f32 = 16.0;
 
 struct Words {
@@ -61,9 +55,7 @@ struct Starting {
     display: Rc<Display>,
     shown: RefCell<Option<Shown<Words>>>,
     began: Instant,
-
     over: Cell<bool>,
-
     seen: Cell<f32>,
     fading: Cell<u32>,
     turning: filling::Turning,
@@ -72,12 +64,13 @@ struct Starting {
 pub fn main(_args: Vec<String>) -> i32 {
     let events = Loop::new();
     let gone = events.clone();
-    let Some(display) = Display::connect(&events, move || gone.quit()) else { return 1 };
+    let Some(display) = crate::common::screen::connect(&events, move || gone.quit()) else { return 1 };
     let me = Rc::new(Starting {
         events: events.clone(), display, shown: RefCell::new(None), began: Instant::now(),
         over: Cell::new(false), seen: Cell::new(0.0), fading: Cell::new(0), turning: Default::default(),
     });
 
+    // never shown at all.
     let bus = Bus::session(&events).ok();
     let m = me.clone();
     let _listen = bus.as_ref().and_then(|bus| bus.watch(RING, &events, move |_| {
@@ -141,25 +134,18 @@ impl Starting {
     fn fade(self: &Rc<Self>, inwards: bool, done: impl FnOnce() + 'static) {
         let this = self.fading.get() + 1;
         self.fading.set(this);
-        let (from, start, me) = (self.seen.get(), Instant::now(), self.clone());
-        let mut done = Some(done);
-        self.events.every(FRAME, move || {
+        let (from, me, end) = (self.seen.get(), self.clone(), self.clone());
+        motion::fade(&self.events, move |t| {
             if me.fading.get() != this {
-                return Flow::Stop;
+                return;
             }
-            let t = (start.elapsed().as_secs_f32() / FADE.as_secs_f32()).min(1.0);
             let seen = if inwards { from + (1.0 - from) * t } else { from * (1.0 - t) };
             me.seen.set(seen);
             if let Some(shown) = &*me.shown.borrow() {
                 shown.set_shown(seen);
             }
-            if t < 1.0 {
-                return Flow::Continue;
-            }
-            if let Some(done) = done.take() {
-                done();
-            }
-            Flow::Stop
+        }, move || if end.fading.get() == this {
+            done();
         });
     }
 
@@ -171,13 +157,11 @@ impl Starting {
             self.events.quit();
             return;
         }
-
         let me = self.clone();
         let fade_out = move || {
             let events = me.events.clone();
             me.fade(false, move || events.quit());
         };
-
         if up {
             if let Some(shown) = &*self.shown.borrow() {
                 shown.with(|w| w.advance(1.0));
@@ -219,13 +203,25 @@ mod tests {
     }
 
     #[test]
+    fn it_is_measured_with_the_fonts_it_is_drawn_with() {
+        crate::common::screen::tests::measured_as_drawn(module_path!(), "it_is_measured_with_the_fonts_it_is_drawn_with", (CARD_WIDTH + 2.0 * MARGIN) as u32, |_| Words::new(0.3));
+    }
+
+    #[test]
     fn the_card_fits_its_window() {
         let ui = Ui::new(Words::new(0.3).view(), Theme::chosen());
         let width = CARD_WIDTH + 2.0 * MARGIN;
         let h = ui.natural_height(width);
-
         assert!(h > 2.0 * MARGIN + RING_SIZE + 14.0 + 15.0, "{h}");
         assert!(h < 2.0 * MARGIN + RING_SIZE + 14.0 + 120.0, "{h}");
+    }
+
+    #[test]
+    fn the_card_has_its_whole_width_in_every_language() {
+        use crate::common::shipped_languages::{in_language, tags};
+        for tag in tags() {
+            in_language(&tag, || crate::common::cut_window::card_is_whole(|| Words::new(0.3).view(), CARD_WIDTH + 2.0 * MARGIN, MARGIN));
+        }
     }
 
     #[test]

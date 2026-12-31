@@ -1,7 +1,4 @@
-//! Snapshots of the home folder, the part that runs as root; the rules and
-//! the exact commands are in common/home_snapshots.rs. Each step takes at
-//! most a keep time, checked against the few there are: never a path, a
-//! config's name or a snapshot's number from the caller.
+//! Snapshots of the home folder, the part that runs as root.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
@@ -50,10 +47,8 @@ fn ensure_config(days: u32) -> Outcome {
         return Err(t!("admin-home-folder-blocked").into());
     }
     if !set_up && folder_there() {
-
         let list_file = at(home::SNAPPER_LIST);
         let list = kept(&list_file)?;
-
         let template = std::fs::read_to_string(at(home::SNAPPER_TEMPLATE)).unwrap_or_default();
         if let Some(dir) = config.parent() {
             std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
@@ -91,6 +86,12 @@ fn measure() -> Option<u64> {
     super::home_room::only_in_snapshots(Path::new(home::HOME), &folder(), &numbers)
 }
 
+fn caches(setting: Setting) {
+    if setting.on {
+        super::home_cache::all();
+    }
+}
+
 fn look(setting: Setting, measuring: bool) -> Outcome {
     let at = now();
     let plan = home::plan(setting, &home::kept_in(&folder()), at, home::room_on(Path::new(home::HOME)));
@@ -120,9 +121,9 @@ pub fn on(args: &[String]) -> Outcome {
     home::possible_here().map_err(|why| why.words())?;
     ensure_config(setting.days)?;
     secure_folder()?;
+    caches(setting);
     look(setting, false)?;
     write_setting(setting)?;
-
     // first copy has already been taken above.
     let _ = run(&["systemctl", "start", home::TIMER], None);
     Ok(())
@@ -169,10 +170,10 @@ pub fn daily(args: &[String]) -> Outcome {
     if !folder_there() || home::possible_here().is_err() {
         return Ok(());
     }
-
     let setting = Setting { on: at(home::SNAPPER_CONFIG).exists() && Setting::read().on, ..Setting::read() };
     ensure_config(setting.days)?;
     secure_folder()?;
+    caches(setting);
     look(setting, true)
 }
 
@@ -200,9 +201,8 @@ mod tests {
         assert_eq!(days_of("30"), Ok(30));
         for no in ["0", "1", "8", "365", "-7", "7 ", "seven", "", "7;reboot", "../7"] {
             assert!(days_of(no).is_err(), "{no}");
-
-            assert_eq!(on(&strings(&[no])).unwrap_err(), "That isn't a valid length of time to keep earlier versions.");
-            assert_eq!(keep(&strings(&[no])).unwrap_err(), "That isn't a valid length of time to keep earlier versions.");
+            assert_eq!(on(&strings(&[no])).unwrap_err(), t!("admin-home-keep-invalid"));
+            assert_eq!(keep(&strings(&[no])).unwrap_err(), t!("admin-home-keep-invalid"));
         }
     }
 
@@ -218,6 +218,25 @@ mod tests {
     }
 
     #[test]
+    fn an_old_config_with_a_single_number_is_given_the_ranges_again() {
+        let s = crate::admin::stand_in::StandIn::all_well("home-old-limit");
+        s.write(home::SNAPPER_CONFIG, b"SUBVOLUME=\"/home\"\nNUMBER_CLEANUP=\"yes\"\nNUMBER_LIMIT=\"9\"\n");
+        assert!(ensure_config(7).is_ok());
+        assert_eq!(s.ran(), ["snapper --no-dbus -c home set-config TIMELINE_CREATE=no TIMELINE_CLEANUP=no NUMBER_CLEANUP=yes NUMBER_LIMIT=2-9 SPACE_LIMIT=0.5 FREE_LIMIT=0.2 SYNC_ACL=no"]);
+    }
+
+    #[test]
+    fn caches_are_looked_at_only_while_the_copies_are_on() {
+        let s = crate::admin::stand_in::StandIn::all_well("home-caches");
+        std::fs::create_dir_all(s.path("/home/john")).unwrap();
+        s.write("/proc/self/mountinfo", b"");
+        caches(Setting { on: false, days: 7 });
+        assert!(s.ran().is_empty(), "{:?}", s.ran());
+        caches(Setting { on: true, days: 7 });
+        assert!(s.ran().iter().any(|c| c.starts_with("btrfs subvolume create ")), "{:?}", s.ran());
+    }
+
+    #[test]
     fn a_setting_that_cannot_be_read_is_not_written_over() {
         let s = crate::admin::stand_in::StandIn::all_well("home-setting");
         let was: &[u8] = b"on 30\xff\n";
@@ -225,7 +244,6 @@ mod tests {
         assert!(off(&[]).unwrap_err().starts_with("Nothing was changed, because"));
         assert!(keep(&strings(&["7"])).unwrap_err().starts_with("Nothing was changed, because"));
         assert_eq!(std::fs::read(s.path(home::SETTING)).unwrap(), was);
-
         s.write(home::SETTING, b"on 30\n");
         assert!(off(&[]).is_ok());
         assert_eq!(std::fs::read_to_string(s.path(home::SETTING)).unwrap(), "off 30\n");

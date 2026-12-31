@@ -1,12 +1,12 @@
 #!/bin/sh
-# Trindle is built and tested on Debian 13 only. It is not blocked
-# elsewhere, but nobody should be surprised by what happens.
+# Trindle is built and tested on Debian 13 only.
 set -e
+
+dpkg-maintscript-helper rm_conffile /etc/initramfs-tools/scripts/local-top/trindle-chip-close 1:0.9.5~build97~ trindle -- "$@"
 
 id=""
 codename=""
 if [ -r /etc/os-release ]; then
-    # shellcheck disable=SC1091
     . /etc/os-release
     id=${ID:-}
     codename=${VERSION_CODENAME:-}
@@ -28,13 +28,12 @@ WARN
     sleep 5
 fi
 
-# Debian's DKMS kernel hook is set aside and Trindle's runs it, so a driver that
-# will not build never leaves the kernel unconfigured.
 case "$1" in
     install|upgrade)
         dpkg-divert --package trindle --quiet --add --rename \
             --divert /etc/kernel/postinst.d/dkms.distrib /etc/kernel/postinst.d/dkms || true
-        # The system's name: base-files' copies are set aside and ours, shipped at the same paths, stand in.
+        dpkg-divert --package trindle --quiet --add --rename \
+            --divert /etc/kernel/header_postinst.d/dkms.distrib /etc/kernel/header_postinst.d/dkms || true
         dpkg-divert --package trindle --quiet --add --rename --divert /usr/lib/os-release.distrib /usr/lib/os-release || true
         dpkg-divert --package trindle --quiet --add --rename --divert /etc/issue.distrib /etc/issue || true
         dpkg-divert --package trindle --quiet --add --rename --divert /etc/issue.net.distrib /etc/issue.net || true ;;

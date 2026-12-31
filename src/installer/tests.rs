@@ -31,13 +31,13 @@ fn reminds_about_the_disk_password_only_when_there_is_one() {
     assert!(keep_words(Lock::Chip).is_some_and(|w| w.contains("chip")));
 }
 
-fn installer(events: &Loop) -> Installer {
+fn fake_machine() -> Machine {
     let part = plan::Part { dev: "/dev/sda2".into(), size: 400 * plan::GIB, used: 60 * plan::GIB,
                             fstype: "ntfs".into(), ..plan::Part::default() };
     let disk = Disk { dev: "/dev/sda".into(), model: "Example disk".into(), size: 500 * plan::GIB,
                       parts: vec![part], ..Disk::default() };
-    let machine = Machine {
-        locales: vec![("en_GB.UTF-8".into(), "English (United Kingdom)".into()),
+    Machine {
+        locales: vec![("en_GB.UTF-8".into(), "English UK".into()),
                       ("fr_FR.UTF-8".into(), "French (France)".into())],
         tongues: vec![("en".into(), "English".into()), ("fr".into(), "Français".into())],
         keyboards: vec![("gb\t".into(), "English (UK)".into())],
@@ -48,9 +48,16 @@ fn installer(events: &Loop) -> Installer {
         memory: 16,
         short_of_memory: false,
         uefi: true,
-    };
-    Installer::new("Trindle".into(), Theme::chosen().accent, machine, events.clone(),
-                   events.post(|_: Msg| {}), events.post(|()| {}))
+        small_firmware: false,
+    }
+}
+
+fn installer(events: &Loop) -> Installer {
+    let mut app = Installer::new("Trindle".into(), Theme::chosen().accent, fake_machine(), events.clone(),
+                   events.post(|_: Msg| {}), events.post(|()| {}));
+    app.read_disks = Vec::new;
+    app.read_machine = fake_machine;
+    app
 }
 
 #[test]
@@ -61,7 +68,7 @@ fn install_over_a_whole_disk_is_the_red_button() {
     app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
     for armed in [false, true] {
         app.armed = armed;
-        assert_eq!(app.foot().for_good(), [if armed { "Sure?" } else { "Install" }], "armed {armed}");
+        assert_eq!(app.foot().for_good(), [if armed { "Confirm install" } else { "Install" }], "armed {armed}");
     }
     app.plan.target = None;
     app.armed = false;
@@ -78,9 +85,11 @@ fn every_page_fits_the_window() {
     let events = Loop::new();
     let mut app = installer(&events);
     app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
-    app.plan.lock = Lock::Chip;
+    app.plan.lock = Lock::ChipPin;
     app.disk_one = Zeroizing::new("one".into());
     app.disk_two = Zeroizing::new("two".into());
+    app.pin_one = Zeroizing::new("2468".into());
+    app.pin_two = Zeroizing::new("1357".into());
     app.one = Zeroizing::new("correct horse".into());
     app.two = Zeroizing::new("correct horse battery".into());
     app.user = "Bad Name".into();
@@ -132,7 +141,8 @@ fn the_installer_draws_only_pairs_the_table_holds() {
         for right in [true, false] {
             let mut app = installer(&events);
             app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
-            app.plan.lock = if right { Lock::Password } else { Lock::Chip };
+            app.plan.lock = if right { Lock::Password } else { Lock::ChipPin };
+            app.pin_one = Zeroizing::new(if right { "2468" } else { "24a" }.into());
             app.plan.locale = "en_GB.UTF-8".into();
             app.disk_one = Zeroizing::new("river stone".into());
             app.disk_two = Zeroizing::new(if right { "river stone" } else { "river" }.into());
@@ -167,6 +177,11 @@ fn the_installer_draws_only_pairs_the_table_holds() {
 fn pictures_of_every_page() {
     let Some(dir) = std::env::var_os("INSTALLER_SHOTS").map(std::path::PathBuf::from) else { return };
     let _ = std::fs::create_dir_all(&dir);
+    let bar = std::env::var_os("INSTALLER_BAR").is_some();
+    crate::common::ring_or_bar::with_bar(bar, || every_page_into(&dir));
+}
+
+fn every_page_into(dir: &std::path::Path) {
     let events = Loop::new();
     let mut app = installer(&events);
     app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
@@ -179,12 +194,17 @@ fn pictures_of_every_page() {
     app.host = "laptop".into();
     app.one = Zeroizing::new("correct horse".into());
     app.two = Zeroizing::new("correct horse".into());
+    app.you_typed();
+    if std::env::var_os("INSTALLER_ANSWERED").is_some() {
+        app.update(Msg::Bar(false));
+        app.update(Msg::Flatpak(true));
+    }
     app.share = 0.4;
     app.doing = "Copying the system".into();
     for (page, name) in pages().iter().enumerate() {
         app.page = page;
         app.roll_at.set(page as f32);
-        for slide in [0, 3] {
+        for slide in 0..super::tour::count() {
             app.slide = slide;
             let mut ui = Ui::new(app.view(), Theme::chosen());
             let (w, h) = (SIZE.0, SIZE.1);
@@ -206,10 +226,79 @@ fn pictures_of_every_page() {
 
 #[test]
 fn a_list_search_finds_words_inside_names() {
-    let items = vec![("en_GB".to_string(), "English (United Kingdom)".to_string()),
+    let items = vec![("en_GB".to_string(), "English UK".to_string()),
                      ("fr_FR".to_string(), "French (France)".to_string())];
     assert_eq!(matching(&items, "kingdom").len(), 1);
+    assert_eq!(matching(&items, "uk").len(), 1);
+    assert_eq!(matching(&items, "states").len(), 0);
     assert_eq!(matching(&items, "").len(), 2);
+}
+
+#[test]
+fn the_chip_and_pin_asks_for_a_pin_of_digits_typed_twice() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.update(Msg::Lock(Lock::ChipPin));
+    app.page = DISK_PASSWORD;
+    app.update(Msg::DiskOne("river stone".to_string().into()));
+    app.update(Msg::DiskTwo("river stone".to_string().into()));
+    assert_eq!(app.missing(), Some(t!("installer-missing-pin")));
+    app.update(Msg::PinOne("24a8".to_string().into()));
+    assert!(app.view().said().iter().any(|w| w == t!("installer-pin-digits")));
+    app.update(Msg::PinOne("2468".to_string().into()));
+    assert!(app.view().said().iter().any(|w| w == t!("installer-pin-digits")), "a new PIN is 6 digits or more");
+    app.update(Msg::PinOne("246810".to_string().into()));
+    app.update(Msg::PinTwo("246811".to_string().into()));
+    assert!(app.view().said().iter().any(|w| w == t!("installer-pin-mismatch")));
+    assert!(app.plan.disk_pin.is_empty());
+    app.update(Msg::PinTwo("246810".to_string().into()));
+    assert_eq!(app.plan.disk_pin, "246810");
+    assert_eq!(app.missing(), None);
+    app.update(Msg::Lock(Lock::Password));
+    assert!(app.plan.disk_pin.is_empty(), "no PIN goes with the password alone");
+    assert!(!app.view().said().iter().any(|w| w == t!("installer-pin")), "no PIN box without the chip and PIN");
+}
+
+#[test]
+fn the_chip_and_pin_refuses_a_disk_password_shaped_like_a_pin() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.update(Msg::Lock(Lock::ChipPin));
+    app.page = DISK_PASSWORD;
+    app.update(Msg::DiskOne("73914862".to_string().into()));
+    app.update(Msg::DiskTwo("73914862".to_string().into()));
+    assert!(app.plan.disk_password.is_empty());
+    assert!(app.view().said().iter().any(|w| w == t!("installer-disk-password-like-pin")));
+    app.update(Msg::Lock(Lock::Password));
+    assert_eq!(app.plan.disk_password, "73914862");
+    assert!(!app.view().said().iter().any(|w| w == t!("installer-disk-password-like-pin")));
+}
+
+#[test]
+fn the_plan_for_the_helper_is_wiped_from_the_start() {
+    let mut plan = Plan::default();
+    plan.disk_password = "river stone".into();
+    plan.disk_pin = "2468".into();
+    let json: Zeroizing<String> = actions::plan_json(&plan);
+    assert!(json.contains("\"disk_pin\":\"2468\"") && json.contains("river stone"));
+    let back: Plan = serde_json::from_str(&json).unwrap();
+    assert_eq!((back.disk_password.as_str(), back.disk_pin.as_str()), ("river stone", "2468"));
+}
+
+#[test]
+fn the_ready_page_says_ring_or_bar_and_flatpak() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.update(Msg::Erase("/dev/sda".into()));
+    app.page = READY;
+    for (bar, flatpak) in [(false, false), (true, true)] {
+        app.update(Msg::Bar(bar));
+        app.update(Msg::Flatpak(flatpak));
+        let said = app.view().said();
+        let way = if bar { t!("settings-ring-where-bar") } else { t!("settings-ring-where-ring") };
+        let added = if flatpak { t!("installer-ready-flatpak") } else { t!("installer-ready-no-flatpak") };
+        assert!(said.iter().any(|w| w == way) && said.iter().any(|w| w == added), "{said:?}");
+    }
 }
 
 #[test]
@@ -237,18 +326,31 @@ fn the_sign_in_name_follows_the_name_until_edited() {
 }
 
 #[test]
+fn with_32_bit_firmware_only_the_whole_disk_is_offered_and_the_page_says_why() {
+    let events = Loop::new();
+    let page = |small: bool| {
+        let mut app = Installer::new("Trindle".into(), Theme::chosen().accent, Machine { small_firmware: small, ..fake_machine() },
+                                     events.clone(), events.post(|_: Msg| {}), events.post(|()| {}));
+        app.page = 1;
+        format!("{:?}", app.body().said())
+    };
+    let (usual, small) = (page(false), page(true));
+    assert!(usual.contains("Share disk with") && !usual.contains("32-bit"), "{usual}");
+    assert!(small.contains("Erase the whole disk") && !small.contains("Share disk with"), "{small}");
+    assert!(small.contains("The firmware is 32-bit, so Trindle needs the whole disk."), "{small}");
+}
+
+#[test]
 fn install_asks_twice_and_sharing_a_disk_picks_its_option() {
     let events = Loop::new();
     let mut app = installer(&events);
     app.update(Msg::Leave("/dev/sda2".into(), 100.0 * plan::GIB as f32));
     assert_eq!(app.plan.target, Some(Where::Beside { part: "/dev/sda2".into(), leave: 100 * plan::GIB }));
     app.page = READY;
-    app.update(Msg::Terms(true));
     app.update(Msg::Install);
     assert!(app.armed && app.page == READY);
     app.update(Msg::Disarm(app.arms));
     assert!(!app.armed);
-
     app.page = 2;
     app.update(Msg::Next);
     assert_eq!(app.page, 4);
@@ -317,46 +419,19 @@ fn a_failed_copy_stays_on_the_page_and_goes_back_to_the_wipe() {
 }
 
 #[test]
-fn install_stays_off_until_the_terms_are_ticked_and_stop_forgets_the_tick() {
+fn the_ready_page_has_a_line_and_no_box_and_install_is_never_held_back() {
     let events = Loop::new();
     let mut app = installer(&events);
     app.update(Msg::Erase("/dev/sda".into()));
     app.page = READY;
     let install = |app: &Installer| app.foot().buttons().into_iter().find(|(tip, _)| tip == "Install").map(|(_, on)| on);
-    assert_eq!(install(&app), Some(false));
-    assert!(app.foot().said().contains(&"Agreement required".to_string()));
-    app.update(Msg::Install);
-    assert!(!app.armed && !app.plan.terms);
-    app.update(Msg::Terms(true));
     assert_eq!(install(&app), Some(true));
-    assert!(app.plan.terms && !app.foot().said().contains(&"Agreement required".to_string()));
+    let said = app.body().said();
+    assert!(said.contains(&"Free, open source software under the GNU GPL version 3, with no warranty.".to_string()), "{said:?}");
+    assert!(!said.iter().any(|s| s.starts_with("tick:") || s.contains("EULA")), "{said:?}");
+    assert!(!app.foot().said().iter().any(|s| s.contains("Agreement")));
     app.update(Msg::Install);
     assert!(app.armed);
-    app.update(Msg::Terms(false));
-    assert!(!app.armed && install(&app) == Some(false));
-    app.update(Msg::Terms(true));
-    let (helper, _lines) = std::sync::mpsc::channel();
-    app.helper = Some(helper);
-    app.page = ABOUT_YOU;
-    app.update(Msg::Stopped(true));
-    assert!(!app.terms && !app.plan.terms && app.page == 1);
-    app.page = READY;
-    assert_eq!(install(&app), Some(false));
-}
-
-#[test]
-fn the_word_eula_opens_the_text_and_back_shuts_it() {
-    let events = Loop::new();
-    let mut app = installer(&events);
-    app.page = READY;
-    assert!(app.body().said().contains(&"tick: I agree to the EULA".to_string()));
-    let reads = |app: &Installer| app.body().said().iter().any(|s| s.contains("1. Parties"));
-    assert!(!reads(&app));
-    app.update(Msg::ReadTerms(true));
-    assert!(reads(&app));
-    assert!(app.body().said().contains(&"tick: I agree to the EULA".to_string()));
-    app.update(Msg::ReadTerms(false));
-    assert!(!reads(&app));
 }
 
 #[test]
@@ -373,13 +448,12 @@ fn enter_twice_on_install_confirms_without_a_shift_tab() {
     let events = Loop::new();
     let mut app = installer(&events);
     app.page = READY;
-    app.update(Msg::Terms(true));
     let mut ui = Ui::new(app.view(), Theme::chosen());
     ui.lay_at(SIZE.0, SIZE.1);
     ui.keyboard_to("installer:install");
     for armed in [false, true] {
         assert_eq!(app.armed, armed);
-        let reply = ui.input(&Input::Key { sym: Keysym::Return, text: None, mods: Mods::default(), repeat: false }, std::time::Instant::now());
+        let reply = ui.input(&Input::Key { sym: Keysym::Return, text: None, mods: Mods::default(), repeat: false }, crate::common::test_clock::origin());
         assert!(matches!(reply.messages.as_slice(), [Msg::Install]), "Enter presses Install (armed {armed})");
         if armed {
             break;
@@ -427,6 +501,151 @@ fn every_page_fits_the_window_and_reads_from_the_right_in_arabic_and_urdu() {
     }
 }
 
+fn boxes_filled(app: &mut Installer) {
+    app.page = ABOUT_YOU;
+    app.update(Msg::Full("John Smith".into()));
+    app.update(Msg::User("john".into()));
+    app.update(Msg::Host("laptop".into()));
+    app.update(Msg::One("river stone".to_string().into()));
+    app.update(Msg::Two("river stone".to_string().into()));
+}
+
+fn answers(app: &Installer) -> Vec<bool> {
+    let mut ui = Ui::new(app.view(), Theme::chosen());
+    ui.lay_at(SIZE.0, SIZE.1);
+    let told = ui.access("Installer");
+    ["Ring or bar: Ring", "Ring or bar: Bar", "Install Flatpak: Yes", "Install Flatpak: No"].iter().map(|name| {
+        let part = told.nodes.iter().find(|(_, n)| n.label() == Some(name)).unwrap_or_else(|| panic!("no {name}"));
+        part.1.toggled() == Some(accesskit::Toggled::True)
+    }).collect()
+}
+
+#[test]
+fn ring_or_bar_has_to_be_answered_before_next_and_flatpak_starts_on_yes() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.page = 1;
+    assert!(!names_shown(&app).iter().any(|n| n == t!("installer-flatpak")), "it is not asked on the disk page");
+    boxes_filled(&mut app);
+    assert_eq!(answers(&app), [false, false, true, false], "Flatpak starts on Yes, Ring or Bar unanswered");
+    assert!(app.plan.flatpak, "the plan starts with Flatpak as the page shows it");
+    let left = t!("installer-missing-ring-or-bar");
+    assert_eq!(app.missing(), Some(left));
+    let (helper, lines) = std::sync::mpsc::channel();
+    app.helper = Some(helper);
+    let mut ui = Ui::new(app.view(), Theme::chosen());
+    ui.lay_at(SIZE.0, SIZE.1);
+    assert!(ui.access("Installer").nodes.iter().any(|(_, n)| n.live() == Some(accesskit::Live::Polite) && [n.label(), n.value()].contains(&Some(left))),
+            "the reason is told");
+    app.update(Msg::Next);
+    assert!(app.page == ABOUT_YOU && lines.try_recv().is_err(), "nothing is sent without Ring or Bar");
+    app.update(Msg::Bar(false));
+    assert_eq!(app.missing(), None);
+    assert_eq!(answers(&app), [true, false, true, false]);
+}
+
+#[test]
+fn choosing_no_for_flatpak_warns_that_no_browser_will_be_installed() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    boxes_filled(&mut app);
+    let warned = |app: &Installer| {
+        let mut ui = Ui::new(app.view(), Theme::chosen());
+        ui.lay_at(SIZE.0, SIZE.1);
+        ui.access("Installer").nodes.iter().any(|(_, n)| n.live() == Some(accesskit::Live::Polite)
+            && [n.label(), n.value()].contains(&Some(t!("installer-flatpak-no-browser"))))
+    };
+    app.update(Msg::Flatpak(false));
+    assert!(!warned(&app) && app.missing().is_some(), "Ring or Bar is asked for first");
+    app.update(Msg::Bar(false));
+    assert!(warned(&app) && app.missing().is_none() && !app.plan.flatpak, "No warns and does not stop Next");
+    let (helper, _lines) = std::sync::mpsc::channel();
+    app.helper = Some(helper);
+    assert!(warned(&app), "it is told while the install runs");
+    app.update(Msg::Flatpak(true));
+    assert!(!warned(&app) && app.plan.flatpak);
+}
+
+#[test]
+fn each_answer_reaches_the_plan_and_is_kept() {
+    let events = Loop::new();
+    for (bar, on) in [(true, true), (false, false), (true, false), (false, true)] {
+        let mut app = installer(&events);
+        let (ways, both) = ([t!("settings-ring-where-ring"), t!("settings-ring-where-bar")], [t!("installer-ready-flatpak"), t!("installer-ready-no-flatpak")]);
+        app.update(Msg::Erase("/dev/sda".into()));
+        app.page = READY;
+        assert!(!app.view().said().iter().any(|w| ways.contains(&w.as_str())), "Ring or Bar is said before it is asked");
+        boxes_filled(&mut app);
+        app.update(Msg::Bar(bar));
+        app.update(Msg::Flatpak(on));
+        let (helper, lines) = std::sync::mpsc::channel();
+        app.helper = Some(helper);
+        app.update(Msg::Next);
+        let sent: Plan = serde_json::from_str(&lines.try_recv().expect("the answers are sent")).unwrap();
+        assert_eq!((sent.bar, sent.flatpak), (bar, on));
+        assert_eq!(sent.style_setting().as_deref(), bar.then_some("ring_style=bar"));
+        app.update(Msg::Finished(Err("no room left".into())));
+        app.update(Msg::Back);
+        assert_eq!(app.page, READY);
+        let said = app.view().said();
+        assert!(said.iter().any(|w| w == ways[usize::from(bar)]) && said.iter().any(|w| w == both[usize::from(!on)]), "the Ready page says which: {said:?}");
+        app.update(Msg::Stopped(true));
+        boxes_filled(&mut app);
+        assert_eq!(answers(&app), [!bar, bar, on, !on], "kept");
+        assert!(app.missing().is_none() && (app.plan.bar, app.plan.flatpak) == (bar, on));
+    }
+    let old: Plan = serde_json::from_str(&serde_json::to_string(&Plan::default()).unwrap().replace(",\"flatpak\":false", "").replace(",\"bar\":false", "")).unwrap();
+    assert!(!old.flatpak && !old.bar);
+}
+
+#[test]
+fn no_box_repeats_its_label_in_grey() {
+    use crate::toolkit::widget::What;
+    fn tips(n: &Node<Msg>, out: &mut Vec<String>) {
+        if let What::Entry { tip, .. } = &n.what {
+            out.push(tip.clone());
+        }
+        n.items().iter().for_each(|i| tips(i, out));
+    }
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.plan.lock = Lock::ChipPin;
+    let mut found = Vec::new();
+    for page in [DISK_PASSWORD, ABOUT_YOU] {
+        app.page = page;
+        tips(&app.view(), &mut found);
+    }
+    assert_eq!(found, ["", "", "", "", "John Smith", "john", "laptop", "", ""]);
+    for name in [t!("installer-your-name"), t!("installer-user-name"), t!("installer-host-name"), t!("installer-password"), t!("installer-same-again")] {
+        assert!(names_shown(&app).iter().any(|n| n == name), "{name} is still told");
+    }
+}
+
+#[test]
+fn the_questions_fit_in_every_language() {
+    let mut over = Vec::new();
+    for tag in crate::common::shipped_languages::tags() {
+        in_language(&tag, || {
+            let events = Loop::new();
+            let mut app = installer(&events);
+            app.tall = SIZE.1 as f32;
+            app.page = ABOUT_YOU;
+            app.user = "Bad Name".into();
+            app.one = Zeroizing::new("correct horse".into());
+            app.two = Zeroizing::new("correct horse battery".into());
+            let mut ui = Ui::new(app.view(), Theme::chosen());
+            let tall = ui.natural_height(SIZE.0 as f32);
+            ui.lay_at(SIZE.0, SIZE.1);
+            let answers: Vec<_> = ui.boxes().iter().filter(|(id, ..)| ["ring", "bar", "flatpak-yes", "flatpak-no"].contains(&id.as_str())).map(|(_, r, _)| *r).collect();
+            let inside = answers.len() == 4 && answers.iter().enumerate().all(|(i, r)| r.x + r.w <= if i < 2 { SIZE.0 as f32 / 2.0 - 24.0 } else { SIZE.0 as f32 - 40.0 } && r.y + r.h <= SIZE.1 as f32);
+            if tall > SIZE.1 as f32 || !inside {
+                over.push(format!("{tag}: {tall} tall, answers {answers:?}"));
+            }
+        });
+    }
+    assert!(over.is_empty(), "{over:#?}");
+}
+
 #[test]
 fn a_computer_with_too_little_memory_cannot_go_past_the_first_page_and_says_why() {
     let events = Loop::new();
@@ -437,7 +656,7 @@ fn a_computer_with_too_little_memory_cannot_go_past_the_first_page_and_says_why(
     app.plan.timezone = "Europe/London".into();
     assert_eq!(app.missing(), None);
     app.machine.short_of_memory = true;
-    assert_eq!(app.missing(), Some("Trindle needs at least 1 GB of memory, and this computer has less."));
+    assert_eq!(app.missing(), Some("Trindle needs at least 1 GB of memory, and the computer has less."));
 }
 
 #[test]
@@ -611,14 +830,13 @@ fn the_armed_pill_reads_sure_in_the_laid_out_window() {
     let mut app = installer(&events);
     app.update(Msg::Erase("/dev/sda".into()));
     app.page = READY;
-    app.update(Msg::Terms(true));
     let mut ui = Ui::new(app.view(), Theme::chosen());
     ui.lay_at(SIZE.0, SIZE.1);
     app.update(Msg::Install);
     ui.set_view(app.view());
     ui.lay_at(SIZE.0, SIZE.1);
     let words: Vec<String> = ui.worded_buttons().into_iter().map(|b| b.0).collect();
-    assert!(words.contains(&"Sure?".to_string()) && !words.contains(&"Install".to_string()), "{words:?}");
+    assert!(words.contains(&"Confirm install".to_string()) && !words.contains(&"Install".to_string()), "{words:?}");
 }
 
 #[test]
@@ -639,6 +857,20 @@ fn the_ready_page_lists_the_swap_file_only_when_it_is_on() {
         app.update(Msg::Swap(on));
         assert_eq!(app.view().said().iter().any(|w| w.contains("swap file")), on, "swap {on}");
     }
+}
+
+#[test]
+fn the_ready_page_promises_no_swap_file_a_small_disk_cannot_hold() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.machine.memory = 4;
+    app.machine.disks.iter_mut().find(|d| d.dev == "/dev/sda").unwrap().size = 32_000_000_000;
+    app.update(Msg::Erase("/dev/sda".into()));
+    assert!(app.plan.swap && app.swap_now().0.is_empty(), "on by default, and no size fits");
+    app.page = 1;
+    assert!(app.view().said().iter().any(|w| w == t!("installer-swap-too-small")));
+    app.page = READY;
+    assert!(!app.view().said().iter().any(|w| w.contains("swap file")));
 }
 
 #[test]
@@ -665,11 +897,32 @@ fn without_a_tpm_chip_the_chip_choice_is_off_with_its_reason() {
     app.update(Msg::Lock(Lock::None));
     let view = app.privacy();
     assert!(view.said().iter().any(|w| w.starts_with("Needs a TPM chip")), "{:?}", view.said());
-    let on = view.buttons().into_iter().find(|(tip, _)| tip.contains("TPM chip unlock")).map(|(_, on)| on);
+    let on = view.buttons().into_iter().find(|(tip, _)| tip.contains("unlock with TPM chip")).map(|(_, on)| on);
     assert_eq!(on, Some(false), "the chip choice must be off");
     assert!(!view.said().iter().any(|w| w.starts_with("This computer has") && w.contains("password")), "{:?}", view.said());
     app.update(Msg::Lock(Lock::Password));
-    assert!(app.privacy().said().iter().any(|w| w.contains("ask for the password every time")), "{:?}", app.privacy().said());
+    assert!(app.privacy().said().iter().any(|w| w.contains("the password is asked for at every start")), "{:?}", app.privacy().said());
+}
+
+#[test]
+fn the_chip_ways_are_off_where_the_firmware_can_never_let_the_chip_unlock() {
+    let events = Loop::new();
+    for (uefi, small, reason) in [(false, false, t!("installer-privacy-chip-bios")), (true, true, t!("installer-privacy-chip-32"))] {
+        let mut app = installer(&events);
+        (app.machine.chip, app.machine.uefi, app.machine.small_firmware) = (true, uefi, small);
+        app.page = 2;
+        app.update(Msg::Lock(Lock::Password));
+        let view = app.privacy();
+        assert!(view.said().iter().any(|w| w == reason), "{:?}", view.said());
+        for (tip, on) in view.buttons().into_iter().filter(|(tip, _)| tip.contains("unlock with TPM chip")) {
+            assert!(!on, "{tip} must be off");
+        }
+        for way in [Lock::Chip, Lock::ChipPin] {
+            app.update(Msg::Lock(way));
+            assert_eq!(app.plan.lock, Lock::Password, "{way:?}");
+        }
+        assert!(!view.said().iter().any(|w| w == t!("installer-privacy-chip")), "{:?}", view.said());
+    }
 }
 
 #[test]
@@ -677,7 +930,6 @@ fn a_refused_install_goes_back_to_the_disk_with_the_whole_reason() {
     let events = Loop::new();
     let mut app = installer(&events);
     app.update(Msg::Erase("/dev/sda".into()));
-    app.update(Msg::Terms(true));
     app.page = READY;
     let (helper, _lines) = std::sync::mpsc::channel();
     app.helper = Some(helper);
@@ -690,7 +942,6 @@ fn a_refused_install_goes_back_to_the_disk_with_the_whole_reason() {
     app.update(Msg::Refused(steps::DISK_REFUSED, format!("{words}\n")));
     assert_eq!(app.page, 1);
     assert!(app.helper.is_none() && !app.failed && app.plan.target.is_none());
-
     assert!(app.body().said().contains(&words) && !app.foot().said().contains(&words), "{:?}", app.body().said());
     assert!(app.missing().is_some(), "Next is on with nothing to install to");
     app.update(Msg::Erase("/dev/sda".into()));
@@ -711,7 +962,7 @@ fn a_refusal_not_over_the_disk_stays_on_the_ready_page() {
     assert!(app.body().said().contains(&words.to_string()), "{:?}", app.body().said());
     let (helper, _lines) = std::sync::mpsc::channel();
     app.helper = Some(helper);
-    app.update(Msg::Line("1 Making room".into()));
+    app.update(Msg::Line("1 Partitioning the disk".into()));
     assert_eq!(app.page, ABOUT_YOU);
 }
 
@@ -743,4 +994,194 @@ fn shoot_the_swap_size_choice() {
     let mut pix = tiny_skia::Pixmap::new(w, h).unwrap();
     ui.paint(&mut pix.as_mut(), 1.0);
     pix.save_png(std::path::Path::new(&out).join("installer-swap-size.png")).unwrap();
+}
+
+#[test]
+#[ignore]
+fn shoot_the_ready_page() {
+    let Some(out) = std::env::var_os("TRINDLE_SHOTS") else { return };
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.update(Msg::Erase("/dev/sda".into()));
+    (app.plan.locale, app.plan.trindle_language, app.plan.layout, app.plan.timezone) =
+        ("en_GB.UTF-8".into(), "en".into(), "gb".into(), "Europe/London".into());
+    app.page = READY;
+    app.roll_at.set(READY as f32);
+    let mut ui = crate::toolkit::ui::Ui::new(app.view(), Theme::for_page("installer"));
+    let (w, h) = SIZE;
+    ui.lay_at(w, h);
+    let mut pix = tiny_skia::Pixmap::new(w, h).unwrap();
+    ui.paint(&mut pix.as_mut(), 1.0);
+    pix.save_png(std::path::Path::new(&out).join("installer-ready.png")).unwrap();
+}
+
+#[test]
+fn with_no_usable_disk_the_page_names_the_bios_storage_mode() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.machine.disks.clear();
+    app.page = 1;
+    assert!(app.view().said().iter().any(|w| w.contains("AHCI")));
+}
+
+#[test]
+fn the_wifi_drivers_copy_goes_only_to_a_computer_with_a_chip_it_drives() {
+    use crate::common::no_driver::wl;
+    let sys = std::env::temp_dir().join(format!("trindle-installer-wl-{}", std::process::id()));
+    let chip = |name: &str, device: &str| {
+        let d = sys.join("bus/pci/devices").join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        std::fs::write(d.join("vendor"), "0x14e4\n").unwrap();
+        std::fs::write(d.join("device"), device).unwrap();
+    };
+    chip("0000:00:1f.0", "0x1234\n");
+    assert_eq!(wl::chip_in(&sys), None);
+    let left = steps::left_behind(wl::chip_in(&sys).is_some());
+    assert!(left.iter().any(|e| e == wl::OFFLINE) && left.iter().any(|e| e == "/home/*"), "{left:?}");
+    chip("0000:03:00.0", "0x43a0\n");
+    assert_eq!(wl::chip_in(&sys), Some((0x14e4, 0x43a0)));
+    let left = steps::left_behind(wl::chip_in(&sys).is_some());
+    assert!(!left.iter().any(|e| e.starts_with("/opt")) && left.iter().any(|e| e == "/home/*"), "{left:?}");
+    std::fs::remove_dir_all(&sys).unwrap();
+}
+
+#[test]
+fn nothing_writes_a_terms_record() {
+    fn sources(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+        for e in std::fs::read_dir(dir).unwrap().flatten() {
+            let p = e.path();
+            if p.is_dir() { sources(&p, out) } else if p.extension().is_some_and(|x| x == "rs") { out.push(p) }
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+    let mut all = Vec::new();
+    sources(&root, &mut all);
+    let old = ["terms", "accepted"].join("-");
+    let found: Vec<_> = all.iter().filter(|p| !p.ends_with("installer/tests.rs") && std::fs::read_to_string(p).unwrap_or_default().contains(&old)).collect();
+    assert!(found.is_empty(), "{found:?}");
+}
+
+#[test]
+fn the_first_page_has_the_beta_note_and_its_button_opens_the_report_window() {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    static OPENED: AtomicUsize = AtomicUsize::new(0);
+    fn fake_launch(argv: &[&str]) -> bool {
+        assert_eq!(argv, ["trindle-report"]);
+        OPENED.fetch_add(1, Ordering::SeqCst);
+        true
+    }
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.launch = fake_launch;
+    app.page = 0;
+    let said = app.body().said();
+    for words in ["Trindle beta", "Feedback is welcome.", "button: Report a problem or give feedback"] {
+        assert!(said.iter().any(|w| w == words), "{words:?} is not on the first page: {said:?}");
+    }
+    app.update(Msg::Feedback);
+    assert_eq!(OPENED.load(Ordering::SeqCst), 1);
+    for page in 1..PAGE_COUNT {
+        app.page = page;
+        assert!(!app.body().said().iter().any(|w| w == "button: Report a problem or give feedback"), "page {page} has the beta note");
+    }
+}
+
+#[test]
+fn the_beta_note_fits_the_window_in_every_language() {
+    for tag in ["en", "ar", "bn", "de", "es", "fr", "hi", "id", "ja", "ko", "pt-BR", "ru", "sw", "tr", "ur", "vi", "zh-Hans"] {
+        in_language(tag, || {
+            let events = Loop::new();
+            let mut app = installer(&events);
+            app.page = 0;
+            let ui = Ui::new(app.view(), Theme::chosen());
+            let h = ui.natural_height(SIZE.0 as f32);
+            assert!(h <= SIZE.1 as f32, "{tag}: the first page is {h} tall");
+        });
+    }
+}
+
+#[test]
+fn the_beta_note_is_in_every_language() {
+    let lang = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("share/lang");
+    let english = std::fs::read_to_string(lang.join("en/installer.ftl")).unwrap();
+    let mut seen = 0;
+    for dir in std::fs::read_dir(&lang).unwrap().flatten().filter(|d| !d.file_name().to_string_lossy().starts_with("en-")) {
+        let words = std::fs::read_to_string(dir.path().join("installer.ftl")).unwrap();
+        seen += 1;
+        for key in ["installer-beta-title", "installer-beta-line", "installer-beta-send"] {
+            let line = |text: &str| text.lines().find_map(|l| l.strip_prefix(key).and_then(|r| r.strip_prefix(" = ")).map(str::to_string));
+            let mine = line(&words).unwrap_or_else(|| panic!("{key} is missing from {:?}", dir.file_name()));
+            assert!(!mine.trim().is_empty());
+            if dir.file_name() != "en" && key != "installer-beta-title" {
+                assert_ne!(Some(mine), line(&english), "{key} is English in {:?}", dir.file_name());
+            }
+        }
+    }
+    assert_eq!(seen, 17);
+}
+
+#[test]
+fn enter_in_a_text_box_never_moves_the_page() {
+    use crate::toolkit::input::{Input, Keysym, Mods};
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
+    app.plan.lock = Lock::ChipPin;
+    let boxes = ["try", "find-0", "find-1", "find-2", "find-3", "disk-one", "disk-two", "pin-one", "pin-two", "full", "user", "host", "one", "two"];
+    let mut ui = Ui::new(app.view(), Theme::chosen());
+    let mut seen = 0;
+    for round in 0..2 {
+        for page in 0..PAGE_COUNT {
+            app.page = page;
+            ui.set_view(app.view());
+            let here = ui.places_at_scale(SIZE, 1.0);
+            for key in boxes {
+                if !here.iter().any(|(id, _)| id.ends_with(key)) {
+                    continue;
+                }
+                seen += 1;
+                ui.keyboard_to(key);
+                for sym in [Keysym::Return, Keysym::KP_Enter] {
+                    let reply = ui.input(&Input::Key { sym, text: None, mods: Mods::default(), repeat: false }, crate::common::test_clock::origin());
+                    assert!(!reply.messages.iter().any(|m| matches!(m, Msg::Next | Msg::Back | Msg::Install | Msg::Restart | Msg::Stop)),
+                            "Enter in {key} on page {page} (round {round}) moves on");
+                }
+            }
+        }
+    }
+    assert!(seen > 20, "the boxes were found: {seen}");
+}
+
+#[test]
+fn the_main_button_stands_the_pages_padding_above_the_windows_foot() {
+    let events = Loop::new();
+    let mut app = installer(&events);
+    app.plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
+    app.plan.lock = Lock::Password;
+    app.full = "John Smith".into();
+    app.user = "john".into();
+    app.host = "laptop".into();
+    app.one = Zeroizing::new("correct horse".into());
+    app.two = Zeroizing::new("correct horse".into());
+    app.you_typed();
+    let gap = crate::toolkit::theme::sheet().page_padding;
+    let mut found = 0;
+    for page in 0..PAGE_COUNT {
+        app.page = page;
+        for tall in [SIZE.1, SMALLEST] {
+            for scale in [1.0f32, 1.5, 1.75, 2.0] {
+                let room = ((SIZE.0 as f32 * scale).round() as u32, (tall as f32 * scale).round() as u32);
+                let mut ui = Ui::new(app.view(), Theme::chosen());
+                let places = ui.places_at_scale(room, scale);
+                assert!(!places.iter().any(|(id, _)| id.ends_with(crate::toolkit::corner::KEY) || id.ends_with(crate::toolkit::corner::ROOM_KEY)), "page {page} keeps room for a version");
+                for key in ["installer:next", "installer:install", "installer:restart"] {
+                    let Some(button) = places.iter().find(|(id, _)| id.ends_with(key)).map(|p| p.1) else { continue };
+                    found += 1;
+                    let between = (room.1 as f32 - (button.y + button.h)) / scale;
+                    assert!((between - gap).abs() <= 1.5, "page {page}, {key}, window {tall} tall at {scale}: {between} points above the foot, not {gap}");
+                }
+            }
+        }
+    }
+    assert!(found >= 6 * 2 * 4, "the buttons were found: {found}");
 }

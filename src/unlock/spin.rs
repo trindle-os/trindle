@@ -1,6 +1,4 @@
-//! The turning mark shown while the computer starts: the screen near-black
-//! and the Trindle mark in the middle with its dots going round, in place of
-//! a black screen, a blinking cursor and lines of start-up text.
+//! The turning mark shown while the computer starts.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
@@ -10,7 +8,6 @@ use super::fb::Screen;
 use super::paint;
 
 pub const PID_FILE: &str = "/run/trindle-spin.pid";
-
 const LOG: &str = "/run/trindle-spin.log";
 
 fn note(what: &str) {
@@ -23,10 +20,8 @@ fn note(what: &str) {
 }
 
 const LONGEST: Duration = Duration::from_secs(300);
-
 const AFTER_HANDOVER: Duration = Duration::from_secs(6);
 const FRAME: Duration = Duration::from_millis(40);
-
 const STEP_SECS: f32 = 0.9;
 
 const REPAINT_EVERY: Duration = Duration::from_secs(2);
@@ -67,11 +62,8 @@ fn which_screen() -> String {
 
 #[derive(Clone, Copy, PartialEq)]
 pub enum Kind {
-
     Starting,
-
     Closing,
-
     Between,
 }
 
@@ -80,18 +72,15 @@ const BETWEEN: Duration = Duration::from_secs(5);
 pub fn run(kind: Kind) -> std::process::ExitCode {
     let closing = kind != Kind::Starting;
     take_over(kind);
-
     let logo = super::logo::Logo::firmware();
     let console = Console::take();
     let began = Instant::now();
     let mut mark = Turning { screen: None, known: String::new(), looked: Instant::now(), painted: Instant::now(), began };
-
     let mut handed: Option<Instant> = None;
     while !STOP.load(Ordering::SeqCst) && (kind == Kind::Closing || began.elapsed() < LONGEST)
         && (kind != Kind::Between || began.elapsed() < BETWEEN)
         && handed.is_none_or(|at| at.elapsed() < AFTER_HANDOVER) {
         if !closing && handed.is_none() && console.moved() {
-
             if let Some(at) = boot::seconds() {
                 boot::record(at);
             }
@@ -117,12 +106,9 @@ fn take_over(kind: Kind) {
         libc::signal(libc::SIGTERM, on_stop as *const () as libc::sighandler_t);
         libc::signal(libc::SIGINT, on_stop as *const () as libc::sighandler_t);
         libc::signal(libc::SIGCONT, on_carry_on as *const () as libc::sighandler_t);
-
         libc::signal(libc::SIGHUP, libc::SIG_IGN);
     }
-
     if kind == Kind::Between {
-
     } else if let Some(before) = running().filter(|p| *p != std::process::id() as libc::pid_t) {
         // SAFETY: signals to a process number; nothing of ours is touched.
         unsafe {
@@ -138,7 +124,6 @@ fn take_over(kind: Kind) {
 
 struct Turning {
     screen: Option<Screen>,
-
     known: String,
     looked: Instant,
     painted: Instant,
@@ -146,7 +131,6 @@ struct Turning {
 }
 
 impl Turning {
-
     fn look_for_screen(&mut self) {
         if self.looked.elapsed() >= Duration::from_millis(100) || self.screen.is_none() {
             let now = which_screen();

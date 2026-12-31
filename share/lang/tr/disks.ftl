@@ -5,19 +5,22 @@
 disks-title = Sürücüler
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = Bu sayfa hakkında
+disks-about-tip = Sürücüler hakkında
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Bu, bilgisayarın içindeki veya takılı her sürücüyü, bölümlerine ayrılmış bir çubuk olarak gösterir. Her bölümün genişliği boyutunu, koyuluğu ise ne kadar dolu olduğunu gösterir; böylece dolu bir bölüm kolayca fark edilir.
+disks-help-1 = Sürücüler, bilgisayarın içindeki ya da takılı her sürücüyü bölümlerine ayrılmış bir çubuk olarak gösterir. Bir bölümün genişliği boyutunu, koyuluğu ise ne kadar dolu olduğunu gösterir.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Resmin altında her sürücünün bir kartı vardır. Bir bölümü açabilir, bağlayabilir veya bağlantısını kesebilir, bir sürücüyü güvenle çıkarabilir ya da kapatabilirsiniz. Bir bölümdeki kalemle adını değiştirebilir, klasörünü seçebilir, açılışta bağlanmasını sağlayabilir, boyutunu değiştirebilir, denetleyebilir, onarabilir, biçimlendirebilir veya silebilirsiniz. Boş alandaki artı yeni bir bölüm oluşturur.
+disks-help-2 = Resmin altında her sürücünün bir kartı vardır. Kart bir bölümü açar, bağlar ya da bağlantısını keser, bir sürücüyü güvenle çıkarır ya da kapatır. Bir bölümdeki kalem onu yeniden adlandırır, klasörünü seçer, açılışta bağlar, boyutunu değiştirir, denetler, onarır, biçimlendirir ya da siler. Boş alandaki artı yeni bir bölüm oluşturur.
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = Sistemin çalıştığı sürücüyü görebilirsiniz, ancak üzerinde bir şeyleri silen veya taşıyan hiçbir değişiklik yapamazsınız. Bir sürücüde yapılan her değişiklik, her seferinde bir yöneticinin parolasını ister. Göz, bir sürücüyü veya bölümü Folders'tan ve halkadan gizler. Burada gri olarak kalır ve kilitlenmez.
+disks-help-3 = Sistemin çalıştığı sürücüde bir şeyleri silen ya da taşıyan değişiklikler yapılamaz. Herhangi bir sürücüdeki her değişiklik bir yönetici parolası ister. Göz, bir sürücüyü ya da bölümü Folders'tan ve halkadan gizler. Listede gri olarak kalır ve kilitlenmez.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Sistemin çalıştığı sürücüde bir şeyleri silen ya da taşıyan değişiklikler yapılamaz. Herhangi bir sürücüdeki her değişiklik bir yönetici parolası ister. Göz, bir sürücüyü ya da bölümü Folders'tan ve çubuktan gizler. Listede gri olarak kalır ve kilitlenmez.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Sürücüleriniz
+disks-your-drives = Tüm sürücüler
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Sürücüler şu an okunamıyor.
@@ -26,10 +29,10 @@ disks-cannot-read = Sürücüler şu an okunamıyor.
 disks-try-again = Yeniden dene
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Yeniden bak
+disks-look-again = Yeniden dene
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Hiç sürücü bulunamadı. Bir sürücü takın, burada görünecek.
+disks-no-drives = Sürücü bulunamadı
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Sürücü hizmeti
@@ -44,54 +47,46 @@ disks-missing = { $what } kullanılamıyor. Kurmak için şunu çalıştırın: 
 disks-headline-loading = Sürücülere bakılıyor…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } bozuluyor. Saklamak istediğiniz dosyaları şimdi başka bir sürücüye kopyalayın.
+disks-headline-failing = { $name } bozuluyor. Gerekli dosyaları şimdi başka bir sürücüye kopyalayın.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } sürücüsüne bakmak gerekiyor: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Sürücüleriniz ve üzerlerindeki alan.
-        [one] Sürücüleriniz ve üzerlerindeki alan; bir sürücü takılı.
-       *[other] Sürücüleriniz ve üzerlerindeki alan; { $plugged } sürücü takılı.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Bu bilgisayar neredeyse dolu, yalnızca { $free } boş. Yakında bazı dosyaları silin veya taşıyın.
-        [one] Bu bilgisayar neredeyse dolu, yalnızca { $free } boş. Bir sürücü takılı. Yakında bazı dosyaları silin veya taşıyın.
-       *[other] Bu bilgisayar neredeyse dolu, yalnızca { $free } boş. { $plugged } sürücü takılı. Yakında bazı dosyaları silin veya taşıyın.
+        [0] Bilgisayar neredeyse dolu, yalnızca { $free } boş. Yakında bazı dosyaları silin ya da taşıyın.
+        [one] Bilgisayar neredeyse dolu, yalnızca { $free } boş. Bir sürücü takılı. Yakında bazı dosyaları silin ya da taşıyın.
+       *[other] Bilgisayar neredeyse dolu, yalnızca { $free } boş. { $plugged } sürücü takılı. Yakında bazı dosyaları silin ya da taşıyın.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] Bu bilgisayar doluyor, { $free } boş.
-        [one] Bu bilgisayar doluyor, { $free } boş. Bir sürücü takılı.
-       *[other] Bu bilgisayar doluyor, { $free } boş. { $plugged } sürücü takılı.
+        [0] Bilgisayar doluyor, { $free } boş.
+        [one] Bilgisayar doluyor, { $free } boş. Bir sürücü takılı.
+       *[other] Bilgisayar doluyor, { $free } boş. { $plugged } sürücü takılı.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] Bu bilgisayarda bol yer var, { $free } boş.
-        [one] Bu bilgisayarda bol yer var, { $free } boş. Bir sürücü takılı.
-       *[other] Bu bilgisayarda bol yer var, { $free } boş. { $plugged } sürücü takılı.
+        [0] Bilgisayarda bol yer var, { $free } boş.
+        [one] Bilgisayarda bol yer var, { $free } boş. Bir sürücü takılı.
+       *[other] Bilgisayarda bol yer var, { $free } boş. { $plugged } sürücü takılı.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Bu bilgisayar
+disks-ring-system = Bilgisayar
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Dosyalarınız
+disks-ring-files = Kişisel dosyalar
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] Sistemin bulunduğu diskte { $free } hâlâ boş.
-       *[files] Kendi dosyalarınız için { $free } hâlâ boş.
+        [system] Sistem diskinde { $free } hâlâ boş
+       *[files] Kişisel dosyalar için { $free } hâlâ boş
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -137,22 +132,22 @@ disks-map-not-mounted = Bağlı değil
 disks-free-space = Boş alan
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = İçinde disk veya kart yok
+disks-map-no-disc = Disk ya da kart yok
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Üzerinde henüz bir şey yok
+disks-map-empty = Boş
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB veya çıkarılabilir
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, bu bilgisayarın içinde
+disks-drive-internal = { $size }, bilgisayarın içinde
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB veya çıkarılabilir, gizli
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, bu bilgisayarın içinde, gizli
+disks-drive-internal-hidden = { $size }, bilgisayarın içinde, gizli
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, %{ $full } dolu, { $words }
@@ -249,7 +244,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = Bozuluyor. Saklamak istediğiniz her şeyi şimdi ondan kopyalayın
+disks-health-failing = Bozuluyor. Gerekli dosyaları şimdi başka bir sürücüye kopyalayın
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Dikkat gerekiyor: { $troubles }
@@ -264,7 +259,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = Yanıt vermiyor
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = Sürücünün kutusu bağlı, ancak içindeki sürücü yanıt vermiyor. Çıkarın, on saniye bekleyin, sonra kendi kablosuyla mavi veya USB-C bir bağlantı noktasına takın. Böyle kalırsa içindeki sürücü gevşemiş veya bozulmuş olabilir.
+disks-no-answer-help = Sürücünün kutusu bağlı, ancak içindeki sürücü yanıt vermiyor. Çıkarın, on saniye bekleyin, sonra kendi kablosuyla mavi ya da USB-C bir porta takın. Aynı kalırsa içindeki sürücü gevşemiş ya da bozulmuş olabilir.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 disks-remove-safely = Güvenle çıkar
@@ -272,33 +267,34 @@ disks-remove-safely = Güvenle çıkar
 # Tip of the round button on a drive's card that powers the drive off.
 disks-power-off-tip = Kapat
 
-# SAFETY: needs a human review before it ships
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-disks-erase-whole = Sürücünün tamamını sil
+disks-erase-whole = Her şeyi sil
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Bu sürücüyü göster
-       *[partition] Bu bölümü göster
+        [drive] Sürücüyü göster
+       *[partition] Bölümü göster
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Bu sürücüyü gizle. { $lock }
-       *[partition] Bu bölümü gizle. { $lock }
+        [drive] Sürücüyü gizle. { $lock }
+       *[partition] Bölümü gizle. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Folders'tan ve halkadan gizli. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Folders'tan ve çubuktan gizli. { $lock }
 
-# SAFETY: needs a human review before it ships
 # Note on the card of the drive the system runs from.
-disks-system-note = Sistem bundan çalışır, bu yüzden burada hiçbir şey silinemez.
+disks-system-note = Sistem buradan çalışır, bu yüzden silinemez.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = Bu sürücüde bölüm tablosu yok, bu yüzden tamamı boş.
+disks-no-table = Sürücüde bölüm tablosu yok, bu yüzden tamamı boş.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = bağlı değil
@@ -322,7 +318,7 @@ disks-mount = Bağla
 disks-unmount = Bağlantıyı kes
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = Değiştir
+disks-change-it = Düzenle
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = Ad
@@ -333,32 +329,23 @@ disks-name-optional = Ad (isteğe bağlı)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = Yeniden adlandır
 
-# Note under the Name row of a part.
-disks-name-note = Burada ve diğer bilgisayarlarda bu adla anılır.
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Klasör adı
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Bu klasörü kullan
+disks-use-folder = Klasörü kullan
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Klasör
 
-# Note under the Folder row of a part.
-disks-folder-note = Dosyalarının göründüğü yer. Bilgisayarın seçmesi için boş bırakın.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Açılışta bağla
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Bilgisayar her başladığında bağlar. Orada değilse bilgisayar yine de başlar.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = GB cinsinden boyut
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = { $least } ile { $most } arasında.
+disks-resize-range = { $least } ile { $most } arası
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = { $least } ile { $most } arasında. Ne kadar küçülebileceğini görmek için bağlayın.
@@ -369,32 +356,28 @@ disks-resize-tip = Yeniden boyutlandır
 # Label of the row where a part is resized.
 disks-size = Boyut
 
-# SAFETY: needs a human review before it ships
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-disks-format-erases = Bu, { $words } üzerindeki her şeyi siler. Bunu geri alamazsınız.
+disks-format-erases = { $words } üzerindeki her şeyi siler. Geri alınamaz.
 
 # SAFETY: needs a human review before it ships
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning = { $drive } üzerindeki { $name } boyutunu { $from } yerine { $to } yapmak için yeniden tıklayın
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Yeni bölüm için yer
+disks-room-label = Bölüm için alan
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = GB cinsinden yer
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = Yer aç
+disks-room-tip = Alan aç
 
 # SAFETY: needs a human review before it ships
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 disks-room-warning = { $drive } üzerindeki { $name } alanından { $size } almak için yeniden tıklayın. Trindle önce bir anlık görüntü alır.
 
-# Note under the row that makes room.
-disks-room-note = Trindle bir anlık görüntü alır, sonra bölümü kullanımdayken küçültür. Boşalan alan boş bırakılır.
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = Hatalara karşı denetle
+disks-check-tip = Hataları denetle
 
 # Tip of the button that repairs a part.
 disks-repair-tip = Onar
@@ -413,7 +396,6 @@ disks-kind = Tür
 # Label of the row where a part is formatted.
 disks-format = Biçimlendir
 
-# SAFETY: needs a human review before it ships
 # Tip of the button that formats a part.
 disks-format-tip = Biçimlendir
 
@@ -433,7 +415,7 @@ disks-delete-name = { $drive } üzerindeki { $name } ({ $size }) bölümünü si
 disks-delete-label = Bölümü sil
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Burada yeni bir bölüm oluştur
+disks-new-part-tip = Yeni bölüm
 
 # Label of the row where a new part is made.
 disks-new-part = Yeni bölüm
@@ -491,7 +473,7 @@ disks-renaming = Yeniden adlandırılıyor
 disks-renamed = Yeniden adlandırıldı
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Klasör artık sizin için seçilir
+disks-folder-auto = Klasör otomatik seçilir
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = { $dir } içinde görünür
@@ -527,7 +509,7 @@ disks-snapshot-failed = { $why } Hiçbir şey yeniden boyutlandırılmadı.
 disks-snapshot-changed = Trindle anlık görüntü alırken bir şeyler değişti, bu yüzden hiçbir şey yeniden boyutlandırılmadı.
 
 # Words on a row while room is being made.
-disks-making-room = Yer açılıyor
+disks-making-room = Alan açılıyor
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Takas dosyası kapatılıyor
@@ -536,7 +518,7 @@ disks-swap-off-doing = Takas dosyası kapatılıyor
 disks-swap-on-doing = Takas dosyası yeniden açılıyor
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } Takas dosyası, yeniden başlatana kadar kapalı kalır. { $why }
+disks-swap-still-off = { $done } Takas dosyası yeniden başlatmaya kadar kapalı kalır. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = { $size } yer açıldı
@@ -548,7 +530,7 @@ disks-repairing = Onarılıyor
 disks-repaired = Onarıldı
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle bazı hataları onaramadı. Saklamak istediğiniz dosyaları başka bir sürücüye kopyalayın.
+disks-repair-failed = Trindle bazı hataları onaramadı. Gerekli dosyaları başka bir sürücüye kopyalayın.
 
 # Words on a row while a part is being checked.
 disks-checking = Denetleniyor
@@ -557,7 +539,7 @@ disks-checking = Denetleniyor
 disks-no-faults = Hata bulunamadı
 
 # Red words when the check found faults.
-disks-faults-found = Hata bulundu. Onarmak için anahtar simgesine basın.
+disks-faults-found = Hata bulundu. Onarmak için anahtar simgesine tıklayın.
 
 # SAFETY: needs a human review before it ships
 # Words on a row while a part or drive is being formatted.
@@ -594,7 +576,7 @@ disks-making-it = Oluşturuluyor
 disks-made = Oluşturuldu
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Kaydedilemedi: { $why }
+disks-hide-failed = Değişiklik kaydedilemedi: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -606,7 +588,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Önce bir ad verin.
+disks-name-empty = Önce bir ad girin.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -627,8 +609,8 @@ disks-name-taken = { $dir } zaten kullanımda.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] Bu ad bu bölüm için çok uzun. En çok { $max } harf olsun.
-       *[other] Bu ad bu bölüm için çok uzun. En çok { $max } harf olsun.
+        [one] Bu ad bölüm için çok uzun. En çok { $max } harf olsun.
+       *[other] Bu ad bölüm için çok uzun. En çok { $max } harf olsun.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -648,39 +630,34 @@ disks-resize-cannot =
        *[smaller] Bu tür küçültülemez.
     }
 
-# SAFETY: needs a human review before it ships
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-disks-no-password = Parola girmediniz, bu yüzden hiçbir şey değişmedi.
+disks-no-password = Parola girilmedi, bu yüzden hiçbir şey değişmedi.
 
-# SAFETY: needs a human review before it ships
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-disks-no-password-part-way = Parola girmediniz, bu yüzden iş yarıda kaldı.
+disks-no-password-part-way = Parola girilmedi, bu yüzden iş yarıda kaldı.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Bir değişiklik yapılıyor.
 
 disks-one-at-a-time = Başka bir değişiklik hâlâ yapılıyor. Bittiğinde yeniden deneyin.
 
-# SAFETY: needs a human review before it ships
 # Red words when it could not be made sure that the password would be asked for.
-disks-not-sure = Trindle parolanızı soracağından emin olamadı, bu yüzden hiçbir şey değişmedi.
+disks-not-sure = Trindle parola soracağından emin olamadı, bu yüzden hiçbir şey değişmedi.
 
-# SAFETY: needs a human review before it ships
 # Red words after how a change ended, when the password just given could not be taken back.
-disks-standing = Trindle az önce verdiğiniz parolayı iptal edemedi. Birkaç dakika boyunca bir sürücüde yapılacak başka bir değişiklik parola istemeyebilir. Trindle yeniden deniyor.
+disks-standing = Trindle parolayı iptal edemedi. Birkaç dakika boyunca bir sürücüdeki başka bir değişiklik parola istemeyebilir. Trindle yeniden deniyor.
 
-# SAFETY: needs a human review before it ships
 # Words after how a change ended, when the password just given has been taken back after all.
-disks-taken-back = Verdiğiniz parola şimdi iptal edildi, bu yüzden bir sonraki değişiklik parola isteyecek.
+disks-taken-back = Parola iptal edildi, bu yüzden bir sonraki değişiklik parola ister.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle sürücü hizmetine ulaşamadı, bu yüzden hiçbir şey değişmedi.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Bu değişiklik yapılırken Sürücüler kapatıldı.
+disks-closed = Sürücüler değişiklik sırasında kapatıldı.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Sürücüler bu bitene kadar açık kalacak, böylece nasıl geçtiğini görebilirsiniz.
+disks-stays-open = Sürücüler değişiklik bitene kadar açık kalır.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, bu yüzden hiçbir şey değişmedi.
@@ -710,19 +687,19 @@ disks-list-not-done = Yapılmadı: { $steps }.
 disks-list-not-known = Bilinmiyor: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } bunun için bağlantısı kesildi ve şimdi bağlı değil.
+disks-left-unmounted = { $dev } değişiklik için bağlantıdan çıkarıldı ve bağlı olmadan kalır.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } bunun için bağlantıdan çıkarıldı ve hâlâ bağlı değil. Satırından yeniden bağlayın.
+disks-still-unmounted = { $dev } değişiklikten sonra hâlâ bağlı değil. Satırından bağlayın.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } bağlantıdan çıkarılmış olabilir. Satırına bakın.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } bunun için bağlantıdan çıkarıldı. Satırından yeniden bağlayın ve istendiğinde parolasını girin.
+disks-put-back-password = { $dev } değişiklik için bağlantıdan çıkarıldı. Satırından yeniden bağlayın ve istendiğinde parolasını girin.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } bunun için bağlantıdan çıkarıldı ve yeniden bağlanamadı ({ $why }). Satırından bağlayın.
+disks-put-back-failed = { $dev } değişiklik için bağlantıdan çıkarıldı ve yeniden bağlanamadı ({ $why }). Satırından bağlayın.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Biçimlendirme bitti, ancak Trindle { $dir } klasörünü ona yeniden veremedi. { $why } Klasörü satırından yeniden seçin.
@@ -776,22 +753,22 @@ disks-step-fstab = { $dev } için klasör ve açılış ayarlarını kaydetme
 disks-step-other = { $dev } üzerinde { $method } adımı
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = Bu { $kind } bölümü yalnızca kullanımda değilken küçültülebilir, bu yüzden Trindle buradan yer açamaz.
+disks-room-ext-offline = { $kind } bölümü yalnızca kullanımda değilken küçültülebilir, bu yüzden Trindle ondan yer açamaz.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = xfs bölümleri küçültülemez.
+disks-room-xfs-fixed = XFS bölümleri küçültülemez.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = Bu { $kind } bölümü kullanımdayken küçültülemez.
+disks-room-other-kind = { $kind } bölümü kullanımdayken küçültülemez.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle yalnızca sistemin kendi diskinin anlık görüntüsünü alabilir, bu yüzden burada yer açamaz.
+disks-room-no-snapshot = Trindle yalnızca sistemin kendi diskinin anlık görüntüsünü alabilir, bu yüzden yer açamaz.
 
 # Red words under the Make room row.
 disks-room-not-in-table = Bu, bir sürücünün bölüm tablosunda yer alan bir bölüm değil, bu yüzden Trindle bundan yer açamaz.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = Sürücü hizmeti Btrfs'yi burada kullanımdayken küçültemez, bu yüzden Trindle yer açamaz.
+disks-room-no-online-shrink = Sürücü hizmeti Btrfs'yi kullanımdayken küçültemez, bu yüzden Trindle yer açamaz.
 
 # Red words under the Make room row.
 disks-room-holds-parts = İçinde başka bölümler var, bu yüzden Trindle bundan yer açamaz.
@@ -842,7 +819,7 @@ disks-room-too-little = Üzerinde { $used } var ve bundan fazlasını tutması g
 disks-room-sizes-unread = Boyutları okunamadı.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = { $least } ile { $most } arasında yer açabilirsiniz.
+disks-room-range = { $least } ile { $most } arasında yer açılabilir.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, bu yüzden Trindle durdu.
@@ -890,6 +867,8 @@ disks-room-snapshot-note = { $dev } üzerinde yer açmadan önce ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Sürücü
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = { $drive } üzerindeki { $name } boyutunu { $from } yerine { $to } yapmak için yeniden tıklayın. Önce dosyalarını yedekleyin, çünkü küçülürken elektrik kesilirse dosyalar kaybolabilir.

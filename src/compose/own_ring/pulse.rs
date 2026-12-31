@@ -6,15 +6,28 @@ use smithay::reexports::calloop::{
 
 use super::Kept;
 
-impl Kept {
+#[cfg(test)]
+static PASSED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
+pub(crate) fn moment() -> u64 {
+    let read = crate::ring_pulse::now();
+    #[cfg(test)]
+    let read = read + PASSED.load(std::sync::atomic::Ordering::Relaxed);
+    read
+}
+
+#[cfg(test)]
+pub(crate) fn pass(ms: u64) {
+    PASSED.fetch_add(ms, std::sync::atomic::Ordering::Relaxed);
+}
+
+impl Kept {
     pub(super) fn hear_shot(&mut self, number: u64) -> PostAction {
         let Some(shot) = self.shots.iter_mut().find(|s| s.number == number) else { return PostAction::Remove };
         let Some(pipe) = shot.pulse.as_mut() else { return PostAction::Remove };
-        let looked = crate::ring_pulse::read(pipe, shot.heard, crate::ring_pulse::now());
+        let looked = crate::ring_pulse::read(pipe, shot.heard, moment());
         shot.heard = looked.heard;
         if looked.closed {
-
             shot.pulse = None;
             shot.hearing = None;
             return PostAction::Remove;
@@ -47,7 +60,7 @@ pub(super) fn hear_on<D: 'static>(handle: &LoopHandle<'static, D>, pipe: &std::f
     handle
         .insert_source(source, move |_, _, data| {
             let kept = kept(data);
-            if kept.hear(crate::ring_pulse::now()) {
+            if kept.hear(moment()) {
                 kept.hearing = None;
                 return Ok(PostAction::Remove);
             }
@@ -58,7 +71,6 @@ pub(super) fn hear_on<D: 'static>(handle: &LoopHandle<'static, D>, pipe: &std::f
 
 #[cfg(test)]
 impl Kept {
-
     pub(crate) fn running_now(&self) -> Option<(u64, u32)> {
         self.running.as_ref().map(|r| (r.0, r.1.id()))
     }
@@ -88,10 +100,8 @@ mod tests {
         assert_eq!(unsafe { libc::fcntl(read.as_raw_fd(), libc::F_SETFL, libc::O_NONBLOCK) }, 0);
         let (mut read, mut write) = (std::fs::File::from(read), std::fs::File::from(write));
         let newest_pulse = |read: &mut std::fs::File, heard| crate::ring_pulse::read(read, heard, crate::ring_pulse::now()).heard;
-
         assert_eq!(newest_pulse(&mut read, None), None);
         assert!(!crate::ring_pulse::silent(None, crate::ring_pulse::now()));
-
         let now = crate::ring_pulse::now();
         for at in [now - 2000, now - 1000, now] {
             write.write_all(&at.to_le_bytes()).unwrap();
@@ -99,11 +109,9 @@ mod tests {
         let heard = newest_pulse(&mut read, None);
         assert_eq!(heard, Some(now));
         assert!(!crate::ring_pulse::silent(heard, now + 1000));
-
         let heard = newest_pulse(&mut read, heard);
         assert_eq!(heard, Some(now));
         assert!(crate::ring_pulse::silent(heard, now + crate::ring_pulse::SILENT_AFTER + 1));
-
         drop(write);
         assert_eq!(newest_pulse(&mut read, heard), Some(now));
     }
@@ -120,7 +128,6 @@ mod tests {
         let mut kept = Kept { pulse: Some(std::fs::File::from(read)), ..Kept::default() };
         kept.hearing = hear_on(&events.handle(), kept.pulse.as_ref().unwrap(), |kept| kept);
         assert!(kept.hearing.is_some());
-
         let mut clock = 1_000_000u64;
         for _ in 0..3 * 3600 {
             clock += crate::ring_pulse::PULSE_EVERY;
@@ -128,18 +135,15 @@ mod tests {
             events.dispatch(Some(Duration::ZERO), &mut kept).unwrap();
             assert_eq!(kept.heard, Some(clock), "the pulse was not read as it was written");
         }
-
         assert!(!kept.quiet(clock + 500), "a healthy ring was taken for one that had stopped answering");
-
         events.dispatch(Some(Duration::from_millis(20)), &mut kept).unwrap();
         assert_eq!(kept.heard, Some(clock));
-
         assert!(kept.quiet(clock + crate::ring_pulse::SILENT_AFTER + 1));
-
         drop(write);
-
-        let give_up = std::time::Instant::now() + Duration::from_secs(10);
-        while kept.hearing.is_some() && std::time::Instant::now() < give_up {
+        for _ in 0..2000 {
+            if kept.hearing.is_none() {
+                break;
+            }
             events.dispatch(Some(Duration::from_millis(5)), &mut kept).unwrap();
         }
         assert!(kept.hearing.is_none() && kept.pulse.is_none());

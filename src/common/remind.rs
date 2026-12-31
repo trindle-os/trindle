@@ -1,47 +1,49 @@
-//! "Remind me later" for a restart that waits: when the reminder is due and which start it was set in, kept in trindle.conf as "due:boot id". A restart ends it, as the boot id changes.
+//! "Remind me later" for a restart that waits.
 
 use std::sync::OnceLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use super::files::{set_setting, setting};
+use crate::toolkit::t;
 
 pub const KEY: &str = "restart_remind";
 
 pub const HOURS: [u64; 5] = [1, 3, 6, 12, 24];
 
 const BOOT_ID: &str = "/proc/sys/kernel/random/boot_id";
-const LONGEST_ID: usize = 64;
+pub const LONGEST_ID: usize = 64;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Reminder {
-
     None,
     Waiting,
     Due,
 }
 
 pub fn reminder(saved: &str, now: u64, boot: &str) -> Reminder {
-    let Some((due, id)) = saved.trim().split_once(':') else { return Reminder::None };
-    let Ok(due) = due.parse::<u64>() else { return Reminder::None };
-    let furthest = now.saturating_add(HOURS[HOURS.len() - 1] * 3600);
-    if id.is_empty() || id.len() > LONGEST_ID || id != boot || due > furthest {
-        Reminder::None
-    } else if now >= due {
-        Reminder::Due
-    } else {
-        Reminder::Waiting
+    match due_at(saved, now, boot) {
+        None => Reminder::None,
+        Some(due) if now >= due => Reminder::Due,
+        Some(_) => Reminder::Waiting,
     }
+}
+
+pub fn due_at(saved: &str, now: u64, boot: &str) -> Option<u64> {
+    let (due, id) = saved.trim().split_once(':')?;
+    let due = due.parse::<u64>().ok()?;
+    let furthest = now.saturating_add(HOURS[HOURS.len() - 1] * 3600);
+    (!id.is_empty() && id.len() <= LONGEST_ID && id == boot && due <= furthest).then_some(due)
 }
 
 pub fn value(hours: u64, now: u64, boot: &str) -> Option<String> {
     (HOURS.contains(&hours) && !boot.is_empty() && boot.len() <= LONGEST_ID).then(|| format!("{}:{boot}", now.saturating_add(hours * 3600)))
 }
 
-fn now() -> u64 {
+pub fn now() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
 }
 
-fn boot() -> &'static str {
+pub fn boot() -> &'static str {
     static ID: OnceLock<String> = OnceLock::new();
     ID.get_or_init(|| std::fs::read_to_string(BOOT_ID).map(|s| s.trim().to_string()).unwrap_or_default())
 }
@@ -54,9 +56,23 @@ pub fn due() -> bool {
     state() == Reminder::Due
 }
 
-pub fn set(at: usize) -> std::io::Result<()> {
-    let hours = HOURS.get(at).copied().unwrap_or(0);
-    let value = value(hours, now(), boot()).ok_or_else(|| std::io::Error::other("no such reminder"))?;
+pub fn choices() -> Vec<String> {
+    std::iter::once(t!("store-upd-remind-none").to_string()).chain(HOURS.iter().map(|&n| t!("store-upd-remind-hours", n = n))).collect()
+}
+
+pub fn hours_of(at: usize) -> Option<u64> {
+    HOURS.get(at.checked_sub(1)?).copied()
+}
+
+pub fn saved_for(at: usize, now: u64, boot: &str) -> Option<String> {
+    if at == 0 {
+        return Some(String::new());
+    }
+    value(hours_of(at)?, now, boot)
+}
+
+pub fn choose(at: usize) -> std::io::Result<()> {
+    let value = saved_for(at, now(), boot()).ok_or_else(|| std::io::Error::other("no such reminder"))?;
     set_setting(KEY, &value)
 }
 
@@ -100,6 +116,22 @@ mod tests {
             assert_eq!(value(h, 1000, BOOT), None);
         }
         assert_eq!(value(1, 1000, ""), None);
+    }
+
+    #[test]
+    fn none_comes_first_sets_no_reminder_and_clears_a_waiting_one() {
+        let words = choices();
+        assert_eq!(words[0], t!("store-upd-remind-none"));
+        assert_eq!(words.len(), HOURS.len() + 1);
+        assert_eq!(hours_of(0), None);
+        assert_eq!(saved_for(0, 1000, BOOT).as_deref(), Some(""));
+        assert_eq!(reminder("", 1000, BOOT), Reminder::None, "the empty value is no reminder");
+        for (i, &h) in HOURS.iter().enumerate() {
+            assert_eq!(hours_of(i + 1), Some(h));
+            assert_eq!(words[i + 1], t!("store-upd-remind-hours", n = h));
+            assert_eq!(saved_for(i + 1, 1000, BOOT), value(h, 1000, BOOT));
+        }
+        assert_eq!(saved_for(HOURS.len() + 1, 1000, BOOT), None);
     }
 
     #[test]

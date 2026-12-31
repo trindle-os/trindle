@@ -7,6 +7,29 @@ store-title = Aplikasi
 # Typing box at the top of Apps, shown quietly while empty.
 store-search-placeholder = Cari di Flathub
 
+# Typing box at the top of Apps while GitHub is the place to look: GitHub is asked at Enter.
+store-search-placeholder-github = Cari di GitHub, lalu Enter
+
+# Typing box at the top of Apps while GitHub is one of several places to look: an example search, and that GitHub waits for Enter.
+store-search-placeholder-more = Editor foto, Enter untuk GitHub
+# Tooltip of the round button beside Apps' search box: searches, as Enter does.
+store-search-button = Cari
+
+# A place the search can look in: Flatpaks (only offered while Flatpak is on the computer).
+store-in-flatpak = Flatpak
+
+# A place the search can look in: AppImageHub's AppImages.
+store-in-appimage = AppImage
+
+# A place the search can look in: projects on GitHub; Enter asks it.
+store-in-github = GitHub
+
+# A place the search can look in: the desktop apps Debian itself offers.
+store-in-debian = Debian
+
+# A place the search can look in: every place on offer at once.
+store-in-all = Semua
+
 # Side bar place: the front page of apps to try.
 store-nav-discover = Jelajahi
 
@@ -22,14 +45,11 @@ store-nav-updates-waiting = Pembaruan ({ $n })
 # Side bar place: plugins.
 store-nav-plugins = Plugin
 
-# Side bar place: apps from GitHub.
-store-nav-github = Cari
-
 # Side bar place: where software comes from.
 store-nav-sources = Sumber perangkat lunak
 
 # Side bar place, title of the page and its way back: moving apps and settings to another computer.
-store-move = Pindahkan aplikasi Anda
+store-move = Pindahkan aplikasi
 
 # Small heading over the side bar's first group.
 store-group-apps = Aplikasi
@@ -87,12 +107,16 @@ store-cat-system = Sistem
 
 # Red words when the list of apps could not be read.
 store-catalogue-unreadable = Trindle tidak bisa membaca katalog: { $why }
+# Reason the catalogue could not be read: its file is over the size limit.
+store-catalogue-too-big = Katalog terlalu besar.
+# Reason the catalogue could not be read: it lists more apps than the limit.
+store-catalogue-too-many = Katalog memuat terlalu banyak aplikasi.
 
 # Red words when Flathub's list of apps could not be fetched. { $why } is what Flatpak said.
-store-catalogue-not-fetched = Trindle tidak bisa mengambil daftar aplikasi dari Flathub. Periksa sambungan internet Anda. { $why }
+store-catalogue-not-fetched = Trindle tidak bisa mengambil daftar aplikasi dari Flathub. Periksa sambungan internet. { $why }
 
 # Red words under the search box when nothing that was dropped on the window is a kind Apps takes.
-store-dropped-only = Anda hanya bisa menyeret file .deb, .AppImage dan .flatpakref ke sini.
+store-dropped-only = Hanya file .deb, .AppImage, dan .flatpakref yang dapat dijatuhkan ke jendela.
 
 # Red words under an app that Flatpak did not update; what Flatpak said follows.
 store-not-updated-said = Flatpak tidak memperbaruinya: { $why }
@@ -102,8 +126,3 @@ store-not-updated-none = Tidak diperbarui. Tidak ada alasan yang diberikan.
 
 # Side bar place and title: the AppImages AppImageHub lists.
 store-nav-browse = Jelajahi AppImage
-
-
-# Heading of the Flatpaks a detailed search found on Flathub.
-store-gh-flathub = Flatpak di Flathub ({ $n })
-

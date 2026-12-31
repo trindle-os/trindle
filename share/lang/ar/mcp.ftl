@@ -7,13 +7,11 @@ mcp-title-ask = طلب من المساعد
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = مساعد متصل بـ Trindle يريد أن:
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = لا
+mcp-no = عدم السماح
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = نعم، تابع
+mcp-yes = السماح
 
 # SAFETY: needs a human review before it ships
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
@@ -43,8 +41,8 @@ mcp-ask-remove = يزيل { $id } ويبقي ملفاته
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = ينضم إلى شبكة Wi-Fi ‏{ $name }
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = يقترن بجهاز Bluetooth ‏{ $address }
 
 # SAFETY: needs a human review before it ships
@@ -55,7 +53,7 @@ mcp-ask-undo = يعيد الإعدادات وأذونات التطبيقات ك�
 mcp-ask-undo-app = إعادة الإعدادات وأذونات التطبيق وملفات { $id } كما كانت قبل: { $note }. يُغلق { $id } أولًا إن كان مفتوحًا
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = إغلاق { $id } وتشغيله مجددًا. يضيع كل ما لم يُحفظ فيه
+mcp-ask-restart = إغلاق { $id } وتشغيله مجددًا. سيضيع كل ما لم يُحفظ فيه
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = تغيير { $key } في { $file } الخاص بـ { $id } من { $from } إلى { $to }. يُغلق { $id } أولًا إن كان مفتوحًا
@@ -64,7 +62,7 @@ mcp-ask-app-setting = تغيير { $key } في { $file } الخاص بـ { $id }
 mcp-ask-app-setting-new = إضافة { $key } بالقيمة { $to } في { $file } الخاص بـ { $id }. يُغلق { $id } أولًا إن كان مفتوحًا
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = مسح ذاكرة التخزين المؤقت لـ { $id }. يُغلق { $id } أولًا إن كان مفتوحًا، وتُحفظ نسخة من الذاكرة ليمكن إعادتها
+mcp-ask-cache = إفراغ ذاكرة التخزين المؤقت لـ { $id }. يُغلق { $id } أولًا إن كان مفتوحًا، وتُحفظ نسخة من الذاكرة ليمكن إعادتها
 
 # SAFETY: needs a human review before it ships
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.

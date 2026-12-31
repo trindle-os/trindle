@@ -6,10 +6,6 @@ settings-power-title = الطاقة
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = battery suspend sleep shut down restart log out screen off idle dim lock password pin keypad caffeine keep awake charge charging limit 80 battery health بطارية سكون إيقاف التشغيل إعادة التشغيل تسجيل الخروج الشاشة قفل كلمة المرور شحن صحة البطارية
 
-# Introduction under the heading of the power page, and the words behind the page i.
-# SAFETY: needs a human review before it ships
-settings-power-help = اختر وضع الطاقة، ومتى تخفت الشاشة وتُقفل وتنطفئ. في الحاسوب المحمول تضبط هذه الأمور بشكل منفصل للبطارية وللشاحن. الكوب في الحلقة يُبقي الشاشة مستيقظة. ويمكنك أيضًا القفل وإعادة التشغيل وإيقاف التشغيل من هنا.
-
 # Choice in a list of how long to wait.
 settings-power-time-never = أبدًا
 
@@ -75,10 +71,10 @@ settings-power-lid-nothing = لا شيء
 settings-power-lid-shut-down = إيقاف التشغيل
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = أخفت الشاشة بعد
+settings-power-timer-dim = التعتيم بعد
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = أظهر الساعة المتحركة بعد
+settings-power-timer-clock = الساعة بعد
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = إطفاء الشاشة بعد
@@ -88,10 +84,10 @@ settings-power-timer-off = إطفاء الشاشة بعد
 settings-power-timer-suspend = السكون بعد
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = تعذّر على Trindle إبقاء الشاشة مستيقظة لأنه لم يستطع حفظ اختيارك.
+settings-power-no-awake = تعذّر على Trindle حفظ الاختيار، لذلك تعذّر إبقاء الشاشة مستيقظة. حاول مرة أخرى.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = تعذّر على Trindle حفظ اختيارك، لذلك ستبقى الشاشة مستيقظة.
+settings-power-no-sleep = تعذّر على Trindle حفظ الاختيار، لذلك تبقى الشاشة مستيقظة. حاول مرة أخرى.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = توفير البطارية
@@ -124,10 +120,10 @@ settings-power-hours-minutes = { $h } س { $m } د
 settings-power-minutes = { $m } د
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = موصول بالكهرباء. لا توجد بطارية في هذا الحاسوب.
+settings-power-top-no-battery = موصول بالكهرباء. لا توجد بطارية.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = موصول بالكهرباء، بوضع { $mode }. لا توجد بطارية في هذا الحاسوب.
+settings-power-top-no-battery-mode = موصول بالكهرباء، بوضع { $mode }. لا توجد بطارية.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = قيد الشحن، { $percent }%.
@@ -151,19 +147,19 @@ settings-power-top-battery-left = البطارية عند { $percent }%، يتب
 settings-power-top-looking = جارٍ فحص البطارية…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = تعذّر تغيير وضع الطاقة.
+settings-power-mode-failed = تعذّر تغيير وضع الطاقة. حاول مرة أخرى.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = وضع الطاقة
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = تم الحفظ
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = حذّر عندما تنخفض البطارية إلى
+settings-power-warn-name = التحذير عند
 
 # Heading of the line for the battery warning.
-settings-power-warn = حذّر عندما تنخفض إلى
+settings-power-warn = التحذير عند
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = أبدًا
@@ -177,36 +173,26 @@ settings-power-card-battery = البطارية
 # Title of the battery card when there is no battery picture and no power modes.
 settings-power-card-looking-after = العناية بالبطارية
 
-# Words behind the i of the battery card.
-settings-power-battery-about = توفير البطارية أبرد ويجعل البطارية تدوم أطول. الأداء أسرع. والمتوازن بين الاثنين. يظهر التحذير مرة واحدة، في وسط الشاشة، أثناء نفاد البطارية. الإيقاف عند 80% أفضل لحاسوب محمول يبقى موصولًا بالكهرباء معظم الوقت، ويساعد البطارية على الدوام سنوات أطول. أوقف هذا الخيار قبل يوم بعيد عن مقبس الكهرباء.
-
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = بانتظار كلمة مرورك…
+settings-power-limit-waiting = بانتظار كلمة المرور…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = يتوقف عند 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = يُشحن حتى الامتلاء
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = أبقِ الشاشة مستيقظة
+settings-power-awake = إبقاء الشاشة مستيقظة
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = الشاشة
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = ما دام «أبقِ الشاشة مستيقظة» مفعّلًا، لا يحدث أي من هذه. والكوب في الحلقة يشغّله ويوقفه أيضًا. لا تخفت إلا الشاشات التي لها تحكم خاص بالسطوع، مثل شاشة الحاسوب المحمول. الساعة المتحركة تُظلم الشاشة وتعرض الوقت فقط، يتحرك ببطء. وتحريك الفأرة أو الضغط على مفتاح يعيد كل شيء. في الحاسوب المحمول، تضبط كل وقت مرتين: مرة للبطارية ومرة للشاحن.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = إطفاء الشاشة والسكون
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = الضغط على مفتاح أو تحريك الفأرة يشغّل الشاشة من جديد. السكون يوقف الحاسوب مؤقتًا حتى توقظه. في الحاسوب المحمول، تضبط كل وقت مرتين: مرة للبطارية ومرة للشاحن. إذا وُصلت شاشة ثانية، لا يفعل إغلاق الغطاء شيئًا، لتتابع العمل على الشاشة الأكبر.
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = عند إغلاق الغطاء
+settings-power-lid = إغلاق الغطاء
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = على البطارية
@@ -221,41 +207,31 @@ settings-power-named-battery = { $title }: على البطارية
 settings-power-named-charger = { $title }: موصول بالكهرباء
 
 # Heading of the lock the screen line, and name of its switch.
-settings-power-lock = اقفل الشاشة
+settings-power-lock = قفل الشاشة
 
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = اقفل بعد
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-settings-power-lock-sleep = اقفل عندما ينام الحاسوب
+settings-power-lock-sleep = القفل عند السكون
 
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = اقفل الآن
 
-# Small words under the lock now line.
-settings-power-lock-now-about = أو اضغط Super وL معًا.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = تعذّر على Trindle قفل الشاشة لأن شاشة القفل لم تبدأ.
+settings-power-lock-now-failed = تعذّر على Trindle تشغيل شاشة القفل. حاول مرة أخرى.
 
 # Title of the locking card.
 settings-power-lock-title = القفل
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = عندما تكون بعيدًا، تُقفل الشاشة. لا يظهر عليها شيء حتى تفتح القفل بكلمة مرورك، أو برمز PIN من أربعة أرقام إن عيّنت واحدًا. تسجيل الدخول يحتاج دائمًا إلى كلمة مرورك. «اقفل بعد» هي المدة التي يمكن أن يُترك فيها الحاسوب قبل أن يُقفل، مهما كانت أوقات الشاشة والسكون. وحتى ذلك الحين، لا تحتاج إلى PIN عند عودتك. إيقاف القفل يزيل PIN أيضًا. بعد المدة المضبوطة في «يعمل PIN لمدة»، أو بعد خمس محاولات خاطئة، تحتاج إلى كلمة مرورك بدلًا منه.
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-add = افتح القفل برمز PIN أيضًا
+settings-power-pin-add = فتح القفل برمز PIN أيضًا
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
-settings-power-pin-works-name = يعمل PIN لمدة
+settings-power-pin-works-name = مدة عمل PIN
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = أوقف استخدام PIN
+settings-power-pin-stop = إزالة PIN
 
 # Heading of the line shown when a PIN is kept.
 # SAFETY: needs a human review before it ships
@@ -266,21 +242,19 @@ settings-power-pin-kept = PIN مضبوط
 settings-power-pin-new = PIN جديد
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = احفظ PIN هذا
+settings-power-pin-keep = حفظ PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = كلمة مرورك
+settings-power-pin-password = كلمة المرور
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = اكتب كلمة مرورك أولًا، ثم احفظ رقم PIN.
+settings-power-pin-need-password = اكتب كلمة المرور أولًا، ثم احفظ رمز PIN.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = كلمة المرور هذه غير صحيحة، لذلك لم يحفظ Trindle رقم PIN.
+settings-power-pin-wrong-password = كلمة المرور غير صحيحة، لذلك لم يُحفظ رمز PIN. حاول مرة أخرى.
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = تعذّر على Trindle إزالة PIN، لذا لا يزال يفتح قفل الشاشة.
+settings-power-pin-not-removed = تعذّرت إزالة PIN، لذا لا يزال يفتح قفل الشاشة. حاول مرة أخرى.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
@@ -300,15 +274,11 @@ settings-power-log-out = تسجيل الخروج
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = الجلسة
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = تسجيل الخروج يغلق كل نافذة ويعيدك إلى شاشة تسجيل الدخول. السكون يوقف الحاسوب مؤقتًا حتى توقظه. يحتاج كل زر إلى ضغطة ثانية للتأكيد، كما في خيارات الطاقة في الحلقة، فلا يحدث شيء بزلة واحدة.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = تعذّر الوصول إلى خدمة النظام.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = لم يستطع الحاسوب فعل ذلك.
+settings-power-would-not = تعذّر إتمام الإجراء. حاول مرة أخرى.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = جارٍ فحص البطارية.
@@ -359,3 +329,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } و{ $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = إظهار قائمة الإقلاع
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = الذاكرة المضغوطة

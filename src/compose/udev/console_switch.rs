@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Giving the screens up when another console takes them, and taking them back.
 
 use smithay::{
     backend::{drm::DrmNode, session::Session},
@@ -15,7 +16,6 @@ use crate::drm_extras::leftovers;
 pub(super) fn pause(data: &mut Compose<UdevData>, libinput_context: &Libinput) {
     libinput_context.suspend();
     info!(target: SCREENS_BACK_LOG, "pausing session");
-
     data.reader_keys.release();
     data.expander.clear();
 
@@ -45,7 +45,6 @@ pub(super) fn resume(data: &mut Compose<UdevData>, libinput_context: &mut Libinp
             failed.push(node);
             continue;
         }
-
         if let Err(err) = leftovers::clear(backend.drm_output_manager.device()) {
             warn!(?err, "could not switch off what was left lit on {}", node);
         }
@@ -54,7 +53,6 @@ pub(super) fn resume(data: &mut Compose<UdevData>, libinput_context: &mut Libinp
             lease_global.resume::<Compose<UdevData>>();
         }
     }
-
     data.handle.insert_idle(move |data| data.recheck_devices(&failed));
 }
 
@@ -83,7 +81,6 @@ fn restore_screens(backend: &mut BackendData) {
             }
         }
         if surface.gamma.is_some() && surface.original_gamma.is_none() {
-
             surface.original_gamma = gamma_length(drm, *crtc)
                 .map(|n| read_gamma(drm, *crtc, n).unwrap_or_else(|_| linear_ramp(n)));
         }

@@ -1,17 +1,14 @@
-//! trindle-screensaver: after the computer has been left alone a while, the
-//! screen goes dark with only the time on it, moving slowly about so nothing
-//! is burned into the screen. Any key, click or real movement of the mouse
-//! puts it away again. It does not lock: locking has its own time, and the
-//! lock screen rests the same way until someone comes back.
+//! trindle-screensaver.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Instant;
 
 use tiny_skia::{Pixmap, PixmapMut};
 
 use crate::toolkit::colour::Colour;
 use crate::toolkit::event::{Flow, Loop};
+use crate::toolkit::motion;
 use crate::toolkit::input::Input;
 use crate::toolkit::text::{Fonts, Style};
 use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel, Window};
@@ -19,14 +16,10 @@ use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel, Window};
 fn sheet(name: &str) -> Colour {
     crate::toolkit::theme::named(name, false)
 }
-
 const TIME_SIZE: f32 = 96.0;
 const DATE_SIZE: f32 = 22.0;
 const GAP: f32 = 4.0;
-
 const NUDGE: f32 = 12.0;
-const FADE: Duration = Duration::from_millis(200);
-const FRAME: Duration = Duration::from_millis(16);
 
 fn pid_file() -> std::path::PathBuf {
     crate::common::files::scratch().join("trindle-screensaver.pid")
@@ -54,9 +47,7 @@ fn stop() -> i32 {
     let pid: Option<i32> = std::fs::read_to_string(pid_file()).ok().and_then(|p| p.trim().parse().ok());
     if let Some(pid) = pid.filter(|p| *p > 1) {
         if is_named(pid, "trindle-screensaver") {
-            // SAFETY: a signal to a process number just checked to be a
-
-            unsafe { libc::kill(pid, libc::SIGTERM) };
+            crate::common::run::signal_found(pid, libc::SIGTERM);
         }
     }
     let _ = std::fs::remove_file(pid_file());
@@ -96,11 +87,8 @@ pub fn main(args: Vec<String>) -> i32 {
 struct Resting {
     events: Loop,
     window: Rc<Window>,
-
     shown: Rc<Cell<f32>>,
-
     leaving: Cell<bool>,
-
     first: Cell<Option<(f32, f32)>>,
 }
 
@@ -118,7 +106,6 @@ impl Resting {
         let window = Rc::new(display.open(kind, (0, 0), move |canvas, scale| {
             c.paint(canvas, scale, began.elapsed().as_secs_f64(), seen.get());
         })?);
-
         let (c, seen) = (clock, shown.clone());
         window.patch_moves();
         window.on_patch(move |canvas, scale| c.step(canvas, scale, began.elapsed().as_secs_f64(), seen.get()));
@@ -138,7 +125,6 @@ impl Resting {
         me.leave_when_someone_is_back();
         let ev = events.clone();
         me.window.on_close(move || ev.quit());
-
         let ev = events.clone();
         events.on_signal(libc::SIGTERM, move || {
             ev.quit();
@@ -178,24 +164,14 @@ impl Resting {
     }
 
     fn fade(self: &Rc<Self>, inwards: bool, done: impl FnOnce() + 'static) {
-        let (from, start, me) = (self.shown.get(), Instant::now(), Rc::downgrade(self));
-        let mut done = Some(done);
-        self.events.every(FRAME, move || {
-            let Some(me) = me.upgrade() else { return Flow::Stop };
-
-            if inwards && me.leaving.get() {
-                return Flow::Stop;
-            }
-            let t = (start.elapsed().as_secs_f32() / FADE.as_secs_f32()).min(1.0);
+        let (from, me, end) = (self.shown.get(), Rc::downgrade(self), Rc::downgrade(self));
+        let stopped = move |me: &Rc<Self>| inwards && me.leaving.get();
+        motion::fade(&self.events, move |t| {
+            let Some(me) = me.upgrade().filter(|m| !stopped(m)) else { return };
             me.shown.set(if inwards { from + (1.0 - from) * t } else { from * (1.0 - t) });
             me.window.redraw();
-            if t < 1.0 {
-                return Flow::Continue;
-            }
-            if let Some(done) = done.take() {
-                done();
-            }
-            Flow::Stop
+        }, move || if end.upgrade().is_some_and(|m| !stopped(&m)) {
+            done();
         });
     }
 }
@@ -203,7 +179,6 @@ impl Resting {
 const ROOM: f32 = 6.0;
 
 struct Face {
-
     says: String,
     scale: f32,
     img: Pixmap,
@@ -211,14 +186,11 @@ struct Face {
 
 struct Clock {
     fonts: Fonts,
-
     face: RefCell<Option<Face>>,
-
     at: Cell<Option<[i32; 4]>>,
 }
 
 impl Clock {
-
     fn placed(&self, (width, height): (u32, u32), scale: f32, seconds: f64) -> Option<[i32; 4]> {
         let now = crate::common::clock::Local::now();
         let says = super::lock::rest::clock_says(&now);
@@ -253,7 +225,6 @@ impl Clock {
         }
         self.at.set(at);
         if shown < 1.0 {
-
             let k = shown.clamp(0.0, 1.0);
             for b in canvas.data_mut() {
                 *b = (f32::from(*b) * k).round() as u8;
@@ -293,10 +264,7 @@ mod tests {
     fn a_running_program_is_known_by_its_comm() {
         let mut child = std::process::Command::new("sleep").arg("5").spawn().unwrap();
         let pid = child.id() as i32;
-        let start = Instant::now();
-        while !is_named(pid, "sleep") && start.elapsed() < Duration::from_secs(5) {
-            std::thread::sleep(Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || is_named(pid, "sleep"));
         assert!(is_named(pid, "sleep"));
         assert!(!is_named(pid, "trindle-screensaver"));
         child.kill().unwrap();
@@ -309,7 +277,6 @@ mod tests {
         use crate::toolkit::theme::drawn;
         let clock = Clock { fonts: Fonts::new(), face: RefCell::new(None), at: Cell::new(None) };
         drawn::none(drawn::in_look("the screensaver's clock", false, 2, || {
-
             *clock.face.borrow_mut() = None;
             let mut pix = Pixmap::new(1280, 800).unwrap();
             clock.paint(&mut pix.as_mut(), 1.0, 30.0, 1.0);

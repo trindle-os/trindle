@@ -1,4 +1,4 @@
-//! The Software sources page: the makers' sources, other sources set up, and adding one.
+//! The Software sources page.
 
 use crate::store::{go, updates, Msg, Store};
 use crate::common::files::user;
@@ -22,7 +22,8 @@ pub fn sources(s: &Store) -> Node<Msg> {
     }
     let added = p.known.iter().filter(|(_, ours, _)| *ours).count();
     let head = t!("store-src-line", n = added);
-    let rows = p.known.iter().map(|&(k, ours, here)| known_row(s, k, ours, here)).collect();
+    let mut rows: Vec<Node<Msg>> = vec![super::flatpak_switch::flatpak_row(s)];
+    rows.extend(p.known.iter().map(|&(k, ours, here)| known_row(s, k, ours, here)));
     let mut tiles = vec![list_card("network-server-symbolic", t!("store-src-ready"), banded(rows))];
     tiles.push(custom_card(s));
     if !p.others.is_empty() {
@@ -40,7 +41,6 @@ fn known_row(s: &Store, k: &'static sources::Known, ours: bool, here: bool) -> N
     };
     let key = format!("src:{}", k.id);
     let mut buttons = Vec::new();
-
     if ours {
         buttons.push(remove_source(s, &key, t!("store-src-remove-both"), k.id));
     }
@@ -69,7 +69,7 @@ fn custom_card(s: &Store) -> Node<Msg> {
                         .width(Length::Fill)]).gap(4.0)
     };
     let add = source_button(s, "src:custom", crate::settings::ui::INSTALL_ICON, t!("store-src-add-this"), add_custom);
-    list_card("list-add-symbolic", t!("store-src-another"), vec![
+    list_card(crate::common::icons::ADD_ICON, t!("store-src-another"), vec![
         note(t!("store-src-another-note")),
         field(t!("store-src-address"), "https://apt.example.org/debian", &f.uri, |f, t| f.uri = t),
         field(t!("store-src-suite"), "trixie", &f.suite, |f, t| f.suite = t),
@@ -93,7 +93,7 @@ fn others_card(s: &Store) -> Node<Msg> {
     list_card("drive-harddisk-symbolic", t!("store-src-already"), banded(rows))
 }
 
-fn sources_busy(s: &Store) -> bool {
+pub(super) fn sources_busy(s: &Store) -> bool {
     s.dials.iter().any(|(k, d)| k.starts_with("src:") && d.running())
 }
 
@@ -106,10 +106,10 @@ fn source_button(s: &Store, key: &str, icon: &str, tip: &str, press: impl Fn(&mu
 
 fn remove_source(s: &Store, key: &str, tip: &str, id: &str) -> Node<Msg> {
     if s.dials.contains_key(key) || sources_busy(s) {
-        return source_button(s, key, "user-trash-symbolic", tip, |_| {});
+        return source_button(s, key, crate::common::icons::REMOVE_ICON, tip, |_| {});
     }
     let (k, id) = (key.to_string(), id.to_string());
-    crate::toolkit::widget::remove("user-trash-symbolic", tip).key(format!("source:{k}"))
+    crate::toolkit::widget::remove(crate::common::icons::REMOVE_ICON, tip).key(format!("source:{k}"))
         .on_press(go(move |s| source_job(s, &k, vec!["source-remove".into(), id.clone()], t!("store-done-removed"))))
 }
 
@@ -174,7 +174,7 @@ fn tailscale_sign_in(s: &mut Store) {
     let on_line = s.heard(move |s, line| {
         if let Some(url) = line.split_whitespace().find(|w| w.starts_with("https://login.tailscale.com/")) {
             open_link(s, url);
-            s.say(key, t!("store-src-opened"), Tone::Calm);
+            s.say(key, "", Tone::Calm);
         }
         if !line.trim().is_empty() {
             *l.borrow_mut() = line.to_string();
@@ -183,7 +183,6 @@ fn tailscale_sign_in(s: &mut Store) {
     let argv = crate::common::tailscale::up(&["--timeout=300s"]);
     run::stream(&argv.iter().map(String::as_str).collect::<Vec<_>>(), on_line, s.then(move |s: &mut Store, ok: bool| {
         if ok {
-
             s.say(key, t!("store-src-connected"), Tone::Plain);
         } else {
             s.say(key, last.borrow().clone(), Tone::Problem);
@@ -230,6 +229,8 @@ pub(crate) fn read_sources() -> (Vec<(&'static sources::Known, bool, bool)>, Vec
 }
 
 pub fn sources_opened(s: &mut Store) {
+    s.flatpak = crate::common::flatpak_on::installed();
+    s.sources.asking = false;
     run::on_thread(read_sources, s.then(|s: &mut Store, (known, others)| {
         s.sources.known = known;
         s.sources.others = others;

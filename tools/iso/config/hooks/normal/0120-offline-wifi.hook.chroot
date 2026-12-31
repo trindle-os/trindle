@@ -1,0 +1,32 @@
+#!/bin/sh
+# Broadcom's Wi-Fi driver (wl) for the chips no shipped driver runs.
+set -eu
+root=${TRINDLE_HOOK_ROOT:-}
+dir=$root/opt/trindle/offline
+ids=$root/usr/share/trindle/broadcom-wl-ids.txt
+fail() { echo "0120-offline-wifi: $*" >&2; exit 1; }
+
+kernels=$(ls -1 "$root/lib/modules")
+[ -n "$kernels" ] && [ "$(printf '%s\n' "$kernels" | wc -l)" -eq 1 ] || fail "the image should have one kernel, not: $kernels"
+version=$(dpkg-query -W -f '${Version}' "linux-image-$kernels")
+[ -n "$version" ] || fail "no version for linux-image-$kernels"
+
+rm -rf "$dir"
+mkdir -p "$dir/partial"
+LC_ALL=C apt-get install -y -q --download-only --no-install-recommends -o "Dir::Cache::archives=$dir/" \
+    broadcom-sta-dkms "linux-headers-$kernels=$version" "linux-headers-amd64=$version"
+rm -rf "$dir/partial" "$dir/lock"
+(cd "$dir" && ls -1 -- *.deb) > "$dir/packages"
+grep -q '^broadcom-sta-dkms_' "$dir/packages" || fail "broadcom-sta-dkms was not fetched"
+printf '%s\n' "$kernels" > "$dir/kernel"
+
+look=$(mktemp -d)
+dpkg-deb -x "$(ls -1 "$dir"/broadcom-sta-dkms_*.deb | head -1)" "$look"
+grep -ho 'pci:v0000[0-9A-Fa-f]*d0000[0-9A-Fa-f]*' "$look"/usr/share/metainfo/*.xml \
+    | sed 's/pci:v0000\(....\)d0000\(....\)/\1:\2/' | tr 'A-F' 'a-f' | sort -u > "$look/ids"
+grep -v '^#' "$ids" | sort -u > "$look/ours"
+cmp -s "$look/ids" "$look/ours" || fail "broadcom-sta-dkms drives other chips than system/apt/broadcom-wl-ids.txt lists: $(diff "$look/ours" "$look/ids" | grep '^[<>]' | tr '\n' ' ')"
+rm -rf "$look"
+
+chmod -R go-w "$dir"
+echo "0120-offline-wifi: $(wc -l < "$dir/packages") packages, $(du -sh "$dir" | cut -f1)"

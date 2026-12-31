@@ -1,9 +1,4 @@
-//! Security fixes for the Debian packages carried inside boxes. Run by a
-//! timer at the same time of day as the system's own security updates
-//! (apt-daily-upgrade, 6:00 within the hour), and only while those are
-//! switched on: the fixed packages are fetched from the Debian security
-//! archive, unpacked once, and every box that carried the old one is rebuilt
-//! from the new. A running app picks the fix up the next time it starts.
+//! Security fixes for the Debian packages carried inside boxes.
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -34,7 +29,6 @@ fn order(c: Option<u8>) -> i32 {
 fn compare_part(a: &str, b: &str) -> Ordering {
     let (mut a, mut b) = (a.as_bytes(), b.as_bytes());
     while !a.is_empty() || !b.is_empty() {
-
         loop {
             let (x, y) = (a.first().copied().filter(|c| !c.is_ascii_digit()), b.first().copied().filter(|c| !c.is_ascii_digit()));
             if x.is_none() && y.is_none() {
@@ -84,7 +78,6 @@ pub fn security_versions(policy: &str) -> Vec<String> {
     for line in policy.lines() {
         let t = line.trim_start_matches([' ', '*']).trim();
         let words: Vec<&str> = t.split_whitespace().collect();
-
         if words.len() == 2 && words[1].parse::<i32>().is_ok() && !words[0].contains("://") {
             current = Some(words[0].to_string());
         } else if words.len() >= 3 && words[0].parse::<i32>().is_ok() && words[2].contains("-security") {
@@ -127,10 +120,13 @@ fn fetch(fix: &Fix, into: &Path) -> Result<String, String> {
 }
 
 pub fn main() -> i32 {
-    if !crate::common::security_updates::on() {
+    refresh_boxes(crate::common::security_updates::on())
+}
+
+fn refresh_boxes(security_updates_on: bool) -> i32 {
+    if !security_updates_on {
         return 0;
     }
-
     let Some(_hold) = updating::begin_waiting(updating::Who::Boxes, WAIT_FOR_TURN) else {
         eprintln!("trindle-boxed: other updates were still going in, so the boxes are left for the next run");
         return 0;
@@ -145,7 +141,6 @@ pub fn main() -> i32 {
             }
         }
     }
-
     let downloads = parts::store().join(".downloads.new");
     let mut made: HashMap<(String, String), String> = HashMap::new();
     for name in &boxes {
@@ -218,6 +213,19 @@ mod tests {
     }
 
     #[test]
+    fn the_boxes_security_timer_does_nothing_when_the_security_updates_are_off() {
+        use crate::common::security_updates::on_with;
+        assert!(!on_with(true, true, false), "the switch off turns them off, however they are set up");
+        let path = updating::tests::temp("patch-off");
+        updating::pretend(Some(path.clone()), false);
+        let ring = updating::Lock::take(&path, updating::Who::Ring).expect("free");
+        assert_eq!(refresh_boxes(false), 0, "it ends at once, without waiting for another update's turn");
+        assert_eq!(updating::holder_at(&path), Some(updating::Who::Ring), "it took no turn of its own");
+        drop(ring);
+        updating::pretend(None, false);
+    }
+
+    #[test]
     fn only_newer_security_versions_are_refreshed() {
         let policy = "libssl3t64:\n  Installed: 3.5.1-1\n  Candidate: 3.5.4-1~deb13u1\n  Version table:\n \
                       3.5.4-1~deb13u1 500\n        500 http://security.debian.org/debian-security trixie-security/main amd64 Packages\n \
@@ -231,7 +239,6 @@ mod tests {
         let mut security = HashMap::new();
         security.insert("libssl3t64".to_string(), security_versions(policy));
         security.insert("libfreetype6".to_string(), vec![]);
-
         security.insert("libpng16-16t64".to_string(), vec!["1.6.48-1+deb13u1".into()]);
         assert_eq!(to_refresh(&carried, &security),
                    vec![Fix { package: "libssl3t64".into(), old: "3.5.1-1".into(), new: "3.5.4-1~deb13u1".into() }]);

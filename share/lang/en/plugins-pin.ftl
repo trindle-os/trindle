@@ -13,7 +13,7 @@ plugins-pin-not-unlocked = Still locked.
 # Name the screen reader gives to the four dots on the PIN card.
 plugins-pin-dots = PIN
 # Name and tip of the round button on the PIN card that takes the last digit away.
-plugins-pin-delete = Delete
+plugins-pin-delete = Backspace
 # Name and tip of the round button on the PIN card that closes it without sending.
 plugins-pin-cancel = Cancel
 # Button on the PIN card that sends the digits.

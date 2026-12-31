@@ -1,4 +1,4 @@
-//! One plain line from text a program chose: no control characters, no direction overrides.
+//! One plain line from text a program chose.
 
 pub fn line(text: &str) -> String {
     text.chars().map(|c| if hostile(c) { ' ' } else { c }).collect()

@@ -6,11 +6,8 @@ settings-region-title = Eneo na lugha
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = lugha eneo nchi miundo tarehe sarafu
 
-# Help line at the foot of the Region and language page.
-settings-region-help = Lugha na miundo huanza kutumika utakapoingia tena.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Ingia tena ili kuona.
+settings-region-later = Ingia tena ili kuona badiliko.
 
 # Shown while the page reads the computer.
 settings-region-looking = Inatafuta…
@@ -53,12 +50,6 @@ settings-region-language = Lugha
 # Name of the list of formats and heading of its line.
 settings-region-formats = Miundo
 
-# Help text of the Language card (the information button).
-settings-region-language-about = Lugha hutumika kwa menyu na ujumbe. Miundo huamua jinsi tarehe, saa, namba, pesa na vipimo huandikwa, pamoja na ukubwa wa karatasi. Inaweza kufuata mtindo wa nchi nyingine. Vyote huanza kutumika utakapoingia tena.
-
-# Under the Language heading.
-settings-region-language-sub = Menyu na ujumbe hubadilika utakapoingia tena.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Tarehe na namba
 
@@ -71,9 +62,6 @@ settings-region-in-use = Inatumika sasa
 # Heading of the card for installing another language.
 settings-region-add = Ongeza lugha
 
-# Help text of the Add a language card (the information button).
-settings-region-add-about = Huweka lugha nyingine, ili uweze kuichagua kwa menyu au miundo. Kuiweka huchukua muda kidogo na kunahitaji nenosiri la msimamizi.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Kila lugha tayari imewekwa
 
@@ -83,15 +71,15 @@ settings-region-installed = Zilizowekwa
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] Lugha { $n } imewekwa.
-       *[other] Lugha { $n } zimewekwa.
+        [one] Lugha { $n } imesakinishwa
+       *[other] Lugha { $n } zimesakinishwa
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Weka nyingine
+settings-region-install-another = Lugha ya kusakinisha
 
 # Tip of the button that installs the chosen language.
-settings-region-install-this = Weka lugha hii
+settings-region-install-this = Sakinisha lugha
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Tayari kuongezwa
@@ -99,18 +87,16 @@ settings-region-ready = Tayari kuongezwa
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] Unaweza kuweka lugha { $n } zaidi.
-       *[other] Unaweza kuweka lugha { $n } zaidi.
+        [one] Lugha { $n } zaidi inaweza kusakinishwa.
+       *[other] Lugha { $n } zaidi zinaweza kusakinishwa.
     }
 
 settings-region-removing = Inaondolewa
 
 settings-region-removed-done = Imeondolewa
 
-settings-region-remove-language = Ondoa lugha hii
+settings-region-remove-language = Ondoa lugha
 
-settings-region-kept = Lugha kwenye kompyuta hii
-
-settings-region-kept-about = Lugha zote zilizosakinishwa kwenye kompyuta hii. Ondoa usizotumia, isipokuwa unayoitumia. Kuondoa moja kunahitaji nenosiri la msimamizi.
+settings-region-kept = Lugha kwenye kompyuta
 
 settings-region-in-use-stays = Inatumika.

@@ -5,10 +5,7 @@
 settings-power-title = 电源
 
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
-settings-power-keywords = 电池 挂起 睡眠 关机 重启 注销 关闭屏幕 空闲 变暗 锁定 密码 PIN 小键盘 保持唤醒 充电 限制 80 电池健康
-
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = 选择电源模式，以及屏幕何时变暗、锁定和关闭。笔记本电脑可以分别为使用电池和接通电源设置。圆环里的杯子可让屏幕保持亮起。你也可以在这里锁定、重启和关机。
+settings-power-keywords = 电池 挂起 睡眠 关机 重启 注销 关闭屏幕 空闲 变暗 锁定 密码 PIN 小键盘 保持唤醒 充电 限制 80 电池健康 battery suspend sleep shut down restart log out screen off idle dim lock password pin keypad caffeine keep awake charge charging limit battery health
 
 # Choice in a list of how long to wait.
 settings-power-time-never = 从不
@@ -74,10 +71,10 @@ settings-power-lid-nothing = 什么也不做
 settings-power-lid-shut-down = 关机
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = 多久后调暗屏幕
+settings-power-timer-dim = 调暗延时
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = 多久后显示移动时钟
+settings-power-timer-clock = 时钟延时
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = 多久后关闭屏幕
@@ -86,10 +83,10 @@ settings-power-timer-off = 多久后关闭屏幕
 settings-power-timer-suspend = 多久后睡眠
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle 无法让屏幕保持亮起，因为无法保存你的选择。
+settings-power-no-awake = Trindle 无法保存选择，因此无法保持屏幕亮起。请再试一次。
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle 无法保存你的选择，所以屏幕会一直保持亮起。
+settings-power-no-sleep = Trindle 无法保存选择，因此屏幕会保持亮起。请再试一次。
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = 省电
@@ -122,10 +119,10 @@ settings-power-hours-minutes = { $h } 小时 { $m } 分
 settings-power-minutes = { $m } 分
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = 已接通电源。这台电脑没有电池。
+settings-power-top-no-battery = 已接通电源。没有电池。
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = 已接通电源，{ $mode }模式。这台电脑没有电池。
+settings-power-top-no-battery-mode = 已接通电源，{ $mode }模式。没有电池。
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = 正在充电，{ $percent }%。
@@ -149,19 +146,19 @@ settings-power-top-battery-left = 电池电量 { $percent }%，约剩 { $left }�
 settings-power-top-looking = 正在检查电池……
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = 无法更改电源模式。
+settings-power-mode-failed = 无法更改电源模式。请再试一次。
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = 电源模式
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = 已保存
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = 电量降到多少时提醒
+settings-power-warn-name = 提醒电量
 
 # Heading of the line for the battery warning.
-settings-power-warn = 电量降到多少时提醒
+settings-power-warn = 提醒电量
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = 从不
@@ -173,38 +170,28 @@ settings-power-limit = 充到 80% 就停止充电
 settings-power-card-battery = 电池
 
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = 照看电池
-
-# Words behind the i of the battery card.
-settings-power-battery-about = 省电模式更凉爽，电池更耐用。性能模式运行更快。平衡模式介于两者之间。电池电量下降时，提醒会在屏幕中央出现一次。对于大多数时间都插着电源的笔记本电脑，充到 80% 就停止更好，还能让电池多用几年。出门一整天不方便充电之前，请先关闭此项。
+settings-power-card-looking-after = 电池保养
 
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = 正在等待你输入密码……
+settings-power-limit-waiting = 正在等待密码…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = 充到 80% 停止
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = 充到充满
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = 保持屏幕亮起
+settings-power-awake = 保持亮起
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = 屏幕
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = 开启“保持屏幕亮起”时，以下情况都不会发生。圆环里的杯子也可以开启或关闭它。只有自带亮度调节的屏幕（例如笔记本电脑的屏幕）才能变暗。移动时钟会让屏幕变黑，只显示时间并缓缓飘移。移动鼠标或按任意键，一切就会恢复。在笔记本电脑上，每个时间都要设置两次：一次用于电池，一次用于接通电源。
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = 关闭屏幕和睡眠
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = 按键或移动鼠标即可重新开启屏幕。睡眠会让电脑暂停运行，直到你唤醒它。在笔记本电脑上，每个时间都要设置两次：一次用于电池，一次用于接通电源。如果接了第二块屏幕，合上盖子不会有任何动作，所以你可以继续使用更大的屏幕。
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = 合上盖子时
+settings-power-lid = 合上盖子
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = 使用电池
@@ -219,42 +206,31 @@ settings-power-named-battery = { $title }：使用电池
 settings-power-named-charger = { $title }：接通电源
 
 # Heading of the lock the screen line, and name of its switch.
-# SAFETY: needs a human review before it ships
 settings-power-lock = 锁定屏幕
 
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = 多久后锁定
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-settings-power-lock-sleep = 电脑睡眠时锁定
+settings-power-lock-sleep = 睡眠时锁定
 
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = 立即锁定
 
-# Small words under the lock now line.
-settings-power-lock-now-about = 也可同时按 Super 和 L。
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle 无法锁定屏幕，因为锁屏程序无法启动。
+settings-power-lock-now-failed = Trindle 无法启动锁屏。请再试一次。
 
 # Title of the locking card.
 settings-power-lock-title = 锁定
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = 你离开时，屏幕会锁定。在你用密码，或你设置的四位 PIN 解锁之前，屏幕上不会显示任何内容。登录时始终需要输入密码。“多久后锁定”是电脑闲置多久后锁定，不受屏幕和睡眠时间影响。在此之前，回来时不需要 PIN。关闭锁定也会删除 PIN。超过“PIN 的有效时间”所设定的时间，或输错五次后，就需要改用密码。
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
 settings-power-pin-add = 同时用 PIN 解锁
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
-settings-power-pin-works-name = PIN 的有效时间
+settings-power-pin-works-name = PIN 有效时间
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = 停止使用 PIN
+settings-power-pin-stop = 移除 PIN
 
 # Heading of the line shown when a PIN is kept.
 # SAFETY: needs a human review before it ships
@@ -264,21 +240,19 @@ settings-power-pin-kept = 已设置 PIN
 settings-power-pin-new = 新 PIN
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = 保存此 PIN
+settings-power-pin-keep = 保存 PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = 你的密码
+settings-power-pin-password = 密码
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = 请先输入你的密码，再保存 PIN。
+settings-power-pin-need-password = 请先输入密码，再保存 PIN。
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = 密码不对，所以 Trindle 没有保存 PIN。
+settings-power-pin-wrong-password = 密码不正确，因此未保存 PIN。请再试一次。
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle 无法删除 PIN，所以它仍可解锁屏幕。
+settings-power-pin-not-removed = 无法移除 PIN，因此 PIN 仍可解锁屏幕。请再试一次。
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
@@ -293,15 +267,11 @@ settings-power-log-out = 注销
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = 会话
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = 注销会关闭所有窗口并返回登录界面。睡眠会让电脑暂停运行，直到你唤醒它。每个按钮都需要再按一次来确认，与圆环中的电源选项相同，所以误点一下不会有任何影响。
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = 无法连接系统服务。
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = 电脑无法执行该操作。
+settings-power-would-not = 无法完成操作。请再试一次。
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = 正在检查电池。
@@ -342,3 +312,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours }{ $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = 显示启动菜单
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = 压缩内存

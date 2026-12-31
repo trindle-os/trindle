@@ -30,7 +30,6 @@ const PARTITION: &str = "org.freedesktop.UDisks2.Partition";
 const SWAPSPACE: &str = "org.freedesktop.UDisks2.Swapspace";
 
 const SETTLE: Duration = Duration::from_millis(300);
-
 const INTERACTIVE: Duration = Duration::from_secs(120);
 
 pub type Objects = BTreeMap<String, HashMap<String, Props>>;
@@ -45,7 +44,6 @@ pub enum Kind {
 }
 
 impl Kind {
-
     pub fn arrived(self) -> &'static str {
         match self {
             Kind::Usb => t!("common-drive-arrived-usb"),
@@ -58,34 +56,25 @@ impl Kind {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Volume {
-
     pub id: String,
-
     pub dev: String,
     pub label: String,
     pub size: u64,
-
     pub drive: String,
     pub drive_name: String,
     pub kind: Kind,
     pub mounts: Vec<String>,
-
     pub locked: bool,
-
     pub container: Option<String>,
     pub can_eject: bool,
     pub can_power_off: bool,
-
     pub fixed: bool,
-
     pub system: bool,
-
     pub key: String,
     pub drive_key: String,
 }
 
 impl Volume {
-
     pub fn name(&self) -> String {
         if self.label.trim().is_empty() { size_words(self.size) } else { self.label.trim().to_string() }
     }
@@ -209,9 +198,7 @@ pub fn all(objects: &Objects, boot: &Boot) -> Vec<Volume> {
 const OWN_KINDS: [&str; 8] = ["c12a7328-f81f-11d2-ba4b-00a0c93ec93b", "21686148-6449-6e6f-744e-656564454649",
                               "bc13c2ff-59e6-4262-a352-b275fd6f7172", "e3c9e316-0b5c-4db8-817d-f92df00215ae",
                               "de94bba4-06d1-4d40-a16a-bfd50179d6ac", "0xef", "0x27", "0x12"];
-
 const OWN_MOUNTS: [&str; 7] = ["/boot", "/boot/efi", "/efi", "/usr", "/var", "/run/live/medium", "/lib/live/mount/medium"];
-
 const OWN_LABELS: [&str; 6] = ["recovery", "winre", "winre_drv", "system reserved", "esp", "efi"];
 
 fn own_part(o: &HashMap<String, Props>, b: &Props, mounts: &[String]) -> bool {
@@ -245,7 +232,7 @@ impl Part<'_> {
             label: dbus::get_str(from, "IdLabel"),
             size: num(from, "Size"),
             drive: self.drive.clone(),
-            drive_name: if self.drive_name.is_empty() { "Drive".into() } else { self.drive_name.clone() },
+            drive_name: if self.drive_name.is_empty() { t!("common-volumes-drive").into() } else { self.drive_name.clone() },
             kind: kind_of(self.d),
             mounts: mount_points(fs),
             locked,
@@ -254,7 +241,6 @@ impl Part<'_> {
             can_power_off: can_power_off && !self.fixed,
             fixed: self.fixed,
             system: false,
-
             key: hidden_drives::part_key(self.b, self.o.get(PARTITION)),
             drive_key: hidden_drives::drive_key(self.d),
         }
@@ -263,7 +249,6 @@ impl Part<'_> {
 
 fn volume_of(objects: &Objects, boot: &Boot, fixed_too: bool, path: &String, o: &HashMap<String, Props>) -> Option<Volume> {
     let b = o.get(BLOCK)?;
-
     if !dbus::get_path(b, "CryptoBackingDevice").trim_start_matches('/').is_empty() {
         return None;
     }
@@ -404,19 +389,15 @@ struct State {
     due: Cell<bool>,
     changed: RefCell<Box<dyn FnMut(&[Volume])>>,
     hears: RefCell<Vec<Listen>>,
-
     fixed_too: bool,
-
     hidden: PathBuf,
 }
 
 pub struct Watching {
-
     _state: Rc<State>,
 }
 
 impl Watching {
-
     #[cfg(test)]
     pub fn now(&self) -> Vec<Volume> {
         self._state.last.borrow().clone().unwrap_or_default()
@@ -450,14 +431,12 @@ fn watching(bus: &Bus, lp: &Loop, fixed_too: bool, hidden: &Path, changed: impl 
     for member in ["InterfacesAdded", "InterfacesRemoved"] {
         let w = Rc::downgrade(&state);
         let heard = bus.listen(Some(UD), OBJECT_MANAGER, Some(member), Some(UD_PATH), move |msg| {
-
             if !is_job(msg) {
                 State::soon(&w);
             }
         });
         hears.extend(heard.ok());
     }
-
     let w = Rc::downgrade(&state);
     let heard = bus.listen(Some(UD), PROPERTIES, Some("PropertiesChanged"), None, move |msg| {
         let body = msg.body();
@@ -523,7 +502,6 @@ impl State {
                 let objects = r.ok().and_then(|m| {
                     m.body().deserialize::<(HashMap<OwnedObjectPath, HashMap<String, Props>>,)>().ok()
                 }).map(|(all,)| all.into_iter().map(|(p, o)| (p.to_string(), o)).collect::<Objects>());
-
                 let list = objects.map(|o| {
                     let boot = boot_now(&o);
                     let list = if s.fixed_too { all(&o, &boot) } else { volumes(&o, &boot) };

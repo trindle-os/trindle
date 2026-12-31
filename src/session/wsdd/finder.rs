@@ -1,4 +1,4 @@
-//! The finder: the computers found on each network, the socket gvfs asks over, and announcing this computer.
+//! The finder.
 
 use std::thread;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -13,10 +13,11 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use super::{DISCOVERY_TO, GET, HOST_CHECK, HTTP_PORT, HTTP_WAIT, PROBE_KEEP, WSA, WSD};
 use super::host::{lasting_urn, wants_us, Host};
 use super::http::{http_reply, post, read_request, url_host};
-
 const STALE_SECONDS: i64 = 3600;
 
-use super::limits::{cut, spawn_within, MOST_DEVICES, MOST_TEXT, MOST_TYPES, started, ANSWERING, DESCRIBING, MOST_ANSWERING, MOST_DESCRIBING, MOST_REPLYING, MOST_SHOUTING, REPLYING, SHOUTING};
+use crate::common::places::{spawn_within, started};
+use crate::common::within::Until;
+use super::limits::{cut, MOST_DEVICES, MOST_TEXT, MOST_TYPES, ANSWERING, DESCRIBING, MOST_ANSWERING, MOST_DESCRIBING, MOST_REPLYING, MOST_SHOUTING, REPLYING, SHOUTING};
 use super::message::{clean, envelope, escape, local_time, new_urn, random_byte, same_type};
 use super::net::{interfaces, listen_socket, send_socket, shout};
 use super::xml::{metadata_of, Node};
@@ -26,7 +27,6 @@ struct Device {
     name: String,
     belongs_to: String,
     types: Vec<String>,
-
     addresses: BTreeMap<String, BTreeSet<String>>,
     last_seen: i64,
 }
@@ -44,17 +44,13 @@ struct State {
     probes: VecDeque<(String, Instant)>,
     seen: VecDeque<String>,
     links: Vec<Link>,
-
     greeted: BTreeSet<(String, Ipv4Addr)>,
 }
 
 struct Arrival<'a> {
-
     send: &'a Arc<UdpSocket>,
-
     net: &'a str,
     me: Ipv4Addr,
-
     from: SocketAddr,
 }
 
@@ -169,7 +165,6 @@ impl Finder {
     }
 
     fn start_hosting(self: Arc<Self>) {
-
         let Ok(listener) = TcpListener::bind(SocketAddrV4::new(Ipv4Addr::UNSPECIFIED, HTTP_PORT)) else { return };
         if listener.set_nonblocking(true).is_err() {
             return;
@@ -221,7 +216,6 @@ impl Finder {
             match listener.accept() {
                 Ok((conn, _)) => {
                     let me = self.clone();
-
                     spawn_within(&ANSWERING, MOST_ANSWERING, move || me.answer(conn));
                 }
                 Err(_) => thread::sleep(Duration::from_millis(200)),
@@ -231,9 +225,8 @@ impl Finder {
 
     fn answer(&self, mut conn: TcpStream) {
         let _ = conn.set_nonblocking(false);
-        let _ = conn.set_read_timeout(Some(HTTP_WAIT));
         let _ = conn.set_write_timeout(Some(HTTP_WAIT));
-        let reply = read_request(&mut conn).and_then(|(path, body)| self.host.reply_to(&path, &body));
+        let reply = read_request(&mut Until::new(&conn, HTTP_WAIT)).and_then(|(path, body)| self.host.reply_to(&path, &body));
         let _ = conn.write_all(http_reply(reply.as_deref()).as_bytes());
     }
 
@@ -291,7 +284,6 @@ impl Finder {
         let Some(matches) = self.matches_in(&action, header, body) else { return };
         for (endpoint, xaddrs) in matches {
             match xaddrs.split_whitespace().next() {
-
                 Some(xaddr) if url_host(xaddr).is_some_and(|h| h == arrival.from.ip().to_string()) => {
                     let (me, xaddr, net) = (self.clone(), xaddr.to_string(), arrival.net.to_string());
                     spawn_within(&DESCRIBING, MOST_DESCRIBING, move || me.describe(&endpoint, &xaddr, &net));

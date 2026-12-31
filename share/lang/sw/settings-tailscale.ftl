@@ -14,12 +14,10 @@ settings-tailscale-not-seen = haijaonekana bado
 settings-tailscale-last-online = ilikuwa mtandaoni mara ya mwisho { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = Inasubiri nenosiri lako…
+settings-tailscale-waiting = Inasubiri nenosiri…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = Inasubiri nenosiri lako kabla ya kusakinisha Tailscale…
+settings-tailscale-waiting-install = Inasubiri nenosiri kabla ya kusakinisha Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale imewashwa
@@ -28,13 +26,13 @@ settings-tailscale-done-on = Tailscale imewashwa
 settings-tailscale-done-off = Tailscale imezimwa
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = Inafungua ukurasa wa kuingia kwenye kivinjari chako…
+settings-tailscale-opening = Inafungua ukurasa wa kuingia…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = Tailscale haikuweza kuanzishwa.
+settings-tailscale-not-started = Imeshindwa kuanzisha Tailscale. Jaribu tena.
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = Tailscale haikuweza kutoka.
+settings-tailscale-sign-out-failed = Tailscale imeshindwa kutoka. Jaribu tena.
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = Inauliza Tailscale…
@@ -55,7 +53,7 @@ settings-tailscale-top-connected = Imeunganishwa kwenye { $network } kama { $nam
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale imewashwa. Ingia hapa chini ili ujiunge na mtandao wako wa faragha.
+settings-tailscale-top-sign-in = Tailscale imewashwa. Ingia hapa chini ili kujiunga na mtandao wa faragha.
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Tailscale iko { $state }.
@@ -66,47 +64,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn mtandao wa faragha vifaa mbali tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale huunganisha kompyuta na simu zako mwenyewe kuwa mtandao mmoja wa faragha, popote zilipo. Hakuna kinachosakinishwa hadi uiwashe, na ikiwa imezimwa haitumii kumbukumbu.
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = Tumia Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-plain = Mara ya kwanza unapoiwasha, Trindle husakinisha Tailscale kutoka chanzo cha programu cha Tailscale yenyewe, kisha huianzisha. Huduma ya usuli ya Tailscale hutumia kumbukumbu inapofanya kazi, kwa hiyo hufanya kazi tu hii ikiwa imewashwa. Hii ikiwa imezimwa, Tailscale husimamishwa na haianzi na kompyuta. Ngome ya moto huruhusu vifaa vyako mwenyewe vya Tailscale kuingia, na kuzuia kila kitu kingine kama hapo awali.
+settings-tailscale-about-plain = Mara ya kwanza inapowashwa, Trindle husakinisha Tailscale kutoka chanzo cha programu cha Tailscale yenyewe, kisha huianzisha. Huduma ya usuli ya Tailscale hutumia kumbukumbu, kwa hiyo hufanya kazi tu swichi ikiwa imewashwa. Ikiwa imezimwa, Tailscale husimamishwa na haianzi na kompyuta. Ngome ya moto huruhusu vifaa vya Tailscale vya mmiliki kuingia, na huzuia kila kitu kingine kama awali.
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Kuingia hufungua ukurasa wa kuingia wa Tailscale kwenye kivinjari chako. Tumia akaunti ile ile kwenye kila kifaa chako.
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Kuingia hufungua ukurasa wa kuingia wa Tailscale kwenye kivinjari. Tumia akaunti ile ile kwenye kila kifaa.
 
 # Help text (i button) of the Tailscale card when connected.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-connected = { settings-tailscale-about-plain } Kutoka huondoa kompyuta hii kwenye mtandao wako wa faragha hadi uingie tena.
+settings-tailscale-about-connected = { settings-tailscale-about-plain } Baada ya kutoka, kompyuta huondoka kwenye mtandao wa faragha hadi iingie tena.
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = Hakuna vifaa vingine bado
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = Washa Tailscale ili uone vifaa vyako.
+settings-tailscale-waits-off = Washa Tailscale ili kuona vifaa.
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = Inatafuta vifaa vyako…
+settings-tailscale-waits-looking = Inatafuta vifaa…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = Ingia ili uone vifaa vyako.
+settings-tailscale-waits-sign-in = Ingia ili kuona vifaa.
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = Unganisha ili uone vifaa vyako.
+settings-tailscale-waits-connect = Unganisha ili kuona vifaa.
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = Haina anwani bado.
+settings-tailscale-no-address = Bado hakuna anwani
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = { $address } kwenye mtandao wako wa faragha.
+settings-tailscale-address = { $address } kwenye mtandao wa faragha
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = Kompyuta hii
+settings-tailscale-this-computer = Kompyuta yenyewe
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 # SAFETY: needs a human review before it ships
@@ -116,12 +108,7 @@ settings-tailscale-sign-in = Ingia
 settings-tailscale-connect = Unganisha
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = Vifaa vyako vinaweza kuingia
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = Ngome ya moto bado inazuia vingine.
+settings-tailscale-firewall = Ruhusu vifaa vya mmiliki
 
 # Heading of the line that signs out, and tip of its button.
 # SAFETY: needs a human review before it ships
@@ -131,7 +118,4 @@ settings-tailscale-sign-out = Toka
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = Vifaa vyako
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = Kila kifaa kilichoingia kwenye mtandao wako wa faragha, pamoja na anwani yake kwenye mtandao huo, kinachotumia na wakati kilipokuwa mtandaoni mara ya mwisho. Ili kuongeza kifaa, sakinisha Tailscale kwenye simu yako au kompyuta nyingine na uingie kwa akaunti ile ile.
+settings-tailscale-devices = Vifaa

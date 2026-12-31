@@ -14,12 +14,10 @@ pub(super) const MAP_GAP: f32 = 16.0;
 const MAP_TITLE: f32 = 26.0;
 pub(super) const MAP_BAR: f32 = 20.0;
 const MAP_ROUND: f32 = 6.0;
-
 const MAP_GROW_MOST: f32 = 40.0;
 const SEG_GAP: f32 = 4.0;
 pub(super) const SEG_LEAST: f32 = 12.0;
 const SEG_LABELLED: f32 = 64.0;
-
 pub(super) const MAP_LEAST: f32 = 120.0;
 
 pub(super) fn bands(rows: Vec<Node<Msg>>) -> Node<Msg> {
@@ -42,13 +40,9 @@ pub(super) fn amount_ring(share: f64, tip: String) -> Node<Msg> {
 pub(super) struct MapPart {
     pub(super) size: u64,
     pub(super) name: String,
-
     pub(super) words: String,
-
     pub(super) full: Option<f64>,
-
     pub(super) gap: bool,
-
     pub(super) quiet: bool,
 }
 
@@ -56,12 +50,10 @@ pub(super) struct MapRow {
     pub(super) name: String,
     pub(super) words: String,
     pub(super) parts: Vec<MapPart>,
-
     pub(super) quiet: bool,
 }
 
 impl MapRow {
-
     pub(super) fn spoken(&self) -> String {
         let parts: Vec<String> = self.parts.iter().map(|p| {
             match p.full {
@@ -115,14 +107,12 @@ struct Drawn<'a> {
     pitch: f32,
     bar: f32,
     top: f32,
-
     quiet: f32,
     wide: f32,
     high: f32,
 }
 
 impl Drawn<'_> {
-
     fn paint_bars(&self, canvas: &mut PixmapMut, pen: &Pen) {
         let (rows, bar, top, pitch, quiet) = (self.rows, self.bar, self.top, self.pitch, self.quiet);
         let mut sk = Sketch::strip(canvas, pen, self.high);
@@ -131,7 +121,6 @@ impl Drawn<'_> {
         for &(x, w, r, i) in &self.segs {
             let y = top + r as f32 * pitch + MAP_TITLE;
             let p = &rows[r].parts[i];
-
             let shown = |c| if p.quiet { theme::alpha(c, quiet) } else { c };
             match (p.full, p.gap) {
                 (Some(share), _) => {
@@ -197,7 +186,6 @@ pub(super) fn map_spacing(high: f32, count: usize) -> (f32, f32, f32) {
 
 #[cfg(test)]
 mod tests {
-
     #[test]
     fn a_parts_words_take_a_second_line_before_being_cut_in_every_language() {
         use crate::common::shipped_languages::{in_language, tags};

@@ -7,36 +7,32 @@ store-deb-title = Установка пакета
 store-deb-reading = Чтение пакета…
 
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = Этот файл не является пакетом Debian, который можно установить. Возможно, он не догрузился.
+store-deb-not-finished = Файл не является пакетом Debian, который можно установить. Возможно, он не догрузился.
 
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } готов к установке в отдельную папку.
 
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = Этот пакет предназначен для компьютеров { $arch }, поэтому на этот его установить нельзя.
+store-deb-elsewhere = Пакет предназначен для компьютеров { $arch }, поэтому его нельзя установить.
 
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = Это сам Trindle. Обновляйте его на странице «Обновления» в разделе «Приложения», а не из файла.
+store-deb-trindle = Это пакет самого Trindle. Обновляйте его на странице «Обновления» в «Приложениях», а не из файла.
 
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } является драйвером или фоновой службой, которые не работают из отдельной папки, поэтому установить его здесь нельзя.
 
-# SAFETY: needs a human review before it ships
 # Words on the caution card above every package.
-store-deb-caution = Пакет не из Debian и не из Trindle устанавливается в отдельную папку, где он ограничен, но не изолирован полностью. Устанавливайте только пакеты от разработчиков, которым доверяете.
+store-deb-caution = Пакет не из Debian и не из Trindle устанавливается в отдельную папку. Там он ограничен, но не изолирован полностью. Устанавливайте пакеты только от надёжных разработчиков.
 
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } установлен в отдельную папку.
 
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = Проверка источника…
+store-deb-checking-origin = Проверка источника загрузки…
 
 # Heading in the card that says where the file came from.
-store-deb-where = Откуда он взялся
+store-deb-where = Источник
 
-# SAFETY: needs a human review before it ships
 # Tip and spoken name of the round button that removes the package and what it saved.
-store-deb-remove = Удалить его и его данные
+store-deb-remove = Деинсталлировать с данными
 
 # Word beside the ring while the package goes in.
 store-deb-installing = Установка
@@ -50,22 +46,14 @@ store-deb-reinstall = Переустановить
 # Main button that brings the installed package up to this version.
 store-deb-update = Обновить
 
-# SAFETY: needs a human review before it ships
 # Heading of the card for a package not installed yet.
-store-deb-goes-in = Устанавливается в собственную папку с ограничениями
-
-# SAFETY: needs a human review before it ships
-# Under that heading.
-store-deb-goes-in-note = Пароль не нужен. Пока вы не разрешите, у него нет доступа к интернету, звуку и вашим файлам.
+store-deb-goes-in = Устанавливается в отдельную папку с ограничениями
 
 # Heading of the card for a package installed at this version.
 store-deb-same-version = Версия { $version } установлена в отдельную папку
 
 # Heading of the card for a package installed at another version.
 store-deb-other-version = Версия { $version } установлена в отдельную папку
-
-# Under that heading: the version this brings.
-store-deb-other-version-note = Это обновит её до версии { $version }, а сохранённые данные останутся.
 
 # Facts line: how big the package is once installed.
 store-deb-fact-size = Размер после установки
@@ -74,23 +62,21 @@ store-deb-fact-size = Размер после установки
 store-deb-fact-arch = Предназначен для
 
 # Text of the About card when the package has no description.
-store-deb-no-description = У этого пакета нет описания.
+store-deb-no-description = Нет описания
 
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = Установка в отдельную папку. Загрузка нужных компонентов может занять несколько минут.
 
-# Words at the top of the window once the package is installed.
-store-deb-done = Установлено в отдельную папку. Вы найдёте его в кольце.
 
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = Установлено в отдельную папку, но этих компонентов не хватает, поэтому программа может не запуститься: { $parts }.
+store-deb-missing = Установлено в отдельную папку, но не хватает компонентов, поэтому программа может не запуститься: { $parts }.
 
 # SAFETY: needs a human review before it ships
 # Words at the top of the window once the package is removed.
 store-deb-removed = Удалено из своей папки вместе со всем, что оно сохранило.
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = Этот файл не является пакетом Debian, который можно установить.
+store-boxed-not-deb = Файл не является пакетом Debian, который можно установить.
 
 # Step shown while a package is unpacked.
 store-boxed-unpacking = Распаковка { $name }
@@ -125,9 +111,8 @@ store-boxed-x-many-close = Закройте одну и повторите по�
 # Body of the notice that a program could not open because its Xwayland would not start.
 store-boxed-x-could-not-open = Не удалось открыть { $app }
 
-# SAFETY: needs a human review before it ships
 # Body of the notice the first time a terminal opens outside its box.
-store-boxed-terminal-told = Терминал имеет доступ к большей части вашего компьютера, чем другие приложения. Вводите только понятные вам команды и только от людей, которым доверяете.
+store-boxed-terminal-told = Терминалу доступно больше на компьютере, чем другим приложениям. Вводите только команды от надёжных людей и только понимая их смысл.
 
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = Нет локальной сети
@@ -135,7 +120,7 @@ store-boxed-home-off = Нет локальной сети
 # Body of that notice: the plugin's name and why.
 store-boxed-home-off-why = У { $app } нет сети: { $why }
 
-# Why a plugin allowed the home network has none: Trindle could not find its own program.
+# Why a plugin allowed the local network has none: Trindle could not find its own program.
 store-boxed-home-why-self = отсутствует программа Trindle
 
 # The same: the unshare program is missing.
@@ -170,7 +155,15 @@ store-parts-link = Верхняя папка { $name } это ссылка, по
 
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } это драйвер или фоновая служба. Такие программы не работают из собственной папки, поэтому он не установлен.
-
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = Инструмент брандмауэра nft не установлен.
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = Инструмент брандмауэра nft не принял правила.
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = Инструмент брандмауэра nft не запустился: { $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = Инструмент брандмауэра nft отклонил правила.
+store-deb-devices = Контроллеры и другие устройства могут в нём не работать.
 
 # Title of the notice when a program was given a downloaded file and run in a box with no internet.
 store-downloaded-opened = Открыто без интернета
@@ -179,7 +172,7 @@ store-downloaded-opened = Открыто без интернета
 store-downloaded-why = Поскольку файл был скачан, программа может только читать этот один файл.
 
 # Title of the notice when the desktop could not be asked for a display for an older program.
-store-boxed-x-unasked = Старые программы не могут открыться
+store-boxed-x-unasked = Старые программы не могут открывать окна
 
 # Body of that notice: what to do.
-store-boxed-x-unasked-why = Выйдите из системы и войдите снова, затем повторите попытку
+store-boxed-x-unasked-why = Выйдите из системы и войдите снова, затем повторите попытку.

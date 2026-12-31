@@ -23,7 +23,10 @@ voice-keep-awake-on = Tetap menyala
 voice-updates = Mencari pembaruan
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle tidak bisa mendengar Anda. Ketuk bagian tengah cincin dan bicaralah.
+voice-nothing-heard = Trindle tidak bisa mendengar apa pun. Ketuk bagian tengah cincin dan bicaralah.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle tidak bisa mendengar apa pun. Tekan dan tahan tombol menu dan bicaralah.
 
 # Said under the ring when the volume goes up.
 voice-louder = Lebih keras
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle tidak mengenali perintah “{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = Suara adalah tambahan opsional. Tambahkan di Pengaturan, pada halaman Cincin.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = Suara adalah tambahan opsional. Tambahkan di Pengaturan, pada halaman Bilah.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = Suara dimatikan. Nyalakan di Pengaturan, pada halaman Cincin.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = Suara dimatikan. Nyalakan di Pengaturan, pada halaman Bilah.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle tidak bisa mengakses mikrofon: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle tidak bisa mengakses mikrofon: { $why }
 voice-mic-not-started = Trindle tidak bisa mengakses mikrofon karena program perekam tidak mulai
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = Tidak ada yang terekam.
+voice-nothing-recorded = Tidak ada yang terekam
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle tidak bisa mendengar Anda. Ketuk bagian tengah cincin dan bicaralah.
+voice-nothing-heard-after = Trindle tidak bisa mendengar apa pun. Ketuk bagian tengah cincin dan bicaralah.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle tidak bisa mendengar apa pun. Tekan dan tahan tombol menu dan bicaralah.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper gagal
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper gagal
 voice-installing-tools = Memasang alat pembangun sementara: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = Membangun whisper.cpp { $version } untuk kontrol suara. Ini memakan satu atau dua menit.
+voice-building = Membangun whisper.cpp { $version } untuk kendali suara. Butuh satu atau dua menit.
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = Mengunduh model ucapan (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = Menghapus alat pembangun sekarang
 
 # Said once voice is added and ready to use.
 voice-ready = Kendali suara siap. Buka cincin, ketuk bagian tengah, dan bicaralah.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = Kendali suara siap. Tekan dan tahan tombol menu, lalu bicaralah.
 
 # Said once voice is removed.
-voice-removed = Kendali suara dihapus.
+voice-removed = Kendali suara dihapus
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Tekan Enter untuk menutup.
@@ -134,7 +149,7 @@ voice-press-enter = Tekan Enter untuk menutup.
 voice-usage = penggunaan: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } tidak berhasil.
+voice-step-failed = { $program } gagal.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = Unduhan whisper.cpp bukan yang diharapkan Trindle, jadi tidak dibangun.

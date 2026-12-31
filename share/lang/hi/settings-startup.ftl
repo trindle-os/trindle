@@ -6,28 +6,20 @@ settings-startup-title = लॉगिन पर शुरू
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot automatically launch delay ऑटोस्टार्ट स्टार्टअप शुरू लॉगिन अपने-आप देरी
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = वे ऐप जो आपके लॉगिन करते ही अपने-आप खुल जाते हैं। आप देरी जोड़ सकते हैं, ताकि ऐप पहले नेटवर्क या किसी दूसरे ऐप के तैयार होने का इंतज़ार करे।
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = लॉगिन करने पर कोई ऐप अपने-आप शुरू नहीं होता।
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = लॉगिन करने पर { $name } अपने-आप शुरू होता है।
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-        [one] लॉगिन करने पर { $n } ऐप अपने-आप शुरू होता है।
-       *[other] लॉगिन करने पर { $n } ऐप अपने-आप शुरू होते हैं।
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-        [one] एक और बंद है।
-       *[other] { $n } और बंद हैं।
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] लॉगिन पर कोई ऐप शुरू नहीं होता।
+        [one] { $name } लॉगिन पर शुरू होता है।
+       *[many]
+            { $count ->
+                [one] { $count } ऐप लॉगिन पर शुरू होता है।
+               *[other] { $count } ऐप लॉगिन पर शुरू होते हैं।
+            }
+    }{ $off ->
+        [0] { "" }
+        [one] { " " }एक और बंद है।
+       *[other] { " " }{ $off } और बंद हैं।
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -50,10 +42,10 @@ settings-startup-delay-seconds =
 settings-startup-delay-for = { $name } के लिए देरी
 
 # Name of the switch on an app's line that keeps it from starting at login without removing it.
-settings-startup-switch = लॉगिन पर इसे शुरू करें
+settings-startup-switch = लॉगिन पर शुरू करें
 
 # Name of the bin button on an app's line that stops it starting at login.
-settings-startup-stop = लॉगिन पर इसे शुरू न करें
+settings-startup-stop = हटाएँ
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle इसे हटा नहीं सका, इसलिए यह अब भी लॉगिन पर शुरू होता है।
@@ -61,14 +53,23 @@ settings-startup-not-removed = Trindle इसे हटा नहीं सक�
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = सिस्टम के साथ आता है: { $command }
 
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = पिछले लॉगिन पर शुरू नहीं हुआ: यह तुरंत त्रुटि { $code } के साथ बंद हो गया।
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = पिछले लॉगिन पर शुरू नहीं हुआ: इसे तुरंत रोक दिया गया।
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = पिछले लॉगिन पर शुरू नहीं हुआ: इसका प्रोग्राम नहीं मिला।
+
 # Red words under the add card when something could not be added.
 settings-startup-not-added = इसे जोड़ा नहीं जा सका।
 
 # Placeholder of the search box above the list of installed apps.
-settings-startup-find = कोई ऐप खोजें
+settings-startup-find = ऐप खोजें
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = इसे लॉगिन पर शुरू करें
+settings-startup-add-this = स्टार्टअप में जोड़ें
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Trindle इसे जोड़ नहीं सका, क्योंकि ऐप अब इंस्टॉल नहीं है।
@@ -86,22 +87,19 @@ settings-startup-command = कमांड
 settings-startup-command-empty = कोई कमांड लिखें, या कोई प्रोग्राम चुनें।
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = लॉगिन पर शुरू करने के लिए कोई प्रोग्राम चुनें
+settings-startup-chooser-title = प्रोग्राम चुनें
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = कुछ भी अपने-आप शुरू नहीं होता
+settings-startup-none-title = कुछ भी शुरू नहीं होता
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = लॉगिन पर शुरू होते हैं
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = लॉगिन के बाद हर ऐप कुछ देर रुक सकता है, ताकि नेटवर्क या कोई दूसरा ऐप पहले तैयार हो जाए।
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } यह चलाता है: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = इंस्टॉल किए हुए ऐप में से चुनें
+settings-startup-open-apps = इंस्टॉल किया हुआ ऐप चुनें
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = कोई कमांड लिखें, या कोई प्रोग्राम चुनें
@@ -111,9 +109,6 @@ settings-startup-app-heading = इंस्टॉल किया हुआ ऐ�
 
 # Heading of the line for adding a command or a program.
 settings-startup-cmd-heading = कमांड या प्रोग्राम
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = अपने इंस्टॉल किए हुए ऐप में से कोई चुनें, या चलाने के लिए कोई कमांड लिखें, जैसे आप टर्मिनल में लिखते हैं। आप डिस्क पर से कोई प्रोग्राम भी चुन सकते हैं। यह आपके अगले लॉगिन पर शुरू होगा। सूची में आने के बाद आप इसके लिए देरी चुन सकते हैं।
 
 # Title of the card for adding an app.
 settings-startup-add-title = ऐप जोड़ें

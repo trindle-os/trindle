@@ -18,9 +18,7 @@ pub(super) fn outside() -> &'static str {
 
 #[derive(Clone, Copy, PartialEq)]
 pub(super) enum Holds {
-
     Anything,
-
     FilesAndFolders,
 }
 
@@ -60,7 +58,6 @@ pub(super) fn read_out(pack: &Path, how: Option<&str>, member: &str, most: u64) 
         .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().map_err(|e| e.to_string())?;
     let (out, err) = (child.stdout.take(), child.stderr.take());
     let (bytes, said) = std::thread::scope(|both| {
-
         let said = both.spawn(move || {
             let (mut last, mut some) = (Vec::new(), [0u8; 4096]);
             let Some(mut err) = err else { return last };
@@ -73,7 +70,6 @@ pub(super) fn read_out(pack: &Path, how: Option<&str>, member: &str, most: u64) 
         });
         let mut bytes = Vec::new();
         let read = match out {
-
             Some(out) => out.take(most + 1).read_to_end(&mut bytes).map(|_| ()),
             None => Ok(()),
         };
@@ -123,7 +119,6 @@ pub(super) fn put_back(archive: &Path, how: &str, listing: &str, wanted: &[&str]
         if holds == Holds::FilesAndFolders {
             only_files(&from)?;
         }
-
         let mut in_the_way = Vec::new();
         walk(&from, &to, Step::Look, into, &mut in_the_way)?;
         if !in_the_way.is_empty() {
@@ -132,7 +127,7 @@ pub(super) fn put_back(archive: &Path, how: &str, listing: &str, wanted: &[&str]
         walk(&from, &to, Step::Move, into, &mut in_the_way)?;
         if in_the_way.is_empty() { Ok(()) } else { Err(super::refusal::in_the_way(&in_the_way)) }
     })();
-
+    // Only what was not moved is left in it.
     let _ = std::fs::remove_dir_all(&stage);
     done
 }
@@ -154,9 +149,7 @@ fn only_files(dir: &File) -> Result<(), String> {
 
 #[derive(Clone, Copy, PartialEq)]
 enum Step {
-
     Look,
-
     Move,
 }
 
@@ -165,7 +158,7 @@ fn walk(from: &File, to: &File, step: Step, at: &Path, in_the_way: &mut Vec<Stri
         let (thing, meta) = open_in(from, &name, None).map_err(|e| e.to_string())?;
         match open_in(to, &name, None) {
             Ok((there, m)) if m.is_dir() && meta.is_dir() => {
-
+                // is opened up first: it is the stage's own copy.
                 let _ = std::fs::set_permissions(through(&thing), std::fs::Permissions::from_mode(meta.permissions().mode() & 0o7777 | 0o700));
                 walk(&thing, &there, step, &at.join(&name), in_the_way)?;
                 continue;
@@ -188,7 +181,8 @@ fn walk(from: &File, to: &File, step: Step, at: &Path, in_the_way: &mut Vec<Stri
 fn moved(from: &File, to: &File, name: &OsStr) -> std::io::Result<()> {
     let name = std::ffi::CString::new(name.as_bytes()).map_err(|_| std::io::Error::new(std::io::ErrorKind::InvalidInput, "a name cannot hold a nought"))?;
     // SAFETY: both folders are kept open by `from` and `to` until the call
-
+    // returns, and the name is a string that ends in a nought and lives as
+    // long. A name with no stroke in it is looked up in those very folders.
     if unsafe { libc::renameat(from.as_raw_fd(), name.as_ptr(), to.as_raw_fd(), name.as_ptr()) } == 0 {
         Ok(())
     } else {
@@ -234,13 +228,12 @@ mod tests {
         std::os::unix::fs::symlink(top.join("elsewhere"), home.join(".appimage")).unwrap();
         let e = put_back(&pack, "--gzip", &listing, &wanted, &home, Holds::FilesAndFolders).unwrap_err();
         let (words, behind) = super::super::refusal::apart(&e);
-        assert_eq!(words, "Nothing was put back, because something on this computer is already where part of the backup needs to go.");
+        assert_eq!(words, "Nothing was restored, because something on the computer is already where part of the backup needs to go.");
         let mut both = vec![home.join(".config/trindle").display().to_string(), home.join(".appimage").display().to_string()];
         both.sort();
         let mut behind = behind;
         behind.sort();
         assert_eq!(behind, both);
-
         assert_eq!(std::fs::read_to_string(home.join(".config/trindle")).unwrap(), "mine");
         assert!(std::fs::symlink_metadata(home.join(".appimage")).unwrap().file_type().is_symlink());
         assert!(!top.join("elsewhere").exists());
@@ -270,7 +263,6 @@ mod tests {
         name: &'static str,
         under: &'static str,
         links_kept: bool,
-
         clears: bool,
         pack: fn(&Path, &Path, &Path) -> PathBuf,
         open: fn(&Path, &Path, &Path) -> Result<(), String>,
@@ -367,7 +359,6 @@ mod tests {
     }
 
     fn a_link_left_in_the_folder(n: usize, door: &Door, under: &str) {
-
         let t = Try::new(n, "left");
         std::fs::create_dir_all(t.into.join(under)).unwrap();
         std::os::unix::fs::symlink(&t.victim, t.into.join(under).join("link")).unwrap();
@@ -378,7 +369,6 @@ mod tests {
     }
 
     fn the_folder_itself_is_a_link(n: usize, door: &Door, under: &str) {
-
         let t = Try::new(n, "top");
         if let Some(up) = t.into.join(under).parent() {
             std::fs::create_dir_all(up).unwrap();
@@ -390,7 +380,6 @@ mod tests {
     }
 
     fn the_backup_brings_a_link_then_a_file(n: usize, door: &Door, under: &str) {
-
         let t = Try::new(n, "brought");
         std::os::unix::fs::symlink(&t.victim, t.packed(under).join("link")).unwrap();
         let first = t.top.join("packed-two").join(under).join("link");
@@ -405,7 +394,6 @@ mod tests {
     }
 
     fn the_backup_brings_a_link_alone(n: usize, door: &Door, under: &str) {
-
         let t = Try::new(n, "link");
         std::os::unix::fs::symlink(&t.victim, t.packed(under).join("link")).unwrap();
         std::fs::write(t.packed(under).join("kept"), "x").unwrap();
@@ -424,7 +412,6 @@ mod tests {
     }
 
     fn a_plain_backup_goes_back(n: usize, door: &Door, under: &str) {
-
         let t = Try::new(n, "plain");
         std::fs::create_dir_all(t.into.join(under).join("sub")).unwrap();
         std::fs::write(t.into.join(under).join("sub/old"), "old").unwrap();
@@ -435,7 +422,6 @@ mod tests {
         assert_eq!(t.restore(door, &[format!("{under}/sub/both"), format!("{under}/top")]), Ok(()), "{}", door.name);
         let read = |name: &str| std::fs::read_to_string(t.into.join(under).join(name)).ok();
         assert_eq!((read("sub/both").as_deref(), read("top").as_deref()), (Some("new"), Some("new")), "{}", door.name);
-
         if !door.clears {
             assert_eq!(read("sub/old").as_deref(), Some("old"), "{}", door.name);
         }
@@ -477,7 +463,6 @@ mod tests {
                     std::fs::write(t.packed(under).join(name), "new").unwrap();
                 }
                 let mut members: Vec<String> = beside.iter().map(|name| format!("{under}/{name}")).collect();
-
                 members.insert(beside.len() / 2, format!("{under}/{amid}"));
                 members
             };
@@ -536,23 +521,19 @@ mod tests {
         let door = &DOORS[1];
         let t = Try::new(1, "unread");
         std::fs::write(t.packed(door.under).join("settings.conf"), noise(96 << 10)).unwrap();
-
         assert_eq!(t.restore(door, &[format!("{}/settings.conf", door.under)]), Ok(()));
         let back = t.into.join(door.under).join("settings.conf");
         assert!(back.is_file());
         std::fs::remove_file(&back).unwrap();
-
         std::fs::create_dir_all(t.top.join("none/apps")).unwrap();
         run(&t.tar, &["-cf", "../none.fmpack", "apps"], &t.top.join("none"));
         assert_eq!(home_door(&t.top.join("none.fmpack"), &t.top.join("work"), &t.into), Ok(()));
-
         let whole = std::fs::read(t.top.join("part.fmpack")).unwrap();
         assert!(whole.len() > 96 << 10);
         std::fs::write(t.top.join("cut.fmpack"), &whole[..whole.len() / 2]).unwrap();
         let _ = std::fs::remove_dir_all(t.top.join("work/trindle"));
         assert!(home_door(&t.top.join("cut.fmpack"), &t.top.join("work"), &t.into).is_err(), "a backup cut short was said to be put back");
         assert!(!back.exists());
-
         std::fs::write(t.top.join("none-at-all.fmpack"), b"not a backup\n".repeat(400)).unwrap();
         let _ = std::fs::remove_dir_all(t.top.join("work/trindle"));
         assert!(home_door(&t.top.join("none-at-all.fmpack"), &t.top.join("work"), &t.into).is_err(), "a file that is no backup was said to be put back");
@@ -609,7 +590,6 @@ mod tests {
         }
         assert!(seen > 20, "Apps' code was not found");
         assert!(NOT_A_BACKUP.iter().all(|(f, n, why)| *n > 0 && !why.is_empty() && files.iter().any(|(name, _)| name == f)), "each one listed is there, and says how many and why");
-
         for word in ["-xf", "-xpf", "-xzf", "-x", "-xJf", "-xvf", "-zxf", "--extract", "--get", "--extract=x"] {
             assert!(unpacks(word), "{word}");
         }

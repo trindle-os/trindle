@@ -77,7 +77,6 @@ fn only_tests(all: &[(PathBuf, String)]) -> Vec<PathBuf> {
     let mut only = Vec::new();
     for (path, text) in all {
         let dir = path.parent().unwrap();
-
         let stem = path.file_stem().unwrap().to_string_lossy();
         let home = if stem == "mod" || stem == "main" || stem == "lib" { dir.to_path_buf() } else { dir.join(&*stem) };
         let mut cfg = false;
@@ -105,7 +104,6 @@ fn each_quiet_way_out_is_seen_and_the_loud_way_is_not() {
     assert_eq!(seen(line(&["let out = Command::new(\"nft\").", "output", "().ok", "()?;"])), ["one"]);
     assert_eq!(seen(line(&["let Ok(out) = Command::new(\"nft\").", "output", "() else { return };"])), ["one"]);
     assert_eq!(seen(line(&["eprintln!(\"", "skipped", ": nft cannot be used here\");"])), ["one"]);
-
     assert!(seen("crate::common::needs::programs(&[\"unshare\", \"nft\"]);".into()).is_empty());
     assert!(seen(line(&["let x = needs_", "ffmpeg", "();"])).is_empty());
     assert!(seen(line(&["// ", "bwrap", "() is asked for elsewhere"])).is_empty());

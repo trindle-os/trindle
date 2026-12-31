@@ -12,9 +12,7 @@ const SERVICE: &str = "wireplumber.service";
 const NOTE: &str = "trindle-bluetooth-sound-note";
 
 pub trait Services {
-
     fn running(&self) -> bool;
-
     fn restart(&self) -> Result<(), String>;
 }
 
@@ -39,7 +37,6 @@ impl Services for UserSystemd {
 
 #[derive(Debug, PartialEq)]
 pub enum Outcome {
-
     NotRunning,
     Restarted,
     Failed(String),
@@ -62,11 +59,9 @@ pub struct Watch {
 }
 
 impl Watch {
-
     pub fn powered(&mut self, adapter: &str, on: bool, now: Instant) -> bool {
         let before = self.on.insert(adapter.to_string(), on);
         if !on {
-
             if !self.on.values().any(|v| *v) {
                 self.due = None;
             }
@@ -152,7 +147,7 @@ mod tests {
     }
 
     fn play(stream: &[(u64, &str, bool)], end: u64, services: &Made) -> Vec<Outcome> {
-        let start = Instant::now();
+        let start = crate::common::test_clock::origin();
         let at = |s: u64| start + Duration::from_secs(s);
         let mut watch = Watch::default();
         let mut outcomes = Vec::new();
@@ -214,7 +209,7 @@ mod tests {
     #[test]
     fn a_repeat_of_on_is_not_a_power_up() {
         let mut w = Watch::default();
-        let now = Instant::now();
+        let now = crate::common::test_clock::origin();
         assert!(w.powered("hci0", true, now));
         assert!(!w.powered("hci0", true, now));
     }

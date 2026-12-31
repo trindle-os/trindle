@@ -7,10 +7,6 @@ settings-datetime-title = 日期和时间
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = 时区 时钟 日期 时间 time zone clock date
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = 更改时区或自动时间需要管理员密码。
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = 当前时间
 
@@ -66,13 +62,13 @@ settings-datetime-not-real = 这不是一个有效的日期。
 settings-datetime-it-is = 现在是 { $date } { $time }。
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = 时间服务没有响应，因此无法在这里更改时钟。
+settings-datetime-service-down = 时间服务没有响应。无法在“设置”中更改时间。
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = 现在是 { $date } { $time }。时钟会自动校准。
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = 现在是 { $date } { $time }。电脑连接到互联网后，时钟会自动校准。
+settings-datetime-it-is-checks = 现在是 { $date } { $time }。电脑联网后，时钟会自动校准。
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = 现在是 { $date } { $time }。时钟为手动设置。
@@ -85,9 +81,6 @@ settings-datetime-city-region-offset = { $city }，{ $region }，{ $offset }
 
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = 现在是 { $date } { $time }，{ $zone }。
-
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = 圆环中间的时钟可以用 24 或 12 小时制显示，可带秒或不带秒。只有圆环的时钟遵循此设置；程序中的日期和时间遵循“地区和语言”中选择的格式。
 
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = 时钟
@@ -108,21 +101,16 @@ settings-datetime-time-zone = 时区
 settings-datetime-set-date-time = 设置日期和时间
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = 手动设置时间
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = 设为自动后，只要电脑联网，时钟就会与互联网上的时间服务器核对并自动校准。关闭后，日期和时间需要手动输入。时区还会告诉夜间模式太阳何时落山。两者都需要管理员密码。圆环中间的时钟可以用 24 或 12 小时制显示，可带秒或不带秒。只有圆环的时钟遵循此设置；程序中的日期和时间遵循“地区和语言”中选择的格式。
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = 设为自动后，只要电脑联网，时钟就会与互联网上的时间服务器核对并自动校准。关闭后，日期和时间需要手动输入。时区还会告诉夜间模式太阳何时落山。两者都需要管理员密码。通过互联网校准时间需要 systemd-timesyncd：sudo apt install systemd-timesyncd。圆环中间的时钟可以用 24 或 12 小时制显示，可带秒或不带秒。只有圆环的时钟遵循此设置；程序中的日期和时间遵循“地区和语言”中选择的格式。
+settings-datetime-by-hand = 手动设置
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  （{ $what }）
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = 显示为
+settings-datetime-show-as = 时钟格式
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = 圆环的时钟
+settings-datetime-rings-clock = 圆环时钟
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = 任务栏时钟

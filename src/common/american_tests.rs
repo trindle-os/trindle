@@ -1,8 +1,4 @@
-//! American English (share/lang/en-US/) holds only the lines that differ from
-//! the British English in share/lang/en/. The tests keep the two honest: any
-//! English line with a British form must have an American one, and no
-//! American line may keep a British form. `write_american_files` (ignored)
-//! makes the files from the English; run it after changing English words.
+//! American English (share/lang/en-US/) holds only the lines that differ from the British English in share/lang/en/.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -12,7 +8,7 @@ const STEMS: &[(&str, &str)] = &[
     ("labour", "labor"), ("flavour", "flavor"), ("humour", "humor"), ("rumour", "rumor"), ("harbour", "harbor"),
     ("odour", "odor"), ("vapour", "vapor"), ("savour", "savor"), ("armour", "armor"), ("endeavour", "endeavor"),
     ("licence", "license"), ("defence", "defense"), ("offence", "offense"), ("pretence", "pretense"),
-    ("centre", "center"), ("metre", "meter"), ("litre", "liter"), ("fibre", "fiber"), ("theatre", "theater"), ("calibre", "caliber"),
+    ("centred", "centered"), ("centring", "centering"), ("centre", "center"), ("metre", "meter"), ("litre", "liter"), ("fibre", "fiber"), ("theatre", "theater"), ("calibre", "caliber"),
     ("catalogue", "catalog"), ("dialogue", "dialog"), ("analogue", "analog"), ("monologue", "monolog"),
     ("grey", "gray"), ("cancell", "cancel"), ("travell", "travel"), ("labell", "label"), ("modell", "model"),
     ("signall", "signal"), ("fuell", "fuel"), ("enrol", "enroll"), ("fulfil", "fulfill"), ("instalment", "installment"),
@@ -31,7 +27,7 @@ const ENDINGS: &[&str] = &["", "s", "es", "ed", "ing", "ings", "ful", "fully", "
 
 const PHRASES: &[(&str, &str)] = &[
     ("a tick", "a check mark"), ("ticks", "check marks"), ("tick boxes", "check boxes"), ("tick box", "check box"),
-    ("petrol pump", "gas pump"), ("full stop", "period"), ("post code", "ZIP code"),
+    ("petrol pump", "gas pump"), ("move to the bin", "move to Trash"), ("full stop", "period"), ("post code", "ZIP code"),
 ];
 
 const KEEP_ISE: &[&str] = &[
@@ -135,7 +131,8 @@ fn american(line: &str) -> String {
         if word.contains(['_', '$', '-', '/']) || word.starts_with(|c: char| c.is_ascii_digit()) {
             continue;
         }
-        if let Some(new) = american_word(&word.to_lowercase()) {
+        let new = if word == "Bin" { Some("trash".to_string()) } else { american_word(&word.to_lowercase()) };
+        if let Some(new) = new {
             out.push_str(&text[last..a]);
             out.push_str(&like(word, &new));
             last = b;
@@ -226,6 +223,8 @@ fn the_conversion_makes_the_usual_changes_and_leaves_names_and_placeholders_alon
     assert_eq!(american("    .colour = Greyed catalogues"), "    .colour = Grayed catalogs");
     assert_eq!(american("k = /usr/bin and tick boxes"), "k = /usr/bin and check boxes");
     assert_eq!(american("k = COLOUR"), "k = COLOR");
+    assert_eq!(american("k = Not centred; centring it."), "k = Not centered; centering it.");
+    assert_eq!(american("k = Move to the Bin. It is in the Bin; use the bin button."), "k = Move to Trash. It is in the Trash; use the trash can button.");
 }
 
 #[test]
@@ -287,4 +286,54 @@ fn american_english_is_chosen_for_a_us_computer_and_falls_back_to_english() {
     let first = lines[0].split_once(" = ").map(|(_, v)| v.to_string()).unwrap_or_default();
     assert!(bundle.get(&key).is_some(), "{key} {first}");
     assert!(bundle.get("settings-region-looking").is_some(), "lines that do not differ come from English");
+}
+
+fn oxford_word(lower: &str) -> Option<String> {
+    if KEEP_ISE.contains(&lower) {
+        return None;
+    }
+    [("isations", "izations"), ("isation", "ization"), ("ised", "ized"), ("ises", "izes"), ("ising", "izing"), ("ise", "ize")]
+        .into_iter()
+        .find_map(|(end, new)| lower.strip_suffix(end).filter(|stem| stem.len() >= 3).map(|stem| format!("{stem}{new}")))
+}
+
+fn oxford(line: &str) -> String {
+    let from = prose_start(line);
+    let mut out = line[..from].to_string();
+    let text = &line[from..];
+    let mut last = 0;
+    for (a, b) in words(text) {
+        let word = &text[a..b];
+        if word.contains(['_', '$', '-', '/']) {
+            continue;
+        }
+        if let Some(new) = oxford_word(&word.to_lowercase()) {
+            out.push_str(&text[last..a]);
+            out.push_str(&like(word, &new));
+            last = b;
+        }
+    }
+    out.push_str(&text[last..]);
+    out
+}
+
+fn no_serial_comma(line: &str) -> String {
+    line.replace(", and ", " and ").replace(", or ", " or ")
+}
+
+#[test]
+fn oxford_english_differs_from_english_only_by_ize_spellings() {
+    assert_eq!(oxford("k = Minimise it; we recognised it. Raise the sunrise."), "k = Minimize it; we recognized it. Raise the sunrise.");
+    assert_eq!(no_serial_comma("k = red, green, and blue, or none"), "k = red, green and blue or none");
+    let english = messages("en");
+    let mut off = Vec::new();
+    for (key, lines) in messages("en-GB-oxendict") {
+        let ours: Vec<String> = lines.iter().map(|l| no_serial_comma(l)).collect();
+        match english.get(&key) {
+            None => off.push(format!("{key}: not in English")),
+            Some(en) if en.iter().map(|l| no_serial_comma(&oxford(l))).collect::<Vec<_>>() != ours => off.push(format!("{key}: {}", lines[0].trim())),
+            Some(_) => {}
+        }
+    }
+    assert!(off.is_empty(), "Oxford lines that are not English with -ize:\n{}", off.join("\n"));
 }

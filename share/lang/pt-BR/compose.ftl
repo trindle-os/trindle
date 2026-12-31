@@ -12,6 +12,9 @@ compose-capture-unknown-program = Um programa
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = O anel parou. Pressione Super para iniciá-lo de novo.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = A barra parou. Pressione Super para iniciá-la de novo.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = A captura de tela parou e foi fechada.
@@ -40,3 +43,9 @@ compose-flow-wrong-pin =
         [one] PIN errado. Resta 1 tentativa.
        *[other] PIN errado. Restam { $left } tentativas.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Touchpad ligado
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Touchpad desligado

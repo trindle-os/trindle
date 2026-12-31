@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use tiny_skia::{LineCap, PathBuilder, PixmapMut, Stroke, Transform};
 
-use crate::common::audio::{self as devices, Devices, Kind};
+use crate::common::audio::{self as devices, Choice, Devices, Kind, Offer};
 use crate::common::run::{capture, have};
 use crate::settings::ui::{dropdown, group, headline, line, missing, no_more, on, own_or_why, page, ran, Kit, Msg, Page, Raw};
 use crate::toolkit::colour::Colour;
@@ -21,7 +21,15 @@ use crate::toolkit::t;
 const PICK: &str = "audio-device";
 const TEST: &str = "audio-test";
 const ASKED: &str = "audio-pipewire";
+const HDMI: &str = "audio-hdmi";
+/// How many times the page looks again for the output a card was set to give.
+const LOOKS_FOR_NEW_OUTPUT: u32 = 6;
+/// How long it waits between those looks.
+const NEW_OUTPUT_WAIT: Duration = Duration::from_millis(400);
+/// When the outputs are read again after a screen is plugged in or out.
+const SCREEN_SOUND_LOOKS: [Duration; 2] = [Duration::from_millis(1500), Duration::from_millis(4000)];
 
+/// A short two-note chime, written once to the scratch folder.
 fn test_sound() -> std::io::Result<PathBuf> {
     sound_in(&crate::common::files::scratch())
 }
@@ -48,7 +56,7 @@ fn sound_in(dir: &std::path::Path) -> std::io::Result<PathBuf> {
         frames.extend_from_slice(&s.to_le_bytes());
         frames.extend_from_slice(&s.to_le_bytes());
     }
-
+    // 16-bit stereo WAV header.
     let mut wav = Vec::with_capacity(44 + frames.len());
     wav.extend_from_slice(b"RIFF");
     wav.extend_from_slice(&(36 + frames.len() as u32).to_le_bytes());
@@ -68,13 +76,14 @@ fn sound_in(dir: &std::path::Path) -> std::io::Result<PathBuf> {
     Ok(path)
 }
 
+/// Live mic level from pw-record: peak of each 50 ms chunk. Nothing is stored.
 struct Meter {
     child: Child,
     level: Arc<AtomicU32>,
 }
 
 impl Meter {
-
+    // 50 ms at 16 kHz, 16-bit mono.
     const CHUNK: usize = 1600;
 
     fn start(target: i64) -> Option<Meter> {
@@ -93,7 +102,7 @@ impl Meter {
             let mut now = 0.0f64;
             while out.read_exact(&mut chunk).is_ok() {
                 let peak = chunk.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]).unsigned_abs()).max().unwrap_or(0) as f64 / 32768.0;
-
+                // sqrt so quiet speech registers without loud speech pinning the bar.
                 let target = peak.sqrt();
                 now = if target > now { target } else { now * 0.8 + target * 0.2 };
                 shared.store((now as f32).to_bits(), Ordering::Relaxed);
@@ -112,6 +121,8 @@ impl Meter {
     }
 }
 
+/// What the Mute line says: for the microphones, that the ring's
+/// microphone button has them all off, as unmuting here then does nothing.
 fn mute_note(output: bool) -> &'static str {
     if !output && crate::common::in_use::microphone_off() {
         crate::common::in_use::microphone_off_note()
@@ -120,6 +131,7 @@ fn mute_note(output: bool) -> &'static str {
     }
 }
 
+/// A device's name with what it is beside it, so "Sony WH-1000XM4 (Bluetooth)".
 fn with_kind(label: &str, kind: Kind) -> String {
     let word = match kind {
         Kind::Bluetooth => t!("settings-audio-kind-bluetooth"),
@@ -135,41 +147,65 @@ fn with_kind(label: &str, kind: Kind) -> String {
     t!("settings-audio-with-kind", name = label, kind = word).to_string()
 }
 
+/// One card: the speakers or the microphones.
 #[derive(Default)]
 struct Section {
     title: &'static str,
     target: &'static str,
-
+    /// Every device, as (id, label).
     nodes: Vec<(i64, String)>,
-
+    /// The one in use, when there is one.
     current: Option<i64>,
-
+    /// Its name, for the sentence at the top.
     device: String,
     pct: f32,
     muted: bool,
-
+    /// Once wpctl has said the volume, changes are sent to it.
     ready: bool,
-
+    /// Whether the ring and the sentence show the level yet.
     told: bool,
-
+    /// A drag sends many values; only the last one matters.
     round: u32,
-
+    /// The volume and the mute last known to be in effect: what the slider
+    /// and the switch go back to when a change is refused.
     real: (f32, bool),
-
+    /// What the one in use is.
     kind: Kind,
-
+    /// The speakers to offer in place of a Bluetooth output in use.
     speakers: Option<(i64, String)>,
-
+    /// Connected Bluetooth devices with no sound output, in words.
     silent: String,
+    /// Outputs a sound card can give once set to another use.
+    offers: Vec<Offer>,
+    /// Where the HDMI switch sends sound, on and off; None for both when
+    /// there is no HDMI at all, and the switch is not shown.
+    hdmi: Option<(Option<Choice>, Option<Choice>)>,
+    /// The name of the HDMI output, under the switch.
+    screen: String,
 }
 
 impl Section {
+    /// What the Output card offers beside the list of outputs there now:
+    /// the speakers in place of Bluetooth, outputs a card can give, and the
+    /// HDMI switch with the screen's name.
+    fn offered(&mut self, found: &Devices) {
+        self.speakers = found.speakers().filter(|_| self.kind == Kind::Bluetooth).map(|n| (n.id, with_kind(&n.label, n.kind)));
+        self.silent = crate::common::words_list::names(&found.bluetooth_silent);
+        self.offers = found.offers.clone();
+        self.hdmi = found.has_hdmi().then(|| (found.switch_to(true), found.switch_to(false)));
+        self.screen = found.outputs.iter().find(|n| n.kind == Kind::Hdmi).map(|n| n.label.clone())
+            .or_else(|| found.offers.iter().find(|o| o.kind == Kind::Hdmi).map(|o| o.label.clone()))
+            .unwrap_or_default();
+    }
 
+    /// A change was refused: the slider and the switch show what is really
+    /// in effect again.
     fn put_back(&mut self) {
         (self.pct, self.muted) = self.real;
     }
 }
 
+/// The key of a card's volume line, and of its mute line.
 fn volume_key(at: usize) -> String {
     format!("audio-volume-{at}")
 }
@@ -199,13 +235,19 @@ pub struct Audio {
     state: State,
     sections: Vec<Section>,
     meter: Option<Meter>,
-
+    /// Bumped on each load, so answers to an older one are let go.
     loads: u32,
+    /// A card was set to give this output (its card and kind): once it is
+    /// there it is chosen, with this many more looks before giving up, and
+    /// the line that asked says how it went.
+    wanted: Option<(Offer, u32, String)>,
+    /// Bumped on each choice, so a card's answer to an older one awaits nothing.
+    choices: u32,
 }
 
 impl Default for Audio {
     fn default() -> Self {
-        Audio { state: State::Waiting, sections: Vec::new(), meter: None, loads: 0 }
+        Audio { state: State::Waiting, sections: Vec::new(), meter: None, loads: 0, wanted: None, choices: 0 }
     }
 }
 
@@ -238,16 +280,20 @@ impl Audio {
         let found = match found {
             Ok(found) => found,
             Err(err) => {
+                // An output still awaited is let go, never chosen by a much later look.
+                if let Some((_, _, key)) = self.wanted.take() {
+                    kit.say(&key, t!("settings-audio-not-chosen"), false, false);
+                }
                 kit.say(ASKED, &own_or_why(&err, &[t!("common-audio-no-answer")], t!("settings-audio-not-read")), false, false);
                 self.state = State::Failed;
                 return;
             }
         };
-        self.state = State::Found { no_output: found.current_output().is_none() };
+        self.choose_wanted(kit, &found);
+        self.state = State::Found { no_output: found.current_output().is_none() && found.offers.is_empty() };
         self.section(kit, "Output", &found.outputs, found.current_output(), "@DEFAULT_AUDIO_SINK@");
         if let Some(out) = self.sections.last_mut() {
-            out.speakers = found.speakers().filter(|_| out.kind == Kind::Bluetooth).map(|n| (n.id, with_kind(&n.label, n.kind)));
-            out.silent = found.bluetooth_silent.join(", ");
+            out.offered(&found);
         }
         self.section(kit, "Input", &found.inputs, found.current_input(), "@DEFAULT_AUDIO_SOURCE@");
     }
@@ -267,13 +313,16 @@ impl Audio {
             ..Section::default()
         });
         let Some(current) = current else { return };
-
+        // Only while the page is open: a late answer must not start it.
         if title == "Input" && kit.current == "audio" {
             self.meter = Meter::start(current.id);
         }
         self.read_level(kit, at, target);
     }
 
+    /// Asks what a card's volume really is and whether it is muted: as the
+    /// card opens, and again when a change was refused, so the slider and
+    /// the switch go back to what is in effect.
     fn read_level(&mut self, kit: &mut Kit, at: usize, target: &'static str) {
         let loads = self.loads;
         let done = kit.then::<Audio, (bool, String)>(move |me, _, (ok, out)| {
@@ -296,13 +345,81 @@ impl Audio {
         capture(&["wpctl", "get-volume", target], None, move |ok, out, _| done((ok, out)));
     }
 
+    /// The device list's choice: an output there now, then those a card can give.
     fn pick(&mut self, kit: &mut Kit, at: usize, choice: usize) {
-        let Some(id) = self.sections.get(at).and_then(|s| s.nodes.get(choice)).map(|n| n.0) else { return };
-        let key = format!("{PICK}-{at}");
-        devices::set_default(id, kit.then::<Audio, Option<String>>(move |_, k, failed| {
-            k.settle(&key, failed.map_or(Ok(()), |e| Err(Raw(e))), t!("settings-audio-not-chosen"));
-            k.after::<Audio>(Duration::from_millis(250), |me, k| me.load(k));
-        }));
+        let Some(s) = self.sections.get(at) else { return };
+        let picked = match s.nodes.get(choice) {
+            Some(n) => Choice::Sink(n.0),
+            None => match s.offers.get(choice - s.nodes.len()) {
+                Some(o) => Choice::Card(o.clone()),
+                None => return,
+            },
+        };
+        self.choose(kit, format!("{PICK}-{at}"), picked);
+    }
+
+    /// The HDMI switch: sound to the screen's HDMI, or back to the speakers.
+    fn hdmi(&mut self, kit: &mut Kit, at: usize, on: bool) {
+        self.wanted = None;
+        self.choices += 1;
+        let Some((to, back)) = self.sections.get(at).and_then(|s| s.hdmi.clone()) else { return };
+        match if on { to } else { back } {
+            Some(choice) => self.choose(kit, HDMI.to_string(), choice),
+            None => {
+                kit.say(HDMI, t!("settings-audio-not-chosen"), false, false);
+            }
+        }
+    }
+
+    /// Plays sound through `choice`; a card is set to its new use first, and
+    /// the output it then gives is chosen once PipeWire has made it.
+    fn choose(&mut self, kit: &mut Kit, key: String, choice: Choice) {
+        // A newer choice: an output still awaited is no longer wanted.
+        self.wanted = None;
+        self.choices += 1;
+        let this = self.choices;
+        let card = match choice {
+            Choice::Sink(id) => {
+                devices::set_default(id, kit.then::<Audio, Option<String>>(move |_, k, failed| {
+                    k.settle(&key, failed.map_or(Ok(()), |e| Err(Raw(e))), t!("settings-audio-not-chosen"));
+                    k.after::<Audio>(Duration::from_millis(250), |me, k| me.load(k));
+                }));
+                return;
+            }
+            Choice::Card(o) => o,
+        };
+        let (device, profile) = (card.device, card.profile);
+        devices::set_profile(device, profile, kit.then::<Audio, Option<String>>(move |me, k, failed| me.card_set(k, this, card, key, failed)));
+    }
+
+    /// The card's answer to choice number `this`: its new output is awaited,
+    /// unless it refused or something else has been chosen since, which wins.
+    fn card_set(&mut self, kit: &mut Kit, this: u32, card: Offer, key: String, failed: Option<String>) {
+        if let Some(e) = failed {
+            kit.settle(&key, Err::<(), _>(Raw(e)), t!("settings-audio-not-chosen"));
+            return;
+        }
+        if self.choices != this {
+            return;
+        }
+        self.wanted = Some((card, LOOKS_FOR_NEW_OUTPUT, key));
+        kit.after::<Audio>(NEW_OUTPUT_WAIT, |me, k| me.load(k));
+    }
+
+    /// While a card's new output is awaited: chooses it once there, or looks
+    /// again a little later, and says so when it never comes.
+    fn choose_wanted(&mut self, kit: &mut Kit, found: &Devices) {
+        let Some((card, left, key)) = self.wanted.take() else { return };
+        if let Some(n) = found.made(&card) {
+            self.choose(kit, key, Choice::Sink(n.id));
+            return;
+        }
+        if left == 0 {
+            kit.say(&key, t!("settings-audio-not-chosen"), false, false);
+            return;
+        }
+        self.wanted = Some((card, left - 1, key));
+        kit.after::<Audio>(NEW_OUTPUT_WAIT, |me, k| me.load(k));
     }
 
     fn volume(&mut self, kit: &mut Kit, at: usize, value: f32) {
@@ -336,6 +453,9 @@ impl Audio {
         }
     }
 
+    /// What to hand a change to the volume or the mute: a refusal is said
+    /// in red under its line, and the card is read again so the slider and
+    /// the switch show what is really in effect.
     fn changed(&self, kit: &Kit, at: usize, key: &str, could_not: &'static str,
                took: impl FnOnce(&mut Section) + 'static) -> impl FnOnce(Result<(), Raw>) + 'static {
         let loads = self.loads;
@@ -357,6 +477,7 @@ impl Audio {
         capture(&["pw-play", "--media-role", crate::common::sounds::ROLE, "--target", &device.to_string(), &sound.to_string_lossy()], None, move |ok, _, e| done(ran(ok, &e)));
     }
 
+    /// The sentence at the top, as things now stand.
     fn said(&self) -> String {
         match self.state {
             State::Missing => return t!("settings-audio-top-missing").into(),
@@ -384,20 +505,28 @@ impl Audio {
             (t!("settings-audio-in-title"), "audio-input-microphone-symbolic")
         };
         let card = group(name).icon(if output && s.kind != Kind::Other { s.kind.icon() } else { icon });
+        let key = format!("{PICK}-{at}");
+        let mut labels: Vec<String> = s.nodes.iter().map(|n| n.1.clone()).collect();
+        labels.extend(s.offers.iter().map(|o| with_kind(&o.label, o.kind)));
+        let device_row = |chosen: Option<usize>| line(t!("settings-audio-device")).key(key.clone())
+            .control(dropdown(&key, labels.clone(), chosen, if output { t!("settings-audio-out-device-name") } else { t!("settings-audio-in-device-name") }, move |i| {
+                on::<Audio>(move |me, k| me.pick(k, at, i))
+            })).node(kit);
+        let hdmi_row = || s.hdmi.as_ref().map(|_| line(t!("settings-audio-hdmi")).sub(&s.screen).icon(Kind::Hdmi.icon()).key(HDMI)
+            .control(switch(s.kind == Kind::Hdmi && s.current.is_some(), t!("settings-audio-hdmi-name"), move |b| on::<Audio>(move |me, k| me.hdmi(k, at, b))))
+            .node(kit));
+        if s.current.is_none() && !s.offers.is_empty() {
+            return card.rows([Some(device_row(None)), hdmi_row()].into_iter().flatten().collect()).node(kit);
+        }
         let Some(current) = s.current else {
             return card.rows(vec![line(if output { t!("settings-audio-out-none") } else { t!("settings-audio-in-none") })
                 .sub(if output { t!("settings-audio-out-plug") } else { t!("settings-audio-in-plug") })
                 .node(kit)]).node(kit);
         };
-        let labels: Vec<String> = s.nodes.iter().map(|n| n.1.clone()).collect();
         let chosen = s.nodes.iter().position(|n| n.0 == current);
-        let key = format!("{PICK}-{at}");
         let mut rows = vec![
-            line(t!("settings-audio-device")).key(key.clone())
-                .control(dropdown(&key, labels, chosen, if output { t!("settings-audio-out-device-name") } else { t!("settings-audio-in-device-name") }, move |i| {
-                    on::<Audio>(move |me, k| me.pick(k, at, i))
-                })).node(kit),
-            line(t!("settings-audio-volume")).sub(format!("{}%", s.pct.round())).key(volume_key(at)).control(slider(s.pct, 0.0, 100.0, 1.0, if output { t!("settings-audio-out-volume-name") } else { t!("settings-audio-in-volume-name") }, move |v| {
+            device_row(chosen),
+            line(t!("settings-audio-volume")).sub(crate::common::words_list::percent(s.pct.round() as i64)).key(volume_key(at)).control(slider(s.pct, 0.0, 100.0, 1.0, if output { t!("settings-audio-out-volume-name") } else { t!("settings-audio-in-volume-name") }, move |v| {
                 on::<Audio>(move |me, k| me.volume(k, at, v))
             }).width(Length::Fixed(220.0))).node(kit),
             line(t!("settings-audio-mute")).sub(mute_note(output)).key(mute_key(at))
@@ -405,6 +534,9 @@ impl Audio {
                 .node(kit),
         ];
         if output {
+            if let Some(row) = hdmi_row() {
+                rows.insert(1, row);
+            }
             if let Some((id, label)) = s.speakers.clone() {
                 rows.insert(0, line(t!("settings-audio-bt-now")).icon(Kind::Bluetooth.icon())
                     .control(button(Kind::Speakers.icon(), t!("settings-audio-use-speakers", device = &label))
@@ -419,21 +551,20 @@ impl Audio {
                     .icon(Kind::Bluetooth.icon()).node(kit));
             }
             rows.push(line(t!("settings-audio-test")).key(TEST)
-                .control(button("media-playback-start-symbolic", t!("settings-audio-test-button"))
+                .control(button(crate::common::icons::TEST_SOUND_ICON, t!("settings-audio-test-button"))
                     .on_press(on::<Audio>(move |me, k| me.play(k, current))))
                 .node(kit));
-            card.about(t!("settings-audio-out-about"))
-                .rows(rows).node(kit)
+            card.rows(rows).node(kit)
         } else {
             let level = self.meter.as_ref().map(Meter::level).unwrap_or(0.0);
             rows.push(line(t!("settings-audio-level"))
                 .control(level_bar(level)).node(kit));
-            card.about(t!("settings-audio-in-about"))
-                .rows(rows).node(kit)
+            card.rows(rows).node(kit)
         }
     }
 }
 
+/// The microphone's level as a bar, 0 to 1.
 fn level_bar<M>(level: f32) -> Node<M> {
     drawing((260.0, 10.0), "", move |canvas, pen| {
         let (w, h) = (canvas.width() as f32, canvas.height() as f32);
@@ -467,12 +598,21 @@ impl Page for Audio {
     fn keywords(&self) -> &'static str {
         t!("settings-audio-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-audio-help")
-    }
 
     fn shown(&mut self, kit: &mut Kit) {
         self.load(kit);
+    }
+
+    /// A screen's sound reaches PipeWire a moment after the screen itself, so it is looked for again.
+    fn screens_changed(&mut self, kit: &mut Kit) {
+        self.load(kit);
+        for wait in SCREEN_SOUND_LOOKS {
+            kit.after::<Audio>(wait, |me, k| {
+                if k.current == me.id() {
+                    me.load(k);
+                }
+            });
+        }
     }
 
     fn hidden(&mut self, _kit: &mut Kit) {
@@ -480,6 +620,7 @@ impl Page for Audio {
         self.stop_meter();
     }
 
+    /// The mic bar follows the voice while the meter runs.
     fn moving(&self) -> bool {
         self.meter.is_some()
     }
@@ -494,7 +635,8 @@ impl Page for Audio {
                     .sub(t!("settings-audio-failed-about")).key(ASKED).node(kit)])
                 .node(kit)),
             State::Waiting => {}
-
+            // The speakers first, as their volume is changed most; then
+            // the microphone.
             _ => items.extend(self.sections.iter().enumerate().map(|(at, s)| self.section_card(kit, at, s))),
         }
         crate::settings::ui::add_no_driver(kit, &mut items, crate::common::no_driver::Class::Sound);
@@ -504,7 +646,8 @@ impl Page for Audio {
 
 #[cfg(test)]
 impl Audio {
-
+    /// The page with made-up speakers and a microphone, for the pictures
+    /// the layout is judged by: nothing is asked of the computer.
     pub(crate) fn made_up() -> Audio {
         let section = |title: &'static str, device: &str, pct: f32| Section {
             title, target: "", nodes: vec![(1, device.to_string()), (2, "HDMI".to_string())], current: Some(1),
@@ -512,7 +655,7 @@ impl Audio {
         };
         Audio { state: State::Found { no_output: false },
                 sections: vec![section("Output", "Speakers", 62.0), section("Input", "Microphone", 80.0)],
-                meter: None, loads: 0 }
+                meter: None, loads: 0, wanted: None, choices: 0 }
     }
 }
 
@@ -525,6 +668,29 @@ mod tests {
     use crate::toolkit::theme::Theme;
     use crate::toolkit::ui::{App as _, Ui};
 
+    /// A screen plugged in while Settings is open shows on the page at once,
+    /// with no change of page (reported 29 November 2026: a TV plugged in by
+    /// HDMI showed only after another page was opened and this one again).
+    /// Only the page shown reads again; the others read when they are shown.
+    #[test]
+    fn a_screen_plugged_in_is_read_again_by_the_page_shown_alone() {
+        let events = Loop::new();
+        let asks = events.post(|_: Do| {});
+        let kit = Kit::new(events, asks, None, None);
+        let pages: Vec<Box<dyn crate::settings::ui::Page>> = vec![Box::new(Audio::default()), Box::new(Audio::default())];
+        let mut s = Settings { kit, pages, current: 1, search: String::new(), wide: 1180.0, tall: 0.0 };
+        s.handle(Do::Screens);
+        let loads = |s: &mut Settings, at: usize| s.pages[at].as_any_mut().downcast_mut::<Audio>().unwrap().loads;
+        assert_eq!((loads(&mut s, 0), loads(&mut s, 1)), (0, 1));
+        let window = include_str!("../window.rs");
+        assert!(window.contains("display.on_screens(move ||") && window.contains("told.send(Do::Screens)"), "the window hears screens come and go");
+        for (page, src) in [("display", include_str!("display.rs")), ("ring", include_str!("ring.rs")), ("audio", include_str!("audio.rs"))] {
+            assert!(src.contains("fn screens_changed(&mut self, kit: &mut Kit)"), "{page} reads its screens again");
+        }
+    }
+
+    /// When the sound devices can't be read the page says so in its own
+    /// words, never in the sound server's.
     #[test]
     fn devices_that_cannot_be_read_are_said_in_plain_words() {
         let events = Loop::new();
@@ -537,6 +703,7 @@ mod tests {
         assert_eq!(kit.said(ASKED).map(|(w, _)| w.to_string()).as_deref(), Some(t!("common-audio-no-answer")));
     }
 
+    /// A test sound that cannot be written is a failure to say, not a path to a file that is not there.
     #[test]
     fn a_test_sound_that_cannot_be_written_is_an_error() {
         let dir = std::env::temp_dir().join(format!("trindle-test-sound-{}", std::process::id()));
@@ -554,6 +721,9 @@ mod tests {
                   device: device.to_string(), pct, ready: true, told: true, real: (pct, false), ..Section::default() }
     }
 
+    /// A picture of the page with made-up speakers and microphone, as the
+    /// offscreen harness has no sound: run with `--ignored`, TRINDLE_SHOTS
+    /// the folder and TRINDLE_SHOT_SIZE such as 1280x800.
     #[test]
     #[ignore = "writes pictures to TRINDLE_SHOTS and asserts nothing; run it by hand with --ignored"]
     fn shoot_with_made_up_devices() {
@@ -562,12 +732,14 @@ mod tests {
         let (w, h) = size.split_once('x').and_then(|(a, b)| Some((a.parse::<f32>().ok()?, b.parse::<f32>().ok()?))).unwrap_or((1280.0, 800.0));
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
-        let a = Audio { state: State::Found { no_output: false },
-                        sections: vec![section("Output", "Speakers", 62.0), section("Input", "Microphone", 80.0)],
-                        meter: None, loads: 0 };
+        let mut a = Audio { state: State::Found { no_output: false },
+                            sections: vec![section("Output", "Speakers", 62.0), section("Input", "Microphone", 80.0)],
+                            meter: None, loads: 0, wanted: None, choices: 0 };
+        a.sections[0].hdmi = Some((None, None));
+        a.sections[0].screen = "Fire TV".into();
         let mut kit = Kit::new(events.clone(), asks, None, None);
         kit.current = "audio".into();
-        let s = Settings { kit, pages: vec![Box::new(a)], current: 0, search: String::new(), tall: h };
+        let s = Settings { kit, pages: vec![Box::new(a)], current: 0, search: String::new(), wide: 1180.0, tall: h };
         let mut ui = Ui::new(s.view(), Theme::new(false, "#fbc711"));
         let mut pix = tiny_skia::Pixmap::new(w as u32, h as u32).unwrap();
         ui.paint(&mut pix.as_mut(), 1.0);
@@ -575,6 +747,7 @@ mod tests {
         pix.save_png(out.join(format!("audio-{size}.png"))).unwrap();
     }
 
+    /// The sentence at the top says Bluetooth when Bluetooth plays the sound.
     #[test]
     fn the_sentence_names_bluetooth_and_a_plain_output_says_its_kind() {
         let dump = crate::common::audio::parse_dump(r#"[
@@ -596,12 +769,91 @@ mod tests {
         assert_eq!(a.said(), "Sound is playing through Sony headphones (Bluetooth) at 62%.");
     }
 
+    /// The HDMI switch shows only when there is HDMI, carries the screen's
+    /// name, goes to a card change for a TV left off and back to the
+    /// speakers; with nowhere to go it says so in red and runs nothing.
+    #[test]
+    fn the_hdmi_switch_shows_only_with_hdmi_and_says_the_screens_name() {
+        use crate::common::audio::{parse_dump, parse_nodes};
+        let tv = parse_dump(r#"[
+          { "id": 48, "type": "PipeWire:Interface:Device",
+            "info": { "props": { "media.class": "Audio/Device", "device.description": "Radeon HD Audio", "api.alsa.card": 0 },
+                      "params": { "EnumProfile": [ { "index": 1, "available": "yes", "priority": 5900 } ], "Profile": [ { "index": 0 } ],
+                                  "EnumRoute": [ { "name": "hdmi-output-0", "description": "HDMI / DisplayPort", "direction": "Output", "available": "yes", "profiles": [1] } ] } } },
+          { "id": 56, "type": "PipeWire:Interface:Node", "info": { "props": { "media.class": "Audio/Sink",
+            "node.name": "alsa_output.pci.analog-stereo", "node.description": "Built-in", "device.bus": "pci", "device.id": 49 } } }
+        ]"#).unwrap();
+        let mut found = parse_nodes(&tv);
+        found.name_screens(|_| Some("Fire TV".to_string()));
+        let mut out = Section { title: "Output", kind: Kind::Speakers, ..Section::default() };
+        out.offered(&found);
+        assert_eq!(out.screen, "Fire TV");
+        let (to, back) = out.hdmi.clone().expect("a switch with a TV there");
+        assert!(matches!(to, Some(Choice::Card(o)) if o.device == 48 && o.profile == 1));
+        assert_eq!(back, Some(Choice::Sink(56)));
+        assert_eq!(out.offers.iter().map(|o| with_kind(&o.label, o.kind)).collect::<Vec<_>>(), vec!["Fire TV (HDMI)"]);
+        let mut none = Section { title: "Output", ..Section::default() };
+        none.offered(&parse_nodes(&parse_dump(r#"[ { "id": 56, "type": "PipeWire:Interface:Node", "info": { "props": {
+            "media.class": "Audio/Sink", "node.name": "alsa_output.pci.analog-stereo" } } } ]"#).unwrap()));
+        assert!(none.hdmi.is_none(), "no HDMI, no switch");
+        use crate::settings::ui::stand::Stand;
+        let mut a = Audio::made_up();
+        a.sections[0].hdmi = Some((None, None));
+        let mut s = Stand::new(Box::new(a));
+        s.page::<Audio, _>(|a, k| a.hdmi(k, 0, true));
+        assert_eq!(s.red(HDMI).as_deref(), Some(t!("settings-audio-not-chosen")));
+        // A card set to give HDMI that never does: after the last look the
+        // line that asked says so, and the page stops waiting.
+        let key = format!("{PICK}-0");
+        let tv = Offer { device: 48, profile: 1, kind: Kind::Hdmi, label: "Fire TV".into(), card: None, gives: Some("hdmi-stereo".into()) };
+        s.page::<Audio, _>(|a, k| {
+            a.wanted = Some((tv.clone(), 0, key.clone()));
+            a.choose_wanted(k, &Devices::default());
+        });
+        assert_eq!(s.red(&key).as_deref(), Some(t!("settings-audio-not-chosen")));
+        assert!(s.page::<Audio, _>(|a, _| a.wanted.is_none()));
+        // A look that fails lets the awaited output go and says so, so no
+        // later look moves the sound by itself.
+        let other = format!("{PICK}-1");
+        s.page::<Audio, _>(|a, k| {
+            a.wanted = Some((tv.clone(), 3, other.clone()));
+            a.got(k, Err("no answer".into()));
+        });
+        assert_eq!(s.red(&other).as_deref(), Some(t!("settings-audio-not-chosen")));
+        assert!(s.page::<Audio, _>(|a, _| a.wanted.is_none()));
+        // A newer choice lets it go too: the switch pressed off while the TV
+        // is awaited (here with nowhere to go, so no command runs).
+        s.page::<Audio, _>(|a, k| {
+            a.wanted = Some((tv.clone(), 3, key.clone()));
+            a.hdmi(k, 0, false);
+        });
+        assert!(s.page::<Audio, _>(|a, _| a.wanted.is_none()));
+        assert!(code_before_tests().contains("// A newer choice: an output still awaited is no longer wanted.\n        self.wanted = None;\n        self.choices += 1;"));
+        // The card answers a choice made before the switch was pressed: it
+        // awaits nothing. Its answer to the latest choice is awaited.
+        s.page::<Audio, _>(|a, k| {
+            let old = a.choices - 1;
+            a.card_set(k, old, tv.clone(), key.clone(), None);
+            assert!(a.wanted.is_none(), "a newer choice was overtaken by an older card's answer");
+            let now = a.choices;
+            a.card_set(k, now, tv.clone(), key.clone(), None);
+            assert!(a.wanted.is_some());
+        });
+    }
+
+    fn code_before_tests() -> &'static str {
+        include_str!("audio.rs").split("#[cfg(test)]").next().unwrap_or_default()
+    }
+
+    /// A volume or a mute the sound system refused goes back to what is in
+    /// effect and says why in red under its own line. The answers are
+    /// stand-ins handed to the page's own callback: no command is run.
     #[test]
     fn a_refused_volume_or_mute_goes_back_and_says_why() {
         use crate::settings::ui::stand::Stand;
         let mut s = Stand::new(Box::new(Audio::made_up()));
         let now = |s: &mut Stand| s.page::<Audio, _>(|a, _| (a.sections[0].pct, a.sections[0].muted));
-
+        // Mute is switched and refused.
         let answer = s.page::<Audio, _>(|a, k| {
             a.sections[0].muted = true;
             a.changed(k, 0, &mute_key(0), no_mute(), |s| s.real.1 = true)
@@ -611,7 +863,7 @@ mod tests {
         s.turn();
         assert_eq!(now(&mut s), (62.0, false), "a switch that failed does not stay looking switched");
         assert_eq!(s.red(&mute_key(0)).as_deref(), Some(no_mute()));
-
+        // The slider is dragged to 10 and refused: back to 62.
         let answer = s.page::<Audio, _>(|a, k| {
             a.sections[0].pct = 10.0;
             a.changed(k, 0, &volume_key(0), no_volume(), |s| s.real.0 = 10.0)
@@ -620,7 +872,8 @@ mod tests {
         s.turn();
         assert_eq!(now(&mut s), (62.0, false));
         assert_eq!(s.red(&volume_key(0)).as_deref(), Some(no_volume()));
-
+        // Dragged again and taken: it stays, the red words go, and that is
+        // now what a later refusal goes back to.
         let answer = s.page::<Audio, _>(|a, k| {
             a.sections[0].pct = 30.0;
             a.changed(k, 0, &volume_key(0), no_volume(), |s| s.real.0 = 30.0)

@@ -1,4 +1,4 @@
-//! Thanks: upstream projects, with home and donation links.
+//! Thanks.
 
 use crate::common::run::on_thread;
 use crate::toolkit::widget::banded_list;
@@ -11,13 +11,13 @@ fn kinds() -> [(&'static str, &'static str, &'static [&'static str]); 6] {
     (t!("settings-thanks-kind-underneath-it-all"), "computer-symbolic",
      &["Debian", "Linux", "Rust", "systemd", "Mesa", "Xwayland", "greetd", "polkit", "fwupd and the LVFS"]),
     (t!("settings-thanks-kind-the-desktop"), "view-app-grid-symbolic",
-     &["Smithay", "wayland-rs", "Alacritty", "libinput", "wvkbd", "xdg-desktop-portal", "zbus",
+     &["Smithay", "wayland-rs", "Alacritty", "libinput", "xdg-desktop-portal", "zbus",
        "AccessKit", "whisper.cpp"]),
     (t!("settings-thanks-kind-drawing-and-letters"), "applications-graphics-symbolic",
      &["tiny-skia", "rustybuzz", "Skrifa (Fontations)", "resvg", "fontdb", "ab_glyph", "Inter", "Radio Canada",
        "Noto", "Papirus"]),
     (t!("settings-thanks-kind-folders-and-drives"), "folder-symbolic",
-     &["GVfs", "UDisks", "ntfs-3g, exfatprogs, dosfstools", "Samba", "libarchive", "snapper", "Btrfs"]),
+     &["UDisks", "ntfs-3g, exfatprogs, dosfstools", "Samba", "libarchive", "snapper", "Btrfs"]),
     (t!("settings-thanks-kind-sound-networks-and-devices"), "audio-speakers-symbolic",
      &["PipeWire", "NetworkManager", "ModemManager", "BlueZ", "UPower", "power-profiles-daemon", "CUPS", "Avahi",
        "HPLIP"]),
@@ -79,12 +79,9 @@ pub fn projects() -> &'static [(&'static str, &'static str, &'static str, Option
     ("CUPS", t!("settings-thanks-project-cups"), "https://openprinting.github.io/cups/", Some("https://openprinting.github.io/donations/")),
     ("polkit", t!("settings-thanks-project-polkit"), "https://github.com/polkit-org/polkit", None),
     ("Xwayland", t!("settings-thanks-project-xwayland"), "https://gitlab.freedesktop.org/xorg/xserver", Some("https://www.x.org/wiki/donations/")),
-    ("wvkbd", t!("settings-thanks-project-wvkbd"), "https://github.com/jjsullivan5196/wvkbd", None),
     ("snapper", t!("settings-thanks-project-snapper"), "https://github.com/openSUSE/snapper", None),
     ("Btrfs", t!("settings-thanks-project-btrfs"), "https://btrfs.readthedocs.io", None),
     ("fwupd and the LVFS", t!("settings-thanks-project-fwupd-and-the-lvfs"), "https://fwupd.org", None),
-
-    ("GVfs", t!("settings-thanks-project-gvfs"), "https://gitlab.gnome.org/GNOME/gvfs", None),
     ("ntfs-3g, exfatprogs, dosfstools", t!("settings-thanks-project-ntfs-3g-exfatprogs-dosfstools"), "https://github.com/tuxera/ntfs-3g", None),
     ("ModemManager", t!("settings-thanks-project-modemmanager"), "https://modemmanager.org", None),
     ("Avahi", t!("settings-thanks-project-avahi"), "https://avahi.org", None),
@@ -164,7 +161,6 @@ fn licences_card(kit: &Kit, counts: Option<&[(String, usize)]>) -> Node<Msg> {
         rows.push(line(name).sub(what).key(format!("licences:{name}")).node(kit));
         read.push(t!("settings-thanks-where", name = name, where_read = where_read));
     }
-
     let open = button("text-x-generic-symbolic", t!("settings-thanks-open-list")).on_press(on::<Thanks>(|_, k| {
         on_thread(open_notices, k.then::<Thanks, _>(|_, k, opened: bool| {
             k.started("licences:rust", opened, t!("settings-thanks-open-failed"));
@@ -213,7 +209,6 @@ impl Page for Thanks {
         let mut items = vec![
             headline(t!("settings-thanks-headline", n = projects().len())),
         ];
-
         for (kind, icon, names) in kinds() {
             let mut longer = Vec::new();
             let rows = names.iter().filter_map(|n| projects().iter().find(|p| p.0 == *n)).map(|&(name, what, home, donate)| {
@@ -238,7 +233,6 @@ impl Page for Thanks {
             if !longer.is_empty() {
                 card = card.about(longer.join(" "));
             }
-
             if rows.len() > 8 {
                 card = card.span(6, 8);
             }

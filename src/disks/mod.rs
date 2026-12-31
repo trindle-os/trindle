@@ -22,7 +22,8 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use crate::common::hidden_drives;
-use crate::toolkit::bus::{Asked, Bus, Listen, Offer, Props, Served};
+use crate::common::no_tick::Twice;
+use crate::toolkit::bus::{Bus, Listen, Served};
 use crate::toolkit::event::{Loop, Post};
 use crate::toolkit::t;
 use crate::toolkit::ui::Shown;
@@ -36,35 +37,27 @@ use crate::disks::steps::{Carried, Said, noted_folder};
 
 const NAME: &str = "org.trindle.Drives";
 const PATH: &str = "/org/trindle/Drives";
-const XML: &str = r#"<interface name="org.trindle.Drives"><method name="Show"/></interface>"#;
+const PART: &str = "trindle-drives";
 const SIZE: (u32, u32) = (1280, 800);
 
 const INTERACTIVE: Duration = Duration::from_secs(120);
-
 const LONG: Duration = Duration::from_secs(3600);
-const SAVE_ICON: &str = "media-floppy-symbolic";
+use crate::common::icons::SAVE_ICON;
 const GB: f64 = 1e9;
 
 #[derive(Clone)]
 enum Msg {
-
     Idle,
-
     Toggle(String),
-
     Help,
-
     More(&'static str),
-
     Retry,
     Text(String, String),
     Pick(String, usize),
     Gb(String, f32),
     Startup { drive: String, vol: String, on: bool },
-
     Hide { drive: String, row: String, key: String, hide: bool },
     Act(Act),
-
     Weigh,
 }
 
@@ -80,7 +73,6 @@ enum Act {
     Rename { drive: String, vol: String },
     Folder { drive: String, vol: String },
     Resize { drive: String, vol: String },
-
     Room { drive: String, vol: String },
     Check { drive: String, vol: String },
     Repair { drive: String, vol: String },
@@ -92,30 +84,20 @@ enum Act {
 enum Do {
     Objects(Result<Objects, String>),
     Cap { kind: String, method: &'static str, yes: Option<(bool, u64)> },
-
     Done { drive: String, row: String, res: Result<String, String>, standing: bool },
-
     TookBack { drive: String, row: String, said: String, left: u32, done: bool },
-
     Carry(Carried),
-
     Snapped { drive: String, vol: String, row: String, want: u64, desc: String, res: Result<(), String> },
-
     SwappedOff { drive: String, vol: String, row: String, want: u64, files: Vec<String>, res: Result<String, String> },
-
     SwappedOn { drive: String, row: String, res: Result<String, String>, standing: bool },
-
     CarryKnown { carried: Carried, uuid: String },
     Soon(u32),
-
     Changed,
     Refresh,
     Gone,
     Disarm(u32),
-
     Redraw,
     Show,
-
     Close,
 }
 
@@ -125,7 +107,6 @@ struct Ring {
     share: f64,
     free: u64,
     whole: u64,
-
     words: &'static str,
 }
 
@@ -138,22 +119,18 @@ struct Drives {
     caps: HashMap<String, Caps>,
     headline: (String, Tone),
     rings: Vec<Ring>,
-
     health_said: String,
-
     missing: Option<(&'static str, &'static str)>,
     loaded: bool,
-
     open: Option<String>,
-
     help: bool,
     help_at: Rect,
     pressed_at: Rect,
     sheet_at: Rect,
     said: Vec<Said>,
-
     working: HashMap<String, String>,
     armed: Option<String>,
+    twice: Rc<RefCell<Twice>>,
     arms: u32,
     texts: HashMap<String, String>,
     picks: HashMap<String, usize>,
@@ -161,22 +138,14 @@ struct Drives {
     busy: u32,
     soon: u32,
     asked_health: HashSet<String>,
-
     hidden: BTreeSet<String>,
     hidden_file: PathBuf,
-
     changing: Rc<Cell<bool>>,
-
     noted: PathBuf,
-
     stays: bool,
-
     session: Option<String>,
-
     snapping: bool,
-
     swapped: HashMap<String, Vec<String>>,
-
     snap: fn(String, Box<dyn FnOnce(Result<(), String>)>),
     swap: fn(bool, Vec<String>, Box<dyn FnOnce(Result<String, String>)>),
     world: fn() -> room::World,
@@ -222,6 +191,7 @@ impl Drives {
             said: Vec::new(),
             working: HashMap::new(),
             armed: None,
+            twice: Rc::default(),
             arms: 0,
             texts: HashMap::new(),
             picks: HashMap::new(),
@@ -253,18 +223,21 @@ impl Drives {
 struct Running {
     _shown: Rc<Shown<Drives>>,
     _hears: Vec<Listen>,
-    _served: Option<Served>,
+    _heard: Option<crate::common::hand_on::Hearing>,
     _raise: Option<Served>,
 }
 
-pub fn main(_args: Vec<String>) -> i32 {
+pub fn main(args: Vec<String>) -> i32 {
+    if crate::common::handed::reopened(PART, &args) {
+        return 0;
+    }
     let events = Loop::new();
     let Some(bus) = Bus::session(&events).ok() else { return open(&events) };
     let code = Rc::new(Cell::new(0));
     let (ev, c) = (events.clone(), code.clone());
     let kept = Rc::new(RefCell::new(None));
     let (k, b) = (kept.clone(), bus.clone());
-    let (ev2, b2, ev3) = (ev.clone(), b.clone(), ev.clone());
+    let ev2 = ev.clone();
     crate::toolkit::once::claim(&bus, &events, NAME, PATH, move || {
         match start(&ev, &b) {
             Some(running) => *k.borrow_mut() = Some(running),
@@ -274,7 +247,8 @@ pub fn main(_args: Vec<String>) -> i32 {
             }
         }
     }, move || {
-        b2.call(NAME, PATH, NAME).method("Show", &(), false, Some(Duration::from_secs(2)), &ev2, move |_| ev3.quit());
+        crate::common::hand_on::hand_on(PART, &[]);
+        ev2.quit();
     });
     events.run();
     drop(kept);
@@ -283,19 +257,14 @@ pub fn main(_args: Vec<String>) -> i32 {
 
 fn start(events: &Loop, bus: &Bus) -> Option<Running> {
     let (shown, asks, hears) = window(events)?;
-    let served = bus.serve(PATH, Offer {
-        name: NAME.into(),
-        xml: XML.into(),
-        call: Box::new(move |asked: Asked| {
+    let heard = crate::common::hand_on::hear(events, PART, move |_, unasked, _| {
+        if !unasked {
             asks.send(Do::Show);
-            asked.reply(&());
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).map_err(|e| eprintln!("trindle-disks: cannot be shown again from a second start: {e}")).ok();
+        }
+    });
     let raise = crate::toolkit::once::serve_window(bus, PATH, &shown.window)
         .map_err(|e| eprintln!("trindle-disks: cannot be raised from a second start: {e}")).ok();
-    Some(Running { _shown: shown, _hears: hears, _served: served, _raise: raise })
+    Some(Running { _shown: shown, _hears: hears, _heard: heard, _raise: raise })
 }
 
 fn open(events: &Loop) -> i32 {
@@ -326,7 +295,6 @@ fn window(events: &Loop) -> Option<(Rc<Shown<Drives>>, Post<Do>, Vec<Listen>)> {
             for member in ["InterfacesAdded", "InterfacesRemoved"] {
                 let a = asks.clone();
                 let heard = system.listen(Some(UD), OBJECT_MANAGER, Some(member), Some(UD_PATH), move |msg| {
-
                     if !crate::common::volumes::is_job(msg) {
                         a.send(Do::Changed);
                     }
@@ -342,12 +310,10 @@ fn window(events: &Loop) -> Option<(Rc<Shown<Drives>>, Post<Do>, Vec<Listen>)> {
             app.bus = Some(system);
         }
     }
-
     app.tell_what_was_left();
     let kind = Kind::Window { title: t!("disks-title").into(), app_id: NAME.into() };
     let shown = Rc::new(Shown::open(events, &display, kind, SIZE, app)?);
     *slot.borrow_mut() = Rc::downgrade(&shown);
-
     let close = asks.clone();
     shown.window.on_close(move || {
         close.send(Do::Close);
@@ -360,3 +326,5 @@ use steps::Ran;
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use tests::corner_walk;

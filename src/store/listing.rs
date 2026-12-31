@@ -1,32 +1,17 @@
-//! One design for every list of apps, so that Install is in the same place in
-//! each. A thing in a list is its picture, its name, one line under it, and
-//! what can be done with it at the far end, the main thing to do nearest the
-//! edge and Remove furthest from it. Discover, a kind and results show it as
-//! a tile in a grid of equal columns; Installed, Updates, Plugins and the
-//! other pages show it as a row of a list. A tile's name and line are each
-//! kept to one line, so every tile is the same height and nothing moves as a
-//! picture or a state arrives. A row's line may wrap onto a second line and
-//! is cut short only after that (`row_line`), and every row has the room of
-//! the two whether or not its words need them (`row`), so every row of every
-//! list is still one height, with its buttons in the same places, whatever it
-//! says. A plugin's card has room to say what the plugin does, so its line
-//! wraps in the same way (`two_lines`); the cards of a row are all as tall as
-//! the tallest. The sizes are the style sheet's (`--trindle-apps-*`).
+//! One design for every list of apps, so that Install is in the same place in each.
 
 use crate::toolkit::t;
 use super::catalogue::App;
 use super::look::{self, Dot};
 use super::pages::{self, image_tile::image_tile, mixed::Tile, pictures::app_icon};
 use super::catalogue::open_app;
-use super::{go, Msg, Store};
+use super::{go, Msg, Store, View};
 use crate::settings::ui::INSTALL_ICON;
 use crate::toolkit::theme;
 use crate::toolkit::widget::{button, card, column, even_grid, label, note, row, Length, Node, Tone};
 
 pub const BLANK: &str = "\u{a0}";
-
 const LINE_GAP: f32 = 4.0;
-
 pub const TILE: &str = "apps-tile";
 pub const TILE_ACTION: &str = "apps-tile-action";
 
@@ -44,7 +29,6 @@ const ROW_LINES: u8 = 2;
 const ROW_LINES_MOST: u8 = 3;
 
 thread_local! {
-
     static LINES: std::cell::RefCell<Option<(crate::common::widest::Stamp, u32, u8)>> = const { std::cell::RefCell::new(None) };
 }
 
@@ -89,7 +73,6 @@ pub fn row_or_greyed<M>(greyed: bool, picture: Option<Node<M>>, name: impl Into<
 fn made<M>(greyed: bool, roomy: bool, picture: Option<Node<M>>, name: impl Into<String>, line: Node<M>, under: Vec<Node<M>>, end: Vec<Node<M>>) -> Node<M> {
     let mut words = vec![label(name).cut().off(greyed), line.off(greyed)];
     words.extend(under);
-
     let shows = if greyed { theme::Theme::for_page("apps").dim(theme::apps_list().held, theme::AIM_EDGES) } else { 1.0 };
     let mut parts: Vec<Node<M>> = picture.map(|p| p.opacity(shows)).into_iter().collect();
     let words = column(words).gap(LINE_GAP).width(Length::Fill);
@@ -132,7 +115,6 @@ pub fn standing(s: &Store, id: &str) -> Option<Dot> {
 
 fn action(s: &Store, a: &App) -> Node<Msg> {
     let id = a.id.clone();
-
     if let Some(share) = super::update_page::app_ring(s, &a.id) {
         return button(crate::settings::ui::UPDATE_ICON, t!("store-installed-updating", name = &a.name)).working_following(&share, Tone::Accent);
     }
@@ -151,10 +133,11 @@ pub fn app_tile(s: &Store, a: &App) -> Node<Msg> {
     let k = theme::apps_list();
     let end = vec![action(s, a).key(format!("{TILE_ACTION}:{}", a.id))];
     let open = a.clone();
+    let summary = if !matches!(s.view, View::Search(_)) { a.summary.clone() }
+        else if a.summary.trim().is_empty() { t!("store-in-flatpak").to_string() } else { t!("store-flatpak-line", summary = &a.summary) };
     let under = match standing(s, &a.id) {
-
-        Some(dot) => dotted(s, dot, if a.summary.trim().is_empty() { t!("store-list-installed").to_string() } else { a.summary.clone() }),
-        None => line(a.summary.clone()),
+        Some(dot) => dotted(s, dot, if summary.trim().is_empty() { t!("store-list-installed").to_string() } else { summary }),
+        None => line(summary),
     };
     card(listing(Some(app_icon(a, k.tile_icon)), a.name.clone(), under, Vec::new(), end))
         .key(format!("{TILE}:{}", a.id)).on_press(go(move |s| s.open_detail(open.clone())))
@@ -164,8 +147,22 @@ pub(crate) fn app_grid(s: &Store, tiles: &[Tile]) -> Node<Msg> {
     let one = |t: &Tile| match t {
         Tile::Flat(a) => app_tile(s, a),
         Tile::Image(f) => image_tile(s, f),
+        Tile::Debian(d) => pages::debian_tile::debian_tile(s, d),
     };
-    even_grid(theme::apps_list().tile_least, tiles.iter().map(one).collect()).gap(theme::bento().page_gap)
+    even_grid(theme::apps_list().tile_least, once_each(tiles).into_iter().map(one).collect()).gap(theme::bento().page_gap)
+}
+
+fn tile_key(t: &Tile) -> String {
+    match t {
+        Tile::Flat(a) => a.id.clone(),
+        Tile::Image(f) => pages::image_tile::key_of(f),
+        Tile::Debian(d) => crate::store::debian::key_of(&d.package),
+    }
+}
+
+fn once_each<'a, 'b>(tiles: &'b [Tile<'a>]) -> Vec<&'b Tile<'a>> {
+    let mut seen = std::collections::HashSet::new();
+    tiles.iter().filter(|t| seen.insert(tile_key(t))).collect()
 }
 
 #[cfg(test)]
@@ -173,6 +170,17 @@ mod tests {
     use super::*;
     use crate::toolkit::theme::Theme;
     use crate::toolkit::ui::Ui;
+
+    #[test]
+    fn no_two_tiles_share_a_key() {
+        use crate::store::github::Found;
+        use crate::store::pages::mixed::Tile;
+        let site = |name: &str| Found { name: name.into(), site: "example.org".into(), ..Default::default() };
+        let (a, b) = (site("Example Player"), site("Example Cutter"));
+        assert_ne!(pages::image_tile::key_of(&a), pages::image_tile::key_of(&b));
+        let tiles = [Tile::Image(&a), Tile::Image(&b), Tile::Image(&a)];
+        assert_eq!(once_each(&tiles).len(), 2);
+    }
 
     #[test]
     fn a_row_s_line_takes_two_lines_and_every_row_is_one_height() {
@@ -197,10 +205,8 @@ mod tests {
             }
             assert_eq!(tall, a_row(SHORT, 1200.0), "{across}: a row is one height at every width");
         }
-
         let name = Ui::new(label::<Msg>("Notes").cut(), theme()).natural_height(600.0);
         assert!(a_row(SHORT, 600.0) >= name + LINE_GAP + one * 2.0, "the two lines have their room");
-
         let tile = Ui::new(listing::<Msg>(None, "Notes", line(LONGER), Vec::new(), Vec::new()), theme()).natural_height(260.0);
         assert_eq!(tile, name + LINE_GAP + one);
     }

@@ -1,4 +1,11 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Older programs' Xwayland servers: the desktop's own, for programs started
+//! outside any box, and one of its own for each box that asks, shared by
+//! every launch of that box. Each waits as a stand-in until its first older
+//! program connects (xwayland_later). The desktop's stops a while after its
+//! last program closes and waits again on the same display; a box's lasts
+//! while the box holds it, and after that while any program is still on it.
+//! One that ends before it is ready is started again.
 
 use std::io::{Read, Write};
 use std::os::unix::net::{UnixListener, UnixStream};
@@ -26,17 +33,11 @@ use crate::state::{selection_slot, Compose, Backend};
 use crate::x11_rooms::{self, Answer, Told};
 
 pub const STOP_AFTER_SECS: u32 = 10;
-
 pub const FIRST_PROGRAM_SECS: u32 = 60;
-
 const RETIRE_SECS: u64 = 60;
-
 const WATCH_EVERY: Duration = Duration::from_secs(2);
-
 const RESTART_AFTER: Duration = Duration::from_millis(500);
-
 const FAILURES_MAX: usize = 3;
-
 const ASKERS_MAX: usize = 64;
 const ASKS_WITHIN: Duration = Duration::from_secs(5);
 const RESTART_WINDOW: Duration = Duration::from_secs(60);
@@ -48,19 +49,12 @@ fn programs_connected(n: u32) -> Option<usize> {
     };
     let (conn, _) = RustConnection::connect(Some(&format!(":{n}"))).ok()?;
     let clients = conn.res_query_clients().ok()?.reply().ok()?.clients;
-    let me = std::process::id();
-    let mut others = 0;
-    for c in clients {
+    let named = clients.iter().map(|c| (c.resource_base, if c.resource_base == 0 { None } else { crate::panel::x11_program(&conn, c.resource_base) }));
+    Some(others(named, std::process::id()))
+}
 
-        if c.resource_base == 0 {
-            continue;
-        }
-        let pid = crate::panel::x11_program(&conn, c.resource_base);
-        if pid != Some(me) {
-            others += 1;
-        }
-    }
-    Some(others)
+fn others(clients: impl Iterator<Item = (u32, Option<u32>)>, me: u32) -> usize {
+    clients.filter(|&(base, pid)| base != 0 && pid != Some(me)).count()
 }
 
 #[derive(Default)]
@@ -72,7 +66,6 @@ struct Heard {
 const HEARD_FOR: Duration = Duration::from_secs(10);
 
 impl Heard {
-
     fn known(&self, now: Instant) -> Option<usize> {
         self.last.filter(|(at, _)| now.saturating_duration_since(*at) < HEARD_FOR).and_then(|(_, n)| n)
     }
@@ -114,23 +107,16 @@ fn programs_known(n: u32) -> Option<usize> {
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Seen {
-
     pub running: bool,
-
     pub starting: bool,
-
     pub programs: Option<usize>,
 }
 
 #[derive(Debug, Default)]
 pub struct Keep {
-
     pub owner: Option<String>,
-
     holders: Vec<u64>,
-
     idle_since: Option<Instant>,
-
     failures: Vec<Instant>,
 }
 
@@ -192,18 +178,24 @@ pub fn room_of<'a>(keeps: impl IntoIterator<Item = &'a Keep>, name: &str) -> Opt
     keeps.into_iter().position(|k| k.owner.as_deref() == Some(name))
 }
 
+pub fn secret(kinds: &[String]) -> bool {
+    kinds.iter().any(|k| k == crate::person_only::SECRET_COPY)
+}
+
+struct BoxRoom;
+
+pub fn a_boxs_xwayland(client: &Client) -> bool {
+    client.get_data::<smithay::xwayland::XWaylandClientData>().is_some_and(|d| d.user_data().get::<BoxRoom>().is_some())
+}
+
 #[derive(Debug)]
 pub struct Room {
     key: u64,
     pub display: u32,
     keep: Keep,
-
     source: Option<RegistrationToken>,
-
     pub wm: Option<X11Wm>,
-
     client: Client,
-
     holders: Vec<(u64, UnixStream)>,
 }
 
@@ -224,21 +216,16 @@ pub struct Rooms {
     pub list: Vec<Room>,
     next: u64,
     next_holder: u64,
-
     askers: usize,
-
     parked: usize,
     left: Vec<u64>,
-
+    watching: Vec<(u64, String, UnixStream)>,
     pub desktop_display: Option<u32>,
-
     retired: Vec<X11Wm>,
-
     pub selection_from: [Option<(XwmId, Vec<String>)>; 2],
 }
 
 impl Rooms {
-
     pub fn display_of(&self, id: XwmId) -> Option<u32> {
         self.list.iter().find(|r| r.wm.as_ref().is_some_and(|w| w.id() == id)).map(|r| r.display)
     }
@@ -253,6 +240,31 @@ impl Rooms {
 
     pub fn boxes(&self) -> usize {
         self.list.iter().filter(|r| r.keep.owner.is_some()).count()
+    }
+
+    pub fn is_box(&self, id: XwmId) -> bool {
+        self.list.iter().any(|r| r.keep.owner.is_some() && r.wm.as_ref().is_some_and(|w| w.id() == id))
+    }
+
+    pub fn offer_for(&self, id: XwmId, kinds: Option<Vec<String>>) -> Option<Vec<String>> {
+        kinds.filter(|k| !(secret(k) && self.is_box(id)))
+    }
+
+    pub fn offers(&mut self, kinds: &Option<Vec<String>>) -> Vec<(XwmId, Option<Vec<String>>)> {
+        let ids: Vec<XwmId> = self.running().map(|w| w.id()).collect();
+        ids.into_iter().map(|id| (id, self.offer_for(id, kinds.clone()))).collect()
+    }
+
+    #[cfg(test)]
+    pub fn hold_for_the_rig(&mut self, display: u32) {
+        if let Some(room) = self.list.iter_mut().find(|r| r.display == display) {
+            room.keep.join(u64::MAX);
+        }
+    }
+
+    #[cfg(test)]
+    pub fn client_of(&self, display: u32) -> Option<Client> {
+        self.list.iter().find(|r| r.display == display).map(|r| r.client.clone())
     }
 
     pub fn has_desktop(&self) -> bool {
@@ -285,7 +297,7 @@ fn tell_holders(holders: &[(u64, UnixStream)], told: Told) {
 fn tell_person() {
     std::thread::spawn(|| {
         let _ = std::process::Command::new("/usr/bin/busctl")
-            .args(["--user", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
+            .args(["--user", "--", "call", "org.freedesktop.Notifications", "/org/freedesktop/Notifications",
                    "org.freedesktop.Notifications", "Notify", "susssasa{sv}i", "Trindle", "0", "dialog-warning-symbolic",
                    x11_rooms::would_not_start(), x11_rooms::try_again(), "0", "0", "-1"])
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
@@ -293,7 +305,6 @@ fn tell_person() {
 }
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn start_xwayland(&mut self) {
         self.listen_for_rooms();
         self.watch_rooms();
@@ -305,7 +316,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         }
         let later = crate::xwayland_later::path().is_some();
         match self.open_room(None, None) {
-
             Ok(n) if later => {
                 self.xdisplay = Some(n);
                 self.session_ready();
@@ -330,7 +340,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         let mut stopping = Vec::new();
         for room in &mut self.rooms.list {
             let running = room.wm.is_some();
-
             let free = !room.keep.held();
             let seen = Seen {
                 running,
@@ -343,7 +352,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         }
         for (key, desktop, wm) in stopping {
             match wm {
-
                 Some(id) if desktop => self.room_lost(id),
                 _ => self.close_room(key),
             }
@@ -359,9 +367,14 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if owner.is_none() {
             envs.push((crate::xwayland_later::STOP_ENV.to_string(), STOP_AFTER_SECS.to_string()));
         }
-
+        #[cfg(test)]
+        crate::rig::xwayland_turn();
         let (xwayland, client) =
-            XWayland::spawn(&self.display_handle, display, envs, false, Stdio::null(), Stdio::null(), |_| ())
+            XWayland::spawn(&self.display_handle, display, envs, false, Stdio::null(), Stdio::null(), |data| {
+                if owner.is_some() {
+                    data.insert_if_missing_threadsafe(|| BoxRoom);
+                }
+            })
                 .map_err(|e| e.to_string())?;
         let number = xwayland.display_number();
         let key = self.rooms.next;
@@ -407,12 +420,12 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Err(err) = wm.set_cursor(&image.pixels_rgba, size, Point::from((image.xhot as u16, image.yhot as u16))) {
             warn!(?err, "Xwayland's pointer not set");
         }
-
+        let boxed = self.rooms.list.iter().any(|r| r.key == key && r.keep.owner.is_some());
         for ty in [SelectionTarget::Clipboard, SelectionTarget::Primary] {
             let slot = selection_slot(ty);
             let offer = self.wayland_selection[slot].clone()
                 .or_else(|| self.rooms.selection_from[slot].as_ref().map(|(_, m)| m.clone()));
-            if let Some(mimes) = offer {
+            if let Some(mimes) = offer.filter(|m| !(boxed && secret(m))) {
                 if let Err(err) = wm.new_selection(ty, Some(mimes)) {
                     warn!(?err, ?ty, "Failed to set Xwayland selection");
                 }
@@ -442,7 +455,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     fn retire(&mut self, room: Room) -> (u32, Keep, Vec<(u64, UnixStream)>) {
         info!(display = room.display, owner = room.owner(), "Xwayland stopped");
         let Room { display, keep, source, wm, holders, .. } = room;
-
         if let Some(token) = source {
             self.handle.remove(token);
         }
@@ -467,7 +479,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         let Some(at) = self.rooms.list.iter().position(|r| r.key == key) else { return };
         let room = self.rooms.list.remove(at);
         warn!(display = room.display, owner = room.owner(), "Xwayland ended before it was ready");
-
         if self.startup.is_some() {
             self.session_ready();
         }
@@ -551,7 +562,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if !keep.held() {
             return;
         }
-
         if let Some(at) = room_of(self.rooms.list.iter().map(|r| &r.keep), &name) {
             let room = &mut self.rooms.list[at];
             for (id, s) in holders {
@@ -710,7 +720,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                     Ok(n) if !answered.get() => {
                         heard.extend_from_slice(&chunk[..n]);
                         let Some(end) = heard.iter().position(|&b| b == b'\n') else {
-                            if heard.len() > x11_rooms::NAME_MAX + 8 {
+                            if heard.len() > x11_rooms::NAME_MAX + x11_rooms::TOKEN_MAX + 8 {
                                 let _ = s.write_all(Answer::Bad.line().as_bytes());
                                 break;
                             }
@@ -718,6 +728,12 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                         };
                         answered.set(true);
                         let request = String::from_utf8_lossy(&heard[..end]).into_owned();
+                        if let Some((name, token)) = x11_rooms::watch_in(&request) {
+                            if !state.watch_box(name, token, holder, s) {
+                                break;
+                            }
+                            continue;
+                        }
                         let answer = match (x11_rooms::name_in(&request), s.try_clone()) {
                             (Some(name), Ok(told)) => state.room_for_box(name, holder, told),
                             _ => Answer::Bad,
@@ -733,10 +749,10 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                     Err(_) => break,
                 }
             }
-
             if std::mem::take(&mut holding) {
                 state.holder_left(holder);
             }
+            state.rooms.watching.retain(|w| w.0 != holder);
             state.rooms.askers = state.rooms.askers.saturating_sub(1);
             Ok(PostAction::Remove)
         });
@@ -744,6 +760,46 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             self.rooms.askers = self.rooms.askers.saturating_sub(1);
             warn!("{}: {e}", x11_rooms::ROOMS_SOCKET);
         }
+    }
+
+    pub(crate) fn watch_box(&mut self, name: &str, token: &str, holder: u64, mut stream: &UnixStream) -> bool {
+        let token = smithay::wayland::xdg_activation::XdgActivationToken::from(token.to_string());
+        let backend = self.display_handle.backend_handle();
+        let by_person = self.xdg_activation_state.data_for_token(&token).is_some_and(|d| {
+            d.timestamp.elapsed() < crate::wm::TOKEN_LIFE && d.client_id.clone().is_none_or(|id| {
+                backend.get_client_data(id).is_ok_and(|d| d.downcast_ref::<crate::state::ClientState>().is_some_and(crate::trusted::desktops))
+            })
+        });
+        let line = if by_person { x11_rooms::BY_PERSON } else { x11_rooms::BY_ANOTHER };
+        let Ok(told) = stream.try_clone() else { return false };
+        self.rooms.watching.push((holder, name.to_string(), told));
+        stream.write_all(line.as_bytes()).is_ok()
+    }
+
+    pub(crate) fn tell_boxes_shown(&mut self) {
+        if self.rooms.watching.is_empty() {
+            return;
+        }
+        let shown: Vec<String> = self.space.elements().chain(self.minimized.iter().map(|(w, _)| w)).chain(self.hidden.iter().map(|(w, _)| w))
+            .filter(|w| crate::panel::is_listed(w)).filter_map(|w| self.box_of(w)).collect();
+        self.rooms.watching.retain(|(_, name, stream)| {
+            let come = shown.contains(name);
+            if come {
+                let mut stream: &UnixStream = stream;
+                let _ = stream.write_all(x11_rooms::SHOWN.as_bytes());
+            }
+            !come
+        });
+    }
+
+    fn box_of(&self, window: &WindowElement) -> Option<String> {
+        use smithay::reexports::wayland_server::Resource;
+        if let Some(x11) = window.0.x11_surface() {
+            let of = x11.xwm_id()?;
+            return self.rooms.list.iter().find(|r| r.wm.as_ref().is_some_and(|w| w.id() == of)).and_then(|r| r.keep.owner.clone());
+        }
+        let client = window.0.toplevel()?.wl_surface().client()?;
+        client.get_data::<crate::state::ClientState>()?.security_context.as_ref()?.app_id.clone()
     }
 
     fn room_for_box(&mut self, name: &str, holder: u64, told: UnixStream) -> Answer {
@@ -778,7 +834,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                 return;
             }
         }
-
         if self.rooms.parked > 0 {
             self.rooms.left.push(holder);
         }
@@ -789,7 +844,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 mod tests {
 
     use std::path::Path;
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use smithay::reexports::x11rb::{
         connection::Connection,
@@ -824,12 +879,14 @@ mod tests {
         None
     }
 
-    fn until(what: &str, secs: u64, mut ok: impl FnMut() -> bool) {
-        let end = Instant::now() + Duration::from_secs(secs);
+    fn until(what: &str, secs: u64, mut ok: impl FnMut() -> bool) -> u64 {
+        let mut looks = 0;
         while !ok() {
-            assert!(Instant::now() < end, "{what}: not within {secs} s");
-            std::thread::sleep(Duration::from_millis(200));
+            assert!(looks < secs * 5, "{what}: not within {secs} s");
+            looks += 1;
+            crate::test_clock::let_pass(200);
         }
+        looks
     }
 
     fn window(n: u32, title: &str) -> RustConnection {
@@ -875,20 +932,18 @@ mod tests {
     }
 
     fn nothing_runs_until_an_older_program_opens(desktop: u32) -> (u64, RustConnection, u64) {
-
         assert_eq!(server(desktop).map(|s| s.0), Some("waiting"), "the desktop's Xwayland waits");
         let waiting = server(desktop).unwrap().1;
         assert!(!abstract_reachable(desktop), "the abstract socket is open");
 
         let desk = window(desktop, "on-the-desktop");
         assert_eq!(server(desktop).map(|s| s.0), Some("running"));
-        std::thread::sleep(Duration::from_secs(1));
+        crate::test_clock::let_pass(1000);
         let running = server(desktop).unwrap().1;
         (waiting, desk, running)
     }
 
     fn a_box_asks_for_its_own_display(desktop: u32) -> (std::os::unix::net::UnixStream, u32, RustConnection) {
-
         let (held, answer) = x11_rooms::ask("xrooms-test").expect("the compositor answers");
         let Answer::Display(own) = answer else { panic!("{answer:?}") };
         assert_ne!(own, desktop);
@@ -905,7 +960,6 @@ mod tests {
     }
 
     fn another_launch_and_a_second_box(desktop: u32, own: u32) {
-
         let again: Vec<_> = (0..4).map(|_| std::thread::spawn(|| x11_rooms::ask("xrooms-test").unwrap())).collect();
         let again: Vec<_> = again.into_iter().map(|t| t.join().unwrap()).collect();
         assert!(again.iter().all(|(_, a)| *a == Answer::Display(own)), "{:?}", again.iter().map(|a| &a.1).collect::<Vec<_>>());
@@ -920,24 +974,21 @@ mod tests {
     }
 
     fn a_launcher_that_ends_at_once() {
-
         let (held3, answer3) = x11_rooms::ask("xrooms-test-three").unwrap();
         let Answer::Display(third) = answer3 else { panic!("{answer3:?}") };
         drop(held3);
-        std::thread::sleep(Duration::from_secs(3));
+        crate::test_clock::let_pass(3000);
         let late = window(third, "late-program");
-        std::thread::sleep(Duration::from_secs(super::STOP_AFTER_SECS as u64 + 3));
+        crate::test_clock::let_pass((super::STOP_AFTER_SECS + 3) * 1000);
         assert_eq!(server(third).map(|s| s.0), Some("running"), "the display went while its program was on it");
         drop(late);
         until("the third box's Xwayland goes after its program", super::STOP_AFTER_SECS as u64 + 10, || server(third).is_none());
     }
 
     fn the_desktops_stops_after_its_last_program(desktop: u32, desk: RustConnection) {
-
         drop(desk);
-        let closed = Instant::now();
-        until("the desktop's Xwayland stops and waits again", 40, || server(desktop).is_some_and(|s| s.0 == "waiting"));
-        let took = closed.elapsed().as_secs();
+        let looks = until("the desktop's Xwayland stops and waits again", 40, || server(desktop).is_some_and(|s| s.0 == "waiting"));
+        let took = looks / 5;
         assert!(took + 1 >= super::STOP_AFTER_SECS as u64, "stopped after {took} s");
         assert!(Path::new(&format!("/tmp/.X11-unix/X{desktop}")).exists());
         let again = window(desktop, "back-again");
@@ -946,9 +997,8 @@ mod tests {
     }
 
     fn a_boxs_lasts_while_the_box_does(own: u32, in_box: RustConnection, held: std::os::unix::net::UnixStream) {
-
         drop(in_box);
-        std::thread::sleep(Duration::from_secs(super::STOP_AFTER_SECS as u64 + 3));
+        crate::test_clock::let_pass((super::STOP_AFTER_SECS + 3) * 1000);
         assert_eq!(server(own).map(|s| s.0), Some("running"), "a box's Xwayland stopped while the box ran");
         drop(held);
         until("the box's Xwayland goes after the box", super::STOP_AFTER_SECS as u64 + 10, || server(own).is_none());
@@ -956,7 +1006,6 @@ mod tests {
     }
 
     fn a_dead_stand_in_is_started_again() {
-
         let (held4, answer4) = x11_rooms::ask("xrooms-test-four").unwrap();
         let Answer::Display(fourth) = answer4 else { panic!("{answer4:?}") };
         let (_, _, pid) = server_pid(fourth).expect("the fourth box's stand-in");
@@ -975,7 +1024,6 @@ mod tests {
     }
 
     fn off_and_on(desktop: u32, conf: &Path) {
-
         until("the desktop's waits", 40, || server(desktop).is_some_and(|s| s.0 == "waiting"));
         set_older(conf, "no");
         until("nothing waits", 5, || server(desktop).is_none());
@@ -1019,7 +1067,6 @@ mod tests {
     }
 
     fn an_xwayland_that_dies_shows_its_next_windows(desktop: u32) {
-
         const COLOURS: [u32; 2] = [0x12eb5a, 0xeb5a12];
         const DESK: u32 = 0x5a12eb;
         let desk = shown(desktop, DESK, LARGE, "the desktop's window shows");
@@ -1073,7 +1120,7 @@ mod tests {
 #[cfg(test)]
 mod keeping {
 
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use super::{room_of, x11_window, Keep, Seen, FIRST_PROGRAM_SECS, STOP_AFTER_SECS};
 
@@ -1096,8 +1143,21 @@ mod keeping {
     use super::{Heard, HEARD_FOR};
 
     #[test]
+    fn a_background_helper_with_no_window_is_a_program_and_is_never_cut_off() {
+        use super::others;
+        let me = 700;
+        assert_eq!(others([(0, None)].into_iter(), me), 0, "the server's own entry was counted");
+        assert_eq!(others([(0, None), (0x200000, Some(me))].into_iter(), me), 0, "the compositor was counted");
+        assert_eq!(others([(0, None), (0x200000, Some(me)), (0x400000, None)].into_iter(), me), 1);
+        assert_eq!(others([(0, None), (0x400000, None), (0x600000, Some(4242))].into_iter(), me), 2);
+        let mut keep = Keep::new(None);
+        let t = crate::rig::origin();
+        assert!(!keep.stops(running(1), t + secs(100_000)));
+    }
+
+    #[test]
     fn programs_on_a_display_are_asked_for_on_one_thread_at_a_time_and_old_answers_are_dropped() {
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut heard = Heard::default();
         assert!(heard.start(), "the first ask starts");
         assert!(!heard.start(), "an ask still out is not started again");
@@ -1112,18 +1172,14 @@ mod keeping {
 
     #[test]
     fn a_launcher_that_ends_at_once_leaves_the_display_to_its_program() {
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut keep = Keep::new(Some("com.example.Drive".into()));
         keep.join(1);
-
         assert!(keep.leave(1, t));
         assert!(!keep.stops(WAITING, t + secs(FIRST_PROGRAM_SECS) - Duration::from_millis(1)));
-
         let starting = Seen { starting: true, ..WAITING };
         assert!(!keep.stops(starting, t + secs(FIRST_PROGRAM_SECS * 5)));
-
         assert!(!keep.stops(running(1), t + secs(FIRST_PROGRAM_SECS * 10)));
-
         let closed = t + secs(FIRST_PROGRAM_SECS * 11);
         assert!(!keep.stops(running(0), closed));
         assert!(!keep.stops(running(0), closed + secs(STOP_AFTER_SECS) - Duration::from_millis(1)));
@@ -1132,35 +1188,32 @@ mod keeping {
 
     #[test]
     fn a_display_nobody_came_to_goes_only_after_the_first_program_wait() {
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut keep = Keep::new(Some("com.example.App".into()));
         keep.join(7);
         assert!(!keep.stops(WAITING, t + secs(1000)), "it went while the box held it");
         keep.leave(7, t);
         assert!(!keep.stops(WAITING, t + secs(FIRST_PROGRAM_SECS - 1)));
         assert!(keep.stops(WAITING, t + secs(FIRST_PROGRAM_SECS)));
-
         let mut other = Keep::new(Some("x".into()));
         assert!(!other.leave(3, t));
     }
 
     #[test]
     fn the_desktops_waits_for_good_and_stops_after_its_last_program() {
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut desktop = Keep::new(None);
         assert!(!desktop.stops(WAITING, t + secs(100_000)));
         assert!(!desktop.stops(running(2), t));
         assert!(!desktop.stops(running(0), t + secs(1)));
         assert!(desktop.stops(running(0), t + secs(1 + STOP_AFTER_SECS)));
-
         let mut unsure = Keep::new(None);
         assert!(!unsure.stops(Seen { programs: None, ..running(0) }, t + secs(100_000)));
     }
 
     #[test]
     fn launches_of_one_box_at_once_share_one_display() {
-
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut keeps: Vec<Keep> = Vec::new();
         for (holder, name) in [(1, "a"), (2, "a"), (3, "b"), (4, "a"), (5, "b")] {
             let at = room_of(&keeps, name).unwrap_or_else(|| {
@@ -1170,7 +1223,6 @@ mod keeping {
             keeps[at].join(holder);
         }
         assert_eq!(keeps.len(), 2, "one display for each box, not each launch");
-
         assert!(keeps[0].leave(1, t));
         assert!(!keeps[0].stops(running(0), t + secs(100_000)));
         assert!(keeps[0].leave(2, t) && keeps[0].leave(4, t));
@@ -1180,7 +1232,7 @@ mod keeping {
 
     #[test]
     fn failing_again_and_again_is_given_up_but_now_and_then_is_not() {
-        let t = Instant::now();
+        let t = crate::rig::origin();
         let mut keep = Keep::new(None);
         assert!(!keep.failed(t));
         assert!(!keep.failed(t + secs(1)));
@@ -1199,9 +1251,7 @@ mod keeping {
             if die { "exit 1" } else { "" }
         );
         let at = dir.join("Xwayland");
-        std::fs::write(&at, script).unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&at, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_tmp::write_program(&at, script);
         dir
     }
 
@@ -1211,7 +1261,6 @@ mod keeping {
         let dir = fake_xwayland(wait, die);
         let display: Display<()> = Display::new().unwrap();
         let path = format!("{}:/usr/bin:/bin", dir.display());
-        let started = Instant::now();
         let spawned = XWayland::spawn(&display.handle(), Some(n), [("PATH", path)], false,
                                       std::process::Stdio::null(), std::process::Stdio::null(), |_| ());
         let (xwayland, _client) = match spawned {
@@ -1229,11 +1278,11 @@ mod keeping {
         let mut out = None;
         let mut ended = None;
         let mut wakes = 0u32;
-        while started.elapsed() < Duration::from_secs(10) {
+        for _ in 0..100 {
             events.dispatch(Some(Duration::from_millis(100)), &mut out).unwrap();
             wakes += 1;
             if out.is_some() {
-                ended = Some(started.elapsed());
+                ended = Some(Duration::from_millis(100) * (wakes - 1));
                 break;
             }
         }
@@ -1250,7 +1299,6 @@ mod keeping {
     #[test]
     fn a_display_handed_out_takes_programs_before_its_slow_xwayland_is_ready() {
         let (ready, took) = start("1.5", false, spare(0), |n| {
-
             let (tx, rx) = std::sync::mpsc::channel();
             for _ in 0..8 {
                 let tx = tx.clone();
@@ -1259,7 +1307,7 @@ mod keeping {
                 });
             }
             for _ in 0..8 {
-                let got = rx.recv_timeout(Duration::from_secs(2)).expect("a program was left hanging at the socket");
+                let got = crate::test_clock::heard(&rx, crate::test_clock::TURNS).expect("a program was left hanging at the socket");
                 assert!(got.is_ok(), "a program was refused: {got:?}");
             }
         }).expect("no word from the slow Xwayland");

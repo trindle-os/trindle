@@ -35,6 +35,12 @@ settings-window-in-folders-name = Configurações próprias do Folders
 settings-window-in-folders-keywords =
     pastas arquivos gerenciador de arquivos início painel home recentes unidades usb pendrive cartão sd conectado abrir ejetar lista terminações extensões nomes marcar caixas seleção selecionar linhas compacto normal espaçoso
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub apps programas fontes instalar remover ligar desligar steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = Nenhuma página corresponde. Tente uma palavra mais curta ou procure em Ajuda.
 

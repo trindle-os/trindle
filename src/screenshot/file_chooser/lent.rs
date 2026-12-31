@@ -32,7 +32,6 @@ pub(super) fn rename(path: &Path, name: &str) -> Result<PathBuf, String> {
     if std::fs::symlink_metadata(&new).is_ok() {
         return Err(t!("chosen-inplace-taken", kind = if new.is_dir() { "folder" } else { "file" }, name = name));
     }
-
     crate::common::files::rename_new(path, &new).map_err(|e| t!("chosen-inplace-not-renamed", name = work::name_on_disk(path), why = e.to_string()))?;
     Ok(new)
 }
@@ -105,7 +104,7 @@ pub(super) fn to_trash(items: Vec<PathBuf>, bin: Option<Bin>) -> Vec<String> {
     work::run(Plan { kind: Kind::Trash, items, to: PathBuf::new(), key: None }, &ctl, &|_| {}).troubles()
 }
 
-pub(super) const SHRED_ICON: &str = "edit-delete-symbolic";
+pub(super) use crate::common::icons::DELETE_ICON as SHRED_ICON;
 
 pub(super) fn ask_about(items: &[PathBuf]) -> Vec<Asked> {
     proof::asked(items)
@@ -152,10 +151,8 @@ fn write_pins(file: &Path, pins: &[PathBuf]) -> std::io::Result<()> {
     if let Some(dir) = file.parent() {
         std::fs::create_dir_all(dir)?;
     }
-
     crate::common::files::may_rewrite(file)?;
     let mut out = Vec::new();
-
     for p in pins.iter().map(|p| p.as_os_str().as_bytes()).filter(|b| !b.contains(&b'\n')) {
         out.extend_from_slice(p);
         out.push(b'\n');

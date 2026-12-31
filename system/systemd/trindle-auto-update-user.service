@@ -1,0 +1,10 @@
+[Unit]
+Description=Auto update of the apps and plugins, quietly
+ConditionACPower=true
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/trindle-boxed --auto-update
+Nice=19
+IOSchedulingClass=idle

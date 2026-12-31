@@ -1,4 +1,4 @@
-//! One line of a card: its words on the left, its controls on the right, and what came of the last change.
+//! One line of a card.
 
 use super::{Kit, Msg, icon};
 use crate::toolkit::widget::{column, form_label, note,
@@ -13,7 +13,6 @@ pub struct Line {
     controls: Vec<Node<Msg>>,
     below: Vec<Node<Msg>>,
     key: Option<String>,
-
     room: u8,
 }
 
@@ -26,7 +25,6 @@ pub fn line(heading: impl Into<String>) -> Line {
 }
 
 impl Line {
-
     pub fn keep_sub(mut self, words: impl Into<String>, lines: u8) -> Self {
         let words = words.into();
         self.sub = (!words.is_empty()).then_some(words);
@@ -66,7 +64,6 @@ impl Line {
     }
 
     pub fn node(mut self, kit: &Kit) -> Node<Msg> {
-
         if self.controls.len() == 1 {
             self.controls = self.controls.into_iter().map(Node::choosers_hushed).collect();
         }
@@ -89,7 +86,6 @@ impl Line {
             if let Some((said, problem)) = kit.said(k) {
                 words.push(note(said).tone(if problem { Tone::Problem } else { Tone::Plain }));
             }
-
             let turn = kit.glow(k);
             if turn > 0 {
                 let boxed = self.controls.iter().chain(&self.below).any(Node::holds_box);
@@ -103,7 +99,6 @@ impl Line {
             items.push(icon(i, 24.0));
         }
         items.push(column(words).gap(4.0).width(Length::Fill));
-
         if self.controls.len() > 1 {
             items.push(row(self.controls).gap(CONTROL_GAP).width(Length::Shrink));
         } else {

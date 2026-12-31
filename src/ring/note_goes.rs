@@ -1,30 +1,20 @@
-//! Where a click on a notification circle takes the person: to the program
-//! that sent it. The sender is untrusted, so this only ever looks at the
-//! launcher it can prove is the sender's, never at the notification's words.
+//! Where a click on a notification circle takes the person.
 
 use crate::common::apps::{self, Entry};
 use crate::toolkit::t;
 
 pub struct Sender<'a> {
-
     pub app: &'a str,
-
     pub desktop: &'a str,
-
     pub has_default: bool,
-
     pub process: Option<&'a str>,
 }
 
 #[derive(Debug, PartialEq)]
 pub enum Goes {
-
     Default,
-
     Raise(String),
-
     Start(String),
-
     Why(&'static str),
 }
 
@@ -37,8 +27,6 @@ pub fn other_program() -> &'static str {
 pub fn not_started() -> &'static str {
     t!("ring-goes-not-started")
 }
-
-const GO_BETWEENS: [&str; 4] = ["xdg-dbus-proxy", "bwrap", "flatpak-portal", "snap-confine"];
 
 fn find<'a>(all: &'a [Entry], desktop: &str, app: &str) -> Option<&'a Entry> {
     if !desktop.is_empty() {
@@ -62,11 +50,10 @@ fn is_process_of(process: &str, e: &Entry) -> bool {
 }
 
 pub fn launcher<'a>(all: &'a [Entry], s: &Sender) -> Result<&'a Entry, &'static str> {
-    let process = s.process.filter(|p| !p.is_empty() && !GO_BETWEENS.contains(p));
+    let process = s.process.filter(|p| !p.is_empty());
     let named = find(all, s.desktop, s.app);
     match (named, process) {
         (Some(e), Some(p)) if !is_process_of(p, e) => {
-
             all.iter().find(|e| is_process_of(p, e)).ok_or_else(other_program)
         }
         (Some(e), _) => Ok(e),
@@ -99,7 +86,7 @@ mod tests {
     }
 
     fn all() -> Vec<Entry> {
-        vec![entry("claude-desktop.desktop", "Claude", "claude"), entry("firefox.desktop", "Firefox", "firefox")]
+        vec![entry("joplin-desktop.desktop", "Joplin", "joplin"), entry("firefox.desktop", "Firefox", "firefox")]
     }
 
     fn sender<'a>(app: &'a str, desktop: &'a str, has_default: bool, process: Option<&'a str>) -> Sender<'a> {
@@ -112,16 +99,16 @@ mod tests {
 
     #[test]
     fn a_default_action_is_left_to_the_sender() {
-        assert_eq!(plan(&all(), &sender("Claude", "claude-desktop", true, None), &open(&[])), Goes::Default);
+        assert_eq!(plan(&all(), &sender("Joplin", "joplin-desktop", true, None), &open(&[])), Goes::Default);
     }
 
     #[test]
     fn an_entry_alone_finds_the_launcher_and_raises_or_starts() {
         let a = all();
-        let s = sender("", "claude-desktop", false, None);
-        assert_eq!(plan(&a, &s, &open(&["claude"])), Goes::Raise("claude-desktop.desktop".into()));
-        assert_eq!(plan(&a, &s, &open(&["firefox"])), Goes::Start("claude-desktop.desktop".into()));
-        assert_eq!(plan(&a, &s, &open(&[])), Goes::Start("claude-desktop.desktop".into()));
+        let s = sender("", "joplin-desktop", false, None);
+        assert_eq!(plan(&a, &s, &open(&["joplin"])), Goes::Raise("joplin-desktop.desktop".into()));
+        assert_eq!(plan(&a, &s, &open(&["firefox"])), Goes::Start("joplin-desktop.desktop".into()));
+        assert_eq!(plan(&a, &s, &open(&[])), Goes::Start("joplin-desktop.desktop".into()));
     }
 
     #[test]
@@ -135,7 +122,7 @@ mod tests {
     #[test]
     fn an_unknown_sender_is_told_why_in_few_words() {
         let a = all();
-        assert_eq!(plan(&a, &sender("Mystery", "", false, None), &open(&["claude"])), Goes::Why(no_program()));
+        assert_eq!(plan(&a, &sender("Mystery", "", false, None), &open(&["joplin"])), Goes::Why(no_program()));
         assert_eq!(plan(&a, &sender("", "nothing-like-it", false, None), &open(&[])), Goes::Why(no_program()));
         assert_eq!(plan(&a, &sender("", "", false, None), &open(&[])), Goes::Why(no_program()));
     }
@@ -143,20 +130,16 @@ mod tests {
     #[test]
     fn a_sender_naming_another_programs_entry_never_brings_that_program_forward() {
         let a = all();
-
         let s = sender("Firefox", "firefox", false, Some("evil"));
         assert_eq!(plan(&a, &s, &open(&["firefox"])), Goes::Why(other_program()));
-
-        let s = sender("Firefox", "firefox", false, Some("claude"));
-        assert_eq!(plan(&a, &s, &open(&["firefox"])), Goes::Start("claude-desktop.desktop".into()));
-        assert_eq!(plan(&a, &s, &open(&["firefox", "claude"])), Goes::Raise("claude-desktop.desktop".into()));
+        let s = sender("Firefox", "firefox", false, Some("joplin"));
+        assert_eq!(plan(&a, &s, &open(&["firefox"])), Goes::Start("joplin-desktop.desktop".into()));
+        assert_eq!(plan(&a, &s, &open(&["firefox", "joplin"])), Goes::Raise("joplin-desktop.desktop".into()));
     }
 
     #[test]
-    fn the_process_alone_can_find_the_launcher_and_a_sandbox_proxy_says_nothing() {
+    fn the_process_alone_can_find_the_launcher() {
         let a = all();
         assert_eq!(plan(&a, &sender("", "", false, Some("firefox")), &open(&["firefox"])), Goes::Raise("firefox.desktop".into()));
-        assert_eq!(plan(&a, &sender("Firefox", "", false, Some("xdg-dbus-proxy")), &open(&["firefox"])), Goes::Raise("firefox.desktop".into()));
-        assert_eq!(plan(&a, &sender("", "", false, Some("xdg-dbus-proxy")), &open(&[])), Goes::Why(no_program()));
     }
 }

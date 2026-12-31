@@ -1,7 +1,6 @@
-//! trindle-wallpaper: shows the wallpaper (see backdrop) and rotates pictures from a folder.
-//! SIGHUP rereads settings, SIGUSR1 skips ahead; a second instance just signals the first.
+//! trindle-wallpaper.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::os::unix::net::UnixStream;
@@ -14,7 +13,6 @@ use crate::toolkit::event::{Flow, Loop};
 const PICTURES: &[&str] = &["png", "jpg", "jpeg", "webp", "bmp", "tif", "tiff", "gif", "webm"];
 const FITS: &[&str] = &["fill", "fit", "center", "stretch", "tile"];
 const MIN_EVERY: u64 = 5;
-
 const HANDS_OVER_AFTER: std::time::Duration = std::time::Duration::from_secs(1);
 const HAND_OVER_TRIES: u32 = 3;
 
@@ -38,11 +36,9 @@ const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_secs(30);
 
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Kind {
-
     Colour,
     Picture,
     Folder,
-
     Unknown,
 }
 
@@ -72,11 +68,8 @@ pub fn pictures_used(folder: &Path) -> Vec<PathBuf> {
 pub const MOST_LOOKED_AT: usize = 20_000;
 
 pub struct Found {
-
     pub pictures: Vec<PathBuf>,
-
     pub more: bool,
-
     pub left: super::wallpaper_limits::Left,
 }
 
@@ -106,7 +99,6 @@ pub fn looked_in(folder: &Path) -> Found {
                 continue;
             }
             let p = e.path();
-
             let kind = match e.file_type() {
                 Ok(kind) if !kind.is_symlink() => kind,
                 _ => match std::fs::metadata(&p) {
@@ -153,7 +145,6 @@ fn conf() -> Conf {
     let source = setting("wallpaper");
     let source = match source.as_str() {
         "" => default_picture().to_string_lossy().to_string(),
-
         "none" => String::new(),
         _ => source,
     };
@@ -161,12 +152,10 @@ fn conf() -> Conf {
         Some(rest) => crate::common::files::home().join(rest),
         None => PathBuf::from(source),
     };
-
     let (source, kind) = match kind_of(&source) {
         Kind::Colour if !source.as_os_str().is_empty() => (default_picture(), kind_of(&default_picture())),
         kind => (source, kind),
     };
-
     let (source, kind) = if kind == Kind::Picture && too_large(&source) {
         (default_picture(), kind_of(&default_picture()))
     } else {
@@ -255,13 +244,11 @@ fn running() -> Option<i32> {
 }
 
 pub fn main(args: Vec<String>) -> i32 {
-
     if let Some(picture) = args.windows(2).find(|w| w[0] == "--set").map(|w| w[1].clone()) {
         if !set_wallpaper(&picture) {
             return 1;
         }
     }
-
     let old = if args.iter().any(|a| a == renewed::RENEWED) {
         let Some(old) = renewed::from_old() else { return 1 };
         Some(old)
@@ -269,11 +256,8 @@ pub fn main(args: Vec<String>) -> i32 {
         None
     };
     if let Some(pid) = running().filter(|_| old.is_none()) {
-
         let sig = if args.iter().any(|a| a == "--next") { libc::SIGUSR1 } else { libc::SIGHUP };
-        // SAFETY: a signal to the pid in the pidfile, which `running` has just
-
-        unsafe { libc::kill(pid, sig) };
+        crate::common::run::signal_found(pid, sig);
         return 0;
     }
     let _ = std::fs::write(pidfile(), std::process::id().to_string());
@@ -282,7 +266,6 @@ pub fn main(args: Vec<String>) -> i32 {
     let settings = Rc::new(RefCell::new(conf()));
     let changer = Rc::new(RefCell::new(Changer { screen: None, queue: Vec::new(), shown_at: None }));
     let first = first_look(&changer, &settings, old.is_some());
-
     let ml = events.clone();
     let Some(screen) = super::backdrop::Backdrop::start(first, &events, move || ml.quit()) else {
         forget_pidfile(&pidfile());
@@ -293,15 +276,15 @@ pub fn main(args: Vec<String>) -> i32 {
     }
     changer.borrow_mut().screen = Some(screen);
     hand_over_after_update(&events);
-    on_signals(&events, &changer, &settings);
-    change_with_time(&events, &changer, &settings);
+    let ticking = Rc::new(Cell::new(false));
+    on_signals(&events, &changer, &settings, &ticking);
+    change_with_time(&events, &changer, &settings, &ticking);
     events.run();
     forget_pidfile(&pidfile());
     0
 }
 
 fn set_wallpaper(picture: &str) -> bool {
-
     let named = gently(Path::new(picture), PICTURE_WAIT, named_picture).flatten();
     let Some(path) = named else { return false };
     !too_large(&path) && crate::common::files::set_setting("wallpaper", &path.to_string_lossy()).is_ok()
@@ -343,7 +326,6 @@ fn hand_over_after_update(events: &Loop) {
         if tries > HAND_OVER_TRIES {
             return Flow::Stop;
         }
-
         let Some((mut child, mut new)) = renewed::beside(program, "trindle-wallpaper") else { return Flow::Stop };
         std::thread::spawn(move || child.wait());
         let _ = new.set_nonblocking(true);
@@ -352,10 +334,8 @@ fn hand_over_after_update(events: &Loop) {
         ev.watch(std::os::fd::AsRawFd::as_raw_fd(&new), move |hung_up| {
             let mut word = [0u8; 1];
             match std::io::Read::read(&mut new, &mut word) {
-
                 Ok(1) => quit.quit(),
                 Err(e) if !hung_up && matches!(e.kind(), std::io::ErrorKind::WouldBlock | std::io::ErrorKind::Interrupted) => return Flow::Continue,
-
                 _ => trying.set(false),
             }
             Flow::Stop
@@ -364,12 +344,13 @@ fn hand_over_after_update(events: &Loop) {
     });
 }
 
-fn on_signals(events: &Loop, changer: &Rc<RefCell<Changer>>, settings: &Rc<RefCell<Conf>>) {
-    let (ch, st) = (changer.clone(), settings.clone());
+fn on_signals(events: &Loop, changer: &Rc<RefCell<Changer>>, settings: &Rc<RefCell<Conf>>, ticking: &Rc<Cell<bool>>) {
+    let (ch, st, ev, tick) = (changer.clone(), settings.clone(), events.clone(), ticking.clone());
     events.on_signal(libc::SIGHUP, move || {
         *st.borrow_mut() = conf();
         ch.borrow_mut().queue.clear();
         ch.borrow_mut().show(&st.borrow());
+        change_with_time(&ev, &ch, &st, &tick);
         Flow::Continue
     });
     let (ch, st) = (changer.clone(), settings.clone());
@@ -384,30 +365,89 @@ fn on_signals(events: &Loop, changer: &Rc<RefCell<Changer>>, settings: &Rc<RefCe
     });
 }
 
-fn change_with_time(events: &Loop, changer: &Rc<RefCell<Changer>>, settings: &Rc<RefCell<Conf>>) {
-    let (ch, st) = (changer.clone(), settings.clone());
-    events.every(std::time::Duration::from_secs(1), move || {
+fn needs_the_clock(kind: Kind) -> bool {
+    matches!(kind, Kind::Folder | Kind::Unknown)
+}
 
-        let again = { let c = st.borrow(); c.kind == Kind::Unknown && c.looked_at.elapsed() >= LOOK_AGAIN };
-        if again {
-            *st.borrow_mut() = conf();
-            if st.borrow().kind != Kind::Unknown {
-                ch.borrow_mut().queue.clear();
-                ch.borrow_mut().show(&st.borrow());
-            }
+fn change_with_time(events: &Loop, changer: &Rc<RefCell<Changer>>, settings: &Rc<RefCell<Conf>>, ticking: &Rc<Cell<bool>>) {
+    if !needs_the_clock(settings.borrow().kind) || ticking.replace(true) {
+        return;
+    }
+    let (ch, st, tick) = (changer.clone(), settings.clone(), ticking.clone());
+    events.every(std::time::Duration::from_secs(1), move || on_the_second(&ch, &st, &tick, Instant::now()));
+}
+
+fn on_the_second(ch: &Rc<RefCell<Changer>>, st: &Rc<RefCell<Conf>>, tick: &Cell<bool>, now: Instant) -> Flow {
+    let again = { let c = st.borrow(); c.kind == Kind::Unknown && now.saturating_duration_since(c.looked_at) >= LOOK_AGAIN };
+    if again {
+        *st.borrow_mut() = conf();
+        if st.borrow().kind != Kind::Unknown {
+            ch.borrow_mut().queue.clear();
+            ch.borrow_mut().show(&st.borrow());
         }
-        let c = st.borrow();
-        let due = c.kind == Kind::Folder && ch.borrow().shown_at.is_some_and(|t| t.elapsed().as_secs() >= c.every);
-        if due {
-            ch.borrow_mut().show(&c);
-        }
-        Flow::Continue
-    });
+    }
+    let c = st.borrow();
+    let due = c.kind == Kind::Folder && ch.borrow().shown_at.is_some_and(|t| now.saturating_duration_since(t).as_secs() >= c.every);
+    if due {
+        ch.borrow_mut().show(&c);
+    }
+    if needs_the_clock(c.kind) {
+        return Flow::Continue;
+    }
+    tick.set(false);
+    Flow::Stop
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_a_folder_or_a_picture_that_did_not_answer_has_a_clock_and_it_stops_when_it_is_not_needed() {
+        assert_eq!([Kind::Colour, Kind::Picture, Kind::Folder, Kind::Unknown].map(needs_the_clock), [false, false, true, true]);
+        let events = Loop::new();
+        let changer = Rc::new(RefCell::new(Changer { screen: None, queue: Vec::new(), shown_at: None }));
+        let at = |kind| Rc::new(RefCell::new(Conf { source: PathBuf::new(), kind, looked_at: crate::common::test_clock::origin(), every: 300, shuffle: false, fit: String::new(), color: String::new() }));
+        let (ticking, plain) = (Rc::new(Cell::new(false)), at(Kind::Picture));
+        change_with_time(&events, &changer, &plain, &ticking);
+        assert!(!ticking.get(), "a plain picture started a clock");
+        let folder = at(Kind::Folder);
+        change_with_time(&events, &changer, &folder, &ticking);
+        assert!(ticking.get(), "a folder has a clock");
+        change_with_time(&events, &changer, &folder, &ticking);
+        folder.borrow_mut().kind = Kind::Picture;
+        assert!(matches!(on_the_second(&changer, &folder, &ticking, crate::common::test_clock::origin()), Flow::Stop));
+        assert!(!ticking.get(), "the clock went on after the wallpaper became a plain picture");
+    }
+
+    #[test]
+    fn the_wallpaper_rule_is_looked_at_when_set_only_and_never_once_a_second() {
+        let changer = Rc::new(RefCell::new(Changer { screen: None, queue: Vec::new(), shown_at: None }));
+        let base = crate::common::test_clock::origin();
+        let at = |kind| Rc::new(RefCell::new(Conf { source: PathBuf::new(), kind, looked_at: base, every: 300, shuffle: false, fit: String::new(), color: String::new() }));
+        let (folder, waiting) = (at(Kind::Folder), at(Kind::Unknown));
+        let ticking = Cell::new(true);
+        let hour = base + std::time::Duration::from_secs(3600);
+        assert!(matches!(on_the_second(&changer, &folder, &ticking, hour), Flow::Continue));
+        assert_eq!(folder.borrow().looked_at, base, "a folder's setting was read again by the clock");
+        assert_eq!(folder.borrow().kind, Kind::Folder);
+        on_the_second(&changer, &waiting, &ticking, base + LOOK_AGAIN - std::time::Duration::from_secs(1));
+        assert_eq!(waiting.borrow().looked_at, base, "one that did not answer was looked at again within the wait");
+    }
+
+    #[test]
+    fn a_folder_is_always_accepted_and_only_its_over_limit_pictures_are_left_out() {
+        let folder = scratch("accepted");
+        big_png(&folder.join("a-wide.png"));
+        image::RgbImage::new(64, 48).save(folder.join("b-fine.png")).unwrap();
+        assert!(!too_large(&folder));
+        assert_eq!(looked_in(&folder).pictures, [folder.join("b-fine.png")]);
+        let only_big = scratch("accepted-big");
+        big_png(&only_big.join("a-wide.png"));
+        assert!(!too_large(&only_big));
+        assert!(looked_in(&only_big).pictures.is_empty());
+        let _ = (std::fs::remove_dir_all(&folder), std::fs::remove_dir_all(&only_big));
+    }
 
     #[test]
     fn the_pid_file_goes_only_when_it_holds_our_number() {
@@ -432,7 +472,7 @@ mod tests {
         let (tell, told) = std::sync::mpsc::channel();
         let folder = folder.to_path_buf();
         std::thread::spawn(move || tell.send(pictures_in(&folder)));
-        told.recv_timeout(std::time::Duration::from_secs(5)).ok()
+        crate::common::test_clock::heard(&told, 5000).ok()
     }
 
     #[test]
@@ -491,7 +531,7 @@ mod tests {
         std::fs::File::create(folder.join("d-heavy.webm")).unwrap().set_len(super::super::wallpaper_limits::MOST_MOVING_BYTES + 1).unwrap();
         let found = looked_in(&folder);
         assert_eq!(found.pictures, [folder.join("a-fits.png")]);
-        assert_eq!(found.left.words().as_deref(), Some("Trindle left out 3 pictures because they're larger than 4K or over 20 MB (200 MB animated)."));
+        assert_eq!(found.left.words().as_deref(), Some("Trindle omitted 3 pictures because they're larger than 4K or over 20 MB (200 MB animated)."));
         assert_eq!(pictures_used(&folder), [folder.join("a-fits.png")]);
         std::fs::remove_dir_all(&folder).unwrap();
     }

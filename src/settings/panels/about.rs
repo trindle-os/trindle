@@ -1,11 +1,11 @@
-//! About: the computer's name (changed through trindle-admin), its hardware, the update switches, start-up times and problem reports.
+//! About.
 
 use std::path::PathBuf;
 
 use crate::common::{boot, security_updates, update_checks};
 use crate::common::files::{config_home, home, read_text as read};
 use crate::common::run;
-use crate::settings::ui::{admin_run, group, headline, line, not_saved, on, opens, page, Kit, Msg, Page, SAVE_ICON};
+use crate::settings::ui::{admin_run, group, headline, line, not_saved, on, opens, page, Kit, Msg, Page};
 use crate::toolkit::t;
 use crate::toolkit::theme::Palette;
 use crate::toolkit::tiles::bars;
@@ -40,7 +40,7 @@ fn memory() -> (f64, f64) {
 
 fn disk() -> Option<(f64, f64)> {
     // SAFETY: statvfs is plain numbers, so all-zeroes is a valid starting
-
+    // value, and the kernel fills it in. The path is static and NUL-terminated.
     let mut st: libc::statvfs = unsafe { std::mem::zeroed() };
     // SAFETY: a static NUL-terminated path, and a local struct the kernel fills.
     if unsafe { libc::statvfs(c"/".as_ptr(), &mut st) } != 0 {
@@ -57,29 +57,31 @@ fn gb(n: f64) -> String {
 fn model() -> String {
     let get = |f: &str| read(format!("/sys/class/dmi/id/{f}")).trim().to_string();
     let (vendor, name, version) = (get("sys_vendor"), get("product_name"), get("product_version"));
-
     let model = if vendor.eq_ignore_ascii_case("lenovo") && !version.is_empty() { version } else { name };
     let text = format!("{vendor} {model}").trim().to_string();
     if text.is_empty() { t!("settings-about-unknown").to_string() } else { text }
 }
 
+fn card_maker(card: &crate::common::graphics::Card) -> Option<String> {
+    Some(match (card.driver.as_str(), card.vendor.as_str()) {
+        ("i915" | "xe", _) | (_, "0x8086") => t!("settings-about-gpu-intel"),
+        ("amdgpu" | "radeon", _) | (_, "0x1002") => t!("settings-about-gpu-amd"),
+        ("nouveau" | "nvidia", _) | (_, "0x10de") => t!("settings-about-gpu-nvidia"),
+        ("virtio_gpu" | "virtio-pci" | "qxl" | "vmwgfx" | "bochs" | "bochs-drm" | "simpledrm", _)
+        | (_, "0x1af4" | "0x1234" | "0x1b36" | "0x15ad" | "0x1414" | "0x80ee") => t!("settings-about-gpu-virtual"),
+        ("", "") => return None,
+        _ => t!("settings-about-gpu-other"),
+    }.to_string())
+}
+
 fn graphics() -> String {
-    let mut found: Vec<&str> = Vec::new();
-    for card in crate::common::graphics::cards() {
-        let maker = match card.driver.as_str() {
-            "i915" | "xe" => t!("settings-about-gpu-intel"),
-            "amdgpu" | "radeon" => t!("settings-about-gpu-amd"),
-            "nouveau" | "nvidia" => t!("settings-about-gpu-nvidia"),
-            "virtio_gpu" | "qxl" | "vmwgfx" | "bochs" => t!("settings-about-gpu-virtual"),
-            _ if card.is_nvidia() => t!("settings-about-gpu-nvidia"),
-            "" => continue,
-            _ => t!("settings-about-gpu-other"),
-        };
+    let mut found: Vec<String> = Vec::new();
+    for maker in crate::common::graphics::cards().iter().filter_map(card_maker) {
         if !found.contains(&maker) {
             found.push(maker);
         }
     }
-    if found.is_empty() { t!("settings-about-unknown").to_string() } else { found.join(", ") }
+    if found.is_empty() { t!("settings-about-unknown").to_string() } else { crate::common::words_list::names(&found) }
 }
 
 fn screens() -> String {
@@ -88,12 +90,13 @@ fn screens() -> String {
         let m = h.current_mode()?;
         Some(t!("settings-about-screen", width = m.width, height = m.height, hz = m.hz().unwrap_or(60.0).round()))
     }).collect();
-    if list.is_empty() { t!("settings-about-unknown").to_string() } else { list.join(", ") }
+    if list.is_empty() { t!("settings-about-unknown").to_string() } else { crate::common::words_list::names(&list) }
 }
 
 fn kernel() -> String {
     // SAFETY: utsname is fixed-size character arrays, so all-zeroes is valid
-
+    // and already NUL-terminated; the kernel fills it in and terminates each
+    // field itself.
     let mut u: libc::utsname = unsafe { std::mem::zeroed() };
     // SAFETY: a local struct the kernel fills in and terminates itself.
     if unsafe { libc::uname(&mut u) } != 0 {
@@ -131,7 +134,6 @@ impl Default for Facts {
 
 #[cfg(test)]
 thread_local! {
-
     static READ_HERE: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
@@ -150,19 +152,14 @@ pub struct About {
     said: String,
     memory: Option<Room>,
     disk: Option<Room>,
-
     on: String,
-
     name: String,
-
     updates_by_itself: bool,
-
     security: bool,
     pub(super) reports: super::report_card::Reports,
 }
 
 impl About {
-
     fn look(&mut self) {
         let (all, used) = memory();
         self.memory = (all > 0.0).then(|| Room { share: used / all, figure: t!("settings-about-in-use", amount = gb(used)),
@@ -174,13 +171,12 @@ impl About {
         self.updates_by_itself = update_checks::on();
         self.security = security_updates::switch_on();
         self.reports = super::report_card::Reports::read();
-        let version = crate::store::updates::shown(env!("CARGO_PKG_VERSION"));
+        let version = crate::common::version::own();
         self.said = if self.disk.as_ref().is_some_and(|d| d.share >= 0.95) {
             t!("settings-about-said-full", version = version, on = &self.on)
         } else {
             t!("settings-about-said", version = version, on = &self.on)
         };
-
         if let Some(waits) = crate::common::renewed::said() {
             self.said.push(' ');
             self.said.push_str(&waits);
@@ -198,7 +194,6 @@ impl About {
         }
         kit.say("name", t!("settings-about-name-waiting"), true, true);
         let back = kit.settles::<About, (), String>("name", t!("settings-about-name-failed"), |_, k, done| {
-
             if done.is_some() {
                 k.say("name", t!("settings-about-name-done"), true, false);
             }
@@ -210,17 +205,15 @@ impl About {
         let typed = entry(self.name.clone(), t!("settings-about-name-entry"), |text: String| {
             on::<About>(move |me, _| me.name = text.chars().take(63).collect())
         }).on_submit(on::<About>(|me, k| me.rename(k))).width(Length::Fixed(200.0));
-        let rename = button(SAVE_ICON, t!("settings-about-rename")).on_press(on::<About>(|me, k| me.rename(k)));
+        let rename = button(crate::common::icons::EDIT_ICON, t!("settings-about-rename")).on_press(on::<About>(|me, k| me.rename(k)));
         let name = line(t!("settings-about-name")).key("name").controls(vec![typed, rename]).node(kit);
         group(t!("settings-about-name-group")).icon("network-workgroup-symbolic")
-            .about(t!("settings-about-name-about"))
             .rows(vec![name])
             .node(kit)
     }
 
     fn hardware(&self, kit: &Kit) -> Node<Msg> {
         group(t!("settings-about-hardware")).icon("computer-symbolic")
-            .about(t!("settings-about-hardware-about"))
             .rows(vec![
                 line(self.facts.model.clone()).node(kit),
                 line(self.facts.processor.clone()).node(kit),
@@ -232,7 +225,6 @@ impl About {
 
     fn software(&self, kit: &Kit) -> Node<Msg> {
         group(t!("settings-about-software")).icon("applications-system-symbolic")
-            .about(t!("settings-about-software-about"))
             .rows(vec![
                 line(self.facts.debian.clone()).node(kit),
                 line(self.facts.kernel.clone()).node(kit),
@@ -259,7 +251,6 @@ impl About {
             match done {
                 Ok(()) if k.settle(key, keep(now), not_saved()).is_some() => return,
                 Err(why) => k.say(key, &why, false, false),
-
                 Ok(()) => {
                     let undone = k.then::<About, Result<(), String>>(move |_, k, done| {
                         if let Err(why) = done {
@@ -283,8 +274,7 @@ impl About {
             .key(security_updates::KEY)
             .control(switch(self.security, security_updates::tip(self.security), move |now| on::<About>(move |me, k| me.set_security(k, now))))
             .node(kit);
-        group(t!("settings-about-updates")).icon("software-update-available-symbolic")
-            .about(t!("settings-about-updates-about"))
+        group(t!("settings-about-updates")).icon(crate::common::icons::UPDATE_ICON)
             .rows(vec![by_itself, security])
             .node(kit)
     }
@@ -297,11 +287,10 @@ impl About {
                 .node(kit)
         };
         group(t!("settings-about-more")).icon("utilities-system-monitor-symbolic")
-            .about(t!("settings-about-more-about"))
             .rows(vec![
-                open("go-next-symbolic", t!("settings-about-activity"), t!("settings-about-activity-name"),
+                open(crate::common::icons::OPEN_APP_ICON, t!("settings-about-activity"), t!("settings-about-activity-name"),
                      "trindle-activity"),
-                open("go-next-symbolic", t!("settings-about-drives"), t!("settings-about-drives-name"),
+                open(crate::common::icons::OPEN_APP_ICON, t!("settings-about-drives"), t!("settings-about-drives-name"),
                      "trindle-drives"),
             ])
             .node(kit)
@@ -310,12 +299,10 @@ impl About {
 
 fn room(kit: &Kit, icon: &str, name: &str, r: &Option<Room>) -> Option<Node<Msg>> {
     let r = r.as_ref()?;
-
     let used = (r.share.clamp(0.0, 1.0) * 100.0).round() as f32 / 100.0;
     Some(group(name).icon(icon)
         .vis(crate::toolkit::tiles::standard_ring(Some(used), 72.0))
         .rows(vec![line(r.figure.clone()).sub(r.words.clone()).node(kit)])
-
         .span(3, 4)
         .node(kit))
 }
@@ -346,20 +333,15 @@ fn start_times(kit: &Kit, all: &[boot::Start]) -> Option<Node<Msg>> {
     if all.is_empty() {
         return None;
     }
-
     let save = word_button(t!("settings-about-times-save")).spoken(t!("settings-about-times-save-spoken")).on_press(on::<About>(|_, k| save_times(k)));
     let head = line(t!("settings-about-times-keep")).key("start-times").control(save).node(kit);
-
     let list: Vec<Node<Msg>> = all.iter().rev().take(10).enumerate().map(|(i, s)| {
         let r = row(vec![label(boot::words(s.took)).width(Length::Fixed(110.0)), note(crate::common::clock::Local::at(s.at).line(trindle_toolkit::lang::format::Pattern::Stamp))]).gap(12.0);
         if i % 2 == 1 { r.banded() } else { crate::toolkit::widget::card(r).snug().flat() }
     }).collect();
     let times: Vec<f32> = all.iter().rev().take(10).rev().map(|s| s.took as f32).collect();
-    let last = t!("settings-about-times-chart");
-    let chart_sentence = note(last);
     Some(group(t!("settings-about-times")).icon("document-open-recent-symbolic")
-        .about(format!("{} {}", t!("settings-about-times-about"), t!("settings-about-times-keep-sub")))
-        .vis(column(vec![chart_sentence, starts_art(times), column(list).gap(0.0)]).gap(12.0))
+        .vis(column(vec![starts_art(times), column(list).gap(0.0)]).gap(12.0))
         .rows(vec![head])
         .span(6, 12)
         .node(kit))
@@ -378,16 +360,12 @@ impl Page for About {
     fn keywords(&self) -> &'static str {
         t!("settings-about-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-about-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         self.look();
         self.name = current_name();
         run::on_thread(Facts::read, kit.then::<About, Facts>(|me, _, facts| me.facts = facts));
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
-
         let mut items = vec![headline(self.said.clone()), self.hardware(kit)];
         items.extend(room(kit, "media-removable-symbolic", t!("settings-about-memory"), &self.memory));
         items.extend(room(kit, "drive-harddisk-symbolic", t!("settings-about-disk"), &self.disk));
@@ -421,7 +399,6 @@ fn when(at: i64, format: &str) -> String {
 
 #[cfg(test)]
 impl About {
-
     pub(crate) fn made_up() -> About {
         let facts = Facts { model: "Example Laptop 14".into(), processor: "Example Processor, 8 cores".into(), graphics: "Intel".into(),
                             screens: "1920 x 1080 at 60 Hz".into(), debian: "Debian GNU/Linux 13 (trixie)".into(), kernel: "Linux 6.12.0".into(),
@@ -457,6 +434,18 @@ mod tests {
             page.view(&kit);
         }
         assert_eq!(super::READ_HERE.with(|n| n.get()), 0, "twenty draws read the hardware again");
+    }
+
+    #[test]
+    fn a_virtual_card_is_named_whatever_driver_holds_it() {
+        use crate::common::graphics::Card;
+        let card = |driver: &str, vendor: &str| Card { driver: driver.into(), vendor: vendor.into() };
+        assert_eq!(super::card_maker(&card("virtio-pci", "0x1af4")).as_deref(), Some("Virtual machine graphics"));
+        assert_eq!(super::card_maker(&card("", "0x1234")).as_deref(), Some("Virtual machine graphics"));
+        assert_eq!(super::card_maker(&card("i915", "0x8086")).as_deref(), Some("Intel graphics"));
+        assert_eq!(super::card_maker(&card("", "0x1002")).as_deref(), Some("AMD graphics"));
+        assert_eq!(super::card_maker(&card("mystery", "0x9999")).as_deref(), Some("Other graphics"));
+        assert_eq!(super::card_maker(&card("", "")), None);
     }
 
     #[test]

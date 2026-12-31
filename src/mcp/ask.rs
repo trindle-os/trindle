@@ -1,7 +1,4 @@
-//! The question put to the person before an assistant changes anything: a
-//! small window of its own, so the server's standard input and output stay
-//! free for the assistant. A tick says yes; the cross, Escape, closing it or
-//! two minutes without an answer say no.
+//! The question put to the person before an assistant changes anything.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -11,7 +8,7 @@ use crate::toolkit::t;
 use crate::toolkit::event::Loop;
 use crate::toolkit::ui::{App, Shown};
 use crate::toolkit::widget::{button, column, label, row, space, title, Node};
-use crate::toolkit::window::{Display, Kind};
+use crate::toolkit::window::Kind;
 
 const WAIT: Duration = Duration::from_secs(120);
 const WIDTH: u32 = 480;
@@ -21,7 +18,6 @@ pub fn person(question: &str) -> bool {
     use std::os::unix::process::CommandExt;
     let mut window = std::process::Command::new("/proc/self/exe");
     window.arg0("trindle-mcp").args(["--ask", question]).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null());
-
     if cfg!(test) {
         window.stderr(std::process::Stdio::null());
     }
@@ -31,7 +27,7 @@ pub fn person(question: &str) -> bool {
 pub fn main(question: String) -> i32 {
     let events = Loop::new();
     let gone = events.clone();
-    let Some(display) = Display::connect(&events, move || gone.quit()) else { return 1 };
+    let Some(display) = crate::common::screen::connect(&events, move || gone.quit()) else { return 1 };
     let yes = Rc::new(Cell::new(false));
     let app = Ask { question, yes: yes.clone(), events: events.clone() };
     let kind = Kind::Window { title: t!("mcp-title-ask").into(), app_id: "trindle-mcp".into() };
@@ -71,7 +67,7 @@ impl App for Ask {
             label(self.question.clone()),
             row(vec![
                 space(),
-                button("window-close-symbolic", t!("mcp-no")).on_press(Answer::No).first(),
+                button(crate::common::icons::CLOSE_ICON, t!("mcp-no")).on_press(Answer::No).first(),
                 crate::toolkit::widget::word_button(t!("mcp-yes")).on_press(Answer::Yes),
             ]),
         ]).gap(16.0).padding(MARGIN).on_escape(Answer::No)
@@ -81,6 +77,13 @@ impl App for Ask {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn it_is_measured_with_the_fonts_it_is_drawn_with() {
+        crate::common::screen::tests::measured_as_drawn(module_path!(), "it_is_measured_with_the_fonts_it_is_drawn_with", WIDTH, |events| Ask {
+            question: "Install three programs, remove one, and set the time zone to London.".into(), yes: Rc::default(), events: events.clone(),
+        });
+    }
 
     #[test]
     fn the_assistants_question_draws_only_pairs_the_table_holds() {

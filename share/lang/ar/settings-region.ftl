@@ -6,11 +6,8 @@ settings-region-title = المنطقة واللغة
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = لغة اللغة البلد الصيغ التاريخ العملة المنطقة language locale country formats date currency
 
-# Help line at the foot of the Region and language page.
-settings-region-help = تسري اللغة والصيغ عند تسجيل دخولك في المرة القادمة.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = سجّل الدخول مجددًا لتراه.
+settings-region-later = سجّل الدخول مجددًا لرؤية التغيير.
 
 # Shown while the page reads the computer.
 settings-region-looking = جارٍ النظر…
@@ -53,12 +50,6 @@ settings-region-language = اللغة
 # Name of the list of formats and heading of its line.
 settings-region-formats = الصيغ
 
-# Help text of the Language card (the information button).
-settings-region-language-about = تُستخدم اللغة للقوائم والرسائل. وتحدد الصيغ طريقة كتابة التواريخ والأوقات والأرقام والعملة والقياسات، وحجم الورق. ويمكن أن تتبع نمط بلد آخر. كلاهما يسري عند تسجيل دخولك في المرة القادمة.
-
-# Under the Language heading.
-settings-region-language-sub = تتغير القوائم والرسائل عند الدخول القادم.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = تاريخ ورقم
 
@@ -71,10 +62,6 @@ settings-region-in-use = المستخدمة الآن
 # Heading of the card for installing another language.
 settings-region-add = أضف لغة
 
-# Help text of the Add a language card (the information button).
-# SAFETY: needs a human review before it ships
-settings-region-add-about = يثبّت لغة أخرى، لتتمكن من اختيارها للقوائم أو للصيغ. يستغرق التثبيت وقتًا قصيرًا ويحتاج إلى كلمة مرور المسؤول.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = كل اللغات مثبّتة بالفعل
 
@@ -84,20 +71,19 @@ settings-region-installed = المثبّتة
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] لغة واحدة مثبّتة.
-        [two] لغتان مثبّتتان.
-        [few] { $n } لغات مثبّتة.
-        [many] { $n } لغة مثبّتة.
-        [zero] { $n } لغة مثبّتة.
-       *[other] { $n } لغة مثبّتة.
+        [zero] { $n } لغة مثبّتة
+        [one] لغة واحدة مثبّتة
+        [two] لغتان مثبّتتان
+        [few] { $n } لغات مثبّتة
+        [many] { $n } لغة مثبّتة
+       *[other] { $n } لغة مثبّتة
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = ثبّت لغة أخرى
+settings-region-install-another = لغة للتثبيت
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = ثبّت هذه اللغة
+settings-region-install-this = تثبيت اللغة
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = جاهزة للإضافة
@@ -105,22 +91,20 @@ settings-region-ready = جاهزة للإضافة
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] يمكنك تثبيت لغة أخرى واحدة.
-        [two] يمكنك تثبيت لغتين أخريين.
-        [few] يمكنك تثبيت { $n } لغات أخرى.
-        [many] يمكنك تثبيت { $n } لغة أخرى.
-        [zero] يمكنك تثبيت { $n } لغة أخرى.
-       *[other] يمكنك تثبيت { $n } لغة أخرى.
+        [zero] يمكن تثبيت { $n } لغة أخرى.
+        [one] يمكن تثبيت لغة أخرى واحدة.
+        [two] يمكن تثبيت لغتين أخريين.
+        [few] يمكن تثبيت { $n } لغات أخرى.
+        [many] يمكن تثبيت { $n } لغة أخرى.
+       *[other] يمكن تثبيت { $n } لغة أخرى.
     }
 
 settings-region-removing = جارٍ الإزالة
 
 settings-region-removed-done = أُزيلت
 
-settings-region-remove-language = أزل هذه اللغة
+settings-region-remove-language = إزالة اللغة
 
-settings-region-kept = لغات هذا الحاسوب
-
-settings-region-kept-about = كل اللغات المثبّتة على هذا الحاسوب. أزل ما لا تستخدمه، عدا اللغة التي تستخدمها. تتطلب الإزالة كلمة مرور المسؤول.
+settings-region-kept = اللغات على الحاسوب
 
 settings-region-in-use-stays = قيد الاستخدام.

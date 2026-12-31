@@ -1,4 +1,4 @@
-//! Tests: mounts.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -32,13 +32,11 @@ fn every_part_shows_mounted_or_not() {
         "Encrypted, locked, 32.0 GB",
         "No filesystem, 8.0 GB",
         "Free space",
-        "This drive has no partition table, so all of it is free.",
+        "The drive has no partition table, so all of it is free.",
     ] {
         assert!(said.iter().any(|s| s == want), "the window says {want:?}: {said:?}");
     }
-
     assert!(said.iter().any(|s| s.starts_with("ext4, 499.0 GB, 399.0 GB free, in /")), "{said:?}");
-
     let rows = d.map_rows();
     let row = rows.iter().find(|r| r.name == SECOND).unwrap();
     assert_eq!(row.parts.iter().map(|p| (p.name.as_str(), p.words.as_str())).collect::<Vec<_>>(),
@@ -47,8 +45,7 @@ fn every_part_shows_mounted_or_not() {
     assert_eq!(stick.parts.iter().map(|p| p.words.as_str()).collect::<Vec<_>>()[..2], ["Encrypted, locked", "No filesystem"]);
     assert!(stick.parts.last().is_some_and(|p| p.gap && p.name == "Free space"));
     let blank = rows.iter().find(|r| r.name == "Example Blank").unwrap();
-    assert_eq!(blank.parts.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), vec!["Nothing on it yet"]);
-
+    assert_eq!(blank.parts.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(), vec!["Empty"]);
     let mut open = made_up("nvme1n1");
     let mut copy = Fake::block("dm-7", "0003", "", "filesystem", "ext4", "uuid-inside", 32 * G, false);
     copy.insert("Drive".into(), path_val("/"));
@@ -63,9 +60,9 @@ fn a_hidden_drive_stays_greyed_and_comes_back() {
     let mut d = made_up_window("hide");
     let before = picture(&d);
     let said = d.view().said();
-    let hide = format!("button: Hide this drive. {}", hidden_drives::not_a_lock());
+    let hide = format!("button: Hide the drive. {}", hidden_drives::not_a_lock());
     assert_eq!(said.iter().filter(|s| **s == hide).count(), 3, "every drive but the system's has an eye: {said:?}");
-    assert!(!said.iter().any(|s| s == "button: Show this drive"));
+    assert!(!said.iter().any(|s| s == "button: Unhide the drive"));
     let second = named(&d.drives, SECOND);
     let (path, key) = (second.path.clone(), second.key.clone());
     assert_eq!(key, "drive:Example-NVMe-2TB-0002", "known by what it says of itself");
@@ -74,14 +71,12 @@ fn a_hidden_drive_stays_greyed_and_comes_back() {
     d.update(Msg::Hide { drive: path.clone(), row: String::new(), key: key.clone(), hide: true });
     assert_eq!(std::fs::read_to_string(&d.hidden_file).unwrap(), format!("{key}\n"), "kept at once, in the person's own file");
     let said = d.view().said();
-
-    for want in ["other_system", "other_boot", "button: Show this drive", "button: Mount", "button: Erase the whole drive"] {
+    for want in ["other_system", "other_boot", "button: Unhide the drive", "button: Mount", "button: Delete everything"] {
         assert!(said.iter().any(|s| s == want), "{want:?} in {said:?}");
     }
     let line = format!("Hidden from Folders and the ring. {}", hidden_drives::not_a_lock());
     assert_eq!(said.iter().filter(|s| **s == line).count(), 0, "the card keeps the eye and the quiet look, and no line");
     assert_eq!(said.iter().filter(|s| **s == hide).count(), 2);
-
     let hidden = picture(&d);
     assert_ne!(hidden, before, "it is drawn quieter");
     let row = d.map_rows().into_iter().find(|r| r.name == SECOND).unwrap();
@@ -103,7 +98,7 @@ fn a_hidden_drive_stays_greyed_and_comes_back() {
     d.update(Msg::Hide { drive: path.clone(), row: part.path.clone(), key: part.key.clone(), hide: true });
     let row = d.map_rows().into_iter().find(|r| r.name == SECOND).unwrap();
     assert!(!row.quiet && row.parts[2].quiet && !row.parts[0].quiet);
-    assert!(d.view().said().iter().any(|s| s == "button: Show this partition"));
+    assert!(d.view().said().iter().any(|s| s == "button: Unhide the partition"));
     d.update(Msg::Hide { drive: path.clone(), row: part.path.clone(), key: part.key, hide: false });
     assert_eq!(picture(&d), before);
 
@@ -134,4 +129,13 @@ fn a_hidden_drive_still_reads_to_wcag_aa() {
             assert!(c >= theme::WORDS, "a name on {what}, dark {dark}: {c:.2} to 1");
         }
     }
+}
+
+#[test]
+fn a_drives_eye_shows_what_it_does() {
+    use crate::common::icons::{HIDE_ICON, SHOW_ICON};
+    assert_eq!(super::super::actions::eye_icon(true), SHOW_ICON, "a hidden drive's eye unhides it");
+    assert_eq!(super::super::actions::eye_icon(false), HIDE_ICON, "a drive that shows has the crossed eye");
+    assert!(t!("disks-eye-show", what = "drive").starts_with("Unhide"), "the open eye's word is Unhide");
+    assert!(t!("disks-eye-hide", what = "drive", lock = "").starts_with("Hide"));
 }

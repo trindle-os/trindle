@@ -8,7 +8,7 @@ use crate::toolkit::widget::{Node, Tone};
 use super::Pipe3;
 
 fn s_title(id: &str) -> String {
-    crate::settings::panels::all().iter().find(|p| p.id() == id).map(|p| p.title().to_string()).unwrap_or_else(|| t!("store-title").into())
+    crate::settings::panels::made(|i| i == id).first().map(|p| p.title().to_string()).unwrap_or_else(|| t!("store-title").into())
 }
 
 pub(crate) fn back_name(view: &View) -> String {
@@ -18,7 +18,6 @@ pub(crate) fn back_name(view: &View) -> String {
         View::Updates => t!("store-nav-updates").into(),
         View::Plugins => t!("store-nav-plugins").into(),
         View::Browse => t!("store-nav-browse").into(),
-        View::GitHub => t!("store-nav-github").into(),
         View::Backup => crate::store::side::move_apps().into(),
         View::Sources => t!("store-nav-sources").into(),
         View::Category(code) => catalogue::categories().iter().find(|(c, _, _)| c == code).map(|(_, n, _)| n.to_string())
@@ -30,7 +29,6 @@ pub(crate) fn back_name(view: &View) -> String {
 
 pub(crate) fn link_button(tip: &str, url: &str) -> Node<Msg> {
     let url = url.to_string();
-
     let button = if tip == t!("store-app-website") { crate::toolkit::widget::link(&url) } else { crate::toolkit::widget::link_named(tip, &url) };
     button.on_press(go(move |s| open_link(s, &url)))
 }

@@ -5,7 +5,7 @@
 ## The page of one app (src/store/app_page.rs)
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }。
+store-app-line-said = { $said }
 # Under the app's name when only the maker is known.
 store-app-line-by = 作者: { $by }
 # Under the app's name: its one line, then who made it.
@@ -41,7 +41,7 @@ store-app-busy-installing = インストール中
 # Tip and spoken name of the round button that gives up a download.
 store-app-stop = 中止
 # Tip and spoken name of the round button that takes the app off.
-store-app-remove = 削除
+store-app-remove = アンインストール
 # Round button beside Update or Release that opens the app.
 store-app-open-round = 開く
 # Main button that releases an app whose updates are held back.
@@ -55,9 +55,9 @@ store-app-install = インストール
 # Button that opens the app's website.
 store-app-website = Webサイト
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = このアプリには画像がありません。
+store-app-no-pictures = 画像なし
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle はこの画像を取得できませんでした。
+store-app-picture-missed = Trindle は画像を取得できませんでした。
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = 画像を取得中…
 # In the picture frame when the computer has no internet.
@@ -93,28 +93,32 @@ store-app-rating-from = { $stars }  { $n ->
        *[other] { $count } 件の評価
     }
 # Under the stars when nobody has rated the app.
-store-app-rating-none = まだ評価はありません。
+store-app-rating-none = まだ評価はありません
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = 表示できる評価はありません。
+store-app-rating-none-offline = 表示できる評価はありません
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = 評価を探しています…
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = GNOME のオープンなレビューサービスからです。
+store-app-rating-source = GNOME のオープンなレビューサービスから
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = このコンピューターはインターネットに接続されていません。
+store-app-rating-offline = コンピューターはインターネットに接続されていません
 # Name of the Rating card.
 store-app-rating = 評価
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = このアプリには説明がありません。
+store-app-no-description = 説明なし
 # Name of the About card.
 store-app-about = このアプリについて
 # Heading of a review that has no title.
 store-app-review-no-title = タイトルなし
 # Under What people say when nobody has written.
-store-app-people-none = このアプリについて書いた人は、まだいません。
+store-app-people-none = まだレビューはありません
 # Under What people say when there is no internet.
 store-app-people-offline = レビューを読むにはインターネットに接続してください。
 # Under What people say while reviews are being fetched.
 store-app-people-looking = レビューを読み込み中…
 # Name of the card of reviews.
 store-app-people = レビュー
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }、{ $when }

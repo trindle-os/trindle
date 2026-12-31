@@ -6,9 +6,6 @@ settings-datetime-title = तारीख़ और समय
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = समय क्षेत्र टाइम ज़ोन घड़ी तारीख़ दिनांक time zone clock date
 
-# Help line at the foot of the Date and time page.
-settings-datetime-help = समय क्षेत्र या अपने-आप समय बदलने के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए।
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = अभी का समय
 
@@ -64,13 +61,13 @@ settings-datetime-not-real = यह असली तारीख़ नहीं
 settings-datetime-it-is = { $date } को { $time } हुए हैं।
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = समय सेवा जवाब नहीं दे रही, इसलिए यहाँ समय बदला नहीं जा सकता।
+settings-datetime-service-down = समय सेवा जवाब नहीं दे रही। Settings में समय बदला नहीं जा सकता।
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = { $date } को { $time } हुए हैं। घड़ी अपने-आप सेट होती है।
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = { $date } को { $time } हुए हैं। कंप्यूटर के इंटरनेट से जुड़ते ही घड़ी अपने-आप सेट हो जाएगी।
+settings-datetime-it-is-checks = { $date } को { $time } बजे हैं। कंप्यूटर के ऑनलाइन होते ही घड़ी अपने-आप सेट हो जाती है।
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = { $date } को { $time } हुए हैं। घड़ी हाथ से सेट की गई है।
@@ -84,9 +81,6 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = { $date } को { $time } हुए हैं, { $zone }।
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = रिंग के बीच की घड़ी 24 या 12 घंटे में, सेकंड के साथ या बिना, दिख सकती है। यह केवल रिंग की घड़ी को बदलता है। प्रोग्रामों में तारीख़ें और समय उन प्रारूपों के अनुसार दिखते हैं जो आप क्षेत्र और भाषा में चुनते हैं।
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = घड़ी
 
@@ -97,7 +91,7 @@ settings-datetime-service-down-line = समय सेवा जवाब नह
 settings-datetime-needs-timesyncd = पहले systemd-timesyncd इंस्टॉल करें।
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = समय अपने-आप सेट करें
+settings-datetime-set-auto = अपने-आप समय
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = समय क्षेत्र
@@ -106,19 +100,16 @@ settings-datetime-time-zone = समय क्षेत्र
 settings-datetime-set-date-time = तारीख़ और समय सेट करें
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = समय हाथ से सेट करें
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = अपने-आप समय चालू होने पर, कंप्यूटर के जुड़े रहते घड़ी खुद को इंटरनेट के टाइम सर्वरों से मिलाती रहती है। बंद होने पर आप तारीख़ और समय हाथ से लिखते हैं। समय क्षेत्र नाइट लाइट को भी बताता है कि सूरज कब डूबता है। दोनों के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए। रिंग के बीच की घड़ी 24 या 12 घंटे में, सेकंड के साथ या बिना, दिख सकती है। यह केवल रिंग की घड़ी को बदलता है। प्रोग्रामों में तारीख़ें और समय उन प्रारूपों के अनुसार दिखते हैं जो आप क्षेत्र और भाषा में चुनते हैं।
-
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = अपने-आप समय चालू होने पर, कंप्यूटर के जुड़े रहते घड़ी खुद को इंटरनेट के टाइम सर्वरों से मिलाती रहती है। बंद होने पर आप तारीख़ और समय हाथ से लिखते हैं। समय क्षेत्र नाइट लाइट को भी बताता है कि सूरज कब डूबता है। दोनों के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए। इंटरनेट से समय सेट करने के लिए systemd-timesyncd चाहिए: sudo apt install systemd-timesyncd। रिंग के बीच की घड़ी 24 या 12 घंटे में, सेकंड के साथ या बिना, दिख सकती है। यह केवल रिंग की घड़ी को बदलता है। प्रोग्रामों में तारीख़ें और समय उन प्रारूपों के अनुसार दिखते हैं जो आप क्षेत्र और भाषा में चुनते हैं।
+settings-datetime-by-hand = हाथ से सेट करें
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = इस रूप में दिखाएँ
+settings-datetime-show-as = घड़ी का रूप
 
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = रिंग की घड़ी
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = बार की घड़ी

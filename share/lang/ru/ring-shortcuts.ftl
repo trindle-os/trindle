@@ -2,6 +2,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = Открыть кольцо
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = Открыть меню панели
 
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = Открыть терминал
@@ -23,6 +26,9 @@ ring-shortcuts-activity = Открыть «Активность»
 
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = Клавиатура на уведомления
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = Клавиатура на плавающие кнопки
 
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = Включить или выключить экранный диктор
@@ -48,6 +54,18 @@ ring-shortcuts-snap-left = Окно на левую половину
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = Окно на правую половину
 
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = Предыдущий рабочий стол
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = Следующий рабочий стол
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = Окно на предыдущий рабочий стол
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = Окно на следующий рабочий стол
+ring-shortcuts-desktop-wheel = Предыдущий или следующий рабочий стол
+ring-shortcuts-desktop-wheel-keys = Super+прокрутка
+ring-shortcuts-window-desktop-wheel = Окно на предыдущий или следующий рабочий стол
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+прокрутка
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = Сделать снимок экрана
 
@@ -74,6 +92,9 @@ ring-shortcuts-brightness-down = Экран темнее
 
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = Перезапустить кольцо и вспомогательные части
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = Перезапустить панель и вспомогательные части
 
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = Перезапустить всё
@@ -94,7 +115,7 @@ ring-shortcuts-reader-keys = Клавиши экранного диктора, �
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = Ваша собственная быстрая клавиша
+ring-shortcuts-other = Своя быстрая клавиша
 
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = Запускает { $command }
@@ -130,9 +151,38 @@ ring-shortcuts-key-brightness-down = Клавиша «Темнее»
 ring-shortcuts-heading-plugins = Плагины
 
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = Ваши
+ring-shortcuts-heading-yours = Свои
 
 
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = Сообщить о проблеме
+ring-shortcuts-report = Сообщить о проблеме или оставить отзыв
 
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = Клавиатура на панель
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = Подсветка клавиатуры ярче
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = Подсветка клавиатуры тусклее
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = Подсветка клавиатуры вкл. или выкл.
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = Переключить экраны
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = Тачпад вкл. или выкл.
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = Включить тачпад
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = Выключить тачпад
+
+ring-shortcuts-move = Переместить окно
+ring-shortcuts-resize = Изменить размер окна
+ring-shortcuts-key-drag = перетаскивание
+ring-shortcuts-key-right-drag = перетаскивание правой кнопкой
+ring-shortcuts-key-middle-drag = перетаскивание средней кнопкой

@@ -1,4 +1,4 @@
-//! Changes the chooser makes to the disk: paste, delete, rename and new folders.
+//! Changes the chooser makes to the disk.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +8,6 @@ use crate::toolkit::t;
 use super::{lent, Answer, Chooser, Mode, Msg, Renaming, Verb, Where};
 
 impl Chooser {
-
     pub(super) fn delete_sure(&mut self) {
         let Some((paths, asked)) = self.deleting.take() else { return };
         self.chosen = None;
@@ -28,7 +27,6 @@ impl Chooser {
                 return;
             }
         };
-
         if self.post.is_some() && self.reply.is_some() {
             self.said = t!("screenshot-chooser-paste-busy").into();
             return;
@@ -38,15 +36,12 @@ impl Chooser {
         }
         let verb = if cut { Verb::Moved } else { Verb::Copied };
         let Some(post) = self.post.clone() else {
-
             return self.work(verb, move || lent::bring(items, &to, cut));
         };
-
         let (tx, rx) = std::sync::mpsc::channel();
         self.reply = Some(tx);
         self.aside(move || {
             let failed = lent::bring_asking(items, &to, cut, &mut |clash| {
-
                 if !post.send(Msg::Asked(clash)) {
                     return (Answer::Skip, true);
                 }
@@ -66,7 +61,7 @@ impl Chooser {
             self.asking = None;
         }
         if !failed.is_empty() {
-            let (n, names) = (failed.len(), failed.join(", "));
+            let (n, names) = (failed.len(), crate::common::words_list::names(&failed));
             self.failed = match verb {
                 Verb::Moved => t!("screenshot-chooser-not-moved", n = n, names = names),
                 Verb::Copied => t!("screenshot-chooser-not-copied", n = n, names = names),
@@ -93,7 +88,6 @@ impl Chooser {
     }
 
     pub(super) fn renamed(&mut self, done: Result<PathBuf, String>, mut change: Renaming, asked: bool) {
-
         let ours = self.renaming.as_ref().is_some_and(|r| r.out && r.path == change.path);
         if ours {
             self.renaming = None;
@@ -101,7 +95,6 @@ impl Chooser {
         match done {
             Ok(new) if ours && asked && change.fresh && new.parent() == self.folder() => self.go(Where::Folder(new)),
             Ok(new) => {
-
                 self.pick_next = Some(new);
                 if matches!(self.ask.mode, Mode::Save) && !change.folder && self.name == shown_name(&change.path) {
                     self.name = change.text;

@@ -1,4 +1,4 @@
-
+// Pictures of the ring for the website, drawn by the ring's own code over a shipped wallpaper.
 
 use tiny_skia::Pixmap;
 use crate::ring::Job;
@@ -54,11 +54,11 @@ fn site_tool_rows() -> (Vec<crate::toolkit::widget::Node<Msg>>, Vec<crate::toolk
     use super::*;
     use crate::toolkit::widget::Node;
     let tool = |band: &str, n: usize, icon: &str, tip: &str, job: Job| button(icon, tip).size(core()).tinted(job.share()).on_press(msg(|_| {})).key(format!("tool-{band}-{n}"));
-    let upper: Vec<Node<Msg>> = tool_rows()[0].iter().map(|(_, i, t)| (*i, *t)).chain([("software-update-available-symbolic", "Updates")])
+    let upper: Vec<Node<Msg>> = tool_rows()[0].iter().map(|(_, i, t)| (*i, *t)).chain([(crate::common::icons::UPDATE_ICON, "Updates")])
         .enumerate().map(|(n, (i, t))| tool("upper", n, i, t, Job::Programs)).collect();
     let shown = [("audio-volume-high-symbolic", "Sound"), ("audio-input-microphone-symbolic", "Microphone"), ("bluetooth-active-symbolic", "Bluetooth"),
                  ("network-wireless-signal-good-symbolic", "Wi-Fi"), ("display-brightness-symbolic", "Screen brightness")];
-    let status: Vec<Node<Msg>> = std::iter::once(&("system-shutdown-symbolic", "Power")).chain(shown.iter())
+    let status: Vec<Node<Msg>> = std::iter::once(&(crate::common::icons::POWER_ICON, "Power")).chain(shown.iter())
         .enumerate().map(|(n, (i, t))| tool("status", n, i, t, Job::Computer)).collect();
     let lower: Vec<Node<Msg>> = tool_rows()[1].iter().map(|(_, i, t)| (*i, *t)).chain([("input-keyboard-symbolic", "Keyboard")])
         .enumerate().map(|(n, (i, t))| tool("lower", n, i, t, Job::Tools)).collect();
@@ -79,7 +79,7 @@ fn push_site_favourites(layer: &mut Vec<crate::toolkit::widget::Node<Msg>>, lay:
 }
 
 fn site_band_icon(half: f32, icon: &'static str, words: Option<&'static str>) -> crate::toolkit::widget::Node<Msg> {
-    
+
     use crate::toolkit::widget::drawing;
     drawing((2.0 * half, SEGMENT as f32), "", move |canvas, pen| {
         let s = pen.scale;
@@ -111,7 +111,7 @@ fn site_ring((w, h): (f32, f32), scale: f32, all: bool, wins: &[(&'static str, &
     let (cx, cy) = (w / 2.0, h / 2.0);
     let back = lay.clone();
     let dim = crate::common::style::palette().dim as f32;
-    let mut layer: Vec<Node<Msg>> = vec![drawing((w, h), "", move |pm, pen| paint_ring(pm, pen, &back, &Scene { seg: false, top: Some(false), bare: false, empty: false, all, dim }))];
+    let mut layer: Vec<Node<Msg>> = vec![drawing((w, h), "", move |pm, pen| paint_ring(pm, pen, &back, &Scene { seg: false, top: Some(false), bare: false, all, dim }))];
     let wins = open_windows::grouped(wins.to_vec(), |w| w.0.to_string());
     if !all {
         push_site_windows(&mut layer, &wins, &lay, (w, h));
@@ -143,7 +143,8 @@ fn site_ring((w, h): (f32, f32), scale: f32, all: bool, wins: &[(&'static str, &
 fn site_ring_pictures() {
     let Some(dir) = std::env::var_os("SITE_SHOTS").map(std::path::PathBuf::from) else { return };
     std::fs::create_dir_all(&dir).unwrap();
-    let pattern = "2026-09-the-harbour-at-sunrise.jpg";
+    let pattern = std::env::var("SITE_PATTERN").unwrap_or_else(|_| "2026-09-the-harbour-at-sunrise.jpg".into());
+    let pattern = pattern.as_str();
     site_ring((1280.0, 800.0), 1.0, false, &[], pattern).save_png(dir.join("ring-favourites-1280.png")).unwrap();
     site_ring((1280.0, 800.0), 1.0, true, &[], pattern).save_png(dir.join("ring-all-1280.png")).unwrap();
     let wins = [("firefox", "Firefox", false, false), ("thunderbird", "Thunderbird", true, false), ("system-file-manager", "Folders", false, false), ("libreoffice-writer", "Writer", false, false)];

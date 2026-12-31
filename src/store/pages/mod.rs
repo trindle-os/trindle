@@ -3,7 +3,10 @@
 pub(super) mod add_file;
 pub(super) mod appimage_warning;
 pub(super) mod backup_page;
+pub(super) mod debian_tile;
+pub(super) mod extras;
 pub(super) mod flatpak_page;
+pub(super) mod flatpak_switch;
 pub(super) mod github_key;
 pub(super) mod github_page;
 pub(super) mod github_search;
@@ -35,44 +38,27 @@ use std::{cell::RefCell, rc::Rc};
 
 #[derive(Default)]
 pub struct GitHubPage {
-    text: String,
-
-    no_flathub: bool,
-    with_hub: bool,
-    with_github: bool,
-
-    hub_found: Vec<github::Found>,
-
+    pub(in crate::store) text: String,
     turn: u64,
-
     asked: bool,
     waiting: bool,
     error: Option<String>,
-
     checking: usize,
     left: usize,
     problem: Option<String>,
-
     half: Option<String>,
-
     unread: usize,
     unread_why: String,
-
     found: Vec<github::Found>,
     releases: HashMap<String, github::Release>,
-
     projects: HashMap<String, github::Project>,
     looked_up: HashSet<String>,
-
     open: HashSet<String>,
     fetching: HashSet<String>,
-
     unreleased: HashSet<String>,
-    key: String,
-
+    key: crate::toolkit::widget::SecretText,
     key_is: github::KeyIs,
-
-    key_at: Option<crate::toolkit::widget::Rect>,
+    pub(crate) key_at: Option<crate::toolkit::widget::Rect>,
 }
 
 #[derive(Default)]
@@ -83,7 +69,6 @@ pub struct BackupPage {
     no_settings: bool,
     data_size: Option<String>,
     appimages_size: Option<String>,
-
     waiting: Option<Waiting>,
 }
 
@@ -94,13 +79,11 @@ pub struct Waiting {
 
 #[derive(Default)]
 pub struct SourcesPage {
-
     loaded: bool,
-
     known: Vec<(&'static sources::Known, bool, bool)>,
-
     others: Vec<(String, String)>,
     form: SourceForm,
+    pub(in crate::store) asking: bool,
 }
 
 #[derive(Clone)]
@@ -123,7 +106,6 @@ trait Pipe3<A, B, C> {
 }
 
 impl<A: 'static, B: 'static, C: 'static, F: FnOnce((A, B, C)) + 'static> Pipe3<A, B, C> for F {
-
     fn pipe3(self) -> impl FnOnce(A, B, C) + 'static {
         move |a, b, c| self((a, b, c))
     }
@@ -131,26 +113,19 @@ impl<A: 'static, B: 'static, C: 'static, F: FnOnce((A, B, C)) + 'static> Pipe3<A
 
 #[derive(Default)]
 pub struct InstalledPage {
-
     list: Option<Vec<updates::Installed>>,
-
     debs: Option<Vec<super::boxed::added::Program>>,
-
     plugin_sizes: HashMap<String, u64>,
-
     tab: usize,
-
     find: String,
-
     said: HashMap<String, (String, Tone)>,
-    adding: Option<(String, Tone)>,
-
+    pub(in crate::store) adding: Option<(String, Tone)>,
     appimage_taken: Option<(crate::common::copies::Taken, CameFrom)>,
-
+    drivers: Vec<crate::common::driver::record::Installed>,
+    uninstall: Option<(String, crate::common::driver::plan::Leaving, u32)>,
+    after: Option<String>,
     origins: HashMap<std::path::PathBuf, CameFrom>,
-
     pub(super) ask: Option<RemoveAsk>,
-
     #[cfg(test)]
     pub(super) removals: Option<Rc<RefCell<Vec<(updates::Removal, String, bool)>>>>,
 }
@@ -162,6 +137,10 @@ pub(super) mod made_up {
 
     pub fn installed(list: Option<Vec<updates::Installed>>, tab: usize, find: &str) -> InstalledPage {
         InstalledPage { list, debs: Some(Vec::new()), tab, find: find.into(), ..InstalledPage::default() }
+    }
+
+    pub fn shown(p: &InstalledPage) -> (Option<usize>, bool) {
+        (p.list.as_ref().map(Vec::len), p.debs.is_some())
     }
 
     pub fn said(mut p: InstalledPage, key: &str, words: &str) -> InstalledPage {
@@ -192,8 +171,8 @@ pub(super) mod made_up {
         g
     }
 
-    pub fn github(text: &str, hub_found: Vec<github::Found>, found: Vec<github::Found>, asked: bool) -> GitHubPage {
-        GitHubPage { text: text.into(), hub_found, checking: found.len(), found, asked, with_hub: true, with_github: true, ..GitHubPage::default() }
+    pub fn github(text: &str, found: Vec<github::Found>, asked: bool) -> GitHubPage {
+        GitHubPage { text: text.into(), checking: found.len(), found, asked, ..GitHubPage::default() }
     }
 
     pub fn github_key(mut g: GitHubPage, at: Option<crate::toolkit::widget::Rect>, stored: bool, problem: Option<&str>) -> GitHubPage {
@@ -208,6 +187,7 @@ pub(super) mod made_up {
             known: KNOWN.iter().take(5).enumerate().map(|(i, k)| (k, i == 0, i < 2)).collect(),
             others: vec![("example.list".into(), "https://apt.example.org/debian".into())],
             form: SourceForm::default(),
+            asking: false,
         }
     }
 

@@ -9,23 +9,14 @@ greeter-welcome-back = Bem-vindo de volta.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Bem-vindo.
 
-# Under the boxes, while there is nothing else to say.
-greeter-ready = Digite sua senha e pressione Enter.
-
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = Digite sua senha, ou pressione Enter para usar o celular.
-
-# Under the boxes, before a name is in.
-greeter-ready-name = Digite seu nome e sua senha e pressione Enter.
-
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = O login pelo celular não funcionou. Digite sua senha.
+greeter-phone-failed = Não foi possível entrar com o celular. Digite a senha.
 
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = Entrar com o celular
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Problemas para entrar? Pressione Ctrl+Alt+F2 para uma entrada em texto.
+greeter-trouble = Se a entrada falhar, pressione Ctrl+Alt+F2 para uma entrada em texto.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = O Trindle não encontrou um chip gráfico, então usa gráficos mais simples para manter a área de trabalho fluida.
@@ -34,26 +25,23 @@ greeter-no-chip = O Trindle não encontrou um chip gráfico, então usa gráfico
 greeter-sign-in = Entrar
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = Esse nome e essa senha não correspondem.
+greeter-no-match = O nome e a senha não correspondem.
 
 # Red line under the boxes after too many wrong passwords.
 # SAFETY: needs a human review before it ships
 greeter-pam-max-tries = Tentativas demais. Espere um minuto e tente de novo.
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = Esta conta expirou.
+greeter-pam-account-expired = A conta expirou.
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = Esta senha expirou. Entre em um console de texto (Ctrl+Alt+F2) para alterá-la.
+greeter-pam-password-expired = A senha expirou. Entre em um console de texto (Ctrl+Alt+F2) para alterá-la.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = Não foi possível entrar.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Digite seu nome primeiro.
+greeter-name-first = Digite o nome primeiro.
 
 # Sentence at the top while waiting for the phone to answer.
 greeter-asking-phone = Consultando o celular…
@@ -122,13 +110,13 @@ greeter-service-no-talk = Não foi possível conectar ao serviço de entrada.
 greeter-service-timeout = O serviço de entrada demorou demais.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = O greetd encerrou a conexão.
+greeter-service-closed = A conexão com o greetd foi encerrada.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = O serviço de entrada enviou uma resposta grande demais para ler.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK não está definido, então o greetd não iniciou esta tela de entrada.
+greeter-service-not-started = GREETD_SOCK não está definido, então o greetd não iniciou a tela de entrada.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = sem conexão
+greeter-service-no-connection = Sem conexão

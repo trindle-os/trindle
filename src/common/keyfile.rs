@@ -1,6 +1,4 @@
-//! Files of `[Group]` headings and `key=value` lines, as desktop entries,
-//! plugin.ini and GTK's settings.ini are written. Read the way the desktop
-//! entry spec says; written back with every comment and line it had.
+//! Files of `[Group]` headings and `key=value` lines, as desktop entries, plugin.ini and GTK's settings.ini are written.
 
 use std::path::Path;
 

@@ -1,6 +1,7 @@
-//! Icons for programs that have no tray icon of their own: what is found for them outside the bus, in their folders.
+//! Icons for programs that have no tray icon of their own.
 
 use std::cell::RefCell;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -8,7 +9,7 @@ use tiny_skia::Pixmap;
 use zbus::zvariant::Value;
 
 use crate::toolkit::picture;
-use crate::toolkit::icon::Icons;
+use crate::toolkit::icon::{ICON_MOST_BYTES, Icons};
 
 use super::{MAX_PIXMAP, Outside, Want};
 use super::look::{Look, SIZE};
@@ -17,17 +18,13 @@ use super::menu::{number, part, unbox};
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Step {
     Nothing,
-
     Look(Want),
 }
 
 #[derive(Debug, PartialEq)]
 pub(super) enum Seen {
-
     Named(String),
-
     Shape(String),
-
     Pixels(Pixmap),
 }
 
@@ -42,7 +39,6 @@ impl Seen {
 }
 
 impl Outside {
-
     pub(super) fn keeps(&mut self, want: &Option<Want>, stand_in: Rc<Look>) -> bool {
         self.stand_in = Some(stand_in);
         let kept = want.is_some() && self.shown == *want;
@@ -81,7 +77,6 @@ impl Outside {
                 self.shown = self.wanted.clone();
                 Some(Rc::new(look))
             }
-
             None => self.shown.take().and(self.stand_in.clone()),
         }
     }
@@ -145,7 +140,9 @@ fn own_folder(dir: &Path, name: &str) -> Option<Seen> {
 
 fn file_seen(file: &Path, symbolic: bool) -> Option<Seen> {
     if file.extension().is_some_and(|x| x == "xpm") {
-        return picture::from_xpm(&std::fs::read_to_string(file).ok()?).map(Seen::Pixels);
+        let mut text = String::new();
+        std::fs::File::open(file).ok()?.take(ICON_MOST_BYTES + 1).read_to_string(&mut text).ok()?;
+        return (text.len() as u64 <= ICON_MOST_BYTES).then(|| picture::from_xpm(&text)).flatten().map(Seen::Pixels);
     }
     let name = file.to_string_lossy().into_owned();
     Some(if symbolic { Seen::Named(name) } else { Seen::Shape(name) })
@@ -163,7 +160,6 @@ pub(super) fn largest(v: &Value) -> Option<Pixmap> {
         if w <= 0 || h <= 0 || w > MAX_PIXMAP || h > MAX_PIXMAP {
             continue;
         }
-
         if (bytes.inner().len() as i64) < w * h * 4 {
             continue;
         }
@@ -195,11 +191,13 @@ mod tests {
         let path = |p: std::path::PathBuf| p.to_string_lossy().into_owned();
         assert_eq!(seen_outside("loose", &folder), Some(Seen::Shape(path(dir.join("loose.png")))));
         assert_eq!(seen_outside("tinted", &folder), Some(Seen::Named(path(dir.join("tinted-symbolic.svg")))));
-
         assert_eq!(seen_outside("player", &folder), Some(Seen::Shape(path(sized.join("player.png")))));
         assert!(matches!(seen_outside("old", &folder), Some(Seen::Pixels(_))));
         assert_eq!(seen_outside("nothing", &folder), None);
-
+        let mut big = std::fs::read(dir.join("old.xpm")).unwrap();
+        big.resize(ICON_MOST_BYTES as usize + 1, b' ');
+        std::fs::write(dir.join("huge.xpm"), big).unwrap();
+        assert_eq!(seen_outside("huge", &folder), None);
         assert_eq!(seen_outside(&path(dir.join("loose.png")), ""), Some(Seen::Shape(path(dir.join("loose.png")))));
         assert_eq!(seen_outside(&path(dir.join("gone.png")), ""), None);
         assert_eq!(seen_outside(&folder, ""), None);

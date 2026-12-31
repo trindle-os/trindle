@@ -6,7 +6,6 @@ use std::collections::HashMap;
 pub struct Rounds(HashMap<String, u32>);
 
 impl Rounds {
-
     pub fn next(&mut self, box_: &str) -> u32 {
         let n = self.0.entry(box_.to_string()).or_insert(0);
         *n = n.wrapping_add(1);

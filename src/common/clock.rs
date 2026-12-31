@@ -1,5 +1,4 @@
-//! The time of day in this computer's own time zone, read from the C
-//! library, which follows /etc/localtime and TZ.
+//! The time of day in this computer's own time zone, read from the C library, which follows /etc/localtime and TZ.
 
 use std::ffi::CString;
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -20,7 +19,7 @@ impl Local {
         // SAFETY: tm is plain data, so all zeroes is a valid value to fill in.
         let mut tm: libc::tm = unsafe { std::mem::zeroed() };
         // SAFETY: both pointers are to live locals for the length of the call;
-
+        // on failure tm stays zeroed, which reads as the start of 1900.
         unsafe { libc::localtime_r(&t, &mut tm) };
         Local { unix, tm }
     }
@@ -35,11 +34,11 @@ impl Local {
     }
 
     pub fn day_number(&self) -> i64 {
-        (self.unix + self.utc_offset()).div_euclid(86_400)
+        self.unix.saturating_add(self.utc_offset()).div_euclid(86_400)
     }
 
     pub fn year(&self) -> i32 {
-        self.tm.tm_year + 1900
+        self.tm.tm_year.saturating_add(1900)
     }
 
     pub fn month(&self) -> i32 {
@@ -90,7 +89,7 @@ impl Local {
         let Ok(pattern) = CString::new(pattern) else { return String::new() };
         let mut out = vec![0u8; 256];
         // SAFETY: out is writable for its length, pattern is a C string and
-
+        // tm a filled-in value; strftime writes at most out.len() bytes.
         let n = unsafe { libc::strftime(out.as_mut_ptr().cast(), out.len(), pattern.as_ptr(), &self.tm) };
         out.truncate(n);
         String::from_utf8_lossy(&out).into_owned()
@@ -105,7 +104,7 @@ pub fn utc_iso(unix: i64) -> String {
 }
 
 pub fn moment_at(unix: i64, offset: i64) -> trindle_toolkit::lang::format::Moment {
-    let local = unix + offset;
+    let local = unix.saturating_add(offset);
     let days = local.div_euclid(86_400);
     let secs = local.rem_euclid(86_400);
     let (year, month, day) = civil(days);
@@ -113,7 +112,6 @@ pub fn moment_at(unix: i64, offset: i64) -> trindle_toolkit::lang::format::Momen
         year: year as i32,
         month: month as u32,
         day: day as u32,
-
         weekday: (days + 4).rem_euclid(7) as u32,
         hour: (secs / 3600) as u32,
         minute: (secs / 60 % 60) as u32,
@@ -145,6 +143,15 @@ pub fn civil(days: i64) -> (i64, i64, i64) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_date_past_the_end_of_the_count_stops_at_the_end() {
+        let mut far = Local::utc(0);
+        (far.unix, far.tm.tm_gmtoff, far.tm.tm_year) = (i64::MAX - 1, 3600, i32::MAX);
+        assert_eq!(far.day_number(), i64::MAX.div_euclid(86_400));
+        assert_eq!(far.year(), i32::MAX);
+        assert_eq!(moment_at(i64::MAX - 1, 3600), moment_at(i64::MAX, 0));
+    }
 
     #[test]
     fn reads_and_writes_a_known_moment() {

@@ -19,16 +19,13 @@ settings-help-area-screen = Skrini na mwonekano
 settings-help-area-access = Kuona na kusikia
 
 # Heading of the card of Help topics about networks, sound and connected devices.
-settings-help-area-devices = Mitandao, sauti na vifaa
+settings-help-area-devices = Mtandao, sauti na vifaa
 
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = Kuweka salama
+settings-help-area-safe = Usalama
 
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = Kompyuta hii
-
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Mgeni kwenye Trindle? Anza na Karibu, au andika unachotafuta.
+settings-help-area-computer = Kompyuta
 
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = Hakuna kinacholingana na “{ $typed }”. Jaribu neno fupi zaidi.
@@ -62,10 +59,12 @@ settings-help-search = Tafuta msaada
 settings-help-back = Rudi kwenye { $title }
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = Msaada kwenye dirisha lake lenyewe
+settings-help-program = Dirisha la Msaada
 
 # The hint on that row's button.
 settings-help-program-open = Fungua Msaada
 
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = Haikuweza kufungua Msaada.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

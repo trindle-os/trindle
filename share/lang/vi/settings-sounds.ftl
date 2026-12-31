@@ -7,9 +7,6 @@ settings-sounds-title = Âm thanh
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = âm thanh chuông khởi động đăng nhập đăng xuất tắt máy sạc cắm rút pin cảnh báo bíp tắt yên lặng riêng tuỳ chọn thêm tệp wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = Chọn một âm thanh cho từng thời điểm, chẳng hạn khi đăng nhập. Bạn cũng có thể thêm âm thanh của riêng mình.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = Tắt
 
@@ -79,51 +76,47 @@ settings-sounds-moment-logout-short = Đăng xuất
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = Thông báo
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = Cả khi khởi động lại và tắt máy.
-
 # Heading and slider name for the volume of the logging in and out sounds.
-settings-sounds-volume-coming = Âm lượng khi đăng nhập và đăng xuất
+settings-sounds-volume-coming = Âm lượng đăng nhập và đăng xuất
 
 # Heading and slider name for the volume of notification sounds.
 settings-sounds-volume-notifications = Âm lượng thông báo
 
 # Heading and slider name for the volume of the charger and battery sounds.
-settings-sounds-volume-power = Âm lượng âm thanh nguồn điện
+settings-sounds-volume-power = Âm lượng âm thanh nguồn
 
 # Name of the round button that plays the sound chosen for a moment, or an added sound.
-settings-sounds-hear = Nghe thử
+settings-sounds-hear = Phát
 
 # Name of the button that opens a window to add sound files.
 settings-sounds-add = Thêm tệp âm thanh
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = Mở thư mục chứa các âm thanh đã thêm
+settings-sounds-open-folder = Mở thư mục âm thanh
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = Không mở được thư mục.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Trindle không tạo được thư mục cho âm thanh của bạn.
+settings-sounds-folder-not-made = Không tạo được thư mục cho âm thanh đã thêm.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
-settings-sounds-hear-new = Nghe thử âm thanh mới
+settings-sounds-hear-new = Phát âm thanh mới
 
 # Name of the button that plays the sound already there, when one of the same name is being added.
-settings-sounds-hear-old = Nghe thử âm thanh đang có
+settings-sounds-hear-old = Phát âm thanh hiện có
 
 # Heading of the line for adding sounds.
 settings-sounds-add-heading = Thêm âm thanh
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = Xoá âm thanh này
+settings-sounds-remove = Xoá âm thanh
 
 # Heading of the line shown when no sounds have been added.
 settings-sounds-none-yet = Chưa thêm gì
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = Âm thanh đó không còn trên máy này. Hãy chọn âm thanh khác.
+settings-sounds-gone = Âm thanh đó không còn trên máy tính. Hãy chọn âm thanh khác.
 
 # Red words under a line when a sound would not play.
 settings-sounds-would-not-play = Âm thanh không phát được. Hãy kiểm tra loa trong mục Âm thanh.
@@ -140,23 +133,21 @@ settings-sounds-not-playable = Trindle không phát được { $name } vì khôn
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = Không sao chép được { $name }.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-       *[other] Đã thêm { $n } âm thanh. Giờ bạn có thể chọn chúng cho bất kỳ thời điểm nào ở trên.
+       *[other] Đã thêm { $n } âm thanh
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 # SAFETY: needs a human review before it ships
 settings-sounds-not-replaced = Không thay thế được { $name }.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-# SAFETY: needs a human review before it ships
-settings-sounds-replaced-one = Đã thay thế { $name }.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = Đã thay thế { $name }
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-# SAFETY: needs a human review before it ships
-settings-sounds-replaced-some = Đã thay { $n } trong { $total }.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = Đã thay { $n } trong { $total }
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = Không xoá được.
@@ -167,18 +158,8 @@ settings-sounds-not-set-back = Trindle đã xoá âm thanh, nhưng không đặt
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = Đăng nhập và đăng xuất
 
-# Words behind the i of that card.
-settings-sounds-coming-about = Mỗi âm lượng đi từ 0 đến 100 theo bước 10. Âm thanh phát một lần khi bạn thả ra.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = Nguồn điện
 
-# Words behind the i of that card.
-settings-sounds-power-about = Âm thanh khi cắm và rút sạc, và khi pin yếu. Âm lượng đi từ 0 đến 100 theo bước 10. Âm thanh phát một lần khi bạn thả ra.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = Âm thanh của bạn
-
-# Words behind the i of that card.
-# SAFETY: needs a human review before it ships
-settings-sounds-own-about = WAV, OGG, Opus, FLAC hoặc MP3. Trindle sao chép chúng vào thư mục riêng của bạn, nên bạn có thể di chuyển hoặc xoá bản gốc. Sau đó bạn chọn chúng cho bất kỳ thời điểm nào, như các âm thanh khác. Nếu bạn xoá một âm thanh, mọi thời điểm đang dùng nó sẽ quay về âm thanh thường dùng.
+settings-sounds-own-title = Âm thanh riêng

@@ -1,0 +1,2 @@
+// The terminal came with an earlier Trindle and may be in use here.
+APT::NeverAutoRemove:: "^gnome-terminal$";

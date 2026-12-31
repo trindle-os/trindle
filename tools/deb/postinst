@@ -2,22 +2,71 @@
 # What has to happen on the computer itself, once the files are in place.
 set -e
 
+# Older packages closed the chip from local-top, which loops with cryptroot there; that copy goes.
+dpkg-maintscript-helper rm_conffile /etc/initramfs-tools/scripts/local-top/trindle-chip-close 1:0.9.5~build97~ trindle -- "$@"
+
+# Run from inside the boot transaction (the early install of Trindle's own update, `trindle-auto-update-end.service`):
+# a start, restart or stop that waits for its job would wait for that transaction, which waits for this install.
+# So there they are queued and left (--no-block). The unit sets the flag; "starting" is systemd's own word for a boot.
+if [ -n "$TRINDLE_BOOT_INSTALL" ] || [ "$(systemctl is-system-running 2>/dev/null)" = starting ]; then
+    systemctl() {
+        case "$1" in
+            start|restart|try-restart|reload|try-reload|reload-or-restart|stop) verb=$1; shift; command systemctl --no-block "$verb" "$@" ;;
+            *) command systemctl "$@" ;;
+        esac
+    }
+fi
+
+# A removal given up after prerm took the login steps out puts them back.
+case "$1" in
+    abort-remove|abort-deconfigure)
+        command -v pam-auth-update >/dev/null 2>&1 && pam-auth-update --package >/dev/null 2>&1 || true
+        exit 0 ;;
+esac
 [ "$1" = configure ] || exit 0
+
+# A disk still on the chip's older way has what its move needs kept now
+# (the approving key, the chip's storage key named, this start recorded,
+# Secure Boot's state where the older key is proven to open the disk). The
+# start after the new start-up image is worked out once apt and dpkg have
+# finished, as dpkg's triggers may make the image again after this step;
+# until then the restart box says the next start asks for the disk password.
+# Before anything here changes a start-up file (the boot menu below),
+# so this start is still the one its files make. Left to apt's own steps when they ran.
+unlock=/usr/lib/trindle/bin/trindle-unlock
+if [ -x "$unlock" ] && [ -d /run/systemd/system ] && [ ! -e /run/trindle-chip-update ]; then
+    timeout 300 "$unlock" --chip-before-update || true
+    # Owed until done: by the unit at the end, by the step before of an apt
+    # run right behind this one, or by a later configure if this one stops.
+    : > /run/trindle-chip-after-owed
+fi
 
 for g in video render input; do
     getent group "$g" >/dev/null 2>&1 && usermod -aG "$g" _greetd 2>/dev/null || true
 done
 
-# Debian's DKMS hook was set aside by the preinst; ours stands in its place.
+# The account Trindle's installer makes leaves group "input" once, at the first update.
+/usr/lib/trindle/libexec/trindle-input-group-left "${2:-}"
+
+# Debian's DKMS hooks were set aside by the preinst; ours stands in the place of each.
 if [ -x /usr/lib/trindle/dkms-hook ]; then
-    install -m 755 /usr/lib/trindle/dkms-hook /etc/kernel/postinst.d/dkms
-    rm -f /etc/kernel/postinst.d/dkms.dpkg-dist
+    for hooks in /etc/kernel/postinst.d /etc/kernel/header_postinst.d; do
+        install -D -m 755 /usr/lib/trindle/dkms-hook "$hooks/dkms"
+        rm -f "$hooks/dkms.dpkg-dist"
+    done
 fi
 
 # The list of names comes from the program, so the links are made here.
 if [ -x /usr/lib/trindle/bin/trindle ]; then
     for name in $(/usr/lib/trindle/bin/trindle --names 2>/dev/null); do
         ln -sfn /usr/lib/trindle/bin/trindle "/usr/bin/$name"
+    done
+    # The extras have packages of their own. A link an older Trindle made for one goes, unless its package is in.
+    for name in $(/usr/lib/trindle/bin/trindle --extra-names 2>/dev/null); do
+        if [ -L "/usr/bin/$name" ] && [ "$(readlink "/usr/bin/$name")" = /usr/lib/trindle/bin/trindle ] \
+           && ! dpkg-query -W -f='${Status}' "$name" 2>/dev/null | grep -q '^install ok'; then
+            rm -f "/usr/bin/$name"
+        fi
     done
 fi
 
@@ -40,10 +89,70 @@ if [ ! -e /etc/trindle/firewall-chosen ]; then
     echo kept > /etc/trindle/firewall-chosen
 fi
 
+# A plugin let through before beta 4 has its ports recorded once, or the
+# firewall would keep them shut from the next start.
+/usr/lib/trindle/libexec/trindle-admin firewall-adopt >/dev/null || echo "trindle: the plugin ports were not recorded" >&2
+
+# The clicking helper was kept in each home before this version. An update reads it once and leaves root's mark of an
+# unconfirmed carry, never root's record: it clicks, and counts as the person's own only once they keep it with the
+# administrator's password. A new install has none to carry, and is marked so no later update reads a home.
+if [ -n "$2" ]; then
+    /usr/lib/trindle/libexec/trindle-admin hands-carry >/dev/null || echo "trindle: the clicking helper was not carried over" >&2
+else
+    install -d /var/lib/trindle && : > /var/lib/trindle/hands-carried
+fi
+
+# The system snapshot limits are ranges, so a full disk is cleaned (8 Dec 2026); a config that already has them is left as it is.
+/usr/lib/trindle/libexec/trindle-admin snapshot-limits >/dev/null || echo "trindle: the snapshot limits were not set" >&2
+
+# Debian's systemd-binfmt.service waits before sysinit.target; Trindle's copy does not (system/systemd/systemd-binfmt.service).
+# A unit of the person's own at that name, or a mask, stays as it is.
+own=/usr/lib/trindle/systemd/systemd-binfmt.service
+link=/etc/systemd/system/systemd-binfmt.service
+if [ -f "$own" ] && { { [ ! -e "$link" ] && [ ! -L "$link" ]; } || [ "$(readlink "$link")" = "$own" ]; }; then
+    ln -sfn "$own" "$link"
+fi
+# e2scrub only checks ext4 on LVM, which Trindle never sets up; its weekly timer is a catch-up job at every start. Outside the systemd branch, as the NFS masks are.
+# Stopped first: a timer masked while it runs is counted as failed until the next start.
+systemctl stop e2scrub_all.timer >/dev/null 2>&1 || true
+systemctl mask e2scrub_all.timer e2scrub_reap.service >/dev/null 2>&1 || true
+# Snapshots are made around updates only (21 Nov 2026): one at every start cost about 1.5 s of disk work and pushed update snapshots out of the ten kept.
+systemctl stop snapper-boot.timer >/dev/null 2>&1 || true
+systemctl mask snapper-boot.timer >/dev/null 2>&1 || true
+# Debian's watcher for security updates stays in memory all day (about 30 MB) only to guard a shutdown; trindle-security-update-end.service does that with nothing running (25 Nov 2026). It is not stopped here, as a package's scripts stop no service but Trindle's own (a timer is stopped before its mask, which ends no job under way): it is gone from the next start.
+systemctl mask unattended-upgrades.service >/dev/null 2>&1 || true
+systemctl start trindle-security-update-end.service >/dev/null 2>&1 || true
+systemctl start trindle-auto-update.timer >/dev/null 2>&1 || true
+# Trindle looks for firmware updates itself (every three hours, when Apps opens, when the connection returns); fwupd's hourly refresh woke the network 24 times a day (22 Nov 2026).
+systemctl stop fwupd-refresh.timer >/dev/null 2>&1 || true
+systemctl mask fwupd-refresh.timer >/dev/null 2>&1 || true
+# seatd hands every keyboard to group video, so a person's own program could take the seat at the login screen
+# and read the password typed there; logind hands the devices over instead. Not stopped here: the desktop
+# running now holds its seat through it, and would end. It is gone from the next start.
+systemctl mask seatd.service >/dev/null 2>&1 || true
+# Without the pin, backports is not held to firmware alone. Images before build 97 lost it, and dpkg
+# never brings back a settings file it takes as removed by the person.
+pin=/etc/apt/preferences.d/trindle-backports.pref
+[ -e "$pin" ] || cp /usr/share/trindle/trindle-backports.pref "$pin"
+# Mobile broadband starts when a modem shows up (81-trindle-modem.rules), not at every start (25 Nov 2026); done once, so a person who turns it back on keeps that. It is not stopped here, so a modem in use now keeps working until the next start.
+if [ ! -e /var/lib/trindle/on-demand-modem ]; then
+    if systemctl disable ModemManager.service >/dev/null 2>&1; then
+        mkdir -p /var/lib/trindle && : > /var/lib/trindle/on-demand-modem
+    fi
+fi
+# Printing and printer finding start when something asks for them, from their sockets (22 Nov 2026); done once, so a person who turns them back on keeps that. The mark is left only when both steps worked, or the next update tries again.
+if [ ! -e /var/lib/trindle/on-demand-printing ]; then
+    if systemctl disable cups.service avahi-daemon.service >/dev/null 2>&1 && systemctl enable cups.socket cups.path avahi-daemon.socket >/dev/null 2>&1; then
+        mkdir -p /var/lib/trindle && : > /var/lib/trindle/on-demand-printing
+    fi
+fi
+
 # The blocker's own user, then a running blocker picks up the new program.
 systemd-sysusers trindle-dns.conf >/dev/null 2>&1 || true
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload >/dev/null 2>&1 || true
+    # The folder of each login's screen-lock file is there at once; each login gets its file at its next login.
+    systemd-tmpfiles --create trindle-locked.conf >/dev/null 2>&1 || true
     # Kernel settings take effect now, not at the next start.
     systemd-sysctl 90-trindle-games.conf 90-trindle-hardening.conf 90-trindle-watches.conf >/dev/null 2>&1 || true
     systemctl try-restart trindle-dns.service >/dev/null 2>&1 || true
@@ -53,6 +162,10 @@ if [ -d /run/systemd/system ]; then
     # The Thunderbolt guard starts now on a computer that has the ports,
     # rather than at the next start, and a running one takes the new program.
     udevadm control --reload >/dev/null 2>&1 || true
+    # Only root writes the radios' switch from now, not at the next start:
+    # its mode is set again, which leaves any reader the seat was given read
+    # only, and bt-bonds below takes that reader away.
+    udevadm trigger --action=change --subsystem-match=misc --sysname-match=rfkill >/dev/null 2>&1 || true
     tb=
     for d in /sys/bus/thunderbolt/devices/domain*; do [ -e "$d" ] && tb=1; done
     if [ -n "$tb" ]; then
@@ -81,6 +194,9 @@ if [ -d /run/systemd/system ]; then
         done
     fi
 fi
+
+# Flatpak's launcher and file defaults are not in the package: they are put in where Flatpak is installed, and taken out where it is not.
+/usr/lib/trindle/libexec/trindle-admin flatpak-register >/dev/null || echo "trindle: could not set Flatpak's launcher to match whether it is installed" >&2
 
 [ -d /usr/share/icons/hicolor ] && gtk-update-icon-cache -qf /usr/share/icons/hicolor 2>/dev/null || true
 [ -d /usr/share/applications ] && update-desktop-database -q /usr/share/applications 2>/dev/null || true
@@ -121,6 +237,9 @@ fi
 # links, and the image is built in a chroot where systemd does not run.
 systemctl mask rpcbind.service rpcbind.socket nfs-blkmap.service nfs-client.target >/dev/null 2>&1 || true
 
+# Debian's contrib section, only where the computer's own sources left it off.
+/usr/lib/trindle/contrib-sources || echo "trindle: could not turn on Debian's contrib section, which NVIDIA's driver needs" >&2
+
 # Nothing but security updates installs unasked, even where the old setting
 # was kept; those come from 52trindle-security-updates.
 auto=/etc/apt/apt.conf.d/20auto-upgrades
@@ -131,6 +250,12 @@ off=/etc/apt/apt.conf.d/53trindle-no-update-checks
 [ -f "$off" ] && printf '%s\n' "// Check for updates is off in Trindle. Debian's security updates are not affected." > "$off"
 # The newer-kernel boot entry and the kernel-keeping rule of older Trindles are gone: the kernel is Debian stable's alone.
 rm -f /etc/grub.d/12_trindle_older_kernel /etc/apt/apt.conf.d/53trindle-keep-older-kernel
+
+# Flatpak that an older Trindle brought with it is in use here: the tidy-up after this upgrade must not take it
+# (admin/flatpak_kept.rs has the rule). A new computer has no Flatpak and gets nothing.
+if [ -x /usr/bin/trindle-admin ]; then
+    trindle-admin flatpak-keep || echo "trindle: could not keep Flatpak from the tidy-up after this upgrade" >&2
+fi
 
 # Programs people read or hear the screen with are the person's own, whatever
 # brought them in, so no tidying takes them away.
@@ -147,10 +272,10 @@ fi
 # The games drive's line made by an earlier Trindle gets the options a new one is written with: set-uid files and device nodes on a stick formatted elsewhere stay inert (common/games.rs, `fstab_line`).
 sed -i -E '/^UUID=[^ ]+ \/mnt\/games [^ ]+ [^ ]*nosuid/!s|^(UUID=[^ ]+ /mnt/games [^ ]+ )nofail(,nodev)?|\1nofail,nosuid,nodev|' /etc/fstab || echo "trindle: could not tighten the games drive line in /etc/fstab" >&2
 
-# The window buttons and icons Trindle asks for in 90_trindle.gschema.override.
+# Older Trindles kept an override of GNOME's settings there, which this package no longer holds: where the tool is on the computer the compiled copy is made again without it.
 command -v glib-compile-schemas >/dev/null 2>&1 && glib-compile-schemas /usr/share/glib-2.0/schemas >/dev/null 2>&1 || true
 
-command -v update-grub >/dev/null 2>&1 && [ -d /boot/grub ] && update-grub >/dev/null 2>&1 || true
+command -v update-grub >/dev/null 2>&1 && [ -d /boot/grub ] && flock -w 900 /run/trindle-grub.lock update-grub >/dev/null 2>&1 || true
 # A computer already installed gets the smaller start-up image the installer
 # now sets up: only the drivers it needs, so the boot menu loads it seconds
 # sooner. Never on the stick, nor while the stick itself is being made, where
@@ -167,6 +292,8 @@ resume=/etc/initramfs-tools/conf.d/resume
 if [ -f /etc/default/grub.d/trindle-resume.cfg ] && [ -f "$resume" ]; then
     sed -i 's/^RESUME=UUID=.*/RESUME=none/' "$resume"
 fi
+# An older install's first start may still be to come: what it waits with is moved out of every snapshot's reach.
+/usr/lib/trindle/libexec/trindle-older-chip-files
 # Older installs wrote a chip script that never worked: it named the disk as
 # nvme1n1p4 or similar, which can change between starts, gave clevis no -k for
 # the password file, and asked for the sha1 bank this chip refuses. One with no
@@ -181,23 +308,48 @@ if [ -f "$chip" ] && ! grep -q '^trap ' "$chip" && [ -f /etc/crypttab ]; then
         cat > "$chip" <<CHIP
 #!/bin/sh
 set -e
-[ -s /etc/trindle/tpm-key ] || exit 0
-trap 'shred -u /etc/trindle/tpm-key 2>/dev/null || rm -f /etc/trindle/tpm-key; systemctl disable trindle-chip.service 2>/dev/null || true' EXIT
+[ -s /swap/trindle-chip-key ] || exit 0
+trap 'shred -u /swap/trindle-chip-key 2>/dev/null || rm -f /swap/trindle-chip-key; shred -u /swap/trindle-chip-pin 2>/dev/null || rm -f /swap/trindle-chip-pin; systemctl disable trindle-chip.service 2>/dev/null || true' EXIT
 trap 'exit 1' HUP INT TERM
-clevis luks list -d $part | grep -q tpm2 || clevis luks bind -y -k /etc/trindle/tpm-key -d $part tpm2 '{"pcr_bank":"sha256","pcr_ids":"7"}'
-update-initramfs -u -k all
+/usr/lib/trindle/bin/trindle-unlock --chip-setup $part
 CHIP
         chmod 700 "$chip"
     fi
 fi
 
+# BlueZ's settings are Trindle's own files, which bluetoothd reads in
+# place of BlueZ's (bluetooth.service.d/trindle.conf), so BlueZ's own
+# files are left as its package keeps them. bluetoothd reads them only as
+# it starts, so it is not started again here (a Bluetooth keyboard would
+# drop): until then bt-bonds reads what the running bluetoothd read, and
+# no older device counts or types at the screens unless that was safe.
+# Records from before are put right (readable by the person alone) and bonds
+# BlueZ no longer keeps go, at once rather than at the next pairing. The
+# first run starts root's list of bonds with every bond BlueZ keeps now.
+/usr/lib/trindle/libexec/trindle-admin bt-bonds >/dev/null 2>&1 || true
+systemctl start trindle-bt-bonds.path >/dev/null 2>&1 || true
+
 # The login step that hands Trindle's keyring the password, moving anyone
 # still on GNOME's keyring across to Trindle's the first time they log in.
 command -v pam-auth-update >/dev/null 2>&1 && pam-auth-update --package >/dev/null 2>&1 || true
+# libpam-fprintd's own profile puts a finger ahead of the password in every
+# login, sudo and polkit, waiting for it first. Trindle takes a finger only
+# on the lock screen, beside the password (/etc/pam.d/trindle-lock-finger),
+# so the profile is switched off; pam-auth-update keeps it off on updates.
+if command -v pam-auth-update >/dev/null 2>&1 && [ -e /usr/share/pam-configs/fprintd ]; then
+    pam-auth-update --package --disable fprintd >/dev/null 2>&1 \
+        || echo "trindle: the fingerprint step is still in logins, which may wait for a finger first" >&2
+fi
 
 # Always, not only for an encrypted disk: the turning mark and the start-up
 # timer are in the start-up image too, and an image made before they were
 # added shows a black screen until the login screen.
-command -v update-initramfs >/dev/null 2>&1 && update-initramfs -u >/dev/null 2>&1 || true
+if command -v update-initramfs >/dev/null 2>&1; then
+    update-initramfs -u >/dev/null 2>&1 || true
+fi
+
+if [ -e /run/trindle-chip-after-owed ]; then
+    systemctl start --no-block trindle-chip-after-update.service >/dev/null 2>&1 || true
+fi
 
 exit 0

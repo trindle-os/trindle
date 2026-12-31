@@ -1,10 +1,10 @@
-//! Which icon stands for a notification: its own, its program's, or the fallback.
+//! Which icon stands for a notification.
 
 use crate::common::apps;
 use crate::ring::ctx::Program;
 use crate::ring::notify::Note;
 
-pub(super) const FALLBACK_ICON: &str = "preferences-system-notifications-symbolic";
+pub(super) use crate::common::icons::NOTE_ICON as FALLBACK_ICON;
 
 pub(super) const ICON_PX: u32 = 16;
 
@@ -12,7 +12,7 @@ pub fn note_icon(all: &[Program], note: &Note) -> String {
     match note_app(all, note) {
         Some(app) => {
             let icons = apps::shared_icons();
-            app.icon_that_exists(|n| icons.find(n, ICON_PX, 1).is_some())
+            app.icon_that_exists(|n| apps::shows(&icons, n, ICON_PX, 1))
         }
         None => named_icon(note),
     }

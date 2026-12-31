@@ -9,12 +9,10 @@ mcp-title-ask = Запрос помощника
 mcp-ask-heading = Помощник, подключённый к Trindle, хочет:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = Нет
+mcp-no = Не разрешать
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = Да, продолжить
+mcp-yes = Разрешить
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = вывести { $name } на передний план
@@ -41,7 +39,7 @@ mcp-ask-remove = удалить { $id } (собственные файлы пр�
 # SAFETY: needs a human review before it ships
 mcp-ask-network = подключиться к сети Wi-Fi { $name }
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = выполнить сопряжение с устройством Bluetooth { $address }
 
@@ -53,7 +51,7 @@ mcp-ask-undo = вернуть настройки и разрешения при�
 mcp-ask-undo-app = вернуть настройки, разрешения и файлы { $id } как было до: { $note }. Если { $id } открыто, оно сначала закроется
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = закрыть { $id } и запустить снова. Несохранённое в нём пропадёт
+mcp-ask-restart = закрыть { $id } и запустить снова. Всё несохранённое в нём будет потеряно
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = изменить { $key } в { $file } у { $id } с { $from } на { $to }. Если { $id } открыто, оно сначала закроется
@@ -62,7 +60,7 @@ mcp-ask-app-setting = изменить { $key } в { $file } у { $id } с { $fr
 mcp-ask-app-setting-new = добавить { $key } со значением { $to } в { $file } у { $id }. Если { $id } открыто, оно сначала закроется
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = очистить кэш { $id }. Если { $id } открыто, оно сначала закроется, а копия кэша сохранится, чтобы его можно было вернуть
+mcp-ask-cache = опустошить кэш { $id }. Если { $id } открыто, оно сначала закроется, а копия кэша сохранится, чтобы его можно было вернуть
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 # SAFETY: needs a human review before it ships

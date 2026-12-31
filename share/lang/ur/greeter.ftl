@@ -10,27 +10,14 @@ greeter-welcome-back = خوش آمدید، دوبارہ۔
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = خوش آمدید۔
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = اپنا پاس ورڈ لکھیں، پھر Enter دبائیں۔
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = اپنا پاس ورڈ لکھیں، یا اپنا فون استعمال کرنے کے لیے Enter دبائیں۔
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = اپنا نام اور پاس ورڈ لکھیں، پھر Enter دبائیں۔
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = آپ کے فون سے لاگ اِن نہیں ہو سکا۔ اپنا پاس ورڈ لکھیں۔
+greeter-phone-failed = فون سے لاگ اِن نہیں ہو سکا۔ پاس ورڈ ٹائپ کریں۔
 
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = اپنے فون سے لاگ اِن کریں
+greeter-phone-hint = فون سے لاگ اِن کریں
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = لاگ اِن میں مسئلہ ہے؟ متنی لاگ اِن کے لیے Ctrl+Alt+F2 دبائیں۔
+greeter-trouble = لاگ اِن نہ ہو تو متنی لاگ اِن کے لیے Ctrl+Alt+F2 دبائیں۔
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle کو گرافکس چپ نہیں ملی، اس لیے وہ ڈیسک ٹاپ کو تیز رکھنے کے لیے سادہ گرافکس استعمال کر رہا ہے۔
@@ -39,29 +26,26 @@ greeter-no-chip = Trindle کو گرافکس چپ نہیں ملی، اس لیے �
 greeter-sign-in = لاگ اِن کریں
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = یہ نام اور پاس ورڈ آپس میں نہیں ملتے۔
+greeter-no-match = نام اور پاس ورڈ آپس میں نہیں ملتے۔
 
 # Red line under the boxes after too many wrong passwords.
 # SAFETY: needs a human review before it ships
 greeter-pam-max-tries = بہت زیادہ کوششیں۔ ایک منٹ رکیں، پھر دوبارہ کوشش کریں۔
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = اس اکاؤنٹ کی میعاد ختم ہو گئی ہے۔
+greeter-pam-account-expired = اکاؤنٹ کی میعاد ختم ہو گئی ہے۔
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = اس پاس ورڈ کی میعاد ختم ہو گئی ہے۔ اسے بدلنے کے لیے متنی کنسول (Ctrl+Alt+F2) پر لاگ اِن کریں۔
+greeter-pam-password-expired = پاس ورڈ کی میعاد ختم ہو گئی ہے۔ اسے بدلنے کے لیے متنی کنسول (Ctrl+Alt+F2) پر لاگ اِن کریں۔
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = لاگ اِن نہیں ہو سکا۔
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = پہلے اپنا نام لکھیں۔
+greeter-name-first = پہلے نام ٹائپ کریں۔
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = آپ کے فون سے پوچھا جا رہا ہے…
+greeter-asking-phone = فون سے پوچھا جا رہا ہے…
 
 # Sentence at the top while the system checks the password.
 # SAFETY: needs a human review before it ships
@@ -128,13 +112,13 @@ greeter-service-no-talk = لاگ اِن سروس تک رسائی نہیں ہو �
 greeter-service-timeout = لاگ اِن سروس کو بہت دیر لگ گئی۔
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd نے کنکشن بند کر دیا۔
+greeter-service-closed = greetd سے کنکشن بند ہو گیا۔
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = لاگ اِن سروس نے ایسا جواب بھیجا جو پڑھنے کے لیے بہت بڑا تھا۔
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK سیٹ نہیں ہے، اس لیے greetd نے یہ لاگ اِن اسکرین شروع نہیں کی۔
+greeter-service-not-started = GREETD_SOCK سیٹ نہیں ہے، اس لیے greetd نے لاگ اِن اسکرین شروع نہیں کی۔
 
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = کوئی کنکشن نہیں

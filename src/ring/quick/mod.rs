@@ -1,9 +1,5 @@
-//! The quick panels opened from the tray row: sound, Bluetooth, Wi-Fi,
-//! battery, brightness, the clipboard and notifications. Each fills the
-//! ring's middle; a question (a PIN, a password) takes its place until it
-//! is answered.
+//! The quick panels opened from the tray row.
 
-mod questions;
 mod sound;
 mod bluetooth;
 mod wifi;
@@ -16,7 +12,6 @@ pub mod tests;
 
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
-use std::process::Child;
 use std::rc::{Rc, Weak};
 use std::time::{Duration, Instant};
 
@@ -29,13 +24,13 @@ use crate::common::clipboard;
 use crate::common::kept_order::KeptOrder;
 use crate::ring::{Job, menu_button, meter, sni, view};
 use crate::ring::ctx::{Ctx, Msg, msg};
+use crate::ring::circles::{NOTE_GAP, UNDER_WORDS};
 use crate::ring::notify::Note;
 use crate::settings::ui::icon;
 use crate::toolkit::{t, theme};
-use crate::toolkit::bus::Served;
 use crate::toolkit::event::Flow;
 use crate::toolkit::text::{Align, Style};
-use crate::toolkit::widget::{button, column, drawing, label, Length, Node, row, scroll, slider, space, title};
+use crate::toolkit::widget::{button, card, column, drawing, label, Length, Node, row, scroll, slider, space, title};
 
 const BODY_GAP: f32 = 8.0;
 
@@ -46,8 +41,6 @@ const HEAD_GAP: f32 = 8.0;
 const ROW_GAP: f32 = 8.0;
 
 const LIST_GAP: f32 = 0.0;
-
-const PAGE_GAP: f32 = 8.0;
 
 const HEAD_ICON: f32 = 18.0;
 
@@ -70,6 +63,19 @@ const TRAY_PER_ROW: usize = 3;
 const COLUMN_SHARE: f32 = 0.78;
 
 const LIST_SHARE: f32 = 0.48;
+const MEASURED_ROWS: usize = 12;
+
+const NOTE_CARD_LEAST_SHARE: f32 = 0.5;
+
+const FIT_PASSES: usize = 8;
+const NOTE_CARD_LIST_LEAST: f32 = 40.0;
+
+#[derive(Clone, Copy, Default)]
+struct RingCard {
+    width: f32,
+    cap: f32,
+    force: Option<f32>,
+}
 
 const POP_SHARE: f32 = 0.68;
 
@@ -77,13 +83,21 @@ const POP_LEAST: f32 = 300.0;
 
 const POP_BODY_SHARE: f32 = 0.64;
 
-const NO_ICON: &str = "window-close-symbolic";
+use crate::common::icons::CLOSE_ICON as NO_ICON;
 
 const BLANK: &str = "\u{a0}";
 
-fn frame(head: Node<Msg>, body: Vec<Node<Msg>>, said: &str, width: Option<f32>, disc: Option<f32>) -> Node<Msg> {
+struct Frame {
+    fits: bool,
+    width: Option<f32>,
+    disc: Option<f32>,
+    gap: Option<f32>,
+    spread: bool,
+}
+
+fn framed(head: Node<Msg>, body: Vec<Node<Msg>>, foot: Vec<Node<Msg>>, said: &str, f: Frame) -> Node<Msg> {
     let said_row = label(if said.is_empty() { BLANK.to_string() } else { said.to_string() }).cut_after(2);
-    let (frame_gap, body_gap) = (FRAME_GAP, BODY_GAP);
+    let (frame_gap, body_gap) = (f.gap.unwrap_or(FRAME_GAP), f.gap.unwrap_or(BODY_GAP));
     let between = |tall: f32| space().height(Length::Fixed(tall));
     let mut rows = vec![head, between(frame_gap)];
     for (i, row) in body.into_iter().enumerate() {
@@ -92,10 +106,25 @@ fn frame(head: Node<Msg>, body: Vec<Node<Msg>>, said: &str, width: Option<f32>, 
         }
         rows.push(row);
     }
-    rows.extend([between(frame_gap), said_row]);
-    rows.extend([between(frame_gap), button(NO_ICON, t!("ring-close")).on_press(msg(|f| f.quick_done())).well()]);
-    on_disc(column(rows).gap(0.0).centred(), disc).width(width.map_or(Length::Fill, Length::Fixed)).on_escape(msg(|f| f.quick_done()))
+    if !f.fits || !said.is_empty() {
+        rows.extend([between(frame_gap), said_row]);
+    }
+    let mut foot = foot;
+    let close = button(NO_ICON, t!("ring-close")).key("quick-close").on_press(msg(|f| f.quick_done())).well();
+    let gap = f.gap.unwrap_or(ROW_GAP);
+    let foot = if f.spread {
+        foot.extend([space().width(Length::Fill), close]);
+        row(foot).gap(gap).width(Length::Fill).banded()
+    } else {
+        foot.push(close);
+        row(foot).gap(gap).width(Length::Shrink)
+    };
+    let above_foot = if f.spread { UNDER_WORDS - BAND_PADDING } else { frame_gap };
+    rows.extend([between(above_foot), foot]);
+    on_disc(column(rows).gap(0.0).centred(), f.disc).width(f.width.map_or(Length::Fill, Length::Fixed)).on_escape(msg(|f| f.quick_done()))
 }
+
+const BAND_PADDING: f32 = 10.0;
 
 pub fn on_disc(column: Node<Msg>, disc: Option<f32>) -> Node<Msg> {
     match disc {
@@ -167,71 +196,46 @@ struct Dev {
 enum Body {
     Empty,
     Sound(Vec<Level>),
-
     Bt(Option<bool>, Vec<Dev>),
     Wifi(Option<bool>, trindle_common::wifi::Seen),
     Battery { big: String, state: String, health: String, mode: Option<String> },
     Bright(f32, String),
     Clip(Vec<clipboard::Item>, String),
     Notes(Vec<(Note, String)>),
-    Whole(Note, String),
-
+    Whole(Box<Note>, String),
     Tray,
-
     Shortcuts(Vec<crate::common::key_list::Row>),
-}
-
-type Done = Box<dyn FnOnce(&mut Quick, Option<Zeroizing<String>>)>;
-
-struct Ask {
-    icon: &'static str,
-    title: String,
-    words: &'static str,
-    code: Option<String>,
-
-    entry: Option<(&'static str, bool)>,
-    yes: &'static str,
-    no: &'static str,
-    text: Zeroizing<String>,
-    done: Option<Done>,
 }
 
 pub struct Quick {
     ctx: Option<Rc<Ctx>>,
-
     gen: Rc<Cell<u32>>,
     panel: Option<&'static str>,
     head: (&'static str, &'static str),
     said: String,
     body: Body,
-    ask: Option<Ask>,
-
     turn: u32,
     ticked: bool,
     tick_gen: u32,
     bright_gen: u32,
     width: Option<f32>,
-
     across: Option<f32>,
     pop_width: Option<f32>,
     list_height: f32,
-
+    ring_card: std::cell::Cell<RingCard>,
+    fits: bool,
     wifi_typing: Option<(String, Zeroizing<String>, &'static str)>,
-
     wifi_joining: Option<String>,
-    agent: Option<Served>,
     bt_names: HashMap<String, String>,
-    scan: Option<Child>,
-
+    scan: bool,
     meter: Option<meter::Meter>,
     heard: f32,
     busy: HashSet<String>,
-
     order: KeptOrder,
 }
 
 pub fn tray_rows() -> Node<Msg> {
-    let mut all: Vec<Option<Node<Msg>>> = sni::tray().map(|t| t.icons(true)).unwrap_or_default().into_iter().map(|(_, n)| Some(n)).collect();
+    let mut all: Vec<Option<Node<Msg>>> = sni::tray().map(|t| t.split(true).1).unwrap_or_default().into_iter().map(Some).collect();
     if all.is_empty() {
         return line_of(t!("ring-tray-none").into(), true, 400);
     }
@@ -291,26 +295,40 @@ impl Quick {
     fn with(ctx: Option<Rc<Ctx>>) -> Quick {
         Quick {
             ctx, gen: Rc::new(Cell::new(0)), panel: None, head: ("", ""), said: String::new(),
-            body: Body::Empty, ask: None, turn: 0, ticked: false, tick_gen: 0,
-            bright_gen: 0, width: None, across: None, pop_width: None, list_height: LIST_HEIGHT, wifi_typing: None, wifi_joining: None,
-            agent: None, bt_names: HashMap::new(), scan: None, meter: None, heard: 0.0, busy: HashSet::new(), order: KeptOrder::default(),
+            body: Body::Empty, turn: 0, ticked: false, tick_gen: 0,
+            bright_gen: 0, width: None, across: None, pop_width: None, list_height: LIST_HEIGHT, ring_card: std::cell::Cell::new(RingCard::default()), fits: false, wifi_typing: None, wifi_joining: None,
+            bt_names: HashMap::new(), scan: false, meter: None, heard: 0.0, busy: HashSet::new(), order: KeptOrder::default(),
         }
     }
 
     pub fn set_size(&mut self, across: i32) {
         let across = across as f32;
         self.across = Some(across);
+        self.fits = false;
         self.width = Some(across * COLUMN_SHARE);
         self.list_height = across * LIST_SHARE;
         self.pop_width = Some(self.pop_size(across as i32) as f32 * POP_BODY_SHARE);
     }
 
-    pub fn pop_size(&self, across: i32) -> i32 {
-        (across as f32 * POP_SHARE).max(POP_LEAST).min(across as f32) as i32
+    pub fn set_card(&mut self, card: f32) {
+        self.set_size((card / COLUMN_SHARE).round() as i32);
+        self.width = Some(card - 2.0 * theme::sheet().card_padding);
+        self.fits = true;
     }
 
-    pub fn asking(&self) -> bool {
-        self.ask.is_some()
+    fn list_tall(&self, rows: usize, again: &dyn Fn() -> Vec<Node<Msg>>, gap: f32) -> f32 {
+        if let Some(forced) = self.ring_card.get().force {
+            return forced;
+        }
+        if !self.tight() || rows > MEASURED_ROWS {
+            return self.list_cap();
+        }
+        let wide = self.page_width().unwrap_or(self.list_height / LIST_SHARE * COLUMN_SHARE);
+        crate::toolkit::ui::Ui::new(column(again()).gap(gap), theme::Theme::chosen()).natural_height(wide).ceil().min(self.list_cap())
+    }
+
+    pub fn pop_size(&self, across: i32) -> i32 {
+        (across as f32 * POP_SHARE).max(POP_LEAST).min(across as f32) as i32
     }
 
     pub fn is_open(&self) -> bool {
@@ -334,13 +352,12 @@ impl Quick {
             "bluetooth" => ("bluetooth", "bluetooth-active-symbolic", t!("ring-quick-title-bluetooth")),
             "network" => ("network", "network-wireless-symbolic", t!("ring-quick-title-wifi")),
             "brightness" => ("brightness", "display-brightness-symbolic", t!("ring-quick-title-brightness")),
-            "clipboard" => ("clipboard", "edit-paste-symbolic", t!("ring-quick-title-clipboard")),
-            "notes" => ("notes", "preferences-system-notifications-symbolic", t!("ring-quick-title-notifications")),
-            "tray" => ("tray", "view-more-symbolic", t!("ring-quick-title-tray")),
+            "clipboard" => ("clipboard", crate::common::icons::CLIPBOARD_ICON, t!("ring-quick-title-clipboard")),
+            "notes" => ("notes", crate::common::icons::NOTIFICATIONS_ICON, t!("ring-quick-title-notifications")),
+            "tray" => ("tray", crate::common::icons::MORE_ICON, t!("ring-quick-title-tray")),
             "shortcuts" => ("shortcuts", "input-keyboard-symbolic", t!("ring-quick-title-shortcuts")),
             _ => ("power", "battery-good-symbolic", t!("ring-quick-title-battery")),
         };
-
         if was != Some(key) {
             self.order.forget();
         }
@@ -349,7 +366,7 @@ impl Quick {
         }
         self.panel = Some(key);
         self.head = (icon, words);
-        self.turn += 1;
+        self.turn = crate::ring::next_turn();
         match key {
             "audio" => self.sound(),
             "bluetooth" => self.bluetooth(),
@@ -366,10 +383,8 @@ impl Quick {
     pub fn hide(&mut self) {
         self.gen.set(self.gen.get().wrapping_add(1));
         self.stop_scan();
-        self.stop_agent();
         self.meter = None;
         self.panel = None;
-        self.cancel_ask();
         self.body = Body::Empty;
         self.wifi_typing = None;
         self.wifi_joining = None;
@@ -415,22 +430,94 @@ impl Quick {
         });
     }
 
+    fn tight(&self) -> bool {
+        self.fits || matches!(self.body, Body::Whole(..))
+    }
+
+    fn list_cap(&self) -> f32 {
+        if self.fits || !self.tight() || self.across.is_none() { self.list_height } else { self.ring_card.get().cap }
+    }
+
+    fn page_width(&self) -> Option<f32> {
+        if self.fits || !self.tight() || self.across.is_none() { self.width } else { Some((self.ring_card.get().width - 2.0 * Self::ring_card_padding()).max(1.0)) }
+    }
+
+    fn card_height(&self, across: f32) -> f32 {
+        crate::toolkit::ui::Ui::new(self.ring_card_node(), theme::Theme::chosen()).natural_height(across)
+    }
+
+    fn corner_room(&self) -> f32 {
+        crate::common::style::ring_page_margin().max(crate::ring::circles::edge_room())
+    }
+
+    fn ring_card_node(&self) -> Node<Msg> {
+        card(self.page_view()).lies().width(Length::Shrink)
+    }
+
+    fn ring_card_padding() -> f32 {
+        theme::sheet().card_padding
+    }
+
+    fn fit_ring_card(&self) {
+        let Some(across) = self.across else { return };
+        let reach = across / 2.0 - self.corner_room();
+        let widest = |h: f32| 2.0 * (reach * reach - h * h / 4.0).max(0.0).sqrt();
+        let least = across * NOTE_CARD_LEAST_SHARE;
+        let measure = |card: RingCard| {
+            self.ring_card.set(card);
+            self.card_height(across)
+        };
+        let square = reach * std::f32::consts::SQRT_2;
+        let room_at = |w: f32| 2.0 * (reach * reach - w * w / 4.0).max(0.0).sqrt() - measure(RingCard { width: w, cap: 0.0, force: Some(0.0) });
+        let cap = room_at(square).min(room_at(least)).max(NOTE_CARD_LIST_LEAST);
+        let mut width = square;
+        for _ in 0..FIT_PASSES {
+            let tall = measure(RingCard { width, cap, force: None });
+            let wide = widest(tall).max(least);
+            if width <= wide + 0.5 {
+                break;
+            }
+            width = wide;
+        }
+        self.ring_card.set(RingCard { width, cap, force: None });
+    }
+
     fn disc(&self) -> Option<f32> {
         self.across
     }
 
     pub fn view(&self) -> Node<Msg> {
-        let Some(panel) = self.panel else { return space() };
-        if let Some(a) = &self.ask {
-            return self.ask_view(a);
+        if self.panel.is_none() {
+            return space();
         }
+        if self.tight() && !self.fits {
+            self.fit_ring_card();
+            return self.ring_card_node();
+        }
+        self.page_view()
+    }
+
+    fn page_view(&self) -> Node<Msg> {
+        let Some(panel) = self.panel else { return space() };
         let page = settings_page(panel);
         let head = row(vec![
             icon(self.head.0, HEAD_ICON),
             title(self.head.1),
-            button("preferences-system-symbolic", t!("ring-quick-more-settings")).on_press(msg(move |face| face.settings(Some(page)))).well(),
+            button(crate::common::icons::SETTINGS_ICON, t!("ring-quick-more-settings")).key("quick-settings").on_press(msg(move |face| face.settings(Some(page)))).well(),
         ]).gap(HEAD_GAP).width(Length::Shrink);
-        frame(head, self.body_view(), &self.said, self.width, self.disc())
+        let gap = matches!(self.body, Body::Notes(_) | Body::Whole(..)).then_some(NOTE_GAP);
+        let (tight, spread) = (self.tight(), matches!(self.body, Body::Whole(..)));
+        framed(head, self.body_view(), self.foot_view(), &self.said,
+               Frame { fits: tight, width: self.page_width(), disc: if tight { None } else { self.disc() }, gap, spread })
+    }
+
+    fn foot_view(&self) -> Vec<Node<Msg>> {
+        match &self.body {
+            Body::Clip(..) => self.clip_foot(),
+            Body::Notes(notes) => self.notes_foot(notes),
+            Body::Whole(n, _) => self.whole_foot(n),
+            _ => vec![],
+        }
     }
 
     fn body_view(&self) -> Vec<Node<Msg>> {
@@ -448,12 +535,14 @@ impl Quick {
             Body::Clip(items, filter) => self.clip_view(items, filter),
             Body::Notes(notes) => self.notes_view(notes),
             Body::Whole(n, icon_name) => self.whole_view(n, icon_name),
-            Body::Tray => vec![scroll("quick:tray", tray_rows()).height(Length::Fixed(self.list_height))],
-            Body::Shortcuts(rows) => vec![self.scrolling(banded(shortcut_rows(rows)))],
+            Body::Tray => vec![scroll("quick:tray", tray_rows()).height(Length::Fixed(self.list_tall(1, &|| vec![tray_rows()], 0.0)))],
+            Body::Shortcuts(rows) => vec![self.scrolling(&|| banded(shortcut_rows(rows)))],
         }
     }
 
-    fn scrolling(&self, rows: Vec<Node<Msg>>) -> Node<Msg> {
-        scroll(format!("quick:{}", self.panel.unwrap_or("")), column(rows).gap(LIST_GAP)).height(Length::Fixed(self.list_height))
+    fn scrolling(&self, rows: &dyn Fn() -> Vec<Node<Msg>>) -> Node<Msg> {
+        let shown = rows();
+        let tall = self.list_tall(shown.len(), rows, LIST_GAP);
+        scroll(format!("quick:{}", self.panel.unwrap_or("")), column(shown).gap(LIST_GAP)).height(Length::Fixed(tall))
     }
 }

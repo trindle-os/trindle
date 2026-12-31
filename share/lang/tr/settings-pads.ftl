@@ -3,9 +3,6 @@
 # The page's name in the side bar.
 settings-pads-title = Oyun kumandaları
 
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = Değiştirmek için kumandada bir düğmeye basın.
-
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = Şimdi { $name } için tuşa basın.
 
@@ -13,25 +10,19 @@ settings-pads-top-picked = Şimdi { $name } için tuşa basın.
 settings-pads-none = Takılı kumanda yok
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = Hangi kumanda
-
-# What the picture is, for the screen reader.
-settings-pads-picture = { $title } resmi. Bastığınız her düğme yanar.
+settings-pads-which = Kumanda
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = Düğmeler
-
-# Words behind the i of that card.
-settings-pads-buttons-about = Her düğme ve tetik ile çubukların ve yön tuşlarının her yönü. En son bastığınız en üsttedir. Bir düğmeyi tuşa çevirirseniz, kumanda desteği olmayan bir oyunda o tuş yazılır.
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = { $name } düğmesini bir tuşa çevir
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = { $name } düğmesini çevirmeyi bırak
+settings-pads-stop = İptal
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = { $name } ne yapar
+settings-pads-choose = { $name } eylemi
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = Bir tuşa basın ya da bir düğme seçin
@@ -67,9 +58,6 @@ settings-pads-quick-title = Sık kullanılan değişiklikler
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = Diğer değişiklikler
 
-# Words behind the i of that card.
-settings-pads-other-about = Çubukları ters çevirin ya da yer değiştirin veya bir ölü bölge ayarlayın. Bir değişikliği şöyle yazın: Left Stick dead zone = 10% ya da Right Stick Y = inverted.
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = Klavye: { $what }
 
@@ -86,9 +74,6 @@ settings-pads-middle-click = Orta tık
 
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = Profiller
-
-# Words behind the i of that card.
-settings-pads-profiles-about = Profil, bir değişiklikler kümesidir. Standart hiçbir şeyi değiştirmez; bu yüzden kendi kumanda desteği olan oyunlar kumandayı olduğu gibi görür. Burada kendisi için bir profil seçmedikçe her Steam oyunu Standart'ı kullanır. Oyun başladığında Trindle o profile geçer. Başka herhangi bir oyun, Steam'in başlatmadığı her oyun demektir.
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = Kumanda değişiklikleri
@@ -135,10 +120,35 @@ settings-pads-top-standard = Standart kullanılıyor, değişiklik yok.
 settings-pads-top-off = Kumanda değişiklikleri kapalı.
 
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle değiştirdiğiniz düğmeleri okuyamadı
+settings-pads-unread = Değiştirilen düğmeler okunamadı
 
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = O zamana kadar her düğme olağan şekilde çalışır ve hiçbir şey kaydedilmez. { $why }
 
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = Kaydedilmedi. Değiştirilen düğmelerin dosyası okunamadı, bu yüzden olduğu gibi bırakıldı.
+settings-pads-not-saved-unread = Değiştirilen düğmeler okunamadığı için değişiklik kaydedilemedi. Hiçbir şey değişmedi.
+settings-pads-button-south = Güney
+settings-pads-button-east = Doğu
+settings-pads-button-north = Kuzey
+settings-pads-button-west = Batı
+settings-pads-button-left-shoulder = Sol omuz
+settings-pads-button-right-shoulder = Sağ omuz
+settings-pads-button-left-trigger = Sol tetik düğmesi
+settings-pads-button-right-trigger = Sağ tetik düğmesi
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = Sol çubuğa basma
+settings-pads-button-right-stick = Sağ çubuğa basma
+settings-pads-axis-left-stick-x = Sol çubuk X
+settings-pads-axis-left-stick-y = Sol çubuk Y
+settings-pads-axis-left-trigger = Sol tetik
+settings-pads-axis-right-stick-x = Sağ çubuk X
+settings-pads-axis-right-stick-y = Sağ çubuk Y
+settings-pads-axis-right-trigger = Sağ tetik
+settings-pads-axis-dpad-x = Yön tuşları X
+settings-pads-axis-dpad-y = Yön tuşları Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = Düğme { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = Eksen { $axis }

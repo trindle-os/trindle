@@ -1,7 +1,4 @@
-//! Sharing a screen or one window: ext-image-copy-capture, with the screens
-//! and windows it can copy named through ext-image-capture-source. Trindle's
-//! portal uses it to send the screen to a browser or a video call, and any
-//! other recorder may use it too.
+//! Sharing a screen or one window.
 
 use std::collections::HashMap;
 use std::fmt;
@@ -111,23 +108,17 @@ struct Pointer {
     over: bool,
     position: Option<(i32, i32)>,
     hotspot: Option<(i32, i32)>,
-
     image: Option<ExtImageCopyCaptureSessionV1>,
 }
 
 struct Session {
     target: Target,
-
     pointer: bool,
     paint_cursors: bool,
-    pid: Option<u32>,
-
+    recorder: Option<u32>,
     size: Size<i32, Physical>,
-
     tracker: OutputDamageTracker,
-
     frame: Option<ExtImageCopyCaptureFrameV1>,
-
     waiting: Option<Capture>,
     stopped: bool,
 }
@@ -151,7 +142,6 @@ impl Session {
 pub struct ImageCaptureState {
     sessions: HashMap<ExtImageCopyCaptureSessionV1, Session>,
     pointers: HashMap<ExtImageCopyCaptureCursorSessionV1, Pointer>,
-
     recorders: Recorders,
     dmabuf: Option<DmabufTarget>,
 }
@@ -164,8 +154,14 @@ impl fmt::Debug for ImageCaptureState {
 
 pub trait ImageCaptureHandler {
     fn image_capture_state(&mut self) -> &mut ImageCaptureState;
-
     fn toplevel_capture_size(&self, handle: &ForeignToplevelHandle) -> Option<Size<i32, Physical>>;
+}
+
+fn recorder(client: &Client, dh: &DisplayHandle, target: &Target) -> Option<u32> {
+    if matches!(target, Target::Toplevel(_)) && crate::trusted::is_own_program(client) {
+        return None;
+    }
+    client.get_credentials(dh).ok().and_then(|c| u32::try_from(c.pid).ok())
 }
 
 fn output_size(output: &Output) -> Option<Size<i32, Physical>> {
@@ -173,7 +169,6 @@ fn output_size(output: &Output) -> Option<Size<i32, Physical>> {
 }
 
 impl ImageCaptureState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> Self
     where
         D: GlobalDispatch<ExtImageCopyCaptureManagerV1, Filtered>
@@ -288,9 +283,12 @@ impl ImageCaptureState {
     }
 
     pub fn recording(&mut self) -> Vec<u32> {
-        let now = Instant::now();
+        self.recording_at(Instant::now())
+    }
+
+    pub fn recording_at(&mut self, now: Instant) -> Vec<u32> {
         for session in self.sessions.values() {
-            if let (true, Some(pid)) = (session.waiting.is_some() && !session.stopped, session.pid) {
+            if let (true, Some(pid)) = (session.waiting.is_some() && !session.stopped, session.recorder) {
                 self.recorders.note(pid, now);
             }
         }
@@ -407,7 +405,6 @@ fn fill<R, E, T>(
     }
     let damage = match session.tracker.damage_output(1, elements) {
         Ok((Some(damage), _)) if !damage.is_empty() => damage_in_buffer(damage),
-
         _ => return,
     };
     let Some(mut capture) = session.waiting.take() else { return };
@@ -619,14 +616,14 @@ where
                     session.stopped();
                     return;
                 };
-                let pid = client.get_credentials(dh).ok().and_then(|c| u32::try_from(c.pid).ok());
+                let recorder = recorder(client, dh, &target);
                 let captures = state.image_capture_state();
                 send_constraints(&session, size, &captures.dmabuf);
                 captures.sessions.insert(session, Session {
                     target,
                     pointer: false,
                     paint_cursors,
-                    pid,
+                    recorder,
                     size,
                     tracker: OutputDamageTracker::new((0, 0), 1.0, Transform::Normal),
                     frame: None,
@@ -635,7 +632,6 @@ where
                 });
             }
             ext_image_copy_capture_manager_v1::Request::CreatePointerCursorSession { session, source, .. } => {
-
                 let session = data_init.init(session, ());
                 let target = match source.data::<CaptureSource>() {
                     Some(CaptureSource::Output(weak)) => weak.upgrade().map(Target::Output),
@@ -671,15 +667,14 @@ where
                 return;
             };
             pointer.image = Some(session.clone());
-
             let size = Size::from((POINTER_SIZE, POINTER_SIZE));
             send_constraints(&session, size, &None);
-            let pid = client.get_credentials(dh).ok().and_then(|c| u32::try_from(c.pid).ok());
+            let recorder = recorder(client, dh, &target);
             captures.sessions.insert(session, Session {
                 target,
                 pointer: true,
                 paint_cursors: false,
-                pid,
+                recorder,
                 size,
                 tracker: OutputDamageTracker::new((0, 0), 1.0, Transform::Normal),
                 frame: None,
@@ -691,7 +686,6 @@ where
 
     fn destroyed(state: &mut D, _: ClientId, resource: &ExtImageCopyCaptureCursorSessionV1, _: &()) {
         let captures = state.image_capture_state();
-
         if let Some(image) = captures.pointers.remove(resource).and_then(|p| p.image) {
             if let Some(session) = captures.sessions.get_mut(&image) {
                 session.stop(&image);
@@ -722,7 +716,6 @@ where
             });
             match sessions.get_mut(resource) {
                 Some(session) => session.frame = Some(frame),
-
                 None => frame.failed(FailureReason::Stopped),
             }
         }
@@ -751,7 +744,6 @@ where
                 }
             }
             ext_image_copy_capture_frame_v1::Request::DamageBuffer { x, y, width, height } => {
-
                 if x < 0 || y < 0 || width <= 0 || height <= 0 {
                     frame.post_error(ext_image_copy_capture_frame_v1::Error::InvalidBufferDamage, "invalid damage");
                 }
@@ -778,7 +770,7 @@ where
                     frame.failed(FailureReason::BufferConstraints);
                     return;
                 };
-                if let Some(pid) = session.pid {
+                if let Some(pid) = session.recorder {
                     captures.recorders.note(pid, Instant::now());
                 }
                 session.waiting = Some(Capture {

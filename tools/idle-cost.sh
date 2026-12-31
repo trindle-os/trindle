@@ -1,5 +1,5 @@
 #!/bin/sh
-# What Trindle costs while nothing is happening, and a check that it stays
+# What Trindle costs while nothing is happening, and a check that it stays next to nothing.
 set -u
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

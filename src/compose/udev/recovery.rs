@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! When a frame fails: counting failures, giving up planes, and starting a card's screens over.
 
 use std::{io, time::Instant};
 
@@ -12,7 +13,7 @@ use smithay::{
 };
 use tracing::{debug, info, warn};
 
-use super::{paint::AfterFrame, Compose, SurfaceData, UdevData};
+use super::{connectors::next_smaller, paint::AfterFrame, Compose, SurfaceData, UdevData};
 use crate::{
     clean_start::{self, CleanStart},
     render::{frames_in, ASSUMED_REFRESH},
@@ -32,9 +33,9 @@ pub(super) fn failed_frame(
         rests: false,
         clean_again: false,
         set_up_again: false,
+        smaller_mode: false,
     };
     surface.still_since = None;
-
     let refusal = drm_error(&err).filter(|e| !matches!(e, DrmError::DeviceInactive));
     let refused = refusal.is_some();
     let next = match refusal {
@@ -42,7 +43,6 @@ pub(super) fn failed_frame(
         None => clean_start::Refused::Ladder { first: false },
     };
     if next == clean_start::Refused::CleanAgain {
-
         say_first_try_failed(surface, output, crtc, refusal, true);
         failed.clean_again = true;
         return failed;
@@ -97,7 +97,6 @@ fn retry_after(surface: &mut SurfaceData, err: &SwapBuffersError, refused: bool)
     match err {
         SwapBuffersError::AlreadySwapped => (true, false),
         SwapBuffersError::TemporaryFailure(err) => {
-
             let want_setup = refused && !surface.lit;
             if let Some(e) = err.downcast_ref::<DrmError>() {
                 if !matches!(e, DrmError::DeviceInactive)
@@ -137,6 +136,7 @@ fn space_out_setup(surface: &mut SurfaceData, output: &Output, failed: &mut Afte
         }
         crate::modeset_recovery::Decision::SetUp { attempt, say, slow } => {
             failed.set_up_again = true;
+            failed.smaller_mode = surface.step_down.setup(Instant::now());
             if say {
                 warn!(
                     "{} keeps refusing its frames, setting the screens up in full again (try {}{})",
@@ -150,7 +150,6 @@ fn space_out_setup(surface: &mut SurfaceData, output: &Output, failed: &mut Afte
 }
 
 impl Compose<UdevData> {
-
     pub(super) fn start_cleanly(&mut self, node: DrmNode) {
         let Some(device) = self.backend_data.backends.get_mut(&node) else { return };
         if let Err(err) = device.drm_output_manager.device_mut().reset_state() {
@@ -168,6 +167,27 @@ impl Compose<UdevData> {
         let manager = &mut device.drm_output_manager;
         if let Err(err) = crate::modeset_recovery::retake(false, |full| manager.activate(full)) {
             warn!("could not set the screens on {} up again: {}", node, err);
+        }
+    }
+
+    pub(super) fn step_down_mode(&mut self, node: DrmNode, crtc: crtc::Handle) {
+        let Some(surface) = self.backend_data.backends.get(&node).and_then(|d| d.surfaces.get(&crtc)) else { return };
+        let name = surface.output.name();
+        let current = surface.drm_output.with_compositor(|c| c.pending_mode());
+        let rank = |m: &smithay::reexports::drm::control::Mode| { let (w, h) = m.size(); (w as u32 * h as u32, m.vrefresh()) };
+        let Some(smaller) = next_smaller(&surface.drm_modes, current, rank) else {
+            warn!("{name} still refuses its frames at {}x{} and offers no smaller mode", current.size().0, current.size().1);
+            return;
+        };
+        let ((cw, ch), (sw, sh)) = (current.size(), smaller.size());
+        match self.backend_data.use_drm_mode(node, crtc, smaller) {
+            Ok(()) => {
+                warn!("{name} refused {cw}x{ch} every time, likely for too little video memory, so it now runs at {sw}x{sh}");
+                if let Some(surface) = self.backend_data.backends.get(&node).and_then(|d| d.surfaces.get(&crtc)) {
+                    surface.output.change_current_state(Some(smithay::output::Mode::from(smaller)), None, None, None);
+                }
+            }
+            Err(err) => warn!("{name} could not take {sw}x{sh} after refusing {cw}x{ch}: {err}"),
         }
     }
 
@@ -245,11 +265,9 @@ mod tests {
 
     #[test]
     fn only_the_card_refusing_counts_as_a_refusal() {
-
         let away = SwapBuffersError::from(DrmError::DeviceInactive);
         assert!(matches!(away, SwapBuffersError::TemporaryFailure(_)));
         assert!(matches!(drm_error(&away), Some(DrmError::DeviceInactive)));
-
         let drawing = SwapBuffersError::ContextLost(Box::new(io::Error::other("lost the drawing context")));
         assert!(drm_error(&drawing).is_none());
         assert!(drm_error(&SwapBuffersError::AlreadySwapped).is_none());

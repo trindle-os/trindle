@@ -1,4 +1,4 @@
-//! The last way to lock before sleep, when the lock screen itself would not come up: the compositor's own lock, dark and taking no keys.
+//! The last way to lock before sleep, when the lock screen itself would not come up.
 
 use std::time::{Duration, Instant};
 
@@ -32,15 +32,7 @@ pub(super) fn compositor_lock() -> bool {
             std::thread::sleep(Duration::from_millis(20));
         }
     }
-    if held.locked {
-
-        use crate::session::lock::tries::{boot_now, file, Tries};
-        let path = file();
-        if let Err(e) = Tries::load(&path, boot_now().unwrap_or(0)).save(&path) {
-            eprintln!("trindle-idle: the lock's count was not begun: {e}");
-        }
-    }
-    held.locked
+    held.locked || held.refused
 }
 
 impl Dispatch<ExtSessionLockV1, ()> for Held {

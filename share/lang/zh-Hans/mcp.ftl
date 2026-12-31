@@ -8,13 +8,11 @@ mcp-title-ask = 有助手提出请求
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = 连接到 Trindle 的助手想要：
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = 否
+mcp-no = 不允许
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = 是，继续
+mcp-yes = 允许
 
 # SAFETY: needs a human review before it ships
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
@@ -44,8 +42,8 @@ mcp-ask-remove = 移除 { $id }（其自身的文件会保留）
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = 加入 Wi-Fi 网络 { $name }
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = 与蓝牙设备 { $address } 配对
 
 # SAFETY: needs a human review before it ships
@@ -65,7 +63,7 @@ mcp-ask-app-setting = 把 { $id } 的 { $file } 中的 { $key } 从 { $from } �
 mcp-ask-app-setting-new = 在 { $id } 的 { $file } 中添加 { $key }，值为 { $to }。如果 { $id } 已打开，会先关闭
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = 清除 { $id } 的缓存。如果 { $id } 已打开，会先关闭它，并保留一份缓存副本，以便恢复
+mcp-ask-cache = 清空 { $id } 的缓存。如果 { $id } 已打开，会先关闭它，并保留一份缓存副本，以便恢复
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 mcp-ask-pair-named = 与蓝牙设备 { $name }（{ $address }）配对

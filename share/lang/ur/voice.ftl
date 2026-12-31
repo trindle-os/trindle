@@ -23,7 +23,10 @@ voice-keep-awake-on = جگائے رکھا جا رہا ہے
 voice-updates = اپ ڈیٹس تلاش کی جا رہی ہیں
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle آپ کو سن نہیں سکا۔ حلقے کے بیچ میں ٹیپ کریں اور بولیں۔
+voice-nothing-heard = Trindle کچھ سن نہیں سکا۔ حلقے کے بیچ میں ٹیپ کریں اور بولیں۔
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle کچھ سن نہیں سکا۔ مینو بٹن کو دبائے رکھیں اور بولیں۔
 
 # Said under the ring when the volume goes up.
 voice-louder = زیادہ آواز
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle “{ $heard }” کمانڈ کو پہچان نہی
 
 # Said in the ring when voice has not been added yet.
 voice-optional = آواز ایک اختیاری اضافہ ہے۔ اسے سیٹنگز میں، رنگ کے صفحے پر شامل کریں۔
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = آواز ایک اختیاری اضافہ ہے۔ اسے سیٹنگز میں، بار کے صفحے پر شامل کریں۔
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = آواز بند ہے۔ اسے سیٹنگز میں، رنگ کے صفحے پر چالو کریں۔
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = آواز بند ہے۔ اسے سیٹنگز میں، بار کے صفحے پر چالو کریں۔
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle کو مائیکروفون تک رسائی نہیں ملی: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle کو مائیکروفون تک رسائی نہیں م
 voice-mic-not-started = Trindle کو مائیکروفون تک رسائی نہیں ملی کیونکہ ریکارڈنگ پروگرام شروع نہیں ہوا
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = کچھ ریکارڈ نہیں ہوا۔
+voice-nothing-recorded = کچھ ریکارڈ نہیں ہوا
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle آپ کو سن نہیں سکا۔ حلقے کے بیچ میں ٹیپ کریں اور بولیں۔
+voice-nothing-heard-after = Trindle کچھ سن نہیں سکا۔ حلقے کے بیچ میں ٹیپ کریں اور بولیں۔
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle کچھ سن نہیں سکا۔ مینو بٹن کو دبائے رکھیں اور بولیں۔
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper ناکام ہو گیا
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper ناکام ہو گیا
 voice-installing-tools = بلڈ ٹولز عارضی طور پر انسٹال کیے جا رہے ہیں: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = آواز سے قابو کے لیے whisper.cpp { $version } بنایا جا رہا ہے۔ اس میں ایک دو منٹ لگتے ہیں۔
+voice-building = آواز سے کنٹرول کے لیے whisper.cpp { $version } بنایا جا رہا ہے۔ ایک دو منٹ لگتے ہیں۔
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = آواز پہچاننے کا ماڈل ڈاؤن لوڈ ہو رہا ہے (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = اب بلڈ ٹولز ہٹائے جا رہے ہیں
 
 # Said once voice is added and ready to use.
 voice-ready = آواز سے کنٹرول تیار ہے۔ رنگ کھولیں، بیچ میں ٹیپ کریں، اور بولیں۔
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = آواز سے کنٹرول تیار ہے۔ مینو بٹن کو دبائے رکھیں، اور بولیں۔
 
 # Said once voice is removed.
-voice-removed = آواز سے کنٹرول ہٹا دیا گیا۔
+voice-removed = آواز سے کنٹرول ہٹا دیا گیا
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = بند کرنے کے لیے Enter دبائیں۔
@@ -134,7 +149,7 @@ voice-press-enter = بند کرنے کے لیے Enter دبائیں۔
 voice-usage = استعمال: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } نے کام نہیں کیا۔
+voice-step-failed = { $program } ناکام رہا۔
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = whisper.cpp کا ڈاؤن لوڈ وہ نہیں ہے جس کی Trindle کو توقع تھی، اس لیے اسے بنایا نہیں گیا۔

@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Снимок экрана
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = Проведите по части, которую нужно сохранить
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Весь экран
 
@@ -110,7 +107,7 @@ screenshot-not-saved = Снимок экрана не сохранён
 screenshot-not-copied = Снимок экрана не скопирован
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle не смогла скопировать это.
+screenshot-clipboard-refused = Trindle не смогла скопировать снимок экрана.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = Не удалось сделать снимок экрана.
@@ -122,7 +119,7 @@ screenshot-no-bus = Trindle не может спросить, куда сохр�
 screenshot-no-chooser = Не удалось открыть окно выбора файла.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = Нет свободного имени
+screenshot-no-free-name = Не удалось найти свободное имя файла.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = Пипетка
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Нажмите на пипетку, затем щёлкните в любом месте экрана, чтобы выбрать цвет под указателем. Чтобы отменить, нажмите Escape. Каждый цвет сразу копируется как шестнадцатеричный код и добавляется в список ниже, новые сверху, так что его можно скопировать снова позже.
+screenshot-eye-help = Нажмите на пипетку, затем щёлкните по экрану, чтобы выбрать цвет под указателем. Для отмены нажмите Escape. Каждый цвет копируется как шестнадцатеричный код и добавляется в список ниже, новые сверху.
 
 # Name of the i button beside the title.
 screenshot-eye-about = О пипетке
@@ -139,33 +136,29 @@ screenshot-eye-about = О пипетке
 # Name of the main button that takes a colour.
 screenshot-eye-take = Выбрать цвет
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Выберите цвет на экране.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] Выбрано цветов: { $n }. Последний: { $newest }.
-        [few] Выбрано цветов: { $n }. Последний: { $newest }.
-        [many] Выбрано цветов: { $n }. Последний: { $newest }.
-       *[other] Выбрано цветов: { $n }. Последний: { $newest }.
+        [one] Выбрано цветов: { $n }, последний { $newest }
+        [few] Выбрано цветов: { $n }, последний { $newest }
+        [many] Выбрано цветов: { $n }, последний { $newest }
+       *[other] Выбрано цветов: { $n }, последний { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = Цвет ещё не выбран.
+screenshot-eye-latest-empty = Цвет ещё не выбран
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Последний цвет
 
 # Name of the round button that clears the list of colours.
-# SAFETY: needs a human review before it ships
-screenshot-eye-clear = Очистить список
+screenshot-eye-clear = Убрать все
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Ваши цвета
+screenshot-eye-list = Цвета
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = Цвета ещё не выбраны.
+screenshot-eye-list-empty = Цвета ещё не выбраны
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -175,16 +168,13 @@ screenshot-eye-remove = Убрать
 screenshot-eye-damaged = Цвета пипетки
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = Показать ваш экран в { $app }?
+screenshot-pick-title = Показать экран в { $app }?
 
 # Sentence under the title when several things can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-many = Выберите один или несколько. Приложению будет доступно только выбранное, пока оно не остановит показ или не закроется.
+screenshot-pick-many = Выберите один или несколько. Показывается только выбранное, пока приложение не остановит показ или не закроется.
 
 # Sentence under the title when one thing can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-one = Выберите один. Приложению будет доступно только выбранное, пока оно не остановит показ или не закроется.
+screenshot-pick-one = Выберите один. Показывается только выбранное, пока приложение не остановит показ или не закроется.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Экраны
@@ -193,10 +183,9 @@ screenshot-pick-screens = Экраны
 screenshot-pick-windows = Окна
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = Показывать нечего.
+screenshot-pick-nothing = Показывать нечего
 
 # Name of the choice that shares every screen at once.
-# SAFETY: needs a human review before it ships
 screenshot-pick-desktop = Весь рабочий стол
 
 # Words under that choice.
@@ -210,7 +199,7 @@ screenshot-pick-chosen = { $name }, выбрано
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = Не показывать
+screenshot-pick-refuse = Не разрешать
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -238,15 +227,13 @@ screenshot-portal-save = Сохранить
 screenshot-portal-name = Имя
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = Программа запрашивает ваши данные
+screenshot-account-asks-unknown = Программа запрашивает данные учётной записи
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } запрашивает ваши данные
+screenshot-account-asks = { $who } запрашивает данные учётной записи
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Ваша картинка
+screenshot-account-picture = Картинка учётной записи
 
 # Words under the person's name.
 screenshot-account-signed-in = Вход выполнен как { $id }
@@ -258,14 +245,13 @@ screenshot-apps-search = Поиск приложений
 screenshot-apps-none = Нет приложения, которое может его открыть
 
 # Name of the switch that remembers the choice.
-# SAFETY: needs a human review before it ships
-screenshot-apps-always = Всегда использовать это приложение для файлов такого вида
+screenshot-apps-always = Всегда для файлов этого типа
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = Открыть { $name } в приложении
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = Выберите приложение
+screenshot-apps-choose = Выбор приложения
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Показ экрана Trindle
@@ -277,28 +263,25 @@ screenshot-cast-node = Экран показан приложению
 screenshot-cast-an-app = Приложение
 
 # Title of the window that asks what to share.
-# SAFETY: needs a human review before it ships
-screenshot-cast-window = Показать экран
+screenshot-cast-window = Показ экрана
 
 # Title of the window that saves several files into a folder.
 screenshot-files-save-many = Сохранить в папку
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = Выберите папку
+screenshot-files-folder = Выбор папки
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = Программа
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = Добавить это в ваши приложения?
+screenshot-launcher-ask = Добавить приложение?
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = { $who } хочет добавить это в ваши приложения
+screenshot-launcher-asks = { $who } хочет добавить приложение
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Его значок
+screenshot-launcher-icon = Значок приложения
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = Открывает { $target }
@@ -311,8 +294,7 @@ screenshot-launcher-title = Добавить приложение
 screenshot-launcher-add = Добавить
 
 # Heading when a program that cannot be named offers a wallpaper.
-# SAFETY: needs a human review before it ships
-screenshot-wallpaper-ask = Установить эту картинку как обои?
+screenshot-wallpaper-ask = Установить как обои?
 
 # Heading when a program offers a wallpaper.
 # SAFETY: needs a human review before it ships
@@ -332,7 +314,7 @@ screenshot-print-no-printer = Принтер не настроен. Добавь
 screenshot-print-not-answering = Печать не отвечает.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = На этом компьютере печать не установлена.
+screenshot-print-not-installed = Печать на компьютере не установлена.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } приостановлен.
@@ -394,7 +376,7 @@ screenshot-chooser-paste = Вставить
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = Новая папка
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = Переместить в корзину
 
@@ -430,7 +412,7 @@ screenshot-chooser-replace-ask = { $name } уже существует. Чтоб
 screenshot-chooser-recent-not-folder = «Недавние» не папка. Сначала откройте папку.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = Ничего не выбрано.
+screenshot-chooser-nothing-picked = Ничего не выбрано
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } уже существует.
@@ -479,8 +461,7 @@ screenshot-chooser-rest-folders = Сделать так для каждой су
 screenshot-chooser-rest-files = Сделать так для каждого существующего файла.
 
 # Name of the switch that gives the same answer to the rest.
-# SAFETY: needs a human review before it ships
-screenshot-chooser-same = Сделать то же для остальных
+screenshot-chooser-same = Применить к остальным
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Готово к перемещению: { $what }
@@ -489,7 +470,7 @@ screenshot-chooser-was-cut = Готово к перемещению: { $what }
 screenshot-chooser-was-copied = Готово к копированию: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = Ничего не вырезано и не скопировано.
+screenshot-chooser-nothing-cut = Ничего не вырезано и не скопировано
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Вставка ещё идёт.
@@ -512,13 +493,13 @@ screenshot-chooser-not-copied =
        *[other] Не удалось скопировать { $n } элемента: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
-        [one] Не удалось переместить в корзину { $n } элемент: { $names }.
-        [few] Не удалось переместить в корзину { $n } элемента: { $names }.
-        [many] Не удалось переместить в корзину { $n } элементов: { $names }.
-       *[other] Не удалось переместить в корзину { $n } элемента: { $names }.
+        [one] Trindle не удалось переместить в корзину { $n } элемент: { $names }.
+        [few] Trindle не удалось переместить в корзину { $n } элемента: { $names }.
+        [many] Trindle не удалось переместить в корзину { $n } элементов: { $names }.
+       *[other] Trindle не удалось переместить в корзину { $n } элемента: { $names }.
     }
 
 # Name of the box where a file or folder is renamed.
@@ -537,7 +518,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = Не удалось создать письмо
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = Вы не выбрали почтовую программу. Выберите её в «Настройки», в разделе «Приложения по умолчанию».
+screenshot-mail-no-app = Почтовая программа не выбрана. Выберите её в «Настройках», «Приложения по умолчанию».
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Слишком много файлов для вложения.
@@ -549,13 +530,13 @@ screenshot-mail-too-big = Файлы слишком велики для влож
 screenshot-mail-bad-file = Не удалось вложить файл.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = Адрес недопустим.
+screenshot-mail-bad-address = Адрес электронной почты записан неверно.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = Тема недопустима.
+screenshot-mail-bad-subject = Тема слишком длинная или содержит необычные символы.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = Текст недопустим.
+screenshot-mail-bad-words = Текст слишком длинный или содержит необычные символы.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = Файлы не удалось сохранить безопасно.

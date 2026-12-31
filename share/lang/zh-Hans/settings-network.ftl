@@ -7,37 +7,30 @@ settings-network-rfkill-hard = { $radio } 已被电脑上的开关或按键关�
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = 系统正在屏蔽 { $radio }，Trindle 无法解除屏蔽。
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = 密码未被接受。请再试一次。
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = 为此网络保存的密码未被接受。请点击垃圾桶按钮忘记该网络，然后重新加入。
+settings-network-join-password-kept = 已保存的密码未被接受。请移除该网络，然后重新加入。
 
 # Said in red under a Wi-Fi network that could not be found.
 settings-network-join-not-found = Trindle 找不到该网络。请检查网络名称，并确认它在范围内。
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = 这台电脑已加入网络，但没有获得地址。请重试，或重启路由器。
+settings-network-join-no-address = 已加入网络，但未获得地址。请重试，或重启路由器。
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = 这台电脑无法加入网络。请靠近路由器一些，然后再试一次。
+settings-network-join-failed = 无法加入网络。请靠近路由器，然后再试一次。
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = 这不可能是 Wi-Fi 密码。请检查后再试一次。
+settings-network-bad-password = 该密码不能用于 Wi-Fi。请检查后再试一次。
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = 无法加入该网络。
+settings-network-join-refused = 无法加入该网络。请再试一次。
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = 用你的密码可打开
+settings-network-access-open = 凭密码可打开
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = 用你的密码可打开和更改
+settings-network-access-change = 凭密码可打开和更改
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -107,7 +100,7 @@ settings-network-top-wifi =
 settings-network-top-cable = 已通过网线连接。
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi 已关闭，所以这台电脑没有连接。
+settings-network-top-wifi-off = Wi-Fi 已关闭。
 
 # Headline of the page when not connected.
 settings-network-top-none = 未连接。请在下方选择一个网络。
@@ -125,10 +118,7 @@ settings-network-the-bus = 系统总线
 settings-network-title = 网络
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi 无线 互联网 以太网 有线 密码 连接 防火墙 共享 打印机 文件夹
-
-# Help text at the top of the page.
-settings-network-help = 打开或关闭 Wi-Fi，加入网络，忘记不再需要的网络，或让其他电脑连接。
+settings-network-keywords = wifi wi-fi 无线 互联网 以太网 有线 密码 连接 防火墙 共享 打印机 文件夹 vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -139,17 +129,17 @@ settings-network-signal-from =
        *[other] 来自 { $name } 的信号较弱。
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi 需要更新的 Linux。
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = 暂无 Wi-Fi 芯片的驱动程序。
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = 这台电脑没有可用的 Wi-Fi。
+settings-network-no-wifi = 没有可用的 Wi-Fi。
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = 已关闭。打开后才能加入网络。
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = 已开启，但未连接任何网络。
+settings-network-wifi-idle = 未连接网络
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = 使用 Wi-Fi
@@ -160,12 +150,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi 和网线
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi 让这台电脑无需网线就能连接网络。关闭后，它不再查找网络，可以节省一点电量。隐藏名称的网络不会出现在范围内的网络列表中。要加入这样的网络，请准确输入它的名称，注意大小写。有些 Wi-Fi 芯片需要的驱动，Trindle 所用的 Linux 版本还没有。这时你需要更新版本的 Linux。网线有单独的一行，带有连接或断开的按钮。
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = 允许其他电脑连接
+settings-network-share-switch = 来自其他电脑的连接
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = 正在查找共享文件夹…
@@ -176,25 +162,17 @@ settings-network-share-unreadable = 无法读取共享文件夹
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = 暂时无法访问
 
-# Small line under it.
-settings-network-not-reachable-sub = 共享关闭时，其他电脑无法打开这些文件夹。
-
 # Line in the Sharing card when no folder is shared.
 settings-network-no-shared = 没有共享的文件夹
 
 # Heading of the Sharing card.
 settings-network-sharing = 共享
 
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = “允许其他电脑连接”关闭时，网络上的其他电脑只有在这台电脑先联系它们时，才能访问这台电脑。这样可以防止同一 Wi-Fi 上的人试图闯入。打开它即可与家中的其他电脑共享文件夹或打印机。要共享文件夹，请在 Folders 中右键点击它并选择“在网络上共享”。每个共享文件夹都会显示谁可以做什么。用你的密码：其他人如果有你的共享密码，就可以打开文件，或打开并更改文件。家中任何人：网络上的任何人无需密码就可以打开文件，或打开并更改文件。开关关闭时，家中的其他电脑都无法打开其中任何一个。
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = 正在停止…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = 正在等待你输入密码…
+settings-network-waiting = 正在等待密码…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -205,10 +183,10 @@ settings-network-sharing-allowed = 共享已开启
 settings-network-kept-out = 已阻止
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = 无法打开 Wi-Fi。
+settings-network-on-failed = 无法打开 Wi-Fi。请再试一次。
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = 无法关闭 Wi-Fi。
+settings-network-off-failed = 无法关闭 Wi-Fi。请再试一次。
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = 以太网
@@ -229,10 +207,6 @@ settings-network-none-in-range = 范围内没有网络
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = 范围内的网络
 
-# Help text (i button) of the Networks in range card.
-# SAFETY: needs a human review before it ships
-settings-network-in-range-about = 这台电脑能收到的所有 Wi-Fi 网络。打开页面时，正在使用的网络排在最前，然后是已保存的网络，其余的按信号强弱排列。页面打开期间，顺序不会改变。按箭头即可加入网络。有加密的网络首次加入时会要求输入密码。垃圾桶按钮会忘记已保存的网络及其密码。开放网络没有加密，附近的人可能看到你通过它发送的内容。
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = 打开 Wi-Fi 即可查看范围内的网络。
 
@@ -251,11 +225,10 @@ settings-network-open = 开放，未加密
 settings-network-speed = { $n } Mb/s
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = 忘记此网络
+settings-network-forget = 移除网络
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = 无法忘记该网络。
+settings-network-forget-failed = 无法移除该网络。请再试一次。
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -282,8 +255,7 @@ settings-network-hidden = 加入隐藏网络
 settings-network-hidden-name = 网络名称
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = 密码（如果有）
+settings-network-hidden-password = 密码（可选）
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = 请输入网络名称。
@@ -292,23 +264,22 @@ settings-network-name-needed = 请输入网络名称。
 settings-network-joined = 已加入
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } 但该网络仍被保存了。重新加入之前，请先用垃圾桶按钮忘记它。
+settings-network-kept-anyway = { $words } 但该网络仍被保存了。重新加入之前，请先移除它。
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = 无法断开连接。
-
+settings-network-disconnect-failed = 无法断开连接。请再试一次。
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = 开放的端口
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = 除非这台电脑先联系对方，否则每个端口都是关闭的。等待别人连接的程序，例如游戏服务器或同步工具，必须先在这里开放它的端口才能被连上。开放的端口允许与这台电脑在同一本地网络中的任何电脑连入，但绝不会对更广的互联网开放。在咖啡馆、酒店或办公室的网络上，这也包括那里的其他所有人。开放或关闭端口需要输入管理员密码。
+settings-network-ports-about = 除非电脑先联系对方，否则每个端口都是关闭的。等待连接的程序（例如游戏服务器或同步工具）在其端口开放之前无法被连上。开放的端口允许同一本地网络中的任何电脑连入，但绝不对更广的互联网开放。在咖啡馆、酒店或办公室的网络上，那里的所有人都包括在内。开放或关闭端口需要管理员密码。
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = 没有开放的端口
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = 关闭 { $port }
+settings-network-port-close = 移除 { $port }
 
 # Heading of the line that opens a port.
 settings-network-port-add = 开放端口
@@ -335,7 +306,7 @@ settings-network-port-open = 开放
 settings-network-port-not-a-port = 请输入 1 到 65535 之间的数字。
 
 # Red words when the port is already open.
-settings-network-port-already = 已经开放。
+settings-network-port-already = 端口已开放
 
 # Said under the line once the port is open.
 settings-network-port-opened = 已开放
@@ -344,4 +315,60 @@ settings-network-port-opened = 已开放
 settings-network-username = 需要用户名
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = 这个网络除了密码还需要用户名。Trindle 暂时还无法加入这类网络。
+settings-network-username-unsupported = 该网络除了密码还需要用户名。Trindle 暂时还无法加入需要用户名的网络。
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = 暂不支持该网络的安全类型。
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = 导入文件
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = 暂无 VPN
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = 选择 VPN 文件
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN 文件
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = 正在导入…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = 移除 VPN
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = 请选择 .conf 或 .ovpn 文件。
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = 请选择文件本身，而不是链接或文件夹。
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = 文件过大。
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = 无法读取文件。
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = 这不是 VPN 文件。
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = 无法导入文件。请检查是否为 WireGuard 或 OpenVPN 文件。
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = 此计算机未安装 OpenVPN。
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = 该文件引用了其文件夹之外的文件。
+settings-network-vpn-unsupported = 需要无法复制的文件。
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = 无法连接。请重试。
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = 此 VPN 需要用户名和密码，Trindle 暂时无法询问。
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = 无法移除 VPN。请重试。

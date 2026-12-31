@@ -8,36 +8,32 @@ store-deb-title = Pasang paket
 store-deb-reading = Membaca paket…
 
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = File ini bukan paket Debian yang dapat dipasang. Mungkin unduhannya belum selesai.
+store-deb-not-finished = File bukan paket Debian yang dapat dipasang. Mungkin unduhannya belum selesai.
 
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } siap dipasang di foldernya sendiri.
 
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = Paket ini untuk komputer { $arch }, jadi tidak dapat dipasang di komputer ini.
+store-deb-elsewhere = Paket untuk komputer { $arch }, jadi tidak dapat dipasang.
 
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = Ini adalah Trindle sendiri. Perbarui dari halaman Pembaruan di Aplikasi, bukan dari file.
+store-deb-trindle = Paketnya adalah Trindle sendiri. Perbarui dari Pembaruan di Aplikasi, bukan dari file.
 
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } adalah driver atau layanan latar belakang. Paket ini tidak dapat berjalan dari foldernya sendiri, jadi tidak dapat dipasang di sini.
 
-# SAFETY: needs a human review before it ships
 # Words on the caution card above every package.
-store-deb-caution = Paket dari luar Debian dan Trindle dipasang di foldernya sendiri. Di sana paket dibatasi, tetapi tidak sepenuhnya terkurung. Pasang hanya paket dari pembuat yang Anda percaya.
+store-deb-caution = Paket dari luar Debian dan Trindle dipasang di foldernya sendiri. Di sana paket dibatasi, tetapi tidak sepenuhnya terkurung. Pasang hanya paket dari pembuat tepercaya.
 
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } terpasang di foldernya sendiri.
 
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = Memeriksa asal file ini…
+store-deb-checking-origin = Memeriksa asal unduhan…
 
 # Heading in the card that says where the file came from.
-store-deb-where = Asalnya
+store-deb-where = Sumber
 
-# SAFETY: needs a human review before it ships
 # Tip and spoken name of the round button that removes the package and what it saved.
-store-deb-remove = Hapus paket beserta datanya
+store-deb-remove = Copot pemasangan beserta data
 
 # Word beside the ring while the package goes in.
 store-deb-installing = Memasang
@@ -54,13 +50,8 @@ store-deb-reinstall = Pasang ulang
 # Main button that brings the installed package up to this version.
 store-deb-update = Perbarui
 
-# SAFETY: needs a human review before it ships
 # Heading of the card for a package not installed yet.
 store-deb-goes-in = Dipasang di folder tersendiri yang dibatasi
-
-# SAFETY: needs a human review before it ships
-# Under that heading.
-store-deb-goes-in-note = Tidak perlu kata sandi. Paket tidak dapat memakai internet atau suara, atau melihat file Anda, sampai Anda mengizinkannya.
 
 # Heading of the card for a package installed at this version.
 store-deb-same-version = Versi { $version } terpasang di foldernya sendiri
@@ -68,33 +59,28 @@ store-deb-same-version = Versi { $version } terpasang di foldernya sendiri
 # Heading of the card for a package installed at another version.
 store-deb-other-version = Versi { $version } terpasang di foldernya sendiri
 
-# Under that heading: the version this brings.
-store-deb-other-version-note = Ini memperbarui ke versi { $version } dan tetap menyimpan data yang sudah disimpannya.
-
 # Facts line: how big the package is once installed.
-store-deb-fact-size = Ukuran setelah terpasang
+store-deb-fact-size = Ukuran terpasang
 
 # Facts line: the computer kind it is made for.
 store-deb-fact-arch = Dibuat untuk
 
 # Text of the About card when the package has no description.
-store-deb-no-description = Paket ini tidak memiliki deskripsi.
+store-deb-no-description = Tidak ada deskripsi
 
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = Memasang di foldernya sendiri. Mengunduh bagian yang dibutuhkannya dapat memakan waktu beberapa menit.
 
-# Words at the top of the window once the package is installed.
-store-deb-done = Terpasang di foldernya sendiri. Anda akan menemukannya di ring.
 
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = Terpasang di foldernya sendiri, tetapi bagian berikut tidak ada, jadi mungkin tidak dapat dimulai: { $parts }.
+store-deb-missing = Terpasang di foldernya sendiri, tetapi ada bagian yang hilang, jadi mungkin tidak dapat dimulai: { $parts }.
 
 # SAFETY: needs a human review before it ships
 # Words at the top of the window once the package is removed.
 store-deb-removed = Dihapus dari foldernya sendiri, beserta semua yang disimpannya.
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = File ini bukan paket Debian yang dapat dipasang.
+store-boxed-not-deb = File bukan paket Debian yang dapat dipasang.
 
 # Step shown while a package is unpacked.
 store-boxed-unpacking = Mengekstrak { $name }
@@ -129,9 +115,8 @@ store-boxed-x-many-close = Tutup satu lalu coba lagi
 # Body of the notice that a program could not open because its Xwayland would not start.
 store-boxed-x-could-not-open = { $app } tidak dapat dibuka
 
-# SAFETY: needs a human review before it ships
 # Body of the notice the first time a terminal opens outside its box.
-store-boxed-terminal-told = Terminal dapat menjangkau lebih banyak isi komputer Anda daripada aplikasi lain. Ketik hanya perintah yang Anda pahami, dari orang yang Anda percaya.
+store-boxed-terminal-told = Terminal dapat menjangkau lebih banyak isi komputer daripada aplikasi lain. Ketik hanya perintah dari orang tepercaya, dan hanya setelah memahaminya.
 
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = Tanpa jaringan lokal
@@ -139,7 +124,7 @@ store-boxed-home-off = Tanpa jaringan lokal
 # Body of that notice: the plugin's name and why.
 store-boxed-home-off-why = { $app } tidak memiliki jaringan: { $why }
 
-# Why a plugin allowed the home network has none: Trindle could not find its own program.
+# Why a plugin allowed the local network has none: Trindle could not find its own program.
 store-boxed-home-why-self = program Trindle tidak ditemukan
 
 # The same: the unshare program is missing.
@@ -164,7 +149,7 @@ store-boxed-home-why-rules = aturan jaringannya tidak dapat dimuat
 store-boxed-home-why-would-not-start = { $program } tidak dapat dimulai: { $why }
 
 # The same: pasta refused, with what it said.
-store-boxed-home-why-pasta-said = pasta menyatakan: { $why }
+store-boxed-home-why-pasta-said = pasta melaporkan: { $why }
 
 # The same: pasta could not join the room and said nothing.
 store-boxed-home-why-pasta-no-join = pasta tidak dapat menyambungkannya
@@ -174,7 +159,15 @@ store-parts-link = Folder teratas { $name } adalah tautan, jadi paket ini tidak 
 
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } adalah driver atau layanan latar belakang. Yang seperti itu tidak dapat berfungsi dari folder sendiri, jadi tidak dipasang.
-
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = Alat firewall nft tidak terpasang.
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = Alat firewall nft tidak menerima aturannya.
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = Alat firewall nft tidak berjalan: { $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = Alat firewall nft menolak aturannya.
+store-deb-devices = Kontroler dan perangkat lain mungkin tidak berfungsi di dalamnya.
 
 # Title of the notice when a program was given a downloaded file and run in a box with no internet.
 store-downloaded-opened = Dibuka tanpa internet
@@ -182,9 +175,8 @@ store-downloaded-opened = Dibuka tanpa internet
 # Body of that notice: why, and what the program was given.
 store-downloaded-why = Karena diunduh, program hanya dapat membaca satu file itu.
 
-
 # Title of the notice when the desktop could not be asked for a display for an older program.
-store-boxed-x-unasked = Program lama tidak dapat dibuka
+store-boxed-x-unasked = Program lama tidak dapat membuka jendela
 
 # Body of that notice: what to do.
-store-boxed-x-unasked-why = Keluar lalu masuk lagi, kemudian coba lagi
+store-boxed-x-unasked-why = Keluar lalu masuk lagi, kemudian coba lagi.

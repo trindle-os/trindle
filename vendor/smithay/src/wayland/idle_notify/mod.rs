@@ -110,13 +110,27 @@ impl<D: IdleNotifierHandler> IdleNotifierState<D> {
     /// Create new [`ExtIdleNotifierV1`] global.
     pub fn new(display: &DisplayHandle, loop_handle: LoopHandle<'static, D>) -> Self
     where
-        D: GlobalDispatch<ExtIdleNotifierV1, ()>,
+        D: GlobalDispatch<ExtIdleNotifierV1, IdleNotifierGlobalData>,
         D: Dispatch<ExtIdleNotifierV1, ()>,
         D: Dispatch<ExtIdleNotificationV1, IdleNotificationUserData>,
         D: IdleNotifierHandler,
         D: 'static,
     {
-        let global = display.create_global::<D, ExtIdleNotifierV1, _>(2, ());
+        Self::new_with_filter(display, loop_handle, |_| true)
+    }
+
+    /// As `new`, offered only to clients `filter` allows (Trindle).
+    pub fn new_with_filter<F>(display: &DisplayHandle, loop_handle: LoopHandle<'static, D>, filter: F) -> Self
+    where
+        D: GlobalDispatch<ExtIdleNotifierV1, IdleNotifierGlobalData>,
+        D: Dispatch<ExtIdleNotifierV1, ()>,
+        D: Dispatch<ExtIdleNotificationV1, IdleNotificationUserData>,
+        D: IdleNotifierHandler,
+        D: 'static,
+        F: for<'c> Fn(&'c Client) -> bool + Send + Sync + 'static,
+    {
+        let data = IdleNotifierGlobalData { filter: Box::new(filter) };
+        let global = display.create_global::<D, ExtIdleNotifierV1, _>(2, data);
         Self {
             global,
             notifications: HashMap::new(),
@@ -235,9 +249,9 @@ impl<D: IdleNotifierHandler + SeatHandler> IdleNotifierState<D> {
     }
 }
 
-impl<D> GlobalDispatch<ExtIdleNotifierV1, (), D> for IdleNotifierState<D>
+impl<D> GlobalDispatch<ExtIdleNotifierV1, IdleNotifierGlobalData, D> for IdleNotifierState<D>
 where
-    D: GlobalDispatch<ExtIdleNotifierV1, ()>,
+    D: GlobalDispatch<ExtIdleNotifierV1, IdleNotifierGlobalData>,
     D: Dispatch<ExtIdleNotifierV1, ()>,
     D: Dispatch<ExtIdleNotificationV1, IdleNotificationUserData>,
     D: IdleNotifierHandler,
@@ -248,16 +262,31 @@ where
         _handle: &DisplayHandle,
         _client: &Client,
         resource: New<ExtIdleNotifierV1>,
-        _global_data: &(),
+        _global_data: &IdleNotifierGlobalData,
         data_init: &mut wayland_server::DataInit<'_, D>,
     ) {
         data_init.init(resource, ());
+    }
+
+    fn can_view(client: Client, global_data: &IdleNotifierGlobalData) -> bool {
+        (global_data.filter)(&client)
+    }
+}
+
+/// Which clients the idle notifier is offered to (Trindle).
+pub struct IdleNotifierGlobalData {
+    filter: Box<dyn for<'c> Fn(&'c Client) -> bool + Send + Sync>,
+}
+
+impl std::fmt::Debug for IdleNotifierGlobalData {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("IdleNotifierGlobalData").finish_non_exhaustive()
     }
 }
 
 impl<D> Dispatch<ExtIdleNotifierV1, (), D> for IdleNotifierState<D>
 where
-    D: GlobalDispatch<ExtIdleNotifierV1, ()>,
+    D: GlobalDispatch<ExtIdleNotifierV1, IdleNotifierGlobalData>,
     D: Dispatch<ExtIdleNotifierV1, ()>,
     D: Dispatch<ExtIdleNotificationV1, IdleNotificationUserData>,
     D: IdleNotifierHandler,
@@ -377,7 +406,7 @@ macro_rules! delegate_idle_notify {
 
         $crate::reexports::wayland_server::delegate_global_dispatch!($(@< $( $lt $( : $clt $(+ $dlt )* )? ),+ >)? $ty:
             [
-                __ExtIdleNotifierV1: ()
+                __ExtIdleNotifierV1: $crate::wayland::idle_notify::IdleNotifierGlobalData
             ] => $crate::wayland::idle_notify::IdleNotifierState<$ty>
         );
 

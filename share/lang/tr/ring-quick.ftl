@@ -8,12 +8,10 @@ ring-quick-pin = Saklamak için sabitle
 ring-quick-unpin = Sabitlemeyi kaldır
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = Bunu unut
+ring-quick-forget-one = Öğeyi kaldır
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = Sabitlenenler dışında her şeyi temizle
+ring-quick-forget-all = Sabitlenenler dışındakileri kaldır
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Hoparlörler
@@ -58,7 +56,7 @@ ring-quick-more-settings = Ayarlar'da daha fazlası
 ring-quick-brightness-slider = Ekran parlaklığı
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = Sesi yeniden aç
+ring-quick-sound-on = Sesi aç
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = Sesi kapat
@@ -67,7 +65,7 @@ ring-quick-mute = Sesi kapat
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth kapalı.
+ring-quick-bt-off = Bluetooth kapalı
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Aranıyor… Aygıtı eşleştirme kipine alın.
@@ -95,57 +93,35 @@ ring-quick-bt-connecting = { $name } bağlanıyor…
 ring-quick-bt-disconnecting = { $name } bağlantısı kesiliyor…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = Bu işe yaramadı. Açık ve yakında mı?
+ring-quick-bt-failed = Bağlanılamadı. Aygıtın açık ve yakında olduğunu denetleyin.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
 # SAFETY: needs a human review before it ships
-ring-quick-bt-codes = Eşleşilemedi. Kodlar kabul edilmedi.
+ring-quick-bt-codes = Eşleşilemedi. Kodlar uyuşmadı.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = Eşleşmedi. Eşleştirme kipinde ve yakında mı?
+ring-quick-bt-not-paired = Eşleştirilemedi. Aygıtın eşleştirme kipinde ve yakında olduğunu denetleyin.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = Eşleşti, ama bağlanmadı. Biraz sonra yeniden deneyin.
+ring-quick-bt-paired-not-connected = Eşleşti, ama bağlanılamadı. Biraz sonra yeniden deneyin.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = Bu aygıtın PIN'ini yazın. Çoğu zaman aygıtın kullanım kılavuzunda bulabilirsiniz ya da 0000'ı deneyin.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = Eşleştir
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = İptal
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Bunu aygıtın üzerinde yazın, sonra aygıtta Enter'a basın.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = Aygıt da bu sayıyı gösteriyor mu?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = Evet, aynı
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = Hayır
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = Bu aygıtla eşleştirilsin mi?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi kapalı.
+ring-quick-wifi-off = Wi-Fi kapalı
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Ağlar aranıyor…
@@ -168,32 +144,33 @@ ring-quick-wifi-join = Katıl
 ring-quick-wifi-joining = { $ssid } ağına katılınıyor…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = Bu parola işe yaramadı.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = Katılınamadı.
+ring-quick-wifi-failed = Katılınamadı. Yeniden deneyin.
+ring-quick-wifi-timed-out = Zaman aşımı.
+ring-quick-wifi-refused = Yönlendirici tarafından reddedildi.
+ring-quick-wifi-weak = Sinyal çok zayıf.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = Bu bilgisayarda pil yok.
+ring-quick-battery-none = Pil yok
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = Bu ekranın parlaklığı buradan değiştirilemez
+ring-quick-brightness-fixed = Parlaklık halkadan değiştirilemez
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Henüz bir şey kopyalanmadı.
+ring-quick-clip-empty = Kopyalanan bir şey yok
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = Bir resim
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Bunu yeniden kopyala
+ring-quick-clip-again = Yeniden kopyala
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Süz
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = Henüz bildirim yok.
+ring-quick-notes-empty = Bildirim yok
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Tüm bildirimlere dön
@@ -202,7 +179,7 @@ ring-quick-notes-back = Tüm bildirimlere dön
 ring-quick-copied = Kopyalandı
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Asistanınız için kopyala
+ring-quick-copy-assistant = Bir asistan için kopyala
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Şarj oluyor: yaklaşık { $time } içinde dolacak
@@ -267,4 +244,4 @@ ring-quick-title-tray = Tepsi simgeleri
 ring-quick-title-shortcuts = Kısayollar
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = Bağlantı kesilemedi.
+ring-quick-wifi-leave-failed = Bağlantı kesilemedi. Yeniden deneyin.

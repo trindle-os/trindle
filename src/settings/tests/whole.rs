@@ -1,4 +1,4 @@
-//! Tests: whole.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -9,7 +9,7 @@ fn every_page_is_whole_for_a_screen_reader() {
     for pages in [every_page(), made_up_pages()] {
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
-        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 692.0 };
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
         for i in 0..s.pages.len() {
             s.current = i;
             for (w, h) in [(1278, 692), (1920, 1080), (760, 480)] {
@@ -26,13 +26,32 @@ fn every_page_is_whole_for_a_screen_reader() {
 }
 
 #[test]
+fn every_control_on_every_page_has_a_name_for_a_screen_reader() {
+    let mut wrong = Vec::new();
+    for pages in [every_page(), made_up_pages()] {
+        let events = Loop::new();
+        let asks = events.post(|_: Do| {});
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
+        for i in 0..s.pages.len() {
+            s.current = i;
+            let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
+            ui.lay_at(1278, 692);
+            for c in ui.unnamed_controls() {
+                wrong.push(format!("{}: {c}", s.pages[i].id()));
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "controls with no name or role:\n{}", wrong.join("\n"));
+}
+
+#[test]
 fn nothing_on_any_page_touches_its_neighbour() {
     use crate::toolkit::ui::Labels;
     let mut wrong = Vec::new();
     for pages in [every_page(), made_up_pages()] {
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
-        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 692.0 };
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
         for i in 0..s.pages.len() {
             s.current = i;
             for w in [760, 1278, 1480, 1920] {
@@ -56,7 +75,7 @@ fn no_two_cards_on_a_page_share_a_name() {
     for pages in [every_page(), made_up_pages()] {
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
-        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 692.0 };
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
         for i in 0..s.pages.len() {
             s.current = i;
             let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
@@ -84,7 +103,7 @@ fn every_full_page_has_the_house_shape() {
     let events = Loop::new();
     let asks = events.post(|_: Do| {});
     let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages: made_up_pages(), current: 0,
-                           search: String::new(), tall: 800.0 };
+                           search: String::new(), wide: 1180.0, tall: 800.0 };
     let fonts = crate::toolkit::text::Fonts::new();
     let mut wrong = Vec::new();
     for i in 0..s.pages.len() {
@@ -126,7 +145,7 @@ fn shoot_the_layout_of_every_page() {
     let events = Loop::new();
     let asks = events.post(|_: Do| {});
     let pages = if std::env::var_os("TRINDLE_SHOT_EMPTY").is_some() { every_page() } else { made_up_pages() };
-    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 692.0 };
+    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
     for i in 0..s.pages.len() {
         let id = s.pages[i].id();
         if !only.is_empty() && !only.split(',').any(|o| o == id) {
@@ -161,7 +180,7 @@ fn no_strip_of_answers_is_cut_in_any_language() {
             for pages in [every_page(), made_up_pages()] {
                 let events = Loop::new();
                 let asks = events.post(|_: Do| {});
-                let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 692.0 };
+                let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
                 for i in 0..s.pages.len() {
                     s.current = i;
                     let view = s.view();

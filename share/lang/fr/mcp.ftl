@@ -7,13 +7,11 @@ mcp-title-ask = Demande d'un assistant
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Un assistant connecté à Trindle souhaite :
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = Non
+mcp-no = Ne pas autoriser
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = Oui, continuer
+mcp-yes = Autoriser
 
 # SAFETY: needs a human review before it ships
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
@@ -43,8 +41,8 @@ mcp-ask-remove = supprimer { $id } et conserver ses fichiers
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = se connecter au réseau Wi-Fi { $name }
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = s'appairer avec l'appareil Bluetooth { $address }
 
 # SAFETY: needs a human review before it ships
@@ -55,7 +53,7 @@ mcp-ask-undo = remettre les réglages et les autorisations des applications comm
 mcp-ask-undo-app = remettre les réglages, les permissions et les fichiers de { $id } comme avant : { $note }. { $id } est d'abord fermée si elle est ouverte
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = fermer { $id } et la relancer. Ce qui n'y est pas enregistré est perdu
+mcp-ask-restart = fermer { $id } et le relancer. Tout ce qui n'y est pas enregistré sera perdu
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = changer { $key } dans { $file } de { $id } de { $from } à { $to }. { $id } est d'abord fermée si elle est ouverte

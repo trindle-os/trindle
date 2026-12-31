@@ -5,10 +5,7 @@
 settings-audio-title = Audio
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = suara volume speaker pengeras headphone mikrofon mic bisu tes sound audio
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Pilih speaker atau headphone yang memutar suara, dan mikrofon yang dipakai.
+settings-audio-keywords = suara volume speaker pengeras headphone mikrofon mic bisu tes sound audio hdmi displayport tv televisi keluaran output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Tidak ada suara karena PipeWire belum terpasang.
@@ -53,7 +50,7 @@ settings-audio-in-plug = Colokkan mikrofon atau headset.
 settings-audio-device = Perangkat
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Tempat suara diputar
+settings-audio-out-device-name = Perangkat keluaran
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Mikrofon
@@ -82,14 +79,8 @@ settings-audio-test = Tes
 # Name of the button that plays a test sound.
 settings-audio-test-button = Putar suara tes
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Pilih speaker atau headphone yang memutar suara. Volume dan bisu di sini sama dengan tombol di papan ketik dan lingkaran suara di ring.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Level
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Pilih mikrofon yang dipakai. Selama halaman ini terbuka, bilah menunjukkan suara yang ditangkapnya. Trindle tidak merekam atau menyimpan apa pun.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Suara
@@ -98,7 +89,7 @@ settings-audio-failed-title = Suara
 settings-audio-failed-heading = PipeWire tidak menjawab
 
 # Small words under that line.
-settings-audio-failed-about = Suara mungkin belum dimulai saat Anda masuk.
+settings-audio-failed-about = Suara mungkin belum dimulai saat login.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle tidak dapat mengubah volume. Suara mungkin belum dimulai. Keluar lalu masuk lagi, kemudian coba lagi.
@@ -113,8 +104,7 @@ settings-audio-no-unmute = Trindle tidak dapat menyalakan suara kembali. Suara m
 settings-audio-not-chosen = Tidak dapat beralih ke perangkat itu.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Suara tes tidak diputar melalui perangkat ini.
-
+settings-audio-test-failed = Suara tes tidak diputar.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = Suaranya mungkin belum disiapkan. Putuskan, lal
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle tidak menemukan perangkat suara.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Suara lewat HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Putar suara lewat HDMI

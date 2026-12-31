@@ -1,4 +1,4 @@
-//! What the installer does when a button is pressed: moving between pages, taking a choice, starting the install and following it.
+//! What the installer does when a button is pressed.
 
 use std::cell::Cell;
 use std::io::{BufRead, BufReader, Read, Write};
@@ -17,6 +17,7 @@ use crate::toolkit::colour::Colour;
 use crate::toolkit::event::{Flow, Loop, Post};
 use crate::toolkit::t;
 use zeroize::Zeroizing;
+use trindle_shared::chip_pin::way::new_pin_shaped as pin_shaped;
 
 impl Installer {
     pub(super) fn new(name: String, accent: Colour, machine: Machine, events: Loop, asks: Post<Msg>, wake: Post<()>) -> Self {
@@ -24,7 +25,7 @@ impl Installer {
         Installer {
             name,
             accent,
-            plan: Plan::default().with_swap(),
+            plan: Plan::default().with_swap().with_flatpak(true),
             page: 0,
             machine,
             find: Default::default(),
@@ -32,6 +33,8 @@ impl Installer {
             tried: String::new(),
             disk_one: Zeroizing::default(),
             disk_two: Zeroizing::default(),
+            pin_one: Zeroizing::default(),
+            pin_two: Zeroizing::default(),
             suggested: 0,
             suggest_failed: false,
             full: String::new(),
@@ -39,6 +42,8 @@ impl Installer {
             host: String::new(),
             one: Zeroizing::default(),
             two: Zeroizing::default(),
+            bar: None,
+            flatpak: Some(true),
             user_theirs: false,
             leave,
             doing: t!("installer-getting-ready").into(),
@@ -51,14 +56,15 @@ impl Installer {
             stuck: false,
             armed: false,
             arms: 0,
-            terms: false,
-            reading_terms: false,
             rereading: false,
             read_disks: plan::disks,
+            read_machine: this_machine,
+            launch: run::spawn,
             roll_at: Rc::new(Cell::new(0.0)),
             roll_to: Rc::new(Cell::new(0.0)),
             rolling: Rc::new(Cell::new(false)),
             slide: 0,
+            slide_seen: 1.0,
             touring: Rc::new(Cell::new(false)),
             cache: Rc::new(tour::Cache::default()),
             events,
@@ -69,17 +75,17 @@ impl Installer {
     }
 
     pub(super) fn go(&mut self, by: i32) {
-
         if self.failed {
             self.show(READY);
             return;
         }
         if self.page == ABOUT_YOU && by > 0 {
-            self.send_answers();
+            if self.missing().is_none() {
+                self.send_answers();
+            }
             return;
         }
         let mut now = self.page as i32 + by;
-
         if now == DISK_PASSWORD as i32 && self.plan.lock == Lock::None {
             now += by.signum();
         }
@@ -144,11 +150,10 @@ impl Installer {
             }
             1 if self.rereading => Some(t!("installer-disks-rereading")),
             1 => p.target.is_none().then_some(t!("installer-missing-disk")),
-
-            2 => (p.lock != Lock::None && !self.machine.uefi).then_some(t!("installer-lock-needs-uefi")),
-
-            DISK_PASSWORD => (p.lock != Lock::None && p.disk_password.is_empty())
-                .then_some(t!("installer-missing-disk-password")),
+            2 if p.lock != Lock::None && !self.machine.uefi => Some(t!("installer-lock-needs-uefi")),
+            2 => (p.lock.chip() && self.machine.small_firmware).then_some(t!("installer-chip-needs-64")),
+            DISK_PASSWORD if p.lock != Lock::None && p.disk_password.is_empty() => Some(t!("installer-missing-disk-password")),
+            DISK_PASSWORD => (p.lock == Lock::ChipPin && p.disk_pin.is_empty()).then_some(t!("installer-missing-pin")),
             ABOUT_YOU => {
                 if plan::username_fault(&p.username).is_some() {
                     Some(t!("installer-missing-username"))
@@ -156,11 +161,12 @@ impl Installer {
                     Some(t!("installer-missing-hostname"))
                 } else if p.password.is_empty() {
                     Some(t!("installer-missing-password"))
+                } else if self.bar.is_none() {
+                    Some(t!("installer-missing-ring-or-bar"))
                 } else {
                     None
                 }
             }
-            READY => (!self.terms).then_some(t!("terms-needed")),
             _ => None,
         }
     }
@@ -241,8 +247,10 @@ impl Installer {
     }
 
     pub(super) fn disk_typed(&mut self) {
-        let fine = !self.disk_one.is_empty() && self.disk_one == self.disk_two;
+        let fine = !self.disk_one.is_empty() && self.disk_one == self.disk_two && !plan::like_a_pin(self.plan.lock, &self.disk_one);
         self.plan.disk_password = if fine { self.disk_one.to_string() } else { String::new() };
+        let pin = self.plan.lock == Lock::ChipPin && pin_shaped(&self.pin_one) && self.pin_one == self.pin_two;
+        self.plan.disk_pin = if pin { self.pin_one.to_string() } else { String::new() };
     }
 
     pub(super) fn you_typed(&mut self) {
@@ -253,7 +261,7 @@ impl Installer {
     }
 
     pub(super) fn install(&mut self) {
-        if !self.terms || self.helper.is_some() {
+        if self.helper.is_some() {
             return;
         }
         if !self.arm() {
@@ -286,17 +294,17 @@ impl Installer {
     pub(super) fn stopped(&mut self, free: bool) {
         self.stopping = false;
         self.helper = None;
-        let mut kept = Plan::default().with_swap();
+        let mut kept = Plan::default().with_swap().with_bar(self.plan.bar).with_flatpak(self.plan.flatpak);
         kept.locale = std::mem::take(&mut self.plan.locale);
         kept.trindle_language = std::mem::take(&mut self.plan.trindle_language);
         kept.layout = std::mem::take(&mut self.plan.layout);
         kept.variant = std::mem::take(&mut self.plan.variant);
         kept.timezone = std::mem::take(&mut self.plan.timezone);
         self.plan = kept;
-        self.terms = false;
-        self.reading_terms = false;
         self.disk_one = Zeroizing::new(String::new());
         self.disk_two = Zeroizing::new(String::new());
+        self.pin_one = Zeroizing::new(String::new());
+        self.pin_two = Zeroizing::new(String::new());
         self.one = Zeroizing::new(String::new());
         self.two = Zeroizing::new(String::new());
         (self.full, self.user, self.host) = Default::default();
@@ -305,7 +313,7 @@ impl Installer {
         self.problems.clear();
         self.share = 0.0;
         if free {
-            self.machine = this_machine();
+            self.machine = (self.read_machine)();
             self.leave = leave_of(&self.machine.disks);
             self.show(1);
         } else {
@@ -328,11 +336,10 @@ impl Installer {
         self.problems.clear();
         self.doing = t!("installer-getting-ready").into();
         self.share = 0.0;
-
         let (choices, size) = self.swap_now();
         self.plan.swap &= !choices.is_empty();
         self.plan.swap_gib = size;
-        let json = serde_json::to_string(&self.plan).unwrap_or_default();
+        let json = plan_json(&self.plan);
         let helper: &[&str] = if run::have("sudo") {
             &["sudo", "-n", "trindle-installer", "--run"]
         } else {
@@ -344,7 +351,7 @@ impl Installer {
             Ok(child) => {
                 let asks = self.asks.clone();
                 let (helper, lines) = channel();
-                let _ = helper.send(Zeroizing::new(json));
+                let _ = helper.send(json);
                 self.helper = Some(helper);
                 std::thread::spawn(move || follow(child, lines, asks));
             }
@@ -377,7 +384,6 @@ impl Installer {
         self.rereading = false;
         self.leave = leave_of(&disks);
         self.machine.disks = disks;
-
         self.plan.target = None;
         self.plan.disk_id.clear();
     }
@@ -391,7 +397,6 @@ impl Installer {
     }
 
     pub(super) fn tour(&mut self) {
-
         self.touring.set(false);
         let touring = Rc::new(Cell::new(true));
         self.touring = touring.clone();
@@ -418,7 +423,6 @@ impl Installer {
     }
 
     pub(super) fn full_name(&mut self, name: String) {
-
         if !self.user_theirs {
             self.user = plan::username_from(&name);
         }
@@ -433,7 +437,6 @@ impl Installer {
     }
 
     pub(super) fn progress(&mut self, line: &str) {
-
         if let Some(why) = line.strip_prefix("! ") {
             self.problems.push(why.trim().to_string());
             return;
@@ -444,13 +447,16 @@ impl Installer {
                     self.show(ABOUT_YOU);
                 }
                 if !self.failed {
-
                     self.share = crate::common::gentle::share(n.clamp(0.0, 100.0) as u64, 100, None, false);
                     self.doing = what.to_string();
                 }
             }
         }
     }
+}
+
+pub(super) fn plan_json(plan: &Plan) -> Zeroizing<String> {
+    Zeroizing::new(serde_json::to_string(plan).unwrap_or_default())
 }
 
 pub(super) fn follow(mut child: Child, lines: Receiver<Zeroizing<String>>, asks: Post<Msg>) {
@@ -504,7 +510,6 @@ pub(super) fn plain(err: &str) -> String {
 }
 
 fn use_keyboard(layout: &str, variant: &str) {
-
     let file = crate::common::files::user_environment();
     let changes: [(&str, Option<&str>); 2] = [
         ("XKB_DEFAULT_LAYOUT", Some(layout)),
@@ -514,7 +519,6 @@ fn use_keyboard(layout: &str, variant: &str) {
 }
 
 impl Installer {
-
     pub(super) fn swap_now(&self) -> (Vec<u64>, u64) {
         let memory = self.machine.memory;
         let choices = self.plan.swap_choices(&self.machine.disks, memory);

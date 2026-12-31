@@ -7,9 +7,6 @@ settings-keyboard-title = Tastatur und Maus
 # Words a person might type into the Settings search to find the keyboard page; separate them with spaces.
 settings-keyboard-keywords = layout sprache tippen feststelltaste bildschirmtastatur schaltfläche ring maus touchpad trackpad zeiger geschwindigkeit tippen klicken scrollen rad langsamer schneller natürlich linkshändig plugin tastenkürzel tasten umbelegen ändern tauschen ctrl escape super alt mac seitentasten angetippt gehalten von programmen erstellt keyd
 
-# Introduction under the heading of the keyboard page, and the words behind the page i.
-settings-keyboard-help = Alles hier ändert sich sofort. Mit Alt und Umschalt zusammen kannst du zu einem zweiten Layout wechseln.
-
 # First sentence at the top of the page; { $layout } is the name of the layout in use.
 settings-keyboard-top-typing = Du tippst in { $layout }.
 
@@ -32,7 +29,7 @@ settings-keyboard-caps-as-escape = Escape
 settings-keyboard-caps-as-backspace = Backspace
 
 # Sentence at the top of the page when the list of keyboard layouts is missing.
-settings-keyboard-no-list = Die Liste der Tastaturlayouts ist auf diesem Computer nicht vorhanden.
+settings-keyboard-no-list = Die Liste der Tastaturlayouts fehlt.
 
 # Title of the card shown when the list of keyboard layouts is missing.
 settings-keyboard-no-list-title = Tastatur
@@ -46,8 +43,8 @@ settings-keyboard-no-list-about = Installiere sie mit: sudo apt install xkb-data
 # Sentence at the end of the top words when keys or buttons have been changed; { $n } is how many.
 settings-keyboard-top-changed =
     { $n ->
-        [one] Du hast eine Taste oder Schaltfläche geändert.
-       *[other] Du hast { $n } Tasten und Schaltflächen geändert.
+        [one] Eine Taste oder Schaltfläche ist geändert.
+       *[other] { $n } Tasten und Schaltflächen sind geändert.
     }
 
 # Title of the card with the keyboard layout.
@@ -68,10 +65,7 @@ settings-keyboard-none = Keine
 # Heading of the line, and the name of its list, for a second layout.
 settings-keyboard-switch-to = Wechseln zu
 
-# Words behind the i of the layout card.
-settings-keyboard-layout-about = Hier legst du fest, was jede Taste tippt. Du kannst ein Layout und eine Variante davon wählen. Drücke Alt und Umschalt zusammen, um zu einem zweiten Layout zu wechseln, und noch einmal, um zurückzuwechseln. Änderungen gelten sofort.
-
-# Green words under a layout line once the new layout is in use.
+# Words under a layout line once the new layout is in use.
 settings-keyboard-in-use = Gerade in Benutzung
 
 # Choice in the Caps Lock list: Caps Lock does its own job.
@@ -90,16 +84,16 @@ settings-keyboard-caps-backspace = Backspace
 settings-keyboard-caps-nothing = Nichts
 
 # Heading of the line, and the name of its list, for what Caps Lock acts as.
-settings-keyboard-caps-acts-as = Feststelltaste verwenden als
+settings-keyboard-caps-acts-as = Feststelltaste
 
 # Heading of the line, and name of its switch, for the keyboard button in the ring.
 settings-keyboard-ring-button = Tastaturknopf im Ring
+# Heading of the line, and name of its switch, for the keyboard button in the ring.
+# Shown instead of settings-keyboard-ring-button when the desktop has the bar.
+settings-keyboard-ring-button-bar = Tastaturknopf in der Leiste
 
 # Title of the card with Caps Lock and the ring keyboard button.
 settings-keyboard-other-title = Andere Tasten
-
-# Words behind the i of that card.
-settings-keyboard-other-about = Die Feststelltaste kann stattdessen als andere Taste dienen, zum Beispiel als zweites Ctrl oder als Escape. Der Tastaturknopf sitzt in der Mitte des Rings und öffnet eine Tastatur auf dem Bildschirm. Damit kannst du mit der Maus oder einem Touchscreen tippen. Er erscheint, wenn sich der Ring das nächste Mal öffnet.
 
 # Words under a line when a press that was not the person's own changed nothing.
 settings-keyboard-only-yours = Ein Programm kann das nicht ändern.
@@ -108,7 +102,7 @@ settings-keyboard-only-yours = Ein Programm kann das nicht ändern.
 settings-keyboard-press-now = Drücke die Taste oder Maustaste, die geändert werden soll.
 
 # Words under the change a key line when nothing was pressed in time.
-settings-keyboard-nothing-pressed = Du hast nichts gedrückt, darum wurde nichts hinzugefügt.
+settings-keyboard-nothing-pressed = Keine Taste gedrückt, daher nichts hinzugefügt.
 
 # Words under a changed key's line asking for what it becomes; the examples are names a person types.
 settings-keyboard-type-it = Gib die Taste ein, die stattdessen gelten soll, zum Beispiel Escape oder Ctrl+C, oder gib Nothing ein.
@@ -120,7 +114,7 @@ settings-keyboard-not-told = Trindle konnte nicht erkennen, welche Taste das war
 settings-keyboard-every-device = Jede Tastatur und Maus
 
 # Small words under a ready-made swap that the person's own change overrides.
-settings-keyboard-swap-over = Du hast diese Taste unten selbst geändert, und diese Änderung gilt.
+settings-keyboard-swap-over = Durch eine Änderung unten ersetzt
 
 # Name of the list of keyboards for one changed key; { $key } is the key.
 settings-keyboard-which-device = { $key } ändern auf
@@ -129,7 +123,7 @@ settings-keyboard-which-device = { $key } ändern auf
 settings-keyboard-becomes = { $key } ändern in
 
 # Name of the bin button that takes a change away.
-settings-keyboard-take-away = Diese Änderung entfernen
+settings-keyboard-take-away = Änderung entfernen
 
 # Small words under a line of a file that was not understood; { $n } is its number and { $why } the reason.
 settings-keyboard-line-unused = Zeile { $n } wurde ignoriert: { $why }
@@ -138,25 +132,25 @@ settings-keyboard-line-unused = Zeile { $n } wurde ignoriert: { $why }
 settings-keyboard-keys-unread = Die geänderten Tasten konnten nicht gelesen werden
 
 # Small words under that line; { $why } is the reason.
-settings-keyboard-keys-unread-about = Deine Tasten funktionieren wie gewohnt, bis Trindle die Änderungen lesen kann. { $why }
+settings-keyboard-keys-unread-about = Tasten funktionieren wie gewohnt, bis Trindle die Änderungen lesen kann. { $why }
 
 # Name of the list from which a key or button to change is chosen.
-settings-keyboard-keys-list = Wähle die Taste oder Schaltfläche, die geändert werden soll
+settings-keyboard-keys-list = Taste oder Schaltfläche
 
 # Name of the button that waits for a key or button to be pressed.
-settings-keyboard-keys-press = Drücke die Taste oder Schaltfläche, die geändert werden soll
+settings-keyboard-keys-press = Taste oder Schaltfläche drücken
 
 # Heading of the line for changing a key or button.
-settings-keyboard-keys-add = Eine Taste oder Schaltfläche ändern
+settings-keyboard-keys-add = Taste ändern
 
 # Words under the change a key line when the key chosen is already changed; { $key } is the key.
-settings-keyboard-already = Du hast { $key } schon geändert.
+settings-keyboard-already = { $key } ist bereits geändert.
 
 # Title of the card with changed keys and buttons.
 settings-keyboard-keys-title = Tasten und Schaltflächen
 
 # Words behind the i of the keys and buttons card; the examples are names a person types.
-settings-keyboard-keys-about = Jede Taste und jede Maustaste kann etwas anderes tun. Sie kann zu einer anderen Taste oder Schaltfläche werden, zu zusammen gedrückten Tasten wie Ctrl+C oder zu Tasten, die nacheinander gedrückt werden, wie H, I. Sie kann auch gar nichts tun oder beim Antippen etwas anderes tun als beim Halten, zum Beispiel Escape beim Antippen und Ctrl beim Halten. Das funktioniert überall, schon ab dem Anmeldebildschirm. Mit Ctrl, Alt und einer F-Taste öffnest du immer eine Textkonsole, und wenn du dort trindle-settings --keys default eingibst, ist jede Taste wieder wie vorher.
+settings-keyboard-keys-about = Jede Taste und jede Maustaste kann etwas anderes tun. Sie kann zu einer anderen Taste oder Schaltfläche werden, zu zusammen gedrückten Tasten wie Ctrl+C oder zu nacheinander gedrückten Tasten wie H, I. Sie kann auch nichts tun oder beim Antippen etwas anderes tun als beim Halten, zum Beispiel Escape beim Antippen und Ctrl beim Halten. Das funktioniert überall, schon ab dem Anmeldebildschirm. Ctrl, Alt und eine F-Taste öffnen immer eine Textkonsole, und die Eingabe von trindle-settings --keys default dort setzt jede Taste zurück.
 
 # Name of a ready-made swap of keys, as the heading and switch name of its line.
 settings-keyboard-swap-ctrl-caps = Ctrl und Feststelltaste tauschen
@@ -181,11 +175,10 @@ settings-keyboard-made-switch = { $name } vertrauen
 settings-keyboard-made-none = Bisher keine
 
 # Title of the card about keyboards and mice made by programs.
-settings-keyboard-made-title = Von Programmen erstellte Tastaturen und Mäuse
+settings-keyboard-made-title = Von Programmen erstellte Geräte
 
 # Words behind the i of that card.
-# SAFETY: needs a human review before it ships
-settings-keyboard-made-about = Programme zum Umbelegen und Spielestarter können eine eigene Tastatur oder Maus erstellen. Ihre Tasten und Klicks können weiterhin tippen und spielen, aber sie können keine geschützten Schaltflächen drücken, wie Herunterfahren oder Erlauben, und keine Frage beantworten, die für dich gedacht ist. Schalte eine hier ein, damit sie wie du zählt.
+settings-keyboard-made-about = Programme zum Umbelegen und Spielestarter können eine eigene Tastatur oder Maus erstellen. Deren Tasten und Klicks können tippen und spielen, aber keine geschützten Schaltflächen wie Herunterfahren oder Erlauben drücken und keine Frage beantworten, die für die Person am Computer gedacht ist. Eine einschalten, damit sie auch geschützte Schaltflächen drücken kann. Fragen, die ein Passwort oder die Zustimmung eines Telefons verlangen, nehmen weiterhin nur die eigene Tastatur, Maus oder das Touchpad des Computers an, mit Kabel oder über Bluetooth.
 
 # Name of a game controller that has no name; { $vendor } and { $product } are numbers that identify it.
 settings-keyboard-pad-unnamed = Controller { $vendor }:{ $product }
@@ -194,7 +187,7 @@ settings-keyboard-pad-unnamed = Controller { $vendor }:{ $product }
 settings-keyboard-pad-swap-switch = { $name } auf { $title }
 
 # Name of the box for what a controller's button does; { $title } is the controller.
-settings-keyboard-pad-does = Was { $title } tut
+settings-keyboard-pad-does = Aktionen von { $title }
 
 # Name of a ready-made swap of a game controller's buttons.
 settings-keyboard-pad-swap-a-b = A und B tauschen
@@ -203,7 +196,7 @@ settings-keyboard-pad-swap-a-b = A und B tauschen
 settings-keyboard-pad-swap-x-y = X und Y tauschen
 
 # Name of a ready-made swap of a game controller's buttons.
-settings-keyboard-pad-swap-stick = Oben und unten am rechten Stick vertauschen
+settings-keyboard-pad-swap-stick = Rechten Stick umkehren
 
 # Title of the card with the shortcuts plugins ask for.
 settings-keyboard-plugin-title = Plugin-Tastenkürzel
@@ -214,17 +207,8 @@ settings-keyboard-plugin-refused = { $plugin } wird nicht verwendet: { $why }
 # Name of the box for a plugin shortcut's keys; { $label } is the shortcut.
 settings-keyboard-plugin-keys-name = Tasten für { $label }
 
-# Said in green under a plugin shortcut after the keys were kept.
-settings-keyboard-plugin-saved = Gespeichert
-
-# Small words under the pointer speed slider when there is a touchpad.
-settings-keyboard-both = Gilt auch für das Touchpad.
-
 # Title of the mouse card.
 settings-keyboard-mouse-title = Maus
-
-# Words behind the i of the mouse card.
-settings-keyboard-mouse-about = Die Zeigergeschwindigkeit bestimmt, wie weit sich der Zeiger bewegt, wenn du die Maus bewegst. Sie gilt auch für das Touchpad. Die Scrollgeschwindigkeit bestimmt, wie weit sich eine Seite bei jeder Drehung des Rads bewegt. Wähle Langsamer, Normal oder Schneller oder stelle sie irgendwo auf dem Regler ein. Beim natürlichen Scrollen bewegt sich die Seite in die Richtung, in die das Rad dreht, wie bei einem Handy. Linkshändig tauscht die linke und die rechte Maustaste.
 
 # Heading and slider name for the pointer speed.
 settings-keyboard-pointer-speed = Zeigergeschwindigkeit
@@ -241,17 +225,12 @@ settings-keyboard-left-handed = Linkshändig
 # Heading and switch name for the clicking helper.
 settings-keyboard-clicker = Klickhilfe
 
-# Small words under the clicking helper line.
-settings-keyboard-clicker-about = Die Klicks eines Verweil- oder Schalterklickers zählen als deine.
-
 # Title of the touchpad card.
 settings-keyboard-touchpad-title = Touchpad
 
-# Words behind the i of the touchpad card.
-settings-keyboard-touchpad-about = Die Scrollgeschwindigkeit bestimmt, wie weit sich eine Seite bewegt, wenn du mit zwei Fingern scrollst. Tippen zum Klicken lässt ein leichtes Antippen als Klick zählen. Beim natürlichen Scrollen bewegt sich die Seite in die Richtung, in die sich deine Finger bewegen, wie bei einem Handy. Aus beim Tippen verhindert, dass deine Handfläche den Zeiger bewegt, während du tippst.
-
 # Heading of the switch that makes a light tap count as a click.
 settings-keyboard-tap = Tippen zum Klicken
+settings-keyboard-tap-drag = Ziehen nach Antippen
 
 # Heading of the switch that stops the touchpad moving the pointer while typing.
 settings-keyboard-quiet = Aus beim Tippen
@@ -268,14 +247,92 @@ settings-keyboard-pace-faster = Schneller
 # Title of the card about USB ports that were switched off and on.
 settings-keyboard-usb-title = USB-Anschlüsse
 
-# Words behind the i of that card.
-settings-keyboard-usb-about = Wenn ein USB-Anschluss nicht startet, schaltet Trindle ihn einmal aus und wieder ein, um es erneut zu versuchen. Das passiert nie öfter als einmal pro Anschluss.
-
 # Red words under the keyboard button switch when it could not be kept and its mark could not be taken away again; { $error } is the first problem and { $undo } the second.
 settings-keyboard-button-and-mark = { $error } Trindle konnte auch die Änderung nicht rückgängig machen: { $undo }
-
-
-
+settings-keyboard-key-escape = Escape
+settings-keyboard-key-minus = Minus
+settings-keyboard-key-equals = Gleichheitszeichen
+settings-keyboard-key-backspace = Rücktaste
+settings-keyboard-key-tab = Tab
+settings-keyboard-key-left-bracket = Linke eckige Klammer
+settings-keyboard-key-right-bracket = Rechte eckige Klammer
+settings-keyboard-key-enter = Enter
+settings-keyboard-key-ctrl = Ctrl
+settings-keyboard-key-semicolon = Semikolon
+settings-keyboard-key-apostrophe = Apostroph
+settings-keyboard-key-grave = Gravis
+settings-keyboard-key-shift = Shift
+settings-keyboard-key-backslash = Backslash
+settings-keyboard-key-comma = Komma
+settings-keyboard-key-full-stop = Punkt
+settings-keyboard-key-slash = Schrägstrich
+settings-keyboard-key-right-shift = Rechte Shift
+settings-keyboard-key-keypad-star = Ziffernblock Stern
+settings-keyboard-key-alt = Alt
+settings-keyboard-key-space = Leertaste
+settings-keyboard-key-caps-lock = Feststelltaste
+settings-keyboard-key-num-lock = Num Lock
+settings-keyboard-key-scroll-lock = Rollen
+settings-keyboard-key-keypad-minus = Ziffernblock Minus
+settings-keyboard-key-keypad-plus = Ziffernblock Plus
+settings-keyboard-key-keypad-full-stop = Ziffernblock Punkt
+settings-keyboard-key-extra-backslash = Zusätzlicher Backslash
+settings-keyboard-key-keypad-enter = Ziffernblock Enter
+settings-keyboard-key-right-ctrl = Rechte Ctrl
+settings-keyboard-key-keypad-slash = Ziffernblock Schrägstrich
+settings-keyboard-key-print-screen = Druck
+settings-keyboard-key-right-alt = Rechte Alt
+settings-keyboard-key-home = Pos1
+settings-keyboard-key-up = Pfeil nach oben
+settings-keyboard-key-page-up = Bild auf
+settings-keyboard-key-left = Pfeil nach links
+settings-keyboard-key-right = Pfeil nach rechts
+settings-keyboard-key-end = Ende
+settings-keyboard-key-down = Pfeil nach unten
+settings-keyboard-key-page-down = Bild ab
+settings-keyboard-key-insert = Einfg
+settings-keyboard-key-delete = Entf
+settings-keyboard-key-mute = Stumm
+settings-keyboard-key-volume-down = Leiser
+settings-keyboard-key-volume-up = Lauter
+settings-keyboard-key-power = Ein/Aus
+settings-keyboard-key-keypad-equals = Ziffernblock Gleich
+settings-keyboard-key-pause = Pause
+settings-keyboard-key-super = Super
+settings-keyboard-key-right-super = Rechte Super
+settings-keyboard-key-menu = Menü
+settings-keyboard-key-stop = Stopp
+settings-keyboard-key-undo = Rückgängig
+settings-keyboard-key-copy = Kopieren
+settings-keyboard-key-paste = Einfügen
+settings-keyboard-key-find = Suchen
+settings-keyboard-key-cut = Ausschneiden
+settings-keyboard-key-help = Hilfe
+settings-keyboard-key-calculator = Rechner
+settings-keyboard-key-sleep = Ruhezustand
+settings-keyboard-key-mail = E-Mail
+settings-keyboard-key-back = Zurück
+settings-keyboard-key-forward = Vorwärts
+settings-keyboard-key-next-track = Nächster Titel
+settings-keyboard-key-play-pause = Wiedergabe oder Pause
+settings-keyboard-key-previous-track = Vorheriger Titel
+settings-keyboard-key-stop-playing = Wiedergabe stoppen
+settings-keyboard-key-home-page = Startseite
+settings-keyboard-key-brightness-down = Dunkler
+settings-keyboard-key-brightness-up = Heller
+settings-keyboard-key-left-click = Linksklick
+settings-keyboard-key-right-click = Rechtsklick
+settings-keyboard-key-middle-click = Mittelklick
+settings-keyboard-key-back-button = Zurück-Taste
+settings-keyboard-key-forward-button = Vorwärts-Taste
+# Name of a number key on the keypad; { $digit } is the number.
+settings-keyboard-key-keypad-digit = Ziffernblock { $digit }
+# Name of an extra mouse button; { $n } is its number.
+settings-keyboard-key-button = Taste { $n }
+# Name of a key or button the list does not know; { $code } is its number.
+settings-keyboard-key-unknown = Taste { $code }
+# What a key becomes when it is one thing tapped and another held; { $tap } and { $hold } are the keys.
+settings-keyboard-tap-hold = { $tap } beim Antippen, { $hold } beim Halten
 # Title of the card with the keys that take a screenshot and show the shortcut list.
 settings-keyboard-shortcuts-title = Bildschirmfotos, Berichte und Tastenkürzel
 
@@ -283,7 +340,7 @@ settings-keyboard-shortcuts-title = Bildschirmfotos, Berichte und Tastenkürzel
 settings-keyboard-shortcuts-screenshot = Bildschirmfoto aufnehmen
 
 # Name of the shortcut and its line that shows every shortcut in a list.
-settings-keyboard-shortcuts-list = Die Liste der Tastenkürzel zeigen
+settings-keyboard-shortcuts-list = Tastenkürzel zeigen
 
 # Tip of the round button that starts the screenshot now.
 settings-keyboard-shortcuts-screenshot-tip = Jetzt ein Bildschirmfoto aufnehmen
@@ -296,6 +353,9 @@ settings-keyboard-restart-title = Die Arbeitsoberfläche neu starten
 
 # Name of the shortcut and its line that restarts the ring and the helper parts only.
 settings-keyboard-restart-parts = Den Ring und die Hilfsprogramme neu starten
+# Name of the shortcut and its line that restarts the ring and the helper parts only.
+# Shown instead of settings-keyboard-restart-parts when the desktop has the bar.
+settings-keyboard-restart-parts-bar = Die Leiste und die Hilfsprogramme neu starten
 
 # Name of the shortcut and its line that restarts everything, the compositor too.
 settings-keyboard-restart-all = Alles neu starten
@@ -304,7 +364,7 @@ settings-keyboard-restart-all = Alles neu starten
 settings-keyboard-restart-keys-name = Tasten für { $label }
 
 # Tip of the round button that restarts the ring and the helper parts now; open windows are left as they are.
-settings-keyboard-restart-parts-tip = Jetzt neu starten. Offene Fenster bleiben, wie sie sind.
+settings-keyboard-restart-parts-tip = Jetzt neu starten, offene Fenster bleiben
 
 # Tip of the round button that asks whether to restart everything now.
 settings-keyboard-restart-all-tip = Erst nachfragen, dann alles neu starten
@@ -318,12 +378,11 @@ settings-keyboard-restart-clash = Ein anderes Tastenkürzel verwendet { $keys } 
 # Said in red under a restart shortcut that could not be kept; { $why } is the reason.
 settings-keyboard-restart-not-saved = Nicht gespeichert. { $why }
 
-
 # Name of the shortcut and its line that opens the window to report a problem.
-settings-keyboard-shortcuts-report = Ein Problem melden
+settings-keyboard-shortcuts-report = Problem melden oder Feedback geben
 
 # Tip of the round button that opens the report window now.
-settings-keyboard-shortcuts-report-tip = Jetzt ein Problem melden
+settings-keyboard-shortcuts-report-tip = Jetzt Problem melden oder Feedback geben
 
 # Shown beside a change that was not saved because the file of changed keys could not be read.
-settings-keyboard-keys-not-saved-unread = Nicht gespeichert. Die Datei mit den geänderten Tasten konnte nicht gelesen werden, darum wurde sie so gelassen, wie sie ist.
+settings-keyboard-keys-not-saved-unread = Änderung nicht gespeichert, da die geänderten Tasten nicht lesbar waren. Nichts wurde geändert.

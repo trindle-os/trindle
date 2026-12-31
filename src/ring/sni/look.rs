@@ -1,4 +1,4 @@
-//! How a tray icon is drawn: its picture, or a named icon from the set, fitted to the middle's one size.
+//! How a tray icon is drawn.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -14,11 +14,8 @@ pub const SIZE: u32 = 18;
 pub(super) const GLYPH: f32 = 16.0;
 
 pub(in crate::ring) enum Look {
-
     Named(String),
-
     Shape { icons: Rc<Icons>, name: String, cache: RefCell<Option<(u32, Colour, Rc<Pixmap>)>> },
-
     Pixels { px: Pixmap, cache: RefCell<Option<(Colour, Rc<Pixmap>)>> },
 }
 

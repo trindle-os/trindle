@@ -1,8 +1,4 @@
-//! The colours that say how things are going, shared by every Trindle
-//! window and the compositor: blue for calm, green for the camera's in-use
-//! dot and other programs' "success" colour, orange for working hard or
-//! "have a look", red for trouble. Never the accent, which
-//! means "chosen". Each is the style sheet's, as parts out of one.
+//! The colours that say how things are going, shared by every Trindle window and the compositor.
 
 use super::sheet;
 

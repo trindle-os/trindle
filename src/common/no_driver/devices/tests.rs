@@ -1,4 +1,4 @@
-//! Made-up /sys trees and made-up ids files; the real ones are never read.
+//! Made-up /sys trees and made-up ids files.
 
 use super::*;
 use crate::common::no_driver::tests::{pci, tree, usb_face};
@@ -103,5 +103,23 @@ fn a_garbage_class_file_and_a_crowd_of_devices_are_kept_in_bounds() {
     let (p, u) = ids(&sys, "", "");
     let inv = inventory_in(&sys, None, &p, &u);
     assert!(inv.devices.len() <= DEVICES_MOST);
+    std::fs::remove_dir_all(&sys).unwrap();
+}
+
+#[test]
+fn a_broadcom_chip_is_named_and_offered_its_driver_when_the_copy_is_here() {
+    let sys = tree("devices-wl");
+    pci(&sys, "0000:03:00.0", "0x028000", "0x14e4", "0x4331", true);
+    let (p, u) = ids(&sys, "14e4  Broadcom Inc. and subsidiaries\n\t4331  BCM4331 802.11a/b/g/n\n", "");
+    let log = "b43 bcma0:1: Direct firmware load for b43/ucode29_mimo.fw failed with error -2\n";
+    let here = wl::Here { offline: true, failed: false };
+    let inv = inventory_here(&sys, Some(log), &p, &u, here);
+    let chip = by_id(&inv, "14e4:4331");
+    assert_eq!(chip.state, State::NoFirmware);
+    let said = chip.problem.as_deref().unwrap_or_default();
+    assert!(said.starts_with("Broadcom Inc. and subsidiaries BCM4331") && said.contains("ready to install"), "{said}");
+    assert!(inv.wl_ready && inv.loose.is_empty());
+    assert!(!inventory_here(&sys, Some(log), &p, &u, wl::Here::default()).wl_ready);
+    assert!(!inventory_here(&sys, None, &p, &u, here).wl_ready, "b43 holds it and nothing says it lacks firmware");
     std::fs::remove_dir_all(&sys).unwrap();
 }

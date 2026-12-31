@@ -1,12 +1,4 @@
-//! Updates, from the ring: a button in the middle that is always there.
-//! Its name says how things stand in the fewest words: how many wait and
-//! what pressing will do, "Up to date", or who is installing. Pressing it
-//! opens Apps at its Updates page. When updates wait that can go in, and
-//! the press was the person's own, Apps starts them there, as its own
-//! Install all would (common/update_asked.rs carries the proof of the
-//! person's press). The ring installs nothing itself. Firmware is never
-//! put in unseen, since it can need the charger and a restart, so for
-//! firmware the page opens at the firmware instead.
+//! Updates, from the ring and the bar.
 
 use std::cell::Cell;
 use std::rc::{Rc, Weak};
@@ -19,28 +11,26 @@ use crate::common::update_checks;
 use crate::common::updating::{self, Who};
 use crate::plugins::catalogue::{self, Offer};
 use crate::plugins::{self, Plugin};
-use crate::settings::ui::{UPDATE_ICON, UP_TO_DATE_ICON};
+use crate::settings::ui::UPDATE_ICON;
 use crate::toolkit::event::Flow;
 use crate::toolkit::widget::{button, Node};
 
+use super::Job;
 use super::attention::{self, Need};
 use super::ctx::{msg, Ctx, Msg};
 use crate::toolkit::t;
 
 const EVERY_SECS: u64 = 3 * 60 * 60;
-
 const FIRST_SECS: u64 = 90;
-
 const STALE_SECS: u64 = 10 * 60;
-
 const FIRMWARE_SECS: u64 = 24 * 60 * 60;
 
-fn due(looked: Option<Instant>) -> bool {
-    looked.is_none() || stale(looked)
+fn due(looked: Option<Instant>, now: Instant) -> bool {
+    looked.is_none() || stale(looked, now)
 }
 
-fn stale(looked: Option<Instant>) -> bool {
-    looked.is_some_and(|t| t.elapsed().as_secs() > STALE_SECS)
+fn stale(looked: Option<Instant>, now: Instant) -> bool {
+    looked.is_some_and(|t| now.saturating_duration_since(t).as_secs() > STALE_SECS)
 }
 
 fn count_lines(text: &str, keep: impl Fn(&str) -> bool) -> usize {
@@ -53,15 +43,10 @@ fn upgradable(line: &str) -> bool {
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Waiting {
-
     pub system: usize,
-
     pub apps: usize,
-
     pub firmware: usize,
-
     pub plugins: usize,
-
     pub look: usize,
 }
 
@@ -79,15 +64,13 @@ impl Waiting {
     }
 
     pub fn spoken(&self) -> String {
-        let (n, put) = (self.total(), self.total() - self.look);
+        let n = self.total();
         if n == 0 {
             t!("ring-updates-none").into()
         } else if self.look == 0 || self.worth_a_look() {
             t!("ring-updates-spoken-all", n = n)
-        } else if put == 0 {
-            t!("ring-updates-spoken-look", n = n, look = self.look_words())
         } else {
-            t!("ring-updates-spoken-mixed", n = n, put = put, look = self.look_words())
+            t!("ring-updates-spoken-look", n = n, look = self.look_words())
         }
     }
 
@@ -104,12 +87,11 @@ impl Waiting {
                 t!("ring-updates-see-among", n = n)
             }
         } else if self.look == 0 {
-            t!("ring-updates-install", n = n)
+            t!("ring-updates-see", n = n)
         } else if self.only_a_look() {
             t!("ring-updates-see-plugin", n = n)
         } else {
-            let put = n - self.look;
-            t!("ring-updates-install-and-look", put = put, look = self.look_words())
+            t!("ring-updates-see-and-look", n = n, look = self.look_words())
         }
     }
 }
@@ -117,7 +99,6 @@ impl Waiting {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Pending {
     pub id: String,
-
     pub look: bool,
 }
 
@@ -127,16 +108,16 @@ fn pending(installed: &[Plugin], offers: &[Offer]) -> Vec<Pending> {
         .collect()
 }
 
-fn plugins_pending(net: bool) -> Vec<Pending> {
+fn plugins_pending(net: bool, asked: bool) -> Vec<Pending> {
     let installed = plugins::installed();
     if installed.is_empty() {
         return Vec::new();
     }
-    let offers = if net { catalogue::offers_to_count(catalogue::INDEX_FRESH) } else { catalogue::offers_kept() };
+    let offers = if net { catalogue::offers_to_count(catalogue::index_fresh_for(asked)) } else { catalogue::offers_kept() };
     pending(&installed, &offers)
 }
 
-fn flatpak_args(net: bool) -> Vec<&'static str> {
+pub(crate) fn flatpak_args(net: bool) -> Vec<&'static str> {
     let mut args = vec!["flatpak", "remote-ls", "--updates", "--user", "--columns=ref"];
     if !net {
         args.push("--cached");
@@ -159,11 +140,10 @@ fn counted(apt: &str, flatpaks: &str, firmware: &[String], plugins: &[Pending], 
     }
 }
 
-pub fn waiting(firmware: Option<Vec<String>>, net: bool, done: impl FnOnce(Waiting, Vec<String>) + 'static) {
+pub fn waiting(firmware: Option<Vec<String>>, net: bool, asked: bool, done: impl FnOnce(Waiting, Vec<String>) + 'static) {
     capture(&super::plain(&["apt", "list", "--upgradable"]), None, move |_, apt, _| {
         capture(&super::plain(&flatpak_args(net)), None, move |_, apps, _| {
-
-            run::on_thread(move || plugins_pending(net), move |plugins| {
+            run::on_thread(move || plugins_pending(net, asked), move |plugins| {
                 let answer = move |firmware: Vec<String>| {
                     let w = counted(&apt, &apps, &firmware, &plugins, &Held::read());
                     done(w, firmware);
@@ -182,25 +162,18 @@ pub struct Updates {
     last: Waiting,
     looked: Cell<Option<Instant>>,
     firmware_asked: Option<Instant>,
-
     firmware: Vec<String>,
-
     held_at: Option<std::time::SystemTime>,
-
     other: Option<Who>,
-
     off: bool,
-
     restart_due: bool,
+    _alive: Rc<()>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Stand {
-
     UpToDate,
-
     Waiting,
-
     Elsewhere(Who),
 }
 
@@ -214,23 +187,26 @@ fn stand(waiting: Waiting, other: Option<Who>) -> Stand {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Opens {
-
-    AndStarts,
-
     AtFirmware,
-
     AtPlugins,
-
     Alone,
 }
 
-fn opens(waiting: Waiting, other: Option<Who>, persons_own: bool) -> Opens {
+impl Opens {
+    fn args(self) -> &'static [&'static str] {
+        match self {
+            Opens::AtFirmware => &["--updates=firmware"],
+            Opens::AtPlugins => &["--updates=plugins"],
+            Opens::Alone => &["--updates"],
+        }
+    }
+}
+
+fn opens(waiting: Waiting, other: Option<Who>) -> Opens {
     if other.is_some() {
         Opens::Alone
     } else if waiting.worth_a_look() {
         Opens::AtFirmware
-    } else if persons_own && waiting.total() > waiting.look {
-        Opens::AndStarts
     } else if waiting.only_a_look() {
         Opens::AtPlugins
     } else {
@@ -256,26 +232,31 @@ fn looks(waiting: Waiting, other: Option<Who>, off: bool, restart_due: bool) -> 
         return (UPDATE_ICON, t!("ring-updates-restart").into(), attention::when(true, Need::Update));
     }
     let unchecked = unchecked(waiting, other, off);
-    let icon = if stand == Stand::UpToDate && !unchecked { UP_TO_DATE_ICON } else { UPDATE_ICON };
     let name = if unchecked { t!("ring-updates-off").into() } else { named(waiting, other) };
-    (icon, name, attention::when(stand == Stand::Waiting, Need::Update))
+    (UPDATE_ICON, name, attention::when(stand == Stand::Waiting, Need::Update))
 }
 
 impl Updates {
     pub fn new(ctx: &Rc<Ctx>) -> Updates {
-        let first = Rc::downgrade(ctx);
-        ctx.lp.after(Duration::from_secs(FIRST_SECS), move || look_later(&first));
-        let every = Rc::downgrade(ctx);
+        let alive = Rc::new(());
+        let (first, face) = (Rc::downgrade(ctx), Rc::downgrade(&alive));
+        ctx.lp.after(Duration::from_secs(FIRST_SECS), move || if face.upgrade().is_some() {
+            look_later(&first);
+        });
+        let (every, face) = (Rc::downgrade(ctx), Rc::downgrade(&alive));
         ctx.lp.every(Duration::from_secs(EVERY_SECS), move || {
+            if face.upgrade().is_none() {
+                return Flow::Stop;
+            }
             look_later(&every);
             Flow::Continue
         });
         Updates { ctx: ctx.clone(), last: Waiting::default(), looked: Cell::new(None), firmware_asked: None, firmware: Vec::new(),
-                  held_at: held::changed_at(), other: None, off: !update_checks::on(), restart_due: false }
+                  held_at: held::changed_at(), other: None, off: !update_checks::on(), restart_due: false, _alive: alive }
     }
 
     pub fn look_if_due(&mut self) {
-        if due(self.looked.get()) {
+        if due(self.looked.get(), Instant::now()) {
             self.look();
         }
     }
@@ -292,7 +273,7 @@ impl Updates {
         let ctx = self.ctx.clone();
         self.off = !update_checks::on();
         let net = update_checks::may_ask_network(false, !self.off);
-        waiting(firmware, net, move |w, devices| ctx.face(move |f| (f.updates.last, f.updates.firmware) = (w, devices)));
+        waiting(firmware, net, false, move |w, devices| ctx.faces(move |f| (f.updates.last, f.updates.firmware) = (w, devices.clone())));
     }
 
     pub fn notice(&mut self) -> bool {
@@ -319,32 +300,24 @@ impl Updates {
     }
 
     pub fn button(&self, size: f32) -> Node<Msg> {
-
-        if stale(self.looked.get()) {
+        if stale(self.looked.get(), Instant::now()) {
             self.looked.set(Some(Instant::now()));
             self.ctx.face(|f| f.updates.look());
         }
-        let (icon, name, need) = looks(self.last, self.other, self.off, self.restart_due);
-        let node = button(icon, name).size(size).on_press(msg(|f| f.updates.press()));
-        attention::filled(node, icon, need, size)
+        face(self.last, self.other, self.off, self.restart_due, size)
     }
 
     fn press(&mut self) {
-        let own = super::kept::own_press();
-        match opens(self.last, self.other, own) {
-            Opens::AtFirmware => self.ctx.face(|f| f.open_own("store", &["--updates=firmware"])),
-            Opens::AtPlugins => self.ctx.face(|f| f.open_own("store", &["--updates=plugins"])),
-            Opens::Alone => self.ctx.face(|f| f.open_own("store", &["--updates"])),
-            Opens::AndStarts => {
-
-                if crate::common::update_asked::leave() {
-                    self.ctx.face(|f| f.open_own("store", &["--updates", "--update-now"]));
-                } else {
-                    self.ctx.face(|f| f.open_own("store", &["--updates"]));
-                }
-            }
-        }
+        let args = opens(self.last, self.other).args();
+        self.ctx.face(|f| f.open_own("store", args));
     }
+}
+
+fn face(waiting: Waiting, other: Option<Who>, off: bool, restart_due: bool, size: f32) -> Node<Msg> {
+    let (icon, name, need) = looks(waiting, other, off, restart_due);
+    let node = button(icon, name).size(size).tinted(Job::Programs.share()).on_press(msg(|f| f.updates.press()));
+    let node = attention::filled(node, icon, need, size);
+    if other.is_some() { attention::spinning(node, size) } else { node }
 }
 
 fn look_later(ctx: &Weak<Ctx>) {
@@ -355,17 +328,20 @@ fn look_later(ctx: &Weak<Ctx>) {
 
 #[cfg(test)]
 mod tests {
-    use super::{ask_firmware, due, named, opens, stand, Opens, Pending, Stand, Waiting, FIRMWARE_SECS, STALE_SECS};
+    use super::{ask_firmware, due, face, named, opens, stand, Opens, Pending, Stand, Waiting, FIRMWARE_SECS, STALE_SECS};
+    use crate::ring::ctx::Msg;
+    use crate::toolkit::widget::Node;
     use crate::common::updating::{self, Lock, Who};
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     #[test]
     fn opening_the_ring_looks_for_updates_only_when_the_last_look_is_stale() {
-        assert!(due(None));
-        assert!(!due(Some(Instant::now())));
-        let old = Instant::now().checked_sub(Duration::from_secs(STALE_SECS + 1)).expect("the computer has been up longer than STALE_SECS");
-        assert!(due(Some(old)));
-        assert!(!super::stale(None), "the button never starts a first look");
+        let now = crate::common::test_clock::origin();
+        assert!(due(None, now));
+        assert!(!due(Some(now), now));
+        let old = crate::common::test_clock::before(Duration::from_secs(STALE_SECS + 1));
+        assert!(due(Some(old), now));
+        assert!(!super::stale(None, now), "the button never starts a first look");
         let view = include_str!("view/mod.rs");
         let opened = &view[view.find("fn opened(&mut self").expect("opened")..];
         let opened = &opened[..opened.find("\n    }\n").expect("end of opened")];
@@ -375,12 +351,11 @@ mod tests {
     #[test]
     fn fwupd_is_asked_once_a_day_unless_it_offered_something() {
         assert!(ask_firmware(None, 0));
-        assert!(!ask_firmware(Some(Instant::now()), 0));
-        assert!(ask_firmware(Some(Instant::now()), 1));
-        let long_ago = Instant::now().checked_sub(std::time::Duration::from_secs(FIRMWARE_SECS));
-        if let Some(t) = long_ago {
-            assert!(ask_firmware(Some(t), 0));
-        }
+        let now = crate::common::test_clock::origin();
+        assert!(!ask_firmware(Some(now), 0));
+        assert!(ask_firmware(Some(now), 1));
+        let long_ago = crate::common::test_clock::before(Duration::from_secs(FIRMWARE_SECS));
+        assert!(ask_firmware(Some(long_ago), 0));
     }
 
     #[test]
@@ -388,15 +363,13 @@ mod tests {
         use super::{looks, Need};
         let none = Waiting::default();
         let (icon, name, need) = looks(none, None, false, true);
-        assert_eq!((icon, name.as_str(), need), (crate::settings::ui::UPDATE_ICON, "Restart to finish installing", Some(Need::Update)));
+        assert_eq!((icon, name.as_str(), need), (crate::settings::ui::UPDATE_ICON, "Restart to finish", Some(Need::Update)));
         let (icon, name, need) = looks(none, None, false, false);
-        assert_eq!((icon, name.as_str(), need), (crate::settings::ui::UP_TO_DATE_ICON, "Up to date", None));
-
-        assert_eq!(looks(none, None, true, true).1, "Restart to finish installing");
-        assert_eq!(looks(none, None, true, false).1, "Checking is off");
-
+        assert_eq!((icon, name.as_str(), need), (crate::settings::ui::UPDATE_ICON, "Up to date", None));
+        assert_eq!(looks(none, None, true, true).1, "Restart to finish");
+        assert_eq!(looks(none, None, true, false).1, "Update checks off");
         let waiting = Waiting { system: 2, ..Waiting::default() };
-        assert_eq!(looks(waiting, None, false, true).1, "Install 2 updates");
+        assert_eq!(looks(waiting, None, false, true).1, "See 2 updates");
         assert_eq!(looks(waiting, None, false, true).2, Some(Need::Update));
         assert_eq!(looks(none, Some(Who::Apps), false, true).2, None);
     }
@@ -407,11 +380,9 @@ mod tests {
         updating::pretend(Some(path.clone()), false);
         let waiting = Waiting { system: 3, apps: 2, ..Waiting::default() };
         assert_eq!(stand(waiting, updating::other()), Stand::Waiting);
-        assert_eq!(named(waiting, updating::other()), "Install 5 updates");
-
+        assert_eq!(named(waiting, updating::other()), "See 5 updates");
         assert_eq!(stand(Waiting::default(), None), Stand::UpToDate);
         assert_eq!(named(Waiting::default(), None), "Up to date");
-
         let apps = Lock::take(&path, Who::Apps).expect("free");
         assert_eq!(stand(waiting, updating::other()), Stand::Elsewhere(Who::Apps));
         assert_eq!(named(waiting, updating::other()), "Updating in Apps");
@@ -419,48 +390,47 @@ mod tests {
         assert!(updating::begin(Who::Ring).is_err(), "and the ring starts nothing itself");
         drop(apps);
         assert_eq!(stand(waiting, updating::other()), Stand::Waiting);
-
         updating::pretend(Some(path), true);
         assert_eq!(named(waiting, updating::other()), "Debian is updating");
         updating::pretend(None, false);
     }
 
     #[test]
-    fn the_press_always_opens_apps_and_starts_updates_only_when_it_may() {
+    fn the_press_only_opens_the_page_and_never_starts_an_install() {
         let w = |system, apps, firmware, plugins, look| Waiting { system, apps, firmware, plugins, look };
         let nothing = Waiting::default();
         let some = w(3, 2, 0, 0, 0);
-
-        assert_eq!(opens(nothing, None, true), Opens::Alone);
-
-        assert_eq!(opens(some, None, true), Opens::AndStarts);
-        assert_eq!(opens(some, None, false), Opens::Alone, "a made-up press opens the page and starts nothing");
-
-        assert_eq!(opens(w(0, 0, 0, 2, 0), None, true), Opens::AndStarts);
-        assert_eq!(opens(w(0, 0, 0, 0, 2), None, true), Opens::AtPlugins, "only plugins that ask for more: Apps opens at them, starts nothing");
-        assert_eq!(opens(w(1, 0, 0, 0, 2), None, true), Opens::AndStarts, "the one that can go in does, the rest stay");
-
-        assert_eq!(opens(w(0, 0, 1, 0, 0), None, true), Opens::AtFirmware);
-        assert_eq!(opens(w(4, 1, 1, 0, 0), None, true), Opens::AtFirmware);
-
+        assert_eq!(opens(nothing, None), Opens::Alone);
+        assert_eq!(opens(some, None), Opens::Alone, "updates wait: the page, where Install is pressed");
+        assert_eq!(opens(w(0, 0, 0, 2, 0), None), Opens::Alone);
+        assert_eq!(opens(w(0, 0, 0, 0, 2), None), Opens::AtPlugins, "only plugins that ask for more: Apps opens at them");
+        assert_eq!(opens(w(1, 0, 0, 0, 2), None), Opens::Alone);
+        assert_eq!(opens(w(0, 0, 1, 0, 0), None), Opens::AtFirmware);
+        assert_eq!(opens(w(4, 1, 1, 0, 0), None), Opens::AtFirmware);
         for who in [Who::Apps, Who::Boxes, Who::System, Who::Unknown] {
-            assert_eq!(opens(some, Some(who), true), Opens::Alone);
-            assert_eq!(opens(w(0, 0, 1, 0, 0), Some(who), true), Opens::Alone);
+            assert_eq!(opens(some, Some(who)), Opens::Alone);
+            assert_eq!(opens(w(0, 0, 1, 0, 0), Some(who)), Opens::Alone);
         }
-
-        assert_eq!(opens(Waiting::default(), None, true), Opens::Alone);
+        let mut all = Vec::new();
+        for opened in [Opens::AtFirmware, Opens::AtPlugins, Opens::Alone] {
+            all.extend(opened.args().iter().map(|a| a.to_string()));
+        }
+        assert_eq!(all, ["--updates=firmware", "--updates=plugins", "--updates"]);
     }
 
     #[test]
-    fn the_ring_installs_nothing_and_asks_only_for_a_persons_press() {
+    fn the_ring_and_the_bar_press_one_button_that_installs_nothing() {
         let source = crate::common::source::code(include_str!("updates.rs")).split_once("#[cfg(test)]").unwrap().0;
-        for gone in ["updating::begin(", "\"-y\"", "\"apt-upgrade\"", "fetch_update_unseen", "Dial"] {
-            assert!(!source.contains(gone), "the ring no longer installs: {gone}");
+        for gone in ["updating::begin(", "\"-y\"", "\"apt-upgrade\"", "fetch_update_unseen", "Dial", "update-now", "update_asked", "own_press"] {
+            assert!(!source.contains(gone), "the ring no longer installs or asks for it: {gone}");
         }
         let press = source.split_once("fn press(").unwrap().1.split_once("\n    }\n").unwrap().0;
-        assert!(press.contains("kept::own_press()"));
-        assert!(press.find("kept::own_press()").unwrap() < press.find("update_asked::leave()").unwrap());
-        assert_eq!(press.matches("update_asked::leave()").count(), 1);
+        assert!(press.contains("opens(self.last, self.other).args()") && press.contains("open_own(\"store\", args)"));
+        let bar = crate::common::source::code(include_str!("view/bar.rs"));
+        assert!(bar.contains("self.updates.button(size)"), "the bar's update button is the ring's");
+        assert!(!bar.contains("update-now") && !bar.contains("--updates"), "the bar opens nothing of its own");
+        let page = crate::common::source::code(include_str!("../store/opts.rs"));
+        assert!(!page.contains("update-now"), "Apps has no way to be told to install");
     }
 
     #[test]
@@ -475,13 +445,10 @@ mod tests {
                               Thing::plugin("org.example.Paint")]);
         let w = super::counted(APT, FLATPAKS, &devices, &[], &kept);
         assert_eq!(w, Waiting { system: 2, apps: 1, firmware: 1, ..Waiting::default() }, "a plugin of an app's name holds no app");
-
         assert_eq!(held::names_for_update(FLATPAKS, &kept), Some(vec!["org.example.Paint/x86_64/stable".to_string()]));
-
         let kept = Held::of(&[Thing::firmware("abc"), Thing::firmware("def")]);
         let w = super::counted(APT, FLATPAKS, &devices, &[], &kept);
-        assert_eq!((w.firmware, w.worth_a_look(), w.words()), (0, false, "Install 5 updates".to_string()));
-
+        assert_eq!((w.firmware, w.worth_a_look(), w.words()), (0, false, "See 5 updates".to_string()));
         let kept = Held::of(&[Thing::app("org.example.Notes"), Thing::app("org.example.Paint"), Thing::part("org.example.Platform", "25.08"),
                               Thing::firmware("abc"), Thing::firmware("def")]);
         let w = super::counted("Listing...\n", FLATPAKS, &devices, &[], &kept);
@@ -508,8 +475,8 @@ mod tests {
     #[test]
     fn the_name_says_what_pressing_will_do() {
         let w = |system, apps, firmware| Waiting { system, apps, firmware, ..Waiting::default() };
-        assert_eq!(w(1, 0, 0).words(), "Install 1 update");
-        assert_eq!(w(3, 2, 0).words(), "Install 5 updates");
+        assert_eq!(w(1, 0, 0).words(), "See 1 update");
+        assert_eq!(w(3, 2, 0).words(), "See 5 updates");
         assert_eq!(w(0, 0, 1).words(), "See the firmware update");
         assert_eq!(w(0, 0, 2).words(), "See 2 firmware updates");
         assert_eq!(w(3, 0, 1).words(), "See 4 updates, including firmware");
@@ -520,7 +487,7 @@ mod tests {
 
     fn mine(id: &str, version: &str, asks: &[&str]) -> Plugin {
         Plugin { id: id.into(), name: id.rsplit('.').next().unwrap_or(id).into(), version: version.into(), summary: String::new(),
-                 asks: asks.iter().map(|a| a.to_string()).collect(), ring: None, fields: Vec::new(), background: None, listen: Vec::new(),
+                 asks: asks.iter().map(|a| a.to_string()).collect(), ring: None, float: None, fields: Vec::new(), background: None, listen: Vec::new(),
                  shortcuts: Vec::new() }
     }
 
@@ -541,21 +508,17 @@ mod tests {
         assert_eq!(found, [Pending { id: "org.example.One".into(), look: false }, Pending { id: "org.example.Three".into(), look: true }],
                    "a newer version of an installed plugin, and whether it asks for more");
         let none = Held::default();
-
         let w = super::counted("Listing...\n", "", &[], &found[..1], &none);
         assert_eq!((w.total(), w.plugins, w.look), (1, 1, 0));
         assert_eq!(stand(w, None), Stand::Waiting);
-        assert_eq!(w.words(), "Install 1 update");
-
+        assert_eq!(w.words(), "See 1 update");
         const APT: &str = "Listing...\nbash/stable 5.2 amd64 [upgradable from: 5.1]\n";
         let w = super::counted(APT, "app/org.example.Notes/x86_64/stable\n", &[], &found, &none);
         assert_eq!(w, Waiting { system: 1, apps: 1, firmware: 0, plugins: 1, look: 1 });
         assert_eq!(w.total(), 4);
-
         let kept = Held::of(&[Thing::plugin("org.example.One"), Thing::plugin("org.example.Three")]);
         let w = super::counted(APT, "", &[], &found, &kept);
         assert_eq!((w.total(), w.plugins, w.look), (1, 0, 0));
-
         let w = super::counted(APT, "", &["abc".to_string()], &found, &none);
         assert_eq!(w.words(), "See 4 updates, including firmware");
     }
@@ -564,22 +527,18 @@ mod tests {
     fn a_plugin_that_asks_for_more_is_left_waiting_and_said_to_need_a_look() {
         use crate::common::held::Held;
         let look = |plugins, look| Waiting { plugins, look, ..Waiting::default() };
-
         assert!(look(0, 1).only_a_look() && look(0, 2).only_a_look());
         assert_eq!(look(0, 1).words(), "See the plugin update, which asks for more permissions than before");
         assert_eq!(look(0, 2).words(), "See 2 plugin updates, which ask for more permissions than before");
         assert_eq!(stand(look(0, 1), None), Stand::Waiting, "it still waits, so the button says so");
-
         assert!(!look(1, 1).only_a_look());
-        assert_eq!(look(1, 1).words(), "Install 1 update; 1 plugin update needs a look in Apps");
-        assert_eq!(Waiting { system: 2, apps: 1, firmware: 0, plugins: 0, look: 2 }.words(), "Install 3 updates; 2 plugin updates need a look in Apps");
+        assert_eq!(look(1, 1).words(), "See 2 updates; 1 plugin update needs attention in Apps");
+        assert_eq!(Waiting { system: 2, apps: 1, firmware: 0, plugins: 0, look: 2 }.words(), "See 5 updates; 2 plugin updates need attention in Apps");
         assert!(!Waiting::default().only_a_look());
-
         assert_eq!(Waiting::default().spoken(), "Everything is up to date");
-        assert_eq!(look(2, 0).spoken(), "2 updates are waiting. Use the updates button beside Apps to install them.");
-        assert_eq!(look(0, 1).spoken(), "1 update is waiting. 1 plugin update needs a look in Apps.");
-        assert_eq!(look(1, 2).spoken(), "3 updates are waiting. Use the updates button beside Apps to install 1 of them. 2 plugin updates need a look in Apps.");
-
+        assert_eq!(look(2, 0).spoken(), "2 updates are waiting.");
+        assert_eq!(look(0, 1).spoken(), "1 update is waiting. 1 plugin update needs attention in Apps.");
+        assert_eq!(look(1, 2).spoken(), "3 updates are waiting. 2 plugin updates need attention in Apps.");
         let installed = [mine("org.example.One", "1.0", &["network"]), mine("org.example.Three", "3.0", &["network"])];
         let offers = [offer("org.example.One", "1.1", &["network"]), offer("org.example.Three", "3.1", &["network", "microphone"])];
         let looks: Vec<(String, bool)> = super::pending(&installed, &offers).into_iter().map(|p| (p.id, p.look)).collect();
@@ -591,10 +550,10 @@ mod tests {
     fn looking_for_plugins_asks_no_more_than_the_index() {
         let source = crate::common::source::code(include_str!("updates.rs")).split_once("#[cfg(test)]").unwrap().0;
         let look = source.split_once("fn plugins_pending(").unwrap().1.split_once("\n}\n").unwrap().0;
-        assert!(look.find("installed.is_empty()").unwrap() < look.find("catalogue::offers_to_count(catalogue::INDEX_FRESH)").unwrap());
+        assert!(look.find("installed.is_empty()").unwrap() < look.find("catalogue::offers_to_count(catalogue::index_fresh_for(asked))").unwrap());
         assert!(!source.contains("catalogue::gather("), "the ring never fetches the pictures");
         let waiting = source.split_once("pub fn waiting(").unwrap().1.split_once("\n}\n").unwrap().0;
-        assert!(waiting.contains("plugins_pending(net)"), "found at the same look as the rest, from the kept index while it is fresh");
+        assert!(waiting.contains("plugins_pending(net, asked)"), "found at the same look as the rest, from the kept index while it is fresh");
     }
 
     #[test]
@@ -605,16 +564,78 @@ mod tests {
         let source = crate::common::source::code(include_str!("updates.rs")).split_once("#[cfg(test)]").unwrap().0;
         let plugins = source.split_once("fn plugins_pending(").unwrap().1.split_once("\n}\n").unwrap().0;
         assert!(plugins.contains("if net { catalogue::offers_to_count(") && plugins.contains("else { catalogue::offers_kept() }"));
-
         let look = source.split_once("pub fn look(").unwrap().1.split_once("\n    }\n").unwrap().0;
         assert!(look.contains("may_ask_network(false, !self.off)"));
-        assert_eq!(source.matches("waiting(firmware, net,").count(), 1, "one look, and the timers, the stale look and the held look all go through it");
+        assert_eq!(source.matches("waiting(firmware, net, false,").count(), 1, "one look, and the timers, the stale look and the held look all go through it");
         let new = source.split_once("pub fn new(").unwrap().1.split_once("\n    }\n").unwrap().0;
         assert!(new.contains("look_later"), "the timers only call look, which decides");
-
         let none = Waiting::default();
         assert!(unchecked(none, None, true) && !unchecked(none, None, false));
         assert!(!unchecked(Waiting { system: 1, ..none }, None, true), "what is known to wait is still said");
-        assert_eq!(crate::toolkit::t!("ring-updates-off"), "Checking is off");
+        assert_eq!(crate::toolkit::t!("ring-updates-off"), "Update checks off");
+    }
+
+    fn every_state() -> Vec<(Waiting, Option<Who>, bool, bool)> {
+        let waits = [Waiting::default(), Waiting { system: 3, apps: 2, ..Waiting::default() }, Waiting { firmware: 1, ..Waiting::default() }];
+        let others = [None, Some(Who::Apps), Some(Who::Boxes), Some(Who::System), Some(Who::Unknown)];
+        let mut all = Vec::new();
+        for w in waits {
+            for o in others {
+                for (off, due) in [(false, false), (true, false), (false, true)] {
+                    all.push((w, o, off, due));
+                }
+            }
+        }
+        all
+    }
+
+    fn spinners(node: &Node<Msg>) -> usize {
+        usize::from(matches!(node.what, crate::toolkit::widget::What::Spinner { .. })) + node.items().iter().map(spinners).sum::<usize>()
+    }
+
+    fn pressed(node: Node<Msg>, size: f32) -> usize {
+        use crate::toolkit::input::{Button, Input};
+        use crate::toolkit::theme::Theme;
+        use crate::toolkit::ui::Ui;
+        let mut ui = Ui::new(crate::toolkit::widget::row(vec![node]).gap(0.0), Theme::new(false, ""));
+        ui.lay_at(size as u32 * 3, size as u32 * 3);
+        let id = ui.pressables().first().map(|p| p.0.clone()).expect("the button can be pressed");
+        let r = ui.boxes().iter().find(|b| b.0 == id).map(|b| b.1).expect("the button is laid out");
+        let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+        let now = crate::common::test_clock::origin();
+        let mut got = ui.input(&Input::PointerIn { x, y }, now).messages.len();
+        got += ui.input(&Input::Press { button: Button::Left, x, y }, now).messages.len();
+        got + ui.input(&Input::Release { button: Button::Left, x, y }, now).messages.len()
+    }
+
+    #[test]
+    fn the_button_can_be_pressed_in_every_state_busy_included() {
+        for (w, o, off, due) in every_state() {
+            let node = face(w, o, off, due, 36.0);
+            let presses = node.presses();
+            assert_eq!(presses.len(), 1, "{o:?}: one press");
+            assert!(!presses[0].1, "{o:?}: never switched off");
+            assert!(pressed(node, 36.0) > 0, "{o:?}: a click reaches the press");
+            assert_eq!(opens(w, o).args().len(), 1, "{o:?}: and the press opens the Updates page");
+        }
+    }
+
+    #[test]
+    fn busy_draws_the_shared_spinner_and_nothing_else_does() {
+        for (w, o, off, due) in every_state() {
+            assert_eq!(spinners(&face(w, o, off, due, 36.0)), usize::from(o.is_some()), "{o:?}: a spinner exactly when updates are going in");
+        }
+    }
+
+    #[test]
+    fn every_copy_of_the_button_is_the_one_face() {
+        for (name, text) in [("ring", include_str!("view/middle.rs")), ("bar", include_str!("view/bar.rs"))] {
+            let code = crate::common::source::code(text);
+            assert_eq!(code.matches("self.updates.button(").count(), 1, "{name} shows the one button");
+            assert!(!code.contains("updates.button(core()).tinted") && !code.contains("updates.button(size).tinted"), "{name} adds nothing to it");
+        }
+        for (file, text) in [("float/menu.rs", include_str!("float/menu.rs")), ("float/button.rs", include_str!("float/button.rs")), ("quick/mod.rs", include_str!("quick/mod.rs"))] {
+            assert!(!text.contains("updates.button("), "{file}: only the ring and the bar make the button");
+        }
     }
 }

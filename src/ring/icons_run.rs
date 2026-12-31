@@ -9,13 +9,11 @@ pub const MOST: usize = 2;
 #[derive(Default)]
 pub struct Runs {
     last: u64,
-
     out: Vec<(u64, bool)>,
     again: bool,
 }
 
 impl Runs {
-
     pub fn changed(&mut self) -> Option<u64> {
         if self.out.len() >= MOST || self.out.iter().any(|(_, late)| !late) {
             self.again = true;
@@ -54,27 +52,21 @@ mod tests {
     #[test]
     fn a_run_that_never_comes_back_holds_up_nothing_and_no_more_pile_up_behind_it() {
         let mut runs = Runs::default();
-
         let first = runs.changed().expect("the first change starts a run");
         assert_eq!(runs.back(first), None);
-
         let stuck = runs.changed().unwrap();
         assert_eq!((runs.changed(), runs.changed()), (None, None), "a second run was started beside one still out");
-
         let (read, next) = runs.late(stuck);
         assert!(read, "the apps were not read when the run was late");
         let second = next.expect("the change that waited was forgotten");
-
         assert_eq!(runs.changed(), None);
         assert_eq!(runs.late(second), (true, None), "a third run was started with two already out");
         for _ in 0..50 {
             assert_eq!(runs.changed(), None);
         }
         assert_eq!(runs.out.len(), MOST);
-
         assert_eq!(runs.late(second), (false, None));
         assert_eq!(runs.late(first), (false, None));
-
         let third = runs.back(stuck).expect("the changes that waited got no run once one could be made");
         assert_eq!(runs.changed(), None, "one is out and not late");
         assert_eq!(runs.back(second), None);

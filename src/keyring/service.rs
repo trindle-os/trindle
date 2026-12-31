@@ -1,6 +1,4 @@
-//! The Secret Service on the session bus, as programs expect to find it at
-//! org.freedesktop.secrets: collections, items, plain sessions and prompts,
-//! plus the two gnome-keyring calls Settings uses when a password changes.
+//! The Secret Service on the session bus, as programs expect to find it at org.freedesktop.secrets.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, HashMap};
@@ -39,10 +37,8 @@ pub const ITEM: &str = "org.freedesktop.Secret.Item";
 const SESSION: &str = "org.freedesktop.Secret.Session";
 const PROMPT: &str = "org.freedesktop.Secret.Prompt";
 pub const GNOME: &str = "org.gnome.keyring.InternalUnsupportedGuiltRiddenInterface";
-
 pub const PORTAL: &str = "org.freedesktop.impl.portal.Secret";
 const PORTAL_PATH: &str = "/org/freedesktop/portal/desktop";
-
 const PORTAL_SECRET: usize = 64;
 const PORTAL_SCHEMA: &str = "org.freedesktop.portal.Secret";
 
@@ -52,8 +48,8 @@ const NO_SUCH: &str = "org.freedesktop.Secret.Error.NoSuchObject";
 const NOT_SUPPORTED: &str = "org.freedesktop.DBus.Error.NotSupported";
 const INVALID: &str = "org.freedesktop.DBus.Error.InvalidArgs";
 const FAILED: &str = "org.freedesktop.DBus.Error.Failed";
-
 const MOST_HELD: usize = 256;
+const MOST_SEARCHES: usize = 16;
 
 pub const LABEL_COLLECTION: &str = "org.freedesktop.Secret.Collection.Label";
 pub const LABEL_ITEM: &str = "org.freedesktop.Secret.Item.Label";
@@ -65,6 +61,7 @@ enum Work {
     Unlock(Vec<OwnedObjectPath>),
     Create { label: String, alias: String },
     Portal { app_id: String, fd: OwnedFd, asked: Option<Asked> },
+    Search { collection: Option<String>, wanted: BTreeMap<String, String>, asked: Option<Asked>, whole: bool },
 }
 
 enum Target {
@@ -84,7 +81,7 @@ impl From<Error> for Fault {
             Error::Locked => IS_LOCKED,
             Error::NoSuch => NO_SUCH,
             Error::WrongPassword => INVALID,
-            Error::Damaged | Error::Io(_) => FAILED,
+            Error::Damaged | Error::Newer | Error::Io(_) => FAILED,
         };
         Fault(name, e.to_string())
     }
@@ -129,7 +126,7 @@ fn name_for(label: &str, taken: impl Fn(&str) -> bool) -> String {
 
 fn login_name() -> String {
     // SAFETY: getuid cannot fail. getpwuid returns null or a pointer to a
-
+    // static record, read at once before any other call could replace it.
     unsafe {
         let pw = libc::getpwuid(libc::getuid());
         if pw.is_null() || (*pw).pw_name.is_null() {
@@ -162,10 +159,6 @@ pub(crate) fn why(no_keyring: bool, key_did_not_fit: bool, key_left: bool) -> &'
     }
 }
 
-fn login_key() -> Option<store::Key> {
-    if cfg!(test) { None } else { pam::take_key() }
-}
-
 fn args<T: serde::de::DeserializeOwned + zbus::zvariant::Type>(msg: &Message, wanted: &str) -> Result<T, Fault> {
     let body = msg.body();
     body.deserialize::<T>().map_err(|_| fault(INVALID, wanted))
@@ -185,34 +178,57 @@ fn portal_answer(ok: bool) -> (u32, HashMap<String, OwnedValue>) {
     (if ok { 0 } else { 1 }, HashMap::new())
 }
 
+pub type Screen = fn(&Loop, Box<dyn Fn()>) -> Option<Rc<Display>>;
+
+#[derive(Clone, Copy)]
+pub struct Outside {
+    pub screen: Screen,
+    pub take_key: fn() -> Option<store::Key>,
+    pub clear_key: fn(),
+    pub put_back_key: fn(&store::Key),
+}
+
+impl Outside {
+    pub fn real() -> Outside {
+        Outside { screen: compositor, take_key: pam::take_key, clear_key: pam::clear_key, put_back_key: pam::put_back }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn quiet() -> Outside {
+        Outside { screen: no_screen, take_key: || None, clear_key: || (), put_back_key: |_| () }
+    }
+}
+
+fn compositor(events: &Loop, gone: Box<dyn Fn()>) -> Option<Rc<Display>> {
+    crate::common::screen::connect(events, gone)
+}
+
+#[cfg(test)]
+fn no_screen(_: &Loop, _: Box<dyn Fn()>) -> Option<Rc<Display>> {
+    None
+}
+
 pub struct Keyring {
     me: Weak<Keyring>,
+    outside: Outside,
     bus: Bus,
     events: Loop,
     display: RefCell<Option<Rc<Display>>>,
     path: PathBuf,
     store: RefCell<Option<Store>>,
-
     damaged: Cell<bool>,
-
+    newer: Cell<bool>,
     sessions: RefCell<HashMap<String, String>>,
     prompts: RefCell<HashMap<String, Work>>,
-
     asking: RefCell<Vec<String>>,
     served: RefCell<BTreeMap<String, Vec<Served>>>,
     counter: Cell<u64>,
     watching: RefCell<Option<Listen>>,
-
     working: Cell<u32>,
-
     told: RefCell<Option<Box<dyn Fn()>>>,
-
     pending: RefCell<Option<store::Key>>,
-
     key_left: Cell<bool>,
-
     held_back: RefCell<Option<Vec<(String, String, Asked)>>>,
-
     window: RefCell<Option<Box<dyn Fn()>>>,
 }
 
@@ -223,22 +239,27 @@ enum Asker {
 
 pub struct Held {
     pub key: Option<store::Key>,
+    pub index_key: Option<store::Key>,
     pub counter: u64,
     pub sessions: Vec<(String, String)>,
 }
 
 impl Keyring {
     pub fn start(bus: &Bus, events: &Loop, path: PathBuf) -> Result<Rc<Keyring>, String> {
-        Self::start_with(bus, events, path, login_key)
+        Self::start_with(bus, events, path, pam::take_key)
     }
 
     pub fn start_with(bus: &Bus, events: &Loop, path: PathBuf, key: impl FnOnce() -> Option<store::Key>) -> Result<Rc<Keyring>, String> {
-        let (mut found, damaged) = match Store::load(&path) {
-            Ok(s) => (Some(s), false),
-            Err(_) if !path.exists() && !store::backup(&path).exists() => (None, false),
+        Self::start_on(bus, events, path, key, Outside::real())
+    }
+
+    pub fn start_on(bus: &Bus, events: &Loop, path: PathBuf, key: impl FnOnce() -> Option<store::Key>, outside: Outside) -> Result<Rc<Keyring>, String> {
+        let (mut found, left) = match Store::load(&path) {
+            Ok(s) => (Some(s), None),
+            Err(_) if !path.exists() && !store::backup(&path).exists() => (None, None),
             Err(e) => {
                 eprintln!("trindle-keyring: {}: {e}", path.display());
-                (None, true)
+                (None, Some(e))
             }
         };
         let given = key();
@@ -247,27 +268,25 @@ impl Keyring {
         if let (Some(s), Some(key)) = (found.as_mut(), given) {
             match s.unlock_with_key(key.clone()) {
                 Ok(()) => {
-                    if !cfg!(test) {
-                        pam::clear_key();
-                    }
+                    (outside.clear_key)();
                 }
                 Err(e) => {
                     eprintln!("trindle-keyring: the key from login did not open the keyring: {e}");
-                    if !cfg!(test) {
-                        pam::put_back(&key);
-                    }
+                    (outside.put_back_key)(&key);
                     *pending.borrow_mut() = Some(key);
                 }
             }
         }
         let keyring = Rc::new_cyclic(|me| Keyring {
             me: me.clone(),
+            outside,
             bus: bus.clone(),
             events: events.clone(),
             display: RefCell::default(),
             path,
             store: RefCell::new(found),
-            damaged: Cell::new(damaged),
+            damaged: Cell::new(left.is_some()),
+            newer: Cell::new(left == Some(Error::Newer)),
             sessions: RefCell::default(),
             prompts: RefCell::default(),
             asking: RefCell::default(),
@@ -310,21 +329,25 @@ impl Keyring {
     }
 
     pub fn holding(&self) -> Held {
+        let guard = self.store.borrow();
         Held {
-            key: self.store.borrow().as_ref().and_then(Store::key),
+            key: guard.as_ref().and_then(Store::key),
+            index_key: guard.as_ref().and_then(Store::index_key),
             counter: self.counter.get(),
             sessions: self.sessions.borrow().iter().map(|(p, o)| (p.clone(), o.clone())).collect(),
         }
     }
 
     pub fn adopt(&self, held: Held) -> Result<(), String> {
-
         self.key_left.set(true);
         if let Some(key) = held.key {
             let mut store = Store::load(&self.path).map_err(|e| e.to_string())?;
             store.unlock_with_key(key).map_err(|e| e.to_string())?;
             *self.store.borrow_mut() = Some(store);
             self.damaged.set(false);
+            self.newer.set(false);
+        } else if let (Some(key), Some(s)) = (held.index_key, self.store.borrow_mut().as_mut()) {
+            s.take_index_key(key);
         }
         self.counter.set(self.counter.get().max(held.counter));
         for (path, owner) in held.sessions {
@@ -360,7 +383,6 @@ impl Keyring {
 
     fn change<T>(&self, work: impl FnOnce(&mut Store) -> Result<T, Error>) -> Result<T, Fault> {
         let mut guard = self.store.borrow_mut();
-
         let s = guard.as_mut().filter(|s| !s.is_locked()).ok_or_else(|| fault(IS_LOCKED, "The keyring is locked"))?;
         let out = work(s)?;
         s.save()?;
@@ -369,13 +391,11 @@ impl Keyring {
 }
 
 pub fn run() -> i32 {
-
     if std::env::args().nth(1).as_deref() == Some(crate::common::renewed::RENEWED) {
         return super::renew::take_over();
     }
     let events = Loop::new();
     let Ok(bus) = Bus::session(&events) else { return 1 };
-
     super::migrate::clear_gnome();
     let keyring = match Keyring::start(&bus, &events, store::default_path()) {
         Ok(k) => k,
@@ -398,7 +418,6 @@ pub fn run() -> i32 {
 }
 
 pub(super) fn serve_until_over(keyring: &Rc<Keyring>, bus: &Bus, events: &Loop) {
-
     let handing = super::renew::watch(keyring, bus, events);
     let q = events.clone();
     let _lost = bus.listen(Some("org.freedesktop.DBus"), "org.freedesktop.DBus", Some("NameLost"), None, move |m| {
@@ -459,7 +478,7 @@ mod tests {
         Store::create(&dir.join("keyring"), b"test").unwrap();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let keyring = Keyring::start(&bus, &lp, dir.join("keyring")).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, dir.join("keyring"), || None, Outside::quiet()).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -496,14 +515,12 @@ mod tests {
         Store::create(&dir.join("keyring"), b"test").unwrap();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-
-        let keyring = Keyring::start(&bus, &lp, dir.join("keyring")).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, dir.join("keyring"), || None, Outside::quiet()).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
         let o = owned.clone();
         assert!(until(&lp, move || o.get() == Some(true)));
-
         let ring = Bus::at(&lp, &d.1).unwrap();
         let asked_of_ring = Rc::new(RefCell::new(Vec::<String>::new()));
         let a = asked_of_ring.clone();
@@ -521,7 +538,6 @@ mod tests {
         let n = named.clone();
         ring.own(crate::ring::BUS_NAME, false, &lp, move |ok| n.set(ok));
         assert!(until(&lp, move || named.get()), "the stand-in ring has its name");
-
         let done = Arc::new(AtomicBool::new(false));
         let (flag, addr) = (done.clone(), d.1.clone());
         let program = std::thread::spawn(move || {
@@ -547,6 +563,10 @@ mod tests {
     }
 
     fn a_locked_keyring(tag: &str) -> (crate::toolkit::bus::testing::Daemon, PathBuf, Loop, Rc<Keyring>) {
+        a_locked_keyring_on(tag, Outside::quiet())
+    }
+
+    fn a_locked_keyring_on(tag: &str, outside: Outside) -> (crate::toolkit::bus::testing::Daemon, PathBuf, Loop, Rc<Keyring>) {
         let d = own_daemon();
         assert_ne!(Some(d.1.clone()), std::env::var("DBUS_SESSION_BUS_ADDRESS").ok(), "never the real bus");
         let dir = std::env::temp_dir().join(format!("trindle-keyring-{tag}-{}", std::process::id()));
@@ -554,7 +574,7 @@ mod tests {
         Store::create(&dir.join("keyring"), b"test").unwrap();
         let lp = Loop::new();
         let bus = Bus::at(&lp, &d.1).unwrap();
-        let keyring = Keyring::start(&bus, &lp, dir.join("keyring")).unwrap();
+        let keyring = Keyring::start_on(&bus, &lp, dir.join("keyring"), || None, outside).unwrap();
         let owned = Rc::new(Cell::new(None));
         let o = owned.clone();
         bus.own_firmly(NAME, &lp, move |ok| o.set(Some(ok)));
@@ -578,6 +598,24 @@ mod tests {
         }
     }
 
+    static SCREEN_ASKED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+    fn counted_no_screen(events: &Loop, gone: Box<dyn Fn()>) -> Option<Rc<Display>> {
+        SCREEN_ASKED.fetch_add(1, Ordering::SeqCst);
+        no_screen(events, gone)
+    }
+
+    #[test]
+    fn with_no_screen_to_show_the_box_on_the_question_is_dismissed() {
+        let (_d, dir, _lp, keyring) = a_locked_keyring_on("no-screen", Outside { screen: counted_no_screen, ..Outside::quiet() });
+        let path = keyring.new_prompt(Work::Unlock(Vec::new())).ok().unwrap().as_str().to_string();
+        keyring.asking.borrow_mut().push(path);
+        keyring.open_window(None);
+        assert_eq!(SCREEN_ASKED.load(Ordering::SeqCst), 1);
+        assert!(keyring.asking.borrow().is_empty() && keyring.prompts.borrow().is_empty(), "the question was left waiting");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn a_password_box_nothing_needs_closes() {
         let (d, dir, lp, keyring) = a_locked_keyring("box-closes");
@@ -589,13 +627,11 @@ mod tests {
             *keyring.window.borrow_mut() = Some(Box::new(move || s.set(s.get() + 1)));
             path
         };
-
         let path = up(Work::Unlock(Vec::new()));
         as_a_program(&lp, &d.1, move |c| {
             c.call_method(Some(NAME), path.as_str(), Some(PROMPT), "Dismiss", &()).unwrap();
         });
         assert_eq!(shut.get(), 1, "the box stayed up once the program that asked had withdrawn");
-
         up(Work::Unlock(vec![op("/org/freedesktop/secrets/collection/login")]));
         as_a_program(&lp, &d.1, |c| {
             c.call_method(Some(NAME), ROOT, Some(GNOME), "UnlockWithMasterPassword",
@@ -626,8 +662,142 @@ mod tests {
     fn a_keyring_taken_over_after_an_update_never_says_no_password_was_typed() {
         let (_d, dir, _lp, keyring) = a_locked_keyring("taken-why");
         keyring.key_left.set(false);
-        keyring.adopt(Held { key: None, counter: 0, sessions: Vec::new() }).unwrap();
+        keyring.adopt(Held { key: None, index_key: None, counter: 0, sessions: Vec::new() }).unwrap();
         assert_eq!(keyring.why_asked(), t!("keyring-why-wanted"));
+        drop(keyring);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    fn with_an_item(dir: &std::path::Path) -> (Store, OwnedObjectPath, Store) {
+        let mut s = Store::load(&dir.join("keyring")).unwrap();
+        s.unlock(b"test").unwrap();
+        let item = store::Item { label: "Mail".into(), attributes: john(), secret: b"hunter2".to_vec(),
+                                 content_type: "text/plain".into(), created: 0, modified: 0 };
+        let id = s.put(store::LOGIN, item, false).unwrap();
+        s.save().unwrap();
+        (Store::load(&dir.join("keyring")).unwrap(), op(&item_path(store::LOGIN, id)), s)
+    }
+
+    fn john() -> BTreeMap<String, String> {
+        BTreeMap::from([("user".to_string(), "john@example.com".to_string())])
+    }
+
+    #[test]
+    fn a_search_before_the_keyring_is_opened_waits_for_the_password() {
+        let (d, dir, lp, keyring) = a_locked_keyring("search-waits");
+        let (cold, item, _) = with_an_item(&dir);
+        assert!(!cold.can_search());
+        *keyring.store.borrow_mut() = Some(cold);
+        let up = keyring.new_prompt(Work::Unlock(Vec::new())).ok().unwrap().as_str().to_string();
+        keyring.asking.borrow_mut().push(up);
+        *keyring.window.borrow_mut() = Some(Box::new(|| {}));
+        let done = Arc::new(AtomicBool::new(false));
+        let (flag, addr) = (done.clone(), d.1.clone());
+        let program = std::thread::spawn(move || {
+            let _done = Done(flag);
+            let conn = zbus::blocking::connection::Builder::address(addr.as_str()).unwrap()
+                .method_timeout(Duration::from_secs(5)).build().unwrap();
+            let wanted: HashMap<String, String> = john().into_iter().collect();
+            conn.call_method(Some(NAME), ROOT, Some(SERVICE), "SearchItems", &(wanted,)).unwrap()
+                .body().deserialize::<(Vec<OwnedObjectPath>, Vec<OwnedObjectPath>)>().unwrap()
+        });
+        let k = keyring.clone();
+        assert!(until(&lp, move || k.asking.borrow().len() == 2), "no password was asked for");
+        assert!(!done.load(Ordering::SeqCst), "the search was answered before the keyring was opened");
+        keyring.store.borrow_mut().as_mut().unwrap().unlock(b"test").unwrap();
+        keyring.finish_all(true);
+        let d2 = done.clone();
+        assert!(until(&lp, move || d2.load(Ordering::SeqCst)), "the program was not answered");
+        let found = program.join().unwrap();
+        drop(keyring);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(found, (vec![item], Vec::new()));
+    }
+
+    fn search_from_a_thread(addr: String) -> std::sync::mpsc::Receiver<String> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let conn = zbus::blocking::connection::Builder::address(addr.as_str()).unwrap()
+                .method_timeout(Duration::from_secs(5)).build().unwrap();
+            let wanted: HashMap<String, String> = john().into_iter().collect();
+            let said = match conn.call_method(Some(NAME), ROOT, Some(SERVICE), "SearchItems", &(wanted,)) {
+                Ok(_) => "answered".to_string(),
+                Err(zbus::Error::MethodError(name, ..)) => name.to_string(),
+                Err(e) => e.to_string(),
+            };
+            let _ = tx.send(said);
+        });
+        rx
+    }
+
+    fn answer_of(lp: &Loop, rx: std::sync::mpsc::Receiver<String>) -> String {
+        let said = Rc::new(RefCell::new(None));
+        let s = said.clone();
+        assert!(until(lp, move || {
+            if let Ok(x) = rx.try_recv() {
+                *s.borrow_mut() = Some(x);
+            }
+            s.borrow().is_some()
+        }), "the search was not answered");
+        let x = said.borrow_mut().take().unwrap();
+        x
+    }
+
+    fn a_keyring_with_a_window_up(tag: &str) -> (crate::toolkit::bus::testing::Daemon, PathBuf, Loop, Rc<Keyring>) {
+        let (d, dir, lp, keyring) = a_locked_keyring(tag);
+        let (cold, _, _) = with_an_item(&dir);
+        *keyring.store.borrow_mut() = Some(cold);
+        let up = keyring.new_prompt(Work::Unlock(Vec::new())).ok().unwrap().as_str().to_string();
+        keyring.asking.borrow_mut().push(up);
+        *keyring.window.borrow_mut() = Some(Box::new(|| {}));
+        (d, dir, lp, keyring)
+    }
+
+    #[test]
+    fn a_search_whose_window_is_dismissed_is_told_locked() {
+        let (d, dir, lp, keyring) = a_keyring_with_a_window_up("search-dismissed");
+        let rx = search_from_a_thread(d.1.clone());
+        let k = keyring.clone();
+        assert!(until(&lp, move || k.asking.borrow().len() == 2), "no password was asked for");
+        keyring.finish_all(false);
+        let said = answer_of(&lp, rx);
+        drop(keyring);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(said, IS_LOCKED);
+    }
+
+    #[test]
+    fn waiting_searches_are_capped() {
+        let (d, dir, lp, keyring) = a_keyring_with_a_window_up("search-cap");
+        let all: Vec<_> = (0..=MOST_SEARCHES).map(|_| search_from_a_thread(d.1.clone())).collect();
+        let left = Rc::new(RefCell::new(all));
+        let l = left.clone();
+        assert!(until(&lp, move || {
+            let mut v = l.borrow_mut();
+            let before = v.len();
+            v.retain(|rx| rx.try_recv().is_err());
+            v.len() < before
+        }), "no search was turned away");
+        let waiting = keyring.prompts.borrow().values().filter(|w| matches!(w, Work::Search { .. })).count();
+        keyring.finish_all(false);
+        let rest: Vec<_> = left.borrow_mut().drain(..).collect();
+        for rx in rest {
+            answer_of(&lp, rx);
+        }
+        drop(keyring);
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(waiting, MOST_SEARCHES);
+    }
+
+    #[test]
+    fn a_keyring_taken_over_while_locked_still_searches() {
+        let (_d, dir, _lp, keyring) = a_locked_keyring("taken-search");
+        let (cold, item, opened) = with_an_item(&dir);
+        *keyring.store.borrow_mut() = Some(cold);
+        assert!(keyring.found(None, &john()).is_empty());
+        keyring.adopt(Held { key: None, index_key: opened.index_key(), counter: 0, sessions: Vec::new() }).unwrap();
+        assert!(keyring.locked());
+        assert_eq!(keyring.found(None, &john()), vec![item]);
         drop(keyring);
         let _ = std::fs::remove_dir_all(&dir);
     }
@@ -643,7 +813,7 @@ mod tests {
         assert!(until(&lp, move || n.borrow().is_some()));
         let comm = std::fs::read_to_string("/proc/self/comm").unwrap().trim().to_string();
         let got = named.borrow_mut().take().flatten().expect("no name was found for the program");
-        assert_eq!(got, format!("a program that calls itself {comm}"), "a name a program gives itself is shown as its claim");
+        assert_eq!(got, format!("a program that identifies itself as {comm}"), "a name a program gives itself is shown as its claim");
         let n = named.clone();
         keyring.program_name(Asker::App("org.example.NotInstalled".into()), move |p| *n.borrow_mut() = Some(p));
         assert_eq!(named.borrow_mut().take().flatten().as_deref(), Some("org.example.NotInstalled"));
@@ -772,6 +942,11 @@ mod tests {
             ours.read_to_end(&mut got).unwrap();
             got
         };
+        let (_, theirs) = std::os::unix::net::UnixStream::pair().unwrap();
+        let early = c.call(PORTAL_PATH, PORTAL, "RetrieveSecret", &(op("/org/freedesktop/portal/desktop/request/1_1/t"),
+            "org.example.App", zbus::zvariant::Fd::from(theirs.as_fd()), HashMap::<String, Value>::new()));
+        assert!(early.is_err_and(|e| e.to_string().contains("AccessDenied")), "only the desktop portal may ask for an app's secret");
+        c.0.request_name("org.freedesktop.portal.Desktop").unwrap();
         let first = portal("org.example.App");
         assert_eq!(first.len(), PORTAL_SECRET);
         assert_eq!(portal("org.example.App"), first, "the same program gets the same secret");

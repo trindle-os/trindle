@@ -12,7 +12,7 @@ store-refusal-part = Trindle hat nur einen Teil der Sicherung zurückgespielt, w
 store-because-outside = die Sicherung einen Link oder etwas anderes enthält, das aus dem Ordner herausreichen würde, in den sie kommt
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = auf diesem Computer schon etwas dort liegt, wo ein Teil der Sicherung hin muss
+store-because-in-the-way = auf dem Computer schon etwas dort liegt, wo ein Teil der Sicherung hin muss
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = es keinen Ort zum Entpacken der Sicherung gibt
@@ -45,13 +45,13 @@ store-because-none = kein Grund genannt
 store-because-permission = Trindle dort nicht schreiben darf
 
 # The reason when the disk is full.
-store-because-space = dieser Computer keinen Platz mehr hat
+store-because-space = der Computer keinen Platz mehr hat
 
 # The reason when a part of the computer is read-only.
 store-because-read-only = dieser Teil des Computers nur lesbar ist
 
 # The reason when the person's disk quota is used up.
-store-because-quota = der für dieses Konto erlaubte Platz aufgebraucht ist
+store-because-quota = der für das Konto erlaubte Platz aufgebraucht ist
 
 # The reason when a file or program is missing.
 store-because-missing = eine Datei oder ein Programm, das es braucht, fehlt
@@ -72,10 +72,10 @@ store-because-too-big = sie zu groß zum Lesen ist
 store-because-checksum = ihre Einstellungen in der Sicherung beschädigt oder verändert wurden
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = Alles wurde zurückgespielt, außer deinem Kontobild. { $why }
+store-refusal-picture-only = Alles wurde zurückgespielt, außer dem Kontobild. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle hat auch dein Kontobild nicht zurückgespielt. { $why }
+store-refusal-picture-too = { $words } Auch das Kontobild wurde nicht zurückgespielt. { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = Das Passwort konnte nicht abgefragt werden: { $why }
@@ -96,16 +96,16 @@ store-backup-about = etwa { $size }
 store-backup-step-trindle = Trindles Einstellungen und AppImages werden zurückgespielt …
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle hat deine Einstellungen und Daten zurückgespielt, aber Flatpak wollte diese Apps nicht installieren: { $failed }.
+store-not-installed-failed = Einstellungen und Daten wurden zurückgespielt, aber Flatpak konnte die Apps nicht installieren: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle hat deine Einstellungen und Daten zurückgespielt, aber diese Apps nicht installiert: { $refused }.
+store-not-installed-refused = Einstellungen und Daten wurden zurückgespielt, aber die Apps wurden nicht installiert: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [one] Trindle hat 1 App übersprungen, weil ihr Name ungültig war.
-       *[other] Trindle hat { $n } Apps übersprungen, weil ihre Namen ungültig waren.
+        [one] Trindle hat 1 App übersprungen, weil ihr Name nicht verwendet werden kann.
+       *[other] Trindle hat { $n } Apps übersprungen, weil ihre Namen nicht verwendet werden können.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
@@ -113,13 +113,13 @@ store-flat-skipped =
 store-flat-not-secure = die Quelle { $name } nicht verschlüsselt ist, darum hat Trindle sie nicht benutzt
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = die Quelle { $name } nicht auf diesem Computer ist und die Sicherung nicht sagt, wo sie liegt
+store-flat-no-address = die Quelle { $name } nicht auf dem Computer ist und die Sicherung nicht angibt, wo sie liegt
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = die Einstellungen von { $name } (weil die Kopie in der Sicherung ihre Prüfungen nicht bestanden hat)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (weil der Name ihrer Quelle ungültig ist)
+store-flat-source-name = { $name } (weil der Name ihrer Quelle nicht verwendet werden kann)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (weil { $why })
@@ -129,6 +129,9 @@ store-flat-flatpak-refused = { $name } (Flatpak konnte es nicht installieren: { 
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = alles (weil es keinen Ort zum Entpacken der Sicherung gibt)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = alle Flatpak-Apps (weil Flatpak nicht installiert ist)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = Berechtigungen für jede App
@@ -155,8 +158,8 @@ store-flat-summary-installed =
 # Summary of a restore: how many apps had their settings put back.
 store-flat-summary-settings =
     { $n ->
-        [one] Die Einstellungen einer App zurückgespielt.
-       *[other] Die Einstellungen von { $n } Apps zurückgespielt.
+        [one] Die Einstellungen einer App wurden zurückgespielt.
+       *[other] Die Einstellungen von { $n } Apps wurden zurückgespielt.
     }
 
 # Summary of a restore: how many apps were already installed and left alone.
@@ -167,7 +170,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = Ausgelassen: { $list }
-
+store-flat-summary-failed = Ausgelassen: { $list }.
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle hat nur die Berechtigungen zurückgespielt, die Zugriff entziehen.

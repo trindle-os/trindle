@@ -5,28 +5,20 @@ settings-startup-title = Oturum açılırken başlat
 
 # Words a person might type into the Settings search to find the start at login page; separate them with spaces.
 settings-startup-keywords = autostart startup start login boot automatically launch delay otomatik başlat açılış başlangıç oturum gecikme
-
-# Introduction under the heading of the start at login page, and the words behind the page i.
-settings-startup-help = Oturum açtığınızda kendiliğinden açılan uygulamalar. Bir uygulamanın önce ağı ya da başka bir uygulamayı beklemesi için gecikme ekleyebilirsiniz.
-
-# Sentence at the top of the page when no app starts at login.
-settings-startup-top-none = Oturum açtığınızda kendiliğinden başlayan uygulama yok.
-
-# Sentence at the top of the page when one app starts at login; { $name } is the app.
-settings-startup-top-one = Oturum açtığınızda { $name } kendiliğinden başlar.
-
-# Sentence at the top of the page when several apps start at login; { $n } is how many.
-settings-startup-top-many =
-    { $n ->
-        [one] Oturum açtığınızda { $n } uygulama kendiliğinden başlar.
-       *[other] Oturum açtığınızda { $n } uygulama kendiliğinden başlar.
-    }
-
-# Second sentence at the top of the page, after a space, when apps are kept in the list but switched off; { $n } is how many.
-settings-startup-top-off =
-    { $n ->
-        [one] Bir tane daha kapalı.
-       *[other] { $n } tane daha kapalı.
+# Sentences at the top of the page; { $on } is none, one or many apps starting at login, { $name } is the one app, { $count } is how many start and { $off } is how many are kept in the list but switched off.
+settings-startup-top =
+    { $on ->
+        [none] Oturum açılırken hiçbir uygulama başlamaz.
+        [one] { $name } oturum açılırken başlar.
+       *[many]
+            { $count ->
+                [one] { $count } uygulama oturum açılırken başlar.
+               *[other] { $count } uygulama oturum açılırken başlar.
+            }
+    }{ $off ->
+        [0] { "" }
+        [one] { " " }Bir tane daha kapalı.
+       *[other] { " " }{ $off } tane daha kapalı.
     }
 
 # Choice in the delay list: the app starts as soon as someone logs in.
@@ -52,7 +44,7 @@ settings-startup-delay-for = { $name } için gecikme
 settings-startup-switch = Oturum açılırken başlat
 
 # Name of the bin button on an app's line that stops it starting at login.
-settings-startup-stop = Oturum açılırken başlatma
+settings-startup-stop = Kaldır
 
 # Red words under an app's line when it could not be taken off the list.
 settings-startup-not-removed = Trindle bunu kaldıramadı, bu yüzden oturum açılırken hâlâ başlıyor.
@@ -60,14 +52,23 @@ settings-startup-not-removed = Trindle bunu kaldıramadı, bu yüzden oturum aç
 # Under the name of a launcher that comes with the system, which can only be switched on or off; { $command } is what it runs, cut short.
 settings-startup-system = Sistemle birlikte gelir: { $command }
 
+# Red words under an app's line when it ended at once with an error at the last login; { $code } is its exit number.
+settings-startup-failed-exit = Son oturum açılışında başlamadı: { $code } hatasıyla hemen kapandı.
+
+# Red words under an app's line when it was stopped at once at the last login.
+settings-startup-failed-signal = Son oturum açılışında başlamadı: hemen durduruldu.
+
+# Red words under an app's line when its program could not be found or run at the last login.
+settings-startup-failed-missing = Son oturum açılışında başlamadı: programı bulunamadı.
+
 # Red words under the add card when something could not be added.
 settings-startup-not-added = Eklenemedi.
 
 # Placeholder of the search box above the list of installed apps.
-settings-startup-find = Uygulama bul
+settings-startup-find = Uygulama ara
 
 # Name of the plus button that adds an app or a command to what starts at login.
-settings-startup-add-this = Bunu oturum açılırken başlat
+settings-startup-add-this = Başlangıca ekle
 
 # Red words under an app in the add list when it was removed from the computer meanwhile.
 settings-startup-gone = Uygulama artık kurulu olmadığı için Trindle bunu ekleyemedi.
@@ -85,22 +86,19 @@ settings-startup-command = Komut
 settings-startup-command-empty = Bir komut yazın ya da bir program seçin.
 
 # Title of the window for choosing a program to start at login.
-settings-startup-chooser-title = Oturum açılırken başlayacak programı seçin
+settings-startup-chooser-title = Program seç
 
 # Heading of the line shown in the list when nothing starts at login.
-settings-startup-none-title = Kendiliğinden başlayan bir şey yok
+settings-startup-none-title = Hiçbir şey başlamıyor
 
 # Title of the card listing what starts at login.
 settings-startup-list-title = Oturum açılırken başlayanlar
-
-# Words behind the i of the card listing what starts at login.
-settings-startup-about = Her uygulama oturum açtıktan sonra bir süre bekleyebilir; böylece ağ ya da başka bir uygulama önce hazır olur.
 
 # Added to the words behind the i, after a space, for an app whose command is too long for its line; { $name } is the app and { $command } its command.
 settings-startup-runs = { $name } şunu çalıştırır: { $command }
 
 # Name of the button that opens the list of installed apps.
-settings-startup-open-apps = Kurulu uygulamalardan seç
+settings-startup-open-apps = Kurulu uygulama seç
 
 # Name of the button that opens the box for typing a command.
 settings-startup-open-command = Bir komut yazın ya da bir program seçin
@@ -109,10 +107,7 @@ settings-startup-open-command = Bir komut yazın ya da bir program seçin
 settings-startup-app-heading = Kurulu bir uygulama
 
 # Heading of the line for adding a command or a program.
-settings-startup-cmd-heading = Bir komut ya da program
-
-# Words behind the i of the Add an app card.
-settings-startup-add-about = Kurulu uygulamalarınızdan birini seçin ya da Terminal'de yazar gibi çalıştırılacak bir komut yazın. Diskten bir program da seçebilirsiniz. Bir sonraki oturum açışınızda başlar. Listeye girdikten sonra ona bir gecikme seçebilirsiniz.
+settings-startup-cmd-heading = Komut ya da program
 
 # Title of the card for adding an app.
 settings-startup-add-title = Uygulama ekle

@@ -5,7 +5,7 @@
 activity-title = النشاط
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = عن هذه الصفحة
+activity-about-page = عن النشاط
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = حاول مرة أخرى
@@ -14,7 +14,7 @@ activity-try-again = حاول مرة أخرى
 activity-cannot-read = لم يتمكن Trindle من فحص نشاط الحاسوب.
 
 # In place of the room when no program is running.
-activity-no-programs = لا توجد برامج قيد التشغيل بعد.
+activity-no-programs = لا توجد برامج قيد التشغيل
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = لا يستطيع Trindle عرض أي برنامج حتى يتمكن من فحص نشاط الحاسوب.
@@ -35,13 +35,16 @@ activity-processor = المعالج
 activity-room-spoken = فقاعات البرامج بحجم استهلاكها للذاكرة
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = هذا ما يفعله حاسوبك الآن. يظهر كل برنامج على شكل فقاعة داخل الدائرة. كلما كبرت الفقاعة زاد استهلاكها للذاكرة. وكلما امتلأت الدائرة زادت الذاكرة المستخدمة.
+activity-help-1 = يعرض النشاط ما يفعله الحاسوب الآن. يظهر كل برنامج على شكل فقاعة داخل الدائرة. كلما كبرت الفقاعة زاد استهلاكها للذاكرة. وكلما امتلأت الدائرة زادت الذاكرة المستخدمة.
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = تتوهج فقاعة البرنامج وتنبض أثناء عمله. كلما كانت النبضات أسرع وأسطع زاد العمل. الألوان الباردة تعني عملاً قليلاً، والبرتقالي يعني استخداماً كبيراً، والأحمر يعني استخداماً كاملاً. كل شريط حول الحافة يمثل خيطاً واحداً، وهو جزء من المعالج يتولى العمل. كلما طالت الأشرطة وصارت ألوانها أدفأ زاد العمل. وحين تكون كل الأشرطة طويلة وحمراء يعمل الحاسوب بأقصى ما يستطيع. وأسطع فقاعة تدل على البرنامج الذي يبذل أكبر جهد.
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-activity-help-3 = اضغط على فقاعة، أو على برنامج في القائمة، لترى ما يفعله بأرقام بسيطة. ويمكنك أيضاً إيقاف برنامج توقف عن الاستجابة. اضغط زر الإيقاف مرتين فيطلب Trindle من البرنامج أن يُغلق. وقد يضيع كل ما لم تحفظه فيه. تعرض الفقاعتان الرماديتان كل ما عدا ذلك. سطح مكتب Trindle هو الجزء الذي يرسم الشاشة والحلقة والتبويب وخلفية الشاشة. وLinux والبرامج الأخرى هو Linux نفسه والبرامج التي تعتني بالحاسوب.
+activity-help-3 = اضغط على فقاعة، أو على برنامج في القائمة، لرؤية ما يفعله بأرقام بسيطة. لإيقاف برنامج توقف عن الاستجابة، اضغط زر الإيقاف مرتين. عندها يطلب Trindle من البرنامج أن يُغلق، وقد يضيع كل ما لم يُحفظ فيه. تعرض الفقاعتان الرماديتان كل ما عدا ذلك. سطح مكتب Trindle هو الجزء الذي يرسم الشاشة والحلقة والتبويب وخلفية الشاشة. وLinux والبرامج الأخرى هو Linux نفسه والبرامج التي تعتني بالحاسوب.
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = اضغط على فقاعة، أو على برنامج في القائمة، لرؤية ما يفعله بأرقام بسيطة. لإيقاف برنامج توقف عن الاستجابة، اضغط زر الإيقاف مرتين. عندها يطلب Trindle من البرنامج أن يُغلق، وقد يضيع كل ما لم يُحفظ فيه. تعرض الفقاعتان الرماديتان كل ما عدا ذلك. سطح مكتب Trindle هو الجزء الذي يرسم الشاشة والشريط والتبويب وخلفية الشاشة. وLinux والبرامج الأخرى هو Linux نفسه والبرامج التي تعتني بالحاسوب.
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = يحسب Trindle الذاكرة بعناية، بالطريقة نفسها التي تحسبها بها أدوات مثل smem. الذاكرة التي يتشاركها برنامجان تُقسَّم بينهما، وتُحتسب الذاكرة المنقولة إلى ملف التبديل، فلا شيء يُحسب مرتين ولا شيء يُترك. تُظهر البطاقات بجانب الصورة مدى امتلاء الذاكرة والمعالج والقرص وملف التبديل. ولا تتحول الحلقة إلى البرتقالي ثم الأحمر إلا عندما تقارب الامتلاء.
@@ -56,16 +59,16 @@ activity-looking = جارٍ النظر…
 activity-unread = لم يتمكن Trindle من فحص الحاسوب.
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = حاسوبك يعمل بأقصى ما يستطيع: { $a } يستخدم { $threads }.
+activity-flat-out-one = الحاسوب يعمل بأقصى ما يستطيع: { $a } يستخدم { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = حاسوبك يعمل بأقصى ما يستطيع: { $a } و{ $b } يستخدمان { $threads }.
+activity-flat-out-two = الحاسوب يعمل بأقصى ما يستطيع: { $a } و{ $b } يستخدمان { $threads }.
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = حاسوبك يعمل بأقصى ما يستطيع على { $threads }. و{ $a } هو الأكثر انشغالاً.
+activity-flat-out-busiest = الحاسوب يعمل بأقصى ما يستطيع على { $threads }. و{ $a } هو الأكثر انشغالاً.
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = حاسوبك يعمل بأقصى ما يستطيع على { $threads }.
+activity-flat-out = الحاسوب يعمل بأقصى ما يستطيع على { $threads }.
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = الذاكرة شبه ممتلئة. و{ $b } يستخدم أكبر قدر منها.
@@ -89,7 +92,7 @@ activity-doing-most = { $a } يقوم بمعظم العمل الآن.
 activity-two-keeping-busy = { $a } و{ $b } يبقيان الحاسوب مشغولاً.
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } يعمل بجهد، لكن الحاسوب لديه الكثير من الطاقة الفائضة.
+activity-plenty-to-spare = { $a } يستخدم أكبر وقت من المعالج.
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = الحاسوب لا يبذل جهداً كبيراً، لكن استهلاك الذاكرة في ازدياد. و{ $b } يستخدم أكبر قدر منها.
@@ -159,7 +162,7 @@ activity-effort-resting = خامل
 activity-effort-little = يعمل قليلاً
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = أقصى جهد
+activity-effort-flat-out = يعمل بكامل الطاقة
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = يعمل بجهد
@@ -230,7 +233,7 @@ activity-linux-itself = Linux نفسه
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Trindle نفسه
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = سطح مكتب Trindle
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -262,12 +265,6 @@ activity-stop-again = اضغط مرة أخرى لإيقاف { $title }
 # SAFETY: needs a human review before it ships
 activity-stop = إيقاف { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = جزء واحد
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } أجزاء منفصلة
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = يعمل منذ
 
@@ -275,16 +272,13 @@ activity-running-for = يعمل منذ
 activity-made-of = الأجزاء
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = لا يمكن قراءة هذا بعد.
+activity-ring-not-read = لا يمكن قراءته بعد
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = { $used } قيد الاستخدام. وTrindle نفسه يستخدم { $ours }.
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = مدى انشغال { $threads } خلال الدقيقتين الماضيتين.
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = { $used } مستخدمة و{ $free } فارغة.
+activity-disk-sentence = { $used } مستخدمة و{ $free } فارغة
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = من { $amount }
@@ -296,21 +290,26 @@ activity-disk = القرص
 activity-swap-file = ملف التبديل
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = { $used } قيد الاستخدام.
+activity-swap-sentence = { $used } قيد الاستخدام
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = الحرارة
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = درجة حرارة المعالج
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = من 100°م
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = ليس لدى هذا الحاسوب ملف تبديل، فلا شيء يُنقل خارج الذاكرة.
-
-
+activity-no-swap = ليس لدى الحاسوب ملف تبديل، فلا شيء يُنقل خارج الذاكرة.
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } لم يستجب، لذلك أغلقه Trindle قسراً
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+        [zero] لا أجزاء
+        [one] جزء واحد
+        [two] جزءان
+        [few] { $n } أجزاء منفصلة
+        [many] { $n } جزءًا منفصلًا
+       *[other] { $n } جزء منفصل
+    }

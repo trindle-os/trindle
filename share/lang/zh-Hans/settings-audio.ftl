@@ -4,10 +4,7 @@
 settings-audio-title = 音频
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = 声音 音量 扬声器 耳机 麦克风 话筒 静音 测试 sound volume speakers headphones microphone mic mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = 选择由哪些扬声器或耳机播放声音，以及使用哪个麦克风。
+settings-audio-keywords = 声音 音量 扬声器 耳机 麦克风 话筒 静音 测试 sound volume speakers headphones microphone mic mute test 电视 电视机 输出 hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = 没有声音，因为没有安装 PipeWire。
@@ -52,7 +49,7 @@ settings-audio-in-plug = 请接上麦克风或耳麦。
 settings-audio-device = 设备
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = 声音在哪里播放
+settings-audio-out-device-name = 输出设备
 
 # Name of the list of microphones.
 settings-audio-in-device-name = 麦克风
@@ -70,10 +67,10 @@ settings-audio-in-volume-name = 麦克风音量
 settings-audio-mute = 静音
 
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = 将声音静音
+settings-audio-out-mute-name = 声音静音
 
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = 将麦克风静音
+settings-audio-in-mute-name = 麦克风静音
 
 # Heading of the line that plays a test sound.
 settings-audio-test = 测试
@@ -81,14 +78,8 @@ settings-audio-test = 测试
 # Name of the button that plays a test sound.
 settings-audio-test-button = 播放测试音
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = 选择由哪些扬声器或耳机播放声音。这里的音量和静音，与你键盘上的按键以及圆环中的声音圆圈用法相同。
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = 音量级别
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = 选择使用哪个麦克风。打开这个页面时，柱条会显示它接收到的声音。Trindle 不会录制或保存任何内容。
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = 声音
@@ -97,7 +88,7 @@ settings-audio-failed-title = 声音
 settings-audio-failed-heading = PipeWire 没有响应
 
 # Small words under that line.
-settings-audio-failed-about = 你登录时声音可能没有启动。
+settings-audio-failed-about = 登录时声音可能没有启动。
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle 无法更改音量。声音可能没有启动。请注销后重新登录，再试一次。
@@ -112,8 +103,7 @@ settings-audio-no-unmute = Trindle 无法重新打开声音。声音可能没有
 settings-audio-not-chosen = 无法切换到那个设备。
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = 测试音没有通过这个设备播放。
-
+settings-audio-test-failed = 测试音没有播放。
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -147,3 +137,9 @@ settings-audio-bt-silent-about = 它的声音可能没有设置好。请先断�
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle 找不到声音设备。
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = 通过 HDMI 播放声音
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = 通过 HDMI 播放声音

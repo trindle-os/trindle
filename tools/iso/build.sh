@@ -1,16 +1,16 @@
 #!/bin/sh
-# Build the Trindle installation image. Run as root on Debian 13 with
+# Build the Trindle installation image.
 set -eu
 
 here=$(cd "$(dirname "$0")/../.." && pwd)
-work=${1:-/var/tmp/trindle-iso}
 prog="$here/target/release/trindle"
-icons=${TRINDLE_ICON_DEBS:-$here/../trindle-icons/dist/apt/pool/main}
-own_debs="$here/../trindle-folders/target/deb/trindle-folders_*.deb $here/../trindle-help/target/deb/trindle-help_*.deb $here/../trindle-welcome/target/deb/trindle-welcome_*.deb $here/../trindle-toolkit/target/deb/trindle-toolkit-lang_*.deb $here/../trindle-reporting/packaging/out/trindle-reporting_*_amd64.deb $here/../trindle-voice_*_amd64.deb"
+icon_sets="trindle-circle-icon-theme trindle-square-icon-theme trindle-cursor-theme"
+own_packages="$icon_sets trindle-folders trindle-help trindle-welcome trindle-toolkit-lang trindle-reporting trindle-voice trindle-keyboard"
+own_list=${TRINDLE_OWN_DEBS:-}
 
 [ "$(id -u)" -eq 0 ] || { echo "run this as root" >&2; exit 1; }
 [ -x "$prog" ] || { echo "build the program first: cargo build --release" >&2; exit 1; }
-[ -d "$icons" ] || { echo "the Trindle icon packages are needed: build the trindle-icons project beside this folder (../trindle-icons/dist/apt/pool/main), or set TRINDLE_ICON_DEBS to where they are" >&2; exit 1; }
+case $own_list in /*) ;; *) echo "set TRINDLE_OWN_DEBS to the full path of the list of Trindle's own packages" >&2; exit 1 ;; esac
 command -v lb >/dev/null || { echo "install live-build first" >&2; exit 1; }
 
 private=${TRINDLE_ISO_PRIVATE:-}
@@ -24,13 +24,13 @@ if [ -n "$private" ]; then
     volume="Trindle PRIVATE"
 fi
 
-icon_sets="trindle-circle-icon-theme trindle-square-icon-theme"
-newest() { ls -1 "$icons/${1}_"*_all.deb 2>/dev/null | sort -V | tail -1; }
-for name in $icon_sets; do
-    [ -n "$(newest "$name")" ] || { echo "no $name package in $icons: build trindle-icons, or set TRINDLE_ICON_DEBS" >&2; exit 1; }
-done
-
+work=${1:-$(mktemp -d /var/tmp/trindle-iso.XXXXXX)}
+if [ -L "$work" ] || { [ -e "$work" ] && [ ! -O "$work" ]; }; then
+    echo "$work is a link or another account's: name a folder of the build's own" >&2
+    exit 1
+fi
 mkdir -p "$work"
+chmod 755 "$work"
 cd "$work"
 lb clean --purge >/dev/null 2>&1 || true
 rm -rf config
@@ -51,41 +51,39 @@ lb config \
     --iso-application "Trindle" \
     --iso-publisher "Trindle; https://trindle.org" \
     --iso-volume "$volume" \
-    --bootappend-live "boot=live components quiet splash vt.global_cursor_default=0 username=trindle user-fullname=Trindle hostname=trindle"
+    --bootappend-live "boot=live components quiet splash loglevel=3 vt.global_cursor_default=0 username=trindle user-fullname=Trindle hostname=trindle"
 
 cp -r "$here/tools/iso/config/." config/
+cp "$here/share/iso/splash.png" config/trindle-splash.png
 
 mkdir -p config/archives
 src="$here/system/apt/trindle-backports.sources"
 printf 'deb %s %s %s\n' \
     "$(sed -n 's/^URIs: //p' "$src")" "$(sed -n 's/^Suites: //p' "$src")" "$(sed -n 's/^Components: //p' "$src")" \
     > config/archives/trindle-backports.list.chroot
-cp "$here/system/apt/trindle-backports.pref" config/archives/trindle-backports.pref.chroot
+cp "$here/system/apt/trindle-backports.pref" config/archives/trindle-image-backports.pref.chroot
 sed -e 's/#.*//' "$here/system/apt/hardware-packages.txt" | tr -s ' \t' '\n\n' | sed '/^$/d' \
     > config/package-lists/hardware.list.chroot
 
 mkdir -p config/includes.chroot/opt/trindle/debs
-for name in $icon_sets; do
-    cp "$(newest "$name")" config/includes.chroot/opt/trindle/debs/
-done
-for pattern in $own_debs; do
-    deb=$(ls -1 $pattern 2>/dev/null | sort -V | tail -1)
-    [ -n "$deb" ] || { echo "no package matching $pattern: build it in its own repository" >&2; exit 1; }
-    cp "$deb" config/includes.chroot/opt/trindle/debs/
-done
+sh "$here/tools/iso/own-debs.sh" "$own_list" config/includes.chroot/opt/trindle/debs $own_packages
 
 main_deb=${TRINDLE_DEB:-$(ls -1 "$here"/target/deb/trindle_*_amd64.deb 2>/dev/null | sort -V | tail -1)}
 [ -f "$main_deb" ] || { echo "build the Trindle package first: sh tools/build.sh, then sh tools/deb/build.sh (or set TRINDLE_DEB)" >&2; exit 1; }
+. "$here/tools/release/build-number.sh"
+cargo_version=$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)
 deb_version=$(dpkg-deb -f "$main_deb" Version)
-suffix=${TRINDLE_VERSION_SUFFIX:-}
-if [ -n "$suffix" ]; then
-    case $deb_version in *"$suffix") ;; *) echo "$main_deb is version $deb_version, not built with the suffix $suffix" >&2; exit 1 ;; esac
-elif [ "${TRINDLE_ISO_TEST:-}" = yes ]; then
-    case $deb_version in *+*) ;; *) echo "a test image needs a package built with TRINDLE_VERSION_SUFFIX; $main_deb is $deb_version" >&2; exit 1 ;; esac
+case ${deb_version#1:} in
+    "$cargo_version~build$TRINDLE_BUILD") test_package=yes ;;
+    "$cargo_version") test_package=no ;;
+    *) echo "$main_deb is version $deb_version, not $cargo_version or $cargo_version~build$TRINDLE_BUILD: build it with this build number" >&2; exit 1 ;;
+esac
+if [ "${TRINDLE_ISO_TEST:-}" = yes ] && [ "$test_package" = no ]; then
+    echo "a test image needs a test package; $main_deb is the release $deb_version" >&2; exit 1
 fi
 cp "$main_deb" config/includes.chroot/opt/trindle/debs/
 
-voice_files=${TRINDLE_VOICE_FILES:-/var/tmp/trindle-voice-files}
+voice_files=${TRINDLE_VOICE_FILES:-$here/target/voice-files}
 voice_sums=${TRINDLE_VOICE_SUMS:-$here/../trindle-voice/SHA256SUMS}
 [ -f "$voice_sums" ] || { echo "no checksums for the voice files at $voice_sums" >&2; exit 1; }
 [ -f "$here/tools/iso/voice-files.txt" ] || { echo "no tools/iso/voice-files.txt: the addresses of the voice files" >&2; exit 1; }
@@ -105,13 +103,7 @@ mkdir -p config/includes.chroot/usr/share/trindle-voice
 cp "$voice_files"/supertonic-* config/includes.chroot/usr/share/trindle-voice/
 
 if [ "${TRINDLE_ISO_TEST:-}" = yes ] && [ -f "${TRINDLE_TEST_KEY:-}" ]; then
-    echo "openssh-server" > config/package-lists/test.list.chroot
-    mkdir -p config/includes.chroot/etc/skel/.ssh
-    cp "$TRINDLE_TEST_KEY" config/includes.chroot/etc/skel/.ssh/authorized_keys
-    chmod 600 config/includes.chroot/etc/skel/.ssh/authorized_keys
-    printf '#!/bin/sh\nset -e\nmkdir -p /home/trindle/.ssh\ncp /etc/skel/.ssh/authorized_keys /home/trindle/.ssh/\nchown -R trindle:trindle /home/trindle/.ssh\nchmod 700 /home/trindle/.ssh\nsystemctl enable ssh\n' \
-        > config/hooks/normal/0400-test-ssh.hook.chroot
-    chmod +x config/hooks/normal/0400-test-ssh.hook.chroot
+    sh "$here/tools/iso/test-way-in.sh" config "$TRINDLE_TEST_KEY"
     echo "NOTE: this image has a test way in over the network. Do not publish it."
 fi
 
@@ -123,7 +115,7 @@ fi
 
 if [ "${TRINDLE_ISO_TEST:-}" != yes ]; then
     if [ -e config/hooks/normal/0400-test-ssh.hook.chroot ] \
-        || [ -e config/includes.chroot/etc/skel/.ssh ] \
+        || [ -e config/includes.chroot/opt/trindle/test-key ] \
         || [ -e config/package-lists/test.list.chroot ]; then
         echo "testing parts are still in $work/config; not building" >&2
         exit 1
@@ -136,9 +128,12 @@ fi
 
 lb build
 
+[ "${TRINDLE_ISO_TEST:-}" = yes ] || sh "$here/tools/iso/no-way-in.sh" chroot
+sh "$here/tools/iso/conffiles-present.sh" chroot
+
 iso=$(ls -1 live-image-amd64.hybrid.iso 2>/dev/null || true)
 [ -n "$iso" ] || { echo "no image was made" >&2; exit 1; }
-name="trindle-$(sed -n 's/^version = "\(.*\)"/\1/p' "$here/Cargo.toml" | head -1)$suffix-amd64$tag.iso"
+name="trindle-$cargo_version-build$TRINDLE_BUILD-amd64$tag.iso"
 mv "$iso" "$name"
 sha256sum "$name" > SHA256SUMS
 echo "Made $work/$name"

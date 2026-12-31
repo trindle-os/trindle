@@ -1,7 +1,4 @@
-//! Sending to Buildmorphic's report API, tested against a fake server on
-//! 127.0.0.1 only. No test contacts buildmorphic.com: every `Server` here
-//! is built from the fake's port, and `Server::live()` is only compared
-//! with its constants.
+//! Sending to Buildmorphic's report API, tested against a fake server on 127.0.0.1 only.
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
@@ -153,10 +150,10 @@ fn each_answer_means_what_the_api_says() {
         (403, r#"{"ok":false,"error":"Not taking reports."}"#, Answer::Refused("Not taking reports.".into())),
         (413, r#"{"ok":false,"error":"Too big."}"#, Answer::Refused("Too big.".into())),
         (429, r#"{"ok":false,"error":"Slow down."}"#, Answer::Later("Slow down.".into())),
-        (503, "", Answer::Later("The server sent 503.".into())),
-        (404, "", Answer::Later("The server sent 404.".into())),
-        (408, "", Answer::Later("The server sent 408.".into())),
-        (302, "", Answer::Later("The server sent 302.".into())),
+        (503, "", Answer::Later("The server responded with 503.".into())),
+        (404, "", Answer::Later("The server responded with 404.".into())),
+        (408, "", Answer::Later("The server responded with 408.".into())),
+        (302, "", Answer::Later("The server responded with 302.".into())),
     ] {
         let fake = Fake::start(code, body, 200, "{}");
         assert_eq!(post(&fake.server, "{}"), want, "{code}");
@@ -199,13 +196,11 @@ fn too_many_and_network_failures_keep_the_report_and_back_off_with_a_growing_del
         assert_eq!(files(&dir), 1, "{name}: kept");
         assert_eq!(b.fails("trindle"), 1);
         let before = busy.asked();
-
         for now in [1001, 1300, 1599] {
             assert_eq!(go(&dir, true, &mut b, now, &server), 0);
             assert_eq!(b.fails("trindle"), 1, "{name}: no tight loop");
         }
         assert_eq!(busy.asked(), before, "{name}: nothing was asked inside the delay");
-
         assert!(b.due("trindle", 1600));
         go(&dir, true, &mut b, 1600, &server);
         assert_eq!(b.fails("trindle"), 2);
@@ -295,7 +290,7 @@ fn the_username_is_typed_in_the_window_and_a_bad_one_is_told_in_red_at_once() {
     r.update(Msg::Send);
     assert!(r.outbox[0].contains("jo-smith"), "{}", r.outbox[0]);
     let said = r.view().said();
-    assert!(said.iter().any(|s| s == t!("report-beta")), "{said:?}");
+    assert!(!said.iter().any(|s| s.starts_with("Trindle is in beta")), "{said:?}");
     assert!(!said.iter().any(|s| s.to_lowercase().contains("email address:")), "there is no email field");
 }
 
@@ -333,13 +328,11 @@ fn send_is_only_offered_once_buildmorphic_says_it_is_taking_reports() {
 
 #[test]
 fn the_windows_answers_are_shown_kept_or_stopped() {
-
     let mut r = ready("a-taken");
     r.gate_is(true);
     r.update(Msg::Send);
     r.answered(Answer::Taken(None));
     assert!(r.delivered && !r.waiting_dir.exists());
-
     let mut r = ready("a-later");
     r.gate_is(true);
     r.update(Msg::Send);
@@ -347,7 +340,6 @@ fn the_windows_answers_are_shown_kept_or_stopped() {
     assert_eq!(files(&r.waiting_dir), 1);
     assert_eq!(r.waiting.as_deref(), Some("Slow down."));
     assert!(r.view().said().iter().any(|s| s.contains("Slow down.")));
-
     let mut r = ready("a-refused");
     r.gate_is(true);
     r.update(Msg::Send);
@@ -387,7 +379,6 @@ fn in_tests_the_live_address_is_never_asked_or_posted_to() {
     assert!(!send::accepting(&live));
     assert!(matches!(send::post(&live, "{}"), Answer::Later(_)));
     assert_eq!(asked(), before, "a request was made to a live address");
-
     let elsewhere = Server::at("http://127.0.0.1:9");
     let _ = send::accepting(&elsewhere);
     assert_eq!(asked(), before + 1);
@@ -402,6 +393,16 @@ fn a_second_copy_is_taken_by_the_window_only_when_it_shows_the_same_thing() {
     assert!(!same_window(Mode::Crash, "trindle-ring", true, "trindle-files"), "a crash for another program");
     assert!(!same_window(Mode::Note, "", true, "trindle-files"), "a crash while a note is open");
     assert!(!same_window(Mode::Crash, "trindle-ring", false, ""), "a note while a crash is open");
+}
+
+#[test]
+fn a_second_start_for_another_thing_opens_a_window_of_its_own() {
+    use crate::report::{second_start, Mode};
+    let w = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(second_start(Mode::Note, "", &[]), None);
+    assert_eq!(second_start(Mode::Crash, "trindle-ring", &w(&["--crash", "trindle-ring"])), None);
+    assert_eq!(second_start(Mode::Crash, "trindle-ring", &w(&["--crash", "trindle-text"])), Some(w(&["trindle-report", "--crash", "trindle-text", "--apart"])));
+    assert_eq!(second_start(Mode::Crash, "trindle-ring", &w(&["--apart", "--apart"])), Some(w(&["trindle-report", "--apart"])));
 }
 
 #[test]
@@ -534,7 +535,6 @@ fn the_status_is_asked_of_the_project_each_report_is_posted_to() {
     assert_eq!(*posted.borrow(), ["trindle"], "only the project that said yes");
     assert_eq!(files(&dir), 2, "the flow reports wait");
     assert_eq!((b.fails("trindle-flow"), b.fails("trindle")), (1, 0), "only the project that said no is left alone for a while");
-
     let dir = temp("one-silent");
     waiting(&dir, &[r#"{"project":"trindle-flow","a":1}"#, r#"{"project":"trindle","b":2}"#]);
     let mut b = Backoff::new();
@@ -594,7 +594,6 @@ fn the_persons_own_words_go_as_typed() {
     r.gate_is(true);
     r.update(Msg::Send);
     let sent = &r.outbox[0];
-
     assert!(sent.contains("jo.smith@example.com") && sent.contains("192.168.1.20"), "{sent}");
 }
 
@@ -603,7 +602,7 @@ fn a_waiting_report_a_month_old_is_removed_and_a_new_one_stays() {
     let dir = temp("stale");
     waiting(&dir, &["{\"old\":1}", "{\"new\":2}"]);
     let old = std::fs::File::options().write(true).open(dir.join("2026-0.json")).unwrap();
-    old.set_modified(std::time::SystemTime::now() - std::time::Duration::from_secs(31 * 24 * 3600)).unwrap();
+    old.set_modified(crate::common::test_clock::wall() - std::time::Duration::from_secs(31 * 24 * 3600)).unwrap();
     let fake = Fake::start(201, "{}", 200, r#"{"accepting":false}"#);
     let mut b = Backoff::new();
     assert_eq!(go(&dir, false, &mut b, 0, &fake.server), 0);

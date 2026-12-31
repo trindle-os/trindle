@@ -3,11 +3,11 @@
 ## The page of one app (src/store/app_page.rs)
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 # Under the app's name when only the maker is known.
-store-app-line-by = By { $by }.
+store-app-line-by = By { $by }
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, by { $by }.
+store-app-line-both = { $said }, by { $by }
 # The state beside the dot while the app is being taken off.
 store-app-state-removing = Removing
 # The state beside the dot while the app is being fetched.
@@ -39,7 +39,7 @@ store-app-busy-installing = Installing
 # Tip and spoken name of the round button that gives up a download.
 store-app-stop = Stop
 # Tip and spoken name of the round button that takes the app off.
-store-app-remove = Remove
+store-app-remove = Uninstall
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Open
 # Main button that releases an app whose updates are held back.
@@ -53,9 +53,9 @@ store-app-install = Install
 # Button that opens the app's website.
 store-app-website = Website
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = This app has no pictures.
+store-app-no-pictures = No pictures
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Trindle couldn't get this picture.
+store-app-picture-missed = Trindle couldn't get the picture.
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Getting the picture…
 # In the picture frame when the computer has no internet.
@@ -92,28 +92,32 @@ store-app-rating-from = { $stars }  from { $n ->
        *[other] { $count } ratings
     }
 # Under the stars when nobody has rated the app.
-store-app-rating-none = No ratings yet.
+store-app-rating-none = No ratings yet
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = No ratings to show.
+store-app-rating-none-offline = No ratings to show
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Looking for ratings…
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = From GNOME's open review service.
+store-app-rating-source = From GNOME's open review service
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = This computer is not connected to the internet.
+store-app-rating-offline = The computer isn't connected to the internet
 # Name of the Rating card.
 store-app-rating = Rating
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = This app has no description.
+store-app-no-description = No description
 # Name of the About card.
 store-app-about = About
 # Heading of a review that has no title.
 store-app-review-no-title = No title
 # Under What people say when nobody has written.
-store-app-people-none = Nobody has written about this app yet.
+store-app-people-none = No reviews yet
 # Under What people say when there is no internet.
 store-app-people-offline = Connect to the internet to read reviews.
 # Under What people say while reviews are being fetched.
 store-app-people-looking = Loading reviews…
 # Name of the card of reviews.
 store-app-people = Reviews
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }

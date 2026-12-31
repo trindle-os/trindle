@@ -1,18 +1,11 @@
-//! The one plugin whose made-up presses are the person's own hands: Flow,
-//! put in from Trindle's own signed catalogue. The person works one computer
-//! from another through Flow, so every click and key there is Flow's made-up
-//! press, and without this the power buttons, Save in the file chooser and
-//! the password box would refuse them.
+//! The one plugin whose made-up presses are the person's own hands.
 
 use std::io::Read;
 use std::path::Path;
 
 pub const FLOW: &str = "org.trindle.Flow";
-
 pub const SCREEN_READER: &str = "org.trindle.ScreenReader";
-
 pub const MARK: &str = "catalogue";
-
 const MOST: u64 = 256;
 
 pub fn is_flow(id: &str) -> bool {
@@ -34,7 +27,7 @@ fn marked(file: &Path) -> bool {
     let Ok(opened) = opened else { return false };
     let Ok(meta) = opened.metadata() else { return false };
     // SAFETY: asks the kernel for this process's own user id. It reads
-
+    // nothing and cannot fail.
     let me = unsafe { libc::getuid() };
     if !meta.is_file() || meta.uid() != me || meta.mode() & 0o022 != 0 || meta.len() > MOST {
         return false;
@@ -83,13 +76,11 @@ mod tests {
         assert!(is_flow_in(&all, FLOW));
         let file = all.join(FLOW).join(MARK);
         assert_eq!(std::fs::metadata(&file).unwrap().permissions().mode() & 0o777, 0o600);
-
         for other in ["org.example.Flow".to_string(), FLOW.to_lowercase(), format!("{FLOW}2"), "Flow".into(), format!("../{FLOW}")] {
             let _ = std::fs::create_dir_all(all.join(&other));
             let _ = std::fs::copy(&file, all.join(&other).join(MARK));
             assert!(!is_flow_in(&all, &other), "{other} was taken for Flow");
         }
-
         for bad in ["", "yes\n", &SUM.to_uppercase(), &format!("{SUM}\n{SUM}\n"), &"a".repeat(300)] {
             std::fs::write(&file, bad).unwrap();
             assert!(!is_flow_in(&all, FLOW), "a mark of {bad:?} was taken for the catalogue's");

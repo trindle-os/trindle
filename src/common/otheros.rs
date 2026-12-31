@@ -1,6 +1,4 @@
 //! Windows in the boot menu, so a computer with both can start either.
-//! os-prober misses a boot partition that is already mounted, which is how
-//! Trindle keeps it, so the entry is written from what is on that partition.
 
 use std::path::Path;
 

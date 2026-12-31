@@ -15,6 +15,7 @@ use smithay::{
 use crate::indicators::{kept, pixel_size, pixels, Overlay};
 use crate::render::CustomRenderElements;
 use crate::shell::ssd::{self, Paint};
+use crate::words::{self, Ask};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stopped {
@@ -23,10 +24,9 @@ pub enum Stopped {
 }
 
 impl Stopped {
-
     pub fn words(self) -> &'static str {
         match self {
-            Stopped::Ring => trindle_toolkit::t!("compose-stopped-ring"),
+            Stopped::Ring => trindle_shared::t_ring_or_bar!(trindle_toolkit::t!("compose-stopped-ring"), trindle_toolkit::t!("compose-stopped-ring-bar")),
             Stopped::Shot => trindle_toolkit::t!("compose-stopped-shot"),
         }
     }
@@ -74,18 +74,12 @@ pub fn now() -> Option<Stopped> {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Metrics {
-
     pub pad: i32,
-
     pub icon: i32,
-
     pub gap: i32,
-
     pub button: i32,
     pub height: i32,
-
     pub again_icon: i32,
-
     pub tint: f32,
     pub tint_on: f32,
 }
@@ -97,7 +91,6 @@ impl Default for Metrics {
 }
 
 impl Metrics {
-
     pub fn now() -> Metrics {
         static KEPT: Mutex<Option<(u64, Metrics)>> = Mutex::new(None);
         crate::config::kept_until_reread(&KEPT, Self::read)
@@ -130,11 +123,8 @@ const AGAIN: &str = "view-refresh-symbolic";
 pub struct Shape {
     pub w: i32,
     pub h: i32,
-
     pub text: i32,
-
     pub button: (f32, f32, f32),
-
     pub look: Metrics,
 }
 
@@ -155,19 +145,16 @@ fn shape_with(text: f32, m: Metrics) -> Shape {
     }
 }
 
-fn width_of(words: &'static str) -> f32 {
+fn width_of(words: &'static str) -> Option<f32> {
     thread_local! {
         static MEASURED: RefCell<Vec<(&'static str, f32)>> = const { RefCell::new(Vec::new()) };
     }
     if let Some(width) = MEASURED.with(|m| m.borrow().iter().find(|(w, _)| *w == words).map(|(_, width)| *width)) {
-        return width;
+        return Some(width);
     }
-    let width = ssd::face(400.0).map_or(words.chars().count() as f32 * 7.0, |font| {
-        let size = ab_glyph::PxScale::from(ssd::FONT_PX);
-        ssd::chars_width(&font, size, &words.chars().collect::<Vec<_>>())
-    });
+    let width = words::width(words)?;
     MEASURED.with(|m| m.borrow_mut().push((words, width)));
-    width
+    Some(width)
 }
 
 pub fn pill_on(screen: Size<i32, Logical>, shape: Shape) -> Rectangle<i32, Logical> {
@@ -180,11 +167,10 @@ pub fn on_button(place: Rectangle<i32, Logical>, at: Point<f64, Logical>) -> boo
 
 fn on_button_of(shown: Option<Stopped>, place: Rectangle<i32, Logical>, at: Point<f64, Logical>) -> bool {
     let Some(stopped) = shown else { return false };
-    let shape = shape(width_of(stopped.words()));
+    let Some(shape) = width_of(stopped.words()).map(shape) else { return false };
     let pill = pill_on(place.size, shape);
     let (cx, cy, r) = shape.button;
     let (x, y) = (at.x - place.loc.x as f64 - pill.loc.x as f64, at.y - place.loc.y as f64 - pill.loc.y as f64);
-
     let reach = r as f64 + 4.0;
     place.to_f64().contains(at) && (x - cx as f64).powi(2) + (y - cy as f64).powi(2) <= reach * reach
 }
@@ -194,13 +180,6 @@ pub(crate) fn bases() -> Vec<PathBuf> {
     let sys = std::env::var("XDG_DATA_DIRS").ok().filter(|d| !d.is_empty()).unwrap_or_else(|| "/usr/local/share:/usr/share".into());
     bases.extend(sys.split(':').filter(|s| !s.is_empty()).map(|s| Path::new(s).join("icons")));
     bases
-}
-
-pub(crate) fn chosen() -> Option<String> {
-    let ini = std::fs::read_to_string(crate::files::config_home().join("gtk-4.0").join("settings.ini")).ok()?;
-    ini.lines()
-        .find_map(|l| l.trim().strip_prefix("gtk-icon-theme-name").map(|v| v.trim_start().trim_start_matches('=').trim().to_string()))
-        .filter(|v| !v.is_empty())
 }
 
 pub(crate) fn icon_in(bases: &[PathBuf], sets: &[String], name: &str, px: u32) -> Option<tiny_skia::Pixmap> {
@@ -232,7 +211,8 @@ pub(crate) fn icon_in(bases: &[PathBuf], sets: &[String], name: &str, px: u32) -
 }
 
 pub(crate) fn sets() -> Vec<String> {
-    chosen().into_iter().chain(["Trindle-Circle".to_string(), "Trindle-Square".to_string()]).collect()
+    use crate::own_look::{chosen_icons, CIRCLES, SQUARES};
+    [chosen_icons(), CIRCLES, SQUARES].map(String::from).to_vec()
 }
 
 pub(crate) fn lay_icon(px: &mut [Paint], w: usize, icon: &tiny_skia::Pixmap, (x, y): (i32, i32), ink: [f32; 4]) {
@@ -251,11 +231,11 @@ pub(crate) fn lay_icon(px: &mut [Paint], w: usize, icon: &tiny_skia::Pixmap, (x,
     }
 }
 
-fn paint(stopped: Stopped, shape: Shape, scale: f64, on: bool) -> (Vec<u8>, i32, i32) {
+fn paint(stopped: Stopped, shape: Shape, scale: f64, on: bool) -> Option<(Vec<u8>, i32, i32)> {
     paint_with(stopped, shape, scale, on, &bases(), &sets())
 }
 
-fn paint_with(stopped: Stopped, shape: Shape, scale: f64, on: bool, bases: &[PathBuf], sets: &[String]) -> (Vec<u8>, i32, i32) {
+fn paint_with(stopped: Stopped, shape: Shape, scale: f64, on: bool, bases: &[PathBuf], sets: &[String]) -> Option<(Vec<u8>, i32, i32)> {
     let c = ssd::theme().0.active;
     let (w, h) = pixel_size((shape.w, shape.h).into(), scale);
     let s = scale as f32;
@@ -271,7 +251,6 @@ fn paint_with(stopped: Stopped, shape: Shape, scale: f64, on: bool, bases: &[Pat
             px[y * pw + x] = Paint::of(c.background, inner).over(Paint::of(c.border, outer));
         }
     }
-
     let (bx, by, br) = (shape.button.0 * s, shape.button.1 * s, shape.button.2 * s);
     let tint = if on { shape.look.tint_on } else { shape.look.tint };
     for y in 0..ph {
@@ -291,13 +270,9 @@ fn paint_with(stopped: Stopped, shape: Shape, scale: f64, on: bool, bases: &[Pat
     if let Some(sign) = icon_in(bases, sets, AGAIN, again) {
         lay_icon(&mut px, pw, &sign, ((bx - again as f32 / 2.0).round() as i32, (by - again as f32 / 2.0).round() as i32), c.text);
     }
-    if let Some(font) = ssd::face(400.0) {
-        let size = ab_glyph::PxScale::from(ssd::FONT_PX * s);
-        let text: Vec<char> = stopped.words().chars().collect();
-        let baseline = (h as f32 / 2.0 + 0.36 * size.y).round();
-        ssd::draw_chars(&mut px, pw, ph, &font, size, &text, c.text, shape.text as f32 * s, baseline);
-    }
-    (ssd::to_bytes(&px), w, h)
+    let words = words::line(&Ask::new(stopped.words(), false, s, c.text, f32::INFINITY))?;
+    words.lay(&mut px, pw, shape.text as f32 * s, ssd::stands_at(h as f32 / 2.0, s), 0.0..pw as f32);
+    Some((ssd::to_bytes(&px), w, h))
 }
 
 type Key = (Stopped, u64, bool, [[f32; 4]; 3], Metrics);
@@ -315,17 +290,17 @@ where
     let Some(mode) = output.current_mode() else { return Vec::new() };
     let screen = output.current_transform().transform_size(mode.size);
     let scale = output.current_scale().fractional_scale();
-    let shape = shape(width_of(stopped.words()));
+    let Some(shape) = width_of(stopped.words()).map(shape) else { return Vec::new() };
     let on = place.zip(crate::indicators::pointer()).is_some_and(|(p, at)| on_button(p, at));
     let c = ssd::theme().0.active;
     let key: Key = (stopped, scale.to_bits(), on, [c.background, c.border, c.text], shape.look);
-    let pill = PAINTED.with(|p| kept(p, key, |_| Overlay::new(&paint(stopped, shape, scale, on).0, (shape.w, shape.h).into(), scale)));
+    let pill = PAINTED.with(|p| kept(p, key, |_| Some(Overlay::new(&paint(stopped, shape, scale, on)?.0, (shape.w, shape.h).into(), scale))));
+    let Some(pill) = pill else { return Vec::new() };
     let (w, h) = (pixels(shape.w, scale) as f64, pixels(shape.h, scale) as f64);
     let at = (((screen.w as f64 - w) / 2.0).round().max(0.0), ((screen.h as f64 - h) / 2.0).round().max(0.0));
     let mut out: Vec<_> = pill.element(renderer, at).into_iter().collect();
-
-    if on {
-        let label = crate::indicators::label(vec![Stopped::try_again().to_string()], scale);
+    let label = if on { crate::indicators::label(vec![Stopped::try_again().to_string()], scale) } else { None };
+    if let Some(label) = label {
         let (cx, cy, r) = shape.button;
         let x = at.0 + (cx as f64 * scale) - pixels(label.logical.w, scale) as f64 / 2.0;
         let y = at.1 + ((cy + r + 8.0) as f64 * scale);
@@ -337,13 +312,14 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
+    use trindle_shared::ring_or_bar::with_bar;
 
     #[test]
     fn the_compositor_follows_the_language_and_falls_back_word_by_word() {
         use trindle_toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
         let french = "compose-stopped-ring = L'anneau s'est arrete.\ncompose-level-muted = Muet\n";
         with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
-            assert_eq!(Stopped::Ring.words(), "L'anneau s'est arrete.");
+            assert_eq!(with_bar(false, || Stopped::Ring.words()), "L'anneau s'est arrete.");
             assert_eq!(crate::level::shown(crate::level::Kind::Speakers, crate::levels::Sound { share: 0.5, muted: true }).words, Some("Muet"));
             assert_eq!(Stopped::Shot.words(), "Screenshot stopped and was closed.");
             assert_eq!(Stopped::try_again(), "Try again");
@@ -353,18 +329,18 @@ mod tests {
     #[test]
     fn the_button_is_round_and_inside_the_pill() {
         for words in [Stopped::Ring.words(), Stopped::Shot.words()] {
-            let s = shape(width_of(words));
+            let s = shape(width_of(words).unwrap());
             let (cx, cy, r) = s.button;
             assert!(cx - r >= (s.text as f32) && cx + r <= s.w as f32 && cy - r >= 0.0 && cy + r <= s.h as f32, "{s:?}");
             assert!(s.w > s.text + 40 && s.h == Metrics::default().height);
-
             assert_eq!(cy - r, s.h as f32 - (cy + r));
         }
     }
 
     #[test]
     fn the_words_are_as_given() {
-        assert_eq!(Stopped::Ring.words(), "The ring stopped. Press Super to start it again.");
+        assert_eq!(with_bar(false, || Stopped::Ring.words()), "The ring stopped. Press Super to start it again.");
+        assert_eq!(with_bar(true, || Stopped::Ring.words()), "The bar stopped. Press Super to start it again.");
         assert_eq!(Stopped::Shot.words(), "Screenshot stopped and was closed.");
         assert_eq!(Stopped::try_again(), "Try again");
         for s in [Stopped::Ring, Stopped::Shot] {
@@ -396,20 +372,18 @@ mod tests {
         std::fs::write(place.join("dialog-warning-symbolic.svg"), svg).unwrap();
         let got = icon_in(std::slice::from_ref(&dir), &["Test-Set".to_string()], ALERT, 22).expect("the icon is read");
         assert!(got.pixels().iter().any(|p| p.alpha() == 255) && got.pixels().iter().any(|p| p.alpha() == 0));
-
         assert!(icon_in(std::slice::from_ref(&dir), &["No-Set".to_string()], ALERT, 22).is_none());
         assert!(icon_in(std::slice::from_ref(&dir), &["Test-Set".to_string()], "no-such-icon", 22).is_none());
         std::os::unix::fs::symlink(place.join("dialog-warning-symbolic.svg"), place.join("linked-symbolic.svg")).unwrap();
         assert!(icon_in(std::slice::from_ref(&dir), &["Test-Set".to_string()], "linked-symbolic", 22).is_none());
         std::fs::remove_dir_all(&dir).unwrap();
-        let s = shape(width_of(Stopped::Ring.words()));
-        let (rest, w, h) = paint(Stopped::Ring, s, 1.0, false);
-        let (on, ..) = paint(Stopped::Ring, s, 1.0, true);
+        let s = shape(width_of(Stopped::Ring.words()).unwrap());
+        let (rest, w, h) = paint(Stopped::Ring, s, 1.0, false).unwrap();
+        let (on, ..) = paint(Stopped::Ring, s, 1.0, true).unwrap();
         assert_eq!((w, h), (s.w, s.h));
         assert_eq!(rest.len(), (w * h * 4) as usize);
         assert!(rest.chunks(4).any(|p| p[3] == 255) && rest.chunks(4).any(|p| p[3] == 0));
         assert_ne!(rest, on);
-
         let (cx, _, r) = s.button;
         let first_column = ((cx - r - 1.0).floor() as i32).max(0);
         for (i, (a, b)) in rest.chunks(4).zip(on.chunks(4)).enumerate() {
@@ -420,9 +394,43 @@ mod tests {
     }
 
     #[test]
+    fn a_pill_that_failed_once_has_its_words_all_the_same() {
+        let words = Stopped::Shot.words();
+        let painted = || paint(Stopped::Shot, shape(width_of(words)?), 1.0, false);
+        let failed = crate::words::once_failed(painted);
+        assert_eq!(width_of(words), words::width(words));
+        assert!(Some(failed) == painted());
+    }
+
+    #[test]
+    fn the_warning_icon_is_read_only_from_the_chosen_set_then_trindles_own() {
+        let dir = std::env::temp_dir().join(format!("trindle-stopped-sets-{}", std::process::id()));
+        let svg = |fill: &str| format!(r##"<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><rect width="16" height="16" fill="{fill}"/></svg>"##);
+        let put = |set: &str, fill: &str| {
+            let place = dir.join(set).join("symbolic/status");
+            std::fs::create_dir_all(&place).unwrap();
+            std::fs::write(place.join(format!("{ALERT}.svg")), svg(fill)).unwrap();
+        };
+        let red = |p: &tiny_skia::Pixmap| p.pixel(11, 11).is_some_and(|c| c.red() > 200 && c.blue() < 50);
+        let blue = |p: &tiny_skia::Pixmap| p.pixel(11, 11).is_some_and(|c| c.blue() > 200 && c.red() < 50);
+        let order: Vec<String> = ["Chosen-Set", "Trindle-Circle"].map(String::from).to_vec();
+        let base = std::slice::from_ref(&dir);
+        put("Trindle-Circle", "#0000ff");
+        assert!(blue(&icon_in(base, &order, ALERT, 22).expect("Trindle's own is the fall back")));
+        put("Chosen-Set", "#ff0000");
+        assert!(red(&icon_in(base, &order, ALERT, 22).expect("the chosen set")), "Trindle's own was read before the chosen set");
+        put("Other-Set", "#00ff00");
+        assert!(icon_in(base, &["No-Set".to_string()], ALERT, 22).is_none(), "an icon was read from a set nobody chose");
+        let own = sets();
+        assert_eq!(own[own.len() - 2..], ["Trindle-Circle".to_string(), "Trindle-Square".to_string()]);
+        assert!(own.len() <= 3, "{own:?}");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn only_the_round_button_takes_a_press() {
         let place = Rectangle::new((1920, 0).into(), (1920, 1080).into());
-        let s = shape(width_of(Stopped::Ring.words()));
+        let s = shape(width_of(Stopped::Ring.words()).unwrap());
         let pill = pill_on(place.size, s);
         let on = |shown: Option<Stopped>, x: f64, y: f64| on_button_of(shown, place, (x, y).into());
         let (cx, cy, _) = s.button;
@@ -432,7 +440,6 @@ mod tests {
         assert!(on(ring, mx, my));
         assert!(!on(ring, mx - 80.0, my), "the words took the press");
         assert!(!on(ring, mx, my + 60.0));
-
         assert!(!on(ring, pill.loc.x as f64 + cx as f64, pill.loc.y as f64 + cy as f64));
     }
 
@@ -460,11 +467,10 @@ mod tests {
         for scale in crate::indicators::every_scale() {
             for text in [95.0, 105.0, 120.5, 151.0, 200.0] {
                 let shape = shape_with(text, Metrics::default());
-                let (bytes, w, h) = paint_with(Stopped::Ring, shape, scale, false, &[], &[]);
+                let (bytes, w, h) = paint_with(Stopped::Ring, shape, scale, false, &[], &[]).unwrap();
                 assert_eq!((w, h), pixel_size((shape.w, shape.h).into(), scale), "x{scale} t{text}");
                 assert_eq!(bytes.len(), (w * h * 4) as usize, "x{scale} t{text}");
             }
         }
     }
 }
-

@@ -1,4 +1,4 @@
-//! Reexports of crates, that are part of the public api, for convenience
+//! Reexports of crates, that are part of the public api, for convenience.
 
 #[cfg(feature = "backend_vulkan")]
 pub use ash;

@@ -1,4 +1,4 @@
-//! Installing and removing a Flathub app: the commands run, and what is said while they do.
+//! Installing and removing a Flathub app.
 
 use crate::store::catalogue::{App, REMOTE};
 use crate::store::reason::last_line;
@@ -71,7 +71,7 @@ pub(crate) fn install(s: &mut Store, a: &App) {
             return;
         }
         let e = s.trouble.remove(&app.id).unwrap_or_default();
-        finished(s, &app, ok, &e, t!("store-done-installed-note"));
+        finished(s, &app, ok, &e, "");
     });
     if let Some(p) = run::stream_stoppable(&progress::english(&run::line_by_line(&crate::common::gentle::argv(&["flatpak", "install", "--user", "-y", REMOTE, &id]))), on_line, done) {
         s.jobs.insert(id, p);
@@ -109,10 +109,27 @@ fn finished(s: &mut Store, a: &App, ok: bool, err: &str, success: &'static str) 
     if ok {
         run::capture(&["trindle-icons", "--quiet"], None, |_, _, _| {});
     }
-    let said = if ok { (success.to_string(), Tone::Plain) } else { (last_line(err, t!("store-flatpak-refused")), Tone::Problem) };
-    s.words.said.insert(a.id.clone(), said);
+    if ok && success.is_empty() {
+        s.words.said.remove(&a.id);
+    } else {
+        let said = if ok { (success.to_string(), Tone::Plain) } else { (last_line(err, t!("store-flatpak-refused")), Tone::Problem) };
+        s.words.said.insert(a.id.clone(), said);
+    }
     if removed {
         update_page::hold::removed(s, &a.id);
     }
     s.refresh_installed(|_| {});
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn no_install_leaves_out_an_apps_related_add_ons() {
+        for (name, code) in [("install.rs", include_str!("install.rs")), ("flat.rs", include_str!("../flat.rs")),
+                             ("dropped.rs", include_str!("../dropped.rs")), ("tools.rs", include_str!("../../mcp/tools.rs"))] {
+            let code = code.split_once("#[cfg(test)]").map_or(code, |c| c.0);
+            assert!(!code.contains("no-related") && !code.contains("no-deps"), "{name} must keep related add-ons");
+        }
+        assert!(!crate::store::flat::install_argv("flathub", &["app/com.valvesoftware.Steam".into()]).iter().any(|a| a.contains("related")));
+    }
 }

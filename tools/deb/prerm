@@ -8,10 +8,35 @@ case "$1" in
     *) exit 0 ;;
 esac
 
-# Debian's DKMS kernel hook back in its own place.
+# Run from inside the boot transaction (the early install of Trindle's own update, `trindle-auto-update-end.service`):
+# a start, restart or stop that waits for its job would wait for that transaction, which waits for this install.
+# So there they are queued and left (--no-block). The unit sets the flag; "starting" is systemd's own word for a boot.
+if [ -n "$TRINDLE_BOOT_INSTALL" ] || [ "$(systemctl is-system-running 2>/dev/null)" = starting ]; then
+    systemctl() {
+        case "$1" in
+            start|restart|try-restart|reload|try-reload|reload-or-restart|stop) verb=$1; shift; command systemctl --no-block "$verb" "$@" ;;
+            *) command systemctl "$@" ;;
+        esac
+    }
+fi
+
+# Debian's systemd-binfmt.service back in its place (the link would dangle once the file is gone), and the e2scrub, snapper boot and fwupd refresh timers unmasked.
+own=/usr/lib/trindle/systemd/systemd-binfmt.service
+link=/etc/systemd/system/systemd-binfmt.service
+[ "$(readlink "$link" 2>/dev/null)" = "$own" ] && rm -f "$link"
 if [ "$1" = remove ]; then
-    rm -f /etc/kernel/postinst.d/dkms
-    dpkg-divert --package trindle --quiet --remove --rename /etc/kernel/postinst.d/dkms || true
+    for unit in e2scrub_all.timer e2scrub_reap.service snapper-boot.timer fwupd-refresh.timer; do
+        [ "$(readlink "/etc/systemd/system/$unit" 2>/dev/null)" = /dev/null ] && rm -f "/etc/systemd/system/$unit"
+    done
+fi
+[ -d /run/systemd/system ] && { systemctl daemon-reload >/dev/null 2>&1 || true; }
+
+# Debian's DKMS hooks back in their own places.
+if [ "$1" = remove ]; then
+    for hook in /etc/kernel/postinst.d/dkms /etc/kernel/header_postinst.d/dkms; do
+        rm -f "$hook"
+        dpkg-divert --package trindle --quiet --remove --rename "$hook" || true
+    done
 fi
 
 # The system files' lock switched off, so nothing is left locked with no
@@ -37,7 +62,7 @@ if [ -d /run/systemd/system ]; then
     systemctl stop trindle-usb-retry.service >/dev/null 2>&1 || true
 fi
 
-command -v pam-auth-update >/dev/null 2>&1 && pam-auth-update --package --remove trindle-keyring >/dev/null 2>&1 || true
+command -v pam-auth-update >/dev/null 2>&1 && pam-auth-update --package --remove trindle-keyring trindle-home-cache >/dev/null 2>&1 || true
 
 if [ -x /usr/lib/trindle/bin/trindle ]; then
     for name in $(/usr/lib/trindle/bin/trindle --names 2>/dev/null); do

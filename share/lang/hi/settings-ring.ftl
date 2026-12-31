@@ -1,16 +1,10 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
-# Name of the Settings page about the ring, in the list and as its heading.
+# Name of the Settings page about the ring, in the list and as its heading, while the desktop has the ring.
 settings-ring-title = रिंग
 
 # Words a person might type into the Settings search to find the ring page; separate them with spaces.
-settings-ring-keywords = पसंदीदा लॉन्चर किनारा क्लिक कोना आवाज़ बोलना विंडो खुली क्लिपबोर्ड कॉपी पेस्ट इतिहास भूलना सूचनाएँ favourites favorites launcher edge click hot corner voice speech windows open windows clipboard copy paste history forget notifications
-
-# Introduction under the heading of the ring page, and the words behind the page i.
-settings-ring-help = आपके पसंदीदा रिंग के बीच के चारों ओर रहते हैं। आप उन्हें रिंग में ही चुनते हैं। जोड़ने या हटाने के लिए रिंग में किसी भी ऐप पर राइट-क्लिक करें, और क्रम बदलने के लिए किसी पसंदीदा को दूसरी जगह खींचें।
-
-# Sentence at the top of the ring page saying how the ring opens.
-settings-ring-headline = रिंग स्क्रीन के किनारे पर खुलती है, और आपकी खुली विंडो उसमें दिखती हैं।
+settings-ring-keywords = रिंग बार निचला टास्कबार पैनल मेनू पसंदीदा लॉन्चर किनारा क्लिक कोना आवाज़ बोलना विंडो खुली क्लिपबोर्ड कॉपी पेस्ट इतिहास भूलना सूचनाएँ ring bar bottom taskbar panel menu favourites favorites launcher edge click hot corner voice speech windows open windows clipboard copy paste history forget notifications डेस्कटॉप वर्कस्पेस वर्चुअल
 
 # Line saying how many favourites the ring has; { $n } is the number.
 settings-ring-favourites =
@@ -22,32 +16,20 @@ settings-ring-favourites =
 # Title of the card about opening the ring.
 settings-ring-opening = रिंग खोलना
 
-# Words behind the i of the card about opening the ring.
-settings-ring-opening-about = पॉइंटर को स्क्रीन के किनारे पर ले जाकर डबल-क्लिक करें, या Super कुंजी दबाएँ, रिंग खुल जाएगी। आपके पसंदीदा रिंग के बीच के चारों ओर रहते हैं, और आपकी खुली विंडो उनके चारों ओर एक घेरे में। किसी विंडो को आगे लाने के लिए उस पर क्लिक करें, या उसके बटन देखने के लिए राइट-क्लिक करें। जोड़ने या हटाने के लिए रिंग में किसी भी ऐप पर राइट-क्लिक करें।
-
 # Heading of the switch line, and the spoken name of the switch, for showing notifications as they arrive.
 settings-ring-notify-show = आते ही दिखाएँ
 
 # Heading of the list line, and the name of the list, for how long a notification stays.
-settings-ring-notify-long = कितनी देर रहें
-
-# Small words under the list for how long notifications stay.
-settings-ring-notify-long-about = ज़रूरी सूचनाएँ बंद किए जाने तक रुकी रहती हैं।
+settings-ring-notify-long = दिखने का समय
 
 # Heading of the list line, and the name of the list, for which corner notifications appear in.
-settings-ring-notify-where = कहाँ दिखें
-
-# Small words under the list for where notifications appear.
-settings-ring-notify-where-about = वे इसी कोने से शुरू होकर ढेर में लगती हैं।
+settings-ring-notify-where = स्थान
 
 # Title of the card about notifications.
 settings-ring-notify-title = सूचनाएँ
 
-# Words behind the i of the card about notifications.
-settings-ring-notify-about = जब किसी प्रोग्राम को आपको कुछ बताना होता है, तो एक सूचना कुछ सेकंड के लिए दिखती है और फिर चली जाती है। इसे बंद करने पर कुछ नहीं दिखता, लेकिन हर सूचना फिर भी रिंग के सूचना वाले गोले में जमा रहती है। यहाँ जो भी चुनें, ज़रूरी सूचना आपके बंद करने तक रुकी रहती है, ताकि कोई चेतावनी आपसे छूटे नहीं।
-
 # Heading of the list line, and the name of the list, for when copied lines are forgotten.
-settings-ring-clip-forget = कॉपी किया हुआ कब भूलें
+settings-ring-clip-forget = कॉपी किया हटाएँ
 
 # Heading of the line saying how many lines the clipboard holds now.
 settings-ring-clip-now = अभी कॉपी की हुई
@@ -55,42 +37,34 @@ settings-ring-clip-now = अभी कॉपी की हुई
 # Small words under that line; { $n } is how many lines are kept and { $pinned } how many of them are pinned.
 settings-ring-clip-count =
     { $n ->
-        [one] { $n } पंक्ति, { $pinned } पिन की हुई।
-       *[other] { $n } पंक्तियाँ, { $pinned } पिन की हुई।
+        [one] { $n } पंक्ति, { $pinned } पिन की हुई
+       *[other] { $n } पंक्तियाँ, { $pinned } पिन की हुई
     }
 
+# Title of the card about desktops.
+settings-ring-desktops-title = डेस्कटॉप
+# Heading of the line, and the name of the list, for how many desktops there are.
+settings-ring-desktops-count = डेस्कटॉप की संख्या
 # Title of the card about the clipboard.
 settings-ring-clip-title = क्लिपबोर्ड
 
-# Words behind the i of the card about the clipboard.
-settings-ring-clip-about = रिंग का क्लिपबोर्ड वाला गोला वह रखता है जो आप कॉपी करते हैं, ताकि आप पहले का कुछ पेस्ट कर सकें। यहाँ जो भी चुनें, पिन की हुई पंक्तियाँ हमेशा रखी जाती हैं।
-
 # Small words under the voice line while voice is being added.
-settings-ring-voice-adding = आवाज़ जोड़ी जा रही है। आप अपना काम जारी रख सकते हैं।
+settings-ring-voice-adding = आवाज़ जोड़ी जा रही है
 
 # Small words under the voice line while its build tools are being removed.
-settings-ring-voice-removing-tools = बिल्ड टूल हटाए जा रहे हैं।
+settings-ring-voice-removing-tools = बिल्ड टूल हटाए जा रहे हैं
 
 # Small words under the voice line while voice is being removed.
-settings-ring-voice-removing = आवाज़ हटाई जा रही है।
+settings-ring-voice-removing = आवाज़ हटाई जा रही है
 
 # Heading of the voice line, and the spoken name of its switch.
 settings-ring-voice-control = आवाज़ से नियंत्रण
 
-# Said, in green, under the voice switch after voice is turned on.
-settings-ring-voice-onoff-on = चालू
-
-# Said, in green, under the voice switch after voice is turned off.
-settings-ring-voice-onoff-off = बंद
-
 # Heading of the line, and the name of its button, that removes voice.
 settings-ring-voice-remove = आवाज़ हटाएँ
 
-# Small words under the line that removes voice.
-settings-ring-voice-remove-about = लगभग 150 MB खाली होते हैं।
-
 # Words on the line offering to remove the build tools that stayed after voice was added.
-settings-ring-voice-tools-left = तैयार है। बिल्ड टूल रखे गए हैं।
+settings-ring-voice-tools-left = तैयार है। बिल्ड टूल अब भी इंस्टॉल हैं।
 
 # Name of the button that removes the build tools voice left behind.
 settings-ring-voice-tools-remove = बिल्ड टूल हटाएँ
@@ -98,14 +72,8 @@ settings-ring-voice-tools-remove = बिल्ड टूल हटाएँ
 # Name of the button that adds voice control to the computer.
 settings-ring-voice-add = आवाज़ से नियंत्रण जोड़ें
 
-# Small words under the voice line before voice is added.
-settings-ring-voice-optional = वैकल्पिक। लगभग 150 MB चाहिए।
-
 # Title of the card about voice.
 settings-ring-voice-title = आवाज़
-
-# Words behind the i of the voice card; the quoted words are examples of what to say.
-settings-ring-voice-card-about = क्लिक करने के बजाय किसी ऐप का नाम, “तेज़” या “वाई-फ़ाई सेटिंग्स” बोलें। रिंग के बीच में टैप करें, फिर बोलें। आपके बोलना बंद करते ही Trindle सुनना बंद कर देता है। आपकी बोली इसी कंप्यूटर पर रहती है, और कहीं कुछ नहीं भेजा जाता। आवाज़ जोड़ने में लगभग 150 MB और कुछ मिनट लगते हैं, और तब तक आप अपना काम करते रह सकते हैं। इसे हटाने पर बोली समझने वाला इंजन और उसका मॉडल मिट जाते हैं।
 
 # Words beside the round progress dial while voice is being added.
 settings-ring-voice-working-add = आवाज़ जोड़ी जा रही है
@@ -132,10 +100,7 @@ settings-ring-forget-fortnight = दो हफ़्ते बाद
 settings-ring-forget-never = कभी नहीं
 
 # Heading of the switch line, and the spoken name of the switch, for showing a window's title under its picture when pointing at it in the ring.
-settings-ring-names = पॉइंटर ले जाने पर विंडो के शीर्षक दिखाएँ
-
-# Small words under that switch.
-settings-ring-names-about = बंद होने पर भी स्क्रीन रीडर शीर्षक पढ़ते हैं।
+settings-ring-names = पॉइंटर रखने पर शीर्षक
 
 # Red words when voice could not be added.
 settings-ring-voice-not-added = Trindle आवाज़ नहीं जोड़ सका।
@@ -145,3 +110,27 @@ settings-ring-voice-not-removed = Trindle आवाज़ हटा नहीं
 
 # Red words when the build tools left after adding voice could not be removed.
 settings-ring-voice-tools-not-removed = Trindle बिल्ड टूल हटा नहीं सका।
+
+# Heading of the card that chooses between the ring and the bar.
+settings-ring-where-title = रिंग या बार
+
+# Name of the choice between the ring and the bar.
+settings-ring-where = इस रूप में खुले
+
+# A choice in the list of Opens as: the round ring.
+settings-ring-where-ring = रिंग
+
+# A choice in the list of Opens as: the bar.
+settings-ring-where-bar = बार
+
+# Heading of the switch line, and the spoken name of the switch, for showing window titles beside the icons on the bar.
+settings-ring-bar-names = बार पर शीर्षक
+
+# Heading of the line, and the spoken name of its list, that chooses which screens have the bar; shown only with more than one screen.
+settings-ring-bar-screens = बार वाली स्क्रीन
+
+# A choice in the list of Show the bar on: a bar along the foot of every screen.
+settings-ring-bar-screens-every = हर स्क्रीन
+
+# A choice in the list of Show the bar on: one bar, on the main screen (Settings, Display). The other choices are the other screens by name.
+settings-ring-bar-screens-main = सिर्फ़ मुख्य स्क्रीन

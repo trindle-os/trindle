@@ -2,20 +2,19 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = الإبلاغ عن مشكلة
+report-title-note = الإبلاغ عن مشكلة أو إرسال ملاحظات
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = حدث خطأ. هل تريد إرسال تقرير؟
+report-title-crash = تقرير عطل
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = يرسل هذا كلماتك وتفاصيل حاسوبك وأخطاء هذا التشغيل وسجل Trindle. تُحذف الأسماء والعناوين (البريد الإلكتروني والشبكة وWi-Fi) مما يجمعه Trindle. وقد تبقى أسماء الملفات وعناوين الويب في أسطر السجل. لا يرسل ملفاتك ولا كلمات مرورك.
+report-summary = يرسل الكلمات المكتوبة وتفاصيل الحاسوب وأخطاء التشغيل الحالي وسجل Trindle. تُحذف الأسماء والعناوين (البريد الإلكتروني والشبكة وWi-Fi) مما يجمعه Trindle. وقد تبقى أسماء الملفات وعناوين الويب في أسطر السجل. لا تُرسل الملفات ولا كلمات المرور.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = ماذا حدث؟
+report-what-doing = التفاصيل
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = أي تطبيق؟
+report-app-box = التطبيق
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = لست متأكدًا
@@ -54,28 +53,28 @@ report-save = حفظ
 report-not-taken = لا يمكن إرسال التقارير بعد.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = جارٍ التحقق.
+report-checking = جارٍ التحقق…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = تقارير كثيرة في وقت واحد.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = بانتظار الاتصال.
+report-waiting = بانتظار الاتصال
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = بانتظار الاتصال. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = أُرسل. شكرًا لك.
+report-sent = أُرسل
 
 # Under the typing box while the report is being posted.
-report-sending = جارٍ الإرسال.
+report-sending = جارٍ الإرسال…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = حُفظ باسم Downloads/{ $name }.
+report-saved-as = حُفظ باسم Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = أدخل اسم مستخدم Buildmorphic وليس عنوان بريد إلكتروني. لا تستخدم @.
+report-no-at = أدخل اسم مستخدم Buildmorphic، لا عنوان بريد إلكتروني (بدون @).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = يجب أن يكون طول اسم المستخدم من 2 إلى 31 حرفًا، ويمكن أن يضم أحرفًا صغيرة وأرقامًا وشرطات.
@@ -117,33 +116,33 @@ report-answered = أرسل الخادم الرمز { $code }.
 report-say-more = اكتب بضع كلمات أخرى عمّا حدث.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = جارٍ قراءة السجل.
+report-reading-log = جارٍ قراءة السجل…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = لا يوجد سجل يُرسل مع التقرير، لذا لا يمكن إرساله. احفظه بدلاً من ذلك.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = صورة اختيارية. لا يراها إلا صاحب المشروع.
+report-picture-line = أضف صورة إن شئت. لا يراها إلا صاحب المشروع.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = اختر صورة PNG
+report-picture-choose = اختيار صورة PNG
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = التقط لقطة شاشة
 
 # Tooltip of the round button that takes the picture off the report.
-report-picture-remove = أزل الصورة
+report-picture-remove = إزالة الصورة
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = صورتك، { $width } في { $height }
+report-picture-name = صورة، { $width } في { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = اختر صورة PNG
+report-picture-choose-title = اختيار صورة PNG
 
 report-picture-filter = صور PNG
 
 # Under the picture while it is being read.
-report-picture-reading = جارٍ القراءة.
+report-picture-reading = جارٍ قراءة الصورة…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = تعذّر التقاط لقطة الشاشة.
@@ -159,12 +158,9 @@ report-picture-too-large = الصورة كبيرة جدًا. يمكن أن يص�
 
 report-picture-damaged = الصورة تالفة.
 
-report-picture-unreadable = تعذّرت قراءتها.
+report-picture-unreadable = تعذّر على Trindle قراءة الصورة.
 
-report-sent-as-bug = أُرسل. رقم تقرير الخلل الخاص بك هو { $number }. شكرًا لك.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle في مرحلة تجريبية. التقارير مجهولة الهوية: تُحذف الأسماء وعناوين البريد الإلكتروني والمجلدات الرئيسية. اسم المستخدم اختياري.
+report-sent-as-bug = أُرسل بصفته تقرير الخلل { $number }
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = اسم مستخدم Buildmorphic (اختياري)

@@ -54,7 +54,7 @@ ring-act-snooze = Ertele
 
 # SAFETY: needs a human review before it ships
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = Tümünü temizle
+ring-act-clear-all = Tümünü kaldır
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = Kopyalandı
@@ -63,7 +63,7 @@ ring-act-copied = Kopyalandı
 ring-act-copy = İletiyi kopyala
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = Asistanınıza vermek için tıklayın.
+ring-crash-click = Ayrıntıları bir asistan için kopyalamak üzere tıklayın.
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -111,10 +111,7 @@ ring-lid-nothing = Hiçbir şey
 ring-lid-shut-down = Kapat
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = Kapağı kapattığınızda ne olacağını Ayarlar'da, Güç bölümünden seçebilirsiniz.
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = Büyütmek için herhangi bir yere basılı tutun
+ring-lid-reason = Kapak kapandığında ne olacağını Ayarlar'da, Güç bölümünden seçin.
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = Büyüteç
@@ -122,16 +119,14 @@ ring-magnify-name = Büyüteç
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = Büyütmeyi durdur
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = Mikrofonu tüm programlar için kapat
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = Sessize al
 
-# SAFETY: needs a human review before it ships
-# Tip of the switch in the ring that turns the microphone back on.
-ring-mic-on-tip = Mikrofonu yeniden aç
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = Sesi aç
 
-# SAFETY: needs a human review before it ships
 # Line in the ring when something other than the person pressed the microphone switch on.
-ring-mic-own-press = Mikrofonu yalnızca siz yeniden açabilirsiniz.
+ring-mic-own-press = Mikrofonu bilgisayarın kendi faresi ya da klavyesiyle yeniden açın.
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle mikrofon anahtarını değiştiremedi: { $why }
@@ -146,7 +141,7 @@ ring-goes-other-program = Başka bir program gönderdi
 ring-goes-not-started = Başlatılamadı
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = Asistanınız için kopyalandı
+ring-notes-copied = Bir asistan için kopyalandı
 
 # Screen reader name of a notification circle.
 ring-notes-name = Bildirim
@@ -158,10 +153,10 @@ ring-notes-moving = Bildirim taşınıyor. Bırakmak için fareyi bırakın, ger
 ring-notes-moved = Taşındı
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = Geri konuldu
+ring-notes-put-back = Taşıma iptal edildi
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = Taşımak için önce sabitleyin
+ring-notes-pin-to-move = Taşımak için sabitleyin
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -171,7 +166,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = Siz kapatana kadar
+ring-notify-until-closed = Kapatılana kadar
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = Dün { $clock }
@@ -188,28 +183,24 @@ ring-notify-top-left = Sol üst
 # Choice in Settings, Ring, for where notification circles stack from.
 ring-notify-top-right = Sağ üst
 
-# SAFETY: needs a human review before it ships
 # Title of the notice when a plugin that asks for permissions has been given none.
-ring-plugin-needs = { $name } izninize ihtiyaç duyor
+ring-plugin-needs = { $name } izin gerektiriyor
 
-# SAFETY: needs a human review before it ships
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
 ring-plugin-cannot-work =
     { $asks ->
-        [one] Henüz çalışamaz. İstediği tek izni vermediniz.
-       *[other] Henüz çalışamaz. İstediği { $asks } izinden hiçbirini vermediniz.
+        [one] Henüz çalışamaz. Tek izni verilmedi.
+       *[other] Henüz çalışamaz. { $asks } iznin hiçbiri verilmedi.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = Kopyalandı. { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = Ağa ulaştı
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = Dosyalarınızı açık tutuyor
+ring-outside-files = Dosyaları açık tutuyor
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -221,3 +212,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = Görüntünün boyutu yanlıştı.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = Yeniden başlatma gerekli
+
+# Line under that heading.
+ring-restart-line = Güncellemeler otomatik olarak yüklendi. Yeniden başlatma bunları tamamlar.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = Kritik güncelleme
+
+# Line under the critical heading.
+ring-restart-critical-line = Güncellemeler otomatik olarak yüklendi. En kısa sürede yeniden başlatın.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = Tamam
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = Bir sonraki açılışta disk parolası sorulacak.
+ring-clicker-on = Tıklama yardımcısı açık
+ring-act-switch-off = Kapat
+ring-act-keep = Koru

@@ -13,12 +13,10 @@ settings-tailscale-not-seen = এখনও দেখা যায়নি
 settings-tailscale-last-online = শেষবার অনলাইনে ছিল { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = আপনার পাসওয়ার্ডের জন্য অপেক্ষা করা হচ্ছে…
+settings-tailscale-waiting = পাসওয়ার্ডের জন্য অপেক্ষা করা হচ্ছে…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = Tailscale ইনস্টলের আগে আপনার পাসওয়ার্ডের জন্য অপেক্ষা করা হচ্ছে…
+settings-tailscale-waiting-install = Tailscale ইনস্টলের আগে পাসওয়ার্ডের জন্য অপেক্ষা করা হচ্ছে…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale চালু
@@ -27,13 +25,13 @@ settings-tailscale-done-on = Tailscale চালু
 settings-tailscale-done-off = Tailscale বন্ধ
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = আপনার ব্রাউজারে লগইন পাতা খোলা হচ্ছে…
+settings-tailscale-opening = লগইন পাতা খোলা হচ্ছে…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = Tailscale চালু করা যায়নি।
+settings-tailscale-not-started = Tailscale চালু করা যায়নি। আবার চেষ্টা করুন।
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = Tailscale লগ আউট করতে পারেনি।
+settings-tailscale-sign-out-failed = Tailscale লগ আউট করতে পারেনি। আবার চেষ্টা করুন।
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = Tailscale-কে জিজ্ঞাসা করা হচ্ছে…
@@ -54,7 +52,7 @@ settings-tailscale-top-connected = { $network }-এ { $name } হিসেবে
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale চালু আছে। আপনার ব্যক্তিগত নেটওয়ার্কে যোগ দিতে নিচে লগ ইন করুন।
+settings-tailscale-top-sign-in = Tailscale চালু আছে। ব্যক্তিগত নেটওয়ার্কে যোগ দিতে নিচে লগ ইন করুন।
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Tailscale: { $state }।
@@ -65,45 +63,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = ট্যাইলস্কেল ভিপিএন ব্যক্তিগত নেটওয়ার্ক ডিভাইস দূরবর্তী tailscale vpn private network devices remote tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale আপনার নিজের কম্পিউটার ও ফোনগুলোকে, তারা যেখানেই থাকুক, একটি ব্যক্তিগত নেটওয়ার্কে জুড়ে দেয়। চালু না করা পর্যন্ত কিছুই ইনস্টল হয় না, আর বন্ধ থাকলে কোনো মেমরি নেয় না।
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = Tailscale ব্যবহার করুন
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-plain = আপনি প্রথমবার চালু করলে Trindle Tailscale-এর নিজস্ব সফটওয়্যার উৎস থেকে Tailscale ইনস্টল করে, তারপর চালু করে। Tailscale-এর ব্যাকগ্রাউন্ড সেবা চলার সময় মেমরি নেয়, তাই এটি চালু থাকলেই শুধু চলে। এটি বন্ধ থাকলে Tailscale থামানো থাকে এবং কম্পিউটারের সাথে চালু হয় না। ফায়ারওয়াল আপনার নিজের Tailscale ডিভাইসগুলোকে ঢুকতে দেয়, আর বাকি সব আগের মতোই বাইরে রাখে।
+settings-tailscale-about-plain = প্রথমবার চালু করলে Trindle Tailscale-এর নিজস্ব সফটওয়্যার উৎস থেকে Tailscale ইনস্টল করে, তারপর চালু করে। Tailscale-এর ব্যাকগ্রাউন্ড সেবা মেমরি নেয়, তাই সুইচ চালু থাকলেই শুধু চলে। বন্ধ থাকলে Tailscale থামানো থাকে এবং কম্পিউটারের সাথে চালু হয় না। ফায়ারওয়াল মালিকের নিজের Tailscale ডিভাইসগুলোকে ঢুকতে দেয়, আর বাকি সব আগের মতোই বাইরে রাখে।
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } লগ ইন করলে ব্রাউজারে Tailscale-এর লগইন পাতা খোলে। আপনার প্রতিটি ডিভাইসে একই অ্যাকাউন্ট ব্যবহার করুন।
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } লগ ইন করলে ব্রাউজারে Tailscale-এর লগইন পাতা খোলে। প্রতিটি ডিভাইসে একই অ্যাকাউন্ট ব্যবহার করুন।
 
 # Help text (i button) of the Tailscale card when connected.
-settings-tailscale-about-connected = { settings-tailscale-about-plain } লগ আউট করলে আবার লগ ইন না করা পর্যন্ত এই কম্পিউটার আপনার ব্যক্তিগত নেটওয়ার্কের বাইরে থাকে।
+settings-tailscale-about-connected = { settings-tailscale-about-plain } লগ আউট করলে আবার লগ ইন না করা পর্যন্ত কম্পিউটার ব্যক্তিগত নেটওয়ার্কের বাইরে থাকে।
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = এখনও অন্য কোনো ডিভাইস নেই
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = আপনার ডিভাইস দেখতে Tailscale চালু করুন।
+settings-tailscale-waits-off = ডিভাইস দেখতে Tailscale চালু করুন।
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = আপনার ডিভাইস খোঁজা হচ্ছে…
+settings-tailscale-waits-looking = ডিভাইস খোঁজা হচ্ছে…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = আপনার ডিভাইস দেখতে লগ ইন করুন।
+settings-tailscale-waits-sign-in = ডিভাইস দেখতে লগ ইন করুন।
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = আপনার ডিভাইস দেখতে যুক্ত হোন।
+settings-tailscale-waits-connect = ডিভাইস দেখতে যুক্ত হোন।
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = এখনও কোনো ঠিকানা নেই।
+settings-tailscale-no-address = এখনও কোনো ঠিকানা নেই
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = আপনার ব্যক্তিগত নেটওয়ার্কে { $address }।
+settings-tailscale-address = ব্যক্তিগত নেটওয়ার্কে { $address }
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = এই কম্পিউটার
+settings-tailscale-this-computer = নিজের কম্পিউটার
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = লগ ইন
@@ -112,12 +106,7 @@ settings-tailscale-sign-in = লগ ইন
 settings-tailscale-connect = যুক্ত হোন
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = আপনার ডিভাইস ঢুকতে পারে
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = ফায়ারওয়াল বাকি সবকিছু এখনও আটকে রাখে।
+settings-tailscale-firewall = নিজের ডিভাইসকে অনুমতি
 
 # Heading of the line that signs out, and tip of its button.
 settings-tailscale-sign-out = লগ আউট
@@ -126,7 +115,4 @@ settings-tailscale-sign-out = লগ আউট
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = আপনার ডিভাইস
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = আপনার ব্যক্তিগত নেটওয়ার্কে লগ ইন করা প্রতিটি ডিভাইস, ওই নেটওয়ার্কে তার ঠিকানা, সে কী চালায় এবং শেষ কখন অনলাইনে ছিল সহ। একটি ডিভাইস যোগ করতে আপনার ফোনে বা অন্য কম্পিউটারে Tailscale ইনস্টল করে একই অ্যাকাউন্টে লগ ইন করুন।
+settings-tailscale-devices = ডিভাইস

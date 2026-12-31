@@ -1,4 +1,4 @@
-//! The screen reader: the one place Trindle asks about its own reader.
+//! The screen reader.
 
 use crate::toolkit::t;
 use super::files::{set_setting, setting};
@@ -13,16 +13,30 @@ pub fn on() -> bool {
     setting(KEY) == "on"
 }
 
+pub fn exe() -> Option<std::path::PathBuf> {
+    exe_in(std::path::Path::new(EXE), &super::files::data_home().join("trindle/plugins"))
+}
+
+fn exe_in(system: &std::path::Path, folders: &std::path::Path) -> Option<std::path::PathBuf> {
+    if system.is_file() {
+        return Some(system.to_path_buf());
+    }
+    let mine = folders.join(super::own_hands::SCREEN_READER).join("bin/trindle-screen-reader");
+    (super::own_hands::is_screen_reader_in(folders, super::own_hands::SCREEN_READER) && mine.is_file()).then_some(mine)
+}
+
 pub fn installed() -> bool {
-    std::path::Path::new(EXE).is_file()
+    exe().is_some()
 }
 
 pub fn running() -> bool {
-    std::process::Command::new(EXE).arg("status").stdout(std::process::Stdio::null()).status().is_ok_and(|s| s.success())
+    exe().is_some_and(|exe| std::process::Command::new(exe).arg("status").stdout(std::process::Stdio::null()).status().is_ok_and(|s| s.success()))
 }
 
 pub fn start() {
-    super::run::spawn(&[EXE, "start"]);
+    if let Some(exe) = exe() {
+        super::run::spawn(&[&exe.to_string_lossy(), "start"]);
+    }
 }
 
 pub fn start_for_login() {
@@ -36,7 +50,9 @@ fn login_command() -> [&'static str; 5] {
 }
 
 pub fn stop() {
-    super::run::spawn(&[EXE, "stop"]);
+    if let Some(exe) = exe() {
+        super::run::spawn(&[&exe.to_string_lossy(), "stop"]);
+    }
 }
 
 pub fn set(on: bool, own: bool) -> std::io::Result<()> {
@@ -73,7 +89,6 @@ fn turn(on: bool, mark: impl Fn(bool) -> std::io::Result<()>, save: impl Fn(bool
         return marked.and(saved);
     }
     run(true);
-
     super::run::spawn(&["trindle-ring", "--restyle"]);
     Ok(())
 }
@@ -98,7 +113,6 @@ fn toggled(running: bool, own: bool) -> Option<bool> {
 
 #[cfg(test)]
 mod tests {
-
     #[test]
     fn nothing_installs_or_starts_an_outside_reader() {
         let word = ["or", "ca"].concat();
@@ -120,7 +134,6 @@ mod tests {
                 }
             }
         }
-
         assert!(found.is_empty(), "a program for reading the screen is named: {found:?}");
     }
 
@@ -128,6 +141,24 @@ mod tests {
     fn the_words_say_none_is_installed_and_installed_follows_the_file() {
         assert!(super::none_yet().contains("No screen reader"));
         assert_eq!(super::installed(), std::path::Path::new(super::EXE).is_file());
+    }
+
+    #[test]
+    fn a_reader_put_in_by_apps_is_found_in_the_persons_plugin_folder() {
+        use std::path::Path;
+        let dir = std::env::temp_dir().join(format!("trindle-reader-exe-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let program = dir.join(crate::common::own_hands::SCREEN_READER).join("bin/trindle-screen-reader");
+        std::fs::create_dir_all(program.parent().unwrap()).unwrap();
+        std::fs::write(&program, "#!/bin/sh\n").unwrap();
+        let nowhere = Path::new("/nonexistent/trindle-screen-reader");
+        assert_eq!(super::exe_in(nowhere, &dir), None, "no catalogue mark, no reader");
+        crate::common::own_hands::mark(&dir, crate::common::own_hands::SCREEN_READER, &"a".repeat(64)).unwrap();
+        assert_eq!(super::exe_in(nowhere, &dir), Some(program.clone()));
+        assert_eq!(super::exe_in(&program, Path::new("/nonexistent")), Some(program.clone()), "the system's comes first");
+        std::fs::remove_file(&program).unwrap();
+        assert_eq!(super::exe_in(nowhere, &dir), None, "a mark without a program is no reader");
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
@@ -149,12 +180,10 @@ mod tests {
             |on| { did.borrow_mut().push(format!("save {on}")); Ok(()) }, |on| did.borrow_mut().push(format!("run {on}")));
         assert_eq!(r.unwrap_err().to_string(), "mark");
         assert_eq!(*did.borrow(), ["mark false", "save false", "run false"]);
-
         did.borrow_mut().clear();
         let r = super::turn(false, |_| Ok(()), |_| Err(fail("save")), |on| did.borrow_mut().push(format!("run {on}")));
         assert_eq!(r.unwrap_err().to_string(), "save");
         assert_eq!(*did.borrow(), ["run false"]);
-
         did.borrow_mut().clear();
         let r = super::turn(true, |on| { did.borrow_mut().push(format!("mark {on}")); Ok(()) }, |_| Err(fail("save")), |on| did.borrow_mut().push(format!("run {on}")));
         assert_eq!(r.unwrap_err().to_string(), "save");
@@ -168,7 +197,6 @@ mod tests {
         assert!(!super::toggle_with(false, false, true, broken).unwrap());
         assert_eq!(super::toggle_with(true, true, true, broken).unwrap_err().to_string(), "no file");
         assert_eq!(super::toggle_with(true, false, false, broken).unwrap_err().to_string(), "no file");
-
         assert!(super::toggle_with(true, true, false, broken).unwrap());
     }
 

@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Starting the udev backend and running its event loop: session, cards, input devices and the loop itself.
 
 use std::{
     collections::hash_map::HashMap,
@@ -76,7 +77,6 @@ pub fn run_udev() {
     if !open_cards(&mut state, &udev_backend, primary_gpu) {
         return;
     }
-
     let primary_gpu = state.backend_data.primary_gpu;
     share_graphics(&mut state, &display_handle, primary_gpu);
     state.check_syncobj();
@@ -84,6 +84,7 @@ pub fn run_udev() {
 
     start_services(&mut state, &event_loop);
     run_loop(&mut event_loop, &mut state, &mut display_handle);
+    crate::input_counts::say(state.counts.line());
 }
 
 fn new_state(
@@ -148,7 +149,6 @@ fn device_plugged_in(data: &mut Compose<UdevData>, device: &mut Device) {
                 Some((device.id_vendor(), device.id_product())),
                 device.name(),
             ),
-
             types: device.keyboard_has_key(30) == Ok(true),
         };
         let locked = data.is_locked();
@@ -187,6 +187,27 @@ fn watch_session(
         .unwrap();
 }
 
+fn try_cards<I: Copy + PartialEq + std::fmt::Display, P: Copy, E: std::fmt::Display>(
+    cards: &[(I, P)],
+    primary: Option<I>,
+    mut open: impl FnMut(I, P) -> Result<(), E>,
+) -> usize {
+    let mut opened = 0;
+    if let Some(&(id, path)) = cards.iter().find(|(id, _)| Some(*id) == primary) {
+        match open(id, path) {
+            Ok(()) => opened += 1,
+            Err(err) => error!("The main card {id} would not open, trying the others: {err}"),
+        }
+    }
+    for &(id, path) in cards.iter().filter(|(id, _)| Some(*id) != primary) {
+        match open(id, path) {
+            Ok(()) => opened += 1,
+            Err(err) => error!("Skipping device {id}: {err}"),
+        }
+    }
+    opened
+}
+
 fn open_cards(state: &mut Compose<UdevData>, udev_backend: &UdevBackend, primary_gpu: DrmNode) -> bool {
     let primary_node = primary_gpu
         .node_with_type(NodeType::Primary)
@@ -198,29 +219,14 @@ fn open_cards(state: &mut Compose<UdevData>, udev_backend: &UdevBackend, primary
             || *device_id == primary_gpu.dev_id()
     });
 
-    if let Some((device_id, path)) = primary_device {
-        if let Err(err) = DrmNode::from_dev_id(device_id)
+    let cards: Vec<_> = udev_backend.device_list().collect();
+    let primary_id = primary_device.map(|(device_id, _)| device_id);
+    let opened = try_cards(&cards, primary_id, |device_id, path| {
+        DrmNode::from_dev_id(device_id)
             .map_err(DeviceAddError::DrmNode)
             .and_then(|node| state.device_added(node, path))
-        {
-            error!("The main card {device_id} would not open, trying the others: {err}");
-        }
-    }
-
-    let primary_device_id = primary_device.map(|(device_id, _)| device_id);
-    for (device_id, path) in udev_backend.device_list() {
-        if Some(device_id) == primary_device_id {
-            continue;
-        }
-
-        if let Err(err) = DrmNode::from_dev_id(device_id)
-            .map_err(DeviceAddError::DrmNode)
-            .and_then(|node| state.device_added(node, path))
-        {
-            error!("Skipping device {device_id}: {err}");
-        }
-    }
-    if state.backend_data.backends.is_empty() {
+    });
+    if opened == 0 {
         error!("No graphics card would open, so there is nothing to draw on");
         return false;
     }
@@ -248,13 +254,11 @@ fn share_graphics(state: &mut Compose<UdevData>, display_handle: &DisplayHandle,
     }
 
     drop(renderer);
-
     let default_feedback = state.default_dmabuf_feedback().unwrap();
     let mut dmabuf_state = DmabufState::new();
     let global = dmabuf_state
         .create_global_with_default_feedback::<Compose<UdevData>>(display_handle, &default_feedback);
     state.backend_data.dmabuf_state = Some((dmabuf_state, global));
-
     if let Ok(mut renderer) = state.backend_data.gpus.single_renderer(&primary_gpu) {
         let formats = renderer.as_mut().egl_context().dmabuf_render_formats().clone();
         state
@@ -268,7 +272,6 @@ fn share_graphics(state: &mut Compose<UdevData>, display_handle: &DisplayHandle,
         .backends
         .iter_mut()
         .for_each(|(node, backend_data)| {
-
             backend_data.surfaces.values_mut().for_each(|surface_data| {
                 surface_data.dmabuf_feedback = surface_data.dmabuf_feedback.take().or_else(|| {
                     surface_data.drm_output.with_compositor(|compositor| {
@@ -288,7 +291,6 @@ fn share_graphics(state: &mut Compose<UdevData>, display_handle: &DisplayHandle,
 fn watch_cards(handle: &LoopHandle<'static, Compose<UdevData>>, udev_backend: UdevBackend) {
     handle
         .insert_source(udev_backend, move |event, _, data| match event {
-
             _ if !data.backend_data.session.is_active() => {}
             UdevEvent::Added { device_id, path } => {
                 if let Err(err) = DrmNode::from_dev_id(device_id)
@@ -316,6 +318,7 @@ fn start_services(state: &mut Compose<UdevData>, event_loop: &Loop) {
     state.watch_settings();
     state.watch_in_use();
     state.watch_game_power();
+    state.watch_rotation();
     super::woken::watch(&event_loop.handle());
     if crate::session::launch().greeter {
         state.session_ready();
@@ -332,7 +335,6 @@ fn start_services(state: &mut Compose<UdevData>, event_loop: &Loop) {
 
 fn run_loop(event_loop: &mut Loop, state: &mut Compose<UdevData>, display_handle: &mut DisplayHandle) {
     while state.running.load(Ordering::SeqCst) {
-
         let result = event_loop.dispatch(Some(crate::rest::sleep()), state);
         if result.is_err() {
             state.running.store(false, Ordering::SeqCst);
@@ -341,5 +343,29 @@ fn run_loop(event_loop: &mut Loop, state: &mut Compose<UdevData>, display_handle
             state.look_at_resting();
             crate::state::send_waiting(display_handle);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::try_cards;
+
+    #[test]
+    fn a_card_that_cannot_be_used_is_skipped_and_starting_never_crashes() {
+        let cards = [(1u64, "a"), (2, "b"), (3, "c")];
+        let mut tried = Vec::new();
+        let opened = try_cards(&cards, Some(2), |id, _| {
+            tried.push(id);
+            if id == 2 { Err("busy") } else { Ok(()) }
+        });
+        assert_eq!(tried, [2, 1, 3]);
+        assert_eq!(opened, 2);
+    }
+
+    #[test]
+    fn with_no_card_that_opens_nothing_is_opened_and_it_returns() {
+        let cards = [(1u64, "a"), (2, "b")];
+        assert_eq!(try_cards(&cards, Some(1), |_, _| Err::<(), _>("no")), 0);
+        assert_eq!(try_cards::<u64, &str, &str>(&[], None, |_, _| Ok(())), 0);
     }
 }

@@ -1,6 +1,4 @@
-//! Small repairs to one Flathub app, inside its own folder `~/.var/app/ID`
-//! and nowhere else: one line of a settings file under `config`, and the
-//! whole `cache` moved aside into a snapshot and back.
+//! Small repairs to one Flathub app, inside its own folder `~/.var/app/ID` and nowhere else.
 
 use std::ffi::{CString, OsStr};
 use std::io::Read as _;
@@ -12,12 +10,9 @@ use std::path::{Component, Path};
 use serde_json::{json, Value};
 
 pub const MOST_FILE: u64 = 256 * 1024;
-
 const MOST_FILES: usize = 200;
 const MOST_DEPTH: usize = 4;
-
 pub const MOST_WORD: usize = 200;
-
 const PART: &str = ".trindle-assistant-part";
 pub const CACHE: &str = "cache";
 const CONFIG: &str = "config";
@@ -149,7 +144,6 @@ pub fn write(home: &Path, id: &str, rel: &str, text: &str, mode: u32) -> Result<
     let s = |e: std::io::Error| format!("The file could not be written: {e}");
     let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL;
     let part = OsStr::new(PART);
-
     let fd = open_at(d, part, flags, mode & 0o777).or_else(|_| {
         unlink_at(d, part);
         open_at(d, part, flags, mode & 0o777)

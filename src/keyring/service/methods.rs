@@ -4,10 +4,10 @@ use std::collections::{BTreeMap, HashMap};
 use zbus::Message;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 use zeroize::Zeroizing;
-use crate::keyring::store::Item;
+use crate::keyring::store::{Item, Store};
 use crate::toolkit::bus::Asked;
 use crate::toolkit::t;
-use super::{ATTRIBUTES, Asker, COLLECTION, FAILED, Fault, GNOME, INVALID, IS_LOCKED, ITEM, Keyring, LABEL_COLLECTION, LABEL_ITEM, MOST_HELD, NOT_SUPPORTED, NO_SESSION, NO_SUCH, PORTAL, PROMPT, SERVICE, SESSION, SESSIONS, Secret, Target, Work, answer, args, collection_path, fault, item_path, name_for, none, op, path_safe};
+use super::{ATTRIBUTES, Asker, COLLECTION, FAILED, Fault, GNOME, INVALID, IS_LOCKED, ITEM, Keyring, LABEL_COLLECTION, LABEL_ITEM, MOST_HELD, MOST_SEARCHES, NOT_SUPPORTED, NO_SESSION, NO_SUCH, PORTAL, PROMPT, SERVICE, SESSION, SESSIONS, Secret, Target, Work, answer, args, collection_path, fault, item_path, name_for, none, op, path_safe};
 
 #[derive(Clone, Copy)]
 struct Call<'a> {
@@ -59,7 +59,6 @@ impl Keyring {
             (Target::Prompt(path), PROMPT, "Dismiss") => {
                 self.asking.borrow_mut().retain(|p| *p != path);
                 self.complete(&path, false);
-
                 if self.asking.borrow().is_empty() {
                     self.close_window();
                 }
@@ -75,7 +74,7 @@ impl Keyring {
         match (iface, method) {
             (SERVICE, "OpenSession") => self.open_session(sender, msg, asked),
             (SERVICE, "CreateCollection") => self.create_collection_call(msg, asked),
-            (SERVICE, "SearchItems") => self.search_all(msg, asked),
+            (SERVICE, "SearchItems") => self.search_all(sender, msg, asked),
             (SERVICE, "Unlock") => self.unlock_call(msg, asked),
             (SERVICE, "Lock") => self.lock_objects(msg, asked),
             (SERVICE, "GetSecrets") => self.get_secrets(msg, asked),
@@ -102,9 +101,12 @@ impl Keyring {
         }
     }
 
-    fn search_all(&self, msg: &Message, asked: &mut Option<Asked>) -> Result<(), Fault> {
-        let wanted: HashMap<String, String> = args(msg, "a{ss}")?;
-        let found = self.search(None, wanted);
+    fn search_all(&self, sender: &str, msg: &Message, asked: &mut Option<Asked>) -> Result<(), Fault> {
+        let wanted = wanted(msg)?;
+        if self.search_later(sender, None, &wanted, asked, true)? {
+            return Ok(());
+        }
+        let found = self.found(None, &wanted);
         let locked = self.locked();
         let none = Vec::<OwnedObjectPath>::new();
         answer(asked, &if locked { (none, found) } else { (found, none) });
@@ -159,7 +161,7 @@ impl Keyring {
     }
 
     fn collection_method(&self, c: &str, call: &Call, asked: &mut Option<Asked>) -> Result<(), Fault> {
-        let Call { iface, method, msg, .. } = *call;
+        let Call { sender, iface, method, msg } = *call;
         match (iface, method) {
             (COLLECTION, "Delete") => {
                 self.change(|s| s.remove_collection(c))?;
@@ -168,8 +170,10 @@ impl Keyring {
                 Ok(())
             }
             (COLLECTION, "SearchItems") => {
-                let wanted: HashMap<String, String> = args(msg, "a{ss}")?;
-                answer(asked, &(self.search(Some(c), wanted),));
+                let wanted = wanted(msg)?;
+                if !self.search_later(sender, Some(c), &wanted, asked, false)? {
+                    answer(asked, &(self.found(Some(c), &wanted),));
+                }
                 Ok(())
             }
             (COLLECTION, "CreateItem") => self.create_item(c, msg, asked),
@@ -279,12 +283,31 @@ impl Keyring {
         Ok((session.clone(), Vec::new(), item.secret.clone(), kind.to_string()))
     }
 
-    fn search(&self, collection: Option<&str>, wanted: HashMap<String, String>) -> Vec<OwnedObjectPath> {
-        let wanted: BTreeMap<String, String> = wanted.into_iter().collect();
+    pub(super) fn found(&self, collection: Option<&str>, wanted: &BTreeMap<String, String>) -> Vec<OwnedObjectPath> {
         let guard = self.store.borrow();
         let Some(s) = guard.as_ref() else { return Vec::new() };
-        s.search(collection, &wanted).into_iter().filter(|(c, _)| path_safe(c))
+        s.search(collection, wanted).into_iter().filter(|(c, _)| path_safe(c))
             .map(|(c, id)| op(&item_path(&c, id))).collect()
+    }
+
+    fn search_later(&self, sender: &str, collection: Option<&str>, wanted: &BTreeMap<String, String>, asked: &mut Option<Asked>, whole: bool) -> Result<bool, Fault> {
+        if self.store.borrow().as_ref().is_none_or(Store::can_search) {
+            return Ok(false);
+        }
+        if self.try_login_key() {
+            self.lock_changed();
+            return Ok(false);
+        }
+        let Some(a) = asked.take() else { return Ok(true) };
+        let waiting = self.prompts.borrow().values().filter(|w| matches!(w, Work::Search { .. })).count();
+        if waiting >= MOST_SEARCHES {
+            a.fail(IS_LOCKED, t!("keyring-error-locked"));
+            return Ok(true);
+        }
+        let work = Work::Search { collection: collection.map(str::to_string), wanted: wanted.clone(), asked: Some(a), whole };
+        let path = self.new_prompt(work)?;
+        self.show_prompt(path.as_str().to_string(), Asker::Bus(sender.to_string()));
+        Ok(true)
     }
 
     fn create_collection_call(&self, msg: &Message, asked: &mut Option<Asked>) -> Result<(), Fault> {
@@ -339,4 +362,9 @@ impl Keyring {
         answer(asked, &(Vec::<OwnedObjectPath>::new(), prompt));
         Ok(())
     }
+}
+
+fn wanted(msg: &Message) -> Result<BTreeMap<String, String>, Fault> {
+    let wanted: HashMap<String, String> = args(msg, "a{ss}")?;
+    Ok(wanted.into_iter().collect())
 }

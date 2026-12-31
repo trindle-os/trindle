@@ -1,7 +1,4 @@
-//! Login autostart entries in ~/.config/autostart with a per-entry delay
-//! (X-Trindle-Delay, falling back to X-GNOME-Autostart-Delay), and the
-//! system's own list in /etc/xdg/autostart, each of which can be switched
-//! off by a note of the person's own beside the person's entries.
+//! Login autostart entries in ~/.config/autostart with a per-entry delay (X-Trindle-Delay, falling back to X-GNOME-Autostart-Delay), and the system's own list in /etc/xdg/autostart, each of which can be switched off by a note of the person's own beside the person's entries.
 
 use std::path::{Path, PathBuf};
 
@@ -15,9 +12,7 @@ pub const DELAYS: &[u32] = &[0, 5, 10, 20, 30, 60, 120];
 
 #[cfg(not(test))]
 const SYSTEM: &str = "/etc/xdg/autostart";
-
 const MOST_SYSTEM: usize = 400;
-
 const SWITCHED_OFF: &str = "X-Trindle-Switched-Off";
 
 pub fn folder() -> PathBuf {
@@ -39,7 +34,6 @@ pub struct Entry {
     pub exec: String,
     pub delay: u32,
     pub enabled: bool,
-
     pub system: bool,
 }
 
@@ -118,7 +112,6 @@ fn free_name(stem: &str) -> PathBuf {
 pub fn add_app(launcher: &Path, delay: u32) -> std::io::Result<()> {
     std::fs::create_dir_all(folder())?;
     let mut entry = KeyFile::load(launcher)?;
-
     entry.set(GROUP, "Hidden", "false");
     entry.set(GROUP, "NoDisplay", "false");
     entry.set(GROUP, "X-Trindle-Delay", &delay.to_string());
@@ -198,14 +191,177 @@ pub fn remove(path: &Path) -> std::io::Result<()> {
     std::fs::remove_file(path)
 }
 
+pub const SETTLE: std::time::Duration = std::time::Duration::from_secs(10);
+pub const AT_ONCE: std::time::Duration = std::time::Duration::from_secs(3);
+const RETRY_WAITS: [std::time::Duration; 2] = [std::time::Duration::from_secs(5), std::time::Duration::from_secs(20)];
+const MOST_RECORD: u64 = 64 * 1024;
+const MOST_LINES: usize = 200;
+const MOST_LINE: usize = 300;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Reason {
+    Exit(i32),
+    Signal(i32),
+    Missing,
+}
+
+impl std::fmt::Display for Reason {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Reason::Exit(n) => write!(f, "exit {n}"),
+            Reason::Signal(n) => write!(f, "signal {n}"),
+            Reason::Missing => f.write_str("missing"),
+        }
+    }
+}
+
+impl Reason {
+    fn parse(word: &str) -> Option<Reason> {
+        let number = |text: &str, most: i32| text.parse::<i32>().ok().filter(|n| (1..=most).contains(n));
+        match word.split_once(' ') {
+            Some(("exit", n)) => number(n, 255).map(Reason::Exit),
+            Some(("signal", n)) => number(n, 64).map(Reason::Signal),
+            None if word == "missing" => Some(Reason::Missing),
+            _ => None,
+        }
+    }
+
+    fn of(status: std::process::ExitStatus) -> Option<Reason> {
+        use std::os::unix::process::ExitStatusExt;
+        match (status.code(), status.signal()) {
+            (Some(0), _) => None,
+            (Some(n), _) => Some(Reason::Exit(n)),
+            (None, Some(n)) => Some(Reason::Signal(n)),
+            (None, None) => None,
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum Started {
+    Good,
+    Ended(Reason, bool),
+    NotRun,
+}
+
+fn run_watched(mut try_start: impl FnMut() -> Started, mut wait: impl FnMut(std::time::Duration)) -> Result<(), Reason> {
+    let mut waits = RETRY_WAITS.iter();
+    loop {
+        match try_start() {
+            Started::Good => return Ok(()),
+            Started::NotRun => return Err(Reason::Missing),
+            Started::Ended(reason, false) => return Err(reason),
+            Started::Ended(reason, true) => match waits.next() {
+                Some(pause) => wait(*pause),
+                None => return Err(reason),
+            },
+        }
+    }
+}
+
+fn tried_again(why: Reason, after: std::time::Duration) -> bool {
+    matches!(why, Reason::Exit(_)) && after <= AT_ONCE
+}
+
+static WATCHED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+struct Watching;
+
+impl Watching {
+    fn begin() -> Watching {
+        WATCHED.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Watching
+    }
+}
+
+impl Drop for Watching {
+    fn drop(&mut self) {
+        WATCHED.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+pub fn watching() -> bool {
+    WATCHED.load(std::sync::atomic::Ordering::SeqCst) > 0
+}
+
+fn try_launcher(path: &Path, name: &str) -> Started {
+    let _watching = Watching::begin();
+    let mut child = match super::apps::start_file_child(path, std::process::Stdio::inherit()) {
+        Ok(child) => child,
+        Err(err) => {
+            eprintln!("trindle-autostart: could not start {name}: {err}");
+            return Started::NotRun;
+        }
+    };
+    let (tell, hear) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tell.send(child.wait());
+    });
+    let since = std::time::Instant::now();
+    match hear.recv_timeout(SETTLE) {
+        Ok(Ok(status)) => Reason::of(status).map_or(Started::Good, |why| Started::Ended(why, tried_again(why, since.elapsed()))),
+        _ => Started::Good,
+    }
+}
+
+fn line_of(name: &str, reason: Reason) -> Option<String> {
+    let line = format!("{name}\t{reason}");
+    (!name.is_empty() && !name.chars().any(char::is_control) && line.len() <= MOST_LINE).then_some(line)
+}
+
+fn record_file() -> PathBuf {
+    super::files::state_home().join("trindle/autostart-failed")
+}
+
+fn failed_in(file: &Path) -> Vec<(String, Reason)> {
+    let text = super::files::read_within(file, MOST_RECORD).unwrap_or_default();
+    text.lines().take(MOST_LINES).filter_map(|l| {
+        let (name, reason) = l.split_once('\t')?;
+        let reason = Reason::parse(reason)?;
+        line_of(name, reason).map(|_| (name.to_string(), reason))
+    }).collect()
+}
+
+pub fn failed() -> Vec<(String, Reason)> {
+    failed_in(&record_file())
+}
+
+fn store_in(file: &Path, failed: &[(String, Reason)]) -> std::io::Result<()> {
+    let text: String = failed.iter().filter_map(|(n, r)| line_of(n, *r)).take(MOST_LINES).map(|l| l + "\n").collect();
+    if text.is_empty() {
+        return match std::fs::remove_file(file) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(()),
+        };
+    }
+    super::files::write_text(file, &text)
+}
+
+fn add_failed_in(file: &Path, name: &str, reason: Reason) -> std::io::Result<()> {
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _held = ONE_AT_A_TIME.lock().unwrap_or_else(|e| e.into_inner());
+    let mut all = failed_in(file);
+    all.retain(|(n, _)| n != name);
+    all.push((name.to_string(), reason));
+    store_in(file, &all)
+}
+
 pub fn start_all() -> Vec<std::thread::JoinHandle<()>> {
+    let file = record_file();
+    if let Err(err) = store_in(&file, &[]) {
+        eprintln!("trindle-autostart: could not clear the record of failed starts: {err}");
+    }
     list().into_iter().filter(|e| e.enabled).map(|e| {
+        let file = file.clone();
         std::thread::spawn(move || {
             if e.delay > 0 {
                 std::thread::sleep(std::time::Duration::from_secs(e.delay as u64));
             }
-            if let Err(err) = super::apps::start_file_saying(&e.path, std::process::Stdio::inherit()) {
-                eprintln!("trindle-autostart: could not start {}: {err}", e.name);
+            let Err(reason) = run_watched(|| try_launcher(&e.path, &e.name), std::thread::sleep) else { return };
+            eprintln!("trindle-autostart: could not start {}: {reason}", e.name);
+            let name = e.path.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+            if let Err(err) = add_failed_in(&file, &name, reason) {
+                eprintln!("trindle-autostart: could not record that {} failed: {err}", e.name);
             }
         })
     }).collect()
@@ -213,6 +369,109 @@ pub fn start_all() -> Vec<std::thread::JoinHandle<()>> {
 
 #[cfg(test)]
 mod tests {
+    use super::{Reason, Started};
+    use std::time::Duration;
+
+    fn tries(script: Vec<Started>) -> (Result<(), Reason>, usize, Vec<Duration>) {
+        let mut script = script.into_iter();
+        let (mut n, mut waited) = (0, Vec::new());
+        let out = super::run_watched(|| { n += 1; script.next().expect("tried more often than allowed") }, |d| waited.push(d));
+        (out, n, waited)
+    }
+
+    #[test]
+    fn a_start_that_fails_once_then_works_is_tried_again_and_counts_as_started() {
+        let (out, n, waited) = tries(vec![Started::Ended(Reason::Exit(1), true), Started::Good]);
+        assert_eq!((out, n, waited), (Ok(()), 2, vec![Duration::from_secs(5)]));
+    }
+
+    #[test]
+    fn a_start_that_always_fails_is_tried_three_times_with_two_waits_and_says_the_last_failure() {
+        let (out, n, waited) = tries(vec![Started::Ended(Reason::Exit(1), true), Started::Ended(Reason::Exit(7), true), Started::Ended(Reason::Exit(2), true)]);
+        assert_eq!((out, n), (Err(Reason::Exit(2)), 3));
+        assert_eq!(waited, [Duration::from_secs(5), Duration::from_secs(20)]);
+    }
+
+    #[test]
+    fn a_good_first_start_is_never_tried_again_and_never_waits() {
+        assert_eq!(tries(vec![Started::Good]), (Ok(()), 1, vec![]));
+    }
+
+    #[test]
+    fn a_program_stopped_by_a_signal_or_ending_later_is_said_and_not_opened_again() {
+        use super::{tried_again, AT_ONCE, SETTLE};
+        assert!(!tried_again(Reason::Signal(15), Duration::ZERO) && !tried_again(Reason::Signal(9), AT_ONCE));
+        assert!(tried_again(Reason::Exit(1), Duration::ZERO) && tried_again(Reason::Exit(1), AT_ONCE));
+        assert!(!tried_again(Reason::Exit(1), AT_ONCE + Duration::from_millis(1)) && !tried_again(Reason::Exit(1), SETTLE));
+        assert!(AT_ONCE < SETTLE);
+        for end in [Reason::Signal(15), Reason::Exit(1)] {
+            let (out, n, waited) = tries(vec![Started::Ended(end, false), Started::Good]);
+            assert_eq!((out, n, waited), (Err(end), 1, vec![]), "it is still recorded, so Settings says it did not start");
+        }
+    }
+
+    #[test]
+    fn a_watch_is_counted_while_it_lasts_and_no_longer() {
+        use super::{Watching, WATCHED};
+        use std::sync::atomic::Ordering::SeqCst;
+        let before = WATCHED.load(SeqCst);
+        let (one, two) = (Watching::begin(), Watching::begin());
+        assert!(super::watching() && WATCHED.load(SeqCst) >= before + 2);
+        drop(one);
+        assert!(super::watching(), "the other is still watched");
+        drop(two);
+        let code = include_str!("autostart.rs");
+        let real = code.split("fn try_launcher(").nth(1).and_then(|c| c.split("\n}\n").next()).expect("the real try");
+        assert!(real.trim_start().contains("let _watching = Watching::begin();"), "held for the whole try: {real}");
+    }
+
+    #[test]
+    fn a_program_that_cannot_be_run_is_not_tried_again() {
+        assert_eq!(tries(vec![Started::NotRun]), (Err(Reason::Missing), 1, vec![]));
+    }
+
+    #[test]
+    fn an_end_is_a_failure_only_by_an_error_or_a_signal() {
+        use std::os::unix::process::ExitStatusExt;
+        let of = |raw| Reason::of(std::process::ExitStatus::from_raw(raw));
+        assert_eq!((of(0), of(256), of(3 << 8), of(9)), (None, Some(Reason::Exit(1)), Some(Reason::Exit(3)), Some(Reason::Signal(9))));
+    }
+
+    #[test]
+    fn reasons_read_back_with_bounds() {
+        for r in [Reason::Exit(1), Reason::Exit(255), Reason::Signal(9), Reason::Missing] {
+            assert_eq!(Reason::parse(&r.to_string()), Some(r));
+        }
+        for bad in ["", "exit", "exit 0", "exit 256", "exit -1", "exit x", "signal 65", "signal 0", "missing 1", "gone", "exit 1 2"] {
+            assert_eq!(Reason::parse(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
+    fn the_record_of_failed_starts_is_kept_whole_and_read_with_care() {
+        let Some(home) = crate::common::scratch_home::inside() else {
+            return crate::common::scratch_home::rerun(module_path!(), "the_record_of_failed_starts_is_kept_whole_and_read_with_care");
+        };
+        let file = home.join("state/trindle/autostart-failed");
+        assert!(super::failed_in(&file).is_empty());
+        super::add_failed_in(&file, "a.desktop", Reason::Exit(1)).unwrap();
+        super::add_failed_in(&file, "b.desktop", Reason::Missing).unwrap();
+        super::add_failed_in(&file, "a.desktop", Reason::Signal(9)).unwrap();
+        assert_eq!(super::failed_in(&file), [("b.desktop".to_string(), Reason::Missing), ("a.desktop".to_string(), Reason::Signal(9))]);
+        super::add_failed_in(&file, "bad\tname.desktop", Reason::Missing).unwrap();
+        super::add_failed_in(&file, &"x".repeat(300), Reason::Missing).unwrap();
+        assert_eq!(super::failed_in(&file).len(), 2, "a name with a tab and a line over 300 bytes are skipped");
+        std::fs::write(&file, "ok.desktop\texit 2\nodd.desktop\tfizz\nno tab\n\ttab first\nctl\u{7}.desktop\tmissing\n").unwrap();
+        assert_eq!(super::failed_in(&file), [("ok.desktop".to_string(), Reason::Exit(2))]);
+        std::fs::write(&file, "a.desktop\tmissing\n".repeat(300)).unwrap();
+        assert_eq!(super::failed_in(&file).len(), 200, "no more than 200 lines");
+        std::fs::write(&file, "a.desktop\tmissing\n".repeat(4000)).unwrap();
+        assert!(super::failed_in(&file).is_empty(), "a file over 64 KiB is refused");
+        super::store_in(&file, &[]).unwrap();
+        assert!(!file.exists(), "nothing failed: no file");
+        super::store_in(&file, &[]).unwrap();
+    }
+
     #[test]
     fn keys_are_changed_in_place() {
         let dir = std::env::temp_dir().join(format!("trindle-autostart-test-{}", std::process::id()));
@@ -295,7 +554,6 @@ mod tests {
         assert_eq!(got, ["here.desktop", "plain.desktop", "shadowed.desktop"], "only what is meant for this desktop, and the person's own in place of the system's");
         let (plain, mine) = (all.iter().find(|e| e.name == "plain.desktop").unwrap(), all.iter().find(|e| e.name == "Mine").unwrap());
         assert!(plain.system && plain.enabled && !mine.system);
-
         let before = std::fs::read_to_string(&plain.path).unwrap();
         super::set_enabled(&plain.path, false).unwrap();
         assert_eq!(std::fs::read_to_string(&plain.path).unwrap(), before);
@@ -305,7 +563,6 @@ mod tests {
         super::set_enabled(&plain.path, true).unwrap();
         assert!(super::list_in(&super::folder(), &system, &desktops).iter().find(|e| e.name == "plain.desktop").unwrap().enabled);
         assert!(!super::folder().join("plain.desktop").exists(), "on again takes the note away");
-
         super::set_enabled(&system.join("shadowed.desktop"), true).unwrap();
         assert!(super::folder().join("shadowed.desktop").exists());
         assert!(super::remove(&plain.path).is_err(), "a system launcher is never removed");

@@ -1,9 +1,10 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Resizing a window by its edges with the pointer: the edges, the state of a resize and the grab.
 
 use std::cell::RefCell;
 
 use smithay::{
-    desktop::WindowSurface,
+    desktop::{space::SpaceElement, WindowSurface},
     input::pointer::{
         AxisFrame, ButtonEvent, CursorIcon, CursorImageStatus, Focus, GestureHoldBeginEvent,
         GestureHoldEndEvent, GesturePinchBeginEvent, GesturePinchEndEvent,
@@ -24,42 +25,52 @@ use crate::shell::{SurfaceData, WindowElement};
 use crate::{focus::PointerFocusTarget, state::{Compose, Backend}};
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub fn start_pointer_resize(
         &mut self,
         window: WindowElement,
         edges: ResizeEdge,
         start_data: PointerGrabStartData<Compose<BackendData>>,
         serial: Serial,
-    ) {
-        let Some(initial_window_location) = self.space.element_location(&window) else { return };
-
-        let initial_window_size = window.client_size();
-        let Some(surface) = window.wl_surface() else { return };
-        with_states(&surface, |states| {
-            states
-                .data_map
-                .insert_if_missing(|| RefCell::new(SurfaceData::default()));
-            states.data_map.get::<RefCell<SurfaceData>>().unwrap().borrow_mut().resize_state =
-                ResizeState::Resizing(ResizeData { edges, initial_window_location, initial_window_size });
-        });
-        let grab = PointerResizeSurfaceGrab {
-            start_data,
-            window,
-            edges,
-            initial_window_location,
-            initial_window_size,
-            last_window_size: initial_window_size,
-        };
+    ) -> bool {
+        let Some(from) = self.begin_resize(&window, edges) else { return false };
+        let grab = PointerResizeSurfaceGrab { start_data, window, from, last_window_size: from.initial_window_size };
         let pointer = self.pointer.clone();
         pointer.set_grab(self, grab, serial, Focus::Clear);
-
         self.cursor_status = CursorImageStatus::Named(edges.cursor());
+        true
+    }
+
+    pub(in crate::shell) fn begin_resize(&mut self, window: &WindowElement, edges: ResizeEdge) -> Option<ResizeData> {
+        if window.held_to_its_room() {
+            return None;
+        }
+        let initial_window_location = self.space.element_location(window)?;
+        let surface = window.wl_surface()?.into_owned();
+        let initial_frame = window.whole_size();
+        let initial_window_size = self.let_go_of_half(window).unwrap_or_else(|| window.client_size());
+        let from = ResizeData { edges, initial_window_location, initial_frame, initial_window_size };
+        with_states(&surface, |states| {
+            let data = states.data_map.get_or_insert(|| RefCell::new(SurfaceData::default()));
+            data.borrow_mut().resize_state = ResizeState::Resizing(from);
+        });
+        Some(from)
+    }
+
+    pub(in crate::shell) fn keep_far_edges(&mut self, window: &WindowElement) -> Option<()> {
+        let stands = self.space.element_location(window)?;
+        let frame = SpaceElement::geometry(window).size;
+        let goes = with_states(window.wl_surface().as_deref()?, |states| {
+            match states.data_map.get::<RefCell<SurfaceData>>()?.borrow().resize_state {
+                ResizeState::Resizing(from) if from.edges.intersects(ResizeEdge::TOP_LEFT) => Some(from.anchored(stands, frame)),
+                _ => None,
+            }
+        })?;
+        crate::shell::place_keeping_order(&mut self.space, window.clone(), goes);
+        Some(())
     }
 }
 
 impl ResizeEdge {
-
     pub fn cursor(self) -> CursorIcon {
         match self {
             ResizeEdge::TOP => CursorIcon::NResize,
@@ -115,81 +126,76 @@ impl From<X11ResizeEdge> for ResizeEdge {
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub struct ResizeData {
-
     pub edges: ResizeEdge,
-
     pub initial_window_location: Point<i32, Logical>,
-
+    pub initial_frame: Size<i32, Logical>,
     pub initial_window_size: Size<i32, Logical>,
+}
+
+impl ResizeData {
+    pub fn anchored(&self, mut at: Point<i32, Logical>, frame: Size<i32, Logical>) -> Point<i32, Logical> {
+        if self.edges.intersects(ResizeEdge::LEFT) {
+            at.x = self.initial_window_location.x.saturating_add(self.initial_frame.w.saturating_sub(frame.w));
+        }
+        if self.edges.intersects(ResizeEdge::TOP) {
+            at.y = self.initial_window_location.y.saturating_add(self.initial_frame.h.saturating_sub(frame.h));
+        }
+        at
+    }
 }
 
 #[derive(Debug, Clone, Copy, Eq, PartialEq, Default)]
 pub enum ResizeState {
-
     #[default]
     NotResizing,
-
     Resizing(ResizeData),
-
     WaitingForFinalAck(ResizeData, Serial),
-
     WaitingForCommit(ResizeData),
 }
 
 pub struct PointerResizeSurfaceGrab<BackendData: Backend + 'static> {
     pub start_data: PointerGrabStartData<Compose<BackendData>>,
     pub window: WindowElement,
-    pub edges: ResizeEdge,
-    pub initial_window_location: Point<i32, Logical>,
-    pub initial_window_size: Size<i32, Logical>,
+    pub from: ResizeData,
     pub last_window_size: Size<i32, Logical>,
 }
 
 impl<BackendData: Backend> PointerResizeSurfaceGrab<BackendData> {
     fn resizing(&self) -> Resizing<'_> {
-        Resizing {
-            window: &self.window,
-            edges: self.edges,
-            initial_window_location: self.initial_window_location,
-            initial_window_size: self.initial_window_size,
-            last_window_size: self.last_window_size,
-        }
+        Resizing { window: &self.window, from: self.from, last_window_size: self.last_window_size }
     }
 }
 
 pub(super) struct Resizing<'a> {
     pub(super) window: &'a WindowElement,
-    pub(super) edges: ResizeEdge,
-    pub(super) initial_window_location: Point<i32, Logical>,
-    pub(super) initial_window_size: Size<i32, Logical>,
+    pub(super) from: ResizeData,
     pub(super) last_window_size: Size<i32, Logical>,
 }
 
 impl Resizing<'_> {
-
     pub(super) fn size_for(&self, delta: Point<f64, Logical>) -> Size<i32, Logical> {
         let (mut dx, mut dy): (f64, f64) = delta.into();
 
-        let mut new_window_width = self.initial_window_size.w;
-        let mut new_window_height = self.initial_window_size.h;
+        let mut new_window_width = self.from.initial_window_size.w;
+        let mut new_window_height = self.from.initial_window_size.h;
 
         let left_right = ResizeEdge::LEFT | ResizeEdge::RIGHT;
         let top_bottom = ResizeEdge::TOP | ResizeEdge::BOTTOM;
 
-        if self.edges.intersects(left_right) {
-            if self.edges.intersects(ResizeEdge::LEFT) {
+        if self.from.edges.intersects(left_right) {
+            if self.from.edges.intersects(ResizeEdge::LEFT) {
                 dx = -dx;
             }
 
-            new_window_width = (self.initial_window_size.w as f64 + dx) as i32;
+            new_window_width = (self.from.initial_window_size.w as f64 + dx) as i32;
         }
 
-        if self.edges.intersects(top_bottom) {
-            if self.edges.intersects(ResizeEdge::TOP) {
+        if self.from.edges.intersects(top_bottom) {
+            if self.from.edges.intersects(ResizeEdge::TOP) {
                 dy = -dy;
             }
 
-            new_window_height = (self.initial_window_size.h as f64 + dy) as i32;
+            new_window_height = (self.from.initial_window_size.h as f64 + dy) as i32;
         }
 
         let (min_size, max_size) = if let Some(surface) = self.window.wl_surface() {
@@ -223,7 +229,7 @@ impl Resizing<'_> {
                 xdg.send_pending_configure();
             }
             WindowSurface::X11(x11) => {
-                let location = data.space.element_location(self.window).unwrap_or_default();
+                let location = self.anchor_far_edges(data, size);
                 let _ = x11.configure(Rectangle::new(location + self.window.deco_offset(), size));
             }
         }
@@ -237,7 +243,7 @@ impl Resizing<'_> {
                     state.size = Some(self.last_window_size);
                 });
                 xdg.send_pending_configure();
-                self.anchor_far_edges(data);
+                self.anchor_far_edges(data, self.window.client_size());
 
                 let Some(live) = self.window.wl_surface() else {
                     return;
@@ -245,11 +251,10 @@ impl Resizing<'_> {
                 Self::next_state(&live, |resize_data| ResizeState::WaitingForFinalAck(resize_data, serial));
             }
             WindowSurface::X11(x11) => {
-                let location = self.anchor_far_edges(data);
+                let location = self.anchor_far_edges(data, self.last_window_size);
                 let _ = x11.configure(Rectangle::new(location + self.window.deco_offset(), self.last_window_size));
 
                 let Some(surface) = self.window.wl_surface() else {
-
                     return;
                 };
                 Self::next_state(&surface, ResizeState::WaitingForCommit);
@@ -257,20 +262,10 @@ impl Resizing<'_> {
         }
     }
 
-    fn anchor_far_edges<BackendData: Backend>(&self, data: &mut Compose<BackendData>) -> Point<i32, Logical> {
-        let mut location = data.space.element_location(self.window).unwrap_or_default();
-        if self.edges.intersects(ResizeEdge::TOP_LEFT) {
-            let geometry = smithay::utils::Rectangle::<i32, Logical>::from_size(self.window.client_size());
-
-            if self.edges.intersects(ResizeEdge::LEFT) {
-                location.x = self.initial_window_location.x
-                    + (self.initial_window_size.w - geometry.size.w);
-            }
-            if self.edges.intersects(ResizeEdge::TOP) {
-                location.y = self.initial_window_location.y
-                    + (self.initial_window_size.h - geometry.size.h);
-            }
-
+    fn anchor_far_edges<BackendData: Backend>(&self, data: &mut Compose<BackendData>, size: Size<i32, Logical>) -> Point<i32, Logical> {
+        let at = data.space.element_location(self.window).unwrap_or_default();
+        let location = self.from.anchored(at, size + self.window.deco_extra());
+        if self.from.edges.intersects(ResizeEdge::TOP_LEFT) {
             data.space.map_element(self.window.clone(), location, true);
         }
         location
@@ -298,7 +293,6 @@ impl<BackendData: Backend> PointerGrab<Compose<BackendData>> for PointerResizeSu
         _focus: Option<(PointerFocusTarget, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
-
         handle.motion(data, None, event);
 
         if !self.window.alive() {
@@ -329,7 +323,6 @@ impl<BackendData: Backend> PointerGrab<Compose<BackendData>> for PointerResizeSu
     ) {
         handle.button(data, event);
         if handle.current_pressed().is_empty() {
-
             handle.unset_grab(self, data, event.serial, event.time, true);
 
             if !self.window.alive() {

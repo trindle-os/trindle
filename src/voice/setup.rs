@@ -1,9 +1,4 @@
-//! Adding and removing voice: builds whisper.cpp from a pinned, checksummed
-//! release and fetches the model, a pinned revision of it; the temporary
-//! build tools named here are removed afterwards, but not what apt brought
-//! in beside them. Settings runs it through trindle-admin (pkexec), so the
-//! password is asked in the usual box and nothing opens a terminal;
-//! `trindle-voice-setup install | remove` does the same by hand, using sudo.
+//! Adding and removing voice.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -16,7 +11,6 @@ const WHISPER_SHA256: &str = "57e280cee375ab02425b806ad5146b99f6eb9357e3c2b31357
 const MODEL_URL: &str = "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin";
 const MODEL_SHA256: &str = "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002";
 const BUILD_TOOLS: &[&str] = &["cmake", "g++", "make", "curl"];
-
 pub const LEFT_FILE: &str = "/usr/local/lib/trindle-whisper/build-tools-left";
 
 fn run(program: &str, args: &[&str]) -> Result<(), String> {
@@ -67,7 +61,7 @@ fn as_root(program: &str, args: &[&str]) -> Result<(), String> {
     } else {
         let mut all = vec![program];
         all.extend_from_slice(args);
-        run("sudo", &all)
+        run(crate::common::system_programs::SUDO, &all)
     }
 }
 
@@ -130,9 +124,7 @@ fn fetch_model() -> Result<(), String> {
 
 pub fn install() -> Result<(), String> {
     std::env::set_var("DEBIAN_FRONTEND", "noninteractive");
-
     let added: Vec<&str> = BUILD_TOOLS.iter().copied().filter(|p| !installed_package(p)).collect();
-
     let of = if added.is_empty() { 2 } else { 4 };
     let step = |n: usize, words: &str| println!("{}", crate::common::filling::step_line(n, of, words));
     let first = if added.is_empty() { 1 } else { 2 };
@@ -160,10 +152,9 @@ pub fn install() -> Result<(), String> {
         // An old note that cannot be taken away is read again against what is installed.
         let _ = std::fs::remove_file(LEFT_FILE);
     } else if let Err(e) = crate::common::files::write_whole(Path::new(LEFT_FILE), left.join("\n").as_bytes()) {
-
         eprintln!("trindle-voice: the note of the build tools left could not be written: {e}");
     }
-    println!("{}", t!("voice-ready"));
+    println!("{}", crate::common::t_ring_or_bar!(t!("voice-ready"), t!("voice-ready-bar")));
     Ok(())
 }
 
@@ -200,7 +191,6 @@ fn ended(built: Result<(), String>, tools_gone: Result<(), String>, tools: &[&st
 }
 
 pub fn remove() -> Result<(), String> {
-
     if let Err(e) = remove_tools() {
         eprintln!("trindle-voice: the build tools could not be removed: {e}");
     }
@@ -224,7 +214,6 @@ pub fn main(args: Vec<String>) -> i32 {
             1
         }
     };
-
     if args.iter().any(|a| a == "--pause") {
         print!("\n{} ", t!("voice-press-enter"));
         // Only the prompt, and the wait for a key that keeps it in view.
@@ -253,7 +242,6 @@ mod tests {
         let left = ended(Ok(()), Err("apt-get remove did not work".into()), &["cmake", "g++"]).unwrap();
         assert_eq!(left, vec!["cmake", "g++"]);
         assert_eq!(ended(Ok(()), Ok(()), &[]), Ok(Vec::new()));
-
         assert_eq!(ended(Err("no".into()), Err("nor that".into()), &["cmake"]), Err("no".into()));
     }
 

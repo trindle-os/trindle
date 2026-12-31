@@ -1,13 +1,11 @@
 
 # machine translated (Spanish), not yet reviewed by a person.
 
-# SAFETY: needs a human review before it ships
 # Window title when the keyring is started for the first time, with no keyring yet.
-keyring-title-start = Iniciar el llavero
+keyring-title-start = Iniciar llavero
 
-# SAFETY: needs a human review before it ships
 # Window title when the keyring is there and needs its password to open.
-keyring-title-unlock = Desbloquear el llavero
+keyring-title-unlock = Desbloquear llavero
 
 # SAFETY: needs a human review before it ships
 # Heading over the password box, and the tip shown in the box while it is empty.
@@ -21,46 +19,36 @@ keyring-unlock = Desbloquear
 # Button at the bottom of the password window that closes it without unlocking.
 keyring-cancel = Cancelar
 
-# SAFETY: needs a human review before it ships
-# Shown under the password box when Unlock is pressed with the box empty.
-keyring-type-first = Escribe primero la contraseña
 
 # Shown under the password box while the password is being checked.
 keyring-checking = Comprobando…
 
-# SAFETY: needs a human review before it ships
 # Under the title when no keyring exists yet and a program wants to keep a password.
-keyring-why-none = Un programa quiere guardar una contraseña de forma segura. Escribe tu contraseña de inicio de sesión para iniciar el llavero. A partir de ahora, se abrirá solo cuando inicies sesión.
+keyring-why-none = Un programa quiere guardar una contraseña de forma segura. Escribe la contraseña de inicio de sesión para iniciar el llavero. Después se abre solo al iniciar sesión.
 
-# SAFETY: needs a human review before it ships
 # Under the title when the keyring was made with a different password from the login one.
-keyring-why-old = Tu contraseña de inicio de sesión no es la que se usó para crear este llavero. Escribe la antigua una vez. Después, el llavero se abrirá solo cuando inicies sesión.
+keyring-why-old = La contraseña de inicio de sesión no es la que se usó para crear el llavero. Escribe la antigua una vez. Después, el llavero se abre solo al iniciar sesión.
 
-# SAFETY: needs a human review before it ships
 # Under the title when no password was typed at log in, for example with a fingerprint or automatic log in.
-keyring-why-no-login = No escribiste ninguna contraseña al iniciar sesión (usaste una huella digital o el inicio de sesión automático), así que el llavero no pudo abrirse solo. Escribe tu contraseña de inicio de sesión.
+keyring-why-no-login = No se escribió ninguna contraseña al iniciar sesión (huella digital o inicio de sesión automático), así que el llavero no pudo abrirse solo. Escribe la contraseña de inicio de sesión.
 
-# SAFETY: needs a human review before it ships
 # Under the title when a program asks for a saved password and the keyring is shut.
-keyring-why-wanted = Un programa quiere una contraseña guardada. Escribe tu contraseña de inicio de sesión para desbloquear el llavero.
+keyring-why-wanted = Un programa quiere una contraseña guardada. Escribe la contraseña de inicio de sesión para desbloquear el llavero.
 
 # Shown under the box when the keyring has stopped before it could check the password.
 keyring-stopped = El llavero se ha detenido
 
-# SAFETY: needs a human review before it ships
 # Shown under the box when the password does not open the keyring.
-keyring-not-the-keyring-password = Esa no es la contraseña del llavero
+keyring-not-the-keyring-password = Contraseña del llavero incorrecta
 
 # Shown under the box when the keyring file is damaged and has been left as it is.
 keyring-damaged-left = El archivo del llavero está dañado, así que Trindle no lo ha modificado
 
-# SAFETY: needs a human review before it ships
 # Shown under the box when the password is not the person's login password.
-keyring-not-login-password = Esa no es tu contraseña de inicio de sesión
+keyring-not-login-password = Contraseña de inicio de sesión incorrecta
 
-# SAFETY: needs a human review before it ships
 # Shown in Settings when the password typed there is not the person's password.
-keyring-not-your-password = Esa no es tu contraseña.
+keyring-not-your-password = Contraseña incorrecta.
 
 # Shown in Settings when the old keyring is still running after its time to stop has run out.
 keyring-would-not-stop = El llavero antiguo no se detuvo.
@@ -70,7 +58,7 @@ keyring-error-locked = El llavero está bloqueado
 
 # SAFETY: needs a human review before it ships
 # Said when the password given does not open the keyring.
-keyring-error-wrong-password = Esa contraseña no abre el llavero
+keyring-error-wrong-password = Contraseña del llavero incorrecta
 
 # Said when the collection or item asked for is not there.
 keyring-error-no-such = Ese elemento no existe
@@ -90,4 +78,23 @@ keyring-starting = El llavero se está iniciando. Inténtalo de nuevo.
 keyring-named-itself = un programa que se llama a sí mismo { $name }
 
 # Said to a program that gave a password with letters the keyring can't read, so no keyring is made with it.
-keyring-password-unreadable = Esa contraseña tiene letras que el llavero no puede leer
+keyring-password-unreadable = El llavero no puede usar algunas de las letras de esa contraseña.
+
+# Said when the keyring file was made by a newer Trindle, which this one leaves as it is.
+keyring-error-newer = Un Trindle más nuevo creó el llavero, así que no se cambió
+
+# Said when the keyring could not be written because the disk is full.
+keyring-error-full = El disco está lleno, así que el llavero no se cambió
+
+# Said when the keyring could not be written because the home folder is read-only.
+keyring-error-read-only = No se puede escribir en la carpeta personal, así que el llavero no se cambió
+
+# Said when the keyring written did not read back whole, so the old one was kept.
+keyring-error-not-written = No se pudo escribir el llavero, así que sigue como estaba
+# Said when the keyring's place has no folder to keep it in, so it wasn't written.
+keyring-error-no-folder = El llavero no tiene una carpeta donde guardarse
+# Said when the keyring could not be locked up for writing, so it wasn't changed.
+keyring-error-not-sealed = No se pudo bloquear el llavero, así que sigue como estaba
+
+# Said when another program was writing the keyring for too long.
+keyring-error-busy = Otro programa está escribiendo el llavero. Inténtalo de nuevo.

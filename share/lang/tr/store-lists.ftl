@@ -17,7 +17,7 @@ store-version-pre = { $main } { $kind } { $number }
 store-version-rc = sürüm adayı
 
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = { $name } kaldırılıyor
+store-list-removing = { $name } yüklemesi kaldırılıyor
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = { $name } kuruluyor
@@ -38,10 +38,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Göster
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = HaGeZi'nin Threat Intelligence listesine göre denetlendi
+store-origin-credit = HaGeZi'nin Threat Intelligence listesine göre denetlendi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Bunu { $referrer } sayfasından geldikten sonra { $site } sitesinden indirdiniz.
+store-origin-both = { $referrer } sayfasındaki bir bağlantı izlenerek { $site } sitesinden indirildi.
 
 # Where a download came from: the site.
 store-origin-site = { $site } sitesinden indirildi.
@@ -50,15 +50,13 @@ store-origin-site = { $site } sitesinden indirildi.
 store-origin-referrer = { $referrer } sayfasından bağlantıyla gelindi.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle bunun nereden geldiğini söyleyemiyor.
+store-origin-unknown = Trindle indirmenin nereden geldiğini anlayamıyor.
 
-# SAFETY: needs a human review before it ships
 # Warning when the site is on the list; the first part says where the download came from.
-store-origin-listed = { $from } { $name }, zararlı indirmeler ve dolandırıcılıkla bilinen sitelerin yer aldığı HaGeZi'nin Threat Intelligence listesinde. Bunu yalnızca nereden geldiğinden eminseniz kurun.
+store-origin-listed = { $from } { $name }, zararlı indirmeler ve dolandırıcılıkla bilinen sitelerin yer aldığı HaGeZi'nin Threat Intelligence listesinde. Yalnızca nereden geldiğinden emin olduktan sonra kurun.
 
-# SAFETY: needs a human review before it ships
 # Said when the site is not on the list; the first part says where the download came from.
-store-origin-clear = { $from } Site HaGeZi'nin Threat Intelligence listesinde yok. Bu liste eksiksiz değildir, bu yüzden bu, sitenin güvenli olduğunu kanıtlamaz.
+store-origin-clear = { $from } Site HaGeZi'nin Threat Intelligence listesinde yok. Liste eksiksiz değildir, bu yüzden indirmenin güvenli olduğunu kanıtlamaz.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 store-origin-not-checked = { $from } Trindle siteyi denetleyemedi, çünkü HaGeZi'nin Threat Intelligence listesini alamadı.

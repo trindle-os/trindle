@@ -1,18 +1,9 @@
-//! Every file of the person's own that is changed from what was read of it
-//! is kept when it cannot be read. Two faults are tried on each:
-//! a file of garbage (not text) and a file this account is not allowed to
-//! read. Neither may be taken for an empty file and written over: the
-//! change is refused and the file stays exactly as it was. The files that
-//! are set aside when damaged (`damaged::read`) may instead be moved to a
-//! name beside themselves with the garbage in it, and a fresh one started.
-//! Each change works in a folder of its own under the temporary folder,
-//! never the person's own.
+//! Every file of the person's own that is changed from what was read of it is kept when it cannot be read.
 
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
 const NOT_TEXT: &[u8] = b"first\n\xff\xfe second\nthird\n";
-
 const LOCKED: &[u8] = b"a\tb\nc\td\n";
 
 struct Place {
@@ -129,7 +120,6 @@ fn a_file_that_may_not_be_read_is_never_written_over() {
 fn with_no_file_yet_the_same_change_goes_through() {
     let mut wrong = Vec::new();
     for (n, p) in PLACES.iter().enumerate() {
-
         if p.name == "display.sh" || p.name == "shared" {
             continue;
         }

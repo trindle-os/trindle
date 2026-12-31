@@ -10,28 +10,14 @@ greeter-welcome-back = Karibu tena.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Karibu.
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = Andika nenosiri lako, kisha bonyeza Enter.
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = Andika nenosiri lako, au bonyeza Enter ili utumie simu yako.
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = Andika jina lako na nenosiri, kisha bonyeza Enter.
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = Simu yako haikukuingiza. Andika nenosiri lako.
+greeter-phone-failed = Haikuweza kuingia kwa simu. Andika nenosiri.
 
 # Under the password box for a few seconds, where a phone is paired.
-# SAFETY: needs a human review before it ships
-greeter-phone-hint = Ingia kwa simu yako
+greeter-phone-hint = Ingia kwa simu
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Una tatizo la kuingia? Bonyeza Ctrl+Alt+F2 kwa kuingia kwa maandishi.
+greeter-trouble = Kuingia kukishindikana, bonyeza Ctrl+Alt+F2 kwa kuingia kwa maandishi.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle haikupata chipu ya michoro, kwa hiyo inatumia michoro rahisi ili eneo-kazi liendelee kujibu haraka.
@@ -41,29 +27,26 @@ greeter-no-chip = Trindle haikupata chipu ya michoro, kwa hiyo inatumia michoro 
 greeter-sign-in = Ingia
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = Jina na nenosiri hivyo havilingani.
+greeter-no-match = Jina na nenosiri havilingani.
 
 # Red line under the boxes after too many wrong passwords.
 # SAFETY: needs a human review before it ships
 greeter-pam-max-tries = Majaribio mengi mno. Subiri dakika moja, kisha ujaribu tena.
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = Akaunti hii imekwisha muda.
+greeter-pam-account-expired = Akaunti imekwisha muda.
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = Nenosiri hili limekwisha muda. Ingia kwenye koni ya maandishi (Ctrl+Alt+F2) ili ulibadilishe.
+greeter-pam-password-expired = Nenosiri limekwisha muda. Ingia kwenye koni ya maandishi (Ctrl+Alt+F2) ili kulibadilisha.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = Haikuweza kukuingiza.
+greeter-login-failed = Haikuweza kuingia.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Andika jina lako kwanza.
+greeter-name-first = Andika jina kwanza.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Inauliza simu yako…
+greeter-asking-phone = Inauliza simu…
 
 # Sentence at the top while the system checks the password.
 # SAFETY: needs a human review before it ships
@@ -126,13 +109,13 @@ greeter-service-no-talk = Haikuweza kufikia huduma ya kuingia.
 greeter-service-timeout = Huduma ya kuingia ilichukua muda mrefu mno.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd ilifunga muunganisho.
+greeter-service-closed = Muunganisho na greetd ulifungwa.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Huduma ya kuingia ilituma jibu kubwa mno kusomeka.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK haijawekwa, kwa hiyo greetd haikuanzisha skrini hii ya kuingia.
+greeter-service-not-started = GREETD_SOCK haijawekwa, kwa hiyo greetd haikuanzisha skrini ya kuingia.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = hakuna muunganisho
+greeter-service-no-connection = Hakuna muunganisho

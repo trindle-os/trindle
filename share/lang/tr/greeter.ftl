@@ -9,27 +9,14 @@ greeter-welcome-back = Tekrar hoş geldiniz.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Hoş geldiniz.
 
-# SAFETY: needs a human review before it ships
-# Under the boxes, while there is nothing else to say.
-greeter-ready = Parolanızı yazın, sonra Enter'a basın.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = Parolanızı yazın ya da telefonunuzu kullanmak için Enter'a basın.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, before a name is in.
-greeter-ready-name = Adınızı ve parolanızı yazın, sonra Enter'a basın.
-
-# SAFETY: needs a human review before it ships
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = Telefonunuz oturumunuzu açmadı. Parolanızı yazın.
+greeter-phone-failed = Telefonla oturum açılamadı. Parolayı yazın.
 
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = Telefonunuzla oturum açın
+greeter-phone-hint = Telefonla oturum aç
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Oturum açamıyor musunuz? Metin tabanlı oturum için Ctrl+Alt+F2 tuşlarına basın.
+greeter-trouble = Oturum açılamazsa metin tabanlı oturum için Ctrl+Alt+F2 tuşlarına basın.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle bir grafik yongası bulamadı, bu yüzden masaüstünü akıcı tutmak için daha basit grafik kullanıyor.
@@ -38,28 +25,26 @@ greeter-no-chip = Trindle bir grafik yongası bulamadı, bu yüzden masaüstün�
 # The main button's name (a round button with an arrow) that logs in.
 greeter-sign-in = Oturum aç
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-greeter-no-match = Bu ad ve parola eşleşmiyor.
+greeter-no-match = Ad ve parola eşleşmiyor.
 
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = Çok fazla deneme yapıldı. Bir dakika bekleyip yeniden deneyin.
 
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = Bu hesabın süresi dolmuş.
+greeter-pam-account-expired = Hesabın süresi dolmuş.
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = Bu parolanın süresi dolmuş. Değiştirmek için bir metin konsolunda (Ctrl+Alt+F2) oturum açın.
+greeter-pam-password-expired = Parolanın süresi dolmuş. Değiştirmek için bir metin konsolunda (Ctrl+Alt+F2) oturum açın.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = Oturum açılamadı.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Önce adınızı yazın.
+greeter-name-first = Önce adı yazın.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Telefonunuza soruluyor…
+greeter-asking-phone = Telefona soruluyor…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = Oturum açılıyor…
@@ -124,13 +109,13 @@ greeter-service-no-talk = Oturum açma hizmetine ulaşılamadı.
 greeter-service-timeout = Oturum açma hizmeti çok uzun sürdü.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd bağlantıyı kapattı.
+greeter-service-closed = greetd bağlantısı kapandı.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Oturum açma hizmeti okunamayacak kadar büyük bir yanıt verdi.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK ayarlanmamış, bu yüzden bu oturum açma ekranını greetd başlatmadı.
+greeter-service-not-started = GREETD_SOCK ayarlanmamış, bu yüzden oturum açma ekranını greetd başlatmadı.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = bağlantı yok
+greeter-service-no-connection = Bağlantı yok

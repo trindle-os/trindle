@@ -1,19 +1,16 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Name of the Your plugins page, in the page list and as its heading.
-settings-plugins-title = Ваши плагины
+settings-plugins-title = Плагины
 
 # Words people may search for to find the Your plugins page, separated by spaces.
 settings-plugins-keywords = плагины дополнения расширения установленные удалить настройки
-
-# Help line at the foot of the Your plugins page.
-settings-plugins-help = Плагины расширяют Trindle. Плагин может добавить значок в кольцо, настройки сюда, уведомления или что-то, что запускается при входе. Каждый плагин работает в изоляции и ничего не может использовать, пока вы не разрешите это в разделе «Разрешения». Его открывает кнопка рядом с заголовком этой страницы. Чтобы удалить плагин, дважды нажмите на корзину на его карточке.
 
 # Red words when the window that asks what a plugin may use could not be opened.
 settings-plugins-window-failed = Trindle не удалось открыть окно, где спрашивается, что плагину разрешено.
 
 # Under About it: the plugin's version number is { $v }.
-settings-plugins-version = Версия { $v }.
+settings-plugins-version = Версия { $v }
 
 # Under About it when the plugin is allowed all it asks: the version is { $v } and { $settled } says what is allowed.
 settings-plugins-version-settled = Версия { $v }. { $settled }
@@ -22,25 +19,22 @@ settings-plugins-version-settled = Версия { $v }. { $settled }
 settings-plugins-asks-nothing = «{ $name }» ничего не запрашивает, поэтому работает в изоляции, и ему ничего не разрешено.
 
 # Help text of a plugin's card: its name is { $name }, { $list } is what it asks for, { $allowed } of { $asks } are allowed.
-# SAFETY: needs a human review before it ships
 settings-plugins-asks-for =
     { $asks ->
-        [one] «{ $name }» запрашивает: { $list }. Вы разрешили { $allowed } из { $asks }. Он работает в изоляции и только с тем, что вы разрешили.
-        [few] «{ $name }» запрашивает: { $list }. Вы разрешили { $allowed } из { $asks }. Он работает в изоляции и только с тем, что вы разрешили.
-        [many] «{ $name }» запрашивает: { $list }. Вы разрешили { $allowed } из { $asks }. Он работает в изоляции и только с тем, что вы разрешили.
-       *[other] «{ $name }» запрашивает: { $list }. Вы разрешили { $allowed } из { $asks }. Он работает в изоляции и только с тем, что вы разрешили.
+        [one] «{ $name }» запрашивает: { $list }. Разрешено { $allowed } из { $asks }.
+        [few] «{ $name }» запрашивает: { $list }. Разрешено { $allowed } из { $asks }.
+        [many] «{ $name }» запрашивает: { $list }. Разрешено { $allowed } из { $asks }.
+       *[other] «{ $name }» запрашивает: { $list }. Разрешено { $allowed } из { $asks }.
     }
 
 # Heading of the line about a plugin on its card.
 settings-plugins-about-it = О плагине
 
 # Tip of the button that changes what a plugin may use.
-# SAFETY: needs a human review before it ships
-settings-plugins-change = Изменить, что ему разрешено
+settings-plugins-change = Изменить разрешения
 
 # Tip of the button that removes a plugin.
-# SAFETY: needs a human review before it ships
-settings-plugins-remove = Удалить этот плагин
+settings-plugins-remove = Деинсталлировать плагин
 
 # Red words when a plugin could not be removed.
 settings-plugins-not-removed = Не удалось удалить.
@@ -49,7 +43,7 @@ settings-plugins-not-removed = Не удалось удалить.
 settings-plugins-type-here = Введите здесь
 
 # Note on a plugin's card when the plugin has no settings: its name is { $name }.
-settings-plugins-no-settings = У «{ $name }» нет собственных настроек.
+settings-plugins-no-settings = У «{ $name }» нет настроек.
 
 # Note on a plugin's card when none of its settings show now: its name is { $name }.
 settings-plugins-no-settings-now = У «{ $name }» сейчас нет настроек для показа.
@@ -65,7 +59,7 @@ settings-plugins-installed =
     }
 
 # Heading of the card shown when no plugin is installed.
-settings-plugins-group = Плагины
+settings-plugins-group = Установленные
 
 # Heading of the line shown when no plugin is installed.
 settings-plugins-none = Ничего не установлено
@@ -81,7 +75,7 @@ settings-plugins-rows-asking = Спрашиваем { $name }…
 settings-plugins-rows-silent = { $name } не отвечает. Возможно, его служба остановлена.
 
 # Said beside a row after the plugin kept the change.
-settings-plugins-rows-saved = Сохранено.
+settings-plugins-rows-saved = Сохранено
 
 # Red words under a row when the plugin's service would not take the change; the plugin's name is {$name}.
 settings-plugins-rows-refused = { $name } не принял это.
@@ -91,3 +85,17 @@ settings-plugins-rows-failed = { $name } не смог это сделать.
 
 # Red words under a row when the change failed; the plugin's name is {$name} and the reason it gave is {$why}.
 settings-plugins-rows-failed-why = { $name } не смог это сделать: { $why }.
+settings-plugins-field-failed = Trindle не удалось запустить программу плагина.
+settings-plugins-list-copy = Копировать
+settings-plugins-list-remove = Убрать
+settings-plugins-list-add = Добавить
+settings-plugins-list-edit = Изменить
+settings-plugins-list-save = Сохранить
+settings-plugins-list-cancel = Отмена
+settings-plugins-list-not-taken = Плагин это не принял.
+settings-plugins-window-open = Открыть
+settings-plugins-window-close = Закрыть
+settings-plugins-window-search = Поиск
+settings-plugins-window-empty = Пока пусто
+settings-plugins-window-no-match = Ничего не найдено
+settings-plugins-window-count = { $shown } из { $all }

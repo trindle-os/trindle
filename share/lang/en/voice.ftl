@@ -23,7 +23,10 @@ voice-keep-awake-on = Staying awake
 # Said under the ring when the request is to look for updates.
 voice-updates = Looking for updates
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle couldn't hear you. Tap the middle of the ring and speak.
+voice-nothing-heard = Trindle couldn't hear anything. Tap the middle of the ring and speak.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle couldn't hear anything. Press and hold the menu button and speak.
 # Said under the ring when the volume goes up.
 voice-louder = Louder
 # Said under the ring when the volume goes down.
@@ -69,8 +72,14 @@ voice-heard-unknown = Trindle couldn't recognise the command “{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = Voice is an optional extra. Add it in Settings, on the Ring page.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = Voice is an optional extra. Add it in Settings, on the Bar page.
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = Voice is switched off. Switch it on in Settings, on the Ring page.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = Voice is switched off. Switch it on in Settings, on the Bar page.
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle couldn't access the microphone: { $why }
 # The reason after "Trindle couldn't access the microphone:" when the session has no private folder to keep a recording in.
@@ -78,9 +87,12 @@ voice-no-private-folder = no private folder is available.
 # Said in the ring when the microphone's recorder would not start.
 voice-mic-not-started = Trindle couldn't access the microphone because the recording program didn't start
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = Nothing was recorded.
+voice-nothing-recorded = Nothing recorded
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle couldn't hear you. Tap the middle of the ring and speak.
+voice-nothing-heard-after = Trindle couldn't hear anything. Tap the middle of the ring and speak.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle couldn't hear anything. Press and hold the menu button and speak.
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper failed
 
@@ -89,22 +101,25 @@ voice-whisper-failed = Whisper failed
 # Progress line while the build tools are added for the build; the names of the packages come in.
 voice-installing-tools = Installing build tools temporarily: { $names }
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = Building whisper.cpp { $version } for voice control. This takes a minute or two.
+voice-building = Building whisper.cpp { $version } for voice control. Takes a minute or two.
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = Downloading speech model (148 MB)
 # Progress line while the build tools are taken away again.
 voice-removing-tools = Removing the build tools now
 # Said once voice is added and ready to use.
 voice-ready = Voice control is ready. Open the ring, tap the middle, and speak.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = Voice control is ready. Press and hold the menu button, and speak.
 # Said once voice is removed.
-voice-removed = Voice control removed.
+voice-removed = Voice control removed
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Press Enter to close.
 # Shown when the command is run with neither install nor remove.
 voice-usage = usage: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } didn't work.
+voice-step-failed = { $program } failed.
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = The whisper.cpp download isn't the one Trindle expected, so it wasn't built.
 # Said when the speech model download isn't the one Trindle checks for, so it isn't installed.

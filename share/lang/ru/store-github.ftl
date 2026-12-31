@@ -1,14 +1,13 @@
 # machine translated (Russian), not yet reviewed by a person.
 
-# Said wherever the page offers a file from GitHub to install.
-# SAFETY: needs a human review before it ships
-store-gh-unchecked = Файл скачан безопасно, но его никто не проверял, потому что автор не публикует подпись.
+# Over the projects GitHub found, while there are any: what is checked of a download and what is not.
+store-gh-unchecked = Эти проекты никто не проверяет. Каждая загрузка сверяется с контрольной суммой GitHub, если она есть; подписи не проверяются.
 
 # What a project with nothing to install here is told as.
-store-gh-no-files = В выпусках этого проекта нет файла AppImage или Flatpak для этого компьютера.
+store-gh-no-files = В выпусках проекта нет файла AppImage, Flatpak или .deb для компьютера.
 
 # What a project that has never made a release is told as.
-store-gh-no-releases = У этого проекта на GitHub нет выпусков.
+store-gh-no-releases = У проекта на GitHub нет выпусков.
 
 # In the GitHub key's box: the keyring is being asked.
 store-gh-keyis-looking = Поиск ключа в связке ключей
@@ -20,18 +19,16 @@ store-gh-keyis-stored = Ключ сохранён
 store-gh-keyis-none = Ключ не сохранён
 
 # In the GitHub key's box: there is no keyring.
-store-gh-keyis-nokeyring = На этом компьютере нет связки ключей, поэтому ключ сохранить нельзя
+store-gh-keyis-nokeyring = Связки ключей нет, поэтому ключ сохранить нельзя
 
 # Red words: the key is still in a plain file; why it was not moved follows.
-# SAFETY: needs a human review before it ships
-store-gh-keyis-plain = Ваш ключ GitHub всё ещё лежит в старом обычном файле на этом компьютере, который Trindle больше не читает. { $why }
+store-gh-keyis-plain = Ключ GitHub всё ещё лежит в старом обычном файле, который Trindle больше не читает. { $why }
 
 # Red words: the keyring could not say; why is given first.
 store-gh-keyis-hidden = { $why } Поэтому Trindle обращается к GitHub без ключа, даже если он сохранён.
 
 # Red words: a stored key has a space or line break in it.
-# SAFETY: needs a human review before it ships
-store-gh-keyis-unsendable = Trindle не может отправить ваш сохранённый ключ GitHub, потому что внутри него есть пробел или перевод строки. Поэтому Trindle обращается к GitHub без ключа. Удалите ключ и вставьте его заново.
+store-gh-keyis-unsendable = Trindle не может отправить сохранённый ключ GitHub, потому что в нём есть пробел или перевод строки, поэтому GitHub используется без ключа. Удалите ключ и вставьте его заново.
 
 # Reason the plain file holding the key could not be removed.
 store-gh-keyis-file-stays = Не удалось удалить файл.
@@ -40,8 +37,7 @@ store-gh-keyis-file-stays = Не удалось удалить файл.
 store-gh-keyis-not-taken = Связка ключей его не сохранила, поэтому Trindle работает с GitHub без ключа.
 
 # Red words when a pasted key has a space or line break in it.
-# SAFETY: needs a human review before it ships
-store-gh-key-spaces = Ключ - это одна строка без пробелов. В этом есть перевод строки или пробел. Вставьте только сам ключ.
+store-gh-key-spaces = Ключ состоит из одной строки без пробелов. Во вставленном ключе есть перевод строки или пробел. Вставьте только сам ключ.
 
 # GitHub's limit was reached: which limit, when it answers again.
 store-gh-limit = GitHub пока перестал отвечать, потому что { $which }. { $when }
@@ -68,26 +64,25 @@ store-gh-limit-search-key = он разрешает 30 поисков в мин�
 store-gh-limit-search = он разрешает 10 поисков в минуту
 
 # Part of the limit words: the limit of questions with a key.
-store-gh-limit-key = вы израсходовали 5000 запросов в час, которые разрешает ваш ключ
+store-gh-limit-key = израсходованы 5000 запросов в час, которые разрешает ключ
 
 # Part of the limit words: the limit of questions without a key.
 store-gh-limit-plain = он разрешает 60 запросов в час с одного адреса без ключа
 
 # Part of the limit words: how the key raises the limit.
-store-gh-limit-key-hint = Ключ GitHub поднимает это до 5000. Нажмите кнопку с ключом в правом верхнем углу раздела «Поиск».
+store-gh-limit-key-hint = Ключ GitHub повышает этот предел до 5000. Нажмите кнопку с ключом вверху справа в «Поиск на GitHub».
 
 # Red words when GitHub does not accept the key.
-# SAFETY: needs a human review before it ships
-store-gh-key-refused = GitHub не принял ключ. Создайте новый или удалите этот с помощью кнопки с ключом в правом верхнем углу раздела «Поиск».
+store-gh-key-refused = GitHub не принял ключ. Создайте новый или удалите старый кнопкой с ключом вверху справа в «Поиск на GitHub».
 
 # Red words when GitHub answered with a code and no words.
 store-gh-answered = GitHub ответил кодом { $code }.
 
 # Red words when GitHub refused a question without saying why.
-store-gh-refused-plain = GitHub заблокировал это, хотя вы не достигли его предела.
+store-gh-refused-plain = GitHub заблокировал запрос, хотя предел не достигнут.
 
 # Red words when GitHub refused a question; its reason is given.
-store-gh-refused = GitHub заблокировал это: { $why }.
+store-gh-refused = GitHub заблокировал запрос: { $why }.
 
 # Red words: projects found could not be looked at.
 store-gh-unread =
@@ -108,7 +103,7 @@ store-gh-unread-why = { $which }: { $why }.
 store-gh-unreached = Не удалось связаться с GitHub.
 
 # Red words over what a search found when only half of it was answered; why GitHub did not answer follows.
-store-gh-half = Trindle искала только проекты с AppImage, потому что GitHub не ответил на поиск Flatpak. { $why }
+store-gh-half = Проекты, где упоминается AppImage, не искались, потому что GitHub не ответил. { $why }
 
 # Word on a GitHub file's dial while it downloads.
 store-gh-step-downloading = Загрузка
@@ -118,6 +113,10 @@ store-gh-step-installing = Установка
 
 # Red words when a download did not finish; what curl said follows.
 store-gh-download-failed = Загрузка не завершилась. { $why }
+# Red words when a download does not match the SHA-256 GitHub gives for it: it is removed, not installed.
+store-gh-sum-wrong = Загрузка не совпадает с контрольной суммой GitHub, поэтому не установлена.
+# Reason a GitHub download did not start: its address does not begin with https.
+store-gh-not-https = Адрес не начинается с https.
 
 # The size of a download that is under a megabyte.
 store-size-under = меньше 1 МБ

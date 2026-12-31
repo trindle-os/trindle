@@ -1,6 +1,4 @@
-//! A screenshot pinned on the screen: a small picture that floats above
-//! every window until it is closed, to copy from or keep in sight. Drag it
-//! to move it, scroll on it to make it bigger or smaller.
+//! A screenshot pinned on the screen.
 
 use std::cell::RefCell;
 use std::rc::{Rc, Weak};
@@ -18,15 +16,10 @@ use crate::toolkit::widget::{self, button, card, drawing, layers, placed, Length
 use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel, Window};
 
 const FIRST_SHARE: f64 = 0.4;
-
 const INSET: f64 = 32.0;
-
 const STEP: f64 = 1.1;
-
 const KEPT: f64 = 48.0;
-
 const CLOSE_INSET: f32 = 8.0;
-
 const ROOM: f32 = 16.0;
 
 pub fn shown_size(picture: Pt, view: Pt, zoom: f64) -> Pt {
@@ -40,7 +33,6 @@ pub fn shown_size(picture: Pt, view: Pt, zoom: f64) -> Pt {
 #[derive(Clone, Debug)]
 pub enum Msg {
     Pointer(Pointer),
-
     Zoom(bool),
     Close,
 }
@@ -50,9 +42,7 @@ pub struct Pin {
     picture: Pt,
     view: Pt,
     zoom: f64,
-
     place: Pt,
-
     start: Option<(f32, f32)>,
     events: Loop,
     win: Rc<RefCell<Weak<Window>>>,
@@ -60,7 +50,6 @@ pub struct Pin {
 }
 
 impl Pin {
-
     fn later(&self, call: impl FnOnce(&Window) + 'static) {
         let win = self.win.borrow().clone();
         self.events.after(Duration::ZERO, move || {
@@ -76,7 +65,6 @@ impl App for Pin {
 
     fn update(&mut self, msg: Msg) {
         match msg {
-
             Msg::Pointer(Pointer::Down(x, y)) => self.start = Some((x, y)),
             Msg::Pointer(Pointer::Move(x, y)) => {
                 let Some((x0, y0)) = self.start else { return };
@@ -99,10 +87,8 @@ impl App for Pin {
 
     fn view(&self) -> Node<Msg> {
         let still = self.still.clone();
-
         let shown = drawing((0.0, 0.0), t!("screenshot-pinned"), move |canvas, pen| {
             let (cw, ch) = (canvas.width() as f32, canvas.height() as f32);
-
             let room = (ROOM * pen.scale).min(cw / 4.0).min(ch / 4.0);
             let (w, h) = ((cw - 2.0 * room).max(1.0), (ch - 2.0 * room).max(1.0));
             let radius = theme::sheet().corner_of(crate::toolkit::theme::Part::Button) * pen.scale;
@@ -118,7 +104,7 @@ impl App for Pin {
             canvas.draw_pixmap(0, 0, Pixmap::as_ref(&still), &good, fit, Some(&clip));
         })
         .width(Length::Fill).height(Length::Fill).on_pointer(Msg::Pointer).cursor_with(|_, _| Cursor::Move);
-        let shut = placed(card(button("window-close-symbolic", t!("screenshot-close")).on_press(Msg::Close)).width(Length::Shrink).floats(),
+        let shut = placed(card(button(crate::common::icons::CLOSE_ICON, t!("screenshot-close")).on_press(Msg::Close)).width(Length::Shrink).floats(),
                           |(w, _), (aw, _)| (aw - w - ROOM - CLOSE_INSET, ROOM + CLOSE_INSET));
         layers(vec![shown, shut])
     }

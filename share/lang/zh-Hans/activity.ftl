@@ -5,7 +5,7 @@
 activity-title = 活动
 
 # Tip of the i beside the title, which opens the longer words about this page.
-activity-about-page = 关于此页面
+activity-about-page = 关于“活动”
 
 # Button under the sentence when the computer could not be read: asks again.
 activity-try-again = 重试
@@ -14,7 +14,7 @@ activity-try-again = 重试
 activity-cannot-read = Trindle 无法查看电脑的运行情况。
 
 # In place of the room when no program is running.
-activity-no-programs = 目前没有程序在运行。
+activity-no-programs = 没有正在运行的程序
 
 # In place of the list when the room could not be read, so there is nothing to list.
 activity-nothing-to-list = 在 Trindle 能查看电脑的运行情况之前，无法显示任何程序。
@@ -35,13 +35,16 @@ activity-processor = 处理器
 activity-room-spoken = 按内存占用大小显示的程序气泡
 
 # First paragraph of the words behind the i: what the computer is doing.
-activity-help-1 = 这里显示你的电脑此刻在做什么。每个程序是圆圈里的一个气泡。气泡越大，占用的内存越多。圆圈越满，占用的内存就越多。
+activity-help-1 = “活动”显示电脑此刻在做什么。每个程序是圆圈里的一个气泡。气泡越大，占用的内存越多。圆圈越满，占用的内存就越多。
 
 # Second paragraph of the words behind the i: how the colours and bars show the work.
 activity-help-2 = 程序工作时，它的气泡会发光并跳动。跳得越快、越亮，说明工作量越大。冷色表示工作量小，橙色表示用量较大，红色表示已全力运行。边缘的每根条代表一个线程，也就是处理器中负责处理任务的一部分。条越长、颜色越暖，说明工作量越大。当所有条都又长又红时，说明电脑已在全力运行。最亮的气泡就是工作量最大的程序。
 
 # Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
-activity-help-3 = 点击一个气泡或列表中的程序，即可用简单的数字查看它在做什么。如果某个程序不再响应，你也可以停止它。连按两次停止按钮，Trindle 就会请该程序关闭。其中未保存的内容可能会丢失。两个灰色气泡显示其余所有内容。Trindle 桌面负责绘制屏幕、圆环、标签页和壁纸。Linux 和其他程序指 Linux 本身以及照看电脑的各个程序。
+activity-help-3 = 点击一个气泡或列表中的程序，即可用简单的数字查看它在做什么。要停止已不再响应的程序，请连按两次停止按钮。Trindle 随后会请该程序关闭，其中未保存的内容可能会丢失。两个灰色气泡显示其余所有内容。Trindle 桌面负责绘制屏幕、圆环、标签页和壁纸。Linux 和其他程序指 Linux 本身以及照看电脑的各个程序。
+# Third paragraph of the words behind the i: how to look at a program and stop it, and what the two grey bubbles are.
+# Shown instead of activity-help-3 when the desktop has the bar.
+activity-help-3-bar = 点击一个气泡或列表中的程序，即可用简单的数字查看它在做什么。要停止已不再响应的程序，请连按两次停止按钮。Trindle 随后会请该程序关闭，其中未保存的内容可能会丢失。两个灰色气泡显示其余所有内容。Trindle 桌面负责绘制屏幕、任务栏、标签页和壁纸。Linux 和其他程序指 Linux 本身以及照看电脑的各个程序。
 
 # Fourth paragraph of the words behind the i: how memory, the processor, the disk and the swap file are counted.
 activity-help-4 = Trindle 会仔细计算内存，方法与 smem 等工具相同。两个程序共用的内存由它们平分，换出到交换文件的内存也计算在内，所以不会重复计算，也不会遗漏。图旁的卡片显示内存、处理器、磁盘和交换文件有多满。只有接近已满时，圆环才会变成橙色，然后变成红色。
@@ -56,16 +59,16 @@ activity-looking = 正在查看…
 activity-unread = Trindle 无法查看电脑的情况。
 
 # The sentence at the top when the whole processor is flat out, and one program is using most of it. $a is its name.
-activity-flat-out-one = 你的电脑已全力运行：{ $a } 占用了 { $threads }。
+activity-flat-out-one = 电脑已全力运行：{ $a } 占用了 { $threads }。
 
 # The sentence at the top when the whole processor is flat out, and two programs are using most of it. $a and $b are their names.
-activity-flat-out-two = 你的电脑已全力运行：{ $a } 和 { $b } 占用了 { $threads }。
+activity-flat-out-two = 电脑已全力运行：{ $a } 和 { $b } 占用了 { $threads }。
 
 # The sentence at the top when the whole processor is flat out, and one program is the busiest. $a is its name.
-activity-flat-out-busiest = 你的电脑在 { $threads } 上已全力运行。{ $a } 最忙。
+activity-flat-out-busiest = 电脑在 { $threads } 上已全力运行。{ $a } 最忙。
 
 # The sentence at the top when the whole processor is flat out and no one program stands out.
-activity-flat-out = 你的电脑在 { $threads } 上已全力运行。
+activity-flat-out = 电脑在 { $threads } 上已全力运行。
 
 # The sentence at the top when memory is nearly full, and one program holds the most. $b is its name.
 activity-memory-full-named = 内存快满了。{ $b } 占用最多。
@@ -89,7 +92,7 @@ activity-doing-most = 此刻大部分工作由 { $a } 完成。
 activity-two-keeping-busy = { $a } 和 { $b } 让电脑忙个不停。
 
 # The sentence at the top when one program is working hard but the computer has plenty to spare. $a is its name.
-activity-plenty-to-spare = { $a } 在努力工作，但电脑还有很多余力。
+activity-plenty-to-spare = { $a } 占用的处理器时间最多。
 
 # The sentence at the top when all is calm but memory is filling up. $b is the program holding the most.
 activity-calm-memory-filling = 电脑没怎么工作，但内存占用在上升。{ $b } 占用最多。
@@ -139,7 +142,7 @@ activity-effort-resting = 空闲
 activity-effort-little = 略有工作
 
 # How hard a program is working, when it is working flat out.
-activity-effort-flat-out = 全力运行
+activity-effort-flat-out = 满负荷运行
 
 # How hard a program is working, when it is working hard.
 activity-effort-hard = 努力工作
@@ -195,7 +198,7 @@ activity-linux-itself = Linux 本身
 # The name of a program's bubble when it is Trindle itself.
 activity-trindle-itself = Trindle 本身
 
-# The name of the bubble for Trindle's own desktop: the compositor, the ring, the tab and the wallpaper.
+# The name of the bubble for Trindle's own desktop: the compositor, the ring and the wallpaper.
 activity-trindle-desktop = Trindle 桌面
 
 # The name of the bubble for Linux and the other programs the computer runs.
@@ -227,12 +230,6 @@ activity-stop-again = 再点按一次以停止 { $title }
 # Tip of the stop button on a card. $title is the program.
 activity-stop = 停止 { $title }
 
-# A card's fact: how many parts a program is made of, when it is one part.
-activity-one-part = 1 个部分
-
-# A card's fact: how many separate parts a program is made of. $n is the number.
-activity-separate-parts = { $n } 个独立部分
-
 # A card's fact: the name of the facts' heading for how long a program has been running.
 activity-running-for = 已运行
 
@@ -240,16 +237,13 @@ activity-running-for = 已运行
 activity-made-of = 组成部分
 
 # Words under a memory card when it could not be read at the first look.
-activity-ring-not-read = 暂时无法读取。
+activity-ring-not-read = 暂时无法读取
 
 # Sentence under the memory figure: how much memory is in use, and how much of it Trindle itself holds. $used and $ours are sizes.
 activity-memory-sentence = 已用 { $used }。其中 Trindle 本身占用 { $ours }。
 
-# Sentence under the processor figure: how busy all the threads have been. $threads is "all 16 threads" or similar.
-activity-processor-sentence = 过去两分钟里{ $threads } 的忙碌程度。
-
 # Sentence under the disk figure: how much is used and how much is still free. $used and $free are sizes.
-activity-disk-sentence = 已用 { $used }，可用 { $free }。
+activity-disk-sentence = 已用 { $used }，可用 { $free }
 
 # Limit under a memory, disk or swap figure. $amount is the whole.
 activity-of-size = 共 { $amount }
@@ -261,20 +255,21 @@ activity-disk = 磁盘
 activity-swap-file = 交换文件
 
 # Sentence under the swap file figure: how much is in use, and the rest is room to hibernate. $used is a size.
-activity-swap-sentence = 已用 { $used }。
+activity-swap-sentence = 已用 { $used }
 
 # Name of the temperature card, shown when the computer has a temperature to read.
 activity-temperature = 温度
-
-# Sentence under the temperature figure.
-activity-temperature-sentence = 处理器温度
 
 # Limit under the temperature figure. The degree sign is written as it is.
 activity-of-hundred-degrees = 满刻度 100°C
 
 # Sentence under the swap file card when the computer has no swap file.
-activity-no-swap = 这台电脑没有交换文件，所以不会把内存中的内容换出。
-
+activity-no-swap = 电脑没有交换文件，所以不会把内存中的内容移出。
 
 # Short line in the Activity window after a program that did not answer Stop within five seconds was ended by force. $title is the program.
 activity-forced = { $title } 没有响应，所以 Trindle 强制将其退出
+# A card's fact: how many parts a program is made of. $n is the number.
+activity-parts =
+    { $n ->
+       *[other] { $n } 个独立部分
+    }

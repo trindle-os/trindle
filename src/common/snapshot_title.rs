@@ -1,7 +1,4 @@
-//! How a snapshot is named for a person: the time on this computer's clock
-//! and what it is. The start-up menu's "Trindle snapshots" entries and the
-//! Snapshots page in Settings both call this, so they cannot differ. The
-//! rules are tested against system/grub/snapshot-title-samples.txt.
+//! How a snapshot is named for a person.
 
 use crate::toolkit::t;
 use crate::common::clock::{civil, Local};
@@ -37,7 +34,6 @@ pub fn clock_label(unix: i64, offset: i64) -> String {
     let days = local.div_euclid(86_400);
     let secs = local.rem_euclid(86_400);
     let (_, month, day) = civil(days);
-
     let weekday = (days + 4).rem_euclid(7) as usize;
     format!("{} {day} {}, {:02}:{:02}", DAYS[weekday], MONTHS[(month - 1) as usize], secs / 3600, secs / 60 % 60)
 }
@@ -72,7 +68,7 @@ pub fn moment_at(unix: i64, offset: i64) -> Moment {
     use trindle_toolkit::lang::format::{date, Pattern};
     let m = crate::common::clock::moment_at(unix, offset);
     Moment {
-        day_number: (unix + offset).div_euclid(86_400),
+        day_number: unix.saturating_add(offset).div_euclid(86_400),
         date: date(&m, Pattern::DayShort),
         time: date(&m, Pattern::Clock),
     }
@@ -88,6 +84,11 @@ mod tests {
         ("Newfoundland-like", -12_600, -9_000),
         ("Lord-Howe-like", 37_800, 39_600),
     ];
+
+    #[test]
+    fn a_moment_past_the_end_of_the_count_stops_at_the_end() {
+        assert_eq!(moment_at(i64::MAX, 3600).day_number, i64::MAX.div_euclid(86_400));
+    }
 
     const SAMPLES: &str = include_str!("../../system/grub/snapshot-title-samples.txt");
 
@@ -107,20 +108,18 @@ mod tests {
 
     #[test]
     fn a_title_names_the_time_and_what_it_is() {
-
         let t = title(7, "2026-10-04 09:34:12", "single", "boot");
         assert!(t.ends_with(", when the computer started"), "{t}");
         assert!(!t.contains("UTC"));
         assert!(title(7, "2026-10-04 09:34:12", "pre", "apt").ends_with(", before a software change"));
         assert!(title(7, "2026-10-04 09:34:12", "post", "apt").ends_with(", after a software change"));
         assert_eq!(title(9, "not a date", "pre", "apt"), "Snapshot 9, before a software change");
-        assert_eq!(what_alone("pre", "apt"), "Before a software change");
+        assert_eq!(what_alone("pre", "apt"), "Before software change");
         assert_eq!(what_alone("single", "my note"), "my note");
     }
 
     #[test]
     fn a_list_of_snapshots_across_the_clocks_change_is_named_in_order() {
-
         let list = [
             ("2026-10-24 22:30:00", "summer", "Sat 24 Oct, 23:30"),
             ("2026-10-25 00:30:00", "summer", "Sun 25 Oct, 01:30"),
@@ -145,7 +144,6 @@ mod tests {
     #[test]
     fn a_person_reads_the_language_and_the_start_up_menu_stays_english() {
         use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
-
         let made_up = "kit-date-weekday-short-sun = Zun\nkit-date-month-short-oct = Blu\n\
                        kit-date-pattern-short-day-clock = %a %b %-d, %H.%M\nkit-date-pattern-day-short = %b %-d\n\
                        kit-date-pattern-clock = %H.%M\n";

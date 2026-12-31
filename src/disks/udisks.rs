@@ -1,4 +1,4 @@
-//! UDisks2 on the system bus: its object names and what it says of drives, read into plain values.
+//! UDisks2 on the system bus.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use super::plan::Fstab;
@@ -24,9 +24,7 @@ pub(super) const SWAPSPACE: &str = "org.freedesktop.UDisks2.Swapspace";
 pub(super) const OBJECT_MANAGER: &str = "org.freedesktop.DBus.ObjectManager";
 
 pub(super) type Objects = BTreeMap<String, HashMap<String, Props>>;
-
 pub(super) type Opts = HashMap<&'static str, Value<'static>>;
-
 type Item = (String, HashMap<String, Value<'static>>);
 
 fn trim_nul(mut b: Vec<u8>) -> String {
@@ -172,7 +170,8 @@ pub(super) fn take_snapshot(desc: String, done: Box<dyn FnOnce(Result<(), String
         return;
     }
     let listed = desc.clone();
-    capture(&["pkexec", &admin_helper(), "snapshot-create-drives", &desc], None, move |ok, _, err| {
+    capture(&[crate::common::system_programs::PKEXEC, &admin_helper(), "snapshot-create-drives", &desc], None, move |ok, _, err| {
+        super::job::log_step(&format!("make room: the snapshot helper {}", if ok { "finished, reading the list" } else { "failed" }));
         if !ok {
             return done(Err(admin_error(&err)));
         }
@@ -191,7 +190,7 @@ pub(super) fn switch_swap(on: bool, files: Vec<String>, done: Box<dyn FnOnce(Res
         return;
     }
     let helper = admin_helper();
-    let mut argv = vec!["pkexec", helper.as_str(), if on { "swap-on" } else { "swap-off" }];
+    let mut argv = vec![crate::common::system_programs::PKEXEC, helper.as_str(), if on { "swap-on" } else { "swap-off" }];
     argv.extend(files.iter().map(String::as_str));
     capture(&argv, None, move |ok, out, err| {
         done(if ok { Ok(out.trim().lines().last().unwrap_or("").chars().take(NOTE_MOST).collect()) } else { Err(admin_error(&err)) })

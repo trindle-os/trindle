@@ -1,9 +1,23 @@
-//! Pictures of Drives' failures for the help page: each feeds the real window the real state and words.
+//! Pictures of Drives' failures for the help page.
 
 use super::*;
 use crate::disks::{help, Ring};
 
+thread_local! {
+    static WALKING: std::cell::RefCell<Option<crate::common::version_tests::Walk>> = const { std::cell::RefCell::new(None) };
+}
+
+pub(super) fn walk_failures(walk: &mut crate::common::version_tests::Walk) {
+    WALKING.set(Some(std::mem::take(walk)));
+    shoot_drives_failures();
+    shoot_drives_failures_more();
+    *walk = WALKING.take().unwrap_or_default();
+}
+
 fn snap(name: &str, d: &Drives) {
+    if WALKING.with_borrow_mut(|w| w.as_mut().map(|w| w.lay(&format!("Drives {name}"), SIZE, || d.view())).is_some()) {
+        return;
+    }
     let (w, h) = (1280u32, 960u32);
     let out = std::path::PathBuf::from(std::env::var("TRINDLE_SHOTS").unwrap_or_else(|_| "target/shots-a".into()));
     std::fs::create_dir_all(&out).unwrap();
@@ -32,7 +46,6 @@ fn open(d: &mut Drives, part: &str) {
 #[test]
 #[ignore = "makes the pictures of Drives' failures for the help page"]
 fn shoot_drives_failures() {
-
     let base = sample();
     let mut d = Drives::new(&base.events, base.asks.clone());
     d.missing = Some(("The drive service", "udisks2"));
@@ -79,7 +92,7 @@ fn shoot_drives_failures() {
     std::fs::remove_dir_all(d.hidden_file.parent().unwrap()).ok();
     std::fs::create_dir_all(d.hidden_file.parent().unwrap().parent().unwrap()).unwrap();
     std::fs::write(d.hidden_file.parent().unwrap(), b"in the way").unwrap();
-    d.update(Msg::Hide { drive: "/d/usb".into(), row: String::new(), key: "drive:SanDisk-Cruzer-0002".into(), hide: true });
+    d.update(Msg::Hide { drive: "/d/usb".into(), row: String::new(), key: "drive:Example-Stick-0002".into(), hide: true });
     snap("hide-failed", &d);
     std::fs::remove_file(d.hidden_file.parent().unwrap()).unwrap();
 }

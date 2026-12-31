@@ -1,4 +1,4 @@
-//! What a Flatpak program asks to reach, read before it is installed: from a bundle's own header, or from the remote a reference names. Nothing from the file is ever run.
+//! What a Flatpak program asks to reach, read before it is installed.
 
 use std::io::{Read, Seek, SeekFrom};
 use std::os::unix::fs::DirBuilderExt;
@@ -17,11 +17,9 @@ pub struct Line {
 
 const METADATA_MOST: usize = 256 * 1024;
 const HEADER_MOST: u64 = 4 * 1024 * 1024;
-
 const ENTRIES_MOST: usize = 256;
 const LINES_MOST: usize = 200;
 const TEXT_LINES_MOST: usize = 4000;
-
 const ADD_SECONDS: &str = "30";
 const INFO_SECONDS: &str = "90";
 
@@ -116,7 +114,7 @@ fn entry(e: &[u8]) -> Option<(&[u8], String)> {
 fn app_id(reference: &str) -> Option<String> {
     let mut parts = reference.split('/');
     let (kind, id) = (parts.next()?, parts.next()?);
-    (kind == "app" && plain_name(id)).then(|| id.to_string())
+    (kind == "app" && plain_name(id) && !crate::store::boxed::docs::is_ours(id)).then(|| id.to_string())
 }
 
 fn plain_name(id: &str) -> bool {
@@ -246,6 +244,42 @@ pub fn private_copy(file: &Path) -> Option<PathBuf> {
     let from = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NONBLOCK).open(file).ok()?;
     from.metadata().ok().filter(|m| m.is_file())?;
     private_file("bundle", "copy.flatpak", |out| crate::common::gentle::copy_file_whole(from, out).map(drop))
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum NoCopy {
+    Failed,
+    Changed,
+}
+
+pub fn private_deb(file: &Path, most: u64, same: impl Fn(&std::fs::Metadata) -> bool) -> Result<PathBuf, NoCopy> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let from = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK).open(file)
+        .map_err(|_| NoCopy::Failed)?;
+    let found = from.metadata().ok().filter(|m| m.is_file() && m.len() <= most).ok_or(NoCopy::Failed)?;
+    if !same(&found) {
+        return Err(NoCopy::Changed);
+    }
+    let mut changed = false;
+    let copy = private_file("deb", "copy.deb", |to| {
+        use crate::common::gentle;
+        let mut out = gentle::Out::new(to, &|_| {});
+        let copied = gentle::pour(&mut gentle::In::new(from.try_clone()?).take(most.saturating_add(1)), &mut out, &mut || true)?;
+        out.finish_now()?;
+        if copied > most {
+            return Err(std::io::ErrorKind::FileTooLarge.into());
+        }
+        changed = !same(&from.metadata()?);
+        if changed { Err(std::io::ErrorKind::InvalidData.into()) } else { Ok(()) }
+    });
+    copy.ok_or(if changed { NoCopy::Changed } else { NoCopy::Failed })
+}
+
+pub fn let_go_copy(file: &Path) {
+    let _ = std::fs::remove_file(file);
+    if let Some(folder) = file.parent() {
+        let _ = std::fs::remove_dir(folder);
+    }
 }
 
 pub fn private_ref(about: &Reference) -> Option<PathBuf> {

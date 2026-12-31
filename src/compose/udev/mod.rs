@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The compositor's backend on real screens: the cards, their screens and the input devices, driven by the udev event loop.
 
 mod backend;
 mod capture_service;
@@ -80,15 +81,12 @@ pub struct UdevData {
     primary_gpu: DrmNode,
     gpus: GpuManager<GbmGlesBackend<GlesRenderer, DrmDeviceFd>>,
     backends: HashMap<DrmNode, BackendData>,
-
     retired_leases: HashMap<DrmNode, DrmLeaseState>,
     pointer_images: Vec<(paint::PointerKey, MemoryRenderBuffer)>,
     pointer_element: PointerElement,
     pointer_image: crate::cursor::Cursor,
     keyboards: Vec<smithay::reexports::input::Device>,
-
     pointers: Vec<smithay::reexports::input::Device>,
-
     pub newcomers: crate::newcomers::Newcomers,
 }
 
@@ -116,7 +114,12 @@ fn configure_pointer(device: &mut smithay::reexports::input::Device, pointer: &c
         let _ = device.config_scroll_set_natural_scroll_enabled(natural);
     }
     if touchpad {
+        use smithay::reexports::input::SendEventsMode;
+        let mode = if pointer.touchpad_on { SendEventsMode::ENABLED } else { SendEventsMode::DISABLED };
+        let _ = device.config_send_events_set_mode(mode);
         let _ = device.config_tap_set_enabled(pointer.tap);
+        // libinput's own choice is on, which joins quick taps into a drag.
+        let _ = device.config_tap_set_drag_enabled(pointer.tap_drag);
         if device.config_dwt_is_available() {
             let _ = device.config_dwt_set_enabled(pointer.quiet_typing);
         }
@@ -126,7 +129,6 @@ fn configure_pointer(device: &mut smithay::reexports::input::Device, pointer: &c
 }
 
 impl Compose<UdevData> {
-
     pub fn apply_input_settings(&mut self) {
         let pointer = self.config.pointer.clone();
         self.backend_data.apply_input_settings(&pointer);
@@ -139,43 +141,28 @@ struct SurfaceData {
     render_node: Option<DrmNode>,
     global: Option<GlobalId>,
     drm_output: CardOutput,
-
     frame_flags: FrameFlags,
     dmabuf_feedback: Option<SurfaceDmabufFeedback>,
     last_presentation_time: Option<Time<Monotonic>>,
     vblank_throttle_timer: Option<RegistrationToken>,
-
     output: Output,
     connector: connector::Handle,
     serial: Option<String>,
-
     drm_modes: Vec<DrmMode>,
     mode_infos: Vec<ScreenMode>,
-
     enabled: bool,
-
     powered: bool,
-
     gamma: Option<Vec<u16>>,
-
     original_gamma: Option<Vec<u16>>,
-
     locked_frame_queued: bool,
-
     refused_flips: u32,
-
     failed_frames: u32,
-
     lit: bool,
-
     recovery: crate::modeset_recovery::Backoff,
-
+    step_down: crate::modeset_recovery::StepDown,
     still_since: Option<Instant>,
-
     resting: Option<Instant>,
-
     rest_timer: bool,
-
     rest_looks: (u32, u32),
     rest_told: Option<Instant>,
 }
@@ -197,8 +184,8 @@ struct BackendData {
     drm_scanner: DrmScanner,
     render_node: Option<DrmNode>,
     registration_token: RegistrationToken,
-
     clean_start: crate::clean_start::CleanStart,
+    link_retries: crate::link_status::Retries,
 }
 
 #[derive(Debug, thiserror::Error)]
@@ -217,4 +204,17 @@ enum DeviceAddError {
     PrimaryGpuMissing,
     #[error("Failed to watch the card for vblanks: {0}")]
     Vblanks(String),
+}
+
+#[cfg(test)]
+mod pointer_setup_tests {
+    #[test]
+    fn a_touchpad_is_told_whether_a_tap_may_start_a_drag_wherever_it_is_told_to_tap() {
+        let code = crate::source::code(include_str!("mod.rs"));
+        let body = code.split("fn configure_pointer").nth(1).and_then(|b| b.split("\nimpl ").next()).expect("the setting up");
+        let (tap, drag) = ("device.config_tap_set_enabled(pointer.tap)", "device.config_tap_set_drag_enabled(pointer.tap_drag)");
+        assert_eq!(body.matches(tap).count(), 1);
+        assert_eq!(body.matches(drag).count(), 1);
+        assert!(body.find(tap) < body.find(drag));
+    }
 }

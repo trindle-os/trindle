@@ -1,7 +1,8 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What the rig's programs were told and what the compositor ran, for the tests to look at.
 
 use std::fmt::Write as _;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use smithay::desktop::layer_map_for_output;
 use smithay::wayland::seat::WaylandFocus;
@@ -11,7 +12,6 @@ use wayland_protocols::wp::text_input::zv3::client::zwp_text_input_v3;
 use super::*;
 
 impl Rig {
-
     pub fn sent(&self, who: usize) -> &Program {
         &self.programs[who].program
     }
@@ -35,7 +35,7 @@ impl Rig {
     }
 
     pub fn a_moment(&mut self) {
-        std::thread::sleep(Duration::from_millis(600));
+        crate::instant::pass(Duration::from_millis(600));
         self.pump();
     }
 
@@ -97,16 +97,45 @@ impl Rig {
     }
 
     pub(super) fn ran_lines(&mut self, what: &str) -> Vec<String> {
-        let since = Instant::now();
-        while since.elapsed() < Duration::from_millis(400) {
+        for _ in 0..20 {
             self.pump();
-            std::thread::sleep(Duration::from_millis(20));
+            crate::test_clock::let_pass(20);
         }
-        std::fs::read_to_string(self.dir.join("ran")).map_or(Vec::new(), |t| t.lines().filter(|l| l.starts_with(what)).map(String::from).collect())
+        let mut lines: Vec<String> = std::fs::read_to_string(self.dir.join("ran")).map_or(Vec::new(), |t| t.lines().filter(|l| l.starts_with(what)).map(String::from).collect());
+        let told = self.told_words();
+        if what == "ring" {
+            lines.extend(told.iter().filter_map(|w| match w {
+                crate::desktop_word::Word::Ring { words, .. } => Some(std::iter::once("ring").chain(words.iter().map(String::as_str)).collect::<Vec<_>>().join(" ")),
+                crate::desktop_word::Word::Turn(_) => None,
+            }));
+        }
+        lines
+    }
+
+    pub fn told_words(&mut self) -> Vec<crate::desktop_word::Word> {
+        let newer = super::WORD_READ.lock().unwrap_or_else(|e| e.into_inner()).take();
+        if let Some(read) = newer {
+            // SAFETY: fcntl only sets a flag on a pipe end this test owns.
+            unsafe { libc::fcntl(std::os::fd::AsRawFd::as_raw_fd(&read), libc::F_SETFL, libc::O_NONBLOCK) };
+            if let Some((pipe, heard)) = self.told.as_mut() {
+                let left = heard.read(pipe);
+                self.words.extend(left);
+            }
+            self.told = Some((std::fs::File::from(read), crate::desktop_word::Heard::default()));
+        }
+        if let Some((pipe, heard)) = self.told.as_mut() {
+            let new = heard.read(pipe);
+            self.words.extend(new);
+        }
+        self.words.clone()
     }
 
     pub fn settings_ran(&mut self) -> Vec<String> {
         self.ran_lines("settings")
+    }
+
+    pub fn passes_given(&mut self) -> Vec<String> {
+        self.ran_lines("pass ").into_iter().map(|l| l["pass ".len()..].to_string()).collect()
     }
 
     pub fn bind_the_screen_reader(&mut self) {
@@ -124,7 +153,6 @@ impl Rig {
             on_release: false,
             action: Action::Execute("trindle-ring".into()),
         });
-
         self.state.config.keybinds.push(Keybind {
             mods: Mods::default(),
             key: smithay::input::keyboard::Keysym::F6,

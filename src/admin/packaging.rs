@@ -1,4 +1,4 @@
-//! Tests of the package's own files: the system's names, the diverted files, the kernel hook and the maintainer scripts.
+//! Tests of the package's own files.
 
 #[cfg(test)]
 mod tests {
@@ -18,63 +18,100 @@ mod tests {
         }
         assert!(files.contains("$dest/usr/lib/os-release") && files.contains("$dest/etc/issue.net"));
         assert!(pre.contains("\"$id\" != trindle"), "an installed Trindle is not warned about");
-        for apt in ["system/apt/trindle.sources", "system/apt/trindle-backports.sources", "system/apt/trindle-contrib.sources"] {
+        for apt in ["system/apt/trindle.sources", "system/apt/trindle-backports.sources", "system/apt/contrib-sources"] {
             let text = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(apt)).unwrap();
             assert!(!text.contains("ID=trindle") && !text.contains("os-release"), "{apt} never reads the system's ID");
         }
     }
 
     #[test]
-    fn debians_contrib_section_is_on_for_the_graphics_driver_and_the_package_ships_it() {
-        let text = include_str!("../../system/apt/trindle-contrib.sources");
-        for stanza in text.split("\n\n") {
-            let components: Vec<&str> = stanza.lines().filter(|l| l.starts_with("Components:")).collect();
-            assert_eq!(components, ["Components: contrib"], "only contrib, so a computer that has non-free is not told twice");
-            assert!(stanza.contains("Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp") && stanza.contains("debian.org/debian"));
+    fn debians_contrib_section_is_added_only_for_the_suites_the_computer_lacks() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let script = root.join("system/apt/contrib-sources");
+        let made = |apt: Option<&str>| -> Option<String> {
+            static RUN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+            let n = RUN.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+            let dir = std::env::temp_dir().join(format!("trindle-contrib-{}-{n}", std::process::id()));
+            let _ = std::fs::remove_dir_all(&dir);
+            let bin = dir.join("bin");
+            std::fs::create_dir_all(&bin).unwrap();
+            let fake = match apt {
+                Some(lines) => format!("#!/bin/sh\nprintf '%s' '{lines}'\n"),
+                None => "#!/bin/sh\nexit 100\n".into(),
+            };
+            crate::common::test_tmp::write_program(bin.join("apt-get"), fake);
+            let out = dir.join("trindle-contrib.sources");
+            std::fs::write(&out, "old").unwrap();
+            let ran = crate::common::test_script::file(&dir, &script).arg(&out).stubs(&bin).env("LC_ALL", "C").output();
+            assert!(ran.status.success());
+            assert!(!dir.join("trindle-contrib.sources.new").exists());
+            let text = std::fs::read_to_string(&out).ok();
+            let _ = std::fs::remove_dir_all(&dir);
+            text
+        };
+        const DEBIAN: &str = "http://deb.debian.org/debian";
+        const SECURITY: &str = "http://security.debian.org/debian-security";
+        let all = format!("{DEBIAN} trixie main Packages\n{DEBIAN} trixie contrib Packages\nhttps://ftp.uk.debian.org/debian trixie-updates contrib Packages\n{SECURITY} trixie-security contrib Packages\n");
+        assert_eq!(made(Some(&all)), None, "all there: no file, and the old one goes");
+        let some = made(Some(&format!("{DEBIAN} trixie main Packages\n{DEBIAN} trixie contrib Packages\n{DEBIAN} trixie-updates contrib Sources\n{SECURITY} trixie-security main Packages\n"))).unwrap();
+        assert!(some.contains("Suites: trixie-updates\n") && some.contains("Suites: trixie-security\n") && !some.contains("Suites: trixie "));
+        let others = made(Some(&format!("{DEBIAN} trixie main Packages\nhttps://apt.example.com/debian trixie contrib Packages\nhttp://debian.org.example.com/debian trixie-updates contrib Packages\nhttp://example.com/debian-security trixie-security contrib Packages\n"))).unwrap();
+        assert!(others.contains("Suites: trixie trixie-updates\n") && others.contains("Suites: trixie-security\n"), "{others}");
+        for text in [made(Some("")).unwrap(), made(None).unwrap()] {
+            assert!(text.contains("Suites: trixie trixie-updates\n") && text.contains("Suites: trixie-security\n"), "{text}");
+            for stanza in text.split("\n\n") {
+                let components: Vec<&str> = stanza.lines().filter(|l| l.starts_with("Components:")).collect();
+                assert_eq!(components, ["Components: contrib"], "only contrib, so a computer that has non-free is not told twice");
+                assert!(stanza.contains("Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp") && stanza.contains("debian.org/debian"));
+            }
+            assert_eq!(text.matches("Types: deb\n").count(), 2, "Debian and its security updates");
         }
-        assert_eq!(text.matches("Types: deb\n").count(), 2, "Debian and its security updates");
-        assert!(include_str!("../../tools/system-files.sh").contains("system/apt/trindle-contrib.sources"));
+        assert!(include_str!("../../system/apt/contrib-sources").contains("--format '$(SITE) $(RELEASE) $(COMPONENT) $(IDENTIFIER)'"));
+        assert!(include_str!("../../tools/system-files.sh").contains("system/apt/contrib-sources\" \"$dest/usr/lib/trindle/contrib-sources"));
+        assert!(include_str!("../../tools/deb/postinst").contains("/usr/lib/trindle/contrib-sources ||"));
+        assert!(include_str!("../../tools/deb/postrm").contains("rm -f /etc/apt/sources.list.d/trindle-contrib.sources"));
     }
 
     #[test]
-    fn the_kernel_hook_runs_debians_and_never_fails_and_the_package_diverts_it() {
-        let hook = include_str!("../../system/kernel/dkms-hook");
-        assert!(hook.contains("dkms.distrib") && hook.trim_end().ends_with("exit 0"));
-        assert!(include_str!("../../tools/deb/preinst").contains("--divert /etc/kernel/postinst.d/dkms.distrib /etc/kernel/postinst.d/dkms"));
-        assert!(include_str!("../../tools/deb/prerm").contains("dpkg-divert --package trindle --quiet --remove"));
+    fn the_kernel_hooks_run_debians_and_never_fail_and_the_package_diverts_them() {
+        let (pre, post, rm) = (include_str!("../../tools/deb/preinst"), include_str!("../../tools/deb/postinst"), include_str!("../../tools/deb/prerm"));
         assert!(include_str!("../../tools/system-files.sh").contains("system/kernel/dkms-hook"));
+        assert!(rm.contains("dpkg-divert --package trindle --quiet --remove --rename \"$hook\""));
+        for place in ["postinst.d", "header_postinst.d"] {
+            let hook = format!("/etc/kernel/{place}/dkms");
+            assert!(pre.contains(&format!("--divert {hook}.distrib {hook} ||")), "{hook}");
+            assert!(rm.contains(&hook) && post.contains(&format!("/etc/kernel/{place}")), "{hook}");
+            the_hook_never_fails(place);
+        }
+    }
 
+    fn the_hook_never_fails(place: &str) {
         let dir = std::env::temp_dir().join(format!("trindle-dkms-hook-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let state = dir.join("failed");
-        let mut script = hook.to_string();
+        let _ = std::fs::remove_dir_all(&dir);
+        for d in ["postinst.d", "header_postinst.d", "state"] {
+            std::fs::create_dir_all(dir.join(d)).unwrap();
+        }
+        let (at, state) = (dir.join(place), dir.join("state/dkms-failed"));
+        let mut script = include_str!("../../system/kernel/dkms-hook").to_string();
         for (from, to) in [
-            ("/etc/kernel/postinst.d/dkms.distrib", dir.join("d").to_str().unwrap().to_string()),
-            ("/var/lib/trindle/dkms-failed", state.to_str().unwrap().to_string()),
-            ("mkdir -p /var/lib/trindle", "true".to_string()),
-            ("dkms status -k \"$1\"", "printf 'v4l2loopback/0.15.0, 7.2.9, x86_64: built\\nother/1, 7.2.9, x86_64: installed\\n'".to_string()),
+            ("/etc/kernel", dir.to_str().unwrap()),
+            ("/var/lib/trindle", dir.join("state").to_str().unwrap()),
+            ("dkms status -k \"$1\"", "printf 'v4l2loopback/0.15.0, 7.2.9, x86_64: built\nother/1, 7.2.9, x86_64: installed\n'"),
         ] {
             assert!(script.contains(from), "the hook no longer has {from}: the test would run its real paths");
-            script = script.replace(from, &to);
+            script = script.replace(from, to);
         }
-        assert!(!script.contains("/var/lib") && !script.contains("/etc/kernel"), "a real path is left in the hook under test");
-        std::fs::write(dir.join("d"), "#!/bin/sh\nexit 11\n").unwrap();
-        std::fs::write(dir.join("hook"), script).unwrap();
-        for f in ["d", "hook"] {
-            std::process::Command::new("chmod").arg("755").arg(dir.join(f)).status().unwrap();
-        }
-        let st = std::process::Command::new("sh").arg(dir.join("hook")).arg("7.2.9").status().unwrap();
-        assert!(st.success(), "a driver that will not build must not fail the kernel");
+        crate::common::test_tmp::write_program(at.join("dkms"), script);
+        let ends_well = || crate::common::test_script::file(&dir, &at.join("dkms")).arg("7.2.9").output().status.success();
+        crate::common::test_tmp::write_program(at.join("dkms.distrib"), "#!/bin/sh\nexit 11\n");
+        assert!(ends_well(), "a driver that will not build must not fail the update");
         assert_eq!(std::fs::read_to_string(&state).unwrap().trim(), "v4l2loopback");
-        std::fs::write(dir.join("d"), "#!/bin/sh\nexit 0\n").unwrap();
-        assert!(std::process::Command::new("sh").arg(dir.join("hook")).arg("7.2.9").status().unwrap().success());
-        assert!(!state.exists(), "cleared once a kernel builds all its drivers");
-
+        crate::common::test_tmp::write_program(at.join("dkms.distrib"), "#!/bin/sh\nexit 0\n");
+        assert!(ends_well() && !state.exists(), "cleared once all the drivers build");
         std::fs::write(&state, "v4l2loopback\n").unwrap();
-        std::fs::remove_file(dir.join("d")).unwrap();
-        assert!(std::process::Command::new("sh").arg(dir.join("hook")).arg("7.2.9").status().unwrap().success());
-        assert!(!state.exists(), "an old failure outlived the hook it came from");
-        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::remove_file(at.join("dkms.distrib")).unwrap();
+        assert!(ends_well() && !state.exists(), "an old failure outlived the hook it came from");
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 
     fn login_screen_step(dir: &std::path::Path, link_to: &std::path::Path) -> (Vec<String>, String) {
@@ -93,8 +130,7 @@ mod tests {
         std::fs::create_dir_all(dir.join("run")).unwrap();
         for tool in ["systemctl", "deb-systemd-invoke", "invoke-rc.d", "service", "loginctl", "pkill", "kill"] {
             let f = bin.join(tool);
-            std::fs::write(&f, format!("#!/bin/sh\necho \"{tool} $*\" >> '{}'\n", log.display())).unwrap();
-            std::process::Command::new("chmod").arg("755").arg(&f).status().unwrap();
+            crate::common::test_tmp::write_program(&f, format!("#!/bin/sh\necho \"{tool} $*\" >> '{}'\n", log.display()));
         }
         std::os::unix::fs::symlink(link_to, &dm).unwrap();
         let mut script = lines[start..=end].join("\n");
@@ -102,8 +138,7 @@ mod tests {
             script = script.replace(from, &to);
         }
         assert!(!script.contains("/etc/systemd") && !script.contains("/run/systemd"), "a real path is left in the step under test");
-        let path = format!("{}:{}", bin.display(), std::env::var("PATH").unwrap_or_default());
-        let out = std::process::Command::new("sh").arg("-ec").arg(&script).env("PATH", path).output().unwrap();
+        let out = crate::common::test_script::text(dir, &format!("set -e\n{script}")).stubs(&bin).output();
         assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
         let calls = std::fs::read_to_string(&log).unwrap_or_default().lines().map(String::from).collect();
         (calls, String::from_utf8_lossy(&out.stderr).into_owned())
@@ -114,7 +149,6 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("trindle-dm-switch-{}", std::process::id()));
         let unit = dir.join("lightdm.service");
         std::fs::create_dir_all(&dir).unwrap();
-
         let (calls, said) = login_screen_step(&dir, &unit);
         assert_eq!(calls, ["systemctl enable greetd.service"]);
         assert!(said.is_empty() && !dir.join("display-manager.service").exists(), "{said}");
@@ -124,7 +158,6 @@ mod tests {
         assert!(calls.contains(&"systemctl disable lightdm.service".to_string()), "{calls:?}");
         assert!(calls.contains(&"systemctl enable greetd.service".to_string()), "{calls:?}");
         assert!(said.contains("trindle: lightdm.service keeps running until the computer restarts"), "the person is not told: {said}");
-
         let greetd = dir.join("greetd.service");
         std::fs::write(&greetd, "").unwrap();
         let (calls, said) = login_screen_step(&dir, &greetd);
@@ -150,7 +183,8 @@ mod tests {
                     let Some(verb) = words.get(i + 1) else { continue };
                     if ["stop", "restart", "try-restart", "reload-or-restart", "kill", "isolate"].contains(verb) {
                         let unit = words.get(i + 2).copied().unwrap_or("");
-                        assert!(unit.starts_with("trindle-") || unit == "systemd-journald", "{name} stops or restarts {unit}: {line}");
+                        let masked_timer = *verb == "stop" && unit.ends_with(".timer") && text.contains(&format!("systemctl mask {unit}"));
+                        assert!(unit.starts_with("trindle-") || unit == "systemd-journald" || masked_timer, "{name} stops or restarts {unit}: {line}");
                     }
                 }
             }

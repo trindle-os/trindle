@@ -4,7 +4,7 @@ include!("../quick_site_shots_test.rs");
 
 use super::*;
 use super::battery::hours;
-use super::bluetooth::{agent_call, mac_of, parse_bt, AgentCall};
+use super::bluetooth::parse_bt;
 use super::clip_panel::{forget_one, preview};
 use super::notifications::newest_first;
 use super::shortcuts::shortcut_lines;
@@ -14,7 +14,7 @@ use trindle_common::wifi::{self, signal_level, Net, Seen};
 pub(in crate::ring) fn quick_code() -> &'static str {
     static CODE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
     CODE.get_or_init(|| {
-        let files = [include_str!("battery.rs"), include_str!("bluetooth.rs"), include_str!("clip_panel.rs"), include_str!("notifications.rs"), include_str!("questions.rs"),
+        let files = [include_str!("battery.rs"), include_str!("bluetooth.rs"), include_str!("clip_panel.rs"), include_str!("notifications.rs"),
                      include_str!("shortcuts.rs"), include_str!("sound.rs"), include_str!("wifi.rs"), include_str!("mod.rs")];
         files.iter().map(|text| crate::common::source::code(text).split("\n#[cfg(test)]\nmod tests {").next().unwrap_or_default().replace("#[cfg(test)]\nmod tests;\n", "")).collect::<Vec<_>>().join("\n")
     })
@@ -26,13 +26,12 @@ fn a_panel_keeps_its_size_when_something_is_said() {
     use crate::toolkit::ui::Ui;
     let panel = |said: &str| {
         let body = vec![row(vec![label("Headphones").width(Length::Fill), crate::toolkit::widget::word_button("Connect").key("connect")]).gap(ROW_GAP)];
-        frame(row(vec![title("Bluetooth")]).width(Length::Shrink).key("head"), body, said, Some(340.0), None)
+        framed(row(vec![title("Bluetooth")]).width(Length::Shrink).key("head"), body, vec![], said, Frame { fits: false, width: Some(340.0), disc: None, gap: None, spread: false })
     };
     let height = |said: &str| Ui::new(panel(said), Theme::new(true, "#fbc711")).natural_height(340.0);
     let quiet = height("");
     assert_eq!(height("Connecting Headphones..."), quiet);
     assert_eq!(height("Joining Home..."), quiet);
-
     let mut ui = Ui::new(panel(""), Theme::new(true, "#fbc711"));
     ui.lay_at(340, 400);
     let place = |ui: &Ui<Msg>, key: &str| ui.boxes().into_iter().find(|b| b.0.ends_with(key)).map(|b| b.1);
@@ -41,7 +40,6 @@ fn a_panel_keeps_its_size_when_something_is_said() {
     ui.set_view(panel("Connecting Headphones..."));
     ui.lay_at(340, 400);
     assert_eq!((place(&ui, "head"), place(&ui, "connect")), (head, press));
-
     let long = "This went wrong in a way that takes a great many words to say, far more than two lines of this panel hold, \
                 and then some more besides, and more again after that.";
     assert!(height(long) <= quiet + LINE_HEIGHT + 4.0, "at most one line more: {} against {quiet}", height(long));
@@ -54,7 +52,7 @@ fn the_shortcut_list_is_read_row_by_row_with_headings() {
     let rows = [row_of(Group::Trindle, "Take a screenshot", "Print, Ctrl+Alt+Shift+S"), row_of(Group::Plugin, "Flow: Switch computer", "Ctrl+Alt+S"),
                 row_of(Group::Yours, "Runs foot", "Ctrl+Alt+G")];
     let said: Vec<String> = shortcut_lines(&rows).into_iter().flatten().collect();
-    assert_eq!(said, ["Take a screenshot", "Print, Ctrl+Alt+Shift+S", "Plugins", "Flow: Switch computer", "Ctrl+Alt+S", "Yours", "Runs foot", "Ctrl+Alt+G"]);
+    assert_eq!(said, ["Take a screenshot", "Print, Ctrl+Alt+Shift+S", "Plugins", "Flow: Switch computer", "Ctrl+Alt+S", "Custom", "Runs foot", "Ctrl+Alt+G"]);
     assert_eq!(shortcut_rows(&rows).len(), 5);
 }
 
@@ -70,7 +68,6 @@ fn a_quick_list_keeps_its_order_when_a_row_changes_state() {
                Device AA:02 Headphones\nDevice AA:03 Keyboard\n#connected\n";
     let first = read(&format!("{all}Device AA:02 Headphones\n"), &mut order);
     assert_eq!(first, [("Headphones".to_string(), true), ("Keyboard".to_string(), false), ("Mouse".to_string(), false)]);
-
     let next = read(&format!("{all}Device AA:01 Mouse\n"), &mut order);
     assert_eq!(next, [("Headphones".to_string(), false), ("Keyboard".to_string(), false), ("Mouse".to_string(), true)]);
 
@@ -121,7 +118,6 @@ fn quick_signal_and_pages() {
     assert_eq!(settings_page("notes"), "ring");
     assert_eq!(settings_page("brightness"), "display");
     assert_eq!(settings_page("audio"), "audio");
-    assert_eq!(mac_of("/org/bluez/hci0/dev_AA_BB"), "AA:BB");
 }
 
 #[test]
@@ -140,8 +136,8 @@ fn the_notifications_list_starts_with_the_newest() {
 
 fn a_note(id: u32, app: &str, summary: &str, body: &str) -> Note {
     Note { id, app: app.into(), icon: String::new(), desktop: String::new(), summary: summary.into(), body: body.into(),
-           at: crate::common::clock::Local::now(), urgent: false, pinned: id % 2 == 0, handoff: String::new(), drive: String::new(),
-           allow: String::new() }
+           at: crate::common::clock::Local::at(crate::common::test_clock::unix()), urgent: false, pinned: id % 2 == 0, handoff: String::new(), drive: String::new(),
+           allow: String::new(), clicker: false, settings: String::new() }
 }
 
 pub(in crate::ring) fn pages() -> Vec<(&'static str, Quick)> {
@@ -158,7 +154,6 @@ pub(in crate::ring) fn pages() -> Vec<(&'static str, Quick)> {
         (a_note(i, "Example", &format!("John Smith sent message {i} with a long heading"), "A body that goes on for some while, to the row's end and past it"), icon_name())
     }).collect();
     let whole = a_note(4, "Example", "The build has finished and its heading is a long one", &format!("All 12 steps passed. {LONG} The pictures are in the folder."));
-
     let (mut drive, mut crash, mut plugin) = (whole.clone(), whole.clone(), whole.clone());
     drive.drive = "/org/example/drive".into();
     crash.handoff = "something to copy".into();
@@ -175,21 +170,15 @@ pub(in crate::ring) fn pages() -> Vec<(&'static str, Quick)> {
     let clips: Vec<clipboard::Item> = (0..8).map(|i| clipboard::Item { id: i, time: 0, text: format!("{LONG} copied text {i}"), picture: None, pinned: i == 1 }).collect();
     let mut said = page("notes", "Notifications", Body::Notes(notes.clone()));
     said.said = "This went wrong in a way that takes a great many words to say, far more than one line of this panel holds.".into();
-    let asking = |code: Option<&str>, entry: Option<(&'static str, bool)>, words: &'static str| {
-        let mut q = page("wifi", "Wi-Fi", Body::Wifi(Some(true), Seen { near: nets.clone(), ..Seen::default() }));
-        q.ask = Some(Ask { icon: "network-wireless-symbolic", title: "Example network with a long name".into(), words, code: code.map(str::to_string),
-                           entry, yes: "Join", no: "Cancel", text: Zeroizing::new(String::new()), done: None });
-        q
-    };
     vec![
         ("notes", page("notes", "Notifications", Body::Notes(notes))),
         ("notes-none", page("notes", "Notifications", Body::Notes(vec![]))),
         ("notes-said", said),
-        ("note", page("notes", "Notifications", Body::Whole(whole, icon_name()))),
-        ("note-long", page("notes", "Notifications", Body::Whole(long_whole, icon_name()))),
-        ("note-drive", page("notes", "Notifications", Body::Whole(drive, icon_name()))),
-        ("note-crash", page("notes", "Notifications", Body::Whole(crash, icon_name()))),
-        ("note-plugin", page("notes", "Notifications", Body::Whole(plugin, icon_name()))),
+        ("note", page("notes", "Notifications", Body::Whole(Box::new(whole), icon_name()))),
+        ("note-long", page("notes", "Notifications", Body::Whole(Box::new(long_whole), icon_name()))),
+        ("note-drive", page("notes", "Notifications", Body::Whole(Box::new(drive), icon_name()))),
+        ("note-crash", page("notes", "Notifications", Body::Whole(Box::new(crash), icon_name()))),
+        ("note-plugin", page("notes", "Notifications", Body::Whole(Box::new(plugin), icon_name()))),
         ("clipboard", page("clipboard", "Clipboard", Body::Clip(clips, String::new()))),
         ("sound", page("sound", "Sound", Body::Sound(vec![level("Speakers", true), level("Microphone", false)]))),
         ("bluetooth", page("bluetooth", "Bluetooth", Body::Bt(Some(true), devs))),
@@ -197,7 +186,7 @@ pub(in crate::ring) fn pages() -> Vec<(&'static str, Quick)> {
         ("wifi", page("wifi", "Wi-Fi", Body::Wifi(Some(true), Seen { near: nets.clone(), ..Seen::default() }))),
         ("wifi-password", {
             let mut q = page("wifi", "Wi-Fi", Body::Wifi(Some(true), Seen { near: nets.clone(), ..Seen::default() }));
-            q.wifi_typing = Some((nets[2].ssid.clone(), Zeroizing::new("secret".into()), "That password didn't work."));
+            q.wifi_typing = Some((nets[2].ssid.clone(), Zeroizing::new("secret".into()), "Incorrect password."));
             q
         }),
         ("wifi-joining", {
@@ -210,8 +199,6 @@ pub(in crate::ring) fn pages() -> Vec<(&'static str, Quick)> {
         ("battery-charging", page("power", "Battery", Body::Battery { big: "78%".into(), state: "Charging: full in about 25 min".into(),
                                                              health: "Health: good. It holds 82% of what it did when new. Charged 244 times.".into(), mode: Some("balanced".into()) })),
         ("brightness", page("brightness", "Brightness", Body::Bright(70.0, "70%".into()))),
-        ("question-password", asking(None, Some(("Password", true)), "Type the password for this network.")),
-        ("question-code", asking(Some("123456"), None, "Is this the code John Smith's Headphones show?")),
     ]
 }
 
@@ -219,16 +206,12 @@ fn on_disc(q: &Quick, across: f32, room: f32, scale: f32, disc: bool) -> tiny_sk
     use crate::toolkit::theme::Theme;
     use crate::toolkit::ui::Ui;
     use crate::toolkit::widget::{layers, placed};
-
     let room = if disc { room.max(crate::ring::view::paint::DISC_ROOM) } else { room };
     let side = across + 2.0 * room;
     let middle = |n: Node<Msg>| placed(n, |(w, h), (aw, ah)| ((aw - w) / 2.0, (ah - h) / 2.0));
     let mut all = Vec::new();
     if disc {
         all.push(middle(crate::ring::view::paint::disc(across, |t| t.raised)));
-        if q.asking() {
-            all.push(middle(crate::ring::view::paint::disc(q.pop_size(across as i32) as f32, |t| t.raised_more)));
-        }
     }
     all.push(middle(q.view()));
     let theme = Theme::new(false, "");
@@ -254,8 +237,7 @@ fn nothing_on_a_page_is_drawn_outside_its_disc() {
         for scale in SCALES {
             for (name, mut q) in pages() {
                 q.set_size(across as i32);
-
-                let on = if q.asking() { q.pop_size(across as i32) as f32 } else { q.disc().unwrap_or(across) };
+                let on = q.disc().unwrap_or(across);
                 let pix = on_disc(&q, across, room, scale, false);
                 let (side, c, r) = (pix.width() as usize, pix.width() as f32 / 2.0, on * scale / 2.0);
                 let stray = pix.pixels().iter().enumerate().filter(|(i, p)| {
@@ -297,7 +279,6 @@ fn every_button_on_every_page_stands_out_from_the_disc() {
     use crate::toolkit::theme::{contrast, Theme};
     use crate::toolkit::ui::Ui;
     use crate::toolkit::widget::{layers, placed};
-
     const LEAST: f32 = 1.15;
     let across = 436.0_f32;
     let middle = |n: Node<Msg>| placed(n, |(w, h), (aw, ah)| ((aw - w) / 2.0, (ah - h) / 2.0));
@@ -311,9 +292,6 @@ fn every_button_on_every_page_stands_out_from_the_disc() {
             q.set_size(across as i32);
             let disc = |on: bool| {
                 let mut all = vec![middle(crate::ring::view::paint::disc(across, |t| t.raised))];
-                if q.asking() {
-                    all.push(middle(crate::ring::view::paint::disc(q.pop_size(across as i32) as f32, |t| t.raised_more)));
-                }
                 if on {
                     all.push(middle(q.view()));
                 }
@@ -334,7 +312,6 @@ fn every_button_on_every_page_stands_out_from_the_disc() {
                 if r.w < 8.0 || clip.is_some_and(|c| r.x < c.x || r.y < c.y || r.x + r.w > c.x + c.w || r.y + r.h > c.y + c.h) {
                     continue;
                 }
-
                 let (y, inside, outside) = (r.y + r.h / 2.0, r.x + r.w * 0.12, (r.x - 1.5).max(0.0));
                 let best = [inside, outside].iter().map(|&x| contrast(colour_at(&pix, x, y), colour_at(&bare, x, y))).fold(0.0_f32, f32::max);
                 if best < LEAST {
@@ -374,7 +351,7 @@ fn pointing(q: &Quick, across: u32) -> crate::toolkit::ui::Ui<Msg> {
 #[test]
 fn every_line_cut_short_on_every_page_shows_whole_on_pointing() {
     let (mut all, mut out) = (0, Vec::new());
-    for (name, mut q) in pages() {
+    for (name, mut q) in pages().into_iter().filter(|(name, _)| !name.starts_with("notes")) {
         q.set_size(340);
         let mut ui = pointing(&q, 340);
         let (cut, unsaid) = ui.cut_unsaid();
@@ -416,7 +393,7 @@ fn a_thing_copied_shows_whole_on_pointing_with_its_line_breaks() {
     for none in ["Short", "A picture", "Two words", "\nTwo words\n"] {
         assert!(!seen.iter().any(|l| l == none), "{none:?} is a label: {seen:?}");
     }
-    for name in ["Copy this again", forget_one()] {
+    for name in ["Copy again", forget_one()] {
         assert!(seen.iter().any(|l| l == name), "{name:?} is not among {seen:?}");
     }
 }
@@ -452,7 +429,6 @@ fn shoot_clipboard_labels() {
                                  .width(Length::Fixed(side)).height(Length::Fixed(side)), theme);
         ui.see_through = true;
         ui.paint(&mut pix.as_mut(), scale);
-
         let x = px as f32 * 0.4;
         let mut rows: Vec<(f32, f32)> = Vec::new();
         let (mut y, mut from) = (0.0, None);
@@ -468,22 +444,13 @@ fn shoot_clipboard_labels() {
             y += 2.0;
         }
         let (x, y) = rows[row];
-        let now = std::time::Instant::now();
+        let now = crate::common::test_clock::origin();
         ui.input(&Input::PointerIn { x: x / scale, y: y / scale }, now);
         ui.tick(now + tip_rest());
         pix.fill(Theme::new(false, "").bg.to_skia());
         ui.paint(&mut pix.as_mut(), scale);
         pix.save_png(out.join(format!("{name}.png"))).unwrap();
     }
-}
-
-#[test]
-fn a_device_asking_to_use_a_service_is_asked_about_and_unknown_calls_are_refused() {
-    assert_eq!(agent_call("AuthorizeService"), AgentCall::Pair, "never let in silently");
-    assert_eq!(agent_call("RequestAuthorization"), AgentCall::Pair);
-    assert_eq!(agent_call("Release"), AgentCall::Release);
-    assert_eq!(agent_call("SomethingNew"), AgentCall::Refuse);
-    assert_eq!(agent_call(""), AgentCall::Refuse);
 }
 
 #[test]
@@ -505,20 +472,18 @@ fn a_huge_copy_is_cut_for_showing_and_searching() {
 }
 
 fn with_fake_nmcli(script: &str) -> (String, String) {
-    use std::os::unix::fs::PermissionsExt;
     let dir = std::env::temp_dir().join(format!("trindle-nmcli-{}-{:?}", std::process::id(), std::thread::current().id()));
     std::fs::create_dir_all(&dir).unwrap();
     let fake = dir.join("nmcli");
-    std::fs::write(&fake, "#!/bin/sh\necho \"$LC_ALL $*\" >> \"$LOG\"\ncase \"$*\" in\n\
+    crate::common::test_tmp::write_program(&fake, "#!/bin/sh\necho \"$LC_ALL $*\" >> \"$LOG\"\ncase \"$*\" in\n\
         \"-t -f UUID,TYPE con show\") printf 'u1:802-11-wireless\\nu2:ethernet\\nu3:802-11-wireless\\n';;\n\
         \"-g 802-11-wireless.ssid con show uuid u1\") echo 'Home';;\n\
         \"-g 802-11-wireless.ssid con show uuid u3\") echo 'Cafe';;\n\
-        \"-t -f DEVICE,TYPE dev\") printf 'wlan0:wifi\\neth0:ethernet\\n';;\nesac\n").unwrap();
-    std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+        \"-t -f DEVICE,TYPE dev\") printf 'wlan0:wifi\\neth0:ethernet\\n';;\nesac\n");
     let log = dir.join("log");
-    let out = std::process::Command::new("env")
-        .env("PATH", format!("{}:/usr/bin:/bin", dir.display())).env("LOG", &log).env("LC_ALL", "fr_FR.UTF-8").env("LANG", "fr_FR.UTF-8")
-        .args(crate::ring::plain(&["sh", "-c", script])).output().unwrap();
+    let out = crate::common::test_script::program(&dir, "env").stubs(&dir)
+        .env("LOG", &log).env("LC_ALL", "fr_FR.UTF-8").env("LANG", "fr_FR.UTF-8")
+        .args(crate::ring::plain(&["sh", "-c", script])).output();
     let said = String::from_utf8_lossy(&out.stdout).to_string();
     let logged = std::fs::read_to_string(&log).unwrap_or_default();
     std::fs::remove_dir_all(&dir).unwrap();
@@ -547,11 +512,10 @@ fn the_wifi_password_is_typed_under_its_network_and_joining_shows_a_spinner() {
     q.head = ("network-wireless-symbolic", "Wi-Fi");
     q.body = Body::Wifi(Some(true), Seen { near: nets.clone(), ..Seen::default() });
     q.wifi_connect(&nets[1].ssid, true);
-    assert!(q.ask.is_none(), "the password took a page of its own");
     assert!(q.wifi_typing.as_ref().is_some_and(|(s, _, _)| *s == nets[1].ssid));
     let secret = |q: &Quick| q.view().said().iter().any(|w| w.starts_with("secret: "));
     assert!(secret(&q), "no password box in the list");
-    q.password_typed("not it".into());
+    q.password_typed("not it");
     q.password_done(false);
     assert!(q.wifi_typing.is_none() && q.wifi_joining.is_none(), "Cancel did not put the box away");
 
@@ -562,4 +526,302 @@ fn the_wifi_password_is_typed_under_its_network_and_joining_shows_a_spinner() {
     assert!(q.wifi_busy(), "the list could move while joining");
     let said = q.view().said();
     assert!(said.iter().any(|w| w.contains("Joining John Smith's network 1")), "joining says so in words: {said:?}");
+}
+
+#[test]
+fn a_notification_row_never_carries_a_tip() {
+    use crate::toolkit::input::Input;
+    let (_, q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    let mut ui = crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::new(false, ""));
+    ui.lay_at(400, 600);
+    ui.paint(&mut tiny_skia::Pixmap::new(400, 600).unwrap().as_mut(), 1.0);
+    let now = crate::common::test_clock::origin();
+    for y in (60..520).step_by(10) {
+        let (x, y) = (150.0, y as f32);
+        ui.input(&Input::PointerIn { x, y }, now);
+        ui.input(&Input::PointerMove { x, y }, now);
+        let tip = ui.label_over(x, y);
+        let foot = [crate::toolkit::t!("ring-quick-notes-on"), crate::toolkit::t!("ring-quick-notes-off"), crate::toolkit::t!("ring-quick-forget-all"), crate::toolkit::t!("ring-close")];
+        let foot_tip = tip.as_deref().is_some_and(|t| foot.iter().any(|f| t.starts_with(f)));
+        assert!(tip.as_deref().is_none_or(str::is_empty) || foot_tip, "a tip over a notification row at {y}: {tip:?}");
+    }
+}
+
+#[test]
+fn a_long_notification_is_shown_whole_in_a_row_that_grows_with_it() {
+    let long = "All 12 steps passed and then the build kept going with a great deal more to say about each one of them, \
+                far more than a single line of this page holds, and ended with the last words here: FINAL-WORDS-OF-THE-MESSAGE";
+    let page = |body: &str| {
+        let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+        let icon = "preferences-system-notifications-symbolic".to_string();
+        q.body = Body::Notes(vec![(a_note(1, "Example", "The build", body), icon)]);
+        q.set_size(340);
+        q
+    };
+    let more = |q: &Quick| {
+        let mut ui = crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::new(false, ""));
+        ui.lay_at(340, 600);
+        ui.places().into_iter().find(|(id, _, _)| id.contains("quick:notes")).map(|(_, _, most)| most).expect("the list scrolls")
+    };
+    let (short, whole) = (page("Done."), page(long));
+    assert!(more(&whole) > more(&short) + 20.0, "the row grows with the message: {} against {}", more(&whole), more(&short));
+    assert!(whole.view().said().iter().any(|s| s.contains("FINAL-WORDS-OF-THE-MESSAGE")), "the whole message is there");
+}
+
+#[test]
+fn a_question_disc_is_never_under_300_points_and_a_list_on_a_disc_never_under_64() {
+    use crate::toolkit::theme::Theme;
+    use crate::toolkit::ui::Ui;
+    use crate::toolkit::widget::{item, list, scroll};
+    let q = Quick::with(None);
+    for across in [200, 300, 440, 600, 900, 1400] {
+        let disc = q.pop_size(across);
+        assert!(disc >= 300 || disc == across, "a question's disc on a ring {across} across is {disc}");
+        assert!(disc <= across, "and never wider than the page's own disc");
+        assert_eq!(disc, ((across as f32 * 0.68).max(300.0).min(across as f32)) as i32, "it is 0.68 of the page's");
+    }
+    let rows = (0..40).map(|n| item(format!("Row {n}"))).collect();
+    let mut page: Vec<Node<Msg>> = (0..14).map(|n| label(format!("Line {n}"))).collect();
+    page.push(scroll("pressed-list", list(rows, None, |_| Msg::idle())).height(Length::Fixed(160.0)));
+    let mut ui = Ui::new(super::on_disc(column(page).gap(ROW_GAP), Some(300.0)), Theme::new(true, "#fbc711"));
+    ui.lay_at(300, 300);
+    let at = ui.boxes().into_iter().find(|b| b.0.ends_with("pressed-list")).map(|b| b.1).expect("the list is laid out");
+    assert!(at.h >= 64.0, "the list was squeezed to {} points", at.h);
+}
+
+#[test]
+fn a_bar_card_is_as_tall_as_its_rows_need_and_no_taller_than_its_share() {
+    let icon = "preferences-system-notifications-symbolic".to_string();
+    let with = |n: u32, card: bool| {
+        let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+        q.body = Body::Notes((0..n).map(|i| (a_note(i, "Example", "The build", "Done"), icon.clone())).collect());
+        if card { q.set_card(380.0) } else { q.set_size(487) }
+        let tall = crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::new(false, "")).natural_height(q.width.unwrap());
+        (tall, q.list_height)
+    };
+    let (one, share) = with(1, true);
+    let (three, _) = with(3, true);
+    let (many, _) = with(40, true);
+    let (more, _) = with(80, true);
+    assert!(one < three && three < many, "{one} {three} {many}");
+    assert_eq!(many, more, "past its share the list scrolls");
+    assert_eq!(with(MEASURED_ROWS as u32 + 1, true).0, many, "a list too long to be measured already fills its share");
+    assert!(with(MEASURED_ROWS as u32, true).0 <= many);
+    assert!(many - one > share * 0.6, "one row leaves most of the share out: {one} against {many}, share {share}");
+    let page = |name: &str, card: bool, said: &str| {
+        let (_, mut q) = pages().into_iter().find(|(n, _)| *n == name).expect("the page");
+        if card { q.set_card(380.0) } else { q.set_size(487) }
+        q.said = said.into();
+        crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::new(false, "")).natural_height(q.width.unwrap())
+    };
+    assert!(page("battery", true, "") < page("battery", true, "Something to say"), "the line comes with the words");
+    assert_eq!(page("battery", false, ""), page("battery", false, "Something to say"), "the circle keeps the line, so nothing moves");
+    let (ring_one, _) = with(1, false);
+    let (ring_many, _) = with(40, false);
+    assert_eq!(ring_one, ring_many, "the ring's circle has one size");
+    let other = |rows: u32| {
+        let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "clipboard").expect("the clipboard page");
+        q.body = Body::Clip((0..rows).map(|i| clipboard::Item { id: u64::from(i), time: 0, text: "Remember to bring the charger".into(), picture: None, pinned: false }).collect(), String::new());
+        q.set_size(487);
+        crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::new(false, "")).natural_height(q.width.unwrap())
+    };
+    assert_eq!(other(1), other(40), "the ring's other lists have one size");
+}
+
+#[test]
+#[ignore]
+fn shoot_the_bars_notifications_card() {
+    use crate::toolkit::theme::Theme;
+    use crate::toolkit::widget::card;
+    let out = std::path::PathBuf::from(std::env::var("TRINDLE_SHOTS").unwrap_or_else(|_| "target/shots-b".into()));
+    std::fs::create_dir_all(&out).unwrap();
+    let icon = "preferences-system-notifications-symbolic".to_string();
+    for (name, mut q) in pages().into_iter().filter(|(name, _)| ["battery", "sound", "notes-said", "wifi"].contains(name)) {
+        q.set_card(380.0);
+        let mut ui = crate::toolkit::ui::Ui::new(card(q.view()).width(Length::Fixed(380.0)), Theme::new(false, ""));
+        let tall = ui.natural_height(380.0).ceil() as u32;
+        let mut pix = tiny_skia::Pixmap::new(380, tall).unwrap();
+        ui.paint(&mut pix.as_mut(), 1.0);
+        pix.save_png(out.join(format!("bar-card-{name}.png"))).unwrap();
+    }
+    for n in [1, 2, 3, 30] {
+        let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+        q.body = Body::Notes((0..n).map(|i| if n == 2 { (a_note(i, "Trindle", "Example update", "New pictures for the bar"), icon.clone()) } else { (a_note(i, "Example", "John Smith", "Okay, calling in a bit"), icon.clone()) }).collect());
+        q.set_card(380.0);
+        let mut ui = crate::toolkit::ui::Ui::new(card(q.view()).width(Length::Fixed(380.0)), Theme::new(false, ""));
+        let tall = ui.natural_height(380.0).ceil() as u32;
+        let mut pix = tiny_skia::Pixmap::new(380, tall).unwrap();
+        ui.paint(&mut pix.as_mut(), 1.0);
+        pix.save_png(out.join(format!("bar-notes-card-{n}.png"))).unwrap();
+    }
+}
+
+fn opened(body: &str) -> (f32, Vec<(String, crate::toolkit::widget::Rect, Option<crate::toolkit::widget::Rect>)>, Quick) {
+    let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    q.body = Body::Whole(Box::new(a_note(1, "Joplin", "Scheduled task failed", body)), "preferences-system-notifications-symbolic".to_string());
+    q.set_card(380.0);
+    let mut ui = crate::toolkit::ui::Ui::new(crate::toolkit::widget::card(q.view()).width(Length::Shrink), crate::toolkit::theme::Theme::new(true, "#fbc711"));
+    let tall = ui.natural_height(520.0);
+    ui.lay_at(520, tall.ceil() as u32);
+    (tall, ui.boxes(), q)
+}
+
+const OPENED_SHORT_MOST: f32 = 215.0;
+const NOTES_LIST_MOST: f32 = 285.0;
+
+const LONG_NOTE: &str = "All 12 steps passed and then the build kept going with a great deal more to say about each one of them, far more than a \
+                         single line of this page holds, and ended with the last words here: FINAL-WORDS-OF-THE-MESSAGE";
+
+#[test]
+fn an_opened_notification_is_only_as_tall_as_its_words() {
+    let (short, ..) = opened("\"Trindle github check\"");
+    let (long, ..) = opened(LONG_NOTE);
+    assert!(short <= OPENED_SHORT_MOST, "a short message makes a card {short} points tall");
+    assert!(long > short + 2.0 * LINE_HEIGHT, "a long message makes it taller: {long} against {short}");
+}
+
+#[test]
+fn an_opened_notifications_buttons_share_one_row_with_close_at_the_right() {
+    let (_, boxes, _) = opened("\"Trindle github check\"");
+    let at = |key: &str| boxes.iter().find(|b| b.0.ends_with(key)).map(|b| b.1).unwrap_or_else(|| panic!("no {key}"));
+    let (back, delete, close) = (at("note-back"), at("forget-whole-1"), at("quick-close"));
+    for other in [delete, close] {
+        assert_eq!(back.y, other.y, "one row");
+    }
+    assert!(boxes.iter().any(|b| b.1.y == back.y && b.1.x > back.x && b.1.x + b.1.w < delete.x), "pin stands between back and delete");
+    assert!(back.x < delete.x && delete.x + delete.w < close.x, "left to right: back, pin, delete, then close");
+    let page = boxes.iter().find(|b| b.0.ends_with("note:1")).map(|b| b.1).expect("the page");
+    assert!(close.x + close.w >= page.x + page.w - 4.0 * ROW_GAP, "Close is at the right edge: {close:?} in {page:?}");
+    assert!(back.x <= page.x + 4.0 * ROW_GAP + 20.0, "back is at the left edge: {back:?} in {page:?}");
+}
+
+#[test]
+fn an_opened_notice_that_leads_to_settings_has_more_in_settings_at_the_left() {
+    let (_, plain, _) = opened("\"Trindle github check\"");
+    assert!(!plain.iter().any(|b| b.0.ends_with("note-settings")));
+    let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    let note = Note { settings: "hardware".into(), ..a_note(1, "Trindle", "Security chip", "Waiting for the disk password. Until then, the chip unlocks as before.") };
+    q.body = Body::Whole(Box::new(note), crate::common::icons::SETTINGS_ICON.to_string());
+    q.set_card(380.0);
+    let mut ui = crate::toolkit::ui::Ui::new(crate::toolkit::widget::card(q.view()).width(Length::Shrink), crate::toolkit::theme::Theme::new(true, "#fbc711"));
+    let tall = ui.natural_height(520.0);
+    ui.lay_at(520, tall.ceil() as u32);
+    let boxes = ui.boxes();
+    let at = |key: &str| boxes.iter().find(|b| b.0.ends_with(key)).map(|b| b.1).unwrap_or_else(|| panic!("no {key}"));
+    let (back, more, delete, close) = (at("note-back"), at("note-settings"), at("forget-whole-1"), at("quick-close"));
+    assert!(delete.y == back.y && close.y == back.y, "one row: {back:?} {delete:?} {close:?}");
+    assert!(more.y < back.y + back.h && back.y < more.y + more.h, "More in Settings is on that row: {more:?} beside {back:?}");
+    assert!(back.x < more.x && more.x + more.w <= delete.x && delete.x + delete.w < close.x, "left to right: back, More in Settings, pin and delete, then Close");
+    let names: Vec<String> = ui.access("Notifications").nodes.iter().filter(|(_, n)| n.role() == accesskit::Role::Button).map(|(_, n)| n.label().unwrap_or("").to_string()).collect();
+    assert!(names.iter().any(|n| n == "More in Settings"), "the screen reader has the button by its name: {names:?}");
+}
+
+#[test]
+fn an_opened_notifications_buttons_are_as_far_below_the_words_as_the_first_notification_is_below_the_heading() {
+    let (_, boxes, _) = opened("\"Trindle github check\"");
+    let at = |boxes: &[(String, crate::toolkit::widget::Rect, Option<crate::toolkit::widget::Rect>)], key: &str| boxes.iter().find(|b| b.0.ends_with(key)).map(|b| b.1).unwrap_or_else(|| panic!("no {key}"));
+    let (words, back) = (at(&boxes, "note:1"), at(&boxes, "note-back"));
+    let below = back.y - (words.y + words.h);
+    let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    q.body = Body::Notes(vec![(a_note(0, "Joplin", "Scheduled task failed", "Done"), "preferences-system-notifications-symbolic".to_string())]);
+    q.set_card(380.0);
+    let mut ui = crate::toolkit::ui::Ui::new(crate::toolkit::widget::card(q.view()).width(Length::Shrink), crate::toolkit::theme::Theme::new(true, "#fbc711"));
+    let tall = ui.natural_height(520.0);
+    ui.lay_at(520, tall.ceil() as u32);
+    let list = ui.boxes();
+    let (head, row) = (at(&list, "quick-settings"), at(&list, "forget-note-0"));
+    let under = row.y - (head.y + head.h);
+    assert!((below - under).abs() <= 1.5, "{below} points under the words, {under} under the heading");
+    assert!((crate::ring::circles::UNDER_WORDS - below).abs() <= 1.5, "the pop-up keeps {} under its words", crate::ring::circles::UNDER_WORDS);
+}
+
+#[test]
+fn a_notifications_remove_shows_the_tick_when_pressed_once() {
+    use crate::toolkit::ui::Ui;
+    use crate::toolkit::widget::{card, Rect};
+    use crate::toolkit::input::{Button, Input};
+    let shot = |tree: crate::toolkit::widget::Node<Msg>, arm: bool| {
+        let mut ui = Ui::new(card(tree).width(Length::Shrink), crate::toolkit::theme::Theme::new(true, "#fbc711"));
+        let tall = ui.natural_height(200.0);
+        ui.lay_at(200, tall.ceil() as u32);
+        if arm {
+            let r: Rect = ui.boxes().iter().find(|b| b.0.ends_with("forget-whole-1")).map(|b| b.1).expect("the remove button");
+            let (x, y) = (r.x + r.w / 2.0, r.y + r.h / 2.0);
+            let now = crate::common::test_clock::origin();
+            ui.input(&Input::Press { button: Button::Left, x, y }, now);
+            ui.input(&Input::Release { button: Button::Left, x, y }, now);
+        }
+        let mut pix = tiny_skia::Pixmap::new(200, 80).unwrap();
+        ui.paint(&mut pix.as_mut(), 1.0);
+        pix.data().to_vec()
+    };
+    let make = |icon: &str| crate::toolkit::widget::remove(icon, "Remove").key("forget-whole-1").on_press(m(|_| {}));
+    let armed = shot(make(crate::common::icons::REMOVE_ICON), true);
+    assert_ne!(armed, shot(make(crate::common::icons::REMOVE_ICON), false), "the first press changes the button");
+    assert_eq!(armed, shot(make(crate::common::no_tick::CONFIRM_ICON), true), "armed, the button shows the tick and not the dash");
+}
+
+#[test]
+fn a_long_opened_notification_is_not_cut() {
+    let (_, _, q) = opened(LONG_NOTE);
+    assert!(q.view().said().iter().any(|s| s.contains("FINAL-WORDS-OF-THE-MESSAGE")), "the whole message is there");
+}
+
+#[test]
+fn the_notifications_pages_keep_little_room_between_their_parts() {
+    let icon = "preferences-system-notifications-symbolic".to_string();
+    let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    q.body = Body::Notes((0..3).map(|i| (a_note(i, "Joplin", "Scheduled task failed", "Done"), icon.clone())).collect());
+    q.set_card(380.0);
+    let tall = crate::toolkit::ui::Ui::new(crate::toolkit::widget::card(q.view()).width(Length::Shrink), crate::toolkit::theme::Theme::new(true, "#fbc711")).natural_height(520.0);
+    assert!(tall <= NOTES_LIST_MOST, "three notifications make a card {tall} points tall");
+}
+
+#[test]
+fn the_ring_notifications_card_keeps_every_corner_inside_the_disc() {
+    let icon = "preferences-system-notifications-symbolic".to_string();
+    let medium = "The build has finished and everything passed, so the pictures are in the folder and ready to look at.";
+    let long = LONG_NOTE.repeat(4);
+    for across in [340, 436, 487, 600, 900] {
+        for (name, body) in [("short", "Done."), ("medium", medium), ("long", long.as_str())] {
+            for said in ["", "Copied"] {
+                let (_, mut q) = pages().into_iter().find(|(n, _)| *n == "notes").expect("the notifications page");
+                q.body = Body::Whole(Box::new(a_note(1, "Joplin", "Scheduled task failed", body)), icon.clone());
+                q.set_size(across);
+                q.said = said.into();
+                let ui = crate::toolkit::ui::Ui::new(q.view(), crate::toolkit::theme::Theme::chosen());
+                let (wide, tall) = (q.ring_card.get().width, ui.natural_height(across as f32));
+                let corner = (wide / 2.0).hypot(tall / 2.0) + q.corner_room();
+                assert!(corner <= across as f32 / 2.0 + 0.5, "{name} said {said:?} on a {across} disc: a {wide} by {tall} card has its corner {corner} from the middle");
+                assert!(wide >= across as f32 * NOTE_CARD_LEAST_SHARE - 0.5, "{name} on a {across} disc: {wide} wide is under the least");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_bars_card_is_measured_at_the_width_it_is_drawn() {
+    let (_, mut q) = pages().into_iter().find(|(name, _)| *name == "notes").expect("the notifications page");
+    q.set_card(380.0);
+    assert_eq!(q.width, Some(380.0 - 2.0 * crate::toolkit::theme::sheet().card_padding));
+    let code = crate::common::source::code(include_str!("../view/bar.rs"));
+    assert!(code.contains("column(vec![self.quick.view()]).padding(crate::toolkit::theme::sheet().card_padding).width(Length::Fixed(style::bar_card()))"), "the card is drawn at the style sheet's width");
+    let icon = "preferences-system-notifications-symbolic".to_string();
+    q.body = Body::Notes((0..2).map(|i| (a_note(i, "Trindle", "Example update", "New pictures for the bar"), icon.clone())).collect());
+    let mut ui = crate::toolkit::ui::Ui::new(crate::toolkit::widget::card(q.view()).width(Length::Fixed(380.0)), crate::toolkit::theme::Theme::new(false, ""));
+    ui.lay_at(380, 2000);
+    let (_, _, most) = ui.places().into_iter().find(|(id, _, _)| id.contains("quick:notes")).expect("the list");
+    assert!(most <= 1.0, "the list holds its rows with nothing to scroll and no room left over: {most}");
+}
+
+#[test]
+fn a_failed_join_says_its_cause() {
+    use super::wifi::failed_words;
+    let words = [failed_words("Error: Timeout expired (60 seconds)"), failed_words("Error: Connection activation failed: (8) supplicant disconnected"),
+                 failed_words("Error: No network with SSID 'x' found."), failed_words("Error: other")];
+    for (i, a) in words.iter().enumerate() {
+        for b in &words[i + 1..] {
+            assert_ne!(a, b, "each cause has its own words");
+        }
+    }
 }

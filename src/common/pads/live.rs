@@ -1,4 +1,4 @@
-//! A controller read as it is used, for Settings' picture and list: which buttons are down, how far the sticks and triggers are moved, and what was just pressed.
+//! A controller read as it is used, for Settings' picture and list.
 
 use std::collections::{HashMap, HashSet};
 use std::io::Read;
@@ -48,7 +48,6 @@ pub struct Live {
 }
 
 impl Live {
-
     pub fn open(nodes: &[String]) -> Live {
         let files: Vec<std::fs::File> = nodes
             .iter()

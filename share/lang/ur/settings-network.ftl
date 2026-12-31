@@ -7,37 +7,30 @@ settings-network-rfkill-hard = { $radio } کمپیوٹر کے اپنے سوئچ 
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = { $radio } سسٹم نے بلاک کیا ہوا ہے، اور یہ بلاک ہٹایا نہیں جا سکا۔
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = یہ پاس ورڈ قبول نہیں ہوا۔ دوبارہ کوشش کریں۔
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = اس نیٹ ورک کے لیے محفوظ پاس ورڈ قبول نہیں ہوا۔ ردی کے ڈبے والے بٹن سے نیٹ ورک کو بھلا دیں، پھر دوبارہ شامل ہوں۔
+settings-network-join-password-kept = محفوظ پاس ورڈ قبول نہیں ہوا۔ نیٹ ورک ہٹائیں، پھر دوبارہ شامل ہوں۔
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle کو یہ نیٹ ورک نہیں ملا۔ اس کا نام دیکھیں، اور یہ بھی دیکھیں کہ یہ حد میں ہے۔
+settings-network-join-not-found = Trindle کو نیٹ ورک نہیں ملا۔ اس کا نام دیکھیں، اور یہ کہ وہ حد میں ہے۔
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = یہ کمپیوٹر نیٹ ورک میں شامل ہو گیا مگر اسے کوئی پتہ نہیں ملا۔ دوبارہ کوشش کریں، یا راؤٹر دوبارہ شروع کریں۔
+settings-network-join-no-address = نیٹ ورک میں شامل ہو گیا مگر کوئی پتہ نہیں ملا۔ دوبارہ کوشش کریں، یا راؤٹر دوبارہ شروع کریں۔
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = یہ کمپیوٹر نیٹ ورک میں شامل نہیں ہو سکا۔ راؤٹر کے قریب جائیں، پھر دوبارہ کوشش کریں۔
+settings-network-join-failed = نیٹ ورک میں شامل نہیں ہو سکا۔ راؤٹر کے قریب جائیں، پھر دوبارہ کوشش کریں۔
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = یہ Wi-Fi کا پاس ورڈ نہیں ہو سکتا۔ اسے چیک کریں، پھر دوبارہ کوشش کریں۔
+settings-network-bad-password = پاس ورڈ Wi-Fi کے لیے استعمال نہیں ہو سکتا۔ اسے چیک کریں، پھر دوبارہ کوشش کریں۔
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = نیٹ ورک میں شامل نہیں ہو سکا۔
+settings-network-join-refused = نیٹ ورک میں شامل نہیں ہو سکا۔ دوبارہ کوشش کریں۔
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = آپ کے پاس ورڈ سے کھلتا ہے
+settings-network-access-open = پاس ورڈ سے کھلتا ہے
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = آپ کے پاس ورڈ سے کھلتا اور بدلا جا سکتا ہے
+settings-network-access-change = پاس ورڈ سے کھولا اور بدلا جا سکتا ہے
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -107,7 +100,7 @@ settings-network-top-wifi =
 settings-network-top-cable = تار سے منسلک ہے۔
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi بند ہے، اس لیے یہ کمپیوٹر منسلک نہیں ہے۔
+settings-network-top-wifi-off = Wi-Fi بند ہے۔
 
 # Headline of the page when not connected.
 settings-network-top-none = منسلک نہیں۔ نیچے سے کوئی نیٹ ورک چنیں۔
@@ -125,10 +118,7 @@ settings-network-the-bus = سسٹم بس
 settings-network-title = نیٹ ورک
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = وائی فائی wifi wi-fi وائرلیس انٹرنیٹ ایتھرنیٹ تار پاس ورڈ منسلک فائر وال شیئرنگ شیئر پرنٹر فولڈر
-
-# Help text at the top of the page.
-settings-network-help = Wi-Fi چالو یا بند کریں، کسی نیٹ ورک سے جڑیں، جو نیٹ ورک اب نہیں چاہیے اسے بھلا دیں، یا دوسرے کمپیوٹرز کو جڑنے دیں۔
+settings-network-keywords = وائی فائی wifi wi-fi وائرلیس انٹرنیٹ ایتھرنیٹ تار پاس ورڈ منسلک فائر وال شیئرنگ شیئر پرنٹر فولڈر vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -139,17 +129,17 @@ settings-network-signal-from =
        *[other] { $name } سے کمزور سگنل۔
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi کو نئے Linux کی ضرورت ہے۔
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Wi-Fi چپ کے لیے ابھی ڈرائیور نہیں ہے۔
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = اس کمپیوٹر میں کام کرنے والا Wi-Fi نہیں ہے۔
+settings-network-no-wifi = کام کرنے والا Wi-Fi نہیں ہے۔
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = بند۔ نیٹ ورک سے جڑنے کے لیے اسے چالو کریں۔
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = چالو ہے، اور کسی نیٹ ورک سے جڑا نہیں۔
+settings-network-wifi-idle = کسی نیٹ ورک پر نہیں
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Wi-Fi استعمال کریں
@@ -160,12 +150,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi اور تار
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi اس کمپیوٹر کو تار کے بغیر نیٹ ورک سے جوڑتا ہے۔ اسے بند کر دیں تو یہ نیٹ ورک تلاش کرنا چھوڑ دیتا ہے اور تھوڑی بیٹری بچاتا ہے۔ جو نیٹ ورک اپنا نام چھپاتا ہے وہ حد میں موجود نیٹ ورکس کی فہرست میں کبھی نظر نہیں آتا۔ اس سے جڑنے کے لیے اس کا نام بڑے چھوٹے حروف سمیت بالکل ٹھیک لکھیں۔ کچھ Wi-Fi چپس کو ایسے ڈرائیور کی ضرورت ہوتی ہے جو Trindle کے Linux ورژن میں ابھی نہیں ہے۔ ان کے لیے Linux کا نیا ورژن چاہیے۔ نیٹ ورک تار کی اپنی الگ لائن ہے، جس میں جوڑنے یا منقطع کرنے کا بٹن ہے۔
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = دوسرے کمپیوٹرز کو جڑنے دیں
+settings-network-share-switch = دوسرے کمپیوٹرز سے کنکشن
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = شیئر کیے گئے فولڈرز تلاش کیے جا رہے ہیں…
@@ -176,25 +162,17 @@ settings-network-share-unreadable = شیئر کیے گئے فولڈرز پڑھے
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = ابھی رسائی نہیں
 
-# Small line under it.
-settings-network-not-reachable-sub = شیئرنگ بند ہو تو دوسرے کمپیوٹر انہیں نہیں کھول سکتے۔
-
 # Line in the Sharing card when no folder is shared.
-settings-network-no-shared = کوئی فولڈر شیئر نہیں کیا گیا
+settings-network-no-shared = کوئی مشترکہ فولڈر نہیں
 
 # Heading of the Sharing card.
 settings-network-sharing = شیئرنگ
-
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = جب تک دوسرے کمپیوٹرز کو جڑنے دیں بند ہے، نیٹ ورک کے دوسرے کمپیوٹر اس کمپیوٹر تک صرف تب پہنچ سکتے ہیں جب اس کمپیوٹر نے پہلے ان سے رابطہ کیا ہو۔ اس سے ایک ہی Wi-Fi پر موجود کوئی بھی اندر آنے کی کوشش نہیں کر سکتا۔ گھر کے دوسرے کمپیوٹرز کے ساتھ فولڈر یا پرنٹر شیئر کرنے کے لیے اسے چالو کریں۔ فولڈر شیئر کرنے کے لیے اسے Folders میں دایاں کلک کر کے "نیٹ ورک پر شیئر کریں" چنیں۔ ہر شیئر کیا گیا فولڈر بتاتا ہے کہ کون کیا کر سکتا ہے۔ آپ کے پاس ورڈ کے ساتھ: جن کے پاس آپ کا شیئرنگ پاس ورڈ ہو وہ فائلیں کھول سکتے ہیں، یا کھول اور بدل سکتے ہیں۔ گھر میں کوئی بھی: نیٹ ورک پر موجود کوئی بھی پاس ورڈ کے بغیر فائلیں کھول سکتا ہے، یا کھول اور بدل سکتا ہے۔ سوئچ بند ہو تو گھر کے دوسرے کمپیوٹر ان میں سے کچھ بھی نہیں کھول سکتے۔
 
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = بند کیا جا رہا ہے…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = پاس ورڈ کا انتظار ہے...
+settings-network-waiting = پاس ورڈ کا انتظار ہے…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -205,10 +183,10 @@ settings-network-sharing-allowed = شیئرنگ چالو ہے
 settings-network-kept-out = روک دیا گیا
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Wi-Fi چالو نہیں ہو سکا۔
+settings-network-on-failed = Wi-Fi چالو نہیں ہو سکا۔ دوبارہ کوشش کریں۔
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Wi-Fi بند نہیں ہو سکا۔
+settings-network-off-failed = Wi-Fi بند نہیں ہو سکا۔ دوبارہ کوشش کریں۔
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = ایتھرنیٹ
@@ -229,10 +207,6 @@ settings-network-none-in-range = حد میں کوئی نیٹ ورک نہیں
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = حد میں موجود نیٹ ورکس
 
-# Help text (i button) of the Networks in range card.
-# SAFETY: needs a human review before it ships
-settings-network-in-range-about = ہر وہ Wi-Fi نیٹ ورک جو یہ کمپیوٹر پکڑ سکتا ہے۔ صفحہ کھولنے پر پہلے وہ نیٹ ورک آتا ہے جو آپ استعمال کر رہے ہیں، پھر محفوظ شدہ نیٹ ورک، پھر باقی سگنل کی مضبوطی کے مطابق۔ صفحہ کھلا ہو تو یہ ترتیب نہیں بدلتی۔ نیٹ ورک سے جڑنے کے لیے تیر دبائیں۔ محفوظ نیٹ ورک پہلی بار اپنا پاس ورڈ مانگتا ہے۔ ردی کے ڈبے والا بٹن محفوظ شدہ نیٹ ورک اور اس کا پاس ورڈ بھلا دیتا ہے۔ کھلا نیٹ ورک خفیہ (انکرپٹڈ) نہیں ہوتا، اس لیے قریب کے لوگ دیکھ سکتے ہیں کہ آپ اس پر کیا بھیج رہے ہیں۔
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = حد میں موجود نیٹ ورکس دیکھنے کے لیے Wi-Fi چالو کریں۔
 
@@ -249,11 +223,10 @@ settings-network-open = کھلا، مخفی نہیں
 settings-network-speed = { $n } Mb/s
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = اس نیٹ ورک کو بھلا دیں
+settings-network-forget = نیٹ ورک ہٹائیں
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = نیٹ ورک بھلایا نہیں جا سکا۔
+settings-network-forget-failed = نیٹ ورک ہٹایا نہیں جا سکا۔ دوبارہ کوشش کریں۔
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -280,8 +253,7 @@ settings-network-hidden = پوشیدہ نیٹ ورک میں شامل ہوں
 settings-network-hidden-name = نیٹ ورک کا نام
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = پاس ورڈ، اگر ہو
+settings-network-hidden-password = پاس ورڈ (اختیاری)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = نیٹ ورک کا نام لکھیں۔
@@ -290,22 +262,22 @@ settings-network-name-needed = نیٹ ورک کا نام لکھیں۔
 settings-network-joined = شامل ہو گیا
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } نیٹ ورک پھر بھی محفوظ ہو گیا۔ دوبارہ شامل ہونے سے پہلے ردی کے ڈبے والے بٹن سے اسے بھلا دیں۔
+settings-network-kept-anyway = { $words } نیٹ ورک پھر بھی محفوظ ہو گیا۔ دوبارہ شامل ہونے سے پہلے اسے ہٹائیں۔
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = منقطع نہیں کیا جا سکا۔
+settings-network-disconnect-failed = منقطع نہیں ہو سکا۔ دوبارہ کوشش کریں۔
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = کھلے پورٹ
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = ہر پورٹ بند رہتا ہے، سوائے اس کے کہ اس کمپیوٹر نے دوسرے کمپیوٹر سے پہلے رابطہ کیا ہو۔ جو پروگرام دوسروں کے جڑنے کا انتظار کرتا ہے، جیسے گیم سرور یا سنک کا ٹول، اس تک اس وقت تک نہیں پہنچا جا سکتا جب تک آپ یہاں اس کا پورٹ نہ کھولیں۔ کھلا پورٹ اس کمپیوٹر کے مقامی نیٹ ورک کے کسی بھی کمپیوٹر کو اندر آنے دیتا ہے، لیکن وسیع انٹرنیٹ کو کبھی نہیں۔ کیفے، ہوٹل یا دفتر کے نیٹ ورک پر اس میں وہاں کے باقی سب لوگ بھی آ جاتے ہیں۔ پورٹ کھولنے یا بند کرنے کے لیے ایڈمنسٹریٹر کا پاس ورڈ چاہیے۔
+settings-network-ports-about = ہر پورٹ بند رہتا ہے، سوائے اس کے کہ کمپیوٹر نے دوسرے کمپیوٹر سے پہلے رابطہ کیا ہو۔ جو پروگرام کنکشن کا انتظار کرتا ہے، جیسے گیم سرور یا سنک ٹول، اس تک تب تک نہیں پہنچا جا سکتا جب تک اس کا پورٹ نہ کھولا جائے۔ کھلا پورٹ اسی مقامی نیٹ ورک کے کسی بھی کمپیوٹر کو اندر آنے دیتا ہے، وسیع انٹرنیٹ کو کبھی نہیں۔ کیفے، ہوٹل یا دفتر کے نیٹ ورک پر اس میں وہاں موجود سب لوگ شامل ہیں۔ پورٹ کھولنے یا بند کرنے کے لیے ایڈمنسٹریٹر کا پاس ورڈ چاہیے۔
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = کوئی پورٹ نہیں کھلا
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = { $port } بند کریں
+settings-network-port-close = { $port } ہٹائیں
 
 # Heading of the line that opens a port.
 settings-network-port-add = پورٹ کھولیں
@@ -332,7 +304,7 @@ settings-network-port-open = کھولیں
 settings-network-port-not-a-port = 1 سے 65535 تک کا نمبر لکھیں۔
 
 # Red words when the port is already open.
-settings-network-port-already = پہلے سے کھلا ہے۔
+settings-network-port-already = پورٹ پہلے سے کھلا ہے
 
 # Said under the line once the port is open.
 settings-network-port-opened = کھل گیا
@@ -341,4 +313,60 @@ settings-network-port-opened = کھل گیا
 settings-network-username = صارف نام چاہیے
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = اس نیٹ ورک کو پاس ورڈ کے ساتھ صارف نام بھی چاہیے۔ Trindle ابھی ایسے نیٹ ورکس میں شامل نہیں ہو سکتا۔
+settings-network-username-unsupported = نیٹ ورک کو پاس ورڈ کے ساتھ صارف نام بھی چاہیے۔ Trindle ابھی ایسے نیٹ ورکس میں شامل نہیں ہو سکتا۔
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = نیٹ ورک کی سیکیورٹی ابھی تعاون یافتہ نہیں ہے۔
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = فائل درآمد کریں
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = ابھی کوئی VPN نہیں
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = VPN فائل منتخب کریں
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN فائلیں
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = درآمد ہو رہی ہے…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = VPN ہٹائیں
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = .conf یا .ovpn فائل منتخب کریں۔
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = لنک یا فولڈر نہیں، فائل خود منتخب کریں۔
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = فائل بہت بڑی ہے۔
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = فائل پڑھی نہیں جا سکی۔
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = یہ VPN فائل نہیں ہے۔
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = فائل درآمد نہیں ہو سکی۔ دیکھیں کہ یہ WireGuard یا OpenVPN فائل ہے۔
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = اس کمپیوٹر پر OpenVPN نصب نہیں ہے۔
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = فائل اپنے فولڈر سے باہر کی فائلوں کا حوالہ دیتی ہے۔
+settings-network-vpn-unsupported = ایسی فائلیں درکار ہیں جو کاپی نہیں ہو سکتیں۔
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = کنیکٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = VPN کو صارف نام اور پاس ورڈ چاہیے۔ Trindle ابھی انہیں نہیں پوچھ سکتا۔
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = VPN ہٹایا نہیں جا سکا۔ دوبارہ کوشش کریں۔

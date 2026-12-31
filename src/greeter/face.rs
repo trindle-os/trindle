@@ -1,4 +1,4 @@
-//! The person's picture above the boxes: the photo, or their initials on a colour of their own.
+//! The person's picture above the boxes.
 
 use std::rc::Rc;
 
@@ -49,7 +49,6 @@ fn paint_face(canvas: &mut tiny_skia::PixmapMut, at: Rect, face: &DynamicImage, 
 }
 
 impl Greeter {
-
     pub(super) fn picture(&self) -> Node<Msg> {
         enum Shows {
             Photo(Rc<DynamicImage>),

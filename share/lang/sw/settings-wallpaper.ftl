@@ -7,9 +7,6 @@ settings-wallpaper-title = Mandharinyuma
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = mandharinyuma picha onyesho la picha ukuta wallpaper background picture slideshow photo
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Tumia rangi moja, picha moja, au folda ya picha zinazobadilika mara kwa mara kadiri unavyochagua.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = sekunde 10
 
@@ -92,20 +89,25 @@ settings-wallpaper-plain-below = Rangi moja, iliyowekwa hapa chini.
 settings-wallpaper-gone-below = Picha au folda haipo tena. Chagua nyingine.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Rangi moja tu.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] Picha mpya kila { $every }, kutoka picha { $used } kati ya { $all } inayokuja na Trindle.{ $extra }
-       *[other] Picha mpya kila { $every }, kutoka picha { $used } kati ya { $all } zinazokuja na Trindle.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] Picha mpya kila { $every }, kutoka picha { $used } kati ya { $all } iliyo kwenye { $folder }.{ $extra }
-       *[other] Picha mpya kila { $every }, kutoka picha { $used } kati ya { $all } zilizo kwenye { $folder }.{ $extra }
+settings-wallpaper-plain = Rangi moja
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] Picha mpya kila { $every }, kutoka { $used } kati ya picha { $all } inayokuja na Trindle.
+               *[other] Picha mpya kila { $every }, kutoka { $used } kati ya picha { $all } zinazokuja na Trindle.
+            }
+       *[folder]
+            { $all ->
+                [one] Picha mpya kila { $every }, kutoka { $used } kati ya picha { $all } iliyo kwenye { $folder }.
+               *[other] Picha mpya kila { $every }, kutoka { $used } kati ya picha { $all } zilizo kwenye { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -117,7 +119,7 @@ settings-wallpaper-more-than-looked-at = Folda ina picha nyingi kuliko Trindle i
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, moja ya picha zinazokuja na Trindle.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } huonyeshwa kila wakati.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -125,12 +127,6 @@ settings-wallpaper-file-refused = Trindle haitumii picha hiyo. { $why } Picha ya
 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Picha haipo tena. Chagua picha au folda.
-
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Imehifadhiwa
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Imebadilishwa
 
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Inasogea
@@ -172,7 +168,7 @@ settings-wallpaper-own-pictures = Picha za Trindle yenyewe
 settings-wallpaper-fit = Mkao
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Jinsi inavyokaa kwenye skrini
+settings-wallpaper-fit-name = Mkao
 
 # Heading of the colour line.
 settings-wallpaper-colour = Rangi
@@ -183,14 +179,11 @@ settings-wallpaper-colour-hidden = Imefichwa na picha.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Msimbo wa hex, mfano #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Tumia rangi moja, picha moja, au folda ya picha zinazobadilika mara kwa mara kadiri unavyochagua. Rangi huonekana peke yake wakati hakuna picha, na kuzunguka picha isiyofunika skrini. Iandike kama msimbo wa hex, mfano #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Washa Mandharinyuma ili kutumia hizi.
+settings-wallpaper-waits = Washa Mandharinyuma ili kuzitumia.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Badilisha picha mara kwa mara
+settings-wallpaper-rotate = Badilisha picha
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Badilisha kila
@@ -204,20 +197,11 @@ settings-wallpaper-next = Picha inayofuata
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Picha zinazobadilika
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Huonyesha kila picha kwenye folda, moja baada ya nyingine, kila baada ya muda unaochagua hapa, kwa mpangilio holela au kwa jina la faili.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle hutumia kila picha ambayo haijafifishwa. Bonyeza picha ili kuirukia, na ibonyeze tena ili kuirudisha. Hakuna kinachofutwa. Picha kubwa ndiyo iliyo kwenye skrini sasa.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Bonyeza picha ili kuitumia.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Picha
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Bado hakuna picha
+settings-wallpaper-no-pictures-name = Hakuna picha
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Hakuna picha za kuchagua

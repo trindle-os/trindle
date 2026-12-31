@@ -2,7 +2,7 @@
 # machine translated (Turkish), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = Henüz yazıcı yok. Trindle'ın ağınızda bulduğu yazıcılar aşağıda listelenir.
+settings-printers-sum-none = Henüz yazıcı yok. Ağda bulunan yazıcılar aşağıda listelenir.
 
 # Sentence at the top of the page when the printer used first is paused.
 settings-printers-sum-paused = { $name } duraklatıldı, bu yüzden şimdilik onda hiçbir şey yazdırılmaz.
@@ -17,10 +17,10 @@ settings-printers-sum-ready = { $name } ile yazdırmaya hazır.
 settings-printers-sum-state = { $name } durumu: { $state }.
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } kurulu ama varsayılan bir yazıcı seçmediniz.
+settings-printers-sum-one-unchosen = { $name } kurulu ama varsayılan yazıcı seçilmedi.
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = { $n } yazıcı kurulu ama varsayılan bir yazıcı seçmediniz.
+settings-printers-sum-many-unchosen = { $n } yazıcı kurulu ama varsayılan yazıcı seçilmedi.
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = Bu iş artık yok.
@@ -29,7 +29,7 @@ settings-printers-bad-job = Bu iş artık yok.
 settings-printers-cancelled = İptal edildi
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = Denetim başarısız oldu.
+settings-printers-lpstat-failed = Yazıcılar denetlenemedi. Yeniden deneyin.
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = Yazdırma hizmeti çalışmıyor ya da ona ulaşılamıyor.
@@ -68,14 +68,10 @@ settings-printers-job = { $printer } üzerinde { $number } numaralı iş
 settings-printers-job-sub = { $user }, { $size }, { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = Bu işi iptal et
+settings-printers-cancel-job = Yazdırmayı durdur
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = Yazdırma işleri
-
-# Help text (i button) of the Print jobs card.
-settings-printers-jobs-about = Herhangi bir yazıcıda yazdırılmayı bekleyen her iş. Bu sayfa açıkken Trindle listeyi birkaç saniyede bir günceller. Zaten basılmış sayfalar iptal edilemez.
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS yanıt vermiyor
@@ -105,11 +101,10 @@ settings-printers-default-state = Varsayılan, { $state }
 settings-printers-make-default = Varsayılan yap
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = Deneme sayfası yazdır
+settings-printers-test-page = Deneme sayfası
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = Bu yazıcıyı kaldır
+settings-printers-remove = Yazıcıyı kaldır
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = Arama için cups-filters gerekir
@@ -118,7 +113,7 @@ settings-printers-needs-filters = Arama için cups-filters gerekir
 settings-printers-install-filters = Kurmak için şunu çalıştırın: sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = Bu yazıcıyı ekle
+settings-printers-add-found = Yazıcı ekle
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = Yeni bir şey bulunamadı
@@ -127,7 +122,7 @@ settings-printers-nothing-new = Yeni bir şey bulunamadı
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = Ekle
+settings-printers-add-it = Yazıcı ekle
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = Adresle ekle
@@ -135,20 +130,14 @@ settings-printers-by-address = Adresle ekle
 # Heading of the card for adding printers.
 settings-printers-add-card = Yazıcı ekle
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle önce kendini duyuran yazıcıları arar, sonra ağdaki her cihazı sırayla denetler. Yazıcı açık ve aynı ağda olmalıdır. Bazı yazıcılar kendini duyurmaz, bazı ağlar da duyuruyu iletmez. Öyleyse yazıcıyı bunun yerine adresiyle ekleyin, örneğin 192.168.1.50. Adresi yazıcının kendi ekranında, ağ ayarlarının altında bulabilirsiniz.
-
 # Name of the page in the list of settings pages.
 settings-printers-title = Yazıcılar
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = yazıcı yazdır tarayıcı
 
-# Help text at the top of the page.
-settings-printers-help = Trindle ağınızdaki yazıcıları kendiliğinden bulur. Birini kullanmak için yanındaki Bu yazıcıyı ekle düğmesine basın.
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = Yazdırma bu bilgisayarda kurulu değil.
+settings-printers-top-not-installed = Yazdırma kurulu değil.
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = Aranıyor…
@@ -160,7 +149,7 @@ settings-printers-top-silent = Trindle yazdırma hizmetine ulaşamıyor, bu yüz
 settings-printers-printing = Yazdırma
 
 # Help text (i button) of that card.
-settings-printers-printing-about = Yazdırma için CUPS gerekir, o da bu bilgisayarda yok. Kurulduktan sonra Trindle ağınızdaki yazıcıları kendiliğinden bulur.
+settings-printers-printing-about = Yazdırma için CUPS gerekir ve CUPS kurulu değil. Kurulunca Trindle ağdaki yazıcıları kendiliğinden bulur.
 
 # Line in that card.
 settings-printers-unavailable = Yazdırma kullanılamıyor
@@ -180,14 +169,11 @@ settings-printers-none = Henüz yazıcı yok
 # Heading of the card that lists the printers.
 settings-printers-card = Yazıcılar
 
-# Help text (i button) of the Printers card.
-settings-printers-card-about = Bu bilgisayarda kurulu her yazıcı. Değişiklik yapmak için hesabınızın lpadmin grubunda olması gerekir.
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = Örneğin: 1-3, 5
+printers-bad-range = Sayfa numaraları kullanın, örneğin 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = 1 ile 99 arası kopya.
+printers-bad-copies = 1 ile 99 arası kopya kullanın
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = Tek yüz
@@ -220,16 +206,16 @@ printers-orientation-portrait = Dikey
 printers-orientation-landscape = Yatay
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-printers-not-allowed = Buna izniniz yok. Hesabınızın lpadmin grubunda olması gerekir. Sonra oturumu kapatıp yeniden açın.
+printers-not-allowed = İzin yok. Hesabın lpadmin grubunda olması gerekir. Ekleyin, sonra oturumu kapatıp yeniden açın.
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS reddetti.
+printers-refused = CUPS isteği kabul etmedi.
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = Bu yazıcı adına izin verilmiyor.
+printers-bad-name = Yazıcı adına izin verilmiyor. Başka bir ad seçin.
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = Yazdırma bu bilgisayarda kurulu değil.
+printers-not-installed = Yazdırma kurulu değil.
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } artık kurulu değil.
@@ -238,22 +224,28 @@ printers-gone = { $name } artık kurulu değil.
 printers-paused = { $name } duraklatıldı.
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = Belgenin gönderilmesi çok uzun sürdü.
+printers-too-slow = Belgenin gönderilmesi çok uzun sürdü. Yeniden deneyin.
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle işi iptal edemedi.
+settings-printers-not-cancelled = İş iptal edilemedi. Yeniden deneyin.
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle bunu varsayılan yazıcı yapamadı.
+settings-printers-not-default = Varsayılan yazıcı yapılamadı. Yeniden deneyin.
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle deneme sayfasını gönderemedi.
+settings-printers-not-sent = Deneme sayfası gönderilemedi. Yazıcının açık olduğunu denetleyin, sonra yeniden deneyin.
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle yazıcıyı kaldıramadı.
+settings-printers-not-removed = Yazıcı kaldırılamadı. Yeniden deneyin.
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle yazıcıyı ekleyemedi.
+settings-printers-not-added = Yazıcı eklenemedi. Açık olduğunu denetleyin, sonra yeniden deneyin.
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle yazıcı listesini okuyamadı.
+settings-printers-not-read = Yazıcı listesi okunamadı. Yeniden deneyin.
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = Adsız belge
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = Yazici
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = Yazdırılamadı. { $why }

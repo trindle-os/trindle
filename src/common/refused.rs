@@ -1,9 +1,4 @@
-//! Why a step behind the administrator's password was refused. Three
-//! things look alike from outside and are not: the password box was closed
-//! with no password, the password given was not accepted, and this login
-//! is not allowed to do the thing whatever password it gives. They are told
-//! apart here, once, and every place that reports a refusal says them with
-//! these words.
+//! Why a step behind the administrator's password was refused.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -19,25 +14,17 @@ const WAIT: Duration = Duration::from_millis(1500);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Heard {
-
     Dismissed,
-
     NoAsker,
-
     NotAuthorized,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refused {
-
     Cancelled,
-
     Wrong,
-
     NotAllowed,
-
     Unasked,
-
     Unclear,
 }
 
@@ -70,7 +57,6 @@ pub fn heard_pkexec(text: &str) -> Option<Heard> {
 }
 
 impl Heard {
-
     pub fn settled(self, asks: impl FnOnce() -> Option<bool>) -> Refused {
         match self {
             Heard::Dismissed => Refused::Cancelled,
@@ -85,7 +71,6 @@ impl Heard {
 }
 
 impl Refused {
-
     pub fn why(self) -> &'static str {
         match self {
             Refused::Cancelled => t!("common-refused-why-cancelled"),
@@ -130,7 +115,6 @@ pub fn of_words(words: &str) -> Option<Refused> {
 
 fn started() -> Option<u64> {
     let stat = std::fs::read_to_string("/proc/self/stat").ok()?;
-
     stat.rsplit_once(") ")?.1.split(' ').nth(19)?.parse().ok()
 }
 
@@ -170,11 +154,9 @@ fn system() -> Option<zbus::blocking::Connection> {
 }
 
 const ASK_WITHIN: Duration = Duration::from_millis(if cfg!(test) { 600 } else { 3000 });
-
 const STANDS: Duration = Duration::from_secs(600);
 
 thread_local! {
-
     static DRAWS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -205,12 +187,12 @@ fn remembered(whose: u64, actions: &str) -> Option<bool> {
     all.iter().find(|(w, a, at, _)| *w == whose && a == actions && at.elapsed() < STANDS).and_then(|(_, _, _, answer)| *answer)
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 struct Asker {
     #[cfg(test)]
     answer: Option<bool>,
     #[cfg(test)]
-    slow: Duration,
+    slow: Option<crate::common::test_clock::Gate>,
 }
 
 impl Asker {
@@ -219,7 +201,7 @@ impl Asker {
             #[cfg(test)]
             answer: PRETEND.with(std::cell::Cell::get),
             #[cfg(test)]
-            slow: SLOW.with(std::cell::Cell::get),
+            slow: SLOW.with(|s| s.borrow().clone()),
         }
     }
 
@@ -230,11 +212,15 @@ impl Asker {
 
     #[cfg(test)]
     fn ask(self, _actions: &[String]) -> Option<bool> {
-        std::thread::sleep(self.slow);
+        if let Some(door) = &self.slow {
+            door.wait();
+        }
         self.answer
     }
 
     fn ask_within(self, actions: Vec<String>) -> Option<bool> {
+        #[cfg(test)]
+        assert!(!DRAWS.with(std::cell::Cell::get), "polkit was asked on a thread that draws the window");
         let (tell, heard) = std::sync::mpsc::channel();
         std::thread::Builder::new().name("polkit".into()).spawn(move || {
             let _ = tell.send(self.ask(&actions));
@@ -265,8 +251,7 @@ pub fn prime(actions: &[&str]) {
 #[cfg(test)]
 thread_local! {
     static PRETEND: std::cell::Cell<Option<bool>> = const { std::cell::Cell::new(None) };
-
-    static SLOW: std::cell::Cell<Duration> = const { std::cell::Cell::new(Duration::ZERO) };
+    static SLOW: std::cell::RefCell<Option<crate::common::test_clock::Gate>> = const { std::cell::RefCell::new(None) };
 }
 
 #[cfg(test)]
@@ -275,8 +260,8 @@ pub fn pretend(answer: Option<bool>) {
 }
 
 #[cfg(test)]
-pub fn pretend_slow(long: Duration) {
-    SLOW.with(|s| s.set(long));
+pub fn pretend_slow(door: Option<crate::common::test_clock::Gate>) {
+    SLOW.with(|s| *s.borrow_mut() = door);
 }
 
 #[cfg(test)]
@@ -293,7 +278,6 @@ mod tests {
 
     #[test]
     fn the_three_refusals_are_told_apart_and_said_differently() {
-
         let udisks = "org.freedesktop.UDisks2.Error.";
         assert_eq!(heard_udisks(&format!("{udisks}NotAuthorizedDismissed"), "The authentication dialog was dismissed"), Some(Heard::Dismissed));
         assert_eq!(heard_udisks(&format!("{udisks}NotAuthorizedDismissed"), "Not authorized to perform operation"), Some(Heard::Dismissed));
@@ -301,20 +285,16 @@ mod tests {
         assert_eq!(heard_udisks(&format!("{udisks}NotAuthorizedCanObtain"), "Not authorized to perform operation"), Some(Heard::NoAsker));
         assert_eq!(heard_udisks("", "Not authorized to perform operation"), Some(Heard::NotAuthorized));
         assert_eq!(heard_udisks(&format!("{udisks}DeviceBusy"), "Error unmounting /dev/sdb1: target is busy"), None);
-
         assert_eq!(heard_pkexec("Error executing command as another user: Request dismissed"), Some(Heard::Dismissed));
         assert_eq!(heard_pkexec("Error executing command as another user: Not authorized\n\nThis incident has been reported."), Some(Heard::NotAuthorized));
         assert_eq!(heard_pkexec("Error executing command as another user: No authentication agent found."), Some(Heard::NoAsker));
         assert_eq!(heard_pkexec("E: Unable to fetch some archives"), None);
-
         let never = || -> Option<bool> { panic!("polkit is asked only about \"Not authorized\"") };
         assert_eq!(Heard::Dismissed.settled(never), Refused::Cancelled);
         assert_eq!(Heard::NoAsker.settled(never), Refused::Unasked);
-
         assert_eq!(Heard::NotAuthorized.settled(|| Some(true)), Refused::Wrong);
         assert_eq!(Heard::NotAuthorized.settled(|| Some(false)), Refused::NotAllowed);
         assert_eq!(Heard::NotAuthorized.settled(|| None), Refused::Unclear);
-
         let mut said: Vec<String> = ALL.iter().map(|r| not_done(*r)).collect();
         for (r, words) in ALL.iter().zip(&said) {
             assert_eq!(of_words(words), Some(*r));
@@ -328,7 +308,6 @@ mod tests {
         assert!(Refused::Wrong.why().contains("wasn't accepted") && !Refused::Wrong.why().contains("allowed"));
         assert!(Refused::NotAllowed.why().contains("isn't allowed") && !Refused::NotAllowed.why().contains("accepted"));
         assert_eq!(of_words("apt-get failed."), None);
-
         assert_eq!(would_ask(&[ADMIN_ACTION]), None);
         pretend(Some(true));
         assert_eq!(would_ask(&[ADMIN_ACTION]), Some(true));
@@ -337,39 +316,46 @@ mod tests {
 
     #[test]
     fn polkit_is_never_waited_for_on_a_thread_that_draws() {
-        use std::time::Instant;
-
+        use crate::common::test_clock::{heard, let_pass, until, Gate, TURNS};
+        const LATE: u32 = ASK_WITHIN.as_millis() as u32 + 2000;
         std::thread::spawn(|| {
             drawing_thread();
             pretend(Some(true));
-            pretend_slow(Duration::from_millis(300));
+            let door = Gate::new();
+            pretend_slow(Some(door.clone()));
             let (a, b, c) = (["org.example.one"], ["org.example.two"], ["org.example.three"]);
-            let began = Instant::now();
             assert_eq!(would_ask(&a), None, "nothing is known yet, and nothing is asked here");
-            assert!(began.elapsed() < Duration::from_millis(150), "{:?}", began.elapsed());
-
+            assert_eq!(door.arrived(), 0, "polkit was asked on a thread that draws");
             prime(&a);
             assert_eq!(would_ask(&a), None);
-            assert!(began.elapsed() < Duration::from_millis(250), "{:?}", began.elapsed());
-            std::thread::sleep(Duration::from_millis(900));
-            let again = Instant::now();
-            assert_eq!(would_ask(&a), Some(true));
+            assert!(until(TURNS, || door.arrived() == 1), "polkit was never asked off the thread");
+            door.open();
+            assert!(until(TURNS, || would_ask(&a) == Some(true)), "the answer was not kept");
             assert_eq!(would_ask(&b), None, "another question has no answer yet");
-            assert!(again.elapsed() < Duration::from_millis(150), "{:?}", again.elapsed());
-
-            pretend_slow(ASK_WITHIN + Duration::from_secs(3));
+            assert_eq!(door.arrived(), 1);
+            let shut = Gate::new();
+            pretend_slow(Some(shut.clone()));
             prime(&c);
-            std::thread::sleep(ASK_WITHIN + Duration::from_millis(500));
+            assert!(until(TURNS, || shut.arrived() == 1));
+            let_pass(LATE - 1500);
             assert_eq!(would_ask(&c), None);
+            shut.open();
+            let_pass(50);
+            assert_eq!(would_ask(&c), None, "an answer that came after its time was kept");
         }).join().expect("the checks held");
-
         std::thread::spawn(|| {
             pretend(Some(false));
             assert_eq!(would_ask(&["org.example.four"]), Some(false));
-            pretend_slow(ASK_WITHIN + Duration::from_secs(3));
-            let began = Instant::now();
-            assert_eq!(would_ask(&["org.example.five"]), None);
-            assert!(began.elapsed() < ASK_WITHIN + Duration::from_secs(2), "{:?}", began.elapsed());
+            let (tx, rx) = std::sync::mpsc::channel();
+            let shut = Gate::new();
+            let held = shut.clone();
+            std::thread::spawn(move || {
+                pretend(Some(false));
+                pretend_slow(Some(held));
+                let _ = tx.send(would_ask(&["org.example.five"]));
+            });
+            assert_eq!(heard(&rx, LATE), Ok(None), "polkit was waited for past its time");
+            shut.open();
         }).join().expect("the checks held");
     }
 
@@ -392,7 +378,6 @@ mod tests {
                 let pid = who.get("pid").and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
                 let start = who.get("start-time").and_then(|v| u64::try_from(v).ok()).unwrap_or(0);
                 let _ = asked.send(format!("{} {kind} {} {} flags {flags}", a.member(), pid == std::process::id(), start > 0));
-
                 let found = std::fs::read_to_string(format!("/proc/{pid}/stat")).ok()
                     .and_then(|stat| stat.rsplit_once(") ")?.1.split(' ').nth(19)?.parse::<u64>().ok());
                 if kind != "unix-process" || found != Some(start) {
@@ -423,12 +408,10 @@ mod tests {
         assert_eq!(asks_for(bus, "org.example.allowed"), Some(true));
         assert_eq!(asks_for(bus, "org.example.asks-and-keeps"), Some(true));
         assert_eq!(asks_for(bus, "org.example.unknown"), None);
-
         let (me, start) = (std::process::id(), started().expect("this program's start"));
         assert_eq!(answer_about(bus, "org.example.asks", me, start), Some((false, true)));
         assert_eq!(answer_about(bus, "org.example.refuses", me, start), Some((false, false)));
         assert_eq!(answer_about(bus, "org.example.allowed", me, start), Some((true, false)));
-
         let asked = |action: &str| answer_in_full(bus, action, me, start);
         assert!(asked("org.example.still-kept").is_some_and(|(allowed, _, said)| allowed && said.contains_key(KEPT_LEAVE)));
         assert_eq!(needs_a_password("org.example.asks", asked("org.example.asks")), Ok(()));
@@ -438,10 +421,8 @@ mod tests {
             let said = needs_a_password(action, asked(action)).expect_err(action);
             assert!(said.starts_with(&format!("{action}: ")) && said.contains(why), "{said}");
         }
-
         assert_eq!(answer_about(bus, "org.example.asks", me, start + 1), None);
         assert_eq!(answer_about(bus, "org.example.refuses", me, start + 1), None);
-
         assert_eq!(all_ask(bus, &["org.example.asks", "org.example.allowed"]), Some(true));
         assert_eq!(all_ask(bus, &["org.example.refuses", "org.example.refuses"]), Some(false));
         assert_eq!(all_ask(bus, &["org.example.asks", "org.example.refuses"]), None);
@@ -452,7 +433,6 @@ mod tests {
     #[test]
     fn polkit_is_asked_whether_it_would_ask_and_never_to_show_a_box() {
         let d = own_daemon();
-
         assert!(d.1.starts_with("unix:") && d.1.contains("dbus-"), "{}", d.1);
         assert_ne!(std::env::var("DBUS_SESSION_BUS_ADDRESS").ok().as_deref(), Some(d.1.as_str()));
         let (address, stop) = (d.1.clone(), Arc::new(AtomicBool::new(false)));
@@ -460,12 +440,11 @@ mod tests {
         let (asked, was_asked) = mpsc::channel::<String>();
         let stopped = stop.clone();
         let fake = std::thread::spawn(move || stand_in_for_polkit(address, stopped, ready, asked));
-        assert_eq!(is_ready.recv_timeout(Duration::from_secs(10)), Ok(true), "the fake owns polkit's name");
+        assert_eq!(crate::common::test_clock::heard(&is_ready, crate::common::test_clock::TURNS), Ok(true), "the fake owns polkit's name");
         let bus = zbus::blocking::connection::Builder::address(d.1.as_str()).and_then(|b| b.method_timeout(WAIT).build()).expect("the asker's bus");
         check_the_answers(&bus);
         stop.store(true, Ordering::Relaxed);
         fake.join().expect("the fake ended");
-
         let questions: Vec<String> = was_asked.try_iter().collect();
         assert!(questions.len() >= 4, "{questions:?}");
         for q in &questions {
@@ -570,7 +549,6 @@ mod tests {
             assert!(all.contains(&format!("{UDISKS}{own}")), "{own}");
         }
         assert_eq!(own_actions_need_a_password(|_| asks()), Ok(all.clone()));
-
         let kept = || HashMap::from([(KEPT_LEAVE.to_string(), "tmpauthz1".to_string())]);
         let wrong: [(Option<Full>, &str); 5] = [
             (Some((true, false, none())), "with no password at all"),
@@ -588,7 +566,6 @@ mod tests {
             }
         }
         assert!(needs_a_password("org.example.a", wrong[0].0.clone()).unwrap_err().contains("system/polkit/60-trindle.rules"));
-
         assert_eq!(in_use_at_the_computer("Active=yes\nRemote=no\nClass=user\n"), Ok(()));
         assert_eq!(in_use_at_the_computer("Class=user\nRemote=no\nActive=yes"), Ok(()));
         for (said, want) in [("Active=no\nRemote=no\nClass=user\n", "Active=yes"), ("Active=yes\nRemote=yes\nClass=user\n", "Remote=no"),
@@ -608,9 +585,8 @@ mod tests {
                                               (no("org.example.two"), [no("auth_admin"), no("auth_admin"), no("yes")])]);
         assert_eq!((must_be("no"), must_be("yes"), must_be("auth_admin"), must_be("auth_admin_keep"), must_be("porridge")),
                    (Some(false), Some(true), Some(true), Some(true), None));
-
         let shipped = policy_says(SHIPPED, ADMIN_ACTION).expect("the action is in the policy");
-        assert_eq!(shipped, [no("no"), no("no"), no("auth_admin_keep")]);
+        assert_eq!(shipped, [no("no"), no("no"), no("auth_admin")]);
         assert_eq!(policy_says("<action id=\"org.example.other\"></action>", ADMIN_ACTION), None);
     }
 
@@ -628,16 +604,13 @@ mod tests {
             .expect("polkit lists no action that needs an administrator's password, so this was not checked");
         let refuses = actions.iter().find(|a| a.1.iter().all(|w| w == "no"))
             .expect("polkit lists no action it refuses outright, so half of this was not checked");
-
         assert_eq!(answer_about(&bus, &asks.0, me, start), Some((false, true)), "{}: an administrator's password would do", asks.0);
         assert_eq!(asks_for(&bus, &asks.0), Some(true), "{}", asks.0);
         assert_eq!(answer_about(&bus, &refuses.0, me, start), Some((false, false)), "{}: refused outright", refuses.0);
         assert_eq!(asks_for(&bus, &refuses.0), Some(false), "{}", refuses.0);
         assert_eq!(all_ask(&bus, &[asks.0.as_str(), refuses.0.as_str()]), None, "they do not agree");
-
         assert_eq!(asks_for(&bus, "org.example.trindle-test.not-registered"), None);
         assert_eq!(answer_about(&bus, &asks.0, me, start + 1), None);
-
         let login = std::process::Command::new("loginctl").args(["show-session", "self", "-p", "Active", "-p", "Remote", "-p", "Class"]).output()
             .expect("loginctl could not be run, so whether this login is the one in use could not be found out and nothing of Trindle's own was checked");
         assert!(login.status.success(), "this was not started from inside a login (the login service knows no session for it), so polkit would answer it \
@@ -648,11 +621,9 @@ mod tests {
         let listed = |action: &str| actions.iter().find(|a| a.0 == action).map(|a| a.1.clone()).unwrap_or_else(|| {
             panic!("{action} is not registered with polkit on this computer, so it was not checked: run this where Trindle and UDisks are installed")
         });
-
         let shipped = policy_says(SHIPPED, ADMIN_ACTION).expect("the action is in the policy");
         assert_eq!(listed(ADMIN_ACTION), shipped, "{ADMIN_ACTION}: the policy polkit has is not the one that goes out with this build");
         assert_eq!(must_be(&shipped[2]), Some(true), "{ADMIN_ACTION}: an administrator's password would do, at the computer");
-
         for action in own_actions() {
             listed(&action);
         }
@@ -660,7 +631,6 @@ mod tests {
             Ok(asked) => asked,
             Err(why) => panic!("{why}"),
         };
-
         for action in &asked {
             assert_eq!(ask_polkit(std::slice::from_ref(action)), Some(true), "{action}");
         }

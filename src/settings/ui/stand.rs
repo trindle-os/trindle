@@ -21,7 +21,7 @@ pub(crate) fn shoot_both(page: Box<dyn Page>, name: &str, (w, h): (f32, f32)) {
     let asks = events.post(|_: Do| {});
     let mut kit = Kit::new(events, asks, None, None);
     kit.current = page.id().to_string();
-    let s = crate::settings::Settings { kit, pages: vec![page], current: 0, search: String::new(), tall: h };
+    let s = crate::settings::Settings { kit, pages: vec![page], current: 0, search: String::new(), wide: w, tall: h };
     std::fs::create_dir_all(&out).unwrap();
     for (look, light) in [("dark", false), ("light", true)] {
         let mut ui = Ui::new(s.view(), crate::toolkit::theme::Theme::new(light, "#fbc711"));
@@ -50,7 +50,7 @@ impl Stand {
         let asks = events.post(move |ask: Do| into.borrow_mut().push(ask));
         let mut kit = Kit::new(events.clone(), asks, None, None);
         kit.current = page.id().to_string();
-        Stand { settings: Settings { kit, pages: vec![page], current: 0, search: String::new(), tall: 800.0 }, back, events }
+        Stand { settings: Settings { kit, pages: vec![page], current: 0, search: String::new(), wide: 1180.0, tall: 800.0 }, back, events }
     }
 
     pub(crate) fn page<P: Page + 'static, T>(&mut self, f: impl FnOnce(&mut P, &mut Kit) -> T) -> T {

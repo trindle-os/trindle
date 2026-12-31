@@ -24,8 +24,8 @@ chosen-inplace-not-renamed = O Trindle não conseguiu renomear { $name }: { $why
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] Já existe aqui uma pasta chamada { $name }.
-       *[other] Já existe aqui um arquivo chamado { $name }.
+        [folder] Já existe uma pasta chamada { $name }.
+       *[other] Já existe um arquivo chamado { $name }.
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

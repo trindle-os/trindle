@@ -1,32 +1,19 @@
 # machine translated (French), not yet reviewed by a person.
 
-
 # The page's name in the side bar.
 settings-games-title = Jeux
 
 # Words a search finds the page by.
 settings-games-keywords = jeux steam proton craquements saccades son tampon disque bibliothèque split lock manette de jeu gamepad joystick boutons touches changer réaffecter échanger stick gâchette croix directionnelle xbox playstation nintendo
 
-# What the page is for, in the help.
-settings-games-help = Des réglages qui aident les jeux à bien tourner. Les réglages propres à Steam se changent dans Steam. Pour changer un bouton de manette, appuyez dessus. Il remonte en haut de la liste et s'allume sur l'image. Appuyez ensuite sur la touche du clavier qu'il doit devenir. Un bouton peut aussi devenir un autre bouton, ou rien, depuis sa liste. Trindle garde les changements pour chaque marque et chaque modèle de manette, et les jeux utilisent la manette modifiée. Appuyez sur Échap pour annuler un changement commencé.
-
-# The sentence at the top of the page.
-settings-games-top = De l'aide pour les jeux qui craquent, saccadent ou manquent de place.
-
 # Shown beside a switch while the person is asked for the password.
-settings-games-waiting = En attente de votre mot de passe…
+settings-games-waiting = En attente du mot de passe…
 
 # The card holding the sound and split-lock switches.
 settings-games-smooth = Jeux plus fluides
 
-# What that card is for.
-settings-games-smooth-about = Des correctifs pour les jeux qui craquent ou saccadent. Les deux sont désactivés au départ.
-
 # The sound switch.
 settings-games-sound = Tampon sonore plus grand
-
-# Under the sound switch.
-settings-games-sound-sub = Pour les jeux dont le son craque. Le son arrive un peu plus tard.
 
 # After the sound switch is turned on.
 settings-games-sound-done-on = Tampon plus grand activé
@@ -40,9 +27,6 @@ settings-games-sound-done-off = Tampon plus grand désactivé
 # The split-lock switch.
 settings-games-split = Correctif de saccades pour anciens jeux
 
-# Under the split-lock switch.
-settings-games-split-sub = Les anciens jeux saccadent moins, mais un programme peut ralentir les autres.
-
 # After the split-lock switch is turned on.
 settings-games-split-done-on = Correctif de saccades activé
 
@@ -51,9 +35,6 @@ settings-games-split-done-off = Correctif de saccades désactivé
 
 # The games drive card.
 settings-games-drive-title = Disque de jeux
-
-# What that card is for.
-settings-games-drive-about = Un deuxième disque pour les jeux, prêt à chaque démarrage.
 
 # A drive with no name of its own.
 settings-games-drive-unnamed = Disque
@@ -68,7 +49,7 @@ settings-games-drive-use = Utiliser pour les jeux
 settings-games-drive-in-use = Disque de jeux dans { $place }
 
 # The button that stops using a drive for games.
-settings-games-drive-stop = Ne plus utiliser pour les jeux
+settings-games-drive-stop = Retirer le disque
 
 # After a drive is made the games drive.
 settings-games-drive-done = Disque de jeux prêt
@@ -83,16 +64,10 @@ settings-games-drive-none = Pas de deuxième disque
 settings-games-drive-unread = Impossible de lister les disques
 
 # When Steam could not be let reach the games drive.
-settings-games-drive-steam-failed = Impossible de donner le disque à Steam
-
-# How to add the games drive in Steam.
-settings-games-drive-steam = Ajoutez-le dans Steam
-
-# Under that.
-settings-games-drive-steam-sub = Dans Steam : Paramètres, Stockage, Ajouter un disque.
+settings-games-drive-steam-failed = Impossible de donner à Steam l'accès au disque
 
 # Why a Windows-formatted drive cannot be used.
-settings-games-drive-windows = Ce disque est formaté pour Windows et les jeux n'y fonctionnent pas bien. Formatez-le pour Linux.
+settings-games-drive-windows = Le disque est formaté pour Windows, ce qui ne convient pas aux jeux. Formatez-le pour Linux.
 
 # Why a locked drive cannot be used.
 settings-games-drive-locked = Déverrouillez-le d'abord dans Disques.
@@ -101,30 +76,31 @@ settings-games-drive-locked = Déverrouillez-le d'abord dans Disques.
 settings-games-drive-not-files = Pas pour des fichiers
 
 # Why an unknown kind of drive cannot be used.
-settings-games-drive-unknown = Les jeux ne peuvent pas tourner depuis ce format
-
-
+settings-games-drive-unknown = Impossible d'y lancer des jeux
 
 # The card listing the person's Steam games.
 settings-games-steam-title = Jeux Steam
 
-# What that card is for.
-settings-games-steam-about = Des réglages pour chaque jeu. Fermez Steam avant de les modifier.
+# The one line on the Steam games card when Flatpak is not installed, which Steam needs.
+settings-games-steam-needs-flatpak = Steam nécessite Flatpak
+
+# Tooltip of the round button beside that line; it opens Apps at the Flatpak switch.
+settings-games-steam-flatpak-open = Ouvrir l'interrupteur Flatpak
 
 # Shown, and beside every control, while Steam is open.
 settings-games-steam-open = Steam est ouvert
 
 # Under that.
-settings-games-steam-open-sub = Fermez Steam pour modifier ces réglages.
+settings-games-steam-open-sub = Fermez Steam pour les modifier.
 
 # Beside a game's controls while the game runs.
 settings-games-game-running = Le jeu est en cours
 
 # Under a game's name.
-settings-games-game-sub = Un nouveau départ envoie sa configuration et ses sauvegardes locales à la Corbeille.
+settings-games-game-sub = Un nouveau départ envoie sa configuration et ses sauvegardes locales à la corbeille.
 
 # The switch for a game: use the stronger graphics chip.
-settings-games-stronger = Utiliser les graphismes plus rapides
+settings-games-stronger = Graphismes plus rapides
 
 # After that switch is turned on.
 settings-games-stronger-on = Graphismes plus rapides activés
@@ -137,9 +113,6 @@ settings-games-proton-one = Utiliser Proton communautaire
 
 # The switch for all games.
 settings-games-proton-all = Proton communautaire pour tous les jeux
-
-# Under that.
-settings-games-proton-all-sub = Installé quand un jeu en a besoin pour la première fois.
 
 # While the community Proton build is being installed.
 settings-games-proton-installing = Installation de Proton communautaire…
@@ -157,7 +130,7 @@ settings-games-proton-missing = Proton communautaire est introuvable.
 settings-games-fresh = Nouveau départ
 
 # After a fresh start.
-settings-games-fresh-done = La configuration est dans la Corbeille. Steam en crée une nouvelle au prochain lancement du jeu.
+settings-games-fresh-done = La configuration est dans la corbeille. Steam en crée une nouvelle au prochain lancement du jeu.
 
 # When the game had no Windows setup to move.
 settings-games-fresh-none = Rien à déplacer

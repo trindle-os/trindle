@@ -1,20 +1,25 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Input: what a key, a click, a touch or a made-up press does to the compositor.
 
 mod devices;
 mod doors;
 mod edges;
 mod focus;
+mod held_drag;
 mod kept;
 mod keys;
 mod made_up;
 mod pointer;
+mod touch;
+
+pub use edges::DesktopTaps;
+pub use touch::Finger;
 
 use smithay::backend::input::{Event, InputBackend, InputEvent};
 
 use crate::{state::Backend, Compose};
 
 const BTN_LEFT: u32 = 0x110;
-
 const MOUSE_BUTTONS: std::ops::Range<u32> = BTN_LEFT..0x120;
 
 impl<BackendData: Backend> Compose<BackendData> {
@@ -31,13 +36,9 @@ impl<BackendData: Backend> Compose<BackendData> {
 
 #[derive(Debug)]
 enum KeyAction {
-
     Bound(crate::config::Action),
-
     VtSwitch(i32),
-
     Expand(crate::expander::Swap, u32),
-
     None,
 }
 

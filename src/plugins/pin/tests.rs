@@ -1,7 +1,6 @@
 //! Tests for pinning a plugin to the version that was checked.
 
 use std::fmt::Write as _;
-use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc;
 
@@ -32,13 +31,11 @@ fn recorder(dir: &Path, code: i32, line: &str) -> Command {
     let script = dir.join("flow");
     let rec = dir.join("record");
     std::fs::create_dir_all(&rec).unwrap();
-    std::fs::write(&script, format!(
+    crate::common::test_tmp::write_program(&script, format!(
         "#!/bin/sh\necho \"$#:$*\" > '{r}/argv'\nenv > '{r}/env'\ncat > '{r}/stdin'\nls -l /proc/$$/fd > '{r}/fds'\necho '{line}'\nexit {code}\n",
-        r = rec.display())).unwrap();
-    std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
-
-    let mut c = Command::new("/bin/sh");
-    c.arg(&script).args(["unlock", "office-1"]);
+        r = rec.display()));
+    let mut c = Command::new(&script);
+    c.args(["unlock", "office-1"]);
     c
 }
 
@@ -47,7 +44,7 @@ fn answered(command: Command, d: &mut Digits) -> Answer {
     start(command, d, move |a| {
         let _ = tx.send(a);
     });
-    rx.recv_timeout(Duration::from_secs(20)).expect("the command never answered")
+    crate::common::test_clock::heard(&rx, crate::common::test_clock::TURNS).expect("the command never answered")
 }
 
 fn everything_under(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
@@ -74,7 +71,7 @@ fn the_digits_reach_the_command_on_its_standard_input_only() {
     let rec = dir.join("record");
     assert_eq!(std::fs::read_to_string(rec.join("stdin")).unwrap(), format!("{SAMPLE}\n"));
     assert_eq!(std::fs::read_to_string(rec.join("argv")).unwrap().trim(), "2:unlock office-1");
-
+    // every file in the folder it ran from.
     let parent_env: String = std::env::vars().fold(String::new(), |mut s, (k, v)| { let _ = writeln!(s, "{k}={v}"); s });
     if !parent_env.contains(SAMPLE) {
         assert!(!std::fs::read_to_string(rec.join("env")).unwrap().contains(SAMPLE), "the digits are in the environment");
@@ -97,7 +94,7 @@ fn exit_zero_is_done_and_one_is_refused_and_the_digits_are_wiped_either_way() {
     let dir = scratch("exit");
     for (code, line, want) in [
         (0, "Unlocked.", Ok(())),
-        (1, "Wrong PIN. 4 tries left.", Err("Wrong PIN. 4 tries left.".to_string())),
+        (1, "Incorrect PIN. 4 tries left.", Err("Incorrect PIN. 4 tries left.".to_string())),
         (1, "", Err(not_unlocked().to_string())),
         (2, "", Err(no_answer().to_string())),
         (3, "It broke.", Err("It broke.".to_string())),
@@ -106,11 +103,9 @@ fn exit_zero_is_done_and_one_is_refused_and_the_digits_are_wiped_either_way() {
         assert_eq!(answered(recorder(&dir, code, line), &mut d), want, "exit {code}, {line:?}");
         assert_eq!((d.len(), d.raw()), (0, [0; LENGTH]));
     }
-
     let mut d = digits(SAMPLE);
     assert_eq!(answered(Command::new("/nonexistent/flow"), &mut d), Err(no_answer().to_string()));
     assert_eq!((d.len(), d.raw()), (0, [0; LENGTH]));
-
     let mut short = digits("73");
     let mut sink = Vec::new();
     assert_eq!(short.hand_over(&mut sink), Err(four()));
@@ -140,7 +135,6 @@ fn the_cards_code_has_no_way_to_write_the_digits_anywhere() {
     for banned in ["println!", "eprintln!", "dbg!", "panic!", "format!(", "write!(", "log::", "fs::write", "File::create", "OpenOptions",
                    ".env(", ".envs(", ".arg(", "clipboard", ".copy(", "Command::new(\"sh"] {
         let hits: Vec<&str> = code.lines().filter(|l| l.contains(banned) && !l.trim_start().starts_with("//")).collect();
-
         let allowed = banned == "write!(" && hits.iter().all(|l| l.contains("Digits({} of {LENGTH})"));
         assert!(hits.is_empty() || allowed, "{banned} is used: {hits:?}");
     }
@@ -172,7 +166,6 @@ fn a_made_up_key_cannot_fill_the_card() {
         assert_eq!(card.held(), 0, "a made-up key filled the card");
         typed(&mut card, "73", 7);
         assert_eq!(card.held(), 2);
-
         with_press(Some(8), || card.update(Msg::Back));
         with_press(Some(8), || card.update(Msg::Other));
         assert_eq!((card.held(), card.said.clone()), (2, None));
@@ -197,8 +190,8 @@ fn a_made_up_key_through_the_window_is_refused_and_says_why() {
     let key = |text: &str| Input::Key { sym: Keysym::NoSymbol, text: Some(text.into()), mods: Default::default(), repeat: false };
     with_named(true, Some(7), || {
         for (serial, want) in [(8, 0), (7, 1)] {
-            ui.input(&Input::Focus(true), std::time::Instant::now());
-            let messages = with_press(Some(serial), || ui.input(&key("5"), std::time::Instant::now()).messages);
+            ui.input(&Input::Focus(true), crate::common::test_clock::origin());
+            let messages = with_press(Some(serial), || ui.input(&key("5"), crate::common::test_clock::origin()).messages);
             for m in messages {
                 with_press(Some(serial), || card.update(m));
             }
@@ -254,9 +247,9 @@ fn the_card_is_wiped_on_cancel_and_on_refusal() {
     typed(&mut card, SAMPLE, 1);
     card.update(Msg::Send);
     assert!(card.busy);
-    card.update(Msg::Answer(Err("Wrong PIN. 4 tries left.".into())));
+    card.update(Msg::Answer(Err("Incorrect PIN. 4 tries left.".into())));
     assert_eq!((card.held(), card.digits.raw()), (0, [0; LENGTH]));
-    assert_eq!(card.said.as_deref(), Some("Wrong PIN. 4 tries left."));
+    assert_eq!(card.said.as_deref(), Some("Incorrect PIN. 4 tries left."));
     assert!(!card.busy, "the card could not be tried again");
     typed(&mut card, SAMPLE, 1);
     assert_eq!(card.held(), LENGTH);
@@ -270,7 +263,7 @@ fn the_pin_card_draws_only_pairs_the_table_holds() {
     use crate::toolkit::ui::Ui;
     let mut card = card_with(|d| d.wipe());
     typed(&mut card, "73", 1);
-    card.said = Some("Wrong PIN. 4 tries left.".into());
+    card.said = Some("Incorrect PIN. 4 tries left.".into());
     let ui = Ui::new(card.view(), Theme::chosen());
     assert!(ui.natural_height(SIZE.0 as f32) <= SIZE.1 as f32);
     drawn::none(drawn::in_every_look("the PIN card", 12, || {
@@ -291,8 +284,7 @@ fn kept(all: &Path, id: &str, ini: &str) {
     std::fs::create_dir_all(app.join("bin")).unwrap();
     std::fs::write(app.join("plugin.ini"), ini).unwrap();
     std::fs::write(app.join("icon.svg"), "<svg/>").unwrap();
-    std::fs::write(app.join("bin/flow"), "#!/bin/sh\n").unwrap();
-    std::fs::set_permissions(app.join("bin/flow"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    crate::common::test_tmp::write_program(app.join("bin/flow"), "#!/bin/sh\n");
 }
 
 fn folder_for(name: &str, ini: &str) -> PathBuf {
@@ -301,31 +293,26 @@ fn folder_for(name: &str, ini: &str) -> PathBuf {
     std::fs::create_dir_all(app.join("bin")).unwrap();
     std::fs::write(app.join("plugin.ini"), ini).unwrap();
     std::fs::write(app.join("icon.svg"), "<svg/>").unwrap();
-    std::fs::write(app.join("bin/flow"), "#!/bin/sh\n").unwrap();
-    std::fs::set_permissions(app.join("bin/flow"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    crate::common::test_tmp::write_program(app.join("bin/flow"), "#!/bin/sh\n");
     app
 }
 
 #[test]
 fn only_flow_from_the_catalogue_may_declare_or_have_the_pin_command() {
     let all = scratch("gate");
-
     kept(&all, FLOW, &plugin_ini(FLOW, "control", true));
     assert_eq!(pin_command_in(&all, FLOW), None, "Flow with no mark");
     own_hands::mark(&all, FLOW, SUM).unwrap();
     assert_eq!(pin_command_in(&all, FLOW), None, "Flow not yet allowed control");
     crate::store::boxed::allow_at(&all.join(FLOW), PERMISSIONS, "control", true).unwrap();
     assert_eq!(pin_command_in(&all, FLOW), Some(vec!["bin/flow".to_string(), "unlock".into()]));
-
     crate::store::boxed::allow_at(&all.join(FLOW), PERMISSIONS, "control", false).unwrap();
     assert_eq!(pin_command_in(&all, FLOW), None);
     crate::store::boxed::allow_at(&all.join(FLOW), PERMISSIONS, "control", true).unwrap();
-
     kept(&all, FLOW, &plugin_ini(FLOW, "control", false));
     assert_eq!(pin_command_in(&all, FLOW), None, "Flow that declares nothing");
     kept(&all, FLOW, &plugin_ini(FLOW, "network", true));
     assert_eq!(pin_command_in(&all, FLOW), None, "Flow that does not ask for control");
-
     for other in ["org.example.Other".to_string(), "org.example.Flow".into(), FLOW.to_lowercase(), format!("{FLOW}2")] {
         let other = other.as_str();
         kept(&all, other, &plugin_ini(other, "control", true));
@@ -335,10 +322,8 @@ fn only_flow_from_the_catalogue_may_declare_or_have_the_pin_command() {
         let problems = check(&all.join(other).join("app")).unwrap_err().join("\n");
         assert!(problems.contains("[PinUnlock] is only for Flow"), "{other}: {problems}");
     }
-
     let plain = folder_for("plain", &plugin_ini("org.example.Other", "control", false));
     assert!(check(&plain).is_ok());
-
     let broken = folder_for("broken", &plugin_ini(FLOW, "control", true).replace("Run=bin/flow unlock", "Run=/bin/sh unlock"));
     assert!(check(&broken).unwrap_err().join("\n").contains("inside the plugin's folder"));
     let missing = folder_for("missing", &plugin_ini(FLOW, "control", true).replace("Run=bin/flow unlock\n", ""));
@@ -374,4 +359,31 @@ fn the_unlock_program_is_this_one_whatever_the_path_holds() {
     let command = unlock_command("org.example.Flow", "desk");
     assert_eq!(command.get_program(), "/proc/self/exe");
     assert!(command.get_args().any(|a| a == "unlock"));
+}
+
+#[test]
+fn the_pin_box_shows_four_dots_and_never_a_digit() {
+    use crate::toolkit::theme::Theme;
+    use crate::toolkit::ui::Ui;
+    let shown = |text: &str| {
+        let mut card = card_with(|d| d.wipe());
+        typed(&mut card, text, 1);
+        let words = card.view().said();
+        let mut ui = Ui::new(card.view(), Theme::chosen());
+        ui.natural_height(SIZE.0 as f32);
+        let mut pix = tiny_skia::Pixmap::new(SIZE.0, SIZE.1).unwrap();
+        ui.paint(&mut pix.as_mut(), 1.0);
+        (pix.data().to_vec(), words)
+    };
+    let (seven, said) = shown("7391");
+    let (ones, same) = shown("1111");
+    assert!(seven == ones, "the digits changed what is drawn");
+    assert_eq!(said, same, "the digits changed what is read out");
+    assert!(shown("73").0 != seven, "fewer digits look the same as four");
+    assert!(shown("").1 == said, "the dots' words do not say how many");
+}
+
+#[test]
+fn it_is_measured_with_the_fonts_it_is_drawn_with() {
+    crate::common::screen::tests::measured_as_drawn(module_path!(), "it_is_measured_with_the_fonts_it_is_drawn_with", SIZE.0, |_| card_with(|_| {}));
 }

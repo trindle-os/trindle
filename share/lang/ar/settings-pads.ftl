@@ -1,12 +1,7 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
-
-
 # The page's name in the side bar.
 settings-pads-title = أيدي التحكم في الألعاب
-
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = اضغط زرًا على يد التحكم لتغييره.
 
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = اضغط الآن المفتاح الخاص بـ { $name }.
@@ -15,25 +10,19 @@ settings-pads-top-picked = اضغط الآن المفتاح الخاص بـ { $n
 settings-pads-none = لا شيء موصول
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = أي يد تحكم
-
-# What the picture is, for the screen reader.
-settings-pads-picture = صورة { $title }. يُضاء كل زر عند الضغط عليه.
+settings-pads-which = يد التحكم
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = الأزرار
-
-# Words behind the i of that card.
-settings-pads-buttons-about = كل زر وزناد، وكل اتجاه للعصي ولوحة الاتجاهات. آخر زر ضغطته في الأعلى. إذا حوّلت زرًا إلى مفتاح، فسيكتب ذلك المفتاح في لعبة لا تدعم يد التحكم.
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = تحويل { $name } إلى مفتاح
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = إيقاف تغيير { $name }
+settings-pads-stop = إلغاء
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = ماذا يفعل { $name }
+settings-pads-choose = إجراء { $name }
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = اضغط مفتاحًا أو اختر زرًا
@@ -69,11 +58,6 @@ settings-pads-quick-title = تغييرات شائعة
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = تغييرات أخرى
 
-# Words behind the i of that card.
-settings-pads-other-about = اعكس العصي أو بدّل بينها، أو اضبط منطقة ميتة. اكتب التغيير هكذا: Left Stick dead zone = 10%، أو Right Stick Y = inverted.
-
-
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = لوحة المفاتيح: { $what }
 
@@ -88,13 +72,8 @@ settings-pads-right-click = نقرة يمنى
 
 settings-pads-middle-click = نقرة وسطى
 
-
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = الملفات الشخصية
-
-# Words behind the i of that card.
-settings-pads-profiles-about = الملف الشخصي مجموعة تغييرات. «قياسي» لا يغيّر شيئًا، فترى الألعاب التي لها دعم خاص ليد التحكم اليد كما هي. كل لعبة في Steam تستخدم «قياسي» ما لم تختر لها ملفًا هنا. ويبدّل Trindle إلى ذلك الملف عند بدء اللعبة. «أي لعبة أخرى» تعني أي لعبة لم يشغّلها Steam.
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = تغييرات يد التحكم
@@ -141,10 +120,35 @@ settings-pads-top-standard = يُستخدم «قياسي» دون أي تغيي�
 settings-pads-top-off = تغييرات يد التحكم متوقفة.
 
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = تعذّر على Trindle قراءة أزرارك المغيّرة
+settings-pads-unread = تعذّرت قراءة الأزرار المغيّرة
 
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = إلى أن يحدث ذلك، يعمل كل زر كالمعتاد ولا يُحفظ شيء. { $why }
 
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = لم يُحفظ. تعذّرت قراءة ملف الأزرار المغيّرة، فتُرك كما هو.
+settings-pads-not-saved-unread = تعذّر حفظ التغيير لتعذّر قراءة الأزرار المغيّرة. لم يتغيّر شيء.
+settings-pads-button-south = جنوب
+settings-pads-button-east = شرق
+settings-pads-button-north = شمال
+settings-pads-button-west = غرب
+settings-pads-button-left-shoulder = الكتف الأيسر
+settings-pads-button-right-shoulder = الكتف الأيمن
+settings-pads-button-left-trigger = زر الزناد الأيسر
+settings-pads-button-right-trigger = زر الزناد الأيمن
+settings-pads-button-select = تحديد
+settings-pads-button-start = بدء
+settings-pads-button-home = الرئيسية
+settings-pads-button-left-stick = ضغط العصا اليسرى
+settings-pads-button-right-stick = ضغط العصا اليمنى
+settings-pads-axis-left-stick-x = العصا اليسرى X
+settings-pads-axis-left-stick-y = العصا اليسرى Y
+settings-pads-axis-left-trigger = الزناد الأيسر
+settings-pads-axis-right-stick-x = العصا اليمنى X
+settings-pads-axis-right-stick-y = العصا اليمنى Y
+settings-pads-axis-right-trigger = الزناد الأيمن
+settings-pads-axis-dpad-x = لوحة الاتجاهات X
+settings-pads-axis-dpad-y = لوحة الاتجاهات Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = الزر { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = المحور { $axis }

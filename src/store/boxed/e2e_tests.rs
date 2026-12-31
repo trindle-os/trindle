@@ -6,11 +6,15 @@ use super::*;
 use crate::common::files::data_home;
 use std::process::Command;
 
-fn make_deb(into: &Path, name: &str, depends: &str, files: &[(&str, &str, u32)]) {
+pub(crate) fn make_deb(into: &Path, name: &str, depends: &str, files: &[(&str, &str, u32)]) {
+    make_deb_of("1.0", into, name, depends, files);
+}
+
+pub(crate) fn make_deb_of(version: &str, into: &Path, name: &str, depends: &str, files: &[(&str, &str, u32)]) {
     use std::os::unix::fs::PermissionsExt;
     let root = into.join(format!("{name}-tree"));
     std::fs::create_dir_all(root.join("DEBIAN")).unwrap();
-    let mut control = format!("Package: {name}\nVersion: 1.0\nArchitecture: all\nMaintainer: John Smith <john@example.com>\nDescription: a test package\n");
+    let mut control = format!("Package: {name}\nVersion: {version}\nArchitecture: all\nMaintainer: John Smith <john@example.com>\nDescription: a test package\n");
     if !depends.is_empty() {
         control.push_str(&format!("Depends: {depends}\n"));
     }
@@ -57,14 +61,14 @@ fn every_deb_goes_in_its_own_folder_and_twenty_come_out_leaving_nothing() {
         let launchers = launchers_of(name);
         assert_eq!(launchers.len(), 1);
         let text = std::fs::read_to_string(&launchers[0]).unwrap();
-        assert!(text.contains(&format!("Exec=trindle-boxed {name} {name} %U")), "{text}");
+        let w = super::opened::word().expect("the computer's word");
+        assert!(text.contains(&format!("Exec=trindle-boxed {name} {name} --trindle-opened={w} %U --trindle-opened-end={w}")), "{text}");
         seen.push(std::fs::metadata(folder(name).join("files/usr/lib/e2e/shared.txt")).unwrap().ino());
     }
     assert!(seen.iter().all(|i| *i == seen[0]), "the shared library is kept once");
     let mut sorted = names.clone();
     sorted.sort();
     assert_eq!(installed(), sorted);
-
     remove(&names[0]).unwrap();
     assert!(!folder(&names[0]).exists() && launchers_of(&names[0]).is_empty());
     assert_eq!(std::fs::read_to_string(folder(&names[1]).join("files/usr/lib/e2e/shared.txt")).unwrap(), "shared");
@@ -72,10 +76,10 @@ fn every_deb_goes_in_its_own_folder_and_twenty_come_out_leaving_nothing() {
         remove(name).unwrap();
     }
     let mut left = files_under(&home);
-    left.retain(|f| !f.starts_with(&debs));
+    let word = crate::common::files::data_home().join("trindle/opened-word");
+    left.retain(|f| !f.starts_with(&debs) && *f != word);
     assert!(left.is_empty(), "nothing left behind: {left:?}");
     assert!(installed().is_empty());
-
     make_deb(&debs, "trindle-e2e-driver", "", &[("lib/modules/6.0/kernel/x.ko", "x", 0o644)]);
     assert!(install_with(&debs.join("trindle-e2e-driver.deb"), None, |_| {}).is_err());
     assert!(!folder("trindle-e2e-driver").exists());

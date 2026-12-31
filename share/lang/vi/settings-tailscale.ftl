@@ -14,12 +14,10 @@ settings-tailscale-not-seen = chưa thấy bao giờ
 settings-tailscale-last-online = trực tuyến lần cuối { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = Đang chờ mật khẩu của bạn…
+settings-tailscale-waiting = Đang chờ mật khẩu…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = Đang chờ mật khẩu của bạn trước khi cài Tailscale…
+settings-tailscale-waiting-install = Đang chờ mật khẩu trước khi cài Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale đã bật
@@ -28,13 +26,13 @@ settings-tailscale-done-on = Tailscale đã bật
 settings-tailscale-done-off = Tailscale đã tắt
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = Đang mở trang đăng nhập trong trình duyệt của bạn...
+settings-tailscale-opening = Đang mở trang đăng nhập…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = Không thể khởi động Tailscale.
+settings-tailscale-not-started = Không thể khởi động Tailscale. Hãy thử lại.
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = Tailscale không đăng xuất được.
+settings-tailscale-sign-out-failed = Tailscale không đăng xuất được. Hãy thử lại.
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = Đang hỏi Tailscale…
@@ -55,7 +53,7 @@ settings-tailscale-top-connected = Đã kết nối tới { $network } với tê
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale đang bật. Hãy đăng nhập bên dưới để vào mạng riêng của bạn.
+settings-tailscale-top-sign-in = Tailscale đang bật. Đăng nhập bên dưới để vào mạng riêng.
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Tailscale đang { $state }.
@@ -66,47 +64,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn mạng riêng thiết bị từ xa tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale nối các máy tính và điện thoại của riêng bạn thành một mạng riêng, dù mỗi máy ở đâu. Không có gì được cài đặt cho đến khi bạn bật nó, và khi tắt thì nó không dùng bộ nhớ.
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = Dùng Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-plain = Lần đầu bạn bật, Trindle cài Tailscale từ nguồn phần mềm riêng của Tailscale, rồi khởi động nó. Dịch vụ nền của Tailscale dùng bộ nhớ khi chạy, nên chỉ chạy khi mục này bật. Khi mục này tắt, Tailscale dừng và không khởi động cùng máy tính. Tường lửa cho các thiết bị Tailscale của riêng bạn đi vào, và vẫn chặn mọi thứ khác như trước.
+settings-tailscale-about-plain = Lần đầu bật, Trindle cài Tailscale từ nguồn phần mềm riêng của Tailscale, rồi khởi động nó. Dịch vụ nền của Tailscale dùng bộ nhớ, nên chỉ chạy khi công tắc bật. Khi tắt, Tailscale dừng và không khởi động cùng máy tính. Tường lửa cho các thiết bị Tailscale của chủ máy đi vào, và vẫn chặn mọi thứ khác như trước.
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Đăng nhập sẽ mở trang đăng nhập của Tailscale trong trình duyệt. Hãy dùng cùng một tài khoản trên mọi thiết bị của bạn.
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Đăng nhập sẽ mở trang đăng nhập của Tailscale trong trình duyệt. Dùng cùng một tài khoản trên mọi thiết bị.
 
 # Help text (i button) of the Tailscale card when connected.
-# SAFETY: needs a human review before it ships
-settings-tailscale-about-connected = { settings-tailscale-about-plain } Đăng xuất sẽ đưa máy tính này ra khỏi mạng riêng của bạn cho đến khi bạn đăng nhập lại.
+settings-tailscale-about-connected = { settings-tailscale-about-plain } Sau khi đăng xuất, máy tính rời khỏi mạng riêng cho đến khi đăng nhập lại.
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = Chưa có thiết bị nào khác
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = Hãy bật Tailscale để xem các thiết bị của bạn.
+settings-tailscale-waits-off = Bật Tailscale để xem các thiết bị.
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = Đang tìm các thiết bị của bạn…
+settings-tailscale-waits-looking = Đang tìm thiết bị…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = Hãy đăng nhập để xem các thiết bị của bạn.
+settings-tailscale-waits-sign-in = Đăng nhập để xem các thiết bị.
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = Hãy kết nối để xem các thiết bị của bạn.
+settings-tailscale-waits-connect = Kết nối để xem các thiết bị.
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = Chưa có địa chỉ.
+settings-tailscale-no-address = Chưa có địa chỉ
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = { $address } trong mạng riêng của bạn.
+settings-tailscale-address = { $address } trong mạng riêng
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = Máy tính này
+settings-tailscale-this-computer = Máy tính đang dùng
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = Đăng nhập
@@ -115,12 +107,7 @@ settings-tailscale-sign-in = Đăng nhập
 settings-tailscale-connect = Kết nối
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = Thiết bị của bạn có thể vào
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = Tường lửa vẫn chặn mọi thứ còn lại.
+settings-tailscale-firewall = Cho phép thiết bị của chủ máy
 
 # Heading of the line that signs out, and tip of its button.
 settings-tailscale-sign-out = Đăng xuất
@@ -129,7 +116,4 @@ settings-tailscale-sign-out = Đăng xuất
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = Thiết bị của bạn
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = Mọi thiết bị đã đăng nhập vào mạng riêng của bạn, kèm địa chỉ trên mạng, hệ điều hành chúng chạy và lần trực tuyến gần nhất. Để thêm một thiết bị, hãy cài Tailscale trên điện thoại hoặc máy tính khác và đăng nhập bằng cùng tài khoản.
+settings-tailscale-devices = Thiết bị

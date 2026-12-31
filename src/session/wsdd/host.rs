@@ -9,12 +9,10 @@ use super::message::{envelope, escape, new_urn, same_type, urn_of};
 use super::xml::Node;
 
 pub(super) struct Host {
-
     pub(super) urn: String,
     name: String,
     workgroup: String,
     pub(super) on: AtomicBool,
-
     instance: u64,
     number: AtomicU64,
 }

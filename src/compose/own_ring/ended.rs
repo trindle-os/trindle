@@ -7,7 +7,7 @@ use super::Told;
 pub(super) fn watch(pid: u32, number: u64, told: Sender<Told>) {
     std::thread::spawn(move || {
         // SAFETY: waitid only writes into the siginfo it is handed, which is
-
+        // zeroed and the right size; WNOWAIT leaves the child uncollected.
         unsafe {
             let mut info: libc::siginfo_t = std::mem::zeroed();
             while libc::waitid(libc::P_PID, pid, &mut info, libc::WEXITED | libc::WNOWAIT) == -1
@@ -42,7 +42,8 @@ pub(super) fn left_for_update(status: std::process::ExitStatus, was: Option<Stam
 
 pub(super) fn ended(pid: u32) -> bool {
     // SAFETY: waitid only writes into the siginfo it is handed, which is
-
+    // zeroed and the right size; WNOHANG returns at once and WNOWAIT leaves
+    // the child uncollected. si_pid stays 0 when nothing has ended.
     unsafe {
         let mut info: libc::siginfo_t = std::mem::zeroed();
         libc::waitid(libc::P_PID, pid, &mut info, libc::WEXITED | libc::WNOHANG | libc::WNOWAIT) == 0 && info.si_pid() != 0
@@ -52,7 +53,7 @@ pub(super) fn ended(pid: u32) -> bool {
 #[cfg(test)]
 mod tests {
     use std::process::{Command, Stdio};
-    use std::time::{Duration, Instant};
+    use std::time::Duration;
 
     use smithay::reexports::calloop::channel::{channel, Event};
 
@@ -74,17 +75,12 @@ mod tests {
         let ends = |script: &str| Command::new("/bin/sh").arg("-c").arg(script).stdin(Stdio::null()).status().unwrap();
         let (old, new): (Stamp, Stamp) = ((5, 100, 1000, 0), (5, 101, 1090, 0));
         assert!(left_for_update(ends("exit 0"), Some(old), Some(new)));
-
         assert!(left_for_update(ends("exit 0"), Some(old), Some((5, 100, 1090, 0))));
-
         assert!(!left_for_update(ends("exit 0"), Some(old), Some(old)));
-
         assert!(!left_for_update(ends("exit 3"), Some(old), Some(new)));
         assert!(!left_for_update(ends("kill -TERM $$"), Some(old), Some(new)));
-
         assert!(!left_for_update(ends("exit 0"), None, Some(new)));
         assert!(!left_for_update(ends("exit 0"), Some(old), None));
-
         let dir = std::env::temp_dir().join(format!("trindle-own-ring-stamp-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (program, beside) = (dir.join("trindle"), dir.join("trindle.dpkg-new"));
@@ -106,8 +102,10 @@ mod tests {
         let mut events = smithay::reexports::calloop::EventLoop::<Option<Told>>::try_new().unwrap();
         events.handle().insert_source(heard, |e, _, got| if let Event::Msg(t) = e { *got = Some(t) }).unwrap();
         let mut got = None;
-        let since = Instant::now();
-        while got.is_none() && since.elapsed() < Duration::from_secs(10) {
+        for _ in 0..100 {
+            if got.is_some() {
+                break;
+            }
             events.dispatch(Duration::from_millis(100), &mut got).unwrap();
         }
         assert_eq!(got, Some(Told::Ended(N)));
@@ -116,7 +114,6 @@ mod tests {
         assert!(!ended(running.id()), "one still running has not ended");
         drop(running.stdin.take());
         running.wait().unwrap();
-
         assert_eq!(child.wait().unwrap().code(), Some(7));
     }
 }

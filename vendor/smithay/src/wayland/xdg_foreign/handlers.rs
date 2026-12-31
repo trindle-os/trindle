@@ -23,10 +23,6 @@ use super::{
     XdgImportedUserData,
 };
 
-//
-// Export
-//
-
 impl<D> GlobalDispatch<ZxdgExporterV2, (), D> for XdgForeignState
 where
     D: Dispatch<ZxdgExporterV2, ()>,
@@ -99,16 +95,10 @@ where
     }
 
     fn destroyed(state: &mut D, _client: ClientId, _resource: &ZxdgExportedV2, data: &XdgExportedUserData) {
-        // Revoke the previously exported surface.
-        // This invalidates any relationship the importer may have set up using the xdg_imported created given the handle sent via xdg_exported.handle.
         invalidate_all_relationships(state, &data.handle);
         state.xdg_foreign_state().exported.remove(&data.handle);
     }
 }
-
-//
-// Import
-//
 
 impl<D> GlobalDispatch<ZxdgImporterV2, (), D> for XdgForeignState
 where

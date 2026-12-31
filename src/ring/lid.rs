@@ -1,13 +1,11 @@
-//! Closing a laptop's lid does what Settings, Power says: sleep, hibernate,
-//! lock the screen, nothing, or shut down, with one choice on the battery
-//! and another plugged in. With a second screen plugged in it does nothing,
-//! so the laptop can be closed and used from the bigger screen.
+//! Closing a laptop's lid does what Settings, Power says.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use std::time::Duration;
 
 use crate::common::files::setting;
+use crate::common::lid_state::{self, LID_STATES};
 use crate::toolkit::bus::{Bus, Props};
 
 use super::ctx::Ctx;
@@ -19,10 +17,9 @@ const PROPERTIES: &str = "org.freedesktop.DBus.Properties";
 const LOGIN: &str = "org.freedesktop.login1";
 const LOGIN_PATH: &str = "/org/freedesktop/login1";
 const LOGIN_IFACE: &str = "org.freedesktop.login1.Manager";
-
 const HAND_OVER: Duration = Duration::from_millis(2000);
-
 const ANSWER: Duration = Duration::from_millis(10000);
+const SETTLE: Duration = Duration::from_millis(1500);
 
 pub fn choices() -> [(&'static str, &'static str); 5] {
     [
@@ -35,9 +32,7 @@ pub fn choices() -> [(&'static str, &'static str); 5] {
 }
 
 thread_local! {
-
     static HELD: RefCell<Option<zbus::zvariant::OwnedFd>> = const { RefCell::new(None) };
-
     static HEARING: RefCell<Option<crate::toolkit::bus::Listen>> = const { RefCell::new(None) };
 }
 
@@ -52,7 +47,6 @@ pub fn start(ctx: &Rc<Ctx>) {
         return;
     }
     let Some(bus) = ctx.system.clone() else { return };
-
     let args = ("handle-lid-switch", "Trindle", t!("ring-lid-reason"), "block");
     let c = ctx.clone();
     let b = bus.clone();
@@ -69,12 +63,19 @@ pub fn start(ctx: &Rc<Ctx>) {
 
 fn hear(ctx: &Rc<Ctx>, bus: &Bus) {
     let c = ctx.clone();
+    let upower = Rc::new(Cell::new(false));
     let heard = bus.listen(Some(UPOWER), PROPERTIES, Some("PropertiesChanged"), Some(UPOWER_PATH), move |msg| {
         let Ok((_, changed, _)) = msg.body().deserialize::<(String, Props, Vec<String>)>() else { return };
         let closed = changed.get("LidIsClosed").and_then(|v| bool::try_from(v).ok());
+        if let Some(shut) = closed {
+            upower.set(shut);
+        }
         if closed == Some(true) {
             let now = c.clone();
-            c.lp.after(Duration::ZERO, move || closed_now(&now));
+            let upower = upower.clone();
+            c.lp.after(SETTLE, move || if still_closed(LID_STATES, &upower) { closed_now(&now) } else {
+                eprintln!("trindle: the lid said it closed but is open again; nothing done");
+            });
         }
     });
     HEARING.with(|h| *h.borrow_mut() = heard.ok());
@@ -84,12 +85,17 @@ fn another_screen(ctx: &Ctx) -> bool {
     ctx.display.screens().len() > 1
 }
 
-fn closed_now(ctx: &Rc<Ctx>) {
+fn still_closed(dir: &str, upower: &Cell<bool>) -> bool {
+    lid_state::closed_in(dir).unwrap_or_else(|| upower.get())
+}
 
+fn closed_now(ctx: &Rc<Ctx>) {
     if another_screen(ctx) || crate::common::installing::installing() {
         return;
     }
-    match choice().as_str() {
+    let choice = choice();
+    eprintln!("trindle: the lid closed; doing what Settings says: {choice}");
+    match choice.as_str() {
         "nothing" => {}
         "lock" => {
             crate::common::run::spawn(&["trindle-lock", "--now"]);
@@ -108,6 +114,22 @@ fn logind(ctx: &Ctx, method: &str) {
 
 #[cfg(test)]
 mod tests {
+    use std::cell::Cell;
+
+    #[test]
+    fn a_lid_open_again_does_nothing_and_one_the_kernel_does_not_report_goes_by_upower() {
+        let dir = std::env::temp_dir().join(format!("trindle-lid-{}", std::process::id()));
+        let lid = dir.join("LID0");
+        std::fs::create_dir_all(&lid).unwrap();
+        std::fs::write(lid.join("state"), "state:      open\n").unwrap();
+        assert!(!super::still_closed(dir.to_str().unwrap(), &Cell::new(true)));
+        std::fs::write(lid.join("state"), "state:      closed\n").unwrap();
+        assert!(super::still_closed(dir.to_str().unwrap(), &Cell::new(false)));
+        std::fs::remove_dir_all(&dir).unwrap();
+        assert!(super::still_closed("/nonexistent/trindle-lid", &Cell::new(true)));
+        assert!(!super::still_closed("/nonexistent/trindle-lid", &Cell::new(false)), "a lid opened again within the wait still slept");
+    }
+
     #[test]
     fn every_choice_has_words() {
         assert!(super::choices().iter().all(|(id, words)| !id.is_empty() && !words.is_empty()));

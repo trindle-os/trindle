@@ -73,7 +73,6 @@ put dists/stable/Release
 put dists/stable/Release.gpg
 put dists/stable/InRelease
 
-
 echo
 echo "Published. Checking what a computer would fetch from $host:"
 wrong=0

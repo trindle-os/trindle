@@ -1,4 +1,4 @@
-//! Tests for crash and bug reports: what is kept, sent and left out.
+//! Tests for crash and bug reports.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -13,32 +13,26 @@ fn who() -> Who {
 #[test]
 fn wifi_names_addresses_hostnames_and_usernames_are_each_blanked() {
     let cases = [
-
         ("joined Home Net 5G at 10:15:30", "joined [wifi] at 10:15:30"),
         ("connected to BT-Hub6.", "connected to [wifi]."),
         ("wlan0: SSID=Cafe_Guest rssi -40", "wlan0: SSID=[wifi] rssi -40"),
         ("ssid: \"Some Place\" ok", "ssid: \"[wifi]\" ok"),
         ("SSID 'Neighbour wifi' seen", "SSID '[wifi]' seen"),
         ("the ssid list is empty", "the ssid list is empty"),
-
         ("lease 192.168.1.20 from 10.0.0.1", "lease [ip] from [ip]"),
         ("peer 203.0.113.7:443 closed", "peer [ip]:443 closed"),
         ("version 1.2.3 and 1.2.3.4.5 stay", "version 1.2.3 and 1.2.3.4.5 stay"),
         ("not 999.1.1.1", "not 999.1.1.1"),
-
         ("addr fe80::1c2b:3dff:fe4a:9b10%wlan0 up", "addr [ip] up"),
         ("[2001:db8::1]:8080", "[[ip]]:8080"),
         ("loopback ::1.", "loopback [ip]."),
         ("core::fmt::Display and std::io", "core::fmt::Display and std::io"),
-
         ("hw 3c:97:0e:aa:bb:cc up", "hw [mac] up"),
         ("hw 3C-97-0E-AA-BB-CC up", "hw [mac] up"),
         ("time 10:15:30 and 12:00", "time 10:15:30 and 12:00"),
         ("addr:192.168.1.5 up", "addr:[ip] up"),
         ("mac=aa:bb:cc:dd:ee:ff up", "mac=[mac] up"),
-
         ("host laptop-7 up, laptop-7.local too", "host [name] up, [name].local too"),
-
         ("user jsmith and Mary ran it", "user [name] and [name] ran it"),
         ("owner mary:users", "owner [name]:users"),
     ];
@@ -113,11 +107,9 @@ fn a_report_holds_only_the_fixed_list_and_each_part_is_blanked() {
     assert_eq!(v["log"], serde_json::json!(["one [ip]", "two"]));
     assert_eq!(v["username"], "jsmith2", "the username is the person's own, trimmed");
     assert_eq!(v["github"], "jsmith-gh");
-
     let only = Crash { program: "trindle-ring".into(), signal: String::new(), trace: "  ".into() };
     let o: serde_json::Value = serde_json::from_str(&document(&parts(Mode::Crash, "", "", Some(&only), &[]), &who())).unwrap();
     assert_eq!(o["crash"], serde_json::json!({ "program": "trindle-ring" }));
-
     let bare = Parts { mode: Mode::Note, version: "1.2", words: "  ", hardware: "x", crash: None, log: &[], username: "", github: "" };
     let b: serde_json::Value = serde_json::from_str(&document(&bare, &who())).unwrap();
     let mut keys: Vec<&str> = b.as_object().unwrap().keys().map(String::as_str).collect();
@@ -132,7 +124,9 @@ fn the_crash_and_its_log_are_read_from_systemd_and_nothing_else() {
     let list = r#"[{"time":1791000000000000,"pid":10,"exe":"/usr/bin/other"},
         {"time":1791000100000000,"pid":11,"exe":"/usr/bin/trindle-ring"},
         {"time":1791000200000000,"pid":12,"exe":"/usr/bin/trindle-settings"},
-        {"time":1791000300000000,"pid":13,"exe":"/usr/bin/firefox"}]"#;
+        {"time":1791000300000000,"pid":13,"exe":"/usr/bin/firefox"},
+        {"time":1791000400000000,"pid":14,"exe":"/thumb/trindle"},
+        {"time":1791000500000000,"pid":15,"exe":"/home/john/trindle/target/release/deps/trindle_shared-a0"}]"#;
     assert_eq!(probe::newest(list), Some((12, "trindle-settings".to_string(), 1_791_000_200)));
     assert_eq!(probe::newest("[]"), None);
     assert_eq!(probe::newest("not json"), None);
@@ -149,8 +143,7 @@ fn the_crash_and_its_log_are_read_from_systemd_and_nothing_else() {
     let first = whole.lines().next().unwrap();
     assert!(first.starts_with("Acme Box, Acme 9, 16 GB"), "{first}");
     assert!(whole.ends_with("Memory: 16000 MB"));
-
-    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
+    let now = crate::common::test_clock::wall().duration_since(std::time::UNIX_EPOCH).unwrap().as_secs() as i64;
     assert!(probe::before_this_boot(now - 10_000, 600));
     assert!(!probe::before_this_boot(now - 100, 600));
 }
@@ -206,7 +199,6 @@ fn nothing_is_sent_before_send_and_send_goes_once_with_the_exact_text_shown() {
     r.update(Msg::Send);
     assert_eq!(r.outbox.len(), 1, "only once per window");
     assert!(r.refusal.is_empty(), "{}", r.refusal);
-
     let mut q = ready("dont", Mode::Crash);
     q.update(Msg::Cancel);
     assert!(q.outbox.is_empty() && !q.dir.exists() && !q.waiting_dir.exists());
@@ -222,14 +214,13 @@ fn each_window_says_what_it_is_and_the_box_is_optional() {
     let c = ready("crashdoc", Mode::Crash);
     let t: serde_json::Value = serde_json::from_str(&c.text()).unwrap();
     assert_eq!(t["crash"]["program"], "trindle-ring");
-    assert!(summary().contains("File names and web addresses can still appear in log lines. It doesn't send your files or passwords"));
+    assert!(summary().contains("File names and web addresses can still appear in log lines. Files and passwords are not sent"));
 }
 
 #[test]
 fn the_mode_comes_from_the_arguments_and_a_stranger_is_not_a_program() {
     let a = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     assert_eq!(mode_of(&a(&["trindle-report"])).0, Mode::Note);
-
     assert_eq!(mode_of(&a(&["trindle-report", "--hardware"])).0, Mode::Note);
     assert_eq!(mode_of(&a(&["trindle-report", "--crash", "trindle-ring"])), (Mode::Crash, "trindle-ring".to_string()));
     assert_eq!(mode_of(&a(&["trindle-report", "--crash", "/bin/evil"])), (Mode::Crash, "trindle".to_string()));
@@ -238,7 +229,6 @@ fn the_mode_comes_from_the_arguments_and_a_stranger_is_not_a_program() {
 #[test]
 fn the_window_follows_the_persons_language_and_falls_back_to_english_word_by_word() {
     use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
-
     let chosen = Bundle::from_text("xx", "report-send = Envoyer\nreport-title-note = Signaler un souci\nreport-keep-failed = Pas gardé: { $reason }.\n");
     let (said, title, failed) = with_catalogue(Catalogue::new(chosen, english()), || {
         let r = ready("language", Mode::Note);
@@ -347,7 +337,7 @@ fn the_window_opens_before_the_slow_reading_of_wifi_names() {
 #[test]
 fn a_second_press_also_brings_a_minimised_window_up() {
     let window = include_str!("window.rs");
-    let shows = window.split("let mut taken = false;").nth(1).and_then(|s| s.split("asked.reply").next()).unwrap_or_default();
+    let shows = window.split("hand_on::hear(").nth(1).and_then(|s| s.split("Some((shown, served, heard))").next()).unwrap_or_default();
     assert!(shows.contains("raise_key(\"report\")") && shows.contains("thread::spawn"));
 }
 
@@ -361,7 +351,7 @@ fn once_sent_the_window_says_sent_once_and_the_button_says_close() {
     let after = r.view();
     let said = after.said();
     assert!(said.iter().any(|s| s == t!("report-sent")), "{said:?}");
-    assert_eq!(said.iter().filter(|s| s.contains("sent") || s.contains("Sent")).count(), 1, "two lines say it was sent: {said:?}");
+    assert_eq!(said.iter().filter(|s| (s.contains("sent") || s.contains("Sent")) && !s.starts_with("Sends the typed words")).count(), 1, "two lines say it was sent: {said:?}");
     let tips: Vec<String> = after.iconed().into_iter().map(|(tip, _)| tip).collect();
     assert!(tips.iter().any(|t| t == "Close") && !tips.iter().any(|t| t == "Cancel"), "{tips:?}");
 }
@@ -391,4 +381,29 @@ fn while_a_report_is_on_its_way_only_sending_shows() {
     assert_eq!(r.send_off(), Some(""), "a word appeared beside the buttons while sending");
     let said = r.view().said();
     assert!(said.iter().any(|s| s == t!("report-sending")), "{said:?}");
+}
+
+#[test]
+fn crashes_of_apps_are_kept_on_the_machine_only_and_never_sent() {
+    let code = crate::common::source::code(include_str!("../common/crash.rs"));
+    let ended = &code[code.find("pub fn app_ended").unwrap()..];
+    let ended = &ended[..ended.find("\n}\n").unwrap()];
+    assert!(ended.contains("\"app\": true") && ended.contains("history()"), "an app's fault is kept in the history, marked as an app's");
+    assert!(!ended.contains("notes()") && !ended.contains("add("), "nothing of an app's goes into the notes that are sent");
+    let own = crate::common::source::code(include_str!("../ring/crashes.rs"));
+    let offered = &own[own.find("fn report_program").unwrap()..];
+    assert!(offered[..offered.find("\n}\n").unwrap()].contains("v[\"app\"] != true"), "a report is never offered for an app");
+    for sender in [include_str!("send.rs"), include_str!("mod.rs")] {
+        let sender = crate::common::source::code(sender);
+        assert!(!sender.contains("crashes.jsonl") && !sender.contains("crash::history"), "what is sent never reads the crash history");
+    }
+}
+
+#[test]
+fn the_input_counts_are_taken_from_the_session_log_as_numbers_alone() {
+    use crate::common::input_counts::{MARK, NAMES};
+    let line = |first: u64| format!("{MARK} {}", NAMES.iter().enumerate().map(|(i, n)| format!("{n}={}", first + i as u64)).collect::<Vec<_>>().join(" "));
+    let session = format!("start\n2026 INFO trindle_compose::input_counts: {}\nother {MARK} touch_down=secret\n2026 INFO x: {}\n{MARK} {} and words\n", line(1), line(7), &line(9)[MARK.len() + 1..]);
+    assert_eq!(input_counts_in(&session), Some(line(7)), "the newest whole line, without what stands before it");
+    assert_eq!(input_counts_in("nothing here\n"), None);
 }

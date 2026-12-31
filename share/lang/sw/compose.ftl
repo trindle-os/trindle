@@ -11,6 +11,9 @@ compose-capture-unknown-program = Programu
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = Pete imesimama. Bonyeza Super ili kuianzisha tena.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = Upau umesimama. Bonyeza Super ili kuuanzisha tena.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = Zana ya picha ya skrini imesimama na imefungwa.
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
         [one] PIN si sahihi. Jaribio 1 limebaki.
        *[other] PIN si sahihi. Majaribio { $left } yamebaki.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Padi ya kugusa imewashwa
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Padi ya kugusa imezimwa

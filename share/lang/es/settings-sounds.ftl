@@ -7,9 +7,6 @@ settings-sounds-title = Sonidos
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = sonido sonidos campana inicio arranque sesión entrar salir cerrar apagar cargador enchufado desenchufado batería alerta pitido silencio propio personalizado añadir archivo wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = Elige un sonido para cada momento, como al iniciar sesión. También puedes añadir tus propios sonidos.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = Desactivado
 
@@ -81,9 +78,6 @@ settings-sounds-moment-logout-short = Cerrar sesión
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = Notificaciones
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = También al reiniciar y apagar.
-
 # Heading and slider name for the volume of the logging in and out sounds.
 settings-sounds-volume-coming = Volumen de inicio y cierre de sesión
 
@@ -94,19 +88,19 @@ settings-sounds-volume-notifications = Volumen de las notificaciones
 settings-sounds-volume-power = Volumen de los sonidos de energía
 
 # Name of the round button that plays the sound chosen for a moment, or an added sound.
-settings-sounds-hear = Reproducirlo
+settings-sounds-hear = Reproducir
 
 # Name of the button that opens a window to add sound files.
 settings-sounds-add = Añadir archivos de sonido
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = Abrir la carpeta de los sonidos añadidos
+settings-sounds-open-folder = Abrir carpeta de sonidos
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = No se pudo abrir la carpeta.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Trindle no pudo crear la carpeta para tus sonidos.
+settings-sounds-folder-not-made = No se pudo crear la carpeta para los sonidos añadidos.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
 settings-sounds-hear-new = Reproducir el sonido nuevo
@@ -117,18 +111,17 @@ settings-sounds-hear-old = Reproducir el sonido existente
 # Heading of the line for adding sounds.
 settings-sounds-add-heading = Añadir sonidos
 
-# SAFETY: needs a human review before it ships
 # Name of the bin button that removes a sound added by the person.
-settings-sounds-remove = Eliminar este sonido
+settings-sounds-remove = Eliminar sonido
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = Aún no se ha añadido ninguno
+settings-sounds-none-yet = Ninguno añadido
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = Ese sonido ya no está en este equipo. Elige otro.
+settings-sounds-gone = Ese sonido ya no está en el equipo. Elige otro.
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = El sonido no se reprodujo. Comprueba tus altavoces en Audio.
+settings-sounds-would-not-play = El sonido no se reprodujo. Comprueba los altavoces en Audio.
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = Elegir archivos de sonido
@@ -142,21 +135,21 @@ settings-sounds-not-playable = Trindle no puede reproducir { $name } porque no r
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = No se pudo copiar { $name }.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-        [one] Se añadió { $n } sonido. Ahora puedes elegirlo para cualquier momento de arriba.
-       *[other] Se añadieron { $n } sonidos. Ahora puedes elegirlos para cualquier momento de arriba.
+        [one] Se añadió { $n } sonido
+       *[other] Se añadieron { $n } sonidos
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 settings-sounds-not-replaced = No se pudo reemplazar { $name }.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-settings-sounds-replaced-one = Se reemplazó { $name }.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = Se reemplazó { $name }
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-settings-sounds-replaced-some = Reemplazados { $n } de { $total }.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = Reemplazados { $n } de { $total }
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = No se pudo eliminar.
@@ -167,17 +160,8 @@ settings-sounds-not-set-back = Trindle eliminó el sonido, pero no pudo volver a
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = Inicio y cierre de sesión
 
-# Words behind the i of that card.
-settings-sounds-coming-about = Cada volumen va de 0 a 100 de diez en diez. Oyes el sonido una vez al soltar.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = Energía
 
-# Words behind the i of that card.
-settings-sounds-power-about = Sonidos al enchufar y desenchufar el cargador, y de batería baja. El volumen va de 0 a 100 de diez en diez. Oyes el sonido una vez al soltar.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = Tus propios sonidos
-
-# Words behind the i of that card.
-settings-sounds-own-about = WAV, OGG, Opus, FLAC o MP3. Trindle los copia a tu propia carpeta, así que puedes mover o borrar los originales. Luego puedes elegirlos para cualquier momento, como los demás. Si eliminas uno, cualquier momento que lo usara vuelve a su sonido habitual.
+settings-sounds-own-title = Sonidos propios

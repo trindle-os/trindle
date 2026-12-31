@@ -5,13 +5,13 @@
 ## Quick pages (src/ring/quick/)
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = 고정해서 보관하기
+ring-quick-pin = 고정해서 보관
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = 고정 해제
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-ring-quick-forget-one = 이 항목 지우기
+ring-quick-forget-one = 항목 빼기
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-ring-quick-forget-all = 고정한 항목만 남기고 모두 지우기
+ring-quick-forget-all = 고정한 항목 외 모두 빼기
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = 스피커
 # Name of the volume slider for the microphone on the sound page.
@@ -45,7 +45,7 @@ ring-quick-more-settings = 설정에서 더 보기
 # Screen reader name of the brightness slider.
 ring-quick-brightness-slider = 화면 밝기
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = 소리 다시 켜기
+ring-quick-sound-on = 음소거 해제
 # Button on the Sound page that plays a short tune through the speakers, and its label.
 ring-quick-test-speakers = 스피커 테스트
 # What the microphone's level bar shows, for the screen reader.
@@ -55,7 +55,7 @@ ring-quick-mute = 음소거
 # Name of the Bluetooth switch, and the label beside it, at the top of the Bluetooth page.
 ring-quick-bt-switch = Bluetooth
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth가 꺼져 있어요.
+ring-quick-bt-off = Bluetooth 꺼짐
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = 찾는 중… 기기를 페어링 모드로 바꿔 주세요.
 # Tip of the button beside a connected Bluetooth device that disconnects it.
@@ -73,35 +73,19 @@ ring-quick-bt-connecting = { $name }에 연결하는 중…
 # Line under the Bluetooth page while disconnecting a device.
 ring-quick-bt-disconnecting = { $name } 연결을 끊는 중…
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = 되지 않았어요. 기기가 켜져 있고 가까이 있나요?
+ring-quick-bt-failed = 연결하지 못했어요. 기기가 켜져 있고 가까이 있는지 확인하세요.
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = 페어링하지 못했어요. 코드가 맞지 않아요.
+ring-quick-bt-codes = 페어링하지 못했어요. 코드가 맞지 않았어요.
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = 페어링되지 않았어요. 기기가 페어링 모드이고 가까이 있나요?
+ring-quick-bt-not-paired = 페어링하지 못했어요. 기기가 페어링 모드이고 가까이 있는지 확인하세요.
 # Line under the Bluetooth page when pairing worked but connecting did not.
 ring-quick-bt-paired-not-connected = 페어링은 됐지만 연결되지 않았어요. 잠시 후 다시 해 보세요.
-# Question in the ring when a Bluetooth device wants a PIN typed.
-ring-quick-bt-ask-pin = 이 기기의 PIN을 입력하세요. 기기 설명서에 있는 경우가 많고, 0000을 시도해 볼 수도 있어요.
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-ring-quick-bt-ask-pair = 페어링
 # Button in the ring that gives up a question about pairing or joining.
 ring-quick-cancel = 취소
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = 기기에서 이 코드를 입력하고 Enter를 누르세요.
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = 기기에도 이 숫자가 보이나요?
-# Button in the ring that agrees the two numbers match.
-ring-quick-bt-matches = 네, 같아요
-# Button in the ring that says no to a question about pairing.
-ring-quick-no = 아니요
-# Question in the ring when a Bluetooth device asks to pair.
-ring-quick-bt-pair-this = 이 기기와 페어링할까요?
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi가 꺼져 있어요.
+ring-quick-wifi-off = Wi-Fi 꺼짐
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = 네트워크를 찾는 중…
 # Tip of the button beside the Wi-Fi network in use that leaves it.
@@ -114,18 +98,19 @@ ring-quick-wifi-password-box = 비밀번호
 ring-quick-wifi-join = 접속
 # Line under the Wi-Fi page while joining a network.
 ring-quick-wifi-joining = { $ssid }에 접속하는 중…
-# Question text in the ring when the Wi-Fi password was not accepted.
-ring-quick-wifi-wrong-password = 비밀번호가 맞지 않아요.
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = 접속하지 못했어요.
+ring-quick-wifi-failed = 접속하지 못했어요. 다시 시도하세요.
+ring-quick-wifi-timed-out = 시간이 초과됐어요.
+ring-quick-wifi-refused = 라우터에서 거부했습니다.
+ring-quick-wifi-weak = 신호가 너무 약해요.
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = 연결을 끊지 못했어요.
+ring-quick-wifi-leave-failed = 연결을 끊지 못했어요. 다시 시도하세요.
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = 이 컴퓨터에는 배터리가 없어요.
+ring-quick-battery-none = 배터리 없음
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = 이 화면의 밝기는 여기서 바꿀 수 없어요
+ring-quick-brightness-fixed = 링에서는 밝기를 바꿀 수 없어요
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = 아직 복사한 것이 없어요.
+ring-quick-clip-empty = 복사한 것 없음
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = 그림
 # Tip of the button that copies a clipboard item again.
@@ -133,13 +118,13 @@ ring-quick-clip-again = 다시 복사
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = 걸러내기
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = 아직 알림이 없어요.
+ring-quick-notes-empty = 알림 없음
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = 모든 알림으로 돌아가기
 # Tip of the copy button for a moment after it was pressed.
 ring-quick-copied = 복사했어요
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = 도우미에게 줄 내용 복사
+ring-quick-copy-assistant = 도우미용으로 복사
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = 충전 중: 약 { $time } 후 완충
 # Line on the battery page while charging, when the time is not known.

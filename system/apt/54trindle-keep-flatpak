@@ -1,0 +1,4 @@
+// Flatpak came with an earlier Trindle and is in use here.
+APT::NeverAutoRemove:: "^flatpak$";
+APT::NeverAutoRemove:: "^gvfs-fuse$";
+APT::NeverAutoRemove:: "^gvfs-backends$";

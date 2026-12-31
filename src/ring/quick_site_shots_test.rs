@@ -1,4 +1,4 @@
-
+// Pictures of the ring's pages for the website, with plain made-up contents.
 
 #[test]
 #[ignore = "writes pictures when SITE_SHOTS names a folder"]
@@ -8,11 +8,11 @@ fn site_page_pictures() {
     let page = |panel: &'static str, title: &'static str, body: Body| {
         let mut q = Quick::with(None);
         q.panel = Some(panel);
-        q.head = ("preferences-system-notifications-symbolic", title);
+        q.head = (crate::common::icons::NOTIFICATIONS_ICON, title);
         q.body = body;
         q
     };
-    let icon_name = || "preferences-system-notifications-symbolic".to_string();
+    let icon_name = || crate::common::icons::NOTIFICATIONS_ICON.to_string();
     let mut notes: Vec<(Note, String)> = [("Calendar", "Dentist at 3", "In one hour"), ("Firefox", "Download finished", "holiday-photos.zip"), ("Thunderbird", "New email from Anna", "Lunch on Sunday?")]
         .iter().enumerate().map(|(i, (app, summary, body))| (a_note(i as u32 + 1, app, summary, body), icon_name())).collect();
     notes[0].0.pinned = true;
@@ -31,7 +31,7 @@ fn site_page_pictures() {
         ("sound", page("sound", "Sound", Body::Sound(vec![level("Speakers", true), level("Microphone", false)]))),
         ("clipboard", page("clipboard", "Clipboard", Body::Clip(clips, String::new()))),
         ("notes", page("notes", "Notifications", Body::Notes(notes.clone()))),
-        ("note", page("notes", "Notifications", Body::Whole(notes[2].0.clone(), icon_name()))),
+        ("note", page("notes", "Notifications", Body::Whole(Box::new(notes[2].0.clone()), icon_name()))),
         ("wifi", page("wifi", "Wi-Fi", Body::Wifi(Some(true), trindle_common::wifi::Seen { near: nets, ..Default::default() }))),
         ("battery", page("power", "Battery", Body::Battery { big: "82%".into(), state: "About 5 hours 20 minutes left".into(), health: "Health 91% of new".into(), mode: Some("balanced".into()) })),
     ] {

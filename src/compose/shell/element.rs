@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! A window as the compositor holds it: a program's surface with its title bar and border.
 
 use std::{borrow::Cow, time::Duration};
 
@@ -42,7 +43,7 @@ use smithay::{
 };
 
 use super::picture::{whole_scale, Picture};
-use super::ssd::{self, Action, Look, BORDER, HEADER_BAR_HEIGHT};
+use super::ssd::{self, Action, Bar, Look};
 use crate::{focus::PointerFocusTarget, state::Backend, Compose};
 
 const BTN_LEFT: u32 = 0x110;
@@ -51,13 +52,21 @@ const BTN_LEFT: u32 = 0x110;
 pub struct WindowElement(pub Window);
 
 impl WindowElement {
-
     pub fn has_ssd(&self) -> bool {
         self.decoration_state().is_ssd && !self.is_fullscreen()
     }
 
-    pub fn bar_width(&self) -> i32 {
-        self.client_size().w + 2 * BORDER
+    pub fn bar(&self) -> Bar {
+        let border = self.border();
+        Bar { width: self.client_size().w.saturating_add(2 * border), border }
+    }
+
+    pub fn border(&self) -> i32 {
+        ssd::border(self.fills_its_room() || self.is_fullscreen())
+    }
+
+    pub fn border_to_come(&self) -> i32 {
+        ssd::border(self.held_to_its_room() || self.half_to_come())
     }
 
     pub fn is_fullscreen(&self) -> bool {
@@ -65,6 +74,17 @@ impl WindowElement {
             WindowSurface::Wayland(t) => t.current_state().states.contains(xdg_toplevel::State::Fullscreen),
             WindowSurface::X11(x) => x.is_fullscreen(),
         }
+    }
+
+    pub fn fullscreen_to_come(&self) -> bool {
+        match self.0.underlying_surface() {
+            WindowSurface::Wayland(t) => t.with_pending_state(|s| s.states.contains(xdg_toplevel::State::Fullscreen)),
+            WindowSurface::X11(x) => x.is_fullscreen(),
+        }
+    }
+
+    pub fn held_to_its_room(&self) -> bool {
+        self.is_maximized() || self.fullscreen_to_come()
     }
 
     pub fn is_maximized(&self) -> bool {
@@ -112,15 +132,23 @@ impl WindowElement {
     }
 
     pub fn deco_offset(&self) -> Point<i32, Logical> {
-        if self.has_ssd() {
-            (BORDER, HEADER_BAR_HEIGHT).into()
-        } else {
-            (0, 0).into()
-        }
+        frame_offset(self.has_ssd(), self.border())
+    }
+
+    pub fn deco_offset_to_come(&self) -> Point<i32, Logical> {
+        frame_offset(self.ssd_to_come(), self.border_to_come())
     }
 
     pub fn deco_extra(&self) -> Size<i32, Logical> {
-        frame_extra(self.has_ssd())
+        frame_extra(self.has_ssd(), self.border())
+    }
+
+    pub fn deco_extra_to_come(&self) -> Size<i32, Logical> {
+        frame_extra(self.ssd_to_come(), self.border_to_come())
+    }
+
+    fn ssd_to_come(&self) -> bool {
+        self.decoration_state().is_ssd && !self.fullscreen_to_come()
     }
 
     pub fn client_size(&self) -> Size<i32, Logical> {
@@ -134,13 +162,12 @@ impl WindowElement {
     ) -> Option<(PointerFocusTarget, Point<i32, Logical>)> {
         let offset = self.deco_offset();
         if self.has_ssd() {
-
             if window_type.contains(WindowSurfaceType::POPUP) {
                 if let Some((surface, loc)) = self.0.surface_under(location - offset.to_f64(), WindowSurfaceType::POPUP) {
                     return Some((PointerFocusTarget::WlSurface(surface), loc + offset));
                 }
             }
-            if ssd::part_at(self.bar_width(), location).is_some() {
+            if self.bar().part_at(location).is_some() {
                 return Some((PointerFocusTarget::Ssd(Ssd(self.clone())), Point::default()));
             }
         }
@@ -252,9 +279,12 @@ impl WaylandFocus for Ssd {
 }
 
 impl Ssd {
+    pub(crate) fn is_of(&self, window: &smithay::xwayland::X11Surface) -> bool {
+        self.0.0.x11_surface() == Some(window)
+    }
 
-    fn width(&self) -> i32 {
-        self.0.bar_width()
+    fn bar(&self) -> Bar {
+        self.0.bar()
     }
 
     fn act<BackendData: Backend>(
@@ -289,7 +319,6 @@ impl<BackendData: Backend> PointerTarget<Compose<BackendData>> for Ssd {
         data: &mut Compose<BackendData>,
         event: &MotionEvent,
     ) {
-
         data.cursor_status = smithay::input::pointer::CursorImageStatus::default_named();
         let mut state = self.0.decoration_state();
         if state.is_ssd {
@@ -323,15 +352,15 @@ impl<BackendData: Backend> PointerTarget<Compose<BackendData>> for Ssd {
         if event.button != BTN_LEFT {
             return;
         }
-        let width = self.width();
+        let bar = self.bar();
         let action = {
             let mut state = self.0.decoration_state();
             if !state.is_ssd {
                 return;
             }
             match event.state {
-                smithay::backend::input::ButtonState::Pressed => state.header_bar.press(width, event.time),
-                smithay::backend::input::ButtonState::Released => state.header_bar.release(width),
+                smithay::backend::input::ButtonState::Pressed => state.header_bar.press(bar, event.time),
+                smithay::backend::input::ButtonState::Released => state.header_bar.release(bar),
             }
         };
         if let Some(action) = action {
@@ -424,14 +453,14 @@ impl<BackendData: Backend> TouchTarget<Compose<BackendData>> for Ssd {
         event: &smithay::input::touch::DownEvent,
         _seq: Serial,
     ) {
-        let width = self.width();
+        let bar = self.bar();
         let action = {
             let mut state = self.0.decoration_state();
             if !state.is_ssd {
                 return;
             }
             state.header_bar.pointer_enter(event.location);
-            state.header_bar.press(width, event.time)
+            state.header_bar.press(bar, event.time)
         };
         if let Some(action) = action {
             self.act(seat, data, action, event.serial);
@@ -445,13 +474,13 @@ impl<BackendData: Backend> TouchTarget<Compose<BackendData>> for Ssd {
         event: &smithay::input::touch::UpEvent,
         _seq: Serial,
     ) {
-        let width = self.width();
+        let bar = self.bar();
         let action = {
             let mut state = self.0.decoration_state();
             if !state.is_ssd {
                 return;
             }
-            state.header_bar.release(width)
+            state.header_bar.release(bar)
         };
         if let Some(action) = action {
             self.act(seat, data, action, event.serial);
@@ -514,18 +543,18 @@ impl SpaceElement for WindowElement {
     }
     fn bbox(&self) -> Rectangle<i32, Logical> {
         let bbox = SpaceElement::bbox(&self.0);
-        if !self.has_ssd() {
+        if !self.has_ssd() && !self.fills_its_room() {
             return bbox;
         }
-
-        let geo = SpaceElement::geometry(&self.0);
-        let frame = Rectangle::new(geo.loc, geo.size + self.deco_extra());
+        let frame = Rectangle::new(SpaceElement::geometry(&self.0).loc, self.whole_size());
         frame.merge(Rectangle::new(bbox.loc + self.deco_offset(), bbox.size))
     }
     fn is_in_input_region(&self, point: &Point<f64, Logical>) -> bool {
+        if self.undrawn_at(*point) {
+            return true;
+        }
         if self.has_ssd() {
-
-            ssd::part_at(self.bar_width(), *point).is_some()
+            self.bar().part_at(*point).is_some()
                 || SpaceElement::is_in_input_region(&self.0, &(*point - self.deco_offset().to_f64()))
         } else {
             SpaceElement::is_in_input_region(&self.0, point)
@@ -568,16 +597,15 @@ impl<R: Renderer> std::fmt::Debug for WindowRenderElement<R> {
 }
 
 impl WindowElement {
-
     fn framed_elements<R>(&self, renderer: &mut R, location: Point<i32, Physical>, scale: Scale<f64>, alpha: f32) -> Vec<WindowRenderElement<R>>
     where
         R: Renderer + ImportAll + ImportMem,
         R::TextureId: Clone + Texture + Send + 'static,
     {
         let client = self.client_size();
-        let width = self.bar_width();
+        let bar = self.bar();
         let look = Look {
-            width,
+            bar,
             scale: whole_scale(scale) as i32,
             title: self.title(),
             active: self.is_active(),
@@ -586,15 +614,14 @@ impl WindowElement {
             pressed: None,
         };
         let offset = self.deco_offset();
-
         let mut state = self.decoration_state();
         let look = Look {
-            hover: state.header_bar.hover(width),
+            hover: state.header_bar.hover(bar),
             pressed: state.header_bar.pressed(),
             ..look
         };
         let (picture, colours) = state.header_bar.picture(renderer, look);
-        state.header_bar.update_sides(client, colours.border);
+        state.header_bar.update_sides(client, bar.border, colours.border);
         let at = |x: i32, y: i32| location + Point::<i32, Logical>::from((x, y)).to_physical_precise_round(scale);
 
         let mut vec: Vec<WindowRenderElement<R>> = AsRenderElements::render_elements(
@@ -605,21 +632,23 @@ impl WindowElement {
             alpha,
         );
         if let Some((texture, size)) = picture {
-            let bar = &state.header_bar;
-            let geo = Rectangle::new(location, (at(width, HEADER_BAR_HEIGHT) - location).to_size());
+            let header = &state.header_bar;
+            let geo = Rectangle::new(location, (at(bar.width, bar.height()) - location).to_size());
             let src = Rectangle::from_size(size.to_f64());
-            vec.push(Picture::new(bar.id.clone(), bar.commit, texture, src, geo, alpha).into());
+            vec.push(Picture::new(header.id.clone(), header.commit, texture, src, geo, alpha).into());
         }
         let places = [
-            at(0, HEADER_BAR_HEIGHT),
-            at(width - BORDER, HEADER_BAR_HEIGHT),
-            at(0, HEADER_BAR_HEIGHT + client.h),
+            at(0, bar.height()),
+            at(bar.width - bar.border, bar.height()),
+            at(0, bar.height() + client.h),
         ];
-        for (side, place) in state.header_bar.sides.iter().zip(places) {
-            vec.push(SolidColorRenderElement::from_buffer(side, place, scale, alpha, Kind::Unspecified).into());
+        if bar.border > 0 {
+            for (side, place) in state.header_bar.sides.iter().zip(places) {
+                vec.push(SolidColorRenderElement::from_buffer(side, place, scale, alpha, Kind::Unspecified).into());
+            }
         }
         drop(state);
-
+        vec.extend(super::fills::undrawn(self, location, scale, alpha).into_iter().map(WindowRenderElement::Decoration));
         vec.extend(super::shadow::elements(self, renderer, location, scale, alpha).into_iter().map(WindowRenderElement::Picture));
         vec
     }
@@ -629,7 +658,6 @@ impl WindowElement {
         R: Renderer + ImportAll + ImportMem,
         R::TextureId: Clone + Texture + Send + 'static,
     {
-
         let (corners, sides) = super::outline::elements(self, renderer, location, scale, alpha);
         let line = corners
             .into_iter()
@@ -656,6 +684,7 @@ impl WindowElement {
                 vec.extend(AsRenderElements::render_elements(&self.0, renderer, location, scale, alpha));
             }
         }
+        vec.extend(super::fills::undrawn(self, location, scale, alpha).into_iter().map(WindowRenderElement::Decoration));
         vec.extend(super::shadow::elements(self, renderer, location, scale, alpha).into_iter().map(WindowRenderElement::Picture));
         vec
     }
@@ -686,9 +715,17 @@ where
     }
 }
 
-pub fn frame_extra(ssd: bool) -> Size<i32, Logical> {
+pub fn frame_extra(ssd: bool, border: i32) -> Size<i32, Logical> {
     if ssd {
-        (2 * BORDER, HEADER_BAR_HEIGHT + BORDER).into()
+        (2 * border, ssd::TITLE_HEIGHT + 2 * border).into()
+    } else {
+        (0, 0).into()
+    }
+}
+
+fn frame_offset(ssd: bool, border: i32) -> Point<i32, Logical> {
+    if ssd {
+        (border, border + ssd::TITLE_HEIGHT).into()
     } else {
         (0, 0).into()
     }

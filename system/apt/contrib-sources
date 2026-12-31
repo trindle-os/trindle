@@ -1,0 +1,38 @@
+#!/bin/sh
+# Turns on Debian's contrib section, which NVIDIA's driver needs, only for the suites the computer's own sources lack, so apt never warns that a target is configured twice.
+set -e
+
+out=${1:-/etc/apt/sources.list.d/trindle-contrib.sources}
+rm -f "$out"
+
+if have=$(LC_ALL=C apt-get indextargets --no-release-info --format '$(SITE) $(RELEASE) $(COMPONENT) $(IDENTIFIER)' 2>/dev/null); then
+    have=$(printf '%s\n' "$have" | LC_ALL=C awk '$4 == "Packages" && NF == 4 {
+        host = $1; sub(/^[A-Za-z0-9+.-]*:\/\//, "", host); sub(/\/.*/, "", host); sub(/^.*@/, "", host); sub(/:[0-9]*$/, "", host)
+        host = tolower(host)
+        if (host == "debian.org" || (length(host) > 11 && substr(host, length(host) - 10) == ".debian.org")) print $2, $3
+    }')
+    lacks() { ! printf '%s\n' "$have" | grep -qx "$1 contrib"; }
+else
+    lacks() { true; }
+fi
+
+debian=""
+for suite in trixie trixie-updates; do
+    lacks "$suite" && debian="$debian $suite"
+done
+security=""
+lacks trixie-security && security=trixie-security
+
+[ -n "$debian$security" ] || exit 0
+
+stanza() {
+    printf 'Types: deb\nURIs: %s\nSuites: %s\nComponents: contrib\nSigned-By: /usr/share/keyrings/debian-archive-keyring.pgp\n' "$1" "$2"
+}
+{
+    echo "# Debian's contrib section, for the suites this computer's own sources left it off. NVIDIA's driver needs helper packages that are only there; turning it on installs nothing by itself. Made by Trindle's package each time it is installed."
+    [ -z "$debian" ] || stanza http://deb.debian.org/debian "${debian# }"
+    [ -z "$debian" ] || [ -z "$security" ] || echo
+    [ -z "$security" ] || stanza http://deb.debian.org/debian-security "$security"
+} > "$out.new"
+chmod 644 "$out.new"
+mv -f "$out.new" "$out"

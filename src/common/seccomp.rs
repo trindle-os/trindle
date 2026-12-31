@@ -1,7 +1,4 @@
-//! The short list of kernel calls a box refuses, the same list Flatpak uses
-//! (risky requests blocked). It is written
-//! as a classic BPF program by hand, with libc only, and handed to bubblewrap
-//! with `--seccomp FD`.
+//! The short list of kernel calls a box refuses, the same list Flatpak uses (risky requests blocked).
 
 const EPERM: u32 = libc::EPERM as u32;
 const ENOSYS: u32 = libc::ENOSYS as u32;
@@ -25,20 +22,16 @@ fn arg(i: u32) -> u32 {
 const TIOCSTI: u32 = 0x5412;
 const TIOCLINUX: u32 = 0x541c;
 const CLONE_NEWUSER: u32 = 0x1000_0000;
-
 const PERSONALITIES: &[u32] = &[0, 8, 0xffff_ffff];
-
 const FAMILIES: &[u32] = &[1, 2, 10, 16];
 
 pub struct Calls {
     pub audit_arch: u32,
-
     pub foreign_from: Option<u32>,
     pub ioctl: u32,
     pub clone: u32,
     pub personality: u32,
     pub socket: u32,
-
     pub refused: &'static [(u32, u32)],
 }
 
@@ -89,6 +82,13 @@ pub const X86_64: Calls = Calls {
         (432, ENOSYS),
         (433, ENOSYS),
         (442, ENOSYS),
+        (425, ENOSYS),
+        (426, ENOSYS),
+        (427, ENOSYS),
+        (323, ENOSYS),
+        (310, EPERM),
+        (311, EPERM),
+        (438, EPERM),
     ],
 };
 
@@ -137,6 +137,13 @@ pub const AARCH64: Calls = Calls {
         (432, ENOSYS),
         (433, ENOSYS),
         (442, ENOSYS),
+        (425, ENOSYS),
+        (426, ENOSYS),
+        (427, ENOSYS),
+        (282, ENOSYS),
+        (270, EPERM),
+        (271, EPERM),
+        (438, EPERM),
     ],
 };
 
@@ -170,7 +177,6 @@ pub fn filter(c: &Calls) -> Vec<u8> {
     let mut p: Vec<[u8; 8]> = vec![
         op(LD_ABS, 0, 0, ARCH),
         op(JEQ, 1, 0, c.audit_arch),
-
         errno(ENOSYS),
         op(LD_ABS, 0, 0, NR),
     ];
@@ -220,7 +226,7 @@ pub fn memfd() -> Option<std::os::fd::OwnedFd> {
     use std::os::fd::FromRawFd;
     let name = c"trindle-seccomp";
     // SAFETY: memfd_create takes a NUL-terminated name and flags; it only
-
+    // returns a new descriptor or -1.
     let fd = unsafe { libc::memfd_create(name.as_ptr(), 0) };
     if fd < 0 {
         return None;
@@ -281,6 +287,10 @@ mod tests {
             assert_eq!(j(c.socket, [17, 0, 0, 0, 0, 0]), RET_ERRNO | EAFNOSUPPORT, "raw packets");
             assert_eq!(j(c.socket, [40, 0, 0, 0, 0, 0]), RET_ERRNO | EAFNOSUPPORT, "vsock");
             assert_eq!(j(435, z), RET_ERRNO | ENOSYS, "clone3");
+            for nr in [425, 426, 427] {
+                assert_eq!(j(nr, z), RET_ERRNO | ENOSYS, "io_uring");
+            }
+            assert_eq!(j(438, z), RET_ERRNO | EPERM, "pidfd_getfd");
             for &(nr, e) in c.refused {
                 assert_eq!(j(nr, z), RET_ERRNO | e);
             }
@@ -288,6 +298,12 @@ mod tests {
             assert_eq!(judge(&prog, 0x4000_0003, 0, z), RET_ERRNO | ENOSYS, "another architecture");
         }
         assert_eq!(judge(&filter(&X86_64), X86_64.audit_arch, 0x4000_0000 + 16, [0; 6]), RET_ERRNO | ENOSYS, "x32");
+        for (c, fault, read, write) in [(&X86_64, 323, 310, 311), (&AARCH64, 282, 270, 271)] {
+            let prog = filter(c);
+            assert_eq!(judge(&prog, c.audit_arch, fault, [0; 6]), RET_ERRNO | ENOSYS, "userfaultfd");
+            assert_eq!(judge(&prog, c.audit_arch, read, [0; 6]), RET_ERRNO | EPERM, "process_vm_readv");
+            assert_eq!(judge(&prog, c.audit_arch, write, [0; 6]), RET_ERRNO | EPERM, "process_vm_writev");
+        }
     }
 
     #[cfg(target_arch = "x86_64")]
@@ -304,7 +320,9 @@ mod tests {
                   libc::SYS_clock_settime, libc::SYS_settimeofday, libc::SYS_swapon, libc::SYS_swapoff,
                   libc::SYS_quotactl, libc::SYS_acct, libc::SYS_clone3, libc::SYS_modify_ldt, libc::SYS_uselib,
                   libc::SYS_move_pages, libc::SYS_mbind, libc::SYS_get_mempolicy, libc::SYS_set_mempolicy,
-                  libc::SYS_migrate_pages, libc::SYS_open_tree, libc::SYS_mount_setattr] {
+                  libc::SYS_migrate_pages, libc::SYS_open_tree, libc::SYS_mount_setattr, libc::SYS_io_uring_setup,
+                  libc::SYS_io_uring_enter, libc::SYS_io_uring_register, libc::SYS_userfaultfd, libc::SYS_process_vm_readv,
+                  libc::SYS_process_vm_writev, libc::SYS_pidfd_getfd] {
             assert!(c.refused.iter().any(|r| r.0 == s as u32), "call {s} should be refused");
         }
         assert!(memfd().is_some());

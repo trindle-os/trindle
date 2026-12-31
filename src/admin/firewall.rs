@@ -1,4 +1,4 @@
-//! The helper's steps for the firewall: sharing and the ports plugins are let through.
+//! The helper's steps for the firewall.
 
 use std::ffi::CStr;
 
@@ -21,7 +21,6 @@ pub(super) fn firewall_switch(args: &[String]) -> Outcome {
         gone(&at(firewall::ON)).map_err(|e| t!("admin-firewall-still-on", why = e))
     };
     flag(on)?;
-
     if let Err(e) = firewall_apply() {
         return Err(and_undone(e, flag(was).and_then(|()| firewall_apply())));
     }
@@ -41,7 +40,6 @@ pub(super) fn firewall_sharing(args: &[String]) -> Outcome {
         }
         _ => return Err("usage: trindle-admin firewall-sharing on|off".into()),
     }
-
     sharing::apply(&[])
 }
 
@@ -108,7 +106,8 @@ pub(super) fn plugin_catalogue_restart() -> Outcome {
 fn home_of(uid: u32) -> Option<std::path::PathBuf> {
     use std::os::unix::ffi::OsStrExt;
     // SAFETY: getpwuid's entry is read at once, before anything else touches
-
+    // the passwd database, and only after it is known not to be null; pw_dir
+    // is a nul-ended string it keeps there.
     unsafe {
         let p = libc::getpwuid(uid);
         if p.is_null() || (*p).pw_dir.is_null() {
@@ -131,17 +130,49 @@ fn firewall_rules(entries: &[crate::common::firewall::Entitled], approved: &Appr
 fn table(derived: &Derived, own: &[crate::common::firewall::Door]) -> String {
     use crate::common::firewall;
     if !at(firewall::ON).exists() {
-        return firewall::OFF.into();
+        return if at(firewall::CHOSEN).exists() { firewall::OFF } else { firewall::CLOSED }.into();
     }
     firewall::rules_with(firewall::sharing(), crate::common::sharing::shared_now(), firewall::ssh_wanted(), &firewall::held_of(derived), own)
 }
 
-pub(super) fn firewall_apply() -> Outcome {
-    use crate::common::firewall;
+fn changing() -> Result<std::fs::File, String> {
+    std::fs::create_dir_all(at("/etc/trindle")).map_err(|e| e.to_string())?;
+    super::held(&at(format!("{}.lock", crate::common::firewall::PORTS))).map_err(|e| e.to_string())
+}
 
+pub(super) fn firewall_apply() -> Outcome {
+    let _one = changing()?;
+    apply()
+}
+
+fn apply() -> Outcome {
+    use crate::common::firewall;
     let let_through = firewall::parse_entitled(&std::fs::read_to_string(at(firewall::PLUGINS)).unwrap_or_default());
     let (rules, _) = firewall_rules(&let_through, &approved_now());
     run(&["nft", "-f", "-"], Some(&rules))
+}
+
+fn adopt_unrecorded(entries: &[crate::common::firewall::Entitled], mut approved: Approved,
+    files: &dyn Fn(&crate::common::firewall::Entitled) -> Result<Doors, String>) -> Approved {
+    for e in entries {
+        if !approved.iter().any(|(a, _)| a == e) {
+            if let Ok(doors) = files(e) {
+                approved.push((e.clone(), doors));
+            }
+        }
+    }
+    approved
+}
+
+pub(super) fn firewall_adopt() -> Outcome {
+    let _one = changing()?;
+    let entries = entitled_kept()?;
+    let approved = approved_kept()?;
+    let adopted = adopt_unrecorded(&entries, approved.clone(), &ports_in_files);
+    if adopted.len() == approved.len() {
+        return Ok(());
+    }
+    firewall_commit(&entries, &adopted)
 }
 
 fn firewall_commit(entries: &[crate::common::firewall::Entitled], approved: &Approved) -> Outcome {
@@ -153,7 +184,7 @@ fn firewall_commit(entries: &[crate::common::firewall::Entitled], approved: &App
         .and_then(|()| replace(&at(firewall::PLUGINS), firewall::entitled_text(entries).as_bytes(), 0o644))
         .map_err(|e| t!("admin-plugins-list-not-kept", why = e));
     if let Err(e) = written {
-        return Err(and_undone(e, firewall_apply()));
+        return Err(and_undone(e, apply()));
     }
     Ok(())
 }
@@ -162,9 +193,7 @@ pub(super) fn firewall_port(args: &[String]) -> Outcome {
     use crate::common::firewall;
     let [verb, door] = args else { return Err("usage: trindle-admin firewall-port open|close tcp:PORT|udp:PORT".into()) };
     let door = firewall::parse_own(door)?;
-
-    std::fs::create_dir_all(at("/etc/trindle")).map_err(|e| e.to_string())?;
-    let _held = held(&at(format!("{}.lock", firewall::PORTS))).map_err(|e| e.to_string())?;
+    let _one = changing()?;
     let mut list = firewall::parse_own_list(&kept(&at(firewall::PORTS))?);
     match verb.as_str() {
         "open" if list.contains(&door) => return Ok(()),
@@ -180,26 +209,9 @@ pub(super) fn firewall_port(args: &[String]) -> Outcome {
         .and_then(|()| replace(&at(firewall::PORTS), firewall::own_list_text(&list).as_bytes(), 0o644))
         .map_err(|e| t!("admin-ports-not-kept", why = e));
     if let Err(e) = written {
-        return Err(and_undone(e, firewall_apply()));
+        return Err(and_undone(e, apply()));
     }
     Ok(())
-}
-
-fn held(path: &std::path::Path) -> std::io::Result<std::fs::File> {
-    use std::os::fd::AsRawFd;
-    use std::os::unix::fs::OpenOptionsExt;
-    let file = std::fs::OpenOptions::new().write(true).create(true).truncate(false).mode(0o600)
-        .custom_flags(libc::O_NOFOLLOW).open(path)?;
-    loop {
-        // SAFETY: flock on a file this function has just opened and owns.
-        if unsafe { libc::flock(file.as_raw_fd(), libc::LOCK_EX) } == 0 {
-            return Ok(file);
-        }
-        let e = std::io::Error::last_os_error();
-        if e.kind() != std::io::ErrorKind::Interrupted {
-            return Err(e);
-        }
-    }
 }
 
 fn entitled_kept() -> Result<Vec<crate::common::firewall::Entitled>, String> {
@@ -211,9 +223,9 @@ pub(super) fn firewall_plugin(args: &[String]) -> Outcome {
     use crate::common::firewall::{self, Entitled};
     let [id] = args else { return Err("usage: trindle-admin firewall-plugin ID".into()) };
     let me = shares::caller()?;
+    let _one = changing()?;
     let now = firewall::with(&entitled_kept()?, me.uid, id);
     let mine = Entitled { uid: me.uid, id: id.clone() };
-
     let mut approved = approved_kept()?;
     approved.retain(|(e, _)| *e != mine);
     approved.push((mine.clone(), ports_in_files(&mine)?));
@@ -226,12 +238,16 @@ pub(super) fn firewall_plugin(args: &[String]) -> Outcome {
 }
 
 pub(super) fn firewall_plugin_close(args: &[String]) -> Outcome {
-    use crate::common::firewall;
     let [id] = args else { return Err("usage: trindle-admin firewall-plugin-close ID".into()) };
-    let me = shares::caller()?;
+    close_for(shares::caller()?.uid, id)
+}
+
+fn close_for(uid: u32, id: &str) -> Outcome {
+    use crate::common::firewall;
+    let _one = changing()?;
     let mut approved = approved_kept()?;
-    approved.retain(|(e, _)| !(e.uid == me.uid && e.id == *id));
-    firewall_commit(&firewall::without(&entitled_kept()?, me.uid, id), &approved)
+    approved.retain(|(e, _)| !(e.uid == uid && e.id == id));
+    firewall_commit(&firewall::without(&entitled_kept()?, uid, id), &approved)
 }
 
 #[cfg(test)]
@@ -265,6 +281,16 @@ mod tests {
         super::firewall_switch(&words(&["off"])).unwrap();
         assert!(!s.path(firewall::ON).exists());
         assert!(super::firewall_switch(&words(&["maybe"])).is_err());
+    }
+
+    #[test]
+    fn with_no_choice_kept_the_computer_stays_shut_to_others() {
+        let s = StandIn::all_well("fw-unchosen");
+        assert_eq!(super::firewall_rules(&[], &Vec::new()).0, firewall::CLOSED, "neither switched on nor off");
+        s.write(firewall::CHOSEN, b"kept\n");
+        assert_eq!(super::firewall_rules(&[], &Vec::new()).0, firewall::OFF, "switched off");
+        s.write(firewall::ON, b"on\n");
+        assert!(super::firewall_rules(&[], &Vec::new()).0.contains("policy drop"), "switched on");
     }
 
     #[test]
@@ -324,8 +350,33 @@ mod tests {
         s.stuck(firewall::PLUGINS);
         let said = super::firewall_commit(&[], &Vec::new()).unwrap_err();
         assert!(said.starts_with("Trindle couldn't save the list of allowed plugins"), "{said}");
-        assert!(said.ends_with("Trindle also couldn't put things back as they were: nft: it would not load"), "{said}");
+        assert!(said.ends_with("Trindle also couldn't restore the previous state: nft: it would not load"), "{said}");
         assert_eq!(s.ran().len(), 2);
+    }
+
+    #[test]
+    fn closing_a_plugins_ports_waits_for_any_other_change() {
+        use std::os::fd::AsRawFd;
+        let lock = std::rc::Rc::new(std::cell::RefCell::new(std::path::PathBuf::new()));
+        let at_lock = lock.clone();
+        let s = StandIn::new("fw-one", move |argv| {
+            if argv[0] == "nft" {
+                let f = std::fs::File::open(&*at_lock.borrow()).map_err(|e| e.to_string())?;
+                // SAFETY: flock on a file this test has just opened and owns.
+                if unsafe { libc::flock(f.as_raw_fd(), libc::LOCK_EX | libc::LOCK_NB) } == 0 {
+                    return Err("the rules went in with no lock held".into());
+                }
+            }
+            Ok(())
+        });
+        *lock.borrow_mut() = s.path(&format!("{}.lock", firewall::PORTS));
+        s.write(firewall::PLUGINS, b"1000\torg.example.one\n1000\torg.example.two\n");
+        s.write(firewall::PORTS, b"");
+        s.write(super::APPROVED, b"");
+        std::fs::write(&*lock.borrow(), b"").unwrap();
+        assert_eq!(super::close_for(1000, "org.example.one"), Ok(()));
+        let left = std::fs::read_to_string(s.path(firewall::PLUGINS)).unwrap();
+        assert!(!left.contains("org.example.one") && left.contains("org.example.two"), "{left}");
     }
 
     fn who(id: &str) -> firewall::Entitled {
@@ -347,6 +398,22 @@ mod tests {
         assert!(other.is_err());
         let unrecorded = super::approved_only(&who("org.example.Two"), doors(&["tcp:24810"]), &approved);
         assert!(unrecorded.is_err(), "a plugin with no record of an approval opens nothing");
+    }
+
+    #[test]
+    fn a_plugin_let_through_before_ports_were_recorded_is_recorded_once() {
+        let entries = vec![who("org.example.Old"), who("org.example.Kept"), who("org.example.Gone")];
+        let approved = vec![(who("org.example.Kept"), doors(&["tcp:30000"]))];
+        let files = |e: &firewall::Entitled| match e.id.as_str() {
+            "org.example.Gone" => Err("no folder".to_string()),
+            _ => Ok(doors(&["tcp:24810", "udp:24811"])),
+        };
+        let got = super::adopt_unrecorded(&entries, approved, &files);
+        assert_eq!(got, vec![
+            (who("org.example.Kept"), doors(&["tcp:30000"])),
+            (who("org.example.Old"), doors(&["tcp:24810", "udp:24811"])),
+        ]);
+        assert_eq!(super::adopt_unrecorded(&entries, got.clone(), &files), got, "done once only");
     }
 
     #[test]

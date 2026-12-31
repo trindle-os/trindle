@@ -14,12 +14,10 @@ settings-tailscale-not-seen = لم يُرَ بعد
 settings-tailscale-last-online = آخر اتصال { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = بانتظار كلمة مرورك…
+settings-tailscale-waiting = بانتظار كلمة المرور…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = بانتظار كلمة مرورك قبل تثبيت Tailscale…
+settings-tailscale-waiting-install = بانتظار كلمة المرور قبل تثبيت Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale يعمل
@@ -28,13 +26,13 @@ settings-tailscale-done-on = Tailscale يعمل
 settings-tailscale-done-off = Tailscale متوقف
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = جارٍ فتح صفحة تسجيل الدخول في المتصفح…
+settings-tailscale-opening = جارٍ فتح صفحة تسجيل الدخول…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = تعذّر تشغيل Tailscale.
+settings-tailscale-not-started = تعذّر تشغيل Tailscale. أعد المحاولة.
 
 # Red words under the Sign out line when signing out did not work.
-settings-tailscale-sign-out-failed = تعذّر على Tailscale تسجيل الخروج.
+settings-tailscale-sign-out-failed = تعذّر على Tailscale تسجيل الخروج. أعد المحاولة.
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = جارٍ سؤال Tailscale…
@@ -55,7 +53,7 @@ settings-tailscale-top-connected = متصل بالشبكة { $network } باسم
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale يعمل. سجّل الدخول أدناه للانضمام إلى شبكتك الخاصة.
+settings-tailscale-top-sign-in = Tailscale يعمل. سجّل الدخول أدناه للانضمام إلى الشبكة الخاصة.
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = حالة Tailscale: { $state }.
@@ -66,44 +64,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn شبكة خاصة أجهزة عن بعد tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = يربط Tailscale حواسيبك وهواتفك في شبكة خاصة واحدة، أينما كان كل منها. لا يُثبَّت منه شيء حتى تشغّله، وما دام متوقفًا لا يستهلك ذاكرة.
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = استخدم Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-settings-tailscale-about-plain = عند التشغيل أول مرة، يثبّت Trindle برنامج Tailscale من مصدر برامج Tailscale نفسه ثم يشغّله. تستهلك خدمة Tailscale في الخلفية ذاكرة وهي تعمل، لذلك لا تعمل إلا حين يكون هذا المفتاح مشغّلًا. وعندما يكون متوقفًا، يتوقف Tailscale ولا يبدأ مع الحاسوب. يسمح جدار الحماية لأجهزتك أنت على Tailscale بالدخول، ويبقي كل ما عداها خارجًا كما كان.
+settings-tailscale-about-plain = عند تشغيله أول مرة، يثبّت Trindle برنامج Tailscale من مصدر برامج Tailscale نفسه ثم يشغّله. تستهلك خدمة Tailscale في الخلفية ذاكرة، لذلك لا تعمل إلا والمفتاح مشغّل. وعند إيقافه، يتوقف Tailscale ولا يبدأ مع الحاسوب. يسمح جدار الحماية لأجهزة المالك نفسه على Tailscale بالدخول، ويبقي كل ما عداها خارجًا كما كان.
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } يفتح تسجيل الدخول صفحة تسجيل الدخول الخاصة بـ Tailscale في المتصفح. استخدم الحساب نفسه على كل جهاز من أجهزتك.
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } يفتح تسجيل الدخول صفحة دخول Tailscale في المتصفح. استخدم الحساب نفسه على كل جهاز.
 
 # Help text (i button) of the Tailscale card when connected.
-settings-tailscale-about-connected = { settings-tailscale-about-plain } إذا سجّلت الخروج، يغادر هذا الحاسوب شبكتك الخاصة إلى أن تسجّل الدخول من جديد.
+settings-tailscale-about-connected = { settings-tailscale-about-plain } بعد تسجيل الخروج، يغادر الحاسوب الشبكة الخاصة إلى أن يسجّل الدخول من جديد.
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = لا توجد أجهزة أخرى بعد
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = شغّل Tailscale لترى أجهزتك.
+settings-tailscale-waits-off = شغّل Tailscale لرؤية الأجهزة.
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = جارٍ البحث عن أجهزتك…
+settings-tailscale-waits-looking = جارٍ البحث عن الأجهزة…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = سجّل الدخول لترى أجهزتك.
+settings-tailscale-waits-sign-in = سجّل الدخول لرؤية الأجهزة.
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = اتصل لترى أجهزتك.
+settings-tailscale-waits-connect = اتصل لرؤية الأجهزة.
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = لا يوجد عنوان بعد.
+settings-tailscale-no-address = لا عنوان بعد
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = { $address } على شبكتك الخاصة.
+settings-tailscale-address = { $address } على الشبكة الخاصة
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = هذا الحاسوب
+settings-tailscale-this-computer = الحاسوب الحالي
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = تسجيل الدخول
@@ -112,10 +107,7 @@ settings-tailscale-sign-in = تسجيل الدخول
 settings-tailscale-connect = اتصال
 
 # Heading of the line that says the firewall lets the person's own devices in.
-settings-tailscale-firewall = يمكن لأجهزتك الدخول
-
-# Small line under that heading.
-settings-tailscale-firewall-sub = ما يزال جدار الحماية يحجب الباقي.
+settings-tailscale-firewall = السماح بالأجهزة الخاصة
 
 # Heading of the line that signs out, and tip of its button.
 settings-tailscale-sign-out = تسجيل الخروج
@@ -124,7 +116,4 @@ settings-tailscale-sign-out = تسجيل الخروج
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = أجهزتك
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = كل جهاز سجّل الدخول إلى شبكتك الخاصة، مع عنوانه عليها وما يعمل عليه ووقت آخر اتصال له. لإضافة جهاز، ثبّت Tailscale على هاتفك أو حاسوب آخر وسجّل الدخول بالحساب نفسه.
+settings-tailscale-devices = الأجهزة

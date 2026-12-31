@@ -12,12 +12,10 @@ fn nothing_on_the_pages_own_thread_looks_at_the_disk() {
     const ASIDE: [&str; 10] = ["decode", "look", "showing_words", "said_words", "rotating_source", "run_film", "open_film", "next_frame", "screen_size", "vet"];
     let code = page_code();
     let code = code.split("\n#[cfg(test)]").next().unwrap();
-
     let mut own = String::new();
     for (i, part) in code.split("\nfn ").enumerate() {
         let name = part.split(['(', '<']).next().unwrap_or_default();
         if i > 0 && ASIDE.contains(&name) {
-
             let end = part.find("\n}\n").map_or(part.len(), |at| at + 3);
             own.push_str(&part[end..]);
         } else {
@@ -29,7 +27,6 @@ fn nothing_on_the_pages_own_thread_looks_at_the_disk() {
                   "showing()", "limits::over", "moving::info(", "Player::open(", "Clip::open(", "first_frame(", "picture::load(", "next_small("] {
         assert!(!own.contains(looks), "the Wallpaper page calls {looks} on its own thread");
     }
-
     for name in ASIDE {
         let called = own.matches(&format!("{name}(")).count();
         let handed = own.matches(&format!("on_thread(move || {name}(")).count() + own.matches(&format!("AssertUnwindSafe(|| {name}(")).count();
@@ -55,7 +52,6 @@ fn every_way_a_wallpaper_is_chosen_asks_the_one_rule() {
     ] {
         assert!(code.contains(asks), "{file} does not ask the wallpaper size rule");
     }
-
     let own = page_code();
     let own = own.split("\n#[cfg(test)]").next().unwrap();
     assert_eq!(own.matches("None => self.set(kit, \"wallpaper\", &path").count(), 1, "a picture is set without being vetted");

@@ -1,16 +1,9 @@
-//! The switch Linux keeps for every radio (rfkill). A radio can be blocked
-//! two ways: softly, by the system itself, which Trindle undoes here when
-//! Bluetooth is switched on; and hard, by a switch or key on the computer,
-//! which nothing but that switch can undo. BlueZ refuses to turn on an
-//! adapter that is blocked and has no way to unblock one, so Trindle writes
-//! the unblock itself and needs no other program for it. NetworkManager
-//! unblocks Wi-Fi by itself when Wi-Fi is switched on.
+//! The switch Linux keeps for every radio (rfkill).
 
 use std::io::Write;
 use std::path::Path;
 
 pub const DEVICE: &str = "/dev/rfkill";
-
 pub const STATES: &str = "/sys/class/rfkill";
 
 const CHANGE_ALL: u8 = 3;
@@ -22,7 +15,6 @@ pub enum Radio {
 }
 
 impl Radio {
-
     fn sys_name(self) -> &'static str {
         match self {
             Radio::Wifi => "wlan",
@@ -51,19 +43,14 @@ impl Radio {
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Block {
-
     Clear,
-
     Soft,
-
     Hard,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Refused {
-
     NotAllowed,
-
     Other(String),
 }
 
@@ -147,7 +134,6 @@ mod tests {
 
     #[test]
     fn the_unblock_is_the_kernels_eight_bytes() {
-
         assert_eq!(unblock_event(Radio::Bluetooth), [0, 0, 0, 0, 2, 3, 0, 0]);
         assert_eq!(unblock_event(Radio::Wifi), [0, 0, 0, 0, 1, 3, 0, 0]);
         assert_eq!(std::mem::size_of_val(&unblock_event(Radio::Wifi)), 8);
@@ -155,13 +141,11 @@ mod tests {
 
     #[test]
     fn the_unblock_is_written_whole_to_the_device_given() {
-
         let at = made_up(&[]);
         let device = at.join("device");
         std::fs::write(&device, b"").unwrap();
         assert_eq!(unblock_at(&device, Radio::Bluetooth), Ok(()));
         assert_eq!(std::fs::read(&device).unwrap(), [0, 0, 0, 0, 2, 3, 0, 0]);
-
         assert!(matches!(unblock_at(&at.join("none"), Radio::Bluetooth), Err(Refused::Other(_))));
         std::fs::remove_dir_all(&at).unwrap();
     }
@@ -172,7 +156,6 @@ mod tests {
         assert_eq!(state_in(&at, Radio::Bluetooth), Some(Block::Soft));
         assert_eq!(state_in(&at, Radio::Wifi), Some(Block::Clear));
         std::fs::remove_dir_all(&at).unwrap();
-
         let at = made_up(&[("bluetooth", "1", "0"), ("bluetooth", "0", "1")]);
         assert_eq!(state_in(&at, Radio::Bluetooth), Some(Block::Hard));
         assert_eq!(state_in(&at, Radio::Wifi), None, "no Wi-Fi at all is not the same as Wi-Fi unblocked");
@@ -185,7 +168,6 @@ mod tests {
         assert_eq!(hard_words(Radio::Bluetooth),
                    "Bluetooth is switched off by a switch or key on the computer itself. Switch it on, then try again.");
         assert!(hard_words(Radio::Wifi).starts_with("Wi-Fi is switched off by a switch"));
-
         for words in [hard_words(Radio::Bluetooth), refused_words(Radio::Bluetooth)] {
             assert!(!words.to_lowercase().contains("rfkill"), "{words}");
         }

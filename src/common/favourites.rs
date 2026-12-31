@@ -1,7 +1,4 @@
-//! The ring's favourites: the apps round its middle, and the folders and
-//! files pinned there beside them. They are kept in one text file, a line
-//! each, in order round the ring from twelve o'clock: an app by its
-//! launcher's name, a folder or a file by its whole path.
+//! The ring's favourites.
 
 use std::path::{Path, PathBuf};
 
@@ -24,6 +21,14 @@ pub fn renamed(id: &str) -> &str {
     RENAMED.iter().find(|(old, _)| *old == id).map_or(id, |(_, new)| new)
 }
 
+pub fn in_centre(id: &str) -> bool {
+    super::apps::own(id).is_some_and(|o| matches!(o.key, "settings" | "store" | "activity" | "drives"))
+}
+
+pub fn on_ring(ids: &[String]) -> usize {
+    ids.iter().filter(|id| !in_centre(id)).count()
+}
+
 pub fn file() -> PathBuf {
     config_path("favourites")
 }
@@ -36,7 +41,6 @@ pub fn from_text(text: &str) -> Vec<String> {
             ids.push(line.to_string());
         }
     }
-
     if !text.lines().any(|l| l.starts_with("# Trindle ring favo")) {
         for (n, p) in STARTING.iter().enumerate() {
             if !ids.iter().any(|i| i == p) {
@@ -103,6 +107,12 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         dir
+    }
+
+    #[test]
+    fn the_ring_counts_only_the_favourites_it_draws_round_the_middle() {
+        let ids = from_text("# Ring favourites, clockwise from the top.\ntrindle-settings.desktop\ntrindle-apps.desktop\ntrindle-folders.desktop\ntrindle-drives.desktop\ntrindle-activity.desktop\n");
+        assert_eq!((ids.len(), on_ring(&ids)), (5, 1));
     }
 
     #[test]

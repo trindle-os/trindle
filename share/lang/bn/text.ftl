@@ -50,13 +50,13 @@ text-go-to-line-key = লাইনে যান (Ctrl+G)
 text-finished-key = প্রিভিউ (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = ওয়েব পাতা হিসেবে রপ্তানি করুন
+text-export-html = ওয়েব পাতা রপ্তানি করুন
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = PDF হিসেবে রপ্তানি করুন
+text-export-pdf = PDF রপ্তানি করুন
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = লম্বা লাইন ভেঙে দেখান
+text-wrap = লাইন ভাঙুন
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = লাইন নম্বর
@@ -68,13 +68,13 @@ text-settings = সেটিংস
 text-close-tab = { $name } বন্ধ করুন
 
 # Tip of the button that closes the open bar.
-text-close-bar = বারটি বন্ধ করুন
+text-close-bar = বার বন্ধ করুন
 
 # Words the screen reader gives the button that shows the finished look of the text, with its shortcut.
 text-finished-look = প্রিভিউ
 
 # Menu item that copies everything in the text.
-text-copy-all = পুরো লেখা কপি করুন
+text-copy-all = সব কপি করুন
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = কাটুন
@@ -119,7 +119,7 @@ text-windows-endings = Windows লাইন শেষ
 text-encoding = এনকোডিং: { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = এই লেখার এখনও কোনো ফাইল নেই।
+text-no-file = এখনও কোনো ফাইল নেই
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = খুঁজুন
@@ -143,15 +143,14 @@ text-replace-with = এর বদলে বসান
 text-replace = বদলান
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = পাওয়া শব্দটি বদলান
+text-replace-spoken = মিল বদলান
 
 # Button on the replace bar that replaces every word found.
 # SAFETY: needs a human review before it ships
 text-replace-all = সব বদলান
 
 # The words a screen reader gives the Replace all button.
-# SAFETY: needs a human review before it ships
-text-replace-all-spoken = পাওয়া প্রতিটি শব্দ বদলান
+text-replace-all-spoken = সব মিল বদলান
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = কিছু মেলেনি
@@ -184,32 +183,31 @@ text-go = যান
 text-go-to-line = লাইনে যান
 
 # Button that goes back from a bar, a settings page or a list to the text.
-text-back = লেখায় ফিরে যান
+text-back = লেখায় ফিরুন
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = আপনার শব্দগুলোতে যোগ করা হয়েছে
+text-spell-added = অভিধানে যোগ করা হয়েছে
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = অভিধানে নেই, আর কোনো পরামর্শও নেই
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = অভিধানে নেই। আপনি কি এগুলোর একটি বোঝাতে চেয়েছেন?
+text-spell-offers = অভিধানে নেই
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = এই বানান ব্যবহার করুন
+text-use-spelling = প্রস্তাবটি ব্যবহার করুন
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = আমার শব্দে যোগ করুন
+text-add-word = অভিধানে যোগ করুন
 
 # Heading over the list of suggested spellings.
 text-suggestions = প্রস্তাবিত বানান
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = আপনি যে ফাইল খোলেন বা সংরক্ষণ করেন তা এখানে দেখা যায়।
+text-files-here = এখনও কোনো ফাইল খোলা বা সংরক্ষণ করা হয়নি
 
 # Button that clears the list of recent files.
-# SAFETY: needs a human review before it ships
-text-clear-list = তালিকা মুছে ফেলুন
+text-clear-list = সব সরান
 
 # Heading of the Text settings page.
 text-settings-title = লেখার সেটিংস
@@ -218,16 +216,13 @@ text-settings-title = লেখার সেটিংস
 text-starting = শুরু
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = লেখা খুললে
+text-when-opens = খোলার সময়
 
 # First choice: Text opens the files it had open last time.
-text-reopen = আগের ফাইলগুলো আবার খুলুন
+text-reopen = ফাইলগুলো আবার খুলুন
 
 # Second choice: Text opens with an empty page.
 text-start-blank = নতুন করে শুরু করুন
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = আপনার সংরক্ষিত না করা কাজ রাখা হয় এবং আপনি যে পছন্দই বাছুন ফিরে আসে।
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = লেখার চেহারা
@@ -242,7 +237,7 @@ text-text-size = লেখার আকার
 text-spelling = বানান
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = কোনো Hunspell অভিধান ইনস্টল করা নেই।
+text-no-hunspell = কোনো Hunspell অভিধান ইনস্টল করা নেই
 
 # Label of the list of spelling languages.
 text-language = ভাষা
@@ -260,21 +255,16 @@ text-font = ফন্ট
 text-own-font = Trindle-এর নিজস্ব
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = ফাইলটি এভাবে পড়ুন
+text-read-as = এভাবে পড়ুন
 
 # Heading over the encodings a file is saved in.
 text-save-in = এতে সংরক্ষণ করুন
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = পরের বার সংরক্ষণ করলে ফাইলটি এই এনকোডিং ব্যবহার করবে।
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-# SAFETY: needs a human review before it ships
-text-changes-not-saved = { $name }-এ অসংরক্ষিত পরিবর্তন আছে।
+text-changes-not-saved = { $name }-এ অসংরক্ষিত পরিবর্তন
 
 # Words saying the text has changes and no file yet.
-# SAFETY: needs a human review before it ships
-text-not-saved = এই লেখা কোনো ফাইলে সংরক্ষিত নেই।
+text-not-saved = কোনো ফাইলে সংরক্ষিত নয়
 
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 # SAFETY: needs a human review before it ships
@@ -283,8 +273,8 @@ text-save-named = { $name } সংরক্ষণ করবেন?
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-        [one] সংরক্ষণের জন্য আরও { $left }টি ট্যাব বাকি।
-       *[other] সংরক্ষণের জন্য আরও { $left }টি ট্যাব বাকি।
+        [one] সংরক্ষণের জন্য আরও { $left }টি ট্যাব
+       *[other] সংরক্ষণের জন্য আরও { $left }টি ট্যাব
     }
 
 # Button in the question before closing that closes the tab without saving it.
@@ -292,8 +282,7 @@ text-more-after =
 text-close-no-save = সংরক্ষণ না করে বন্ধ করুন
 
 # Button in the question before closing that keeps the tab open.
-# SAFETY: needs a human review before it ships
-text-keep-open = খোলা রাখুন
+text-keep-open = বাতিল করুন
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -302,7 +291,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } একটি ফোল্ডার।
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } এখানে খোলার জন্য খুব বড়।
+text-too-big = { $name } খোলার জন্য খুব বড়।
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle { $name } খুলতে পারেনি: { $reason }
@@ -317,16 +306,16 @@ text-cannot-save = Trindle { $name } সংরক্ষণ করতে পা�
 text-cannot-read = { $name } পড়া যায়নি: { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle আপনার কাজ { $folder }-এ সংরক্ষণ করতে পারেনি: { $reason }
+text-work-not-kept = Trindle কাজটি { $folder }-এ সংরক্ষণ করতে পারেনি: { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = সেটিংস সংরক্ষণ করা যায়নি: { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle { $word } আপনার অভিধানে যোগ করতে পারেনি: { $reason }
+text-word-not-added = Trindle { $word } অভিধানে যোগ করতে পারেনি: { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle তালিকা মুছতে পারেনি: { $reason }
+text-list-not-cleared = Trindle তালিকা সরাতে পারেনি: { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = ফাইল বাছাইয়ের উইন্ডো খোলা যায়নি।
@@ -364,10 +353,8 @@ text-untitled-file = নামহীন.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = খোলার পর এই ফাইলটি বদলেছে।
+text-changed-elsewhere = খোলার পর ফাইলটি বদলেছে।
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = তবুও সংরক্ষণ করুন
@@ -376,4 +363,6 @@ text-save-anyway = তবুও সংরক্ষণ করুন
 text-reload = আবার লোড করুন
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = এখান থেকে শুধু ওয়েব ঠিকানা খোলা যায়।
+text-link-not-opened = শুধু ওয়েব ঠিকানা খোলা যায়।
+text-too-many = একবারে কেবল { $most }টি নথি খোলা থাকতে পারে।
+text-not-opened = একসঙ্গে অনেক বেশি ফাইল: { $count }টি খোলা হয়নি।

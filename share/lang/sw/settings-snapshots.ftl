@@ -4,13 +4,10 @@
 settings-snap-title = Vijipicha vya mfumo
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = kijipicha vijipicha snapshots snapshot rejesha tendua rollback backup nakala sasisho update btrfs snapper boot menu grub matoleo ya awali toleo la zamani faili iliyofutwa rudisha nyumbani home copies
+settings-snap-keywords = kijipicha vijipicha snapshots snapshot rejesha tendua rollback backup nakala sasisho update btrfs snapper boot menu grub matoleo ya awali toleo la zamani faili iliyofutwa rudisha nyumbani home copies folda cha kila siku zilizofichwa hidden dot files daily folder
 
-# Help line at the foot of the Snapshots page.
-settings-snap-help = Kijipicha ni nakala ya mfumo kama ulivyokuwa kabla na baada ya kila mabadiliko ya programu, na kila unapochukua kimoja. Kurejesha kijipicha huurudisha mfumo mzima kama ulivyokuwa utakapoanzisha upya mara ijayo. Faili zako mwenyewe hubaki kama zilivyo ikiwa folda yako ya nyumbani ina sehemu yake ya diski, kama kisakinishi cha Trindle kinavyoiandaa. Kompyuta isipoanza, chagua vijipicha vya Trindle kwenye menyu ya kuanzisha. Matoleo ya awali huhifadhi nakala ya kila siku ya faili za kila mtu, tofauti na vijipicha vya mfumo.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Trindle haikuchukua nakala kwa sababu diski imekaribia kujaa.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Trindle haikupiga kijipicha kwa sababu diski imekaribia kujaa.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = leo saa { $time }
@@ -22,7 +19,10 @@ settings-snap-yesterday = jana saa { $time }
 settings-snap-on = tarehe { $date }
 
 # Red words when the computer would not restart on its own after a restore.
-settings-snap-not-restart = Kompyuta haikuanza upya. Ianzishe upya kutoka kwenye pete badala yake.
+settings-snap-not-restart = Haikuweza kuanzisha upya kompyuta. Ianzishe upya kutoka kwenye pete badala yake.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = Haikuweza kuanzisha upya kompyuta. Ianzishe upya kutoka kwenye upau badala yake.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Inachukua kijipicha
@@ -38,8 +38,7 @@ settings-snap-freed = Imeachiliwa
 settings-snap-restoring = Inarejesha
 
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-# SAFETY: needs a human review before it ships
-settings-snap-restored = Utakapoanzisha upya mara ijayo, mfumo utakuwa kama ulivyokuwa kwenye kijipicha { $n }. Chochote kilichobadilika tangu hapo kimewekwa kando, hakijapotea.
+settings-snap-restored = Baada ya kuanzisha upya mara ijayo, mfumo unarudi kwenye kijipicha { $n }. Mabadiliko tangu hapo yanawekwa kando, hayapotei.
 
 # Said beside a snapshot while it is deleted.
 # SAFETY: needs a human review before it ships
@@ -50,65 +49,59 @@ settings-snap-deleting = Inafuta
 settings-snap-deleted = Imefutwa
 
 # Said beside a setting while the administrator's password is awaited.
-# SAFETY: needs a human review before it ships
-settings-snap-waiting = Inasubiri nenosiri lako…
+settings-snap-waiting = Inasubiri nenosiri…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Nakala huchukuliwa kila siku
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Kijipicha hupigwa kila siku
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = Hakuna nakala zaidi
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = Hakuna vijipicha zaidi
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Imehifadhiwa
 
-# Said beside the earlier copies while they are cleared.
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
 settings-snap-clearing = Inafuta
 
-# Said beside the earlier copies once they are cleared.
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
 settings-snap-cleared = Zimefutwa
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Bado hakuna nakala
-        [one] Nakala moja
-       *[other] Nakala { $n }
+        [0] Bado hakuna vijipicha
+        [one] Kijipicha kimoja
+       *[other] Vijipicha { $n }
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = Ya kwanza itachukuliwa ndani ya siku moja.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = Zinachukua { $size }, zilipimwa { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Nafasi yake hupimwa kila siku.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Futa zote
 
-# Tip of the button that clears all earlier copies, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-clear-all = Zifute zote sasa
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Vijipicha vya folda ya nyumbani
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Matoleo ya awali
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Hupiga kijipicha kimoja kwa siku cha folda nzima ya nyumbani ya kila mtu kwenye kompyuta, pamoja na folda zilizofichwa kama .config. Kila kijipicha hubaki kwa siku zilizochaguliwa, kisha huondolewa. Folders inaweza kurudisha toleo la zamani la faili yoyote, au iliyofutwa kimakosa: ibofye kulia kisha uchague Matoleo ya awali. Kila mtu huona tu alichoweza kuona siku hiyo, kwa hiyo folda binafsi za nyumbani hubaki za faragha. Faili ambayo wengine waliweza kuifungua hubaki wazi kwao katika kijipicha hicho hadi kiondolewe. Folda ya nyumbani iliyo kwenye diski yake yenyewe haijumuishwi. Vijipicha hivi ni tofauti na vya mfumo. Hutumia nafasi ya diski: faili iliyofutwa au kubadilishwa huchukua nafasi hadi kijipicha cha mwisho kinachoishikilia kiondolewe. Kuvifuta hufungua nafasi mara moja kwa kila mtu na hakuwezi kutenduliwa. Hakuna kijipicha kinachopigwa wakati diski imekaribia kujaa. Nenosiri la msimamizi linahitajika kubadilisha chochote hapa.
 
-# Help text of the Earlier versions card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-earlier-about = Trindle inaweza kuhifadhi nakala ya kila siku ya faili za kila mtu. Kisha unaweza kufungua toleo la zamani la faili, au kurudisha faili uliyoifuta kwa makosa, kutoka Folders. Kwenye nakala, kila mtu huona tu kile ambacho angeweza kuona siku hiyo, kwa hiyo folda za nyumbani za faragha hubaki za faragha. Faili ambayo wengine wangeweza kuifungua hubaki wazi kwao kwenye nakala hiyo hadi nakala iondolewe. Nakala hizi ni tofauti na vijipicha vya mfumo, na hakuna kinachobadilisha kingine. Zinatumia nafasi ya diski. Faili unayofuta au kubadilisha bado inachukua nafasi hadi nakala ya mwisho inayoishikilia iondolewe. Kufuta nakala huachilia nafasi mara moja kwa kila mtu, na huwezi kutendua. Hakuna nakala inayochukuliwa diski ikiwa karibu kujaa. Unahitaji nenosiri la msimamizi ili kubadilisha lolote kati ya haya.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Kijipicha cha kila siku cha folda ya nyumbani
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Hifadhi matoleo ya awali ya faili zako
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Kila folda ya nyumbani nzima, folda zilizofichwa pia, mara moja kwa siku. Hubaki kwa { $time }.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = Faili zilizofutwa hubaki kwa { $time } kabla nafasi yake haijaachiliwa.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Hifadhi vijipicha kwa
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Hifadhi nakala ya kila siku kwa
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Nakala ya kila siku inahifadhiwa kwa muda gani
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Muda wa kuhifadhi
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Inakagua vijipicha…
@@ -117,13 +110,13 @@ settings-snap-looking = Inakagua vijipicha…
 settings-snap-not-read = Vijipicha havikuweza kusomwa.
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = Umeanza kutoka kijipicha { $n }, kwa hiyo hakuna unachofanya sasa kinachohifadhiwa.
+settings-snap-started-from = Imeanza kutoka kijipicha { $n }, kwa hiyo hakuna kinachofanywa sasa kinachohifadhiwa.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-        [one] Unaweza kurudi kwenye kijipicha { $n }, kutoka { $when }.
-       *[other] Unaweza kurudi kwenye vijipicha { $n }. Cha karibuni zaidi ni kutoka { $when }.
+        [one] Kijipicha { $n }, kilichotengenezwa { $when }.
+       *[other] Vijipicha { $n }. Cha karibuni zaidi kilitengenezwa { $when }.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -133,12 +126,10 @@ settings-snap-none-yet = Bado hakuna vijipicha. Kimoja huchukuliwa kabla ya kila
 settings-snap-kept-until-deleted = { $what }, kimehifadhiwa hadi kifutwe
 
 # Tip of the button that restores the system to a snapshot, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-restore-this = Rejesha kijipicha hiki
+settings-snap-restore-this = Rejesha kijipicha
 
 # Tip of the button that deletes a snapshot.
-# SAFETY: needs a human review before it ships
-settings-snap-delete-this = Futa kijipicha hiki
+settings-snap-delete-this = Futa kijipicha
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = Anzisha upya sasa
@@ -153,19 +144,19 @@ settings-snap-not-set-up-about = Vijipicha havijaandaliwa. Kusakinisha upya kifu
 settings-snap-another-kind = aina nyingine
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Vijipicha vinahitaji Btrfs. Kompyuta hii inatumia { $fs }.
+settings-snap-need-btrfs = Vijipicha vinahitaji Btrfs. Mfumo unatumia { $fs }.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Vijipicha vinahitaji mfumo uwe kwenye Btrfs, na kompyuta hii inatumia { $fs }. Ili kupata vijipicha, chagua Btrfs kwa mfumo unaposakinisha Debian.
+settings-snap-need-btrfs-about = Vijipicha vinahitaji Btrfs. Mfumo unatumia { $fs }. Chagua Btrfs kwa mfumo wakati wa kusakinisha Debian.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = Hakuna vijipicha kwenye kompyuta hii.
+settings-snap-no-snapshots = Hakuna vijipicha
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Hakuna vijipicha
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Hakuna vijipicha kwenye kompyuta hii
+settings-snap-no-snapshots-line = Hakuna vijipicha
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Inapakia…
@@ -176,15 +167,11 @@ settings-snap-not-read-line = Vijipicha havikuweza kusomwa
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Bado hakuna
 
-# Help text of the Snapshots card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-list-about = Kila kijipicha kinaweza kurudisha mfumo mzima kama ulivyokuwa, utakapoanzisha upya mara ijayo. Unahitaji nenosiri la msimamizi ili kurejesha au kufuta kimoja.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
 settings-snap-take-now = Chukua kijipicha sasa
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Anzisha upya kawaida ili kufanya hili.
+settings-snap-not-while = Anzisha upya kawaida kwanza.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -194,14 +181,10 @@ settings-snap-set-aside =
     }
 
 # Tip of the button that frees the space the set aside systems use.
-# SAFETY: needs a human review before it ships
-settings-snap-free-them = Achilia nafasi wanayotumia
+settings-snap-free-them = Futa
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Chukua kimoja
-
-# Help text of the Take one card (the information button).
-settings-snap-take-about = Chukua kijipicha kabla ya kujaribu kitu ambacho unaweza kutaka kukitendua. Vijipicha unavyochukua huhifadhiwa hadi uvifute. Ikiwa umeanza kutoka kijipicha, anzisha upya kawaida kwanza, la sivyo kijipicha chako kipya hakitahifadhiwa. Kila kurejesha huweka kando mfumo ulivyokuwa kabla yake, kwa hiyo hakuna kinachopotea. Faili za mfumo zikiwa zimefungwa, ni usakinishaji na masasisho tu yanayoweza kuzibadilisha, na kila kimoja hupata kijipicha kabla na baada. Unahitaji nenosiri la msimamizi ili kubadilisha kufuli.
+settings-snap-take-one = Kijipicha kipya
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = Imeanza kutoka kijipicha { $n }
@@ -210,26 +193,18 @@ settings-snap-started-line = Imeanza kutoka kijipicha { $n }
 settings-snap-nothing-kept = Mabadiliko hayatahifadhiwa.
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = Faili zako ziko kwenye vijipicha pia
-
-# Under the Your files are in the snapshots too heading.
-# SAFETY: needs a human review before it ships
-settings-snap-files-back = Kurejesha pia kunarudisha faili zako.
+settings-snap-files-too = Faili binafsi kwenye vijipicha
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = Kabla ya kurejesha
 
 # Help text of the Before restoring card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-before-about = Kwa kuwa umeanza kutoka kijipicha, hakuna unachofanya sasa kinachohifadhiwa. Ili kuweka mfumo hivi, bonyeza Rejesha kijipicha hiki kando yake kwenye orodha, kisha anzisha upya. Kwenye kompyuta hii, folda ya nyumbani inaweza kuwa sehemu ya mfumo. Ikiwa ndivyo, kurejesha kijipicha pia kunarudisha faili zako mwenyewe kama zilivyokuwa wakati huo, kwa hiyo nakili chochote kipya mahali salama kwanza.
-
-
+settings-snap-before-about = Imeanza kutoka kijipicha, kwa hiyo hakuna kinachofanywa sasa kinachohifadhiwa. Ili kuweka mfumo ulivyo, bofya Rejesha kijipicha kando yake kwenye orodha, kisha anzisha upya. Folda ya nyumbani inaweza kuwa sehemu ya mfumo. Ikiwa ndivyo, kurejesha pia kunarudisha faili binafsi kama zilivyokuwa, kwa hiyo nakili chochote kipya mahali salama kwanza.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = Faili za mfumo zimefungwa
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Usakinishaji na masasisho pekee ndivyo huzifungua.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Zimefungwa

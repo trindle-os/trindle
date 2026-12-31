@@ -1,5 +1,15 @@
 #!/bin/sh
 # Writes the third-party notices: every package in Cargo.lock with its
+# declared licence and the licence and copyright files found in its source.
+#
+#   sh tools/licences.sh [outfile]
+#
+# Runs offline from the cargo registry already on this computer. A package
+# whose source has no licence file gets the standard text of the licence it
+# declares (tools/licence-texts), MIT where it offers MIT, under its authors'
+# names from its Cargo.toml. Identical texts are printed once.
+# share/licences/THIRD-PARTY.txt is made by this, never edited by hand; a test
+# fails when a package in Cargo.lock is missing from it.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 out=${1:-$here/share/licences/THIRD-PARTY.txt}

@@ -14,7 +14,7 @@ fn the_sharing_card_lists_each_share_with_a_stop_button() {
     let said = |n: &Blocking| n.sharing_card(&kit).said();
     assert!(said(&n).iter().any(|w| w.starts_with("Looking")));
     n.shared = Some(Err(Problem::NoSamba));
-    assert!(said(&n).contains(&"No folders are shared".to_string()));
+    assert!(said(&n).contains(&"No shared folders".to_string()));
     let home = crate::common::files::home();
     n.shared = Some(Ok(vec![
         Shared { name: "photos".into(), path: home.join("Photos"), write: false, guests: false },
@@ -22,11 +22,10 @@ fn the_sharing_card_lists_each_share_with_a_stop_button() {
     ]));
     let words = said(&n);
     assert_eq!(words[0], "Sharing");
-    for w in ["photos", "~/Photos: open with your password", "button: Stop sharing photos",
+    for w in ["photos", "~/Photos: open with a password", "button: Stop sharing photos",
               "music", "/srv/music: anyone nearby can change", "button: Stop sharing music"] {
         assert!(words.contains(&w.to_string()), "{w}: {words:?}");
     }
-
     assert!(words.contains(&"Not reachable yet".to_string()));
     n.sharing = true;
     assert!(!said(&n).contains(&"Not reachable yet".to_string()));
@@ -61,7 +60,6 @@ fn shoot_the_firewall_for_the_welcome() {
     let tree = column(vec![b.firewall_card(&kit), b.ports_card(&kit)]).gap(12.0).padding(12.0);
     let mut ui = Ui::new(tree, Theme::new(false, "#fbc711"));
     let w = 560;
-
     let h = 460;
     let mut pix = tiny_skia::Pixmap::new(w * 2, h * 2).unwrap();
     ui.paint(&mut pix.as_mut(), 2.0);

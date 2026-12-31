@@ -4,21 +4,22 @@
 disks-title = Диски
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = Об этой странице
+disks-about-tip = О «Дисках»
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Здесь показаны все диски, установленные в этот компьютер или подключённые к нему, в виде полосы из разделов. Ширина раздела показывает его размер, а заливка показывает, насколько он заполнен, поэтому полный раздел сразу заметен.
+disks-help-1 = «Диски» показывают все диски компьютера, внутренние и подключённые, в виде полосы из разделов. Ширина раздела показывает его размер, а заливка показывает, насколько он заполнен.
 
 # Second paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-2 = Под рисунком у каждого диска есть карточка. Раздел можно открыть, смонтировать или размонтировать, а диск можно безопасно извлечь или выключить. Карандаш на разделе позволяет переименовать его, выбрать для него папку, монтировать его при запуске, изменить размер, проверить, исправить, отформатировать или удалить. Плюс в свободном месте создаёт новый раздел.
+disks-help-2 = Под рисунком у каждого диска есть карточка. Карточка открывает, монтирует или размонтирует раздел, безопасно извлекает диск или выключает его. Карандаш на разделе переименовывает его, выбирает его папку, монтирует при запуске, меняет размер, проверяет, исправляет, форматирует или удаляет. Плюс в свободном месте создаёт новый раздел.
 
 # Third paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-3 = Диск, с которого работает система, виден, но никаких изменений, которые стирают или перемещают данные, для него сделать нельзя. Для любого изменения любого диска каждый раз запрашивается пароль администратора. Глаз скрывает диск или раздел от Folders и кольца. Он остаётся здесь, затенённый, и не заблокирован.
+disks-help-3 = Диск, с которого работает система, нельзя менять так, чтобы что-то стиралось или перемещалось. Любое изменение любого диска требует пароль администратора. Глаз скрывает диск или раздел от «Папок» и кольца. Он остаётся в списке, затенённый, и не блокируется.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Диск, с которого работает система, нельзя менять так, чтобы что-то стиралось или перемещалось. Любое изменение любого диска требует пароль администратора. Глаз скрывает диск или раздел от «Папок» и панели. Он остаётся в списке, затенённый, и не блокируется.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Ваши диски
+disks-your-drives = Все диски
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Сейчас не удаётся прочитать диски.
@@ -27,10 +28,10 @@ disks-cannot-read = Сейчас не удаётся прочитать диск
 disks-try-again = Повторить
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Посмотреть снова
+disks-look-again = Повторить
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Дисков не найдено. Подключите диск, и он появится здесь.
+disks-no-drives = Диски не найдены
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Служба дисков
@@ -45,62 +46,52 @@ disks-missing = { $what }: недоступно. Чтобы установить
 disks-headline-loading = Смотрим на диски…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } выходит из строя. Скопируйте нужные файлы на другой диск прямо сейчас.
+disks-headline-failing = { $name } выходит из строя. Сразу скопируйте нужные файлы на другой диск.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } требует внимания: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Ваши диски и место на них.
-        [one] Ваши диски и место на них. Подключён один диск.
-        [few] Ваши диски и место на них. Подключённых дисков: { $plugged }.
-        [many] Ваши диски и место на них. Подключённых дисков: { $plugged }.
-       *[other] Ваши диски и место на них. Подключённых дисков: { $plugged }.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Компьютер почти заполнен: свободно всего { $free }. Скоро удалите или перенесите часть файлов.
-        [one] Компьютер почти заполнен: свободно всего { $free }. Подключён один диск. Скоро удалите или перенесите часть файлов.
-        [few] Компьютер почти заполнен: свободно всего { $free }. Подключённых дисков: { $plugged }. Скоро удалите или перенесите часть файлов.
-        [many] Компьютер почти заполнен: свободно всего { $free }. Подключённых дисков: { $plugged }. Скоро удалите или перенесите часть файлов.
-       *[other] Компьютер почти заполнен: свободно всего { $free }. Подключённых дисков: { $plugged }. Скоро удалите или перенесите часть файлов.
+        [0] Компьютер почти заполнен: свободно всего { $free }. Удалите или перенесите часть файлов в ближайшее время.
+        [one] Компьютер почти заполнен: свободно всего { $free }. Подключён { $plugged } диск. Удалите или перенесите часть файлов в ближайшее время.
+        [few] Компьютер почти заполнен: свободно всего { $free }. Подключено { $plugged } диска. Удалите или перенесите часть файлов в ближайшее время.
+        [many] Компьютер почти заполнен: свободно всего { $free }. Подключено { $plugged } дисков. Удалите или перенесите часть файлов в ближайшее время.
+       *[other] Компьютер почти заполнен: свободно всего { $free }. Подключено { $plugged } диска. Удалите или перенесите часть файлов в ближайшее время.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
         [0] Компьютер заполняется: свободно { $free }.
-        [one] Компьютер заполняется: свободно { $free }. Подключён один диск.
-        [few] Компьютер заполняется: свободно { $free }. Подключённых дисков: { $plugged }.
-        [many] Компьютер заполняется: свободно { $free }. Подключённых дисков: { $plugged }.
-       *[other] Компьютер заполняется: свободно { $free }. Подключённых дисков: { $plugged }.
+        [one] Компьютер заполняется: свободно { $free }. Подключён { $plugged } диск.
+        [few] Компьютер заполняется: свободно { $free }. Подключено { $plugged } диска.
+        [many] Компьютер заполняется: свободно { $free }. Подключено { $plugged } дисков.
+       *[other] Компьютер заполняется: свободно { $free }. Подключено { $plugged } диска.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
         [0] На компьютере достаточно места: свободно { $free }.
-        [one] На компьютере достаточно места: свободно { $free }. Подключён один диск.
-        [few] На компьютере достаточно места: свободно { $free }. Подключённых дисков: { $plugged }.
-        [many] На компьютере достаточно места: свободно { $free }. Подключённых дисков: { $plugged }.
-       *[other] На компьютере достаточно места: свободно { $free }. Подключённых дисков: { $plugged }.
+        [one] На компьютере достаточно места: свободно { $free }. Подключён { $plugged } диск.
+        [few] На компьютере достаточно места: свободно { $free }. Подключено { $plugged } диска.
+        [many] На компьютере достаточно места: свободно { $free }. Подключено { $plugged } дисков.
+       *[other] На компьютере достаточно места: свободно { $free }. Подключено { $plugged } диска.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Этот компьютер
+disks-ring-system = Компьютер
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Ваши файлы
+disks-ring-files = Личные файлы
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] Ещё свободно { $free } на диске, где находится система.
-       *[files] Ещё свободно { $free } для ваших файлов.
+        [system] Ещё свободно { $free } на системном диске
+       *[files] Ещё свободно { $free } для личных файлов
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -113,7 +104,7 @@ disks-ring-of = из { $whole }
 disks-health-none = Диски пока не передали данных о своём состоянии
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = Исправен, по проверке самого диска
+disks-health-one = Исправен, по проверке самого накопителя
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -155,19 +146,19 @@ disks-free-space = Свободное место
 disks-map-no-disc = Нет диска или карты
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Пока пусто
+disks-map-empty = Пусто
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB или съёмный
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, внутри этого компьютера
+disks-drive-internal = { $size }, внутри компьютера
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB или съёмный, скрыт
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, внутри этого компьютера, скрыт
+disks-drive-internal-hidden = { $size }, внутри компьютера, скрыт
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, заполнено { $full }, { $words }
@@ -268,7 +259,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = Выходит из строя. Скопируйте с него всё нужное прямо сейчас
+disks-health-failing = Выходит из строя. Сразу скопируйте нужные файлы на другой диск
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Требует внимания: { $troubles }
@@ -283,7 +274,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = Не отвечает
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = Корпус подключён, но диск внутри него не отвечает. Отключите его, подождите десять секунд, затем подключите в синий порт или порт USB-C его собственным кабелем. Если ничего не изменится, диск внутри мог отсоединиться или выйти из строя.
+disks-no-answer-help = Корпус диска подключён, но диск внутри не отвечает. Отключите его, подождите десять секунд, затем подключите к синему порту или порту USB-C его собственным кабелем. Если ничего не изменится, диск внутри мог отсоединиться или выйти из строя.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 # SAFETY: needs a human review before it ships
@@ -294,32 +285,33 @@ disks-remove-safely = Безопасно извлечь
 disks-power-off-tip = Выключить
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = Стереть весь диск
+disks-erase-whole = Удалить всё
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Показать этот диск
-       *[partition] Показать этот раздел
+        [drive] Показать диск
+       *[partition] Показать раздел
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Скрыть этот диск. { $lock }
-       *[partition] Скрыть этот раздел. { $lock }
+        [drive] Скрыть диск. { $lock }
+       *[partition] Скрыть раздел. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Скрыт от Folders и кольца. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Скрыт от Folders и панели. { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = С него работает система, поэтому здесь ничего нельзя стереть.
+disks-system-note = С него работает система, поэтому его нельзя стереть.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = У этого диска нет таблицы разделов, поэтому весь он свободен.
+disks-no-table = У диска нет таблицы разделов, поэтому весь он свободен.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = не смонтирован
@@ -354,32 +346,23 @@ disks-name-optional = Имя (необязательно)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = Переименовать
 
-# Note under the Name row of a part.
-disks-name-note = Как он называется здесь и на других компьютерах.
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Имя папки
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Использовать эту папку
+disks-use-folder = Использовать папку
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Папка
 
-# Note under the Folder row of a part.
-disks-folder-note = Где появляются его файлы. Оставьте пустым, чтобы компьютер выбрал сам.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Монтировать при запуске
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Монтируется при каждом запуске компьютера. Если его нет, компьютер всё равно запустится.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Размер в ГБ
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = От { $least } до { $most }.
+disks-resize-range = От { $least } до { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = От { $least } до { $most }. Смонтируйте его, чтобы увидеть, насколько его можно уменьшить.
@@ -391,15 +374,14 @@ disks-resize-tip = Изменить размер
 disks-size = Размер
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = Это сотрёт всё на { $words }. Отменить это нельзя.
+disks-format-erases = Стирает всё на { $words }. Отменить нельзя.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = Нажмите ещё раз, чтобы изменить размер раздела { $name } на { $drive } с { $from } до { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = Место для нового раздела
+disks-room-label = Место для раздела
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = Место в ГБ
@@ -410,9 +392,6 @@ disks-room-tip = Освободить место
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = Нажмите ещё раз, чтобы забрать { $size } у раздела { $name } на { $drive }. Сначала Trindle создаст снимок.
-
-# Note under the row that makes room.
-disks-room-note = Trindle создаёт снимок, а затем уменьшает раздел, пока он используется. Освободившееся место остаётся пустым.
 
 # Tip of the button that checks a part for faults.
 disks-check-tip = Проверить на ошибки
@@ -435,7 +414,6 @@ disks-kind = Тип
 disks-format = Форматирование
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
 disks-format-tip = Форматировать
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
@@ -454,7 +432,7 @@ disks-delete-name = Удалить { $name }, { $size }, на { $drive }
 disks-delete-label = Удалить раздел
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = Создать здесь новый раздел
+disks-new-part-tip = Новый раздел
 
 # Label of the row where a new part is made.
 disks-new-part = Новый раздел
@@ -512,7 +490,7 @@ disks-renaming = Переименование
 disks-renamed = Переименован
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Папка теперь выбирается автоматически
+disks-folder-auto = Папка выбирается автоматически
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = Появляется в { $dir }
@@ -521,7 +499,7 @@ disks-folder-appears = Появляется в { $dir }
 disks-startup-on = Монтируется при запуске в { $dir }
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = Не монтируется при старте
+disks-startup-off = Не монтируется при запуске
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = Сохранение
@@ -548,7 +526,7 @@ disks-snapshot-failed = { $why } Размер не изменялся.
 disks-snapshot-changed = Пока Trindle создавал снимок, что-то изменилось, поэтому размер не изменялся.
 
 # Words on a row while room is being made.
-disks-making-room = Освобождаем место
+disks-making-room = Освобождение места
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Отключаем файл подкачки
@@ -557,7 +535,7 @@ disks-swap-off-doing = Отключаем файл подкачки
 disks-swap-on-doing = Снова включаем файл подкачки
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } Файл подкачки останется выключенным до перезагрузки. { $why }
+disks-swap-still-off = { $done } Файл подкачки остаётся выключенным до перезагрузки. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = Освобождено места: { $size }
@@ -569,7 +547,7 @@ disks-repairing = Исправление
 disks-repaired = Исправлен
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle не смог исправить некоторые ошибки. Скопируйте нужные файлы на другой диск.
+disks-repair-failed = Trindle не удалось исправить некоторые ошибки. Скопируйте нужные файлы на другой диск.
 
 # Words on a row while a part is being checked.
 disks-checking = Проверка
@@ -616,7 +594,7 @@ disks-making-it = Создание
 disks-made = Создан
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = Не удалось сохранить: { $why }
+disks-hide-failed = Не удалось сохранить изменение: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -628,7 +606,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Сначала укажите имя.
+disks-name-empty = Сначала введите имя.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -651,10 +629,10 @@ disks-name-taken = { $dir } уже используется.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] Слишком длинное имя для этого раздела. Не больше { $max } символа.
-        [few] Слишком длинное имя для этого раздела. Не больше { $max } символов.
-        [many] Слишком длинное имя для этого раздела. Не больше { $max } символов.
-       *[other] Слишком длинное имя для этого раздела. Не больше { $max } символов.
+        [one] Имя слишком длинное для раздела. Не больше { $max } символа.
+        [few] Имя слишком длинное для раздела. Не больше { $max } символов.
+        [many] Имя слишком длинное для раздела. Не больше { $max } символов.
+       *[other] Имя слишком длинное для раздела. Не больше { $max } символов.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -663,24 +641,22 @@ disks-label-fat-marks = Имена FAT не могут содержать * ? . 
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] Сначала смонтируйте его. Раздел этого типа можно увеличить только в смонтированном виде.
-       *[smaller] Сначала смонтируйте его. Раздел этого типа можно уменьшить только в смонтированном виде.
+        [larger] Сначала смонтируйте его. Раздел такого типа можно увеличить только в смонтированном виде.
+       *[smaller] Сначала смонтируйте его. Раздел такого типа можно уменьшить только в смонтированном виде.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] Этот тип нельзя увеличить.
-       *[smaller] Этот тип нельзя уменьшить.
+        [larger] Такой тип нельзя увеличить.
+       *[smaller] Такой тип нельзя уменьшить.
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = Вы не ввели пароль, поэтому ничего не изменилось.
+disks-no-password = Пароль не введён, поэтому ничего не изменилось.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = Вы не ввели пароль, поэтому работа остановилась на середине.
+disks-no-password-part-way = Пароль не введён, поэтому работа остановилась на середине.
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Изменение уже выполняется.
@@ -688,25 +664,22 @@ disks-change-going = Изменение уже выполняется.
 disks-one-at-a-time = Другое изменение ещё выполняется. Повторите, когда оно закончится.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle не смог убедиться, что запросит ваш пароль, поэтому ничего не изменилось.
+disks-not-sure = Trindle не удалось убедиться, что будет запрошен пароль, поэтому ничего не изменилось.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle не смог отозвать только что введённый вами пароль. В течение нескольких минут другое изменение диска может не запросить пароль. Trindle пробует снова.
+disks-standing = Trindle не удалось отозвать пароль. В течение нескольких минут другое изменение диска может не запросить пароль. Trindle пробует снова.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = Введённый вами пароль теперь отозван, поэтому следующее изменение запросит его.
+disks-taken-back = Пароль отозван, поэтому следующее изменение запросит его.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle не смог связаться со службой дисков, поэтому ничего не изменилось.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = «Диски» были закрыты, пока выполнялось это изменение.
+disks-closed = «Диски» были закрыты во время изменения.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = «Диски» останутся открытыми, пока это не закончится, чтобы вы увидели, чем всё кончилось.
+disks-stays-open = «Диски» останутся открытыми до конца изменения.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, поэтому ничего не изменилось.
@@ -736,19 +709,19 @@ disks-list-not-done = Не выполнено: { $steps }.
 disks-list-not-known = Неизвестно: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } был размонтирован для этого и сейчас не смонтирован.
+disks-left-unmounted = { $dev } был размонтирован для изменения и остаётся размонтированным.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } был размонтирован для этого и по-прежнему не смонтирован. Смонтируйте его в его строке.
+disks-still-unmounted = { $dev } по-прежнему не смонтирован после изменения. Смонтируйте его в его строке.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } мог быть размонтирован. Посмотрите его строку.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } был размонтирован для этого. Смонтируйте его снова в его строке и введите пароль, когда появится запрос.
+disks-put-back-password = { $dev } был размонтирован для изменения. Смонтируйте его снова в его строке и введите пароль по запросу.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } был размонтирован для этого и не смонтировался снова ({ $why }). Смонтируйте его в его строке.
+disks-put-back-failed = { $dev } был размонтирован для изменения и не смонтировался снова ({ $why }). Смонтируйте его в его строке.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Форматирование завершено, но Trindle не смог снова назначить папку { $dir }. { $why } Выберите папку снова в его строке.
@@ -804,22 +777,22 @@ disks-step-fstab = сохранение настроек папки и запу�
 disks-step-other = шаг { $method } для { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = Этот раздел { $kind } можно уменьшить, только когда он не используется, поэтому Trindle не может освободить здесь место.
+disks-room-ext-offline = Раздел { $kind } можно уменьшить, только когда он не используется, поэтому Trindle не может освободить в нём место.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = Разделы xfs нельзя уменьшить.
+disks-room-xfs-fixed = Разделы XFS нельзя уменьшить.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = Этот раздел { $kind } нельзя уменьшить, пока он используется.
+disks-room-other-kind = Раздел { $kind } нельзя уменьшить, пока он используется.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle может создать снимок только для собственного диска системы, поэтому не может освободить здесь место.
+disks-room-no-snapshot = Trindle может сделать снимок только системного диска, поэтому не может освободить место.
 
 # Red words under the Make room row.
 disks-room-not-in-table = Это не раздел в таблице разделов диска, поэтому Trindle не может освободить из него место.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = Служба дисков не может уменьшить Btrfs, пока он здесь используется, поэтому Trindle не может освободить место.
+disks-room-no-online-shrink = Служба дисков не может уменьшить Btrfs, пока он используется, поэтому Trindle не может освободить место.
 
 # Red words under the Make room row.
 disks-room-holds-parts = Внутри него есть другие разделы, поэтому Trindle не может освободить из него место.
@@ -918,6 +891,8 @@ disks-room-snapshot-note = Перед освобождением места на
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Диск
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = Нажмите ещё раз, чтобы изменить размер раздела { $name } на { $drive } с { $from } до { $to }. Сначала сделайте резервную копию его файлов, потому что при отключении питания во время уменьшения их можно потерять.

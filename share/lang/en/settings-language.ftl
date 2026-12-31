@@ -3,19 +3,17 @@
 ## The language of Trindle's programs (src/settings/panels/region.rs)
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Trindle's language
-# Words under the heading of that card.
-settings-language-about = Pick the language for Trindle's own programs. Anything that isn't translated yet shows in English.
+settings-language-heading = Language
 # Title of the line with the list of languages.
 settings-language-pick = Trindle's language
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Choose the language for Trindle's programs
+settings-language-pick-tip = Choose Trindle's language
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Settings uses it now, other programs the next time they start.
+settings-language-next-start = Settings uses it now. Other programs use it the next time they start.
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = System language
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = How much is translated
+settings-language-how-complete = Translated
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =
     { $all ->

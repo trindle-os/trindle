@@ -15,11 +15,11 @@ pub struct PipeWire {
 }
 
 impl PipeWire {
-
     pub fn connect(app: &str) -> Result<Rc<PipeWire>, String> {
         let lib = lib().ok_or("PipeWire is not installed")?;
         // SAFETY: pw_init may be called more than once and takes no
-
+        // arguments here; the loop is made, entered once on this thread (as
+        // its iterate needs) and left and destroyed in Drop.
         let main = unsafe {
             (lib.init)(std::ptr::null_mut(), std::ptr::null_mut());
             (lib.loop_new)(std::ptr::null())
@@ -55,7 +55,8 @@ impl PipeWire {
 
     fn control<T>(&self, f: impl FnOnce(&LoopControlMethods, *mut c_void) -> T) -> T {
         // SAFETY: `main` is a live pw_loop made by pw_loop_new, whose control
-
+        // is a spa_interface whose callbacks are spa_loop_control_methods,
+        // as loop.h lays them out; nothing here keeps a reference past `f`.
         unsafe {
             let iface = &*(*self.main).control;
             let methods = &*(iface.cb.funcs as *const LoopControlMethods);
@@ -65,7 +66,7 @@ impl PipeWire {
 
     pub fn fd(&self) -> BorrowedFd<'_> {
         // SAFETY: the loop's own descriptor, open until the loop is destroyed
-
+        // in Drop, which the borrow of self outlives.
         unsafe { BorrowedFd::borrow_raw(self.fd) }
     }
 
@@ -73,7 +74,7 @@ impl PipeWire {
         self.control(|m, o| {
             if let Some(iterate) = m.iterate {
                 // SAFETY: the loop's own iterate, entered on this thread in
-
+                // `connect`, with a timeout of nothing.
                 unsafe { iterate(o, 0) };
             }
         });
@@ -83,7 +84,7 @@ impl PipeWire {
 impl Drop for PipeWire {
     fn drop(&mut self) {
         // SAFETY: each was made in `connect` and is undone once, in the
-
+        // reverse order; every stream holds an Rc of this, so all are gone.
         unsafe {
             if !self.core.is_null() {
                 (self.lib.core_disconnect)(self.core);

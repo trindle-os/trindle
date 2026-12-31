@@ -4,8 +4,6 @@
 
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Screenshot
-# Note on the overlay before any part is chosen.
-screenshot-drag = Drag over the part to keep
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Whole screen
 # Name of the round button that closes the overlay or a pinned picture.
@@ -69,13 +67,13 @@ screenshot-thickness-thick = Thick
 # Name the screen reader gives to a screenshot pinned on the screen.
 screenshot-pinned = Pinned screenshot
 # Title of the window that asks where to save the screenshot.
-screenshot-save-title = Save the screenshot
+screenshot-save-title = Save screenshot
 # Title of the notice that says the screenshot could not be saved.
 screenshot-not-saved = Screenshot not saved
 # Title of the notice that says the screenshot could not be copied.
 screenshot-not-copied = Screenshot not copied
 # Words of that notice.
-screenshot-clipboard-refused = Trindle couldn't copy it.
+screenshot-clipboard-refused = Trindle couldn't copy the screenshot.
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = Couldn't take the screenshot.
 # Words of the notice that the screenshot could not be saved: no bus to ask on.
@@ -83,7 +81,7 @@ screenshot-no-bus = Trindle can't ask where to save.
 # Words of the notice that the screenshot could not be saved: the file chooser could not be asked.
 screenshot-no-chooser = Couldn't open the file chooser.
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = No free name
+screenshot-no-free-name = Couldn't find a free file name.
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
 
@@ -92,29 +90,27 @@ screenshot-write-failed = { $path }: { $why }
 # Name of the eye dropper's window, and its title.
 screenshot-eye-title = Eye dropper
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Press the eye dropper, then click anywhere on the screen to pick up the colour under the pointer. Press Escape to cancel. Each colour is copied as a hex code straight away and added to the list below, newest first, so you can copy it again later.
+screenshot-eye-help = Press the eye dropper, then click the screen to pick the colour under the pointer. Press Escape to cancel. Each colour is copied as a hex code and added to the list below, newest first.
 # Name of the i button beside the title.
-screenshot-eye-about = About the eye dropper
+screenshot-eye-about = About eye dropper
 # Name of the main button that takes a colour.
 screenshot-eye-take = Pick a colour
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Pick a colour from the screen.
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] One colour picked: { $newest }.
-       *[other] { $n } colours picked. The newest is { $newest }.
+        [one] One colour picked: { $newest }
+       *[other] { $n } colours picked, newest { $newest }
     }
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = No colour picked yet.
+screenshot-eye-latest-empty = No colour picked yet
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Latest colour
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = Clear the list
+screenshot-eye-clear = Remove all
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Your colours
+screenshot-eye-list = Colours
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = No colours picked yet.
+screenshot-eye-list-empty = No colours picked yet
 # Name of the round button that takes a colour out of the list.
 screenshot-eye-remove = Remove
 # What the saved list of colours is called when it is found damaged and set aside.
@@ -123,19 +119,19 @@ screenshot-eye-damaged = Eye dropper colours
 ## The picker for sharing the screen (src/screenshot/cast_pick.rs)
 
 # Title of the window that asks what an app may share.
-screenshot-pick-title = Share your screen with { $app }?
+screenshot-pick-title = Share the screen with { $app }?
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = Choose one or more. Only what you choose is shared, until the app stops sharing or closes.
+screenshot-pick-many = Choose one or more. Only the chosen items are shared until the app stops sharing or closes.
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = Choose one. Only what you choose is shared, until the app stops sharing or closes.
+screenshot-pick-one = Choose one. Only the chosen item is shared until the app stops sharing or closes.
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Screens
 # Heading over the windows that can be shared.
 screenshot-pick-windows = Windows
 # Shown when there is nothing to share.
-screenshot-pick-nothing = There is nothing to share.
+screenshot-pick-nothing = Nothing to share
 # Name of the choice that shares every screen at once.
-screenshot-pick-desktop = The whole desktop
+screenshot-pick-desktop = Whole desktop
 # Words under that choice.
 screenshot-pick-desktop-detail = All screens, as arranged
 # Words under a screen's choice: its size in pixels.
@@ -143,7 +139,7 @@ screenshot-pick-size = { $width } by { $height }
 # What the screen reader says for a choice that is picked.
 screenshot-pick-chosen = { $name }, chosen
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = Don't share
+screenshot-pick-refuse = Don't allow
 # Name of the main button that shares what is picked.
 screenshot-pick-share = Share
 
@@ -162,11 +158,11 @@ screenshot-portal-save = Save
 # Name of the box where a name is typed.
 screenshot-portal-name = Name
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = A program wants your info
+screenshot-account-asks-unknown = A program wants the account details
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } wants your info
+screenshot-account-asks = { $who } wants the account details
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Your picture
+screenshot-account-picture = Account picture
 # Words under the person's name.
 screenshot-account-signed-in = Logged in as { $id }
 # Name of the search box in the window that asks which app should open a file.
@@ -174,11 +170,11 @@ screenshot-apps-search = Search apps
 # Shown when no app can open the file.
 screenshot-apps-none = No app can open it
 # Name of the switch that remembers the choice.
-screenshot-apps-always = Always use this app for this kind of file
+screenshot-apps-always = Always use for file type
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = Open { $name } with
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = Choose an app
+screenshot-apps-choose = Choose app
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Trindle screen sharing
 # What other programs show for the shared screen.
@@ -186,31 +182,31 @@ screenshot-cast-node = Screen shared with an app
 # Name used for a program that cannot be named, in the window that asks what to share.
 screenshot-cast-an-app = An app
 # Title of the window that asks what to share.
-screenshot-cast-window = Share the screen
+screenshot-cast-window = Share screen
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = Save into a folder
+screenshot-files-save-many = Save to folder
 # Title of the window that chooses a folder.
-screenshot-files-folder = Choose a folder
+screenshot-files-folder = Choose folder
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = A program
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = Add this to your apps?
+screenshot-launcher-ask = Add app?
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } wants to add this to your apps
+screenshot-launcher-asks = { $who } wants to add an app
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Its icon
+screenshot-launcher-icon = App icon
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = Opens { $target }
 # Title of the window that asks to add an app.
-screenshot-launcher-title = Add an app
+screenshot-launcher-title = Add app
 # Name of the main button that adds the app.
 screenshot-launcher-add = Add
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = Set this picture as your wallpaper?
+screenshot-wallpaper-ask = Set as wallpaper?
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who } wants to set wallpaper
 # Name the screen reader gives to the picture offered.
-screenshot-wallpaper-picture = The new wallpaper
+screenshot-wallpaper-picture = New wallpaper
 # Name of the main button that sets the wallpaper.
 screenshot-wallpaper-set = Set as wallpaper
 
@@ -221,7 +217,7 @@ screenshot-print-no-printer = No printer is set up. Add one in Settings, under P
 # Red line under the printer box when the printing system does not answer.
 screenshot-print-not-answering = Printing isn't responding.
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = Printing isn't installed on this computer.
+screenshot-print-not-installed = Printing isn't installed on the computer.
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } is paused.
 # Label and name of the box where the printer is chosen.
@@ -265,8 +261,8 @@ screenshot-chooser-cut = Cut
 screenshot-chooser-paste = Paste
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = New folder
-# Line in the menu: move to the Trash.
-screenshot-chooser-trash = Move to Trash
+# Line in the menu: move to the Bin.
+screenshot-chooser-trash = Move to the Bin
 # Line in the menu on a file or folder: delete it for good, after asking.
 screenshot-chooser-delete = Delete permanently
 # Question before deleting for good.
@@ -274,7 +270,7 @@ screenshot-chooser-delete-ask = Delete permanently?
 # Line in the menu: copy the place of the thing as text.
 screenshot-chooser-copy-location = Copy location
 # Line in the menu on a folder: pin it to Folders' side bar.
-screenshot-chooser-pin = Pin to the sidebar
+screenshot-chooser-pin = Pin to sidebar
 # Line in the menu on a folder pinned already.
 screenshot-chooser-unpin = Unpin
 # Red line after a pin could not be kept.
@@ -304,13 +300,13 @@ screenshot-chooser-not-answering = The other computer isn't responding.
 # What the saved list of last folders is called when it is found damaged and set aside.
 screenshot-chooser-damaged = Chooser folders
 # Words under the box when the folder a name points into is not there.
-screenshot-chooser-no-folder = That folder isn't there.
+screenshot-chooser-no-folder = The folder was not found.
 # Words under the box when saving would replace a file.
 screenshot-chooser-replace-ask = { $name } already exists. To replace it, press Replace or press Enter again.
 # Words under the box when a key is pressed on Recent, which is not a folder.
 screenshot-chooser-recent-not-folder = Recent isn't a folder. Open one first.
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = Nothing is chosen.
+screenshot-chooser-nothing-picked = Nothing chosen
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } already exists.
 # Name of the round button that hides the hidden files.
@@ -330,21 +326,21 @@ screenshot-chooser-both = Keep both
 # Word on the button that replaces what is there.
 screenshot-chooser-replace = Replace
 # What the screen reader says for the button that replaces a folder.
-screenshot-chooser-replace-spoken = Replace. The existing folder is moved to the Trash.
+screenshot-chooser-replace-spoken = Replace. The existing folder is moved to the Bin.
 # Name of the main button that merges two folders.
 screenshot-chooser-merge = Merge
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = Do this for every existing folder.
+screenshot-chooser-rest-folders = Do the same for every existing folder.
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = Do this for every existing file.
+screenshot-chooser-rest-files = Do the same for every existing file.
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = Do the same for the rest
+screenshot-chooser-same = Apply to the rest
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Ready to move: { $what }
 # Words under the box after Copy.
 screenshot-chooser-was-copied = Ready to copy: { $what }
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = Nothing is cut or copied.
+screenshot-chooser-nothing-cut = Nothing cut or copied
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle is still pasting.
 # Red line after some items could not be moved.
@@ -359,11 +355,11 @@ screenshot-chooser-not-copied =
         [one] Trindle couldn't copy one item: { $names }.
        *[other] Trindle couldn't copy { $n } items: { $names }.
     }
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
-        [one] Trindle couldn't move one item to the Trash: { $names }.
-       *[other] Trindle couldn't move { $n } items to the Trash: { $names }.
+        [one] Trindle couldn't move one item to the Bin: { $names }.
+       *[other] Trindle couldn't move { $n } items to the Bin: { $names }.
     }
 # Name of the box where a file or folder is renamed.
 screenshot-chooser-new-name = New name for { $old }
@@ -379,7 +375,7 @@ screenshot-chooser-items =
 # Title of the notice when an email could not be started.
 screenshot-mail-failed = Couldn't create the email
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = You haven't chosen a mail program. Choose one in Settings, Default apps.
+screenshot-mail-no-app = No mail program is chosen. Choose one in Settings, Default apps.
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Too many files to attach.
 # Why: a file, or all the files together, are too big.
@@ -387,11 +383,11 @@ screenshot-mail-too-big = The files are too big to attach.
 # Why: a file could not be read as a plain file.
 screenshot-mail-bad-file = Couldn't attach a file.
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = An address isn't valid.
+screenshot-mail-bad-address = An email address isn't valid.
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = The subject isn't valid.
+screenshot-mail-bad-subject = The subject is too long or has unusual characters.
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = The text isn't valid.
+screenshot-mail-bad-words = The text is too long or has unusual characters.
 # Why: no private place to keep the files.
 screenshot-mail-no-place = Couldn't store the files safely.
 # Why: the mail program did not start.

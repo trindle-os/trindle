@@ -1,5 +1,4 @@
-//! Software source commands run as root; see common/sources.rs.
-//! A source whose key or index fetch fails is removed again.
+//! Software source commands run as root.
 
 use std::path::{Path, PathBuf};
 
@@ -29,8 +28,18 @@ fn get_key(url: &str) -> Result<(Vec<u8>, bool), String> {
     Ok((data, armoured))
 }
 
-fn fetch_key(id: &str, url: &str) -> Result<PathBuf, String> {
+fn pinned(data: &[u8], sha256: Option<&str>, url: &str) -> Outcome {
+    use sha2::Digest;
+    let got = trindle_shared::chip_pin::approve::hex(&sha2::Sha256::digest(data));
+    match sha256 {
+        Some(want) if want != got => Err(t!("admin-key-changed", url = url)),
+        _ => Ok(()),
+    }
+}
+
+fn fetch_key(id: &str, url: &str, sha256: Option<&str>) -> Result<PathBuf, String> {
     let (data, armoured) = get_key(url)?;
+    pinned(&data, sha256, url)?;
     std::fs::create_dir_all(at(KEYRINGS)).map_err(|e| e.to_string())?;
     let path = at(KEYRINGS).join(format!("trindle-{id}.{}", if armoured { "asc" } else { "gpg" }));
     replace(&path, &data, 0o644)?;
@@ -55,7 +64,6 @@ fn forget(id: &str) -> Outcome {
 struct Was(Vec<(PathBuf, Option<Vec<u8>>)>);
 
 impl Was {
-
     fn of(id: &str) -> Result<Was, String> {
         let mut files = vec![at(sources::file_for(id))];
         files.extend(["asc", "gpg"].map(|ext| at(KEYRINGS).join(format!("trindle-{id}.{ext}"))));
@@ -79,10 +87,10 @@ impl Was {
     }
 }
 
-fn add_source(id: &str, uri: &str, suite: &str, components: &str, key_url: &str, of: usize) -> Outcome {
+fn add_source(id: &str, uri: &str, suite: &str, components: &str, key: (&str, Option<&str>), of: usize) -> Outcome {
     let was = Was::of(id)?;
     step(1, of, t!("admin-step-fetching-key"));
-    let key = fetch_key(id, key_url)?;
+    let key = fetch_key(id, key.0, key.1)?;
     step(2, of, t!("admin-step-adding-source"));
     use_source(id, uri, suite, components, &key, &was)
 }
@@ -115,7 +123,6 @@ fn after(k: &Known, user: &str, started: bool) -> Outcome {
     let mut removed = false;
     for f in k.vendor_files {
         let p = at(LISTS).join(f);
-
         if p.exists() && std::fs::remove_file(&p).is_ok() {
             removed = true;
         }
@@ -125,13 +132,11 @@ fn after(k: &Known, user: &str, started: bool) -> Outcome {
         let _ = run(&["apt-get", "-q", "update"], None);
     }
     let set_up = match k.id {
-
         "tailscale" if !started => Ok(()),
         "tailscale" => super::tailscale::tailscale_set(&[format!("--operator={user}").as_str()])
             .map_err(|e| t!("admin-source-tailscale-operator", user = user, why = e)),
         "syncthing" => run(&["systemctl", "enable", "--now", &format!("syncthing@{user}.service")], None)
             .map_err(|e| t!("admin-source-syncthing", user = user, why = e)),
-
         "claude" => run(&["usermod", "-aG", "kvm", user], None)
             .map_err(|e| t!("admin-source-claude-kvm", user = user, why = e)),
         "docker" => run(&["usermod", "-aG", k.id, user], None)
@@ -150,7 +155,6 @@ fn before(k: &Known) {
 
 pub fn add(args: &[String]) -> Outcome {
     let [id, user] = args else { return Err("usage: trindle-admin source-add ID USER".into()) };
-
     is_caller(user, &super::shares::caller()?.name)?;
     add_for(id, user, true)
 }
@@ -171,7 +175,7 @@ fn add_for(id: &str, user: &str, started: bool) -> Outcome {
         return Err(t!("admin-source-arch", name = k.name, arch = &arch));
     }
     before(k);
-    add_source(k.id, k.uri, k.suite, k.components, k.key, 4)?;
+    add_source(k.id, k.uri, k.suite, k.components, (k.key, Some(k.key_sha256)), 4)?;
     step(3, 4, t!("admin-step-installing-it"));
     install(k.packages)?;
     step(4, 4, t!("admin-step-setting-up"));
@@ -195,7 +199,7 @@ pub fn custom(args: &[String]) -> Outcome {
     }
     let id = sources::custom_id(uri, suite);
     let of = if package.is_some() { 3 } else { 2 };
-    add_source(&id, uri, suite.trim(), components.trim(), key, of)?;
+    add_source(&id, uri, suite.trim(), components.trim(), (key, None), of)?;
     if let Some(p) = package {
         step(3, 3, t!("admin-step-installing-it"));
         install(&[p.as_str()])?;
@@ -217,7 +221,6 @@ pub fn remove(args: &[String]) -> Outcome {
                 }
             }
         }
-
         super::updates::no_questions();
         let installed: Vec<&str> = k.packages.iter().copied()
             .filter(|p| run(&["dpkg-query", "-W", "-f=${Status}", p], None).is_ok())
@@ -252,6 +255,15 @@ mod tests {
     const ID: &str = "custom-abc";
 
     #[test]
+    fn a_known_sources_key_is_only_the_one_trindle_knows() {
+        let docker = sources::known("docker").unwrap();
+        let said = pinned(b"-----BEGIN PGP PUBLIC KEY BLOCK-----\nanother\n", Some(docker.key_sha256), docker.key).unwrap_err();
+        assert!(said.contains(docker.key), "{said}");
+        assert_eq!(pinned(b"abc", Some("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"), "x"), Ok(()));
+        assert_eq!(pinned(b"anything", None, "x"), Ok(()), "a source the person adds names its own key");
+    }
+
+    #[test]
     fn a_source_that_cannot_be_taken_away_is_not_called_removed() {
         let s = StandIn::all_well("source-remove");
         s.stuck(&sources::file_for(ID).to_string_lossy());
@@ -269,7 +281,7 @@ mod tests {
         let key = s.path(&format!("{KEYRINGS}/trindle-{ID}.asc"));
         let said = use_source(ID, "https://example.com/apt", "stable", "main", &key, &was).unwrap_err();
         assert!(!said.contains("removed it again"), "{said}");
-        assert!(said.contains("not signed") && said.contains("also couldn't put things back as they were"), "{said}");
+        assert!(said.contains("not signed") && said.contains("also couldn't restore the previous state"), "{said}");
     }
 
     #[test]
@@ -290,16 +302,13 @@ mod tests {
         s.write(&sources::file_for(ID).to_string_lossy(), b"Types: deb\nURIs: https://example.com/working\n");
         s.write(&format!("{KEYRINGS}/trindle-{ID}.asc"), b"the key that works");
         let was = Was::of(ID).unwrap();
-
         std::fs::write(&asc, b"another key").unwrap();
         std::fs::write(&gpg, b"\x99another").unwrap();
         let said = use_source(ID, "https://example.com/other", "stable", "main", &gpg, &was).unwrap_err();
-
         assert_eq!(said, t!("admin-source-unusable", why = "E: The repository is not signed."));
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "Types: deb\nURIs: https://example.com/working\n");
         assert_eq!(std::fs::read(&asc).unwrap(), b"the key that works");
         assert!(!gpg.exists(), "the key that came with the one refused is gone");
-
         std::fs::remove_file(&asc).unwrap();
         s.stuck(&format!("{KEYRINGS}/trindle-{ID}.asc"));
         assert!(Was::of(ID).err().is_some_and(|e| e.starts_with("Nothing was changed, because")));
@@ -316,7 +325,6 @@ mod tests {
             let _s = StandIn::all_well("source-after");
             assert!(after(k, "john", true).is_ok(), "{id}");
         }
-
         let s = StandIn::failing("source-after", "tailscale set", "it would not");
         assert!(after(sources::known("tailscale").unwrap(), "john", false).is_ok());
         assert!(s.ran().is_empty());

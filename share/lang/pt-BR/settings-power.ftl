@@ -7,9 +7,6 @@ settings-power-title = Energia
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = bateria suspender suspensão dormir desligar reiniciar sair sessão tela apagar inativo escurecer bloquear senha pin teclado cafeína manter acordado carga carregando limite 80 saúde da bateria
 
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Escolha o modo de energia e quando a tela escurece, bloqueia e apaga. Em um notebook, você define isso separadamente para a bateria e para o carregador. A xícara no anel mantém a tela acesa. Você também pode bloquear, reiniciar e desligar por aqui.
-
 # Choice in a list of how long to wait.
 settings-power-time-never = Nunca
 
@@ -75,10 +72,10 @@ settings-power-lid-nothing = Nada
 settings-power-lid-shut-down = Desligar
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Escurecer a tela após
+settings-power-timer-dim = Escurecer após
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Mostrar o relógio em movimento após
+settings-power-timer-clock = Relógio após
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Apagar a tela após
@@ -87,10 +84,10 @@ settings-power-timer-off = Apagar a tela após
 settings-power-timer-suspend = Suspender após
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = O Trindle não conseguiu manter a tela acesa porque não conseguiu salvar sua escolha.
+settings-power-no-awake = O Trindle não conseguiu salvar a escolha, então não conseguiu manter a tela acesa. Tente de novo.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = O Trindle não conseguiu salvar sua escolha, então a tela vai continuar acesa.
+settings-power-no-sleep = O Trindle não conseguiu salvar a escolha, então a tela continua acesa. Tente de novo.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Economia de bateria
@@ -123,10 +120,10 @@ settings-power-hours-minutes = { $h } h { $m } min
 settings-power-minutes = { $m } min
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Conectado à tomada. Este computador não tem bateria.
+settings-power-top-no-battery = Conectado à tomada. Sem bateria.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Conectado à tomada, no modo { $mode }. Este computador não tem bateria.
+settings-power-top-no-battery-mode = Conectado à tomada, no modo { $mode }. Sem bateria.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Carregando, { $percent }%.
@@ -150,19 +147,19 @@ settings-power-top-battery-left = Bateria em { $percent }%, restam cerca de { $l
 settings-power-top-looking = Verificando a bateria…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Não foi possível mudar o modo de energia.
+settings-power-mode-failed = Não foi possível mudar o modo de energia. Tente de novo.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Modo de energia
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Salvo
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Avisar quando a bateria chegar a
+settings-power-warn-name = Avisar em
 
 # Heading of the line for the battery warning.
-settings-power-warn = Avisar quando chegar a
+settings-power-warn = Avisar em
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = Nunca
@@ -174,38 +171,28 @@ settings-power-limit = Parar de carregar em 80%
 settings-power-card-battery = Bateria
 
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = Cuidando da bateria
+settings-power-card-looking-after = Cuidado da bateria
 
-# Words behind the i of the battery card.
-settings-power-battery-about = A economia de bateria fica mais fria e faz a bateria durar mais. O desempenho é mais rápido. O equilibrado fica entre os dois. O aviso aparece uma vez, no meio da tela, enquanto a bateria vai acabando. Parar em 80% é melhor para um notebook que fica na tomada quase o tempo todo, e ajuda a bateria a durar mais anos. Desligue antes de passar um dia longe da tomada.
-
-# SAFETY: needs a human review before it ships
 # Words under the charge limit line while the password window is open.
-settings-power-limit-waiting = Aguardando a sua senha…
+settings-power-limit-waiting = Aguardando a senha…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Para em 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Carrega até o fim
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Manter a tela acesa
+settings-power-awake = Manter acesa
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Tela
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = Enquanto Manter a tela acesa estiver ligado, nada disso acontece. A xícara no anel também liga e desliga essa opção. Só telas com controle de brilho próprio, como a de um notebook, podem escurecer. O relógio em movimento escurece a tela e mostra só a hora, passeando devagar. Mexer o mouse ou apertar uma tecla traz tudo de volta. Em um notebook, você define cada tempo duas vezes: uma para a bateria e outra para o carregador.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Tela apagada e suspensão
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Apertar uma tecla ou mexer o mouse acende a tela de novo. Suspender pausa o computador até você acordá-lo. Em um notebook, você define cada tempo duas vezes: uma para a bateria e outra para o carregador. Se uma segunda tela estiver conectada, fechar a tampa não faz nada, para você continuar com a tela maior.
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = Quando a tampa é fechada
+settings-power-lid = Tampa fechada
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = Na bateria
@@ -219,7 +206,6 @@ settings-power-named-battery = { $title }: na bateria
 # Name of a list that applies while plugged in; { $title } is the name of its line.
 settings-power-named-charger = { $title }: na tomada
 
-# SAFETY: needs a human review before it ships
 # Heading of the lock the screen line, and name of its switch.
 settings-power-lock = Bloquear a tela
 
@@ -227,39 +213,28 @@ settings-power-lock = Bloquear a tela
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = Bloquear após
 
-# SAFETY: needs a human review before it ships
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-settings-power-lock-sleep = Bloquear quando o computador suspender
+settings-power-lock-sleep = Bloquear ao suspender
 
 # SAFETY: needs a human review before it ships
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = Bloquear agora
 
-# Small words under the lock now line.
-settings-power-lock-now-about = Ou aperte Super e L.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = O Trindle não conseguiu bloquear a tela porque a tela de bloqueio não iniciou.
+settings-power-lock-now-failed = O Trindle não conseguiu iniciar a tela de bloqueio. Tente de novo.
 
 # SAFETY: needs a human review before it ships
 # Title of the locking card.
 settings-power-lock-title = Bloqueio
 
-# SAFETY: needs a human review before it ships
-# Words behind the i of the locking card.
-settings-power-lock-card-about = Quando você se ausenta, a tela bloqueia. Nada aparece nela até você desbloquear com a sua senha, ou com um PIN de quatro dígitos, se você definiu um. Entrar no sistema sempre exige a sua senha. Bloquear após é quanto tempo o computador pode ficar sozinho antes de bloquear, não importa os tempos de tela e suspensão. Até lá, você não precisa de PIN ao voltar. Desligar o bloqueio também remove o PIN. Depois do tempo definido em O PIN funciona por, ou após cinco tentativas erradas, você precisa da senha.
-
-# SAFETY: needs a human review before it ships
 # Heading of the line for adding a PIN.
-settings-power-pin-add = Desbloquear também com um PIN
+settings-power-pin-add = Desbloquear também com PIN
 
-# SAFETY: needs a human review before it ships
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
 settings-power-pin-works-name = O PIN funciona por
 
-# SAFETY: needs a human review before it ships
 # Name of the bin button that stops using a PIN.
-settings-power-pin-stop = Deixar de usar um PIN
+settings-power-pin-stop = Remover PIN
 
 # SAFETY: needs a human review before it ships
 # Heading of the line shown when a PIN is kept.
@@ -269,22 +244,20 @@ settings-power-pin-kept = Um PIN está definido
 # Placeholder of the box for typing a new PIN.
 settings-power-pin-new = Novo PIN
 
-# SAFETY: needs a human review before it ships
 # Name of the button that keeps the PIN typed.
-settings-power-pin-keep = Salvar este PIN
+settings-power-pin-keep = Salvar PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Sua senha
+settings-power-pin-password = Senha
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = Digite primeiro a sua senha e depois salve o PIN.
+settings-power-pin-need-password = Digite a senha primeiro e depois salve o PIN.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = Essa senha não está certa, então o Trindle não salvou o PIN.
+settings-power-pin-wrong-password = Senha incorreta, então o PIN não foi salvo. Tente de novo.
 
-# SAFETY: needs a human review before it ships
 # Red words under the PIN line when the PIN could not be removed.
-settings-power-pin-not-removed = O Trindle não conseguiu remover o PIN, por isso ele ainda desbloqueia a tela.
+settings-power-pin-not-removed = Não foi possível remover o PIN, então ele ainda desbloqueia a tela. Tente de novo.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 # SAFETY: needs a human review before it ships
@@ -301,15 +274,11 @@ settings-power-log-out = Sair da sessão
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Sessão
 
-# SAFETY: needs a human review before it ships
-# Words behind the i of the session card.
-settings-power-session-about = Sair da sessão fecha todas as janelas e leva você de volta para a tela de login. Suspender pausa o computador até você acordá-lo. Cada botão precisa de um segundo toque para confirmar, como as opções de energia no anel, então um deslize não faz nada.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Não foi possível acessar o serviço do sistema.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = O computador não conseguiu fazer isso.
+settings-power-would-not = Não foi possível concluir a ação. Tente de novo.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = Verificando a bateria.
@@ -354,3 +323,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } e { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Mostrar menu de inicialização
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Memória comprimida

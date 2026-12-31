@@ -1,11 +1,7 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
-
 # The page's name in the side bar.
 settings-pads-title = गेम कंट्रोलर
-
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = बदलने के लिए कंट्रोलर का कोई बटन दबाएँ।
 
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = अब { $name } के लिए कुंजी दबाएँ।
@@ -14,25 +10,19 @@ settings-pads-top-picked = अब { $name } के लिए कुंजी द
 settings-pads-none = कोई जुड़ा नहीं है
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = कौन सा कंट्रोलर
-
-# What the picture is, for the screen reader.
-settings-pads-picture = { $title } की तस्वीर। दबाने पर हर बटन रोशन हो जाता है।
+settings-pads-which = कंट्रोलर
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = बटन
-
-# Words behind the i of that card.
-settings-pads-buttons-about = हर बटन और ट्रिगर, और स्टिक व d-pad की हर दिशा। जो आपने आखिर में दबाया वह सबसे ऊपर है। अगर आप किसी बटन को कुंजी में बदलें, तो वह ऐसे गेम में वही कुंजी टाइप करता है जिसमें कंट्रोलर का समर्थन नहीं है।
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = { $name } को कुंजी में बदलें
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = { $name } को बदलना रोकें
+settings-pads-stop = रद्द करें
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = { $name } क्या करेगा
+settings-pads-choose = { $name } का काम
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = कोई कुंजी दबाएँ या कोई बटन चुनें
@@ -68,10 +58,6 @@ settings-pads-quick-title = आम बदलाव
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = दूसरे बदलाव
 
-# Words behind the i of that card.
-settings-pads-other-about = स्टिक को उलटें या आपस में बदलें, या डेड ज़ोन तय करें। बदलाव इस तरह लिखें: Left Stick dead zone = 10%, या Right Stick Y = inverted।
-
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = कीबोर्ड: { $what }
 
@@ -86,12 +72,8 @@ settings-pads-right-click = दायाँ क्लिक
 
 settings-pads-middle-click = बीच का क्लिक
 
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = प्रोफ़ाइल
-
-# Words behind the i of that card.
-settings-pads-profiles-about = प्रोफ़ाइल बदलावों का एक समूह है। मानक कुछ नहीं बदलता, इसलिए जिन गेम में अपना कंट्रोलर समर्थन है, वे कंट्रोलर को जैसा है वैसा देखते हैं। हर Steam गेम मानक इस्तेमाल करता है, जब तक आप यहाँ उसके लिए कोई प्रोफ़ाइल न चुनें। गेम शुरू होने पर Trindle उस प्रोफ़ाइल पर बदल जाता है। कोई और गेम यानी वह हर गेम जिसे Steam ने शुरू नहीं किया।
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = कंट्रोलर के बदलाव
@@ -137,12 +119,36 @@ settings-pads-top-standard = मानक इस्तेमाल हो रह
 
 settings-pads-top-off = कंट्रोलर के बदलाव बंद हैं।
 
-
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle आपके बदले हुए बटन पढ़ नहीं सका
+settings-pads-unread = बदले हुए बटन पढ़े नहीं जा सके
 
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = तब तक हर बटन सामान्य रूप से काम करता है और कुछ सहेजा नहीं जाता। { $why }
 
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = सहेजा नहीं गया। बदले हुए बटनों की फ़ाइल पढ़ी नहीं जा सकी, इसलिए उसे जैसी है वैसी ही छोड़ दिया गया।
+settings-pads-not-saved-unread = बदलाव सहेजा नहीं जा सका, क्योंकि बदले हुए बटन पढ़े नहीं जा सके। कुछ नहीं बदला।
+settings-pads-button-south = दक्षिण
+settings-pads-button-east = पूर्व
+settings-pads-button-north = उत्तर
+settings-pads-button-west = पश्चिम
+settings-pads-button-left-shoulder = बायाँ शोल्डर
+settings-pads-button-right-shoulder = दायाँ शोल्डर
+settings-pads-button-left-trigger = बायाँ ट्रिगर बटन
+settings-pads-button-right-trigger = दायाँ ट्रिगर बटन
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = बायाँ स्टिक दबाना
+settings-pads-button-right-stick = दायाँ स्टिक दबाना
+settings-pads-axis-left-stick-x = बायाँ स्टिक X
+settings-pads-axis-left-stick-y = बायाँ स्टिक Y
+settings-pads-axis-left-trigger = बायाँ ट्रिगर
+settings-pads-axis-right-stick-x = दायाँ स्टिक X
+settings-pads-axis-right-stick-y = दायाँ स्टिक Y
+settings-pads-axis-right-trigger = दायाँ ट्रिगर
+settings-pads-axis-dpad-x = D-pad X
+settings-pads-axis-dpad-y = D-pad Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = बटन { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = अक्ष { $axis }

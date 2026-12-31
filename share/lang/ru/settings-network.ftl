@@ -6,37 +6,30 @@ settings-network-rfkill-hard = { $radio } выключен переключат�
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = Система блокирует { $radio }, и Trindle не смог снять блокировку.
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = Пароль не принят. Попробуйте ещё раз.
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = Сохранённый пароль для этой сети не принят. Забудьте сеть кнопкой с корзиной и подключитесь заново.
+settings-network-join-password-kept = Сохранённый пароль не принят. Удалите сеть, затем подключитесь снова.
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle не нашёл эту сеть. Проверьте её имя и убедитесь, что она в зоне досягаемости.
+settings-network-join-not-found = Trindle не нашёл сеть. Проверьте её имя и что она в зоне досягаемости.
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = Компьютер подключился к сети, но не получил адрес. Повторите попытку или перезапустите маршрутизатор.
+settings-network-join-no-address = Подключение к сети есть, но адрес не получен. Повторите попытку или перезапустите маршрутизатор.
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = Компьютеру не удалось подключиться к сети. Подойдите ближе к маршрутизатору и повторите попытку.
+settings-network-join-failed = Не удалось подключиться к сети. Подойдите ближе к маршрутизатору и повторите попытку.
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = Это не может быть паролем Wi-Fi. Проверьте его и повторите попытку.
+settings-network-bad-password = Такой пароль не подходит для Wi-Fi. Проверьте его и повторите попытку.
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = Не удалось подключиться к сети.
+settings-network-join-refused = Не удалось подключиться к сети. Повторите попытку.
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = открывается по вашему паролю
+settings-network-access-open = открытие по паролю
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = открывается и изменяется по вашему паролю
+settings-network-access-change = открытие и изменение по паролю
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -105,7 +98,7 @@ settings-network-top-wifi =
 settings-network-top-cable = Подключено по кабелю.
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi выключен, поэтому компьютер не подключён.
+settings-network-top-wifi-off = Wi-Fi выключен.
 
 # Headline of the page when not connected.
 settings-network-top-none = Нет подключения. Выберите сеть ниже.
@@ -123,10 +116,7 @@ settings-network-the-bus = Системная шина
 settings-network-title = Сеть
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = wifi wi-fi беспроводная интернет ethernet проводная пароль подключение брандмауэр файрвол общий доступ принтер папка
-
-# Help text at the top of the page.
-settings-network-help = Включайте и выключайте Wi-Fi, подключайтесь к сети, забывайте ненужные сети или разрешайте другим компьютерам подключаться.
+settings-network-keywords = wifi wi-fi беспроводная интернет ethernet проводная пароль подключение брандмауэр файрвол общий доступ принтер папка vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -137,17 +127,17 @@ settings-network-signal-from =
        *[other] Слабый сигнал от сети { $name }.
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Для Wi-Fi нужен более новый Linux.
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Для чипа Wi-Fi пока нет драйвера.
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = На этом компьютере нет работающего Wi-Fi.
+settings-network-no-wifi = Нет работающего Wi-Fi.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = Выключено. Включите, чтобы подключиться к сети.
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = Включено, к сети не подключено.
+settings-network-wifi-idle = Нет подключения к сети
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Использовать Wi-Fi
@@ -158,12 +148,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi и кабель
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi подключает этот компьютер к сети без кабеля. Если его выключить, поиск сетей прекращается, и это немного экономит заряд батареи. Сеть, которая скрывает своё имя, не появляется в списке сетей в зоне досягаемости. Чтобы подключиться к ней, введите её имя точно, включая заглавные буквы. Для некоторых чипов Wi-Fi нужен драйвер, которого пока нет в версии Linux, на которой работает Trindle. В таком случае нужна более новая версия Linux. У сетевого кабеля есть отдельная строка с кнопкой подключения и отключения.
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-# SAFETY: needs a human review before it ships
-settings-network-share-switch = Разрешить другим компьютерам подключаться
+settings-network-share-switch = Подключения с других компьютеров
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = Поиск общих папок…
@@ -174,25 +160,17 @@ settings-network-share-unreadable = Не удалось прочитать об�
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = Пока недоступно
 
-# Small line under it.
-settings-network-not-reachable-sub = Пока общий доступ выключен, другие компьютеры не могут их открыть.
-
 # Line in the Sharing card when no folder is shared.
 settings-network-no-shared = Нет общих папок
 
 # Heading of the Sharing card.
 settings-network-sharing = Общий доступ
 
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = Пока выключено «Разрешить другим компьютерам подключаться», другие компьютеры в сети могут обратиться к этому, только если он сам обратился к ним первым. Это не даёт никому в той же сети Wi-Fi попытаться проникнуть в него. Включите, чтобы делиться папкой или принтером с другими компьютерами дома. Чтобы открыть доступ к папке, щёлкните её правой кнопкой в Folders и выберите «Поделиться в сети». У каждой общей папки указано, кто и что может с ней делать. По вашему паролю: другие могут открывать файлы или открывать и изменять их, если у них есть ваш пароль общего доступа. Любой в домашней сети: любой в сети может открывать файлы или открывать и изменять их без пароля. Пока переключатель выключен, другие компьютеры дома не могут открыть ни одну из папок.
-
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = Остановка…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = Ожидание вашего пароля…
+settings-network-waiting = Ожидание пароля…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -203,10 +181,10 @@ settings-network-sharing-allowed = Общий доступ включён
 settings-network-kept-out = Заблокировано
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Не удалось включить Wi-Fi.
+settings-network-on-failed = Не удалось включить Wi-Fi. Повторите попытку.
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Не удалось выключить Wi-Fi.
+settings-network-off-failed = Не удалось выключить Wi-Fi. Повторите попытку.
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = Ethernet
@@ -226,9 +204,6 @@ settings-network-none-in-range = Нет сетей в зоне досягаем�
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = Сети в зоне досягаемости
 
-# Help text (i button) of the Networks in range card.
-settings-network-in-range-about = Все сети Wi-Fi, которые этот компьютер может поймать. При открытии страницы первой идёт сеть, которой вы пользуетесь, затем сохранённые сети, затем остальные по силе сигнала. Порядок не меняется, пока страница открыта. Нажмите стрелку, чтобы подключиться к сети. Защищённая сеть при первом подключении запросит пароль. Кнопка с корзиной забывает сохранённую сеть и её пароль. Открытая сеть не зашифрована, поэтому люди поблизости могут видеть, что вы по ней отправляете.
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = Включите Wi-Fi, чтобы увидеть сети в зоне досягаемости.
 
@@ -246,11 +221,10 @@ settings-network-open = Открытая, не зашифрована
 settings-network-speed = { $n } Мбит/с
 
 # Tip of the bin button that forgets a saved network.
-# SAFETY: needs a human review before it ships
-settings-network-forget = Забыть эту сеть
+settings-network-forget = Убрать сеть
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = Не удалось забыть сеть.
+settings-network-forget-failed = Не удалось удалить сеть. Повторите попытку.
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -277,8 +251,7 @@ settings-network-hidden = Подключиться к скрытой сети
 settings-network-hidden-name = Имя сети
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = Пароль, если он есть
+settings-network-hidden-password = Пароль (необязательно)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = Введите имя сети.
@@ -287,22 +260,22 @@ settings-network-name-needed = Введите имя сети.
 settings-network-joined = Подключено
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } Сеть всё равно сохранена. Забудьте её кнопкой с корзиной, прежде чем подключаться снова.
+settings-network-kept-anyway = { $words } Сеть всё равно сохранена. Удалите её, прежде чем подключаться снова.
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = Не удалось отключиться.
+settings-network-disconnect-failed = Не удалось отключиться. Повторите попытку.
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = Открытые порты
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = Все порты закрыты, если этот компьютер не обратился к другому первым. До программы, которая ждёт подключений от других, например игрового сервера или средства синхронизации, не достучаться, пока вы не откроете её порт здесь. Открытый порт пускает любой компьютер той же локальной сети, что и этот, но не весь интернет. В сети кафе, отеля или офиса это значит, что и всех остальных, кто там есть. Чтобы открыть или закрыть порт, нужен пароль администратора.
+settings-network-ports-about = Все порты закрыты, если компьютер не обратился к другому первым. Программа, которая ждёт подключений, например игровой сервер или средство синхронизации, недоступна, пока её порт не открыт. Открытый порт пускает любой компьютер той же локальной сети, но не весь интернет. В сети кафе, отеля или офиса сюда входят все, кто там есть. Чтобы открыть или закрыть порт, нужен пароль администратора.
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = Нет открытых портов
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = Закрыть { $port }
+settings-network-port-close = Убрать { $port }
 
 # Heading of the line that opens a port.
 settings-network-port-add = Открыть порт
@@ -329,7 +302,7 @@ settings-network-port-open = Открыть
 settings-network-port-not-a-port = Введите число от 1 до 65535.
 
 # Red words when the port is already open.
-settings-network-port-already = Уже открыт.
+settings-network-port-already = Порт уже открыт
 
 # Said under the line once the port is open.
 settings-network-port-opened = Открыт
@@ -338,4 +311,60 @@ settings-network-port-opened = Открыт
 settings-network-username = Нужно имя пользователя
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = Этой сети нужны имя пользователя и пароль. Trindle пока не умеет подключаться к таким сетям.
+settings-network-username-unsupported = Сети нужны имя пользователя и пароль. Trindle пока не подключается к таким сетям.
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = Защита сети пока не поддерживается.
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = Импортировать файл
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = VPN пока нет
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = Выбрать файл VPN
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = Файлы VPN
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = Импорт…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = Удалить VPN
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = Выберите файл .conf или .ovpn.
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = Выберите сам файл, а не ссылку или папку.
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = Файл слишком большой.
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = Не удалось прочитать файл.
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = Это не файл VPN.
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = Не удалось импортировать файл. Проверьте, что это файл WireGuard или OpenVPN.
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = OpenVPN не установлен на этом компьютере.
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = Файл ссылается на файлы вне своей папки.
+settings-network-vpn-unsupported = Требуются файлы, которые нельзя скопировать.
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = Не удалось подключиться. Повторите попытку.
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = VPN требует имя пользователя и пароль. Trindle пока не может их запросить.
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = Не удалось удалить VPN. Повторите попытку.

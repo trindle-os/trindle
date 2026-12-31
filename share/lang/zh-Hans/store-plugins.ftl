@@ -2,30 +2,28 @@
 # machine translated (Simplified Chinese), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = 打开它的设置
+store-plugins-open-settings = 打开设置
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = 失败：{ $why }
+store-plugins-not-done = 无法重新启动：{ $why }
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = 这次更新需要新的权限，正在等你决定。
+store-plugins-waits-for-you = 该更新需要新的权限，正在等待允许。
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = { $new } 已就绪。你现在用的是 { $mine }。
+store-plugins-waiting = { $new } 已就绪。已安装 { $mine }。
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = 你现在用的是版本 { $mine }。版本 { $new } 需要更多权限：{ $more }。{ $waits }
+store-plugins-waiting-more = 已安装版本 { $mine }。版本 { $new } 需要更多权限：{ $more }。{ $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = 它完成后，这里的按钮会重新出现。
+store-plugins-come-back = 完成后按钮会重新出现。
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = 正在查找插件……
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = 没有安装任何插件，目前也没有可安装的插件。
+store-plugins-none = 尚未安装插件，也没有可用的插件
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -67,12 +65,10 @@ store-plugins-line-updates = { $installed }，{ $have }。
 store-plugins-line-updates-held = { $installed }，{ $have }。{ $held }。
 
 # On a plugin's card when it asks for nothing.
-# SAFETY: needs a human review before it ships
-store-plugins-asks-nothing = 它没有请求任何权限。
+store-plugins-asks-nothing = 不请求任何权限
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = 它请求的权限：{ $list }。
+store-plugins-asks = 请求：{ $list }
 
 # Title of the Plugins page.
 store-plugins-title = 插件
@@ -81,10 +77,10 @@ store-plugins-title = 插件
 store-plugins-version-ready = 已安装版本 { $mine }。版本 { $new } 已就绪。
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = 已安装版本 { $version }。
+store-plugins-version-installed = 已安装版本 { $version }
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = 版本 { $version }。
+store-plugins-version-offered = 版本 { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }。
@@ -101,10 +97,7 @@ store-plugins-release = 允许更新 { $name }
 store-plugins-update-to = 更新到 { $version }
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = 插件的来源
-
-# Information on the card that says where plugins come from.
-store-plugins-come-from = 插件只来自 Trindle 自己的列表，每次打开这个页面时都会从 trindle.org 读取。你可以向列表提交插件。每个插件上线前都会经过测试。
+store-plugins-where = 插件来源
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = 它已安装，但它的后台部分没有运行：{ $why }
@@ -113,3 +106,19 @@ store-plugins-not-running = 它已安装，但它的后台部分没有运行：{
 # SAFETY: needs a human review before it ships
 store-plugins-not-removed = 无法删除它：{ $why }
 
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = 可选附加功能
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = 助手连接
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = 让电脑上的 AI 助手读取其设置方式，并在获得许可后进行更改。
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = 安装 { $name }
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = 卸载 { $name }
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = 未找到插件

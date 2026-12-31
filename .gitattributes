@@ -1,3 +1,9 @@
-# The translation files are words, not code: GitHub leaves them out of the language bar.
+# The translation files are words, not code.
 *.ftl linguist-documentation
 tools/private/ export-ignore
+tools/test/chip-vm/ export-ignore
+tools/release/release-check.sh export-ignore
+tools/release/public-test-keys.txt export-ignore
+tools/release/private-names.list export-ignore
+spec/english-style.md export-ignore
+tools/testvm.py export-ignore

@@ -1,6 +1,4 @@
-# Makes game controllers (pads and joysticks only, never a keyboard or mouse)
-# for the compositor, through /dev/uinput, which only root may open. Started by
-# trindle-controller.socket; ends itself after 30 quiet seconds.
+# Makes game controllers (pads and joysticks only, never a keyboard or mouse) for the compositor, through /dev/uinput, which only root may open.
 [Unit]
 Description=Make game controllers for the compositor
 Requires=trindle-controller.socket
@@ -8,9 +6,6 @@ After=trindle-controller.socket
 
 [Service]
 ExecStart=/usr/lib/trindle/libexec/trindle-controller
-# Root for /dev/uinput, with one power only: taking on the connecting
-# person's file identity for a moment (setfsuid) to read their compositor's
-# /proc entries. set*uid itself is filtered out below.
 CapabilityBoundingSet=CAP_SETUID CAP_SETGID
 NoNewPrivileges=yes
 DevicePolicy=closed

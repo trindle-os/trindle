@@ -1,120 +1,110 @@
-## What an app can be allowed to do, and what goes wrong without it. Each
-## permission has a name (said after "asks for", as in "Weather asks for
-## the internet and sound"), the line under its switch, and for some a warning.
+## What an app can be allowed to do. Each permission has a name (said after
+## "asks for", as in "Weather asks for the internet and sound"), a title, and
+## for some a warning.
 
 access-network-name = internet
-access-network-without = Nó sẽ không kết nối được với internet hay các máy tính gần đó.
 access-sound-name = âm thanh
-access-sound-without = Nó sẽ không phát ra âm thanh.
-access-microphone-name = micro của bạn
-access-microphone-without = Nó sẽ không nghe được bạn.
-access-sound-and-microphone-name = âm thanh và micro của bạn
-access-sound-and-microphone-without = Nó sẽ không phát ra âm thanh và không nghe được bạn.
-access-files-name = các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền của bạn
-access-files-without = Nó sẽ không mở được tệp của bạn hay lưu vào thư mục của bạn.
-access-home-name = mọi thứ trong thư mục nhà của bạn, kể cả các tệp cài đặt ẩn
-access-home-without = Nó sẽ không mở được tệp của bạn hay lưu vào thư mục của bạn.
-access-devices-name = camera và các thiết bị khác bạn cắm vào
-access-devices-without = Nó sẽ không thấy được bạn hay dùng được thứ bạn cắm vào.
-access-bluetooth-name = thiết bị Bluetooth như tai nghe
-access-bluetooth-without = Nó sẽ không kết nối được với bất cứ thứ gì qua Bluetooth.
-access-notifications-name = thông báo
-access-notifications-without = Nó sẽ không báo cho bạn biết khi có việc xảy ra.
-access-background-name = tự khởi động khi bạn đăng nhập
-access-background-without = Nó sẽ chỉ chạy khi bạn đang mở nó.
-access-screen-name = ảnh chụp màn hình của bạn, nội dung bạn sao chép và việc gõ thay cho bạn như thể là bàn phím của bạn
-access-screen-without = Nó sẽ không thấy được các cửa sổ khác hay đọc được nội dung bạn sao chép bất cứ lúc nào.
-access-x11-name = vẽ cửa sổ theo cách cũ, cho phép nó theo dõi các ứng dụng cũ khác và những gì được gõ trong đó
-access-x11-without = Cửa sổ của nó sẽ không mở được.
-access-computer-name = làm việc bên ngoài hộp của nó, với mọi thứ bạn tự truy cập được
-access-computer-without = Những gì bạn gõ vào nó chỉ nằm trong hộp của nó, nên sudo và các tệp của bạn sẽ không dùng được ở đó.
-access-control-name = điều khiển bàn phím, chuột và bộ nhớ tạm của bạn
-access-control-without = Nó sẽ không di chuyển được con trỏ, không gõ phím được và không chia sẻ được nội dung bạn sao chép.
-access-capture-name = chia sẻ chuột và bàn phím của bạn với máy tính khác
-access-capture-without = Con trỏ sẽ không thể sang máy tính khác.
-access-copied-name = các tệp bạn sao chép
-access-copied-without = Nó sẽ không đọc được các tệp bạn sao chép, nên không gửi được chúng sang máy tính khác.
-access-summon-name = mở vòng tròn trên cửa sổ toàn màn hình, như khi bạn nhấn phím
-access-summon-without = Phím và cú nhấp của nó sẽ chỉ mở vòng tròn trên màn hình nền, không bao giờ mở trên cửa sổ toàn màn hình.
-access-listen-name = để các máy tính khác trong mạng cục bộ của bạn kết nối tới nó
-access-listen-without = Các máy tính khác trong mạng cục bộ của bạn sẽ không tìm thấy hay kết nối được tới nó.
-access-home-network-name = chỉ các thiết bị trong mạng cục bộ của bạn
-access-home-network-without = Nó sẽ không tìm thấy hay kết nối được với máy in, máy quét hay thiết bị khác trong mạng cục bộ.
-access-usb-devices-name = máy quét và thiết bị USB
-access-usb-devices-without = Nó sẽ không dùng được máy quét đang cắm vào máy tính này.
-access-expand-name = mở rộng các mã ngắn khi bạn gõ
-access-expand-without = Các mã ngắn của nó sẽ không được mở rộng khi bạn gõ.
-access-accessibility-name = đọc to mọi cửa sổ
-access-accessibility-without = Nó sẽ không đọc to được các cửa sổ của bạn.
-access-unnamed-name = một thứ nó không nêu tên
+access-microphone-name = micro
+access-camera-name = camera
+access-sound-and-microphone-name = âm thanh và micro
+access-files-name = các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền
 
-access-control-warning = Nó có thể gõ phím, nhấp chuột và đọc nội dung bạn sao chép như thể là bạn. Chỉ cho phép với plugin bạn tin tưởng.
-access-capture-warning = Khi con trỏ đang ở máy tính kia, mọi thứ bạn gõ và nhấp đều đi tới plugin này. Chỉ cho phép với plugin bạn tin tưởng.
-access-copied-warning = Nó chỉ đọc được đúng các tệp bạn sao chép khi đang được cho phép, không đọc gì khác. Chỉ cho phép với plugin bạn tin tưởng.
-access-summon-warning = Nó có thể đặt vòng tròn, thứ nhận mọi thứ bạn gõ, lên trên một trò chơi hay một bộ phim mà bạn không cần chạm vào phím nào. Chỉ cho phép với plugin bạn tin tưởng.
-access-home-network-warning = Nó có thể kết nối với mọi thiết bị trong mạng cục bộ của bạn, kể cả bộ định tuyến, nhưng không ra được internet. Chỉ cho phép với plugin bạn tin tưởng.
-access-usb-devices-warning = Nó có thể dùng các máy quét và thiết bị ảnh đang cắm khi nó khởi động, và không dùng thiết bị USB nào khác. Chỉ cho phép với plugin bạn tin tưởng.
-access-expand-warning = Trindle theo dõi những gì bạn gõ để tìm các mã của nó và gõ các từ của nó thay bạn. Plugin không bao giờ thấy những gì bạn gõ. Chỉ cho phép với plugin bạn tin tưởng.
-access-accessibility-warning = Nó có thể đọc mọi thứ trên màn hình của bạn. Như mọi trình đọc màn hình, nó cũng có thể bấm nút và gõ chữ trong các cửa sổ khác, dù nó không có bàn phím hay chuột riêng. Chỉ cho phép với plugin bạn tin tưởng.
+access-home-name = mọi thứ trong thư mục nhà, kể cả các tệp cài đặt ẩn
+access-devices-name = camera và các thiết bị khác đang cắm vào
+access-bluetooth-name = thiết bị Bluetooth như tai nghe
+access-notifications-name = thông báo
+access-background-name = khởi động khi đăng nhập
+access-screen-name = ảnh chụp màn hình, nội dung đã sao chép và việc gõ như thể là bàn phím
+access-x11-name = vẽ cửa sổ theo cách cũ, cho phép nó theo dõi các ứng dụng cũ khác và những gì được gõ trong đó
+access-computer-name = làm việc bên ngoài hộp của nó, với mọi thứ tài khoản truy cập được
+access-control-name = điều khiển bàn phím, chuột và bộ nhớ tạm
+access-capture-name = chia sẻ chuột và bàn phím với máy tính khác
+access-copied-name = các tệp đã sao chép
+access-summon-name = mở vòng tròn trên cửa sổ toàn màn hình, như khi nhấn phím
+# Shown instead of access-summon-name when the desktop has the bar.
+access-summon-name-bar = mở menu của Thanh trên cửa sổ toàn màn hình, như khi nhấn phím
+access-listen-name = cho các máy tính khác trong mạng cục bộ kết nối tới
+access-home-network-name = chỉ các thiết bị trong mạng cục bộ
+access-usb-devices-name = máy quét và thiết bị USB
+access-expand-name = mở rộng các mã ngắn khi gõ
+access-accessibility-name = đọc to mọi cửa sổ
+access-float-name = giữ một nút trên màn hình, phía trên các cửa sổ
+access-type-name = gõ chữ của nó vào cửa sổ đang dùng và sao chép chữ đó, sau khi nút hoặc phím tắt của nó được bấm
+access-selection-name = đọc một lần phần chữ được bôi chọn, ngay sau khi phím tắt hoặc nút của nó được bấm
+access-unnamed-name = một thứ không tên
+access-flathub-everything-name = mọi thứ Flatpak có thể cho phép
+access-flathub-everything-warning = Khi được cấp mọi thứ Flatpak có thể cho phép, nó có thể đọc, thay đổi và xóa mọi thứ trong tài khoản này, và thay đổi những gì các ứng dụng khác được phép làm. Điều này không giống với không có hộp cát.
+access-sandbox-off-name = mở với hộp cát bị tắt
+access-sandbox-off-warning = Khi hộp cát bị tắt, nó có thể đọc, thay đổi và xóa mọi thứ trong tài khoản này, và thay đổi những gì các ứng dụng khác được phép làm. Khi đó cài đặt của nó được lưu trong thư mục nhà, không phải trong hộp cát của nó.
+
+access-control-warning = Gõ phím, nhấp chuột và đọc nội dung đã sao chép như thể là người đang ngồi trước bàn phím. Chỉ cho phép với plugin đáng tin cậy.
+# Said under control in the permission window for a plugin with a part that runs from login.
+# SAFETY: needs a human review before it ships
+access-control-background = Phần chạy nền của nó có thể di chuyển chuột và gõ phím bất cứ lúc nào.
+access-capture-warning = Khi con trỏ ở máy tính kia, mọi thứ được gõ và nhấp đều đi tới plugin. Chỉ cho phép với plugin đáng tin cậy.
+access-copied-warning = Đọc đúng các tệp đã sao chép trong lúc được cho phép, không gì khác. Chỉ cho phép với plugin đáng tin cậy.
+access-summon-warning = Đưa vòng tròn, nơi nhận mọi thứ được gõ, lên trên trò chơi hoặc phim mà không cần chạm phím nào. Chỉ cho phép với plugin đáng tin cậy.
+# Shown instead of access-summon-warning when the desktop has the bar.
+access-summon-warning-bar = Đưa menu của Thanh, nơi nhận mọi thứ được gõ, lên trên trò chơi hoặc phim mà không cần chạm phím nào. Chỉ cho phép với plugin đáng tin cậy.
+access-home-network-warning = Giao tiếp với mọi thiết bị trong mạng cục bộ, kể cả bộ định tuyến, nhưng không với internet. Chỉ cho phép với plugin đáng tin cậy.
+access-usb-devices-warning = Dùng các máy quét và thiết bị ảnh đang cắm khi khởi động, không dùng thiết bị USB nào khác. Chỉ cho phép với plugin đáng tin cậy.
+access-expand-warning = Trindle theo dõi những gì được gõ để tìm mã của plugin và gõ thay bằng các từ của nó. Plugin không bao giờ thấy những gì được gõ. Chỉ cho phép với plugin đáng tin cậy.
+access-accessibility-warning = Đọc mọi thứ trên màn hình. Như mọi trình đọc màn hình, cũng bấm nút và gõ chữ trong các cửa sổ khác, dù không có bàn phím hay chuột riêng. Chỉ cho phép với plugin đáng tin cậy.
+# SAFETY: needs a human review before it ships
+access-type-warning = Trong mười phút sau khi nút hoặc phím tắt được bấm, gõ vào cửa sổ đang dùng và thay nội dung đã sao chép. Không bao giờ thấy nội dung được gõ hay sao chép. Chỉ cho phép với plugin đáng tin cậy.
+# SAFETY: needs a human review before it ships
+access-selection-warning = Mỗi lần nút hoặc phím tắt được bấm, đọc một lần, trong vòng năm giây, phần chữ được bôi chọn ở bất kỳ cửa sổ nào, có thể là nội dung riêng tư. Không thể thay đổi phần chữ đó. Chỉ cho phép với plugin đáng tin cậy.
 
 ## Titles (for a tooltip) and the line under a switch, which says what switching it off means.
 access-network-title = Internet
-access-network-off = Tắt thì nó không kết nối được với internet hay các máy tính gần đó.
 access-sound-title = Phát âm thanh
-access-sound-off = Tắt thì không có âm thanh.
-access-microphone-title = Micro của bạn
-access-microphone-off = Tắt thì nó không nghe được bạn.
-access-sound-and-microphone-title = Phát âm thanh và dùng micro của bạn
-access-sound-and-microphone-off = Tắt thì nó không phát ra âm thanh và không nghe được bạn.
-access-files-title = Các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền của bạn
-access-files-off = Tắt thì nó không mở được tệp của bạn hay lưu vào thư mục của bạn.
-access-home-title = Mọi thứ trong thư mục nhà của bạn, kể cả các tệp cài đặt ẩn
-access-home-off = Tắt thì nó không mở được tệp của bạn hay lưu vào thư mục của bạn.
-access-devices-title = Camera và các thiết bị khác bạn cắm vào
-access-devices-off = Tắt thì nó không dùng được camera hay bất cứ thứ gì bạn cắm vào.
-access-bluetooth-title = Bluetooth, cho tai nghe và những thứ khác ở gần
-access-bluetooth-off = Tắt thì nó không kết nối được với bất cứ thứ gì qua Bluetooth.
+access-microphone-title = Micro
+access-camera-title = Camera
+access-sound-and-microphone-title = Phát âm thanh và dùng micro
+access-files-title = Các thư mục Tài liệu, Tải xuống, Ảnh, Nhạc, Video và Màn hình nền
+access-home-title = Mọi thứ trong thư mục nhà, kể cả các tệp cài đặt ẩn
+access-devices-title = Camera và thiết bị khác
+access-bluetooth-title = Thiết bị Bluetooth
 access-notifications-title = Hiện thông báo
-access-notifications-off = Tắt thì nó không báo cho bạn biết khi có việc xảy ra.
-access-background-title = Tự khởi động khi bạn đăng nhập
-access-background-off = Tắt thì nó chỉ chạy khi bạn đang mở nó.
-access-screen-title = Chụp ảnh màn hình, đọc nội dung bạn sao chép và gõ phím như bàn phím của bạn
-access-screen-off = Tắt thì nó không thấy được các cửa sổ khác hay đọc được nội dung bạn sao chép bất cứ lúc nào nó muốn.
+access-background-title = Khởi động khi đăng nhập
+access-screen-title = Chụp ảnh màn hình, đọc nội dung đã sao chép và gõ như thể là bàn phím
 access-x11-title = Vẽ cửa sổ theo cách cũ, cho phép nó theo dõi các ứng dụng cũ khác và những gì được gõ trong đó
-access-x11-off = Tắt thì cửa sổ của nó không mở được.
-access-computer-title = Làm việc bên ngoài hộp của nó, với mọi thứ bạn tự truy cập được
-access-computer-off = Tắt thì những gì bạn gõ vào nó chỉ nằm trong hộp của nó, nên sudo và các tệp của bạn không dùng được ở đó.
-access-control-title = Điều khiển bàn phím, chuột và bộ nhớ tạm của bạn
-access-control-off = Tắt thì nó không di chuyển được con trỏ, không gõ phím được và không chia sẻ được nội dung bạn sao chép.
-access-capture-title = Chia sẻ chuột và bàn phím của bạn với máy tính khác
-access-capture-off = Tắt thì con trỏ không thể sang máy tính khác.
-access-copied-title = Đọc các tệp bạn sao chép
-access-copied-off = Tắt thì nó không đọc được các tệp bạn sao chép và không gửi được chúng sang máy tính khác.
-access-summon-title = Mở vòng tròn trên cửa sổ toàn màn hình, như khi bạn nhấn phím
-access-summon-off = Tắt thì phím và cú nhấp của nó chỉ mở vòng tròn trên màn hình nền, không bao giờ mở trên cửa sổ toàn màn hình.
-access-listen-title = Để các máy tính khác trong mạng cục bộ của bạn kết nối tới nó
-access-listen-off = Tắt thì các máy tính khác trong mạng cục bộ của bạn không tìm thấy hay kết nối được tới nó.
-access-home-network-title = Chỉ kết nối với các thiết bị trong mạng cục bộ của bạn
-access-home-network-off = Tắt thì nó không tìm thấy hay kết nối được với máy in, máy quét hay thiết bị khác trong mạng cục bộ.
+access-computer-title = Làm việc bên ngoài hộp của nó, với mọi thứ tài khoản truy cập được
+access-sandbox-off-title = Mở với hộp cát bị tắt
+access-flathub-everything-title = Mọi thứ Flatpak có thể cho phép
+access-control-title = Điều khiển bàn phím, chuột và bộ nhớ tạm
+access-capture-title = Chia sẻ chuột và bàn phím
+access-copied-title = Đọc tệp đã sao chép
+access-summon-title = Mở vòng tròn trên cửa sổ toàn màn hình, như khi nhấn phím
+# Shown instead of access-summon-title when the desktop has the bar.
+access-summon-title-bar = Mở menu của Thanh trên cửa sổ toàn màn hình, như khi nhấn phím
+access-listen-title = Truy cập được trong mạng cục bộ
+access-home-network-title = Kết nối mạng cục bộ
 access-usb-devices-title = Dùng máy quét và thiết bị USB
-access-usb-devices-off = Tắt thì nó không dùng được máy quét đang cắm vào máy tính này.
-access-expand-title = Mở rộng các mã ngắn của bạn khi bạn gõ
-access-expand-off = Tắt thì Trindle sẽ không mở rộng các mã ngắn của nó khi bạn gõ.
-access-accessibility-title = Đọc những gì mọi cửa sổ hiển thị và đọc to ra
-access-accessibility-off = Tắt thì nó không đọc to được các cửa sổ của bạn.
-access-unnamed-title = Một thứ nó không nêu tên
+access-expand-title = Mở rộng mã ngắn
+access-accessibility-title = Đọc to cửa sổ
+# SAFETY: needs a human review before it ships
+access-float-title = Giữ một nút trên màn hình
+# SAFETY: needs a human review before it ships
+access-type-title = Gõ từ vào cửa sổ đang dùng và sao chép chúng
+# SAFETY: needs a human review before it ships
+access-selection-title = Đọc phần chữ được bôi chọn
+access-unnamed-title = Quyền không tên
 
 ## The few words on a plugin's row of the Permissions page.
-access-note-acts-as-you = nó có thể hành động như bạn
-access-note-home-network = nó có thể kết nối với mọi thiết bị trong mạng cục bộ của bạn
-access-note-usb-devices = nó có thể dùng máy quét và thiết bị ảnh
-access-note-expand = nó có thể gõ vào các cửa sổ của bạn
-access-note-accessibility = nó có thể đọc mọi thứ trên màn hình của bạn
+access-note-acts-as-you = hành động như người đang ngồi trước bàn phím
+access-note-home-network = kết nối với mọi thiết bị trong mạng cục bộ
+access-note-usb-devices = dùng máy quét và thiết bị ảnh
+access-note-expand = gõ vào các cửa sổ
+access-note-sandbox-off = Hộp cát đang tắt
+access-note-flathub-everything = Mọi thứ Flatpak có thể cho phép
+access-note-selection = đọc chữ được bôi chọn
+access-note-accessibility = đọc mọi thứ trên màn hình
 
-access-listen-detail = { $ports }, chỉ từ các máy tính trong mạng cục bộ của bạn. Nó cũng cần được cho phép dùng internet.
+access-listen-detail = { $ports }, chỉ từ các máy tính trong mạng cục bộ. Cũng cần quyền truy cập internet.
 
 ## A request that is unusual for the kind of app that makes it.
-access-unusual = Điều này không bình thường với { $kind }. Chỉ cho phép nếu bạn tin nguồn gốc của ứng dụng này.
+access-unusual = Không bình thường với { $kind }. Chỉ cho phép nếu nguồn của ứng dụng đáng tin cậy.
 access-kind-terminal = một ứng dụng terminal
 access-kind-calculator = một máy tính bỏ túi
 access-kind-photo = một ứng dụng ảnh
@@ -126,4 +116,4 @@ access-kind-game = một trò chơi
 access-kind-sound-video = một ứng dụng âm thanh và video
 access-kind-programming = một công cụ lập trình
 access-kind-utility = một tiện ích
-access-kind-other = một ứng dụng như thế này
+access-kind-other = một ứng dụng như vậy

@@ -10,27 +10,14 @@ greeter-welcome-back = फिर स्वागत है।
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = स्वागत है।
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = अपना पासवर्ड लिखें, फिर Enter दबाएँ।
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = अपना पासवर्ड लिखें, या अपने फ़ोन से लॉग इन करने के लिए Enter दबाएँ।
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = अपना नाम और पासवर्ड लिखें, फिर Enter दबाएँ।
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = आपके फ़ोन ने आपको लॉग इन नहीं किया। अपना पासवर्ड लिखें।
+greeter-phone-failed = फ़ोन से लॉग इन नहीं हो सका। पासवर्ड लिखें।
 
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = अपने फ़ोन से लॉग इन करें
+greeter-phone-hint = फ़ोन से लॉग इन करें
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = लॉग इन में परेशानी? टेक्स्ट लॉगिन के लिए Ctrl+Alt+F2 दबाएँ।
+greeter-trouble = लॉग इन न हो, तो टेक्स्ट लॉगिन के लिए Ctrl+Alt+F2 दबाएँ।
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle को ग्राफ़िक्स चिप नहीं मिली, इसलिए डेस्कटॉप को तेज़ रखने के लिए वह सरल ग्राफ़िक्स इस्तेमाल कर रहा है।
@@ -39,27 +26,25 @@ greeter-no-chip = Trindle को ग्राफ़िक्स चिप नह
 greeter-sign-in = लॉग इन करें
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
-greeter-no-match = वह नाम और पासवर्ड मेल नहीं खाते।
+greeter-no-match = नाम और पासवर्ड मेल नहीं खाते।
 
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = बहुत ज़्यादा कोशिशें। एक मिनट रुकें, फिर कोशिश करें।
 
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = इस खाते की अवधि समाप्त हो गई है।
+greeter-pam-account-expired = खाते की अवधि समाप्त हो गई है।
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = इस पासवर्ड की अवधि समाप्त हो गई है। इसे बदलने के लिए टेक्स्ट कंसोल (Ctrl+Alt+F2) पर लॉग इन करें।
+greeter-pam-password-expired = पासवर्ड की अवधि समाप्त हो गई है। इसे बदलने के लिए टेक्स्ट कंसोल (Ctrl+Alt+F2) पर लॉग इन करें।
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = लॉग इन नहीं हो सका।
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = पहले अपना नाम लिखें।
+greeter-name-first = पहले नाम लिखें।
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = आपके फ़ोन से पूछा जा रहा है…
+greeter-asking-phone = फ़ोन से पूछा जा रहा है…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = लॉग इन हो रहा है…
@@ -124,13 +109,13 @@ greeter-service-no-talk = लॉगिन सेवा तक नहीं प�
 greeter-service-timeout = लॉगिन सेवा को बहुत समय लगा।
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd ने कनेक्शन बंद कर दिया।
+greeter-service-closed = greetd से कनेक्शन बंद हो गया।
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = लॉगिन सेवा ने इतना बड़ा जवाब भेजा कि वह पढ़ा नहीं जा सकता।
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK सेट नहीं है: लॉगिन स्क्रीन greetd ने शुरू नहीं की।
+greeter-service-not-started = GREETD_SOCK सेट नहीं है, इसलिए लॉगिन स्क्रीन greetd ने शुरू नहीं की।
 
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = कोई कनेक्शन नहीं

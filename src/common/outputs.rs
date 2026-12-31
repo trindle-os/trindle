@@ -1,6 +1,4 @@
-//! The screens: what is plugged in, how each is set, and changing them, asked
-//! of Trindle's compositor directly over trindle_screens_v1. Display settings, the start-up scale
-//! and About this computer all come here, so no outside program is needed.
+//! The screens.
 
 use std::time::{Duration, Instant};
 
@@ -19,9 +17,7 @@ use crate::common::files::{config_path, read_text, write_text};
 use trindle_toolkit::t;
 
 const SAVED: &str = "displays.conf";
-
 const OLD_SAVED: &str = "display.sh";
-
 const TRIES: usize = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -87,13 +83,11 @@ impl From<Turn> for String {
 pub struct Mode {
     pub width: i32,
     pub height: i32,
-
     pub refresh: i32,
     pub preferred: bool,
 }
 
 impl Mode {
-
     pub fn hz(&self) -> Option<f64> {
         (self.refresh > 0).then(|| self.refresh as f64 / 1000.0)
     }
@@ -107,31 +101,24 @@ impl Mode {
 pub struct Resolution {
     pub width: i32,
     pub height: i32,
-
     #[serde(default)]
     pub refresh: i32,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Head {
-
     pub name: String,
-
     pub description: String,
     pub make: String,
     pub model: String,
     pub serial: String,
-
     pub physical_size: (i32, i32),
     pub modes: Vec<Mode>,
-
     pub current: Option<usize>,
     pub enabled: bool,
-
     pub position: (i32, i32),
     pub turn: Turn,
     pub scale: f64,
-
     pub varies_rate: bool,
 }
 
@@ -186,7 +173,6 @@ pub struct Setting {
 }
 
 impl Setting {
-
     pub fn on(name: &str) -> Setting {
         Setting { name: name.to_string(), enabled: true, mode: None, position: None, turn: None, scale: None }
     }
@@ -225,7 +211,6 @@ pub fn apply(settings: &[Setting]) -> Result<(), String> {
             (Outcome::Refused, why) => {
                 return Err(t!("common-displays-refused-why", why = why))
             }
-
             (Outcome::Stale, _) => link.settle()?,
         }
     }
@@ -243,7 +228,6 @@ pub(crate) fn saved_in(path: &std::path::Path, old: &std::path::Path) -> Option<
     if !old.is_file() {
         return None;
     }
-
     let text = match crate::common::files::read_small(old) {
         Ok(text) => text,
         Err(_) => {
@@ -253,7 +237,6 @@ pub(crate) fn saved_in(path: &std::path::Path, old: &std::path::Path) -> Option<
     };
     let settings = from_wlr_randr(&text);
     match save_in(path, &settings) {
-
         Ok(()) => {
             let _ = std::fs::remove_file(old);
         }
@@ -264,7 +247,7 @@ pub(crate) fn saved_in(path: &std::path::Path, old: &std::path::Path) -> Option<
 
 pub fn save(settings: &[Setting]) -> std::io::Result<()> {
     save_in(&config_path(SAVED), settings)?;
-
+    // Moved across now, so it must not be read again.
     let _ = std::fs::remove_file(config_path(OLD_SAVED));
     Ok(())
 }
@@ -420,7 +403,6 @@ fn shell_words(line: &str) -> Vec<String> {
 enum Outcome {
     Applied,
     Refused,
-
     Stale,
 }
 
@@ -433,9 +415,7 @@ struct Entry {
 struct State {
     manager: Option<TrindleScreensManagerV1>,
     entries: Vec<Entry>,
-
     serial: Option<u32>,
-
     outcome: Option<(Outcome, String)>,
 }
 
@@ -466,14 +446,12 @@ impl Link {
 
     fn settle(&mut self) -> Result<(), String> {
         let before = self.state.serial.take();
-
         for _ in 0..2 {
             self.queue.roundtrip(&mut self.state).map_err(|e| e.to_string())?;
             if self.state.serial.is_some_and(|now| Some(now) != before) {
                 return Ok(());
             }
         }
-
         self.state.serial = before;
         if before.is_some() {
             return Ok(());
@@ -489,7 +467,6 @@ impl Link {
             return Ok(());
         }
         self.conn.flush().map_err(|_| stopped())?;
-
         let Some(guard) = self.conn.prepare_read() else { return Ok(()) };
         if !readable_within(guard.connection_fd().as_raw_fd(), end.saturating_duration_since(Instant::now())) {
             return Err(stopped());
@@ -507,7 +484,6 @@ impl Link {
             return Err(t!("common-displays-did-not-say").to_string());
         };
         let heads = self.state.heads();
-
         let wanted: Vec<Setting> = heads
             .iter()
             .map(|h| settings.iter().find(|s| s.name == h.name).cloned().unwrap_or_else(|| h.setting()))
@@ -520,7 +496,6 @@ impl Link {
         let plan = manager.plan(serial, &qh, ());
         for (want, (head, entry)) in wanted.iter().zip(heads.iter().zip(self.state.entries.iter())) {
             let (width, height, millihertz) = want.mode.map_or((0, 0, 0), |r| (r.width, r.height, r.refresh));
-
             let position = want.position.unwrap_or(head.position);
             let turn = turn_for(want.turn, head.turn).number();
             let scale = ((want.scale.unwrap_or(head.scale)) * 120.0).round().max(0.0) as u32;
@@ -584,7 +559,6 @@ impl Dispatch<TrindleScreenV1, ()> for State {
         }
         let Some(e) = state.entries.iter_mut().find(|e| e.proxy == *proxy) else { return };
         match event {
-
             Event::Clear => {
                 e.head.modes.clear();
                 e.head.current = None;
@@ -657,9 +631,9 @@ mod tests {
         let mut ends = [0; 2];
         // SAFETY: pipe fills the two numbers of the array it is given.
         assert_eq!(unsafe { libc::pipe(ends.as_mut_ptr()) }, 0);
-        let started = std::time::Instant::now();
-        assert!(!super::readable_within(ends[0], std::time::Duration::from_millis(200)));
-        assert!(started.elapsed() < std::time::Duration::from_secs(30), "the read waited past its limit");
+        let end = ends[0];
+        let read = crate::common::test_clock::prompt(30_000, move || super::readable_within(end, std::time::Duration::from_millis(200)));
+        assert_eq!(read, Some(false), "the read waited past its limit");
         // SAFETY: writes one byte from a live buffer to the pipe's own end.
         unsafe { libc::write(ends[1], b"x".as_ptr().cast(), 1) };
         assert!(super::readable_within(ends[0], std::time::Duration::ZERO));
@@ -675,13 +649,10 @@ mod tests {
 
     #[test]
     fn a_screen_not_in_the_saved_layout_is_moved_clear_of_the_ones_that_are() {
-
         let rects = [(3210, 0, 1289, 859), (2256, 0, 1920, 1080)];
         assert_eq!(move_clear(&rects, &[false, true]), vec![None, Some((4499, 0))]);
-
         assert_eq!(move_clear(&[(0, 0, 100, 100), (100, 0, 100, 100)], &[true, true]), vec![None, None]);
         assert_eq!(move_clear(&[(0, 0, 100, 100), (50, 0, 100, 100)], &[false, false]), vec![None, None]);
-
         assert_eq!(move_clear(&[(0, 0, 100, 100), (0, 0, 0, 0)], &[true, true]), vec![None, None]);
     }
 

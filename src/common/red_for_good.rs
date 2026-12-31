@@ -1,19 +1,18 @@
-//! Red is for an act that cannot be undone, and for a failure, and for
-//! nothing else (the rule for every design). "Wipe securely", "Delete
-//! permanently" and "Empty the Trash" are each a screen's main action, and
-//! each says under it "This cannot be undone".
+//! Red is for an act that cannot be undone, and for a failure, and for nothing else (the rule for every design).
 
 use super::save_is_a_word::all_lines;
 
 const MARK: &str = ".cannot_be_undone()";
 
-const FOR_GOOD: [(&str, &str, &str); 6] = [
+const FOR_GOOD: [(&str, &str, &str); 8] = [
     ("store/pages/remove_ask.rs", "main_word(t!(\"store-flatpak-wipe\")).cannot_be_undone()", "Remove a Flatpak and delete its saved data: the data is gone for good"),
     ("store/pages/remove_ask.rs", "main_word(t!(\"store-flatpak-data-only\")).cannot_be_undone()", "Delete a Flatpak's saved data only: the data is gone for good"),
     ("ring/view/menu.rs", "main_word(t!(\"store-flatpak-wipe\")).cannot_be_undone()", "Remove a Flatpak from the ring and delete its saved data: the data is gone for good"),
     ("ring/view/menu.rs", "main_word(t!(\"store-flatpak-data-only\")).cannot_be_undone()", "Delete a Flatpak's saved data only, from the ring: the data is gone for good"),
     ("screenshot/file_chooser/draw.rs", "main_action(lent::SHRED_ICON, t!(\"screenshot-chooser-delete\")).cannot_be_undone()", "Delete a file in the file chooser: it is gone for good"),
     ("installer/pages.rs", "install.cannot_be_undone()", "Install over a whole disk: everything on it is replaced"),
+    ("settings/panels/plugins.rs", "main_action(crate::common::icons::DELETE_ICON, f.label.clone()).cannot_be_undone()", "A plugin's own button its manifest marks as one that cannot be undone, such as Talk's clear history, on its second press"),
+    ("text/view.rs", "main_action(crate::common::icons::DELETE_ICON, t!(\"text-close-no-save\")).cannot_be_undone()", "Close a Text file without saving: the changes since it was last saved are lost"),
 ];
 
 const TELLS: [&str; 2] = ["cannot be undone", "erase and install"];
@@ -56,7 +55,6 @@ fn every_file_that_says_an_act_cannot_be_undone_marks_its_main_action() {
         }
     }
     assert!(wrong.is_empty(), "these files tell a person that something cannot be undone, and no main action in them is marked with {MARK}, so the button is the highlight and not red: {wrong:?}");
-
     let words = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("share/lang/en/installer.ftl")).unwrap_or_default();
     assert!(TELLS.iter().any(|t| words.to_lowercase().contains(t)), "the installer's file no longer tells a person that a whole disk is erased");
     assert!(all.iter().any(|(f, line)| f == "installer/pages.rs" && line.contains(MARK)), "the installer no longer marks its main action");

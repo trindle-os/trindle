@@ -10,7 +10,7 @@ store-refusal-part = Trindle ilirudisha sehemu tu ya nakala rudufu, kwa sababu {
 store-because-outside = nakala rudufu ina kiungo au kitu kingine kinachofika nje ya folda inakoenda
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = kuna kitu kwenye kompyuta hii tayari mahali ambapo sehemu ya nakala rudufu inapaswa kwenda
+store-because-in-the-way = kuna kitu kwenye kompyuta tayari mahali ambapo sehemu ya nakala rudufu inapaswa kwenda
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = hakuna mahali pa kufungua nakala rudufu
@@ -44,13 +44,13 @@ store-because-none = hakuna sababu iliyotolewa
 store-because-permission = Trindle hairuhusiwi kuandika huko
 
 # The reason when the disk is full.
-store-because-space = hakuna nafasi iliyobaki kwenye kompyuta hii
+store-because-space = hakuna nafasi iliyobaki kwenye kompyuta
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = sehemu hiyo ya kompyuta hii ni ya kusoma tu
+store-because-read-only = sehemu hiyo ya kompyuta ni ya kusoma tu
 
 # The reason when the person's disk quota is used up.
-store-because-quota = nafasi iliyoruhusiwa kwa akaunti hii imeisha
+store-because-quota = nafasi iliyoruhusiwa kwa akaunti imeisha
 
 # The reason when a file or program is missing.
 store-because-missing = faili au programu inayohitajika haipo
@@ -71,10 +71,10 @@ store-because-too-big = ni kubwa mno kusomwa
 store-because-checksum = mipangilio yake kwenye nakala rudufu imeharibika au kubadilishwa
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = Kila kitu kilirudishwa isipokuwa picha ya akaunti yako. { $why }
+store-refusal-picture-only = Kila kitu kilirudishwa isipokuwa picha ya akaunti. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle pia haikurudisha picha ya akaunti yako. { $why }
+store-refusal-picture-too = { $words } Picha ya akaunti pia haikurudishwa. { $why }
 
 # Said when the pkexec program could not be started.
 # SAFETY: needs a human review before it ships
@@ -96,29 +96,29 @@ store-backup-about = takriban { $size }
 store-backup-step-trindle = Inarudisha mipangilio ya Trindle na AppImage…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle ilirudisha mipangilio na data yako, lakini Flatpak haikusakinisha programu hizi: { $failed }.
+store-not-installed-failed = Mipangilio na data vilirudishwa, lakini Flatpak imeshindwa kusakinisha programu: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle ilirudisha mipangilio na data yako, lakini haikusakinisha programu hizi: { $refused }.
+store-not-installed-refused = Mipangilio na data vilirudishwa, lakini programu hazikusakinishwa: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [one] Trindle iliruka programu 1, kwa sababu jina lake halikuwa halali.
-       *[other] Trindle iliruka programu { $n }, kwa sababu majina yake hayakuwa halali.
+        [one] Trindle iliruka programu 1, kwa sababu jina lake haliwezi kutumika.
+       *[other] Trindle iliruka programu { $n }, kwa sababu majina yake hayawezi kutumika.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = chanzo cha { $name } hakijasimbwa kwa njia fiche, kwa hiyo Trindle haikukitumia
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = chanzo cha { $name } hakipo kwenye kompyuta hii na nakala rudufu haisemi kiko wapi
+store-flat-no-address = chanzo cha { $name } hakipo kwenye kompyuta, na nakala rudufu haisemi kiko wapi
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = mipangilio ya { $name } (kwa sababu nakala yake kwenye nakala rudufu haikupita ukaguzi)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (kwa sababu jina la chanzo chake si halali)
+store-flat-source-name = { $name } (kwa sababu jina la chanzo chake haliwezi kutumika)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (kwa sababu { $why })
@@ -128,6 +128,9 @@ store-flat-flatpak-refused = { $name } (Flatpak haikuweza kuisakinisha: { $why }
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = kila kitu (kwa sababu hakuna mahali pa kufungua nakala rudufu)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = kila programu ya Flatpak (kwa sababu Flatpak haijasakinishwa)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = ruhusa za kila programu
@@ -166,7 +169,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = Zilizoachwa: { $list }
-
+store-flat-summary-failed = Zilizoachwa: { $list }.
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle ilirudisha tu ruhusa zinazoondoa ufikiaji.

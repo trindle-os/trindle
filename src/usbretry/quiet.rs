@@ -1,6 +1,4 @@
-//! The step taken just before a restart (not a power-off): external USB hubs
-//! are let go of cleanly, so they are not left half-way through a transfer
-//! or in a power-saving state when the computer's USB controller is reset.
+//! The step taken just before a restart (not a power-off).
 
 use std::fs;
 use std::io;
@@ -56,7 +54,6 @@ pub fn plan(sys: &Path) -> Vec<Step> {
         }
         hubs.push((name.matches('.').count(), name, port_dir));
     }
-
     hubs.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
     hubs.truncate(MOST);
     let mut steps: Vec<Step> = hubs
@@ -129,7 +126,6 @@ mod tests {
     #[test]
     fn lets_go_of_external_hubs_deepest_first_then_the_computers_port() {
         let f = Fake::new();
-
         f.dev("3-1", "09");
         f.dev("3-1.4", "09");
         f.dev("3-1.4.2", "00");

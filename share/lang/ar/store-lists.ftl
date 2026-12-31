@@ -18,7 +18,7 @@ store-version-rc = مرشح للإصدار
 
 # SAFETY: needs a human review before it ships
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = جارٍ إزالة { $name }
+store-list-removing = جارٍ إلغاء تثبيت { $name }
 
 # SAFETY: needs a human review before it ships
 # Tip of the round button on an app's tile while it is being installed.
@@ -41,10 +41,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = إظهار
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = جرى الفحص مقابل قائمة HaGeZi's Threat Intelligence
+store-origin-credit = جرى الفحص مقابل قائمة HaGeZi's Threat Intelligence.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = نزّلتَ هذا من { $site }، بعد أن جئت من { $referrer }.
+store-origin-both = نُزّل من { $site }، بعد اتباع رابط من { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = نُزّل من { $site }.
@@ -53,15 +53,13 @@ store-origin-site = نُزّل من { $site }.
 store-origin-referrer = رابطه موجود في { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = لا يستطيع Trindle معرفة مصدر هذا.
+store-origin-unknown = لا يستطيع Trindle معرفة مصدر التنزيل.
 
-# SAFETY: needs a human review before it ships
 # Warning when the site is on the list; the first part says where the download came from.
-store-origin-listed = { $from } { $name } موجود في قائمة HaGeZi's Threat Intelligence للمواقع المعروفة بالتنزيلات الضارة والاحتيال. ثبّت هذا فقط إن كنت متأكدًا من مصدره.
+store-origin-listed = { $from } { $name } موجود في قائمة HaGeZi's Threat Intelligence للمواقع المعروفة بالتنزيلات الضارة والاحتيال. لا تثبّته إلا بعد التأكد من مصدره.
 
-# SAFETY: needs a human review before it ships
 # Said when the site is not on the list; the first part says where the download came from.
-store-origin-clear = { $from } الموقع غير موجود في قائمة HaGeZi's Threat Intelligence. القائمة غير كاملة، لذلك هذا لا يثبت أنه آمن.
+store-origin-clear = { $from } الموقع غير موجود في قائمة HaGeZi's Threat Intelligence. القائمة غير كاملة، لذا لا يثبت ذلك أن التنزيل آمن.
 
 # SAFETY: needs a human review before it ships
 # Said when the list could not be fetched; the first part says where the download came from.

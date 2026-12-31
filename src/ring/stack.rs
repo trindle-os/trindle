@@ -1,36 +1,26 @@
 //! Which notification circles are out, their sizes and what waits to come back.
-//! It reads no clock: the caller gives the time in milliseconds, so every rule is testable.
 
-use super::circles::{cleared, places, size_at, Corner, Face, Held, Sizes, Snooze};
+use super::circles::{cleared, places_sharing, size_at, snoozing, Corner, Face, Held, Shape, Sizes, Snooze, TEXT};
 
 struct Item {
     id: u32,
     pinned: bool,
     face: Face,
-
     hovering: bool,
-
-    scroll: usize,
-
-    rest: f32,
-
-    grown: f32,
-
-    from: f32,
-    to: f32,
+    rest: Shape,
+    grown: Shape,
+    from: Shape,
+    to: Shape,
     since: u64,
-
     stay: u64,
-
     expires: Option<u64>,
-
     put: Option<(f32, f32)>,
-
     held: Option<Option<(f32, f32)>>,
+    going: Option<u64>,
+    face_was: (Face, u64),
 }
 
 impl Item {
-
     fn expiry(&self, now: u64) -> Option<u64> {
         if self.pinned || self.hovering || self.face == Face::Snooze || self.stay == 0 { None } else { Some(now + self.stay) }
     }
@@ -38,23 +28,19 @@ impl Item {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Due {
-
     pub closed: Vec<u32>,
-
     pub back: Vec<u32>,
 }
 
-fn keep_inside(p: (f32, f32), d: f32, (w, h): (f32, f32)) -> (f32, f32) {
-    (p.0.clamp(0.0, (w - d).max(0.0)).round(), p.1.clamp(0.0, (h - d).max(0.0)).round())
+fn keep_inside(p: (f32, f32), d: Shape, (w, h): (f32, f32)) -> (f32, f32) {
+    (p.0.clamp(0.0, (w - d.w).max(0.0)).round(), p.1.clamp(0.0, (h - d.h).max(0.0)).round())
 }
 
 pub struct Stack {
     k: Sizes,
-
     slide: u64,
     items: Vec<Item>,
-
-    asleep: Vec<(u32, u64, f32)>,
+    asleep: Vec<(u32, u64, Shape)>,
 }
 
 impl Stack {
@@ -66,14 +52,17 @@ impl Stack {
         self.k = k;
         self.slide = slide;
         for i in 0..self.items.len() {
+            if self.items[i].going.is_some() {
+                continue;
+            }
             self.items[i].rest = self.floor(self.items[i].rest);
-            self.items[i].grown = self.items[i].grown.max(self.items[i].rest);
+            self.items[i].grown = self.items[i].grown.at_least(self.items[i].rest);
             self.retarget(i, now);
         }
     }
 
     pub fn has(&self, id: u32) -> bool {
-        self.items.iter().any(|i| i.id == id)
+        self.at(id).is_some()
     }
 
     #[cfg(test)]
@@ -82,54 +71,98 @@ impl Stack {
     }
 
     pub fn many(&self) -> bool {
-        self.items.len() >= 2
+        self.items.iter().filter(|i| i.going.is_none()).count() >= 2
     }
 
     fn at(&self, id: u32) -> Option<usize> {
-        self.items.iter().position(|i| i.id == id)
+        self.items.iter().position(|i| i.id == id && i.going.is_none())
+    }
+
+    fn item(id: u32, rest: Shape, stay: u64, now: u64) -> Item {
+        Item {
+            id, pinned: false, face: Face::Note, hovering: false, rest, grown: rest, from: rest, to: rest, since: now,
+            stay, expires: (stay > 0).then_some(now + stay), put: None, held: None, going: None, face_was: (Face::Note, 0),
+        }
     }
 
     #[cfg(test)]
     pub fn add(&mut self, id: u32, seconds: i32, now: u64) {
-        self.add_sized(id, seconds, self.k.across, now);
+        self.add_sized(id, seconds, Shape::square(self.k.across, TEXT), now);
     }
 
-    pub fn add_sized(&mut self, id: u32, seconds: i32, rest: f32, now: u64) {
+    pub fn add_sized(&mut self, id: u32, seconds: i32, rest: Shape, now: u64) {
         self.asleep.retain(|(s, _, _)| *s != id);
         let stay = seconds.max(0) as u64 * 1000;
         if let Some(i) = self.at(id) {
             let item = &mut self.items[i];
             item.stay = stay;
-            item.scroll = 0;
             item.expires = item.expiry(now);
             self.set_rest(id, rest, now);
             return;
         }
         let rest = self.floor(rest);
-        self.items.push(Item {
-            id, pinned: false, face: Face::Note, hovering: false, scroll: 0, rest, grown: rest, from: rest,
-            to: rest, since: now, stay, expires: (stay > 0).then_some(now + stay), put: None, held: None,
-        });
+        self.items.retain(|i| i.id != id);
+        self.items.push(Self::item(id, rest, stay, now));
     }
 
-    fn floor(&self, rest: f32) -> f32 {
-        rest.max(self.k.least.min(self.k.across))
+    fn floor(&self, rest: Shape) -> Shape {
+        let least = self.k.least.min(self.k.across);
+        Shape { w: rest.w.max(least), h: rest.h.max(least), words: rest.words }
     }
 
-    pub fn set_rest(&mut self, id: u32, rest: f32, now: u64) {
+    pub fn set_rest(&mut self, id: u32, rest: Shape, now: u64) {
         let Some(i) = self.at(id) else { return };
         self.items[i].rest = self.floor(rest);
-        self.items[i].grown = self.items[i].grown.max(self.items[i].rest);
+        self.items[i].grown = self.items[i].grown.at_least(self.items[i].rest);
         self.retarget(i, now);
     }
 
-    pub fn rest(&self, id: u32) -> f32 {
-        self.at(id).map_or(self.k.across, |i| self.items[i].rest)
+    pub fn rest(&self, id: u32) -> Shape {
+        self.at(id).map_or(Shape::square(self.k.across, TEXT), |i| self.items[i].rest)
     }
 
+    #[cfg(test)]
     pub fn close(&mut self, id: u32) {
         self.items.retain(|i| i.id != id);
         self.asleep.retain(|(s, _, _)| *s != id);
+    }
+
+    pub fn leave(&mut self, id: u32, now: u64) {
+        self.asleep.retain(|(s, _, _)| *s != id);
+        let Some(i) = self.at(id) else { return };
+        if self.slide == 0 {
+            self.items.remove(i);
+            return;
+        }
+        let d = self.across_of(i, now);
+        let item = &mut self.items[i];
+        (item.from, item.to, item.since, item.going, item.expires, item.held, item.hovering) = (d, d, now, Some(now), None, None, false);
+    }
+
+    pub fn going(&self, id: u32, now: u64) -> Option<f32> {
+        let item = self.items.iter().find(|i| i.id == id && i.going.is_some())?;
+        Some(self.share(item.going.unwrap_or(now), now))
+    }
+
+    pub fn face_change(&self, id: u32, now: u64) -> Option<(Face, f32)> {
+        let item = &self.items[self.at(id)?];
+        let k = self.share(item.face_was.1, now);
+        (item.face_was.0 != item.face && k < 1.0).then_some((item.face_was.0, k))
+    }
+
+    fn share(&self, since: u64, now: u64) -> f32 {
+        if self.slide == 0 {
+            return 1.0;
+        }
+        crate::toolkit::motion::ease().at(now.saturating_sub(since) as f32 / self.slide as f32)
+    }
+
+    fn set_face(&mut self, i: usize, face: Face, now: u64) {
+        let item = &mut self.items[i];
+        if item.face != face {
+            item.face_was = (item.face, now);
+            item.face = face;
+        }
     }
 
     pub fn pinned(&self, id: u32) -> bool {
@@ -142,10 +175,6 @@ impl Stack {
 
     pub fn hovering(&self, id: u32) -> bool {
         self.at(id).is_some_and(|i| self.items[i].hovering)
-    }
-
-    pub fn scroll(&self, id: u32) -> usize {
-        self.at(id).map_or(0, |i| self.items[i].scroll)
     }
 
     pub fn toggle_pin(&mut self, id: u32, now: u64) -> bool {
@@ -170,31 +199,28 @@ impl Stack {
         }
     }
 
-    pub fn point(&mut self, id: u32, on: bool, grown: f32, now: u64) {
+    pub fn point(&mut self, id: u32, on: bool, grown: Shape, now: u64) {
         let Some(i) = self.at(id) else { return };
         let item = &mut self.items[i];
-        item.grown = grown.max(item.rest);
+        item.grown = Shape { w: grown.w.max(item.rest.w), ..grown };
         if item.hovering != on {
             item.hovering = on;
             item.expires = item.expiry(now);
-            if !on {
-                item.scroll = 0;
-            }
         }
         self.retarget(i, now);
     }
 
     pub fn open_snooze(&mut self, id: u32, now: u64) {
         let Some(i) = self.at(id) else { return };
-        self.items[i].face = Face::Snooze;
+        self.set_face(i, Face::Snooze, now);
         self.items[i].expires = None;
         self.retarget(i, now);
     }
 
     pub fn back(&mut self, id: u32, now: u64) {
         let Some(i) = self.at(id) else { return };
+        self.set_face(i, Face::Note, now);
         let item = &mut self.items[i];
-        item.face = Face::Note;
         item.expires = item.expiry(now);
         self.retarget(i, now);
     }
@@ -202,29 +228,30 @@ impl Stack {
     pub fn snooze(&mut self, id: u32, after: Snooze, clock: (i32, i32, i32), now: u64) {
         let Some(i) = self.at(id) else { return };
         let rest = self.items[i].rest;
-        self.close(id);
+        self.leave(id, now);
         let wake = now + after.seconds(clock.0, clock.1, clock.2).max(1) as u64 * 1000;
         self.asleep.push((id, wake, rest));
     }
 
-    pub fn scroll_by(&mut self, id: u32, lines: i32, most: usize) {
-        let Some(i) = self.at(id) else { return };
-        let to = (self.items[i].scroll as i64 + lines as i64).clamp(0, most as i64);
-        self.items[i].scroll = to as usize;
-    }
-
-    pub fn clear_all(&mut self) -> Vec<u32> {
-        let held: Vec<Held> = self.items.iter().map(|i| Held { id: i.id, pinned: i.pinned, moved: i.put.is_some() }).collect();
+    pub fn clear_all(&mut self, now: u64) -> Vec<u32> {
+        let held: Vec<Held> = self.items.iter().filter(|i| i.going.is_none())
+            .map(|i| Held { id: i.id, pinned: i.pinned, moved: i.put.is_some() }).collect();
         let gone = cleared(&held);
-        self.items.retain(|i| !gone.contains(&i.id));
+        for id in &gone {
+            self.leave(*id, now);
+        }
         gone
     }
 
     fn retarget(&mut self, i: usize, now: u64) {
         let across = self.across_of(i, now);
         let item = &self.items[i];
-        let to = if item.hovering && item.face == Face::Note { item.grown } else { item.rest };
-        if (to - item.to).abs() < 0.01 {
+        let to = match item.face {
+            Face::Snooze => snoozing(item.rest),
+            _ if item.hovering => item.grown,
+            _ => item.rest,
+        };
+        if to == item.to {
             return;
         }
         let item = &mut self.items[i];
@@ -233,7 +260,7 @@ impl Stack {
         item.since = now;
     }
 
-    fn across_of(&self, i: usize, now: u64) -> f32 {
+    fn across_of(&self, i: usize, now: u64) -> Shape {
         let item = &self.items[i];
         if self.slide == 0 {
             return item.to;
@@ -241,19 +268,25 @@ impl Stack {
         size_at(item.from, item.to, now.saturating_sub(item.since) as f32 / self.slide as f32)
     }
 
-    pub fn across(&self, id: u32, now: u64) -> f32 {
-        self.at(id).map_or(self.k.across, |i| self.across_of(i, now))
+    fn room_kept(&self, i: usize, now: u64) -> f32 {
+        self.items[i].going.map_or(1.0, |since| 1.0 - self.share(since, now))
+    }
+
+    #[cfg(test)]
+    pub fn across(&self, id: u32, now: u64) -> Shape {
+        self.at(id).map_or(Shape::square(self.k.across, TEXT), |i| self.across_of(i, now))
     }
 
     pub fn moving(&self, now: u64) -> bool {
-        self.items.iter().any(|i| i.from != i.to && now < i.since + self.slide)
+        let busy = |i: &Item| i.from != i.to || i.going.is_some() || i.face_was.0 != i.face;
+        self.items.iter().any(|i| busy(i) && now < i.since.max(i.face_was.1) + self.slide)
     }
 
-    pub fn places(&self, corner: Corner, screen: (f32, f32), now: u64) -> Vec<(u32, f32, f32, f32)> {
-        let sizes: Vec<f32> = (0..self.items.len()).map(|i| self.across_of(i, now).round()).collect();
-
-        let column: Vec<f32> = self.items.iter().zip(&sizes).filter(|(i, _)| i.put.is_none()).map(|(_, d)| *d).collect();
-        let mut column = places(corner, screen, &column, self.k).into_iter();
+    pub fn places(&self, corner: Corner, screen: (f32, f32), now: u64) -> Vec<(u32, f32, f32, Shape)> {
+        let sizes: Vec<Shape> = (0..self.items.len()).map(|i| self.across_of(i, now).whole()).collect();
+        let column: Vec<(Shape, f32)> = (0..self.items.len()).filter(|i| self.items[*i].put.is_none())
+            .map(|i| (sizes[i], self.room_kept(i, now))).collect();
+        let mut column = places_sharing(corner, screen, &column, self.k).into_iter();
         let mut out = Vec::new();
         for (item, d) in self.items.iter().zip(&sizes) {
             match item.put {
@@ -272,14 +305,14 @@ impl Stack {
     }
 
     pub fn pinned_places(&self) -> Vec<(u32, Option<(f32, f32)>)> {
-        self.items.iter().filter(|i| i.pinned).map(|i| (i.id, i.put)).collect()
+        self.items.iter().filter(|i| i.pinned && i.going.is_none()).map(|i| (i.id, i.put)).collect()
     }
 
     pub fn sleepers(&self) -> Vec<(u32, u64)> {
         self.asleep.iter().map(|(id, wake, _)| (*id, *wake)).collect()
     }
 
-    pub fn restore(&mut self, id: u32, rest: f32, put: Option<(f32, f32)>, wake: Option<u64>, now: u64) {
+    pub fn restore(&mut self, id: u32, rest: Shape, put: Option<(f32, f32)>, wake: Option<u64>, now: u64) {
         match wake {
             Some(w) => {
                 self.asleep.retain(|(s, _, _)| *s != id);
@@ -295,7 +328,6 @@ impl Stack {
         }
     }
 
-    #[cfg(test)]
     pub fn moved(&self, id: u32) -> bool {
         self.at(id).is_some_and(|i| self.items[i].put.is_some())
     }
@@ -309,14 +341,14 @@ impl Stack {
         let Some((_, x, y, d)) = self.places(corner, screen, now).into_iter().find(|p| p.0 == id) else { return false };
         let before = self.items[i].put;
         self.items[i].held = Some(before);
-        self.items[i].put = Some(keep_inside((x + local.0 - d / 2.0, y + local.1 - d / 2.0), d, screen));
+        self.items[i].put = Some(keep_inside((x + local.0 - d.w / 2.0, y + local.1 - d.h / 2.0), d, screen));
         true
     }
 
     pub fn drag(&mut self, id: u32, window: (f32, f32), local: (f32, f32), screen: (f32, f32), now: u64) {
         let Some(i) = self.at(id).filter(|i| self.items[*i].held.is_some()) else { return };
-        let d = self.across_of(i, now).round();
-        self.items[i].put = Some(keep_inside((window.0 + local.0 - d / 2.0, window.1 + local.1 - d / 2.0), d, screen));
+        let d = self.across_of(i, now).whole();
+        self.items[i].put = Some(keep_inside((window.0 + local.0 - d.w / 2.0, window.1 + local.1 - d.h / 2.0), d, screen));
     }
 
     pub fn drop_held(&mut self, id: u32) {
@@ -341,23 +373,24 @@ impl Stack {
     }
 
     pub fn next_wake(&self) -> Option<u64> {
-        self.items.iter().filter_map(|i| i.expires).chain(self.asleep.iter().map(|(_, t, _)| *t)).min()
+        let gone = self.items.iter().filter_map(|i| i.going.map(|since| since + self.slide));
+        self.items.iter().filter_map(|i| i.expires).chain(gone).chain(self.asleep.iter().map(|(_, t, _)| *t)).min()
     }
 
     pub fn tick(&mut self, now: u64) -> Due {
         let mut due = Due::default();
+        let slide = self.slide;
+        self.items.retain(|i| i.going.is_none_or(|since| now < since + slide));
         let out: Vec<u32> = self.items.iter().filter(|i| i.expires.is_some_and(|t| t <= now)).map(|i| i.id).collect();
         for id in out {
-            self.close(id);
+            self.leave(id, now);
             due.closed.push(id);
         }
         let mut still = Vec::new();
         for (id, wake, rest) in std::mem::take(&mut self.asleep) {
             if wake <= now {
-                self.items.push(Item {
-                    id, pinned: false, face: Face::Note, hovering: false, scroll: 0, rest, grown: rest, from: rest,
-                    to: rest, since: now, stay: 0, expires: None, put: None, held: None,
-                });
+                self.items.retain(|i| i.id != id);
+                self.items.push(Self::item(id, rest, 0, now));
                 due.back.push(id);
             } else {
                 still.push((id, wake, rest));
@@ -379,6 +412,10 @@ mod tests {
     }
 
     const SLIDE: u64 = 200;
+
+    fn c(d: f32) -> Shape {
+        Shape::square(d, TEXT)
+    }
     const SCREEN: (f32, f32) = (1280.0, 1000.0);
 
     fn ids(s: &Stack) -> Vec<u32> {
@@ -390,7 +427,7 @@ mod tests {
     }
 
     #[test]
-    fn a_circle_goes_when_its_time_is_up_and_not_before() {
+    fn a_notification_goes_when_its_time_is_up_and_not_before() {
         let mut s = stack();
         s.add(1, 5, 1_000);
         assert_eq!(s.next_wake(), Some(6_000));
@@ -398,19 +435,19 @@ mod tests {
         assert!(s.has(1));
         assert_eq!(s.tick(6_000).closed, vec![1]);
         assert!(!s.has(1));
-
+        s.tick(6_000 + SLIDE);
         s.add(2, 0, 0);
         assert_eq!(s.next_wake(), None);
         assert_eq!(s.tick(10_000_000), Due::default());
     }
 
     #[test]
-    fn pointing_holds_a_circle_and_leaving_starts_its_whole_time_again() {
+    fn pointing_holds_a_notification_and_leaving_starts_its_whole_time_again() {
         let mut s = stack();
         s.add(1, 5, 0);
-        s.point(1, true, 160.0, 4_000);
+        s.point(1, true, c(160.0), 4_000);
         assert_eq!(s.tick(60_000), Due::default());
-        s.point(1, false, 160.0, 60_000);
+        s.point(1, false, c(160.0), 60_000);
         assert_eq!(s.next_wake(), Some(65_000));
         assert_eq!(s.tick(64_999).closed, Vec::<u32>::new());
         assert_eq!(s.tick(65_000).closed, vec![1]);
@@ -429,23 +466,21 @@ mod tests {
     }
 
     #[test]
-    fn a_pinned_circle_waits_to_be_closed_and_ignores_clear_all() {
+    fn a_pinned_notification_waits_to_be_closed_and_ignores_clear_all() {
         let mut s = stack();
         for id in 1..=3 {
             s.add(id, 5, 0);
         }
         assert!(s.toggle_pin(2, 0));
         assert!(s.pinned(2));
-        assert_eq!(s.clear_all(), vec![1, 3]);
+        assert_eq!(s.clear_all(0), vec![1, 3]);
+        s.tick(SLIDE);
         assert_eq!(ids(&s), vec![2]);
-
         assert_eq!(s.tick(1_000_000), Due::default());
         assert!(s.has(2));
-
         assert!(!s.toggle_pin(2, 2_000_000));
         assert_eq!(s.tick(2_004_999).closed, Vec::<u32>::new());
         assert_eq!(s.tick(2_005_000).closed, vec![2]);
-
         s.add(7, 0, 0);
         s.toggle_pin(7, 0);
         s.close(7);
@@ -471,9 +506,10 @@ mod tests {
             s.add(2, 5, 0);
             s.open_snooze(1, 100);
             assert_eq!(s.face(1), Face::Snooze);
-
             assert_eq!(s.tick(1_000_000_000).closed, vec![2]);
+            s.tick(1_000_000_000 + SLIDE);
             s.snooze(1, choice, (12, 0, 0), 1_000);
+            s.tick(1_000 + SLIDE);
             assert!(!s.has(1), "out of sight");
             assert!(!s.is_empty(), "but not forgotten");
             assert_eq!(s.next_wake(), Some(1_000 + ms));
@@ -481,7 +517,6 @@ mod tests {
             let due = s.tick(1_000 + ms);
             assert_eq!(due.back, vec![1]);
             assert!(s.has(1));
-
             assert_eq!(s.next_wake(), None);
             assert_eq!(s.tick(u64::MAX / 2), Due::default());
         }
@@ -502,20 +537,22 @@ mod tests {
         let mut s = stack();
         s.add(1, 0, 0);
         s.snooze(1, Snooze::Morning, (22, 0, 0), 0);
+        s.tick(SLIDE);
         assert_eq!(s.next_wake(), Some(10 * 3_600_000));
         let mut s = stack();
         s.add(1, 0, 0);
         s.snooze(1, Snooze::Morning, (6, 30, 0), 0);
+        s.tick(SLIDE);
         assert_eq!(s.next_wake(), Some(90 * 60_000));
     }
 
     #[test]
-    fn closing_takes_a_snoozed_circle_for_good_and_clear_all_leaves_it_alone() {
+    fn closing_takes_a_snoozed_notification_for_good_and_clear_all_leaves_it_alone() {
         let mut s = stack();
         s.add(1, 0, 0);
         s.add(2, 0, 0);
         s.snooze(1, Snooze::Hour1, (12, 0, 0), 0);
-        assert_eq!(s.clear_all(), vec![2]);
+        assert_eq!(s.clear_all(0), vec![2]);
         assert_eq!(s.tick(3_600_000).back, vec![1]);
         let mut s = stack();
         s.add(3, 0, 0);
@@ -537,37 +574,90 @@ mod tests {
     }
 
     #[test]
-    fn growth_holds_to_the_style_sheets_share_of_the_screen_and_a_short_message_does_not_grow() {
-        let (fonts, k, tall) = (Fonts::new(), Sizes::sheet(), 800.0f32);
-        let cap = (crate::toolkit::theme::sheet().circle_pointed_most * tall).round();
-        let rest = |t: &str, b: &str| circles::rest(&fonts, k, tall, t, b);
-        let short = circles::grown(&fonts, k, rest("Copied", "3 files."), circles::REST_BUTTONS, "Copied", "3 files.", tall);
-        assert_eq!(short, circles::POINTED_LEAST, "a message that fits grows only to the least a pointed circle is");
-        let endless = (1..=80).map(|i| format!("Line {i} of a very long message.")).collect::<Vec<_>>().join(" ");
-        let long = circles::grown(&fonts, k, rest("Mail from John Smith", &endless), circles::REST_BUTTONS, "Mail from John Smith", &endless, tall);
-        assert_eq!(long, cap, "a long one stops at the cap");
-
-        let lunch = "Lunch on Thursday? I have booked the table for one o'clock, and Jane Brown is bringing the folder with the figures.";
-        let mid = circles::grown(&fonts, k, rest("Mail from John Smith", lunch), circles::REST_BUTTONS, "Mail from John Smith", lunch, tall);
-        assert!(mid > k.across && mid <= cap, "{mid}");
-
+    fn pointing_grows_it_to_what_it_is_told_and_never_under_its_rest() {
+        let (fonts, k) = (Fonts::new(), Sizes::sheet());
+        let small = circles::rest(&fonts, k, SCREEN, 4, "Copied", "3 files.");
+        if crate::toolkit::theme::sheet().text.0 == TEXT {
+            assert_eq!(circles::grown(&fonts, k, small, 4, "Copied", "3 files.", SCREEN), small, "the same words: no growth on pointing");
+        }
         let mut s = Stack::new(k, SLIDE);
         s.add(1, 0, 0);
-        s.point(1, true, long, 0);
-        assert_eq!(s.across(1, SLIDE), cap);
-        s.point(1, true, 10.0, 0);
-        assert_eq!(s.across(1, 10 * SLIDE), k.across);
+        let card = Shape { w: 600.0, h: 300.0, words: TEXT };
+        s.point(1, true, card, 0);
+        assert_eq!(s.across(1, SLIDE), card);
+        s.point(1, true, c(10.0), 0);
+        assert_eq!(s.across(1, 10 * SLIDE).w, k.across, "never narrower than its rest");
+        assert_eq!(s.across(1, 10 * SLIDE).h, 10.0, "and only as tall as it is told, so no empty band under the words");
     }
 
     #[test]
-    fn a_circle_grows_smoothly_and_the_ones_beyond_it_slide_without_touching() {
+    fn a_notification_that_goes_fades_while_the_ones_beyond_slide_in() {
+        for corner in [Corner::BottomRight, Corner::TopLeft] {
+            let mut s = stack();
+            for id in 1..=3 {
+                s.add(id, 0, 0);
+            }
+            let calm = s.places(corner, SCREEN, 0);
+            s.leave(2, 1_000);
+            assert!(!s.has(2) && s.many(), "it is no longer out for anything that asks, the other two are");
+            assert_eq!(s.going(2, 1_000), Some(0.0), "it is still drawn as it starts to go");
+            assert_eq!(s.places(corner, SCREEN, 1_000), calm, "nothing has moved at the moment it goes");
+            let half = s.places(corner, SCREEN, 1_000 + SLIDE / 2);
+            let fade = s.going(2, 1_000 + SLIDE / 2).unwrap();
+            assert!(fade > 0.0 && fade < 1.0, "{fade}");
+            let between = |a: f32, b: f32, x: f32| a.min(b) < x && x < a.max(b);
+            assert!(between(calm[2].2, calm[1].2, half[2].2), "{corner:?}: the one beyond slides in, not jumps: {half:?}");
+            assert_eq!((half[1].1, half[1].2), (calm[1].1, calm[1].2), "the one going fades where it stands");
+            assert!(s.moving(1_000 + SLIDE / 2));
+            let end = s.places(corner, SCREEN, 1_000 + SLIDE);
+            assert_eq!(end[2].2, calm[1].2, "{corner:?}: the one beyond ends where the one gone was");
+            assert_eq!(s.next_wake(), Some(1_000 + SLIDE));
+            s.tick(1_000 + SLIDE);
+            assert_eq!(ids(&s), vec![1, 3], "and once over it is gone");
+        }
+    }
+
+    #[test]
+    fn with_no_slide_a_notification_goes_at_once() {
+        let mut s = Stack::new(kit(), 0);
+        s.add(1, 0, 0);
+        s.leave(1, 0);
+        assert!(ids(&s).is_empty());
+    }
+
+    #[test]
+    fn the_snooze_choices_cross_over_with_the_notification() {
+        let mut s = stack();
+        s.add(1, 0, 0);
+        assert_eq!(s.face_change(1, 0), None);
+        s.open_snooze(1, 1_000);
+        assert_eq!(s.face_change(1, 1_000), Some((Face::Note, 0.0)), "the notification's face is there as the choices start to come");
+        let (was, k) = s.face_change(1, 1_000 + SLIDE / 2).unwrap();
+        assert!(was == Face::Note && k > 0.0 && k < 1.0, "{k}");
+        assert_eq!(s.face_change(1, 1_000 + SLIDE), None, "and once over only the choices are drawn");
+        s.back(1, 2_000);
+        assert_eq!(s.face_change(1, 2_000), Some((Face::Snooze, 0.0)), "back is the same the other way");
+    }
+
+    #[test]
+    fn choosing_a_snooze_fades_the_notification_out_and_keeps_it_asleep() {
+        let mut s = stack();
+        s.add(1, 0, 0);
+        s.open_snooze(1, 0);
+        s.snooze(1, Snooze::Hour1, (12, 0, 0), 1_000);
+        assert!(!s.has(1) && s.going(1, 1_000).is_some(), "it fades as it goes to sleep");
+        assert_eq!(s.sleepers().len(), 1);
+    }
+
+    #[test]
+    fn a_notification_grows_smoothly_and_the_ones_beyond_it_slide_without_touching() {
         for corner in [Corner::BottomRight, Corner::BottomLeft, Corner::TopLeft, Corner::TopRight] {
             let mut s = stack();
             for id in 1..=4 {
                 s.add(id, 0, 0);
             }
             let calm = s.places(corner, SCREEN, 0);
-            s.point(2, true, 280.0, 1_000);
+            s.point(2, true, c(280.0), 1_000);
             let end = s.places(corner, SCREEN, 1_000 + SLIDE);
             let mut last = s.places(corner, SCREEN, 1_000);
             assert_eq!(last, calm, "nothing has moved at the moment it is pointed at");
@@ -578,13 +668,12 @@ mod tests {
                 for (i, (_, _, y, d)) in all.iter().enumerate() {
                     if i > 0 {
                         let (_, _, py, pd) = all[i - 1];
-                        let apart = if corner.bottom() { py - (y + d) } else { y - (py + pd) };
+                        let apart = if corner.bottom() { py - (y + d.h) } else { y - (py + pd.h) };
                         assert!(apart >= kit().gap - 1.01, "{corner:?} step {step}: {apart} between {i} and the one before");
                     }
                 }
-
-                assert!(all[1].3 >= last[1].3);
-                grew = all[1].3;
+                assert!(all[1].3.h >= last[1].3.h);
+                grew = all[1].3.h;
                 let moved_from = calm[2].2;
                 let now_at = all[2].2;
                 assert!(if corner.bottom() { now_at <= moved_from } else { now_at >= moved_from });
@@ -592,12 +681,10 @@ mod tests {
             }
             assert_eq!(grew, 280.0);
             assert_eq!(last, end);
-
             assert_eq!((end[0].1, end[0].2), (calm[0].1, calm[0].2));
             let slid = (end[2].2 - calm[2].2).abs();
             assert!((slid - 120.0).abs() < 1.01, "{corner:?}: slid {slid}");
-
-            s.point(2, false, 280.0, 5_000);
+            s.point(2, false, c(280.0), 5_000);
             assert!(!s.moving(5_000 + SLIDE));
             assert_eq!(s.places(corner, SCREEN, 5_000 + SLIDE), calm);
         }
@@ -607,12 +694,12 @@ mod tests {
     fn a_size_change_part_way_carries_on_from_where_it_had_got_to() {
         let mut s = stack();
         s.add(1, 0, 0);
-        s.point(1, true, 260.0, 0);
-        let half = s.across(1, SLIDE / 2);
+        s.point(1, true, c(260.0), 0);
+        let half = s.across(1, SLIDE / 2).h;
         assert!(half > 160.0 && half < 260.0);
-        s.point(1, false, 260.0, SLIDE / 2);
-        assert_eq!(s.across(1, SLIDE / 2), half);
-        assert!(s.across(1, SLIDE / 2 + 20) < half);
+        s.point(1, false, c(260.0), SLIDE / 2);
+        assert_eq!(s.across(1, SLIDE / 2).h, half);
+        assert!(s.across(1, SLIDE / 2 + 20).h < half);
     }
 
     #[test]
@@ -624,22 +711,6 @@ mod tests {
         let all = s.places(Corner::BottomRight, (1280.0, 720.0), 0);
         assert!(all.len() < 30 && !all.is_empty());
         assert_eq!(all[0].0, 1, "the first to come is in the corner");
-    }
-
-    #[test]
-    fn scrolling_stays_within_the_message() {
-        let mut s = stack();
-        s.add(1, 0, 0);
-        s.scroll_by(1, 3, 5);
-        assert_eq!(s.scroll(1), 3);
-        s.scroll_by(1, 10, 5);
-        assert_eq!(s.scroll(1), 5);
-        s.scroll_by(1, -20, 5);
-        assert_eq!(s.scroll(1), 0);
-        s.scroll_by(1, 2, 5);
-        s.point(1, true, 200.0, 0);
-        s.point(1, false, 200.0, 10);
-        assert_eq!(s.scroll(1), 0, "it starts at the top again");
     }
 
     #[test]
@@ -670,18 +741,15 @@ mod tests {
     }
 
     #[test]
-    fn a_pinned_circle_picked_up_jumps_to_the_pointer_follows_it_and_stays_where_dropped_moved() {
+    fn a_pinned_notification_picked_up_jumps_to_the_pointer_follows_it_and_stays_where_dropped_moved() {
         let mut s = pinned_pair();
         let home = at_of(&s, 1);
-
         assert!(s.pick_up(1, (10.0, 10.0), BR, SCREEN, 0));
         assert!(s.holding(1) && s.moved(1));
         let now = at_of(&s, 1);
         assert_eq!(now, (home.0 + 10.0 - 80.0, home.1 + 10.0 - 80.0));
-
         s.drag(1, at_of(&s, 1), (80.0, 80.0), SCREEN, 0);
         assert_eq!(at_of(&s, 1), now);
-
         s.drag(1, at_of(&s, 1), (110.0, 100.0), SCREEN, 0);
         assert_eq!(at_of(&s, 1), (now.0 + 30.0, now.1 + 20.0));
         let dropped = at_of(&s, 1);
@@ -689,16 +757,14 @@ mod tests {
         assert!(!s.holding(1) && s.moved(1));
         assert_eq!(at_of(&s, 1), dropped, "it stays where it was dropped");
         assert_eq!(s.tick(10_000_000), Due::default(), "and it is not timed out");
-
         assert_eq!(at_of(&s, 2), (SCREEN.0 - 24.0 - 160.0, SCREEN.1 - 24.0 - (SCREEN.1 * crate::ring::circles::EDGE_SHARE).round() - 160.0));
-
-        assert!(s.clear_all().is_empty());
+        assert!(s.clear_all(0).is_empty());
         s.close(1);
         assert_eq!(ids(&s), vec![2]);
     }
 
     #[test]
-    fn escape_while_held_puts_a_circle_back_where_it_was_moved() {
+    fn escape_while_held_puts_a_notification_back_where_it_was_moved() {
         let mut s = pinned_pair();
         let home = at_of(&s, 1);
         s.pick_up(1, (80.0, 80.0), BR, SCREEN, 0);
@@ -706,7 +772,6 @@ mod tests {
         s.put_back(1);
         assert!(!s.holding(1) && !s.moved(1));
         assert_eq!(at_of(&s, 1), home);
-
         s.pick_up(1, (80.0, 80.0), BR, SCREEN, 0);
         s.drag(1, at_of(&s, 1), (60.0, 80.0), SCREEN, 0);
         s.drop_held(1);
@@ -718,7 +783,7 @@ mod tests {
     }
 
     #[test]
-    fn a_circle_that_is_not_pinned_never_moves() {
+    fn a_notification_that_is_not_pinned_never_moves() {
         let mut s = stack();
         s.add(1, 5, 0);
         let home = at_of(&s, 1);
@@ -727,7 +792,6 @@ mod tests {
         s.drag(1, at_of(&s, 1), (150.0, 150.0), SCREEN, 0);
         assert!(!s.holding(1) && !s.moved(1));
         assert_eq!(at_of(&s, 1), home);
-
         s.toggle_pin(1, 0);
         s.pick_up(1, (80.0, 80.0), BR, SCREEN, 0);
         s.toggle_pin(1, 0);
@@ -736,7 +800,7 @@ mod tests {
     }
 
     #[test]
-    fn a_moved_circle_is_kept_fully_inside_the_screen() {
+    fn a_moved_notification_is_kept_fully_inside_the_screen() {
         let mut s = pinned_pair();
         s.pick_up(1, (80.0, 80.0), BR, SCREEN, 0);
         for local in [(-5000.0, -5000.0), (5000.0, 5000.0), (-5000.0, 5000.0), (5000.0, -5000.0)] {
@@ -744,7 +808,6 @@ mod tests {
             let (x, y) = at_of(&s, 1);
             assert!(x >= 0.0 && y >= 0.0 && x + 160.0 <= SCREEN.0 && y + 160.0 <= SCREEN.1, "{x} {y}");
         }
-
         let small = (300.0, 200.0);
         let (x, y) = s.places(BR, small, 0).into_iter().find(|p| p.0 == 1).map(|p| (p.1, p.2)).unwrap();
         assert!(x >= 0.0 && x + 160.0 <= small.0 && y >= 0.0 && y + 160.0 <= small.1, "{x} {y}");
@@ -753,7 +816,7 @@ mod tests {
     }
 
     #[test]
-    fn a_pinned_circle_moves_by_the_keyboard_a_step_at_a_time() {
+    fn a_pinned_notification_moves_by_the_keyboard_a_step_at_a_time() {
         let mut s = pinned_pair();
         let home = at_of(&s, 1);
         assert!(s.nudge(1, (-24.0, 0.0), BR, SCREEN, 0));
@@ -764,12 +827,11 @@ mod tests {
     }
 
     #[test]
-    fn a_lagging_compositor_does_not_make_a_held_circle_run_away_from_the_pointer() {
+    fn a_lagging_compositor_does_not_make_a_held_notification_run_away_from_the_pointer() {
         for lag in 0..4usize {
             let mut s = pinned_pair();
             s.pick_up(1, (80.0, 80.0), BR, SCREEN, 0);
             let start = at_of(&s, 1);
-
             let mut pointer = (start.0 + 80.0, start.1 + 80.0);
             let mut asked = vec![start; lag + 1];
             for step in 0..40 {
@@ -784,32 +846,31 @@ mod tests {
             }
         }
     }
-    fn circles_of_every_length() -> [(u32, f32); 3] {
+    fn notes_of_every_length() -> [(u32, Shape); 3] {
         use circles::rest;
         let (fonts, k) = (Fonts::new(), kit());
         let endless = (1..=40).map(|i| format!("Line {i} of a long message.")).collect::<Vec<_>>().join(" ");
         [
-            (1, rest(&fonts, k, 800.0, "Copied", "3 files.")),
-            (2, rest(&fonts, k, 800.0, "Mail from Jane", "Lunch is at one on Thursday.")),
-            (3, rest(&fonts, k, 800.0, "Mail from John Smith", &endless)),
+            (1, rest(&fonts, k, SCREEN, 4, "Copied", "3 files.")),
+            (2, rest(&fonts, k, SCREEN, 4, "Mail from Jane", "Lunch is at one on Thursday.")),
+            (3, rest(&fonts, k, SCREEN, 4, "Mail from John Smith", &endless)),
         ]
     }
 
     #[test]
-    fn at_rest_a_short_message_is_a_small_circle_and_a_long_one_the_full_size() {
-        let [(_, short), (_, medium), (_, long)] = circles_of_every_length();
+    fn at_rest_a_short_message_is_a_small_notification_and_a_long_one_the_full_size() {
+        let [(_, short), (_, medium), (_, long)] = notes_of_every_length();
+        let (short, medium) = (short.h, medium.h);
         assert!(short >= kit().least && short <= medium, "a short one is small: {short}");
-        assert!(short < long && medium < long, "{short} {medium} {long}");
-        assert_eq!(long, (crate::toolkit::theme::sheet().circle_most * 800.0).round(), "a long one is the most the sheet allows");
-
-        let (fonts, tight) = (Fonts::new(), Sizes { least: 200.0, ..kit() });
-        assert_eq!(circles::rest(&fonts, tight, 800.0, "Copied", "3 files."), tight.across);
+        assert!(short < long.h && medium < long.h, "{short} {medium} {long:?}");
+        let (rw, rh) = circles::room(kit(), SCREEN);
+        assert!(long.h > kit().across && long.w <= rw && long.h <= rh, "a long one is big enough for the whole of it, no more than the screen's room: {long:?}");
     }
 
     #[test]
     fn a_stack_of_mixed_sizes_sits_flush_each_its_own_size_and_a_small_one_grows_on_pointing() {
         let mut s = stack();
-        let all = circles_of_every_length();
+        let all = notes_of_every_length();
         for (id, rest) in all {
             s.add_sized(id, 0, rest, 0);
             assert_eq!(s.rest(id), rest);
@@ -819,41 +880,37 @@ mod tests {
         let at = |s: &Stack, now| s.places(Corner::BottomRight, SCREEN, now);
         let put = at(&s, 0);
         for ((id, rest), (pid, x, _y, d)) in all.iter().zip(&put) {
-            assert_eq!((id, rest), (pid, d));
-            assert_eq!(*x, SCREEN.0 - k.margin - d, "flush with the side");
+            assert_eq!((id, &rest.whole()), (pid, d));
+            assert_eq!(*x, SCREEN.0 - k.margin - d.w, "flush with the side");
         }
-        assert_eq!(put[0].2 + put[0].3, SCREEN.1 - k.margin - (SCREEN.1 * crate::ring::circles::EDGE_SHARE).round(), "the first is a fifth of the way up");
+        assert_eq!(put[0].2 + put[0].3.h, SCREEN.1 - k.margin - (SCREEN.1 * crate::ring::circles::EDGE_SHARE).round(), "the first is a fifth of the way up");
         for w in put.windows(2) {
-            assert_eq!(w[1].2 + w[1].3 + k.gap, w[0].2, "a gap apart, no more");
+            assert_eq!(w[1].2 + w[1].3.h + k.gap, w[0].2, "a gap apart, no more");
         }
-
         assert_eq!(at(&s, 10_000_000), put);
-
-        let grown = 150.0f32.max(circles::POINTED_LEAST);
+        let grown = Shape { w: all[0].1.w + 20.0, h: all[0].1.h + 20.0, words: TEXT };
         s.point(1, true, grown, 1_000);
         assert_eq!(s.across(1, 1_000 + SLIDE), grown);
         let grown_put = at(&s, 1_000 + SLIDE);
-        assert_eq!(grown_put[1].2 + grown_put[1].3 + k.gap, grown_put[0].2, "the next one slid along");
+        assert_eq!(grown_put[1].2 + grown_put[1].3.h + k.gap, grown_put[0].2, "the next one slid along");
         assert!(grown_put[1].2 < put[1].2);
-
-        s.point(2, true, 10.0, 2_000);
-        assert_eq!(s.across(2, 2_000 + SLIDE), all[1].1);
-
+        s.point(2, true, c(10.0), 2_000);
+        assert_eq!(s.across(2, 2_000 + SLIDE).w, all[1].1.w);
         s.point(1, false, all[0].1, 5_000);
         assert_eq!(s.across(1, 5_000 + SLIDE), all[0].1);
-        assert_eq!(at(&s, 5_000 + SLIDE + 1_000)[0].3, all[0].1);
+        assert_eq!(at(&s, 5_000 + SLIDE + 1_000)[0].3, all[0].1.whole());
     }
 
     #[test]
-    fn a_small_pinned_circle_keeps_its_size_when_picked_up_and_after_a_snooze() {
+    fn a_small_pinned_notification_keeps_its_size_when_picked_up_and_after_a_snooze() {
         let mut s = stack();
-        let [(_, small), ..] = circles_of_every_length();
+        let [(_, small), ..] = notes_of_every_length();
         s.add_sized(1, 0, small, 0);
         s.toggle_pin(1, 0);
-        assert!(s.pick_up(1, (small / 2.0, small / 2.0), Corner::BottomRight, SCREEN, 0));
-        s.drag(1, (500.0, 500.0), (small / 2.0, small / 2.0), SCREEN, 0);
+        assert!(s.pick_up(1, (small.w / 2.0, small.h / 2.0), Corner::BottomRight, SCREEN, 0));
+        s.drag(1, (500.0, 500.0), (small.w / 2.0, small.h / 2.0), SCREEN, 0);
         let p = s.places(Corner::BottomRight, SCREEN, 0);
-        assert_eq!((p[0].1, p[0].2, p[0].3), (500.0, 500.0, small), "it follows the pointer, still its own size");
+        assert_eq!((p[0].1, p[0].2, p[0].3), (500.0, 500.0, small.whole()), "it follows the pointer, still its own size");
         s.drop_held(1);
         s.toggle_pin(1, 0);
         s.snooze(1, Snooze::Hour1, (12, 0, 0), 0);
@@ -864,18 +921,18 @@ mod tests {
     #[test]
     fn the_rest_size_is_held_to_the_least_and_a_long_message_may_pass_the_sheets_size() {
         let mut s = stack();
-        s.add_sized(1, 0, 250.0, 0);
+        s.add_sized(1, 0, c(250.0), 0);
         s.restyle(Sizes { across: 144.0, ..kit() }, SLIDE, 0);
-        assert_eq!(s.rest(1), 250.0);
-        s.set_rest(1, 10.0, 0);
-        assert_eq!(s.rest(1), 96.0, "never under the least");
+        assert_eq!(s.rest(1), c(250.0));
+        s.set_rest(1, c(10.0), 0);
+        assert_eq!(s.rest(1), c(96.0), "never under the least");
     }
 
     #[test]
-    fn a_pinned_circle_keeps_its_place_and_a_snoozed_one_its_time_across_a_restart() {
+    fn a_pinned_notification_keeps_its_place_and_a_snoozed_one_its_time_across_a_restart() {
         let mut s = stack();
-        s.restore(1, 120.0, Some((300.0, 200.0)), None, 1_000);
-        s.restore(2, 120.0, None, Some(5_000), 1_000);
+        s.restore(1, c(120.0), Some((300.0, 200.0)), None, 1_000);
+        s.restore(2, c(120.0), None, Some(5_000), 1_000);
         assert_eq!(s.pinned_places(), vec![(1, Some((300.0, 200.0)))]);
         assert_eq!(s.sleepers(), vec![(2, 5_000)]);
         let at = s.places(Corner::BottomRight, SCREEN, 1_000);

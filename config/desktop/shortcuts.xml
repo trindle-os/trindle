@@ -1,13 +1,9 @@
 <?xml version="1.0"?>
-<!-- Trindle's keyboard shortcuts and window settings, read by its compositor.
-     Installed for everyone; ~/.config/trindle/shortcuts.xml, if there is one,
-     is merged over it. The list attribute names the words the shortcut
-     list (Super+K) shows for a key; a keybind without one fails a test. -->
 <trindle_desktop>
 
   <core>
-    <gap>6</gap>
-    <!-- Clicks at the very edge of a screen that open the ring: 1 or 2. -->
+    <gap>0</gap>
+    <edge>6</edge>
     <edgeClicks>1</edgeClicks>
   </core>
 
@@ -26,17 +22,18 @@
     <keybind key="W-i" list="settings"><action name="Execute" command="trindle-settings" /></keybind>
     <keybind key="W-q" list="close"><action name="Close" /></keybind>
     <keybind key="W-l" list="lock"><action name="Execute" command="trindle-lock" /></keybind>
-    <!-- Every window put away to show the desktop, and back again, as on
-         Windows and GNOME. -->
     <keybind key="W-d" list="desktop"><action name="Execute" command="trindle-ring --show-desktop" /></keybind>
-    <!-- The keyboard into the notification circles: Tab between their buttons, Enter or Space to press, Escape to leave. -->
     <keybind key="W-n" list="notes"><action name="Execute" command="trindle-ring --notes" /></keybind>
-    <!-- Activity, the task manager, on the keys Windows uses for its own. -->
+    <keybind key="W-b" list="float"><action name="Execute" command="trindle-ring --float" /></keybind>
+    <keybind key="W-t" list="bar"><action name="Execute" command="trindle-ring --bar" /></keybind>
     <keybind key="C-S-Escape" list="activity"><action name="Execute" command="trindle-activity" /></keybind>
-    <!-- The screen reader, on the same keys as GNOME's. -->
     <keybind key="W-A-s" list="reader"><action name="Execute" command="trindle-settings --screen-reader" /></keybind>
     <keybind key="W-Up" list="maximise"><action name="ToggleMaximize" /></keybind>
     <keybind key="W-Down" list="minimise"><action name="Iconify" /></keybind>
+    <keybind key="W-C-Left" list="desktop-previous"><action name="PreviousDesktop" /></keybind>
+    <keybind key="W-C-Right" list="desktop-next"><action name="NextDesktop" /></keybind>
+    <keybind key="W-C-S-Left" list="window-desktop-previous"><action name="WindowToPreviousDesktop" /></keybind>
+    <keybind key="W-C-S-Right" list="window-desktop-next"><action name="WindowToNextDesktop" /></keybind>
     <keybind key="Print" list="screenshot"><action name="Execute" command="trindle-screenshot" /></keybind>
     <keybind key="W-S-s" list="screenshot"><action name="Execute" command="trindle-screenshot" /></keybind>
     <keybind key="S-Print" list="screenshot-whole"><action name="Execute" command="trindle-screenshot --whole" /></keybind>
@@ -46,14 +43,23 @@
     <keybind key="XF86AudioMicMute" list="mic-mute"><action name="Execute" command="wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle" /></keybind>
     <keybind key="XF86MonBrightnessUp" list="brightness-up"><action name="Execute" command="trindle-brightness up" /></keybind>
     <keybind key="XF86MonBrightnessDown" list="brightness-down"><action name="Execute" command="trindle-brightness down" /></keybind>
+    <keybind key="XF86KbdBrightnessUp" list="keyboard-light-up"><action name="Execute" command="trindle-brightness kbd up" /></keybind>
+    <keybind key="XF86KbdBrightnessDown" list="keyboard-light-down"><action name="Execute" command="trindle-brightness kbd down" /></keybind>
+    <keybind key="XF86KbdLightOnOff" list="keyboard-light-toggle"><action name="Execute" command="trindle-brightness kbd toggle" /></keybind>
+    <keybind key="XF86Display" list="display-switch"><action name="Execute" command="trindle-display switch" /></keybind>
+    <keybind key="XF86TouchpadToggle" list="touchpad-toggle"><action name="TouchpadToggle" /></keybind>
+    <keybind key="XF86TouchpadOn" list="touchpad-on"><action name="TouchpadOn" /></keybind>
+    <keybind key="XF86TouchpadOff" list="touchpad-off"><action name="TouchpadOff" /></keybind>
   </keyboard>
 
   <mouse>
     <default />
-    <!-- A double click (or a double tap) on the empty desktop opens the
-         ring. A single click there, left, middle or right, opens nothing. -->
     <context name="Root">
       <mousebind button="Left" action="DoubleClick"><action name="Execute" command="trindle-ring" /></mousebind>
+    </context>
+    <context name="Frame">
+      <mousebind button="W-Left" action="Drag" list="move"><action name="Move" /></mousebind>
+      <mousebind button="W-Right" action="Drag" list="resize"><action name="Resize" /></mousebind>
     </context>
   </mouse>
 

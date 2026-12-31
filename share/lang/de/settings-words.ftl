@@ -2,13 +2,7 @@
 # machine translated (German), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Deine eigenen Wörter
-
-# Under the heading.
-settings-words-about = Ändere jedes Wort, das Trindle zeigt, in jeder Sprache, und teile deine Änderungen.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Ändere nur die letzte Spalte. Wenn du etwas anderes änderst oder die Tabelle nicht von Trindle stammt, nimmt Trindle sie nicht an.
+settings-words-heading = Eigene Wörter
 
 # The line that picks which language the boxes are for.
 settings-words-language = Sprache
@@ -16,20 +10,18 @@ settings-words-language = Sprache
 # The name of the language list for the screen reader.
 settings-words-language-tip = Sprache des Blatts
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Tabelle speichern
-
-# Under the export line.
-settings-words-export-sub = Links Englisch, daneben deine Sprache. Ändere die rechte Seite.
+settings-words-export = Blatt exportieren
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Wörterblatt speichern
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = Tabelle öffnen
-
-# Under the import line.
-settings-words-import-sub = Ist etwas darin falsch, wird nichts installiert.
+settings-words-import = Blatt öffnen
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Wörterblatt öffnen
@@ -92,29 +84,22 @@ settings-words-placeholders = Die Platzhalter für { $key } stimmen nicht mit de
 settings-words-not-sheet = Trindle konnte die Datei nicht lesen.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Die Einstellungen zeigen deine Wörter sofort, andere Programme beim nächsten Start.
+settings-words-next-start = Die Einstellungen zeigen die Wörter sofort. Andere Programme zeigen sie beim nächsten Start.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Der Prüfcode stimmt nicht überein.
 
-settings-words-reset = Zurück zu den Wörtern von Trindle
-
-settings-words-reset-sub = Stellt die Wörter von Trindle wieder her. Deine bleiben als Sicherung erhalten.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Wörter wiederherstellen
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Tabelle teilen
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Öffnet eine Seite, auf der du sie selbst abschicken kannst. Trindle schickt sie nie ab.
+settings-words-offer = Blatt senden
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Eigene Sprache anlegen
-
-# Under the start line.
-settings-words-start-sub = Gib ihr einen beliebigen Namen. Sie beginnt als Kopie des Englischen.
+settings-words-start = Neue Sprache
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Name deiner Sprache
+settings-words-name-tip = Name der Sprache
 
 # Beside the start line when the language was made.
 settings-words-started = Angelegt
@@ -126,10 +111,7 @@ settings-words-name-length = Nimm 1 bis 30 Buchstaben
 settings-words-name-plain = Verwende nur Buchstaben, ohne Formatierung, Pfade oder versteckte Zeichen.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Du hast schon eine mit diesem Namen.
+settings-words-name-taken = Eine Sprache mit diesem Namen gibt es schon.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
 settings-words-own-label = { $name } (eigene)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Entfernt deine Sprache und behält eine Sicherung ihrer Wörter.

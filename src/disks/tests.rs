@@ -5,7 +5,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use super::plan::Health;
 use zbus::zvariant::{OwnedValue, Value};
 use crate::common::{drive_leave, hidden_drives};
@@ -51,6 +51,12 @@ mod mounts;
 mod changes;
 mod stopping;
 
+pub(crate) fn corner_walk(walk: &mut crate::common::version_tests::Walk) {
+    let d = sample();
+    walk.lay("Drives", SIZE, || d.view());
+    page_shots_test::walk_failures(walk);
+}
+
 fn sample() -> Drives {
     let events = Loop::new();
     let asks = events.post(|_: Do| {});
@@ -65,7 +71,7 @@ fn sample() -> Drives {
     };
     d.drives = vec![
         Drive {
-            path: "/d/nvme".into(), name: "Samsung SSD 970".into(), size: 500 * g, removable: false, can_power_off: false,
+            path: "/d/nvme".into(), name: "Example SSD".into(), size: 500 * g, removable: false, can_power_off: false,
             optical: false, whole: Some("/b/nvme".into()),
             vols: vec![
                 part("EFI", "vfat", g, 0, Some((g / 10, 9 * g / 10)), true),
@@ -75,21 +81,21 @@ fn sample() -> Drives {
             ],
             gaps: vec![(437 * g, 63 * g)],
             health: Some(Health { failing: false, troubles: Vec::new(), kelvin: 311.0, hours: 1234 }),
-            system: true, key: "drive:Samsung-SSD-970-0001".into(),
+            system: true, key: "drive:Example-SSD-0001".into(),
         },
         Drive {
-            path: "/d/usb".into(), name: "SanDisk Cruzer".into(), size: 32 * g, removable: true, can_power_off: true,
+            path: "/d/usb".into(), name: "Example Stick".into(), size: 32 * g, removable: true, can_power_off: true,
             optical: false, whole: Some("/b/sdb".into()),
             vols: vec![part("Photos", "exfat", 32 * g, 0, Some((30 * g, 2 * g)), false)],
-            gaps: Vec::new(), health: None, system: false, key: "drive:SanDisk-Cruzer-0002".into(),
+            gaps: Vec::new(), health: None, system: false, key: "drive:Example-Stick-0002".into(),
         },
         Drive {
-            path: "/d/old".into(), name: "WD Elements".into(), size: 2000 * g, removable: true, can_power_off: true,
+            path: "/d/old".into(), name: "Example Disk".into(), size: 2000 * g, removable: true, can_power_off: true,
             optical: false, whole: Some("/b/sdc".into()),
             vols: vec![part("Backup", "ntfs", 2000 * g, 0, None, false)],
             gaps: Vec::new(),
             health: Some(Health { failing: false, troubles: vec!["3 damaged spots".into()], kelvin: 305.0, hours: 40_000 }),
-            system: false, key: "drive:WD-Elements-0003".into(),
+            system: false, key: "drive:Example-Disk-0003".into(),
         },
     ];
     for k in plan::kinds() {
@@ -108,6 +114,10 @@ fn sheet_places(d: &Drives, size: (u32, u32), scale: f32) -> (Vec<(String, Rect)
     let places = ui.places_at_scale(((size.0 as f32 * scale) as u32, (size.1 as f32 * scale) as u32), scale);
     let sheet = places.iter().find(|(k, _)| k.starts_with("sheet:")).map(|p| p.1).expect("the box is laid out");
     (places, sheet, view())
+}
+
+fn ripen(d: &Drives) {
+    d.twice.borrow_mut().ripen(d.arms);
 }
 
 fn is_a_change(m: &Msg) -> bool {
@@ -311,17 +321,11 @@ struct Rig {
     d: Drives,
     lp: Loop,
     told: Rc<RefCell<VecDeque<Do>>>,
-
     log: Rc<RefCell<Vec<String>>>,
-
     fails: Rc<RefCell<HashMap<&'static str, (&'static str, &'static str)>>>,
-
     polkit_down: Rc<Cell<bool>>,
-
     down_at: Rc<Cell<Option<&'static str>>>,
-
     grants: Rc<Cell<bool>>,
-
     hold_at: Rc<Cell<Option<&'static str>>>,
     held: Rc<RefCell<Option<Asked>>>,
     _served: Vec<Served>,
@@ -332,7 +336,6 @@ struct Rig {
 fn fakes_on_their_own_bus() -> (crate::toolkit::bus::testing::Daemon, Loop, Bus) {
     use crate::toolkit::bus::testing::{own_daemon, until};
     let bus = own_daemon();
-
     assert!(bus.1.starts_with("unix:") && bus.1.contains("dbus-"), "{}", bus.1);
     assert_ne!(std::env::var("DBUS_SESSION_BUS_ADDRESS").ok().as_deref(), Some(bus.1.as_str()));
     let lp = Loop::new();
@@ -459,7 +462,6 @@ impl Rig {
 }
 
 impl Rig {
-
     fn wait(&self, long: Duration) {
         let over = Rc::new(Cell::new(false));
         let o = over.clone();
@@ -498,10 +500,8 @@ fn every_state(w: u32, h: u32, out: Option<&std::path::Path>) {
     };
     let mut d = sample();
     shoot("full", &d);
-
     let mut second = made_up_window("shots");
     shoot("second", &second);
-
     let key = second.drives.iter().find(|d| d.name == SECOND).map(|d| d.key.clone()).unwrap();
     second.update(Msg::Hide { drive: String::new(), row: String::new(), key, hide: true });
     shoot("second-hidden", &second);

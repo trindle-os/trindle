@@ -2,20 +2,19 @@
 # machine translated (Indonesian), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = Laporkan masalah
+report-title-note = Laporkan masalah atau beri masukan
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = Ada yang tidak beres. Kirim laporan?
+report-title-crash = Laporan crash
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = Laporan ini mengirim tulisan Anda, detail komputer, galat dari boot ini, dan log Trindle. Nama dan alamat (email, jaringan, Wi-Fi) dihapus dari data yang dikumpulkan Trindle. Nama berkas dan alamat web masih bisa muncul di baris log. Berkas dan kata sandi Anda tidak dikirim.
+report-summary = Mengirim tulisan yang diketik, detail komputer, galat dari boot saat ini, dan log Trindle. Nama dan alamat (email, jaringan, Wi-Fi) dihapus dari data yang dikumpulkan Trindle. Nama berkas dan alamat web masih bisa muncul di baris log. Berkas dan kata sandi tidak dikirim.
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = Apa yang terjadi?
+report-what-doing = Detail
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = Aplikasi yang mana?
+report-app-box = Aplikasi
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = Tidak yakin
@@ -54,28 +53,28 @@ report-save = Simpan
 report-not-taken = Laporan belum bisa dikirim.
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = Memeriksa.
+report-checking = Memeriksa…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = Terlalu banyak laporan sekaligus.
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = Menunggu sambungan.
+report-waiting = Menunggu sambungan
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = Menunggu sambungan. { $why }
 
 # Under the typing box after the report was sent.
-report-sent = Terkirim. Terima kasih.
+report-sent = Terkirim
 
 # Under the typing box while the report is being posted.
-report-sending = Mengirim.
+report-sending = Mengirim…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Disimpan sebagai Downloads/{ $name }.
+report-saved-as = Disimpan sebagai Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = Masukkan nama pengguna Buildmorphic Anda, bukan alamat email. Jangan pakai @.
+report-no-at = Masukkan nama pengguna Buildmorphic, bukan alamat email (tanpa @).
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = Nama pengguna harus terdiri dari 2 sampai 31 karakter, berupa huruf kecil, angka, atau tanda hubung.
@@ -117,33 +116,33 @@ report-answered = Server membalas dengan { $code }.
 report-say-more = Tulis beberapa kata lagi tentang apa yang terjadi.
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = Membaca log.
+report-reading-log = Membaca log…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = Tidak ada log untuk dikirim bersama laporan, jadi laporan tidak dapat dikirim. Simpan saja.
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = Gambar opsional. Hanya pemilik proyek yang bisa melihatnya.
+report-picture-line = Tambahkan gambar jika perlu. Hanya pemilik proyek yang melihatnya.
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = Pilih gambar PNG
+report-picture-choose = Pilih PNG
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = Ambil tangkapan layar
 
 # Tooltip of the round button that takes the picture off the report.
-report-picture-remove = Hapus gambar
+report-picture-remove = Lepas gambar
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = Gambar Anda, { $width } kali { $height }
+report-picture-name = Gambar, { $width } kali { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = Pilih gambar PNG
+report-picture-choose-title = Pilih PNG
 
 report-picture-filter = Gambar PNG
 
 # Under the picture while it is being read.
-report-picture-reading = Membaca.
+report-picture-reading = Membaca gambar…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = Tidak bisa mengambil tangkapan layar.
@@ -159,12 +158,9 @@ report-picture-too-large = Gambar terlalu besar. Lebarnya paling banyak { $side 
 
 report-picture-damaged = Gambar rusak.
 
-report-picture-unreadable = Tidak bisa membacanya.
+report-picture-unreadable = Trindle tidak dapat membaca gambar itu.
 
-report-sent-as-bug = Terkirim. Nomor laporan bug Anda adalah { $number }. Terima kasih.
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle masih dalam tahap beta. Laporan bersifat anonim: nama, alamat email, dan folder Home dihapus. Nama pengguna bersifat opsional.
+report-sent-as-bug = Terkirim sebagai laporan bug { $number }
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Nama pengguna Buildmorphic (opsional)

@@ -1,0 +1,17 @@
+#!/bin/sh
+# Taking the assistant connection off.
+set -e
+
+case "$1" in
+    remove|purge|abort-install|abort-upgrade) ;;
+    *) exit 0 ;;
+esac
+
+for name in $(/usr/lib/trindle/bin/trindle --extra-names 2>/dev/null || echo trindle-mcp); do
+    link=/usr/bin/$name
+    if [ -L "$link" ] && [ "$(readlink "$link")" = /usr/lib/trindle/bin/trindle ]; then
+        rm -f "$link"
+    fi
+done
+
+exit 0

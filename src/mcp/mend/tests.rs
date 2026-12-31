@@ -60,7 +60,6 @@ fn a_settings_file_is_read_and_replaced_whole_with_its_permissions() {
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o640)).unwrap();
     let (text, mode) = read(&home, ID, "sub/a.conf").unwrap();
     assert_eq!((text.as_str(), mode), ("[General]\nzoom=2\n", 0o640));
-
     let outside = home.join("private");
     std::fs::write(&outside, "secret").unwrap();
     symlink(&outside, app(&home).join("config/sub").join(PART)).unwrap();
@@ -88,13 +87,11 @@ fn links_second_names_big_files_and_other_kinds_are_refused() {
         assert!(read(&home, ID, rel).is_err(), "{rel} read");
     }
     assert!(write(&home, ID, "linked/bank.conf", "pin=0\n", 0o600).is_err(), "never through a linked folder");
-
     for rel in ["link.conf", "hard.conf"] {
         write(&home, ID, rel, "pin=0\n", 0o600).unwrap();
         assert!(std::fs::symlink_metadata(config.join(rel)).unwrap().is_file());
     }
     assert_eq!(std::fs::read_to_string(outside.join("bank.conf")).unwrap(), "pin=1234\n");
-
     std::fs::remove_dir_all(&config).unwrap();
     symlink(&outside, &config).unwrap();
     assert!(read(&home, ID, "bank.conf").is_err());
@@ -147,7 +144,6 @@ fn a_cache_is_moved_aside_and_put_back_and_a_linked_one_is_left_alone() {
     assert!(app(&home).join("cache/old").is_file() && !app(&home).join("cache/new").exists());
     assert!(snap.join("since/new").is_file(), "the cache made since is set aside, not deleted");
     assert!(put_cache_back(&home, ID, &snap, CACHE, "since2").is_err(), "nothing left to put back");
-
     let outside = home.join("Pictures");
     std::fs::create_dir_all(&outside).unwrap();
     std::fs::remove_dir_all(app(&home).join("cache")).unwrap();

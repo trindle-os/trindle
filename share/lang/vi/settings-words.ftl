@@ -1,13 +1,7 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Từ ngữ của riêng bạn
-
-# Under the heading.
-settings-words-about = Đổi bất kỳ từ nào Trindle hiển thị, trong bất kỳ ngôn ngữ nào, và chia sẻ các thay đổi của bạn.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Chỉ sửa cột cuối. Nếu bạn sửa bất kỳ chỗ nào khác, hoặc bảng không phải của Trindle, Trindle sẽ không chấp nhận.
+settings-words-heading = Từ ngữ riêng
 
 # The line that picks which language the boxes are for.
 settings-words-language = Ngôn ngữ
@@ -15,20 +9,18 @@ settings-words-language = Ngôn ngữ
 # The name of the language list for the screen reader.
 settings-words-language-tip = Ngôn ngữ của bảng từ
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Lưu bảng
-
-# Under the export line.
-settings-words-export-sub = Tiếng Anh ở bên trái, ngôn ngữ của bạn bên cạnh. Hãy sửa phần bên phải.
+settings-words-export = Xuất bảng
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Lưu bảng từ
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = Mở một bảng
-
-# Under the import line.
-settings-words-import-sub = Nếu có gì sai, sẽ không cài gì cả.
+settings-words-import = Mở bảng
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Mở bảng từ
@@ -91,29 +83,22 @@ settings-words-placeholders = Các chỗ giữ chỗ của { $key } không khớ
 settings-words-not-sheet = Trindle không đọc được tệp.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Cài đặt hiện chữ của bạn ngay, các chương trình khác từ lần khởi động sau.
+settings-words-next-start = Cài đặt hiện từ ngữ ngay. Các chương trình khác hiện chúng từ lần khởi động sau.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Mã kiểm tra không khớp.
 
-settings-words-reset = Về từ ngữ gốc của Trindle
-
-settings-words-reset-sub = Đưa các từ của Trindle về như ban đầu. Từ ngữ của bạn được giữ làm bản sao lưu.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Khôi phục từ ngữ
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Chia sẻ bảng của bạn
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Mở một trang để bạn tự gửi. Trindle không bao giờ tự gửi.
+settings-words-offer = Gửi bảng
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Tạo ngôn ngữ riêng của bạn
-
-# Under the start line.
-settings-words-start-sub = Đặt cho nó tên tùy ý. Nó bắt đầu như một bản sao của tiếng Anh.
+settings-words-start = Ngôn ngữ mới
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Tên ngôn ngữ của bạn
+settings-words-name-tip = Tên ngôn ngữ
 
 # Beside the start line when the language was made.
 settings-words-started = Đã tạo
@@ -125,10 +110,7 @@ settings-words-name-length = Dùng từ 1 đến 30 chữ cái
 settings-words-name-plain = Chỉ dùng chữ cái, không có định dạng, đường dẫn hay ký tự ẩn.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Bạn đã có một ngôn ngữ tên này
+settings-words-name-taken = Đã có một ngôn ngữ mang tên đó.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (của bạn)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Gỡ ngôn ngữ của bạn và giữ một bản sao lưu từ ngữ của nó.
+settings-words-own-label = { $name } (riêng)

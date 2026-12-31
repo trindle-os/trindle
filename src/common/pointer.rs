@@ -1,26 +1,34 @@
-//! Mouse and touchpad choices, kept in trindle.conf, where Settings writes
-//! them and the compositor reads them.
+//! Mouse and touchpad choices, kept in trindle.conf, where Settings writes them and the compositor reads them.
 
 use std::collections::BTreeMap;
 
 use super::files::{default_setting, read_env, read_text, trindle_conf};
 
 pub const DOUBLE_CLICK_MS: u32 = 400;
-
 pub const DOUBLE_CLICK_SLOP: f64 = 8.0;
-
 pub const DOUBLE_TAP_SLOP: f64 = 32.0;
 
+pub const THEME: &str = "Trindle-Cursor";
+pub const THEME_BIG: &str = "Trindle-Cursor-Big";
+
+pub fn sound_theme(asked: Option<&str>, there: impl Fn(&str) -> bool) -> String {
+    asked.filter(|name| !name.is_empty() && there(name)).unwrap_or(THEME).to_string()
+}
+
 pub const SPEED: &str = "pointer_speed";
-
 pub const SCROLL: &str = "scroll_speed";
-
 pub const TOUCHPAD_SCROLL: &str = "touchpad_scroll_speed";
 pub const MOUSE_NATURAL: &str = "mouse_natural_scroll";
 pub const LEFT_HANDED: &str = "left_handed";
 pub const TAP: &str = "touchpad_tap";
+pub const TAP_DRAG: &str = "touchpad_tap_drag";
 pub const TOUCHPAD_NATURAL: &str = "touchpad_natural_scroll";
 pub const QUIET_TYPING: &str = "touchpad_off_while_typing";
+pub const TOUCHPAD_ON: &str = "touchpad_on";
+
+pub fn touchpad_after(now: bool, wanted: Option<bool>) -> bool {
+    wanted.unwrap_or(!now)
+}
 
 pub struct Range {
     pub least: f64,
@@ -29,13 +37,10 @@ pub struct Range {
 }
 
 pub const SPEEDS: Range = Range { least: -1.0, most: 1.0, step: 0.1 };
-
 pub const SCROLLS: Range = Range { least: 0.25, most: 6.0, step: 0.25 };
-
 pub const TOUCHPAD_SCROLLS: Range = Range { least: 0.25, most: 4.0, step: 0.25 };
 
 pub const WHEEL_PACES: [f64; 3] = [2.0, 4.0, 6.0];
-
 pub const TOUCHPAD_PACES: [f64; 3] = [1.0, 1.5, 2.5];
 
 #[derive(Clone, Debug)]
@@ -46,8 +51,10 @@ pub struct Pointer {
     pub mouse_natural: bool,
     pub left_handed: bool,
     pub tap: bool,
+    pub tap_drag: bool,
     pub touchpad_natural: bool,
     pub quiet_typing: bool,
+    pub touchpad_on: bool,
 }
 
 impl Pointer {
@@ -62,7 +69,6 @@ impl Pointer {
         let number = |k: &str, r: &Range| {
             read(k).or_else(|| default_setting(k).parse().ok()).unwrap_or(0.0).clamp(r.least, r.most)
         };
-
         let touchpad_scroll = read(TOUCHPAD_SCROLL).or_else(|| read(SCROLL))
             .or_else(|| default_setting(TOUCHPAD_SCROLL).parse().ok())
             .unwrap_or(1.0)
@@ -74,8 +80,10 @@ impl Pointer {
             mouse_natural: flag(MOUSE_NATURAL),
             left_handed: flag(LEFT_HANDED),
             tap: flag(TAP),
+            tap_drag: flag(TAP_DRAG),
             touchpad_natural: flag(TOUCHPAD_NATURAL),
             quiet_typing: flag(QUIET_TYPING),
+            touchpad_on: flag(TOUCHPAD_ON),
         }
     }
 
@@ -86,7 +94,6 @@ pub fn has_touchpad() -> bool {
 }
 
 const BTN_TOOL_FINGER: usize = 0x145;
-
 const PROP_POINTER: usize = 0;
 const PROP_DIRECT: usize = 1;
 
@@ -107,7 +114,7 @@ fn touchpad_in(devices: &str) -> bool {
     })
 }
 
-fn bit(words: &str, n: usize) -> bool {
+pub fn bit(words: &str, n: usize) -> bool {
     let words: Vec<&str> = words.split_whitespace().collect();
     let per = usize::BITS as usize;
     let i = n / per;
@@ -120,10 +127,32 @@ mod tests {
     use super::*;
 
     #[test]
-    fn defaults_leave_tapping_and_quiet_typing_on() {
+    fn a_pointer_set_is_used_only_where_it_is_on_the_computer() {
+        let there = |name: &str| name == "Other" || name == THEME_BIG;
+        assert_eq!(sound_theme(Some("Other"), there), "Other");
+        assert_eq!(sound_theme(Some(THEME_BIG), there), THEME_BIG);
+        for gone in [Some("Adwaita"), Some(""), None] {
+            assert_eq!(sound_theme(gone, there), THEME, "{gone:?}");
+        }
+    }
+
+    #[test]
+    fn defaults_leave_tapping_and_quiet_typing_on_and_dragging_after_a_tap_off() {
         let p = Pointer::from_conf(&BTreeMap::new());
-        assert!(p.tap && p.quiet_typing && !p.left_handed);
+        assert!(p.tap && p.quiet_typing && !p.left_handed && !p.tap_drag);
+        let chosen = Pointer::from_conf(&BTreeMap::from([(TAP_DRAG.to_string(), "yes".to_string())]));
+        assert!(chosen.tap_drag);
         assert_eq!((p.speed, p.scroll, p.touchpad_scroll), (0.0, WHEEL_PACES[1], TOUCHPAD_PACES[1]));
+    }
+
+    #[test]
+    fn the_touchpad_is_on_at_first_and_its_key_flips_it_or_sets_it() {
+        assert!(Pointer::from_conf(&BTreeMap::new()).touchpad_on);
+        let off: BTreeMap<String, String> = [(TOUCHPAD_ON.to_string(), "no".to_string())].into();
+        assert!(!Pointer::from_conf(&off).touchpad_on);
+        assert!(!touchpad_after(true, None) && touchpad_after(false, None));
+        assert!(touchpad_after(true, Some(true)) && touchpad_after(false, Some(true)));
+        assert!(!touchpad_after(true, Some(false)) && !touchpad_after(false, Some(false)));
     }
 
     #[test]
@@ -131,10 +160,8 @@ mod tests {
         const _: () = assert!(WHEEL_PACES[1] > 1.0 && TOUCHPAD_PACES[1] > 1.0);
         for (paces, r) in [(WHEEL_PACES, &SCROLLS), (TOUCHPAD_PACES, &TOUCHPAD_SCROLLS)] {
             assert!(paces[0] < paces[1] && paces[1] < paces[2]);
-
             assert!(paces.iter().all(|p| (r.least..=r.most).contains(p) && ((p - r.least) / r.step).fract() == 0.0));
         }
-
         assert!(WHEEL_PACES.iter().all(|p| p.fract() == 0.0));
     }
 

@@ -58,10 +58,10 @@ store-upd-firmware-restart = Mulai ulang untuk menyelesaikan pembaruan firmware.
 store-upd-checking = Memeriksa pembaruan.
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = Memperbarui { $name }. Anda dapat terus bekerja selagi dipasang.
+store-upd-updating-one = Memperbarui { $name }.
 
 # Headline while all the updates go in.
-store-upd-installing-all = Memasang pembaruan. Anda dapat terus bekerja selagi dipasang.
+store-upd-installing-all = Memasang pembaruan.
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = Mulai ulang komputer untuk menyelesaikan pemasangan pembaruan.
@@ -70,13 +70,13 @@ store-upd-restart = Mulai ulang komputer untuk menyelesaikan pemasangan pembarua
 store-upd-gone-in-restart = Mulai ulang untuk menyelesaikan pemasangan.
 
 # Added to the headline with no internet.
-store-upd-no-more = Komputer ini tidak terhubung ke internet, jadi Trindle tidak dapat mencari pembaruan lagi.
+store-upd-no-more = Luring, jadi Trindle tidak dapat mencari pembaruan lain.
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = Tidak ada pembaruan yang siap
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle tidak tahu ada pembaruan yang menunggu. Trindle tidak dapat mencari lagi selama komputer ini tidak terhubung ke internet.
+store-upd-nothing-known = Tidak ada pembaruan menunggu yang diketahui. Luring, jadi Trindle tidak dapat mencari lagi.
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = aplikasi
@@ -103,7 +103,7 @@ store-upd-not-checked = Tidak dapat diperiksa tanpa internet
 store-upd-too-long = Pemeriksaan terlalu lama.
 
 # Tip of the round button that checks again.
-store-upd-check-again = Periksa lagi
+store-upd-check-again = Periksa pembaruan
 
 # Main button while the check runs.
 store-upd-checking-main = Memeriksa
@@ -123,6 +123,12 @@ store-upd-install-n =
 store-upd-restart-now = Mulai ulang sekarang
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = Ingatkan saya nanti
+store-upd-remind-none = Tidak ada
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+       *[other] Pengingat muncul dalam { $n } jam.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = Pengingat tidak dapat disimpan: { $why }.
 # One answer in the Remind me later box.
@@ -172,17 +178,9 @@ store-upd-from = Dari { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = Bagian bersama, dari { $from }
 
-# Note under the Apps card.
-store-upd-yours-alone = Aplikasi ini hanya untuk Anda, jadi diperbarui tanpa kata sandi. Pembaruan aplikasi juga memasang bagian bersama yang diperlukannya.
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = Pembaruan yang ditahan tetap pada versinya saat ini. Pembaruan itu tidak disertakan saat Anda memasang semua pembaruan, di sini maupun di ring, sampai Anda mengizinkan pembaruan lagi.
-
 # Heading of the Apps card.
 store-upd-card-apps = Aplikasi
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = Semua plugin sudah terbaru.
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -200,13 +198,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = Plugin
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = Tidak ada yang ditahan.
+store-upd-nothing-held = Tidak ada yang ditahan
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = Tidak ditahan
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = Setelah Anda mengizinkan pembaruan lagi, pembaruan itu dipasang bersama yang lain, di sini dan di ring.
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = Firmware sebuah perangkat
@@ -220,30 +215,23 @@ store-upd-card-held = Ditahan
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } ke { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [1] 1 pembaruan, yang dipasang sendiri
-       *[other] { $n } pembaruan, yang dipasang bersamaan
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Menampilkan { $shown } dari { $total } pembaruan Debian.
+store-upd-debian-showing = Menampilkan { $shown } dari { $total } pembaruan Debian
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = Komputer ini memakai Trindle { $version }.
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = Pembaruan keamanan
 
 # On the security card: its state.
 store-upd-security-on = Hidup, setiap hari
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = Menahan pembaruan tidak pernah menghentikan pembaruan keamanan.
+store-upd-card-auto = Pembaruan otomatis
+store-upd-auto-off = Mati
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = Komputer ini tidak punya pembaru firmware.
+store-upd-fw-none = Tidak ada pembaru firmware
 
 # Firmware card: restart to finish.
 # SAFETY: needs a human review before it ships
@@ -251,9 +239,6 @@ store-upd-fw-restart = Mulai ulang untuk menyelesaikan
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = Versi { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = Firmware baru dipasang saat komputer dimulai ulang.
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = Pasang fwupd agar firmware tetap terbaru.
@@ -266,6 +251,7 @@ store-upd-fw-no-list = fwupd tidak dapat mengambil daftar terbaru.
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub tidak dapat dijangkau.
+store-upd-no-plugin-catalogue = Katalog plugin tidak dapat dijangkau.
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle tidak dapat mengambil daftar Debian.
@@ -280,10 +266,10 @@ store-upd-not-held-list = Trindle tidak dapat menahannya, karena tidak dapat men
 store-upd-not-released-list = Trindle tidak dapat mengizinkan pembaruan lagi, karena tidak dapat menyimpan daftar pembaruan yang ditahan: { $why }.
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = Ini ditahan di Aplikasi, tetapi Trindle tidak dapat mengubahnya di Flatpak. Program lain yang memperbarui aplikasi masih bisa memasangnya.
+store-upd-held-not-told = Ditahan di Aplikasi, tetapi Trindle tidak dapat menyesuaikan Flatpak. Program lain yang memperbarui aplikasi masih bisa memasangnya.
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = Pembaruan diizinkan lagi di Aplikasi, tetapi Trindle tidak dapat mengubahnya di Flatpak, jadi Flatpak mungkin masih melewatkannya. Tahan, lalu izinkan pembaruan lagi.
+store-upd-released-not-told = Pembaruan diizinkan lagi di Aplikasi, tetapi Trindle tidak dapat menyesuaikan Flatpak, jadi Flatpak mungkin masih melewatkannya. Tahan, lalu izinkan pembaruan lagi.
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Kata Flatpak: { $why }
@@ -317,4 +303,3 @@ store-upd-stopped-all = Dihentikan. Pasang lagi untuk melanjutkan.
 
 # Note under the Apps card.
 store-upd-steam-restarts = Steam dimulai ulang setelah tidak ada game yang berjalan.
-

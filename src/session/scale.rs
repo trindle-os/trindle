@@ -1,6 +1,4 @@
-//! trindle-scale: a scale for each screen worked out from its size, for a
-//! person who has not chosen one in Display settings. The rule is the one
-//! the login screen uses too, in common/screen_scale.rs.
+//! trindle-scale.
 
 use crate::common::outputs::{self, Head, Setting};
 
@@ -25,7 +23,6 @@ pub fn main(_args: Vec<String>) -> i32 {
             println!("trindle-scale: {} at {}%", out.name, (scale * 100.0).round());
         }
     }
-
     if changes.is_empty() && !outputs::overlapping(&heads) {
         return 0;
     }
@@ -57,7 +54,6 @@ mod tests {
         assert_eq!(choose(&head("eDP-1", 310, 1920)), Some(1.25));
         assert_eq!(choose(&head("HDMI-A-1", 527, 1920)), Some(1.0));
         assert_eq!(choose(&head("DP-1", 597, 3840)), Some(1.25));
-
         assert_eq!(choose(&head("eDP-1", 0, 1920)), Some(1.25));
         assert_eq!(choose(&head("HDMI-A-1", 0, 1920)), Some(1.0));
     }

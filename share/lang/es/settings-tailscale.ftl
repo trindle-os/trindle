@@ -14,12 +14,10 @@ settings-tailscale-not-seen = aún no visto
 settings-tailscale-last-online = última conexión { $day }
 
 # Shown beside the Use Tailscale switch while the password is asked for, when Tailscale is already installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting = Esperando tu contraseña…
+settings-tailscale-waiting = Esperando la contraseña…
 
 # Shown beside the Use Tailscale switch while the password is asked for, before Tailscale is installed.
-# SAFETY: needs a human review before it ships
-settings-tailscale-waiting-install = Esperando tu contraseña antes de instalar Tailscale…
+settings-tailscale-waiting-install = Esperando la contraseña antes de instalar Tailscale…
 
 # Shown beside the switch after Tailscale is turned on.
 settings-tailscale-done-on = Tailscale activado
@@ -28,14 +26,13 @@ settings-tailscale-done-on = Tailscale activado
 settings-tailscale-done-off = Tailscale desactivado
 
 # Shown under the Sign in line once the browser is being opened.
-settings-tailscale-opening = Abriendo la página de inicio de sesión en tu navegador…
+settings-tailscale-opening = Abriendo la página de inicio de sesión…
 
 # Red words under the Sign in line when Tailscale could not be started.
-settings-tailscale-not-started = No se pudo iniciar Tailscale.
+settings-tailscale-not-started = No se pudo iniciar Tailscale. Inténtalo de nuevo.
 
 # Red words under the Sign out line when signing out did not work.
-# SAFETY: needs a human review before it ships
-settings-tailscale-sign-out-failed = Tailscale no pudo cerrar la sesión.
+settings-tailscale-sign-out-failed = Tailscale no pudo cerrar la sesión. Inténtalo de nuevo.
 
 # Headline of the page while Tailscale is being asked how it is.
 settings-tailscale-top-asking = Preguntando a Tailscale…
@@ -56,7 +53,7 @@ settings-tailscale-top-connected = Conectado a { $network } como { $name }.
 settings-tailscale-network-fallback = Tailscale
 
 # Headline of the page when Tailscale is on and has to be signed in to.
-settings-tailscale-top-sign-in = Tailscale está activado. Inicia sesión abajo para unirte a tu red privada.
+settings-tailscale-top-sign-in = Tailscale está activado. Inicia sesión abajo para unirse a la red privada.
 
 # Headline of the page for any other state; the state is already written in lower case.
 settings-tailscale-top-state = Tailscale está { $state }.
@@ -67,44 +64,41 @@ settings-tailscale-title = Tailscale
 # Words the settings search looks for on this page (not shown).
 settings-tailscale-keywords = tailscale vpn red privada dispositivos remoto tailnet
 
-# Help text at the top of the page.
-settings-tailscale-help = Tailscale une tus propios equipos y teléfonos en una sola red privada, estén donde estén. No se instala nada hasta que lo actives, y mientras esté desactivado no usa memoria.
-
 # Text of the switch that turns Tailscale on or off, and heading of its line.
 settings-tailscale-switch = Usar Tailscale
 
 # Help text (i button) of the Tailscale card when Tailscale is off or has not answered.
-settings-tailscale-about-plain = La primera vez que lo activas, Trindle instala Tailscale desde la fuente de software propia de Tailscale y luego lo inicia. El servicio en segundo plano de Tailscale usa memoria mientras funciona, así que solo funciona cuando esto está activado. Mientras esté desactivado, Tailscale está detenido y no arranca con el equipo. El cortafuegos deja entrar a tus propios dispositivos Tailscale y mantiene fuera todo lo demás como antes.
+settings-tailscale-about-plain = La primera vez que se activa, Trindle instala Tailscale desde la fuente de software propia de Tailscale y luego lo inicia. El servicio en segundo plano de Tailscale usa memoria, así que solo funciona mientras el interruptor está activado. Mientras está desactivado, Tailscale está detenido y no arranca con el equipo. El cortafuegos deja entrar a los dispositivos Tailscale del propietario y mantiene fuera todo lo demás como antes.
 
 # Help text (i button) of the Tailscale card when Tailscale is on but not yet connected.
-settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Al iniciar sesión se abre la página de inicio de sesión de Tailscale en tu navegador. Usa la misma cuenta en cada uno de tus dispositivos.
+settings-tailscale-about-sign-in = { settings-tailscale-about-plain } Al iniciar sesión se abre la página de inicio de sesión de Tailscale en el navegador. Usa la misma cuenta en cada dispositivo.
 
 # Help text (i button) of the Tailscale card when connected.
-settings-tailscale-about-connected = { settings-tailscale-about-plain } Si cierras la sesión, este equipo sale de tu red privada hasta que vuelvas a iniciarla.
+settings-tailscale-about-connected = { settings-tailscale-about-plain } Tras cerrar la sesión, el equipo sale de la red privada hasta que vuelva a iniciarla.
 
 # Line in the devices card when there are no other devices.
 settings-tailscale-no-devices = Aún no hay otros dispositivos
 
 # Shown on the devices card while Tailscale is off.
-settings-tailscale-waits-off = Activa Tailscale para ver tus dispositivos.
+settings-tailscale-waits-off = Activa Tailscale para ver los dispositivos.
 
 # Shown on the devices card while Tailscale has not answered.
-settings-tailscale-waits-looking = Buscando tus dispositivos…
+settings-tailscale-waits-looking = Buscando dispositivos…
 
 # Shown on the devices card when Tailscale needs signing in to.
-settings-tailscale-waits-sign-in = Inicia sesión para ver tus dispositivos.
+settings-tailscale-waits-sign-in = Inicia sesión para ver los dispositivos.
 
 # Shown on the devices card when Tailscale is on but not connected.
-settings-tailscale-waits-connect = Conéctate para ver tus dispositivos.
+settings-tailscale-waits-connect = Conéctate para ver los dispositivos.
 
 # Small line under this computer when it has no address yet.
-settings-tailscale-no-address = Aún no tiene dirección.
+settings-tailscale-no-address = Aún sin dirección
 
 # Small line under this computer: its address on the private network.
-settings-tailscale-address = { $address } en tu red privada.
+settings-tailscale-address = { $address } en la red privada
 
 # Name of this computer's line when Tailscale gives it no name.
-settings-tailscale-this-computer = Este equipo
+settings-tailscale-this-computer = Equipo propio
 
 # Heading of the line that signs in to Tailscale, and tip of its round button.
 settings-tailscale-sign-in = Iniciar sesión
@@ -113,12 +107,7 @@ settings-tailscale-sign-in = Iniciar sesión
 settings-tailscale-connect = Conectar
 
 # Heading of the line that says the firewall lets the person's own devices in.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall = Tus dispositivos pueden entrar
-
-# Small line under that heading.
-# SAFETY: needs a human review before it ships
-settings-tailscale-firewall-sub = El cortafuegos sigue bloqueando el resto.
+settings-tailscale-firewall = Permitir dispositivos propios
 
 # Heading of the line that signs out, and tip of its button.
 # SAFETY: needs a human review before it ships
@@ -128,7 +117,4 @@ settings-tailscale-sign-out = Cerrar sesión
 settings-tailscale-card = Tailscale
 
 # Heading of the card that lists the person's devices.
-settings-tailscale-devices = Tus dispositivos
-
-# Help text (i button) of the Your devices card.
-settings-tailscale-devices-about = Todos los dispositivos que han iniciado sesión en tu red privada, con su dirección en ella, lo que ejecutan y cuándo se conectaron por última vez. Para añadir uno, instala Tailscale en tu teléfono o en otro equipo e inicia sesión con la misma cuenta.
+settings-tailscale-devices = Dispositivos

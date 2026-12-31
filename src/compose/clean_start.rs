@@ -11,22 +11,17 @@ const FIRST_LINES: u32 = 5;
 pub struct CleanStart {
     done: bool,
     retried: bool,
-
     waiting: bool,
-
     told: bool,
 }
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
-
     CleanAgain,
-
     Ladder { first: bool },
 }
 
 impl CleanStart {
-
     pub fn begin(&mut self) -> bool {
         let begin = !self.done;
         self.done = true;
@@ -47,7 +42,6 @@ impl CleanStart {
             return Refused::CleanAgain;
         }
         if self.waiting {
-
             return Refused::Ladder { first: false };
         }
         Refused::Ladder { first: !std::mem::replace(&mut self.told, true) }
@@ -83,7 +77,6 @@ mod tests {
         assert!(c.due());
         assert!(!c.waiting());
         assert!(!c.due(), "the timer runs it once");
-
         assert_eq!(c.refused(false), Refused::Ladder { first: true });
         assert_eq!(c.refused(false), Refused::Ladder { first: false });
         assert!(!c.waiting());
@@ -95,7 +88,6 @@ mod tests {
         c.begin();
         assert_eq!(c.refused(true), Refused::Ladder { first: false });
         assert!(!c.waiting());
-
         assert_eq!(c.refused(false), Refused::CleanAgain);
     }
 

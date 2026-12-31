@@ -1,18 +1,16 @@
 # machine translated (Simplified Chinese), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = 固定以保留它
+ring-quick-pin = 固定以保留
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = 取消固定
 
-# SAFETY: needs a human review before it ships
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-ring-quick-forget-one = 忘记这一条
+ring-quick-forget-one = 移除此项
 
-# SAFETY: needs a human review before it ships
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-ring-quick-forget-all = 清除除已固定项目以外的全部内容
+ring-quick-forget-all = 移除未固定的全部项目
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = 扬声器
@@ -57,7 +55,7 @@ ring-quick-more-settings = 在“设置”中查看更多
 ring-quick-brightness-slider = 屏幕亮度
 
 # Tip of the button that turns a muted sound back on.
-ring-quick-sound-on = 重新打开声音
+ring-quick-sound-on = 取消静音
 
 # Tip of the button that mutes the sound.
 ring-quick-mute = 静音
@@ -66,7 +64,7 @@ ring-quick-mute = 静音
 ring-quick-bt-switch = 蓝牙
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = 蓝牙已关闭。
+ring-quick-bt-off = 蓝牙已关闭
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = 正在搜索……请让设备进入配对模式。
@@ -94,56 +92,34 @@ ring-quick-bt-connecting = 正在连接 { $name }……
 ring-quick-bt-disconnecting = 正在断开 { $name }……
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = 没有成功。它是否已开机并且就在附近？
+ring-quick-bt-failed = 无法连接。检查设备是否已开机并在附近。
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = 配对失败。验证码无效。
+ring-quick-bt-codes = 无法配对。验证码不匹配。
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = 没有配对成功。它是否处于配对模式并且就在附近？
+ring-quick-bt-not-paired = 无法配对。检查设备是否处于配对模式并在附近。
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = 已配对，但没有连上。请稍后再试。
+ring-quick-bt-paired-not-connected = 已配对，但无法连接。稍后再试。
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device wants a PIN typed.
-ring-quick-bt-ask-pin = 请输入这台设备的 PIN 码。通常可以在设备说明书里找到，也可以试试 0000。
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-ring-quick-bt-pin-box = PIN 码
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-ring-quick-bt-ask-pair = 配对
 
 # SAFETY: needs a human review before it ships
 # Button in the ring that gives up a question about pairing or joining.
 ring-quick-cancel = 取消
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = 请在设备上输入这个码，然后在设备上按 Enter。
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device shows a number to compare.
-ring-quick-bt-same-number = 设备上显示的也是这个数字吗？
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that agrees the two numbers match.
-ring-quick-bt-matches = 是，一致
 
-# SAFETY: needs a human review before it ships
-# Button in the ring that says no to a question about pairing.
-ring-quick-no = 否
 
-# SAFETY: needs a human review before it ships
-# Question in the ring when a Bluetooth device asks to pair.
-ring-quick-bt-pair-this = 要与这台设备配对吗？
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi 已关闭。
+ring-quick-wifi-off = Wi-Fi 已关闭
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = 正在查找网络……
@@ -165,32 +141,33 @@ ring-quick-wifi-join = 加入
 ring-quick-wifi-joining = 正在加入 { $ssid }……
 
 # SAFETY: needs a human review before it ships
-# Question text in the ring when the Wi-Fi password was not accepted.
-ring-quick-wifi-wrong-password = 这个密码不对。
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = 无法加入。
+ring-quick-wifi-failed = 无法加入。再试一次。
+ring-quick-wifi-timed-out = 已超时。
+ring-quick-wifi-refused = 已被路由器拒绝。
+ring-quick-wifi-weak = 信号太弱。
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = 这台电脑没有电池。
+ring-quick-battery-none = 没有电池
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = 这块屏幕的亮度无法在此处调节
+ring-quick-brightness-fixed = 无法在圆环中调节亮度
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = 还没有复制任何内容。
+ring-quick-clip-empty = 未复制任何内容
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = 一张图片
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = 再次复制这个
+ring-quick-clip-again = 再次复制
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = 筛选
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = 还没有任何通知。
+ring-quick-notes-empty = 没有通知
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = 返回全部通知
@@ -199,7 +176,7 @@ ring-quick-notes-back = 返回全部通知
 ring-quick-copied = 已复制
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = 为你的助手复制
+ring-quick-copy-assistant = 为助手复制
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = 正在充电：约 { $time }后充满
@@ -262,4 +239,4 @@ ring-quick-title-tray = 托盘图标
 ring-quick-title-shortcuts = 快捷键
 
 # Line under the Wi-Fi page when leaving the network did not work.
-ring-quick-wifi-leave-failed = 无法断开连接。
+ring-quick-wifi-leave-failed = 无法断开连接。再试一次。

@@ -1,4 +1,4 @@
-//! What a report says of this computer, part by part under plain headings: read from /sys and /proc, and from a few programs that only look (no password, nothing changed).
+//! What a report says of this computer, part by part under plain headings.
 
 use std::path::Path;
 
@@ -7,16 +7,12 @@ use crate::common::no_driver;
 use crate::common::outputs::Head;
 
 pub const OPEN_PART: &str = "Computer";
-
 const PACKAGE_LINES: usize = 60;
 const UNIT_LINES: usize = 40;
 const DEVICE_LINES: usize = 150;
 const DISK_LINES: usize = 40;
-
 pub const ERROR_LINES: usize = 100;
-
 pub const LINE_MOST: usize = 200;
-
 const SPARE: usize = 1500;
 const SECURE_BOOT: &str = "firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c";
 
@@ -50,7 +46,7 @@ fn computer(sys: &Path) -> Vec<String> {
 }
 
 fn trindle(run: Run) -> Vec<String> {
-    let mut out = vec![format!("Version: {}", env!("CARGO_PKG_VERSION"))];
+    let mut out = vec![format!("Version: {}", crate::common::version::own())];
     let list = run(&["dpkg-query", "-W", "-f=${Package} ${Version}\\n", "trindle*"]);
     out.extend(list.lines().filter(|l| !l.trim().is_empty()).take(PACKAGE_LINES).map(cut));
     out
@@ -69,7 +65,6 @@ fn system(sys: &Path, proc_: &Path, run: Run) -> Vec<String> {
     if let Some(up) = read(&proc_.join("uptime")).split('.').next().and_then(|s| s.parse::<u64>().ok()) {
         out.push(format!("Up for: {}", up_for(up)));
     }
-
     if let Some(took) = run(&["systemd-analyze", "time"]).lines().next().and_then(|l| l.strip_prefix("Startup finished in ")) {
         out.push(cut(&format!("Boot took: {took}")));
     }
@@ -157,6 +152,30 @@ fn sound(proc_: &Path) -> Vec<String> {
     text.lines().filter(|l| l.trim_start().starts_with(|c: char| c.is_ascii_digit())).map(cut).take(12).collect()
 }
 
+const INPUT_LINES: usize = 30;
+const INPUT_BUSES: &[(&str, &str)] = &[("0003", "USB"), ("0005", "Bluetooth"), ("0006", "made by a program"), ("0011", "PS/2"), ("0018", "I2C"), ("0019", "built in"), ("001d", "RMI")];
+
+fn input_devices(proc_: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(proc_.join("bus/input/devices")).unwrap_or_default();
+    let mut out = Vec::new();
+    for block in text.split("\n\n") {
+        let field = |start: &str| block.lines().find_map(|l| l.strip_prefix(start));
+        let Some(handlers) = field("H: Handlers=") else { continue };
+        let low = |start: &str| field(start).and_then(|l| l.split_whitespace().last()).and_then(|w| u64::from_str_radix(w, 16).ok()).unwrap_or(0);
+        let touch = low("B: PROP=") & 2 != 0 && low("B: ABS=") & (1 | (1 << 53)) != 0;
+        if !touch && !handlers.split_whitespace().any(|h| h == "kbd" || h.starts_with("mouse")) {
+            continue;
+        }
+        let number = field("I: Bus=").and_then(|l| l.split_whitespace().next()).unwrap_or("");
+        let bus = INPUT_BUSES.iter().find(|(n, _)| *n == number).map_or("another bus", |(_, name)| name);
+        let name = if number == "0005" { "" } else { field("N: Name=").unwrap_or("").trim_matches('"') };
+        let kind = if touch { "touch screen" } else if handlers.contains("mouse") { "pointer" } else { "keys" };
+        out.push(cut(&format!("{kind}, {bus}: {name}")));
+    }
+    out.truncate(INPUT_LINES);
+    out
+}
+
 fn pairs(line: &str) -> Vec<(String, String)> {
     let mut out = Vec::new();
     let mut rest = line.trim();
@@ -185,7 +204,6 @@ fn disks(run: Run) -> Vec<String> {
         if !fs.is_empty() {
             line.push_str(&format!(" {fs}, free {}", gigabytes(&get("FSAVAIL"))));
         }
-
         let mounts = get("MOUNTPOINTS");
         let sayable: Vec<&str> = mounts.split("\\x0a").filter(|m| !m.is_empty() && !m.starts_with("/home") && !m.contains("/media")).collect();
         if let Some(mount) = sayable.iter().find(|m| **m == "/").or(sayable.first()) {
@@ -274,6 +292,7 @@ pub fn gather_in(sys: &Path, proc_: &Path, run: Run, inventory: &no_driver::Inve
         ("Sound", sound(proc_)),
         ("Disks", disks(run)),
         ("Battery", batteries(sys)),
+        ("Keyboards and pointers", input_devices(proc_)),
         ("Wi-Fi and Bluetooth", adapters(sys)),
         ("Devices", devices(inventory)),
         ("Missing drivers and firmware", none(inventory.problems().iter().map(|l| cut(l)).collect())),
@@ -298,7 +317,6 @@ pub fn gather_in(sys: &Path, proc_: &Path, run: Run, inventory: &no_driver::Inve
 }
 
 pub fn gather() -> String {
-
     let heads = crate::common::outputs::heads().unwrap_or_default();
     gather_in(Path::new("/sys"), Path::new("/proc"), &|argv| crate::common::run::text(argv), &no_driver::inventory(), &heads)
 }

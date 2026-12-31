@@ -8,13 +8,11 @@ mcp-title-ask = सहायक का अनुरोध
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Trindle से जुड़ा एक सहायक यह करना चाहता है:
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = नहीं
+mcp-no = अनुमति न दें
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = हाँ, आगे बढ़ें
+mcp-yes = अनुमति दें
 
 # SAFETY: needs a human review before it ships
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
@@ -44,8 +42,8 @@ mcp-ask-remove = { $id } हटाना और उसकी फ़ाइले�
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = Wi-Fi नेटवर्क { $name } से जुड़ना
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = Bluetooth डिवाइस { $address } से पेयर करना
 
 # SAFETY: needs a human review before it ships
@@ -56,7 +54,7 @@ mcp-ask-undo = सेटिंग और ऐप अनुमतियाँ व�
 mcp-ask-undo-app = { $id } की सेटिंग, ऐप अनुमतियाँ और फ़ाइलें वैसी ही वापस रखें जैसी पहले थीं: { $note }। { $id } खुला हो तो पहले बंद होगा
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = { $id } बंद करके फिर शुरू करें। इसमें जो सहेजा नहीं है, वह खो जाएगा
+mcp-ask-restart = { $id } को बंद करके फिर शुरू करें। उसमें जो सहेजा नहीं गया, वह खो जाएगा
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = { $id } की { $file } में { $key } को { $from } से { $to } करें। { $id } खुला हो तो पहले बंद होगा
@@ -65,7 +63,7 @@ mcp-ask-app-setting = { $id } की { $file } में { $key } को { $from
 mcp-ask-app-setting-new = { $id } की { $file } में { $key } को { $to } के रूप में जोड़ें। { $id } खुला हो तो पहले बंद होगा
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = { $id } की कैश साफ़ करें। { $id } खुला हो तो पहले बंद किया जाएगा, और कैश की एक प्रति रखी जाएगी ताकि उसे वापस रखा जा सके
+mcp-ask-cache = { $id } की कैश खाली करें। { $id } खुला हो तो पहले बंद किया जाएगा, और कैश की एक प्रति रखी जाएगी ताकि उसे वापस रखा जा सके
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 # SAFETY: needs a human review before it ships

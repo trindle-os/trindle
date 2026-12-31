@@ -1,33 +1,19 @@
 # machine translated (Brazilian Portuguese), not yet reviewed by a person.
 
-
-
 # The page's name in the side bar.
 settings-games-title = Jogos
 
 # Words a search finds the page by.
 settings-games-keywords = jogos games steam proton chiado travada engasgo som buffer unidade biblioteca split lock controle gamepad joystick botões teclas mudar remapear trocar analógico gatilho d-pad xbox playstation nintendo
 
-# What the page is for, in the help.
-settings-games-help = Configurações que ajudam os jogos a rodar bem. Mude as configurações da própria Steam na Steam. Para mudar um botão do controle, aperte-o. Ele sobe para o topo da lista e acende na imagem. Depois aperte no teclado a tecla em que ele deve se transformar. Um botão também pode virar outro botão, ou nada, a partir da lista dele. O Trindle guarda as mudanças por fabricante e modelo de controle, e os jogos usam o controle já modificado. Aperte Escape para cancelar uma mudança que você começou.
-
-# The sentence at the top of the page.
-settings-games-top = Ajuda para jogos que chiam, engasgam ou precisam de mais espaço.
-
 # Shown beside a switch while the person is asked for the password.
-settings-games-waiting = Aguardando a sua senha…
+settings-games-waiting = Aguardando a senha…
 
 # The card holding the sound and split-lock switches.
 settings-games-smooth = Jogos mais fluidos
 
-# What that card is for.
-settings-games-smooth-about = Correções para jogos que chiam ou engasgam. As duas começam desligadas.
-
 # The sound switch.
 settings-games-sound = Buffer de som maior
-
-# Under the sound switch.
-settings-games-sound-sub = Para jogos cujo som chia. O som toca um pouco mais tarde.
 
 # After the sound switch is turned on.
 settings-games-sound-done-on = Buffer maior ligado
@@ -41,9 +27,6 @@ settings-games-sound-done-off = Buffer maior desligado
 # The split-lock switch.
 settings-games-split = Correção de engasgos em jogos antigos
 
-# Under the split-lock switch.
-settings-games-split-sub = Jogos antigos engasgam menos, mas um programa pode deixar os outros lentos.
-
 # After the split-lock switch is turned on.
 settings-games-split-done-on = Correção de engasgos ligada
 
@@ -52,9 +35,6 @@ settings-games-split-done-off = Correção de engasgos desligada
 
 # The games drive card.
 settings-games-drive-title = Unidade de jogos
-
-# What that card is for.
-settings-games-drive-about = Uma segunda unidade para jogos, pronta toda vez que você liga o computador.
 
 # A drive with no name of its own.
 settings-games-drive-unnamed = Unidade
@@ -69,7 +49,7 @@ settings-games-drive-use = Usar para jogos
 settings-games-drive-in-use = Unidade de jogos em { $place }
 
 # The button that stops using a drive for games.
-settings-games-drive-stop = Parar de usar para jogos
+settings-games-drive-stop = Remover unidade
 
 # After a drive is made the games drive.
 settings-games-drive-done = Unidade de jogos pronta
@@ -84,16 +64,10 @@ settings-games-drive-none = Nenhuma segunda unidade
 settings-games-drive-unread = Não foi possível listar as unidades
 
 # When Steam could not be let reach the games drive.
-settings-games-drive-steam-failed = Não foi possível dar a unidade à Steam
-
-# How to add the games drive in Steam.
-settings-games-drive-steam = Adicione-a na Steam
-
-# Under that.
-settings-games-drive-steam-sub = Na Steam: Configurações, Armazenamento, Adicionar unidade.
+settings-games-drive-steam-failed = Não foi possível dar à Steam acesso à unidade
 
 # Why a Windows-formatted drive cannot be used.
-settings-games-drive-windows = Esta unidade está formatada para Windows, e os jogos não funcionam direito nela. Formate-a para Linux.
+settings-games-drive-windows = A unidade está formatada para Windows, que não é adequado para jogos. Formate-a para Linux.
 
 # Why a locked drive cannot be used.
 settings-games-drive-locked = Desbloqueie-a antes em Unidades.
@@ -102,21 +76,22 @@ settings-games-drive-locked = Desbloqueie-a antes em Unidades.
 settings-games-drive-not-files = Não serve para arquivos
 
 # Why an unknown kind of drive cannot be used.
-settings-games-drive-unknown = Os jogos não rodam a partir disto
-
-
+settings-games-drive-unknown = Os jogos não rodam a partir dela
 
 # The card listing the person's Steam games.
 settings-games-steam-title = Jogos da Steam
 
-# What that card is for.
-settings-games-steam-about = Ajustes para jogos individuais. Feche a Steam antes de alterá-los.
+# The one line on the Steam games card when Flatpak is not installed, which Steam needs.
+settings-games-steam-needs-flatpak = O Steam precisa do Flatpak
+
+# Tooltip of the round button beside that line; it opens Apps at the Flatpak switch.
+settings-games-steam-flatpak-open = Abrir chave do Flatpak
 
 # Shown, and beside every control, while Steam is open.
 settings-games-steam-open = A Steam está aberta
 
 # Under that.
-settings-games-steam-open-sub = Feche a Steam para alterar isto.
+settings-games-steam-open-sub = Feche a Steam para alterá-las.
 
 # Beside a game's controls while the game runs.
 settings-games-game-running = O jogo está em execução
@@ -125,7 +100,7 @@ settings-games-game-running = O jogo está em execução
 settings-games-game-sub = O recomeço do zero move a configuração e os saves locais para a Lixeira.
 
 # The switch for a game: use the stronger graphics chip.
-settings-games-stronger = Usar os gráficos mais rápidos
+settings-games-stronger = Gráficos mais rápidos
 
 # After that switch is turned on.
 settings-games-stronger-on = Gráficos mais rápidos ligados
@@ -138,9 +113,6 @@ settings-games-proton-one = Usar o Proton da comunidade
 
 # The switch for all games.
 settings-games-proton-all = Proton da comunidade para todos os jogos
-
-# Under that.
-settings-games-proton-all-sub = Instalado quando um jogo precisar dele pela primeira vez.
 
 # While the community Proton build is being installed.
 settings-games-proton-installing = Instalando o Proton da comunidade…

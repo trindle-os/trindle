@@ -14,7 +14,7 @@ store-image-files = Fichiers
 store-image-files-looking = Recherche de ses fichiers…
 
 # In the Files card when the project has nothing to install on this computer, or GitHub did not say.
-store-image-files-none = Aucun fichier pour cet ordinateur n'est répertorié.
+store-image-files-none = Aucun fichier répertorié pour l'ordinateur
 
 # In the Files card for a project that is not on GitHub, so its files are not listed.
 store-image-files-site = Ses fichiers sont sur son site web.

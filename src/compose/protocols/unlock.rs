@@ -1,7 +1,4 @@
-//! trindle_unlock_v1 (unlock.xml): Flow, and only Flow, asks the lock
-//! screen to unlock with the PIN. This part only carries the request; who
-//! may see the global and whether the PIN is right are decided by the
-//! compositor (lock.rs) with common/flow_unlock.rs.
+//! trindle_unlock_v1 (unlock.xml).
 
 use super::Filtered;
 use smithay::reexports::wayland_server::{Client, DataInit, Dispatch, DisplayHandle, GlobalDispatch, New};
@@ -25,14 +22,12 @@ pub mod server {
 pub use server::trindle_unlock_v1::{self as unlock, TrindleUnlockV1};
 
 pub trait UnlockHandler {
-
     fn unlock_with_pin(&mut self, client: &Client, pin: &str) -> Result<(), String>;
 }
 
 pub struct UnlockState;
 
 impl UnlockState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> UnlockState
     where
         D: GlobalDispatch<TrindleUnlockV1, Filtered> + Dispatch<TrindleUnlockV1, ()> + UnlockHandler + 'static,

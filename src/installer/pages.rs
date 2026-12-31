@@ -2,19 +2,18 @@
 
 use super::{LEAST_LISTS, SHORT_WINDOW, ABOUT_YOU, BESIDE_WIDTH, DISK_PASSWORD, DONE, Installer, KEYBOARD, LANGUAGE, MARK, MARKS, MARK_GAP, Msg, READY, RUNNING, SWAP_WIDTH, TIME, TONGUE, tour};
 use super::plan::{self, Disk, Lock, Where};
-use crate::common::terms;
 use crate::toolkit::colour::Colour;
 use crate::toolkit::t;
 use crate::toolkit::theme;
 use crate::toolkit::tiles::{standard_ring_with, tile_head};
 use crate::toolkit::widget::{button, card, column, drawing, entry, form_label, heading, headline, icon_circle, item, label, lead,
-                             list, main_action, note, page_title, row, scroll, slider, space, switch, Length, Node, Pen, Tone};
-use zeroize::Zeroizing;
+                             list, main_action, note, page_title, quiet_action, row, scroll, secret_entry, SecretText, slider, space, switch, Length, Node, Pen, Tone};
 use tiny_skia::{Paint, PixmapMut, Transform};
 
 pub(super) fn matching<'a>(items: &'a [(String, String)], find: &str) -> Vec<&'a (String, String)> {
     let find = find.trim().to_lowercase();
-    items.iter().filter(|(_, n)| n.to_lowercase().contains(&find)).collect()
+    let long = |n: &str| crate::common::live_language::long_place(n).is_some_and(|place| place.to_lowercase().contains(&find));
+    items.iter().filter(|(_, n)| n.to_lowercase().contains(&find) || long(n)).collect()
 }
 
 pub(super) fn half_way(part: &plan::Part) -> u64 {
@@ -31,9 +30,8 @@ impl Installer {
         column(items).gap(4.0)
     }
 
-    pub(super) fn layout(&self, words: String, help: &str, items: Vec<Node<Msg>>) -> Node<Msg> {
-
-        column(vec![self.heading(words, help), column(items).gap(theme::bento().gap).height(Length::Fill)]).gap(12.0)
+    pub(super) fn layout(&self, words: String, items: Vec<Node<Msg>>) -> Node<Msg> {
+        column(vec![self.heading(words, ""), column(items).gap(theme::bento().gap).height(Length::Fill)]).gap(12.0)
     }
 
     fn radio(&self, words: &str, chosen: bool, pick: Option<Msg>) -> Node<Msg> {
@@ -50,8 +48,8 @@ impl Installer {
         column(vec![form_label(name), what]).gap(4.0).width(Length::Fill)
     }
 
-    pub(super) fn password(&self, text: &str, name: &str, key: &str, change: fn(Zeroizing<String>) -> Msg) -> Node<Msg> {
-        entry(text, name, move |t| change(Zeroizing::new(t))).key(key).secret()
+    pub(super) fn password(&self, text: &str, name: &str, key: &str, change: fn(SecretText) -> Msg) -> Node<Msg> {
+        secret_entry(text, "", change).spoken(name).key(key)
     }
 
     pub(super) fn field(&self, at: usize, icon: &str, name: &str, items: &[(String, String)], chosen: &str) -> Node<Msg> {
@@ -59,7 +57,6 @@ impl Installer {
         let place = shown.iter().position(|(k, _)| k == chosen);
         let picked = items.iter().find(|(k, _)| k == chosen).map_or(t!("installer-select"), |(_, n)| n.as_str());
         let rows = shown.iter().map(|(_, n)| item(n.as_str())).collect();
-
         let head = row(vec![
             icon_circle(icon),
             column(vec![heading(name), note(picked).cut()]).gap(2.0).width(Length::Fill),
@@ -77,7 +74,12 @@ impl Installer {
         let keyboard = format!("{}\t{}", p.layout, p.variant);
         let keyboard = if p.layout.is_empty() { "" } else { keyboard.as_str() };
         column(vec![
-            self.heading(t!("installer-welcome-title", name = &self.name), t!("installer-welcome-help")),
+            self.heading(t!("installer-welcome-title", name = &self.name), ""),
+            row(vec![
+                heading(t!("installer-beta-title")),
+                label(t!("installer-beta-line")).width(Length::Fill),
+                quiet_action(crate::common::icons::SEND_ICON, t!("installer-beta-send")).on_press(Msg::Feedback),
+            ]).gap(theme::sheet().gap),
             row(vec![
                 self.field(LANGUAGE, "preferences-desktop-locale-symbolic", t!("installer-language"), &m.locales, &p.locale),
                 self.field(TONGUE, "preferences-desktop-locale-symbolic", t!("installer-trindle-language"), &m.tongues, &p.trindle_language),
@@ -92,7 +94,7 @@ impl Installer {
         if self.machine.disks.is_empty() {
             let mut page = vec![head];
             page.extend(self.refused_here(""));
-            page.push(note(t!("installer-disks-none")));
+            page.push(note(t!("installer-disks-hidden")));
             return column(page).gap(12.0);
         }
         let mut cards = Vec::new();
@@ -103,7 +105,11 @@ impl Installer {
                 note(disk.holds()),
                 self.radio(t!("installer-disks-whole"), erasing, Some(Msg::Erase(disk.dev.clone()))),
             ];
-            for part in disk.parts.iter().filter(|p| p.shrinkable()) {
+            let shared = disk.parts.iter().filter(|p| p.shrinkable());
+            if self.machine.small_firmware && shared.clone().next().is_some() {
+                items.push(note(t!("installer-whole-disk-only")));
+            }
+            for part in shared.filter(|_| !self.machine.small_firmware) {
                 let sharing = matches!(&self.plan.target, Some(Where::Beside { part: d, .. }) if *d == part.dev);
                 let words = t!("installer-disks-share", what = part.what());
                 let leave = self.leave.get(&part.dev).copied().unwrap_or_else(|| half_way(part));
@@ -120,11 +126,9 @@ impl Installer {
             }
             cards.push(card(column(items).gap(12.0)));
         }
-
         let gap = theme::bento().gap;
         let swap = column(vec![self.swap_card(), space()]).width(Length::Fixed(SWAP_WIDTH)).height(Length::Fill);
         let mut page = vec![head];
-
         if !self.machine.disks.iter().any(|d| self.refusal.as_ref().is_some_and(|(dev, _)| *dev == d.dev)) {
             page.extend(self.refused_here(""));
         }
@@ -148,7 +152,7 @@ impl Installer {
         } else if self.machine.secure_boot {
             t!("installer-swap-secure-boot")
         } else {
-            t!("installer-swap-note")
+            ""
         };
         let mut parts = vec![
             row(vec![tile_head("system-hibernate-symbolic", t!("installer-swap-title", gb = size), Vec::new()),
@@ -159,8 +163,32 @@ impl Installer {
             let at = choices.iter().position(|g| *g == size);
             parts.push(crate::toolkit::widget::dropdown(names, at, t!("installer-swap-size-tip"), move |i| Msg::SwapSize(choices[i])).key("swap-size"));
         }
-        parts.push(note(words));
+        if !words.is_empty() {
+            parts.push(note(words));
+        }
         card(column(parts).gap(12.0))
+    }
+
+    fn question(&self, icon: &str, asked: &str, answers: [(&str, bool, Msg, &str); 2]) -> Node<Msg> {
+        let mut parts = vec![icon_circle(icon), heading(asked).width(Length::Fill)];
+        parts.extend(answers.into_iter().map(|(word, chosen, pick, key)| {
+            quiet_action(if chosen { "radio-checked-symbolic" } else { "radio-symbolic" }, word).on(chosen).on_press(pick).key(key)
+                .spoken(t!("installer-answer-said", question = asked, answer = word))
+        }));
+        card(row(parts).gap(theme::bento().gap))
+    }
+
+    fn questions(&self) -> Node<Msg> {
+        row(vec![
+            self.question("user-desktop-symbolic", t!("settings-ring-where-title"), [
+                (t!("settings-ring-where-ring"), self.bar == Some(false), Msg::Bar(false), "ring"),
+                (t!("settings-ring-where-bar"), self.bar == Some(true), Msg::Bar(true), "bar"),
+            ]),
+            self.question(crate::common::icons::INSTALL_ICON, t!("installer-flatpak"), [
+                (t!("installer-flatpak-yes"), self.flatpak == Some(true), Msg::Flatpak(true), "flatpak-yes"),
+                (t!("installer-flatpak-no"), self.flatpak == Some(false), Msg::Flatpak(false), "flatpak-no"),
+            ]),
+        ]).gap(theme::bento().gap)
     }
 
     pub(super) fn pair(&self, main: Node<Msg>, beside: Node<Msg>) -> Node<Msg> {
@@ -169,42 +197,47 @@ impl Installer {
     }
 
     pub(super) fn privacy(&self) -> Node<Msg> {
-        let chip = self.machine.chip;
+        let off = self.machine.chip_off();
+        let chip = off.is_none();
         let lock = self.plan.lock;
         let words = match (lock, chip) {
             (Lock::None, true) => t!("installer-privacy-chip-none"),
             (Lock::None, false) => t!("installer-privacy-no-chip-none"),
+            (Lock::ChipPin, true) => t!("installer-privacy-chip-pin"),
             (_, true) => t!("installer-privacy-chip"),
             (_, false) => t!("installer-privacy-no-chip"),
         };
-        let chip_choice = self.radio(t!("installer-privacy-chip-choice"), lock == Lock::Chip, chip.then_some(Msg::Lock(Lock::Chip)));
-        let chip_choice = if chip { chip_choice } else { column(vec![chip_choice, note(t!("installer-privacy-chip-off"))]).gap(4.0) };
-        let choices = card(column(vec![
+        let mut choices = vec![
             tile_head("system-lock-screen-symbolic", t!("installer-privacy-locked"), Vec::new()),
             self.radio(t!("installer-privacy-none"), lock == Lock::None, Some(Msg::Lock(Lock::None))),
             self.radio(t!("installer-privacy-password"), lock == Lock::Password,
                        Some(Msg::Lock(Lock::Password))),
-            chip_choice,
-        ]).gap(12.0));
+        ];
+        for (way, words) in [(Lock::ChipPin, t!("installer-privacy-chip-pin-choice")), (Lock::Chip, t!("installer-privacy-chip-choice"))] {
+            choices.push(self.radio(words, lock == way, chip.then_some(Msg::Lock(way))));
+        }
+        if let Some(reason) = off {
+            choices.push(note(reason));
+        }
+        let choices = card(column(choices).gap(12.0));
         let about = card(column(vec![
             tile_head("dialog-information-symbolic", t!("installer-privacy-about"), Vec::new()),
             note(words),
         ]).gap(12.0));
-        self.layout(t!("installer-privacy-title").into(),
-                    t!("installer-privacy-help"),
-                    vec![self.pair(choices, about)])
+        self.layout(t!("installer-privacy-title").into(), vec![self.pair(choices, about)])
     }
 
     pub(super) fn disk_password(&self) -> Node<Msg> {
         let suggest = button("media-playlist-shuffle-symbolic", t!("installer-disk-suggest")).on_press(Msg::Suggest);
-        let mut items = vec![
-            tile_head("dialog-password-symbolic", t!("installer-disk-password"), vec![suggest]),
-
+        let boxes = vec![
             self.labelled(t!("installer-disk-password"), self.password(&self.disk_one, t!("installer-disk-password"), "disk-one", Msg::DiskOne)
                 .shown(self.suggested)),
             self.labelled(t!("installer-same-again"), self.password(&self.disk_two, t!("installer-same-again"), "disk-two", Msg::DiskTwo)
                 .shown(self.suggested)),
         ];
+        let mut items = vec![tile_head("dialog-password-symbolic", t!("installer-disk-password"), vec![suggest])];
+        let pin = self.plan.lock == Lock::ChipPin;
+        if pin { items.push(row(boxes).gap(12.0)) } else { items.extend(boxes) }
         let (score, guess) = plan::password_strength(&self.disk_one);
         let accent = self.accent;
         let meter = drawing((MARKS as f32 * MARK.0 + (MARKS - 1) as f32 * MARK_GAP, theme_entry()),
@@ -213,19 +246,38 @@ impl Installer {
         if !guess.is_empty() {
             items.push(note(guess));
         }
-        if plan::mistyped(&self.disk_one, &self.disk_two) {
+        if plan::like_a_pin(self.plan.lock, &self.disk_one) {
+            items.push(label(t!("installer-disk-password-like-pin")).tone(Tone::Problem));
+        } else if plan::mistyped(&self.disk_one, &self.disk_two) {
             items.push(label(t!("installer-mismatch")).tone(Tone::Problem));
         }
         if self.suggest_failed {
             items.push(label(t!("installer-suggest-failed")).tone(Tone::Problem));
         }
+        if pin {
+            items.extend(self.pin_boxes());
+        }
         let keep = card(column(vec![
             tile_head("dialog-warning-symbolic", t!("installer-disk-write-down"), Vec::new()),
             label(t!("installer-disk-write-down-text")).width(Length::Fill),
         ]).gap(12.0));
-        self.layout(t!("installer-disk-title").into(), t!("installer-disk-help"), vec![
+        self.layout(t!("installer-disk-title").into(), vec![
             self.pair(card(column(items).gap(8.0)), keep),
         ])
+    }
+
+    fn pin_boxes(&self) -> Vec<Node<Msg>> {
+        let mut items = vec![row(vec![
+            self.labelled(t!("installer-pin"), self.password(&self.pin_one, t!("installer-pin"), "pin-one", Msg::PinOne)),
+            self.labelled(t!("installer-pin-again"), self.password(&self.pin_two, t!("installer-pin-again"), "pin-two", Msg::PinTwo)),
+        ]).gap(12.0)];
+        let shaped = trindle_shared::chip_pin::way::new_pin_shaped(&self.pin_one);
+        if !self.pin_one.is_empty() && !shaped {
+            items.push(label(t!("installer-pin-digits")).tone(Tone::Problem));
+        } else if shaped && plan::mistyped(&self.pin_one, &self.pin_two) {
+            items.push(label(t!("installer-pin-mismatch")).tone(Tone::Problem));
+        }
+        items
     }
 
     fn about_you(&self) -> Node<Msg> {
@@ -233,24 +285,30 @@ impl Installer {
         let accent = self.accent;
         let meter = drawing((MARKS as f32 * MARK.0 + (MARKS - 1) as f32 * MARK_GAP, theme_entry()),
                             t!("installer-strength"), move |canvas, pen| marks(canvas, pen, score as usize, accent));
-
         let account_fault = Some(self.user.as_str()).filter(|n| !n.is_empty()).and_then(plan::username_fault)
             .or_else(|| Some(self.host.as_str()).filter(|n| !n.is_empty()).and_then(plan::hostname_fault));
-        let mut account = vec![
-            tile_head("avatar-default-symbolic", t!("installer-account"), Vec::new()),
-            self.labelled(t!("installer-your-name"), entry(self.full.clone(), t!("installer-your-name"), Msg::Full).key("full")),
-            self.labelled(t!("installer-user-name"), entry(self.user.clone(), t!("installer-user-name"), Msg::User).key("user")),
-            self.labelled(t!("installer-host-name"), entry(self.host.clone(), t!("installer-host-name"), Msg::Host).key("host")),
-        ];
+        let head = |icon: &str, name: &str| (self.tall >= SHORT_WINDOW).then(|| tile_head(icon, name, Vec::new()));
+        let boxed = |text: &str, name: &str, example: &str, typed: fn(String) -> Msg, key: &str|
+            self.labelled(name, entry(text, example, typed).spoken(name).key(key));
+        let mut account: Vec<Node<Msg>> = head("avatar-default-symbolic", t!("installer-account")).into_iter().collect();
+        account.extend([
+            boxed(&self.full, t!("installer-your-name"), t!("installer-your-name-example"), Msg::Full, "full"),
+            row(vec![
+                boxed(&self.user, t!("installer-user-name"), t!("installer-user-name-example"), Msg::User, "user"),
+                boxed(&self.host, t!("installer-host-name"), t!("installer-host-name-example"), Msg::Host, "host"),
+            ]).gap(12.0),
+        ]);
         if let Some(f) = account_fault {
             account.push(label(f).tone(Tone::Problem));
         }
-        let mut secret = vec![
-            tile_head("dialog-password-symbolic", t!("installer-your-password"), Vec::new()),
-            self.labelled(t!("installer-password"), self.password(&self.one, t!("installer-password"), "one", Msg::One)),
-            self.labelled(t!("installer-same-again"), self.password(&self.two, t!("installer-same-again"), "two", Msg::Two)),
+        let mut secret: Vec<Node<Msg>> = head("dialog-password-symbolic", t!("installer-your-password")).into_iter().collect();
+        secret.extend([
+            row(vec![
+                self.labelled(t!("installer-password"), self.password(&self.one, t!("installer-password"), "one", Msg::One)),
+                self.labelled(t!("installer-same-again"), self.password(&self.two, t!("installer-same-again"), "two", Msg::Two)),
+            ]).gap(12.0),
             row(vec![form_label(t!("installer-strength")), meter]).gap(12.0),
-        ];
+        ]);
         if !guess.is_empty() {
             secret.push(note(guess));
         }
@@ -258,9 +316,10 @@ impl Installer {
             secret.push(label(t!("installer-mismatch")).tone(Tone::Problem));
         }
         let gap = theme::bento().gap;
-        self.layout(t!("installer-you-title").into(), t!("installer-you-help"), vec![
+        self.layout(t!("installer-you-title").into(), vec![
             row(vec![card(column(account).gap(8.0)).height(Length::Fill), card(column(secret).gap(8.0)).height(Length::Fill)])
                 .gap(gap).height(Length::Fill),
+            self.questions(),
         ])
     }
 
@@ -269,61 +328,54 @@ impl Installer {
         let name = &self.name;
         let disk = self.machine.disks.iter().find(|d| d.dev == p.disk());
         let (words, tone) = ready_sentence(&p.target, disk);
-
-        let swap = if p.swap { format!(" {}", t!("installer-ready-swap", gb = self.swap_now().1)) } else { String::new() };
+        let (sizes, size) = self.swap_now();
+        let swap = if p.swap && !sizes.is_empty() { t!("installer-ready-swap", gb = size) } else { String::new() };
+        let with_swap = |text: String| crate::common::words_list::sentences(&[text, swap.clone()]);
         let target = match &p.target {
             Some(Where::Erase { disk: dev }) => (t!("installer-ready-whole", disk = disk.map_or(dev.clone(), Disk::named)),
-                                                 format!("{}{swap}", t!("installer-ready-whole-text", name = name))),
+                                                 with_swap(t!("installer-ready-whole-text", name = name))),
             Some(Where::Beside { part, leave }) => (t!("installer-ready-beside", part = part),
-                format!("{}{swap}", t!("installer-ready-beside-text", part = part, size = plan::size(*leave), name = name))),
+                with_swap(t!("installer-ready-beside-text", part = part, size = plan::size(*leave), name = name))),
             None => (t!("installer-ready-no-disk").into(), t!("installer-ready-no-disk-text").into()),
         };
         let lock = match p.lock {
             Lock::None => (t!("installer-ready-plain").to_string(), t!("installer-ready-plain-text").to_string()),
             Lock::Password => (t!("installer-ready-locked").into(), t!("installer-ready-locked-password").into()),
             Lock::Chip => (t!("installer-ready-locked").into(), t!("installer-ready-locked-chip").into()),
+            Lock::ChipPin => (t!("installer-ready-locked").into(), t!("installer-ready-locked-chip-pin").into()),
         };
+        let desktop = self.bar.map(|bar| ("user-desktop-symbolic",
+            (if bar { t!("settings-ring-where-bar") } else { t!("settings-ring-where-ring") }.to_string(),
+             self.flatpak.map_or("", |on| if on { t!("installer-ready-flatpak") } else { t!("installer-ready-no-flatpak") }).to_string())));
         let tongue = self.machine.tongues.iter().find(|(c, _)| *c == p.trindle_language).map_or(p.trindle_language.as_str(), |(_, n)| n.as_str());
         let language = (plan::language_name(&p.locale), t!("installer-ready-language", trindle = tongue, keyboard = &p.layout, zone = &p.timezone));
         let security = t!("installer-ready-security-text", name = name);
-        let facts = [
+        let mut facts = vec![
             ("drive-harddisk-symbolic", target),
             ("system-lock-screen-symbolic", lock),
             ("preferences-desktop-locale-symbolic", language),
-            ("software-update-available-symbolic", (t!("installer-ready-security").to_string(), security)),
         ];
-
+        facts.extend(desktop);
+        facts.push((crate::common::icons::UPDATE_ICON, (t!("installer-ready-security").to_string(), security)));
+        let last = facts.len() - 1;
         let rows: Vec<Node<Msg>> = facts.into_iter().enumerate().map(|(i, (icon, (figure, words)))| {
             let r = row(vec![crate::settings::ui::icon(icon, 24.0),
-                             column(vec![form_label(figure), if i < 3 { note(words).cut() } else { note(words) }]).gap(4.0).width(Length::Fill)])
+                             column(std::iter::once(form_label(figure)).chain((!words.is_empty()).then(|| if i < last { note(words).cut() } else { note(words) })).collect()).gap(4.0).width(Length::Fill)])
                 .gap(12.0).padding(1.0);
             (if i % 2 == 1 { r.banded() } else { card(r).snug().flat() }).height(Length::Fill)
         }).collect();
-
         let tone = if tone == Tone::Calm { Tone::Plain } else { tone };
         let head = column(vec![page_title(t!("installer-ready-title")), headline(words).tone(tone)]).gap(4.0);
-        let facts = card(column(vec![
-            tile_head("dialog-information-symbolic", t!("installer-ready-nothing-changed"), Vec::new()),
-            column(rows).gap(0.0).height(Length::Fill),
-        ]).gap(12.0));
-        let main = if self.reading_terms {
-            card(column(vec![
-                button("go-previous-symbolic", t!("installer-back")).on_press(Msg::ReadTerms(false)),
-                terms::reading(),
-            ]).gap(12.0))
-        } else {
-            facts
-        };
-        let mut page = vec![head, main.height(Length::Fill), terms::tick_row(self.terms, Msg::Terms, Msg::ReadTerms(true))];
+        let facts = card(column(rows).gap(0.0).height(Length::Fill));
+        let mut page = vec![head, facts.height(Length::Fill), note(t!("installer-ready-notice"))];
         page.extend(self.refused_here(""));
         column(page).gap(8.0)
     }
 
     pub(super) fn installing(&self) -> Node<Msg> {
         let (slide, cache) = (self.slide, self.cache.clone());
-
         let tour = drawing((400.0, 120.0), tour::title(slide), move |canvas, pen| tour::paint(canvas, pen, slide, &cache))
-            .width(Length::Fill).height(Length::Fill);
+            .width(Length::Fill).height(Length::Fill).opacity(self.slide_seen);
         column(vec![
             self.heading(t!("installer-installing-title", name = &self.name), tour::title(slide)),
             card(column(vec![tile_head("help-about-symbolic", t!("installer-tour"), Vec::new()), tour]).gap(12.0))
@@ -333,7 +385,6 @@ impl Installer {
 
     pub(super) fn done(&self) -> Node<Msg> {
         let mut items = vec![];
-
         let unchipped = self.problems.iter().any(|p| p == t!("installer-chip-not-set-up"));
         if let Some(words) = keep_words(if unchipped { Lock::Password } else { self.plan.lock }) {
             items.push(card(column(vec![
@@ -346,7 +397,7 @@ impl Installer {
             said.extend(self.problems.iter().map(|p| lead(p.as_str()).tone(Tone::Problem).width(Length::Fill)));
             items.push(card(column(said).gap(12.0)).height(Length::Fill));
         }
-        self.layout(t!("installer-done-title", name = &self.name), t!("installer-done-help"), items)
+        self.layout(t!("installer-done-title", name = &self.name), items)
     }
 
     pub(super) fn body(&self) -> Node<Msg> {
@@ -366,22 +417,19 @@ impl Installer {
         let n = self.page;
         let missing = self.missing();
         let mut items = Vec::new();
-
         if (n > 0 && n <= READY && self.helper.is_none()) || (self.failed && !self.stuck) {
-            items.push(button("go-previous-symbolic", t!("installer-back")).on_press(Msg::Back));
+            items.push(button(crate::common::icons::BACK_ICON, t!("installer-back")).on_press(Msg::Back));
         }
-
         if n == 0 {
             items.push(label(t!("installer-try-keyboard")));
             items.push(entry(self.tried.clone(), t!("installer-try-keyboard-box"), Msg::Try).key("try")
                 .width(Length::Fixed(280.0)));
         }
-
         if n == RUNNING || (n == ABOUT_YOU || n == READY) && (self.helper.is_some() || self.failed) {
             if self.failed {
                 items.push(label(self.doing.clone()).tone(Tone::Problem).width(Length::Fill));
             } else {
-                let figure = Some(format!("{}%", (self.share * 100.0).round()));
+                let figure = Some(crate::common::words_list::percent((self.share * 100.0).round() as i64));
                 items.push(standard_ring_with(Some(self.share), figure, 34.0).width(Length::Shrink));
                 items.push(column(vec![note(t!("installer-started")), label(self.doing.clone()).cut()]).gap(2.0).width(Length::Fill));
             }
@@ -390,30 +438,29 @@ impl Installer {
         if self.armed {
             items.push(note(self.arm_words()).tone(if self.erases() { Tone::Problem } else { Tone::Warn }));
         } else if let Some(m) = missing {
-            items.push(note(m));
+            items.push(note(m).polite());
+        } else if n == ABOUT_YOU && self.flatpak == Some(false) {
+            items.push(note(t!("installer-flatpak-no-browser")).tone(Tone::Warn).polite());
         }
-
         if self.helper.is_some() || self.stopping {
-            let stop = button("process-stop-symbolic", t!("installer-halt"));
+            let stop = button(crate::common::icons::STOP_ICON, t!("installer-halt"));
             let stop = stop.key("installer:stop");
             items.push(if self.stopping { stop.off(true) } else { stop.on_press(Msg::Stop) });
         }
         if n == DONE || self.stuck {
-            items.push(main_action("system-reboot-symbolic", t!("installer-restart")).on_press(Msg::Restart).key("installer:restart"));
+            items.push(main_action(crate::common::icons::RESTART_ICON, t!("installer-restart")).on_press(Msg::Restart).key("installer:restart"));
         } else if n != RUNNING && n != READY {
-            items.push(main_action("go-next-symbolic", t!("installer-next")).on_press(Msg::Next).key("installer:next").off(missing.is_some() || self.failed));
+            items.push(main_action(crate::common::icons::NEXT_ICON, t!("installer-next")).on_press(Msg::Next).key("installer:next").off(missing.is_some() || self.failed));
         }
         if n == READY {
-
             let word = if self.armed { t!("installer-sure") } else { t!("installer-install") };
-            let install = main_action("system-software-install-symbolic", word).on_press(Msg::Install).key("installer:install")
-                .off(!self.terms || self.helper.is_some());
-
+            let install = main_action(crate::common::icons::INSTALL_ICON, word).on_press(Msg::Install).key("installer:install")
+                .off(self.helper.is_some());
             items.push(if self.erases() { install.cannot_be_undone() } else { install });
         }
-
-        row(vec![space().width(Length::Fixed(8.0)), row(items).gap(theme::sheet().gap).width(Length::Fill),
-                 space().width(Length::Fixed(8.0))]).gap(0.0).padding(16.0)
+        let side = || space().width(Length::Fixed(24.0));
+        column(vec![space().height(Length::Fixed(4.0)), row(vec![side(), row(items).gap(theme::sheet().gap).width(Length::Fill), side()]).gap(0.0),
+                    space().height(Length::Fixed(theme::sheet().page_padding))]).gap(0.0)
     }
 
 }
@@ -448,6 +495,7 @@ pub(super) fn keep_words(lock: Lock) -> Option<&'static str> {
     match lock {
         Lock::None => None,
         Lock::Chip => Some(t!("installer-keep-chip")),
+        Lock::ChipPin => Some(t!("installer-keep-chip-pin")),
         Lock::Password => Some(t!("installer-keep-password")),
     }
 }

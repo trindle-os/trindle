@@ -1,6 +1,4 @@
-//! Keyboards and mice plugged in while the screen is locked do nothing until
-//! it is unlocked. A gadget that pretends to be a keyboard cannot start
-//! typing at an empty desk.
+//! Keyboards and mice plugged in while the screen is locked do nothing until it is unlocked.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -9,20 +7,15 @@ use tracing::info;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Arrival {
-
     pub id: String,
-
     pub key: String,
-
     pub types: bool,
 }
 
 #[derive(Debug, Default)]
 pub struct Newcomers {
     known: HashSet<String>,
-
     present: HashMap<String, Arrival>,
-
     held: HashSet<String>,
     file: Option<PathBuf>,
 }
@@ -32,7 +25,6 @@ fn known_file() -> PathBuf {
 }
 
 pub fn key_of(usb: Option<(u32, u32)>, name: &str) -> String {
-
     let name = name.replace(char::is_control, " ");
     let name = name.as_str();
     match usb {
@@ -95,7 +87,7 @@ impl Newcomers {
         let mut all: Vec<&String> = self.known.iter().collect();
         all.sort();
         let text = all.into_iter().fold(String::new(), |t, k| t + k + "\n");
-
+        // known before.
         let _ = crate::files::write_text(file, &text);
     }
 }
@@ -123,7 +115,6 @@ mod tests {
         n.unlocked();
         assert!(!n.is_held("event9"));
         n.removed("event9");
-
         assert!(!n.added(dev("event10", "046d:c31c gadget", true), true));
     }
 
@@ -138,10 +129,8 @@ mod tests {
     #[test]
     fn the_only_keyboard_is_never_held() {
         let mut n = Newcomers::default();
-
         n.added(dev("event1", "Power Button", false), false);
         assert!(!n.added(dev("event5", "new keyboard", true), true));
-
         assert!(n.added(dev("event6", "new mouse", false), true));
     }
 
@@ -158,7 +147,6 @@ mod tests {
         crate::files::FULL.set(false);
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "bt keyboard\nlaptop keys\n");
         assert_eq!(std::fs::read_dir(&dir).unwrap().count(), 1, "nothing is left beside it");
-
         n.added(dev("event8", "another mouse", false), false);
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "another mouse\nbt keyboard\nlaptop keys\nnew mouse\n");
         std::fs::remove_dir_all(&dir).unwrap();

@@ -1,4 +1,4 @@
-//! The Problem reports card on About: the master switch, and the optional community username and GitHub name, kept in the very settings the report window uses; off also empties the Reporting add-on.
+//! The Problem reports card on About.
 
 use std::path::Path;
 
@@ -14,11 +14,9 @@ const OFFER: &str = "reports:offer";
 const NAME: &str = "reports:name";
 const GITHUB: &str = "reports:github";
 const COMMUNITY_LINE: &str = "reports:community";
-
 const ADDON: &str = "/usr/bin/trindle-reporting";
 
 type Keep = fn(&str, &str) -> std::io::Result<()>;
-
 type Forgot = Option<Result<(), Raw>>;
 type Forget = fn(Box<dyn FnOnce(Forgot)>);
 
@@ -26,9 +24,7 @@ pub struct Reports {
     offer: bool,
     username: String,
     github: String,
-
     keep: Keep,
-
     forget_addon: Forget,
 }
 
@@ -109,9 +105,9 @@ impl Reports {
                 .width(Length::Fixed(200.0)))
             .node(kit);
         let community = line(t!("settings-about-reports-community")).key(COMMUNITY_LINE)
-            .control(button("go-next-symbolic", t!("settings-about-reports-community")).on_press(link(COMMUNITY_LINE, crate::report::send::COMMUNITY_URL)))
+            .control(button(crate::common::icons::OPEN_ICON, t!("settings-about-reports-community")).on_press(link(COMMUNITY_LINE, crate::report::send::COMMUNITY_URL)))
             .node(kit);
-        group(t!("settings-about-reports")).icon("mail-send-symbolic").about(t!("settings-about-reports-about"))
+        group(t!("settings-about-reports")).icon(crate::common::icons::SEND_ICON)
             .rows(vec![switched, name, github, community]).node(kit)
     }
 }
@@ -172,6 +168,19 @@ mod tests {
     }
 
     #[test]
+    fn the_community_username_box_is_always_on_the_reports_card() {
+        let kit = kit();
+        let name = format!("entry: {}", t!("settings-about-reports-name"));
+        let github = format!("entry: {}", t!("settings-about-reports-github"));
+        for (state, page) in [("off", Reports::default()), ("on", Reports { offer: true, ..Reports::default() }),
+                              ("named", Reports { offer: true, username: "john-smith".into(), ..Reports::default() })] {
+            let said = page.card(&kit).said();
+            assert!(said.contains(&name), "{state}: the username box is gone from {said:?}");
+            assert!(said.contains(&github), "{state}: the GitHub name box is gone");
+        }
+    }
+
+    #[test]
     fn switching_off_deletes_the_waiting_reports_and_says_how_many() {
         let dir = std::env::temp_dir().join(format!("trindle-report-card-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -184,7 +193,7 @@ mod tests {
         let left = std::fs::read_dir(&dir).unwrap().count();
         let _ = std::fs::remove_dir_all(&dir);
         assert_eq!(left, 1);
-        assert_eq!(k.said(OFFER), Some(("Off. 2 waiting reports deleted.", false)));
+        assert_eq!(k.said(OFFER), Some(("Switched off. 2 waiting reports were deleted.", false)));
     }
 
     #[test]

@@ -1,10 +1,4 @@
-//! A finger's spot in each top corner on a touch screen: a tap there opens
-//! the ring, as a double click at the very edge of the screen does with a pointer
-//! (desktop_double in compose/input_handler/). The pointer reaching a corner
-//! opens nothing. The spots are at 1% opacity, as they always were, so they
-//! are never taken for empty glass. They lie on the Top layer, under a
-//! full-screen window, so no tap over one opens the ring (17
-//! October 2026: full screen never opens the ring from a click).
+//! A finger's spot in each top corner on a touch screen.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -22,16 +16,11 @@ use crate::toolkit::widget::Rect;
 use crate::toolkit::window::{Edges, Keys, Kind, Layer, Panel, Window};
 
 const REACH: i32 = 120;
-
 const CORNERS: [&str; 2] = ["top-left", "top-right"];
-
 const TOUCH_SIZE: i32 = 44;
 const DEBOUNCE_MS: u128 = 1000;
-
 const FAINT: Colour = Colour { r: 0.0, g: 0.0, b: 0.0, a: 0.01 };
-
 const MARK_STRENGTH: f32 = 0.10;
-
 const MARK_RADIUS: f32 = 22.0;
 
 fn ring_just_closed() -> bool {
@@ -68,7 +57,6 @@ fn corner(ctx: &Rc<Ctx>, place: &'static str) -> Option<Window> {
     });
     let win = ctx.display.open(kind, (REACH as u32, REACH as u32), move |canvas, scale| {
         canvas.fill(FAINT.to_skia());
-
         let (t, reach, r) = (thick as f32, REACH as f32, MARK_RADIUS);
         let x = if place.contains("right") { reach - t } else { -r };
         let y = -r;
@@ -80,7 +68,6 @@ fn corner(ctx: &Rc<Ctx>, place: &'static str) -> Option<Window> {
     })?;
     win.set_input_region(Some(&the_edges(place, REACH, REACH, thick)));
     let last: Cell<Option<Instant>> = Cell::new(None);
-
     win.on_input(move |input| {
         if !matches!(input, Input::TouchUp { .. }) {
             return;
@@ -95,9 +82,7 @@ fn corner(ctx: &Rc<Ctx>, place: &'static str) -> Option<Window> {
 }
 
 thread_local! {
-
     static MADE: RefCell<Vec<Window>> = const { RefCell::new(Vec::new()) };
-
     static HEARING: Cell<bool> = const { Cell::new(false) };
 }
 
@@ -110,10 +95,8 @@ pub fn start(ctx: &Rc<Ctx>) {
 }
 
 fn build(ctx: &Rc<Ctx>) {
-
     MADE.with(|m| m.borrow_mut().clear());
     let mut made = Vec::new();
-
     if ctx.display.has_touch() {
         for place in CORNERS {
             made.extend(corner(ctx, place));
@@ -132,7 +115,6 @@ mod tests {
 
     #[test]
     fn no_corner_spot_lies_over_a_full_screen_window() {
-
         let code = crate::common::source::code(include_str!("mod.rs"));
         assert!(!code.contains(concat!("Layer::", "Overlay")), "a corner spot over a full-screen window would open the ring from a tap");
     }

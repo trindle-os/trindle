@@ -11,7 +11,7 @@ store-refusal-part = { $why }ため、Trindle はバックアップの一部だ�
 # The reason when the backup holds a link or something else that would reach outside the folder it goes into.
 store-because-outside = バックアップに、戻す先のフォルダの外につながるリンクなどが入っている
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = バックアップの一部を戻す場所に、このコンピューターのものがすでにある
+store-because-in-the-way = バックアップの一部を戻す場所に、コンピューター上のものがすでにある
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = バックアップを展開する場所がない
 # The reason when the file is not a Trindle backup.
@@ -33,11 +33,11 @@ store-because-none = 理由が示されなかった
 # The reason when the system said permission was denied.
 store-because-permission = Trindle にはそこへ書き込む許可がない
 # The reason when the disk is full.
-store-because-space = このコンピューターに空きがない
+store-because-space = コンピューターに空きがない
 # The reason when a part of the computer is read-only.
-store-because-read-only = このコンピューターのその部分は読み取り専用である
+store-because-read-only = コンピューターのその部分は読み取り専用である
 # The reason when the person's disk quota is used up.
-store-because-quota = このアカウントに許可された容量を使い切っている
+store-because-quota = アカウントに許可された容量を使い切っている
 # The reason when a file or program is missing.
 store-because-missing = 必要なファイルまたはプログラムがない
 # The reason when no reason could be read from the program's last line.
@@ -70,31 +70,35 @@ store-backup-about = 約 { $size }
 # Step shown while Trindle's own settings and AppImages are put back.
 store-backup-step-trindle = Trindle の設定と AppImage を元に戻しています…
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle は設定とデータを元に戻しましたが、Flatpak が次のアプリのインストールを断りました：{ $failed }。
+store-not-installed-failed = 設定とデータは元に戻しましたが、Flatpak が次のアプリをインストールできませんでした：{ $failed }。
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle は設定とデータを元に戻しましたが、次のアプリはインストールしませんでした：{ $refused }。
+store-not-installed-refused = 設定とデータは元に戻しましたが、次のアプリはインストールされませんでした：{ $refused }。
 
 ## Restoring from a Flat backup (src/store/flat.rs)
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-       *[other] 名前が正しくない { $n } 個のアプリを、Trindle は飛ばしました。
+       *[other] 名前が使えないため、Trindle は { $n } 個のアプリを飛ばしました。
     }
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = { $name } のソースは暗号化されていないため、Trindle は使いませんでした
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = { $name } のソースはこのコンピューターになく、バックアップにも場所が書かれていません
+store-flat-no-address = { $name } のソースはコンピューター上になく、バックアップにも場所が書かれていません
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = { $name } の設定（バックアップ内の設定がチェックに通らなかったため）
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name }（ソースの名前が正しくないため）
+store-flat-source-name = { $name }（ソースの名前が使えないため）
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what }（{ $why }ため）
 # Said among what could not be done: the app Flatpak refused.
 store-flat-flatpak-refused = { $name }（Flatpak がインストールできませんでした：{ $why }）
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = すべて（バックアップを展開する場所がないため）
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = すべての Flatpak アプリ (Flatpak がインストールされていないため)
+
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = すべてのアプリの権限
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
@@ -123,4 +127,4 @@ store-flat-summary-already =
        *[other] { $n } 個のアプリはすでにインストール済みでした。
     }
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = 除外：{ $list }
+store-flat-summary-failed = 除外：{ $list }。

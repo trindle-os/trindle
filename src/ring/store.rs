@@ -12,7 +12,6 @@ use crate::common::favourites::STARTING;
 pub fn favourites() -> Vec<String> {
     let text = read_text(config_path("favourites"));
     let ids = from_text(&text);
-
     let old = text.lines().any(|l| renamed(l.trim()) != l.trim());
     if old && text.lines().any(|l| l == HEADER) {
         save_favourites(&ids);
@@ -51,7 +50,6 @@ mod tests {
         assert_eq!(super::renamed("firefox.desktop"), "firefox.desktop");
         let ids = super::from_text(&format!("{}\ntrindle-store.desktop\ntrindle-files.desktop\ntrindle-apps.desktop\n", super::HEADER));
         assert_eq!(ids, ["trindle-apps.desktop", "trindle-folders.desktop"]);
-
         let ids = super::from_text(&format!("{}\ntrindle-settings.desktop\ntrindle-files.desktop\ntrindle-drives.desktop\ntrindle-folders.desktop\n", super::HEADER));
         assert_eq!(ids, ["trindle-settings.desktop", "trindle-folders.desktop", "trindle-drives.desktop"]);
     }
@@ -70,7 +68,6 @@ mod tests {
     fn a_new_person_starts_with_the_starting_favourites() {
         use super::{from_text, STARTING};
         assert_eq!(from_text(""), STARTING);
-
         let stick = from_text("trindle-installer.desktop\n");
         assert_eq!(&stick[..STARTING.len()], STARTING);
         assert_eq!(stick.last().map(String::as_str), Some("trindle-installer.desktop"));

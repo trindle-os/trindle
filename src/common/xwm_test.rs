@@ -1,7 +1,5 @@
 //! Tests how the compositor treats older X11 programs as their window manager.
 
-use std::time::{Duration, Instant};
-
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::{
     Atom, AtomEnum, ConfigureNotifyEvent, ConfigureWindowAux, ConnectionExt, CreateWindowAux, EventMask, PropMode,
@@ -25,9 +23,7 @@ fn atom(conn: &RustConnection, name: &str) -> Atom {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Kind {
     Normal,
-
     Dialog,
-
     OverrideRedirect,
 }
 
@@ -36,7 +32,6 @@ const KINDS: [Kind; 3] = [Kind::Normal, Kind::Dialog, Kind::OverrideRedirect];
 #[derive(Clone, Copy, Debug)]
 struct Notice {
     synthetic: bool,
-
     after_map: bool,
     x: i16,
     y: i16,
@@ -56,7 +51,6 @@ struct Old {
 }
 
 impl Old {
-
     fn open(kind: Kind, at: (i16, i16), size: (u16, u16), parent: Option<Window>, ask_first: bool) -> Old {
         let mut old = Old::create(kind, at, size, parent);
         if ask_first {
@@ -106,7 +100,6 @@ impl Old {
     fn ask_same(&mut self) {
         let (x, y, w, h) = self.real();
         let g = self.conn.get_geometry(self.win).unwrap().reply().unwrap();
-
         let (x, y) = if self.mapped || self.kind == Kind::OverrideRedirect { (x, y) } else { (g.x, g.y) };
         self.conn.configure_window(self.win, &ConfigureWindowAux::new().x(x as i32).y(y as i32)
             .width(w as u32).height(h as u32)).unwrap();
@@ -141,15 +134,15 @@ impl Old {
         let (s, t) = (atom(&self.conn, selection), atom(&self.conn, target));
         self.conn.convert_selection(self.win, s, t, self.prop, CURRENT_TIME).unwrap();
         self.conn.flush().unwrap();
-        let end = Instant::now() + Duration::from_secs(10);
-        loop {
+        for _ in 0..10_000 {
             plain.turn();
             self.pump();
             if let Some(answer) = self.pasted.take() {
                 return answer;
             }
-            assert!(Instant::now() < end, "no answer to a paste of {target} from {selection}");
+            crate::common::test_clock::let_pass(1);
         }
+        panic!("no answer to a paste of {target} from {selection}")
     }
 
     fn owner(&self, selection: &str) -> Window {
@@ -159,21 +152,23 @@ impl Old {
 }
 
 fn settle(plain: &mut Plain, olds: &mut [&mut Old], ms: u64) {
-    let end = Instant::now() + Duration::from_millis(ms);
-    while Instant::now() < end {
+    for _ in 0..ms {
         plain.turn();
         for old in olds.iter_mut() {
             old.pump();
         }
+        crate::common::test_clock::let_pass(1);
     }
 }
 
 fn until(plain: &mut Plain, old: &mut Old, what: &str, done: impl Fn(&Old) -> bool) {
-    let end = Instant::now() + Duration::from_secs(10);
-    while !done(old) {
-        assert!(Instant::now() < end, "never happened: {what}");
+    for _ in 0..500 {
+        if done(old) {
+            return;
+        }
         settle(plain, &mut [old], 20);
     }
+    assert!(done(old), "never happened: {what}");
 }
 
 fn told_the_truth(old: &Old, since: usize) -> Result<(), String> {
@@ -222,7 +217,6 @@ fn older_window_is_told_where_it_is_when_it_is_shown() {
 #[ignore]
 fn older_window_asking_before_it_is_shown_is_told_where_it_is() {
     let Some(mut plain) = open_plain() else { return };
-
     let mut parent = parent_window();
     settle(&mut plain, &mut [&mut parent], 1500);
     if let Err(e) = told_the_truth(&parent, 0) {
@@ -253,7 +247,6 @@ fn older_window_that_overrides_the_manager_stays_where_it_asked() {
     until(&mut plain, &mut old, "the window was shown", |o| o.mapped);
     settle(&mut plain, &mut [&mut old], 500);
     assert_eq!(old.real(), (333, 222, 150, 90));
-
     old.conn.configure_window(old.win, &ConfigureWindowAux::new().x(300).y(200).width(170).height(100)).unwrap();
     old.conn.flush().unwrap();
     settle(&mut plain, &mut [&mut old], 500);
@@ -280,7 +273,6 @@ fn older_window_asking_for_what_it_has_is_told_so() {
                 panic!("request {round}: {e}");
             }
         }
-
         let since = old.notices.len();
         old.conn.configure_window(old.win, &ConfigureWindowAux::new().width(310).height(170)).unwrap();
         old.conn.flush().unwrap();
@@ -309,7 +301,6 @@ fn older_window_pastes_what_a_wayland_program_copied() {
     let mut parent = parent_window();
     for kind in KINDS {
         let mut old = Old::open(kind, (160, 120), (120, 80), Some(parent.win), false);
-
         let mut plain = open_plain().unwrap();
         until(&mut plain, &mut old, "the window was shown", |o| o.mapped);
         settle(&mut plain, &mut [&mut parent], 300);
@@ -330,13 +321,11 @@ fn older_window_pastes_what_a_wayland_program_copied() {
                 .map(|a| String::from_utf8(old.conn.get_atom_name(a).unwrap().reply().unwrap().name).unwrap())
                 .collect();
             assert!(names.iter().any(|n| n == "UTF8_STRING"), "{kind:?}: {selection} lists {names:?}");
-
             let again = format!("copied again for {selection}");
             text_kinds(&mut plain, &again);
             if primary { plain.copy_primary(true) } else { plain.copy(true) }
             settle(&mut plain, &mut [&mut old], 300);
             assert_eq!(old.paste(&mut plain, selection, "UTF8_STRING").as_deref(), Some(again.as_bytes()));
-
             if primary { plain.copy_primary(false) } else { plain.copy(false) }
             settle(&mut plain, &mut [&mut old], 400);
             assert_eq!(old.owner(selection), x11rb::NONE, "{kind:?}: {selection} still offered after it was cleared");

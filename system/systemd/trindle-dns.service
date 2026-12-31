@@ -1,6 +1,4 @@
-# Looks up web addresses for the whole computer while blocking is switched on
-# in Settings, Blocking: adverts and bad sites get no answer, and everything
-# else is asked of a private server. It is not started until switched on.
+# Looks up web addresses for the whole computer while blocking is switched on in Settings, Blocking.
 [Unit]
 Description=Block adverts and bad sites, and look up addresses privately
 After=network.target
@@ -9,10 +7,6 @@ Wants=nss-lookup.target
 
 [Service]
 ExecStart=/usr/lib/trindle/libexec/trindle-dns
-# As root ("+"): tells systemd-resolved, where it runs, to pass lookups on to
-# trindle-dns; and whenever it stops, crashes included, takes that back and
-# points trindle-dns's resolv.conf at the network's own servers, so the
-# computer is never left without names.
 ExecStartPost=+/usr/lib/trindle/libexec/trindle-dns --started
 ExecStopPost=+/usr/lib/trindle/libexec/trindle-dns --stopped
 ExecReload=/bin/kill -HUP $MAINPID
@@ -38,6 +32,10 @@ ProtectKernelLogs=yes
 ProtectControlGroups=yes
 ProtectClock=yes
 ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+PrivateIPC=yes
+UMask=0022
 RestrictNamespaces=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
@@ -45,6 +43,9 @@ LockPersonality=yes
 MemoryDenyWriteExecute=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
 
 [Install]
 WantedBy=multi-user.target

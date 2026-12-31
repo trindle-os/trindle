@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Filling the screenshot and screen-sharing copies programs asked for from the frame just drawn, on any backend.
 
 use std::time::Duration;
 
@@ -85,7 +86,6 @@ impl Scene<'_> {
             |renderer, handle, with_pointer| {
                 let id = handle.identifier();
                 let (_, window, area, scale) = self.windows.iter().find(|(i, ..)| *i == id)?;
-
                 if self.session_lock.is_active() {
                     return None;
                 }

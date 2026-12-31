@@ -1,7 +1,4 @@
-# Locks the system files (spec: A read-only system): at each start, straight
-# after the disks are mounted and before anything else starts, and every two
-# minutes from the timer, unless a software change is under way. Switched on
-# by `trindle-admin system-read-only on`.
+# Locks the system files (spec.
 [Unit]
 Description=Trindle: system files locked
 ConditionPathExists=/etc/trindle/read-only-system

@@ -8,36 +8,32 @@ store-deb-title = 安装软件包
 store-deb-reading = 正在读取软件包…
 
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = 这个文件不是可以安装的 Debian 软件包。它可能没有下载完整。
+store-deb-not-finished = 该文件不是可以安装的 Debian 软件包。它可能没有下载完整。
 
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } 可以安装到它自己的文件夹中。
 
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = 这个软件包适用于 { $arch } 电脑，因此无法安装在这台电脑上。
+store-deb-elsewhere = 该软件包适用于 { $arch } 电脑，因此无法安装。
 
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = 这是 Trindle 本身。请在“应用”的“更新”页面更新它，而不是通过文件。
+store-deb-trindle = 该软件包是 Trindle 本身。请在“应用”的“更新”中更新，而不是通过文件。
 
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } 是驱动程序或后台服务，无法在它自己的文件夹中运行，因此不能安装在这里。
 
 # Words on the caution card above every package.
-# SAFETY: needs a human review before it ships
-store-deb-caution = 来自 Debian 和 Trindle 之外的软件包会装入它自己的文件夹，受到限制，但并未被完全隔离。请只安装你信任的制作者提供的软件包。
+store-deb-caution = 来自 Debian 和 Trindle 之外的软件包会装入它自己的文件夹。它在那里受到限制，但并未被完全隔离。只安装可信制作者提供的软件包。
 
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } 已安装在它自己的文件夹中。
 
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = 正在检查它的来源…
+store-deb-checking-origin = 正在检查下载来源…
 
 # Heading in the card that says where the file came from.
 store-deb-where = 来源
 
 # Tip and spoken name of the round button that removes the package and what it saved.
-# SAFETY: needs a human review before it ships
-store-deb-remove = 删除它及其保存的内容
+store-deb-remove = 连同数据卸载
 
 # Word beside the ring while the package goes in.
 store-deb-installing = 正在安装
@@ -55,45 +51,36 @@ store-deb-reinstall = 重新安装
 store-deb-update = 更新
 
 # Heading of the card for a package not installed yet.
-store-deb-goes-in = 它会装入自己的文件夹，默认受到限制
-
-# Under that heading.
-# SAFETY: needs a human review before it ships
-store-deb-goes-in-note = 不需要密码。在你允许之前，它无法使用互联网、声音或你的文件。
+store-deb-goes-in = 装入自己的受限文件夹
 
 # Heading of the card for a package installed at this version.
-store-deb-same-version = 版本 { $version } 已安装在它自己的文件夹中
+store-deb-same-version = 版本 { $version } 已安装在自己的文件夹中
 
 # Heading of the card for a package installed at another version.
-store-deb-other-version = 版本 { $version } 已安装在它自己的文件夹中
-
-# Under that heading: the version this brings.
-store-deb-other-version-note = 这会把它更新到版本 { $version }，并保留它已保存的内容。
+store-deb-other-version = 版本 { $version } 已安装在自己的文件夹中
 
 # Facts line: how big the package is once installed.
-store-deb-fact-size = 安装后的大小
+store-deb-fact-size = 安装后大小
 
 # Facts line: the computer kind it is made for.
 store-deb-fact-arch = 适用于
 
 # Text of the About card when the package has no description.
-store-deb-no-description = 这个软件包没有说明。
+store-deb-no-description = 没有介绍
 
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = 正在安装到它自己的文件夹。下载它需要的部分可能要几分钟。
 
-# Words at the top of the window once the package is installed.
-store-deb-done = 已安装到它自己的文件夹。你可以在圆环中找到它。
 
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = 已安装到它自己的文件夹，但找不到这些部分，所以它可能无法启动：{ $parts }。
+store-deb-missing = 已安装到它自己的文件夹，但缺少部分组件，可能无法启动：{ $parts }。
 
 # Words at the top of the window once the package is removed.
 # SAFETY: needs a human review before it ships
 store-deb-removed = 已从它自己的文件夹中删除，连同它保存的所有内容。
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = 这个文件不是可以安装的 Debian 软件包。
+store-boxed-not-deb = 该文件不是可以安装的 Debian 软件包。
 
 # Step shown while a package is unpacked.
 store-boxed-unpacking = 正在解包 { $name }
@@ -129,8 +116,7 @@ store-boxed-x-many-close = 请关闭一个后再试
 store-boxed-x-could-not-open = { $app } 无法打开
 
 # Body of the notice the first time a terminal opens outside its box.
-# SAFETY: needs a human review before it ships
-store-boxed-terminal-told = 终端能访问的电脑内容比其他应用更多。请只输入你理解的命令，并且只输入你信任的人给你的命令。
+store-boxed-terminal-told = 终端能访问的电脑内容比其他应用更多。只输入可信的人提供的命令，并且先理解再输入。
 
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = 无本地网络
@@ -138,7 +124,7 @@ store-boxed-home-off = 无本地网络
 # Body of that notice: the plugin's name and why.
 store-boxed-home-off-why = { $app } 没有网络：{ $why }
 
-# Why a plugin allowed the home network has none: Trindle could not find its own program.
+# Why a plugin allowed the local network has none: Trindle could not find its own program.
 store-boxed-home-why-self = 找不到 Trindle 自己的程序
 
 # The same: the unshare program is missing.
@@ -173,7 +159,15 @@ store-parts-link = 顶层文件夹 { $name } 是一个链接，所以无法使�
 
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } 是驱动程序或后台服务。这类程序无法在自己的文件夹里运行，所以没有安装。
-
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = 未安装防火墙工具 nft。
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = 防火墙工具 nft 没有接收这些规则。
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = 防火墙工具 nft 未能启动：{ $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = 防火墙工具 nft 拒绝了这些规则。
+store-deb-devices = 手柄和其他设备在其中可能无法使用。
 
 # Title of the notice when a program was given a downloaded file and run in a box with no internet.
 store-downloaded-opened = 在没有网络的情况下打开
@@ -181,7 +175,8 @@ store-downloaded-opened = 在没有网络的情况下打开
 # Body of that notice: why, and what the program was given.
 store-downloaded-why = 它是下载来的，所以程序只能读取那一个文件。
 
+# Title of the notice when the desktop could not be asked for a display for an older program.
+store-boxed-x-unasked = 旧版程序无法打开窗口
 
-store-boxed-x-unasked = 旧版程序无法打开
-
-store-boxed-x-unasked-why = 请注销后重新登录，然后重试
+# Body of that notice: what to do.
+store-boxed-x-unasked-why = 请注销后重新登录，然后重试。

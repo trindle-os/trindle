@@ -1,4 +1,4 @@
-//! The little XML the finding reads: a piece with its names stripped of prefixes, and a computer's description.
+//! The little XML the finding reads.
 
 use std::collections::BTreeMap;
 
@@ -74,7 +74,6 @@ impl Node {
         };
         loop {
             match reader.read_event().ok()? {
-
                 Event::Start(_) if stack.len() > MOST_DEPTH => return None,
                 Event::Start(e) => stack.push(open(&e)),
                 Event::Empty(e) => {

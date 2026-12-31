@@ -35,6 +35,12 @@ settings-window-in-folders-name = Folders کی اپنی سیٹنگز
 settings-window-in-folders-keywords =
     Folders فولڈرز فائلیں فائل منیجر آغاز پین ہوم حالیہ ڈرائیوز یو ایس بی اسٹک ایس ڈی کارڈ پلگ ان کھولیں نکالیں فہرست توسیع ناموں ٹک خانے چیک باکس چننا انتخاب قطاریں کومپیکٹ عام کشادہ
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub ایپس سافٹ ویئر ذرائع انسٹال ہٹائیں سوئچ آن آف steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = کوئی صفحہ نہیں ملا۔ چھوٹا لفظ آزمائیں، یا مدد میں دیکھیں۔
 

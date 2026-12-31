@@ -1,4 +1,4 @@
-//! The filtered bus: the proxy's rules, its address, its end with the box, and a real proxy in front of a bus of the test's own.
+//! The filtered bus.
 
 use super::*;
 use crate::store::boxed::walls::{BUS_AT, Gates, walls};
@@ -63,7 +63,7 @@ fn call_notes(c: &Connection, member: &str) -> zbus::Result<()> {
 fn the_proxy_is_told_exactly_the_allowed_names_and_nothing_broader() {
     let dir = scratch("args");
     let band = scratch_band(&dir);
-    let args = proxy_args("unix:path=/run/user/1000/bus", Path::new("/run/user/1000/trindle-boxed/x/bus"), 7, Some(band.pids()));
+    let args = proxy_args("unix:path=/run/user/1000/bus", Path::new("/run/user/1000/trindle-boxed/x/bus"), 7, Some(band.pids()), &[]);
     assert_eq!(args[..10], ["--fd=7", "unix:path=/run/user/1000/bus", "/run/user/1000/trindle-boxed/x/bus", "--filter",
                            "--call=org.freedesktop.Notifications=org.freedesktop.Notifications.Notify@/org/freedesktop/Notifications",
                            "--call=org.freedesktop.Notifications=org.freedesktop.Notifications.CloseNotification@/org/freedesktop/Notifications",
@@ -71,7 +71,15 @@ fn the_proxy_is_told_exactly_the_allowed_names_and_nothing_broader() {
                            "--call=org.freedesktop.Notifications=org.freedesktop.Notifications.GetServerInformation@/org/freedesktop/Notifications",
                            "--broadcast=org.freedesktop.Notifications=org.freedesktop.Notifications.*@/org/freedesktop/Notifications",
                            "--talk=org.kde.StatusNotifierWatcher"]);
-    let owns = &args[10..];
+    assert_eq!(args[10..18], ["--call=org.freedesktop.portal.Desktop=org.freedesktop.portal.FileChooser.*@/org/freedesktop/portal/desktop",
+                              "--call=org.freedesktop.portal.Desktop=org.freedesktop.DBus.Properties.Get@/org/freedesktop/portal/desktop",
+                              "--call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.Read@/org/freedesktop/portal/desktop",
+                              "--call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.ReadAll@/org/freedesktop/portal/desktop",
+                              "--call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.ReadOne@/org/freedesktop/portal/desktop",
+                              "--call=org.freedesktop.portal.Desktop=org.freedesktop.portal.Request.Close@/org/freedesktop/portal/desktop/request/*",
+                              "--broadcast=org.freedesktop.portal.Desktop=org.freedesktop.portal.Request.Response@/org/freedesktop/portal/desktop/request/*",
+                              "--broadcast=org.freedesktop.portal.Desktop=org.freedesktop.portal.Settings.SettingChanged@/org/freedesktop/portal/desktop"]);
+    let owns = &args[18..];
     assert_eq!(owns.len() as u32, BAND_PIDS * ITEM_NUMBERS * 2);
     for o in owns {
         let name = o.strip_prefix("--own=org.kde.StatusNotifierItem-").or_else(|| o.strip_prefix("--own=org.freedesktop.StatusNotifierItem-"))
@@ -81,10 +89,11 @@ fn the_proxy_is_told_exactly_the_allowed_names_and_nothing_broader() {
     }
     let all = args.join(" ");
     assert!(!all.contains("--see"), "{all}");
-    assert_eq!(args.iter().filter(|a| a.starts_with("--broadcast=") || a.starts_with("--call=")).count(), 5);
+    assert_eq!(args.iter().filter(|a| a.starts_with("--broadcast=") || a.starts_with("--call=")).count(), 13);
+    assert!(!all.contains("OpenURI") && !all.contains("portal.Screenshot") && !all.contains("ScreenCast") && !all.contains("RemoteDesktop"), "only the chooser and the look");
     assert!(!args.iter().any(|a| (a.starts_with("--own=") || a.starts_with("--talk=")) && a.contains('*')), "no wildcard name");
     assert_eq!(args.iter().filter(|a| a.starts_with("--talk=")).count(), 1);
-    let none = proxy_args("unix:path=/x", Path::new("/y"), 7, None);
+    let none = proxy_args("unix:path=/x", Path::new("/y"), 7, None, &[]);
     assert!(!none.iter().any(|a| a.starts_with("--own=")), "no band: no tray name at all");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -102,9 +111,12 @@ fn every_box_running_at_once_has_a_band_of_its_own() {
     }
     let freed = held[3].pids();
     drop(held);
-
-    let again = (0..200).find_map(|_| Band::take(&dir.join("bands")).filter(|b| *b.pids().start() == BAND_FIRST)
-        .or_else(|| { std::thread::sleep(Duration::from_millis(10)); None })).unwrap();
+    let mut again = None;
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || {
+        again = Band::take(&dir.join("bands")).filter(|b| *b.pids().start() == BAND_FIRST);
+        again.is_some()
+    });
+    let again = again.unwrap();
     assert_eq!(*again.pids().start(), BAND_FIRST, "all given back: {freed:?} among them");
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -128,11 +140,11 @@ fn only_the_sessions_own_socket_file_is_put_in_front() {
 #[test]
 fn a_missing_or_failing_proxy_is_an_error_not_a_hang_and_leaves_no_process() {
     let dir = scratch("missing");
-    let missing = launch("trindle-no-such-proxy", "unix:path=/x", &dir.join("bus"), None).err().unwrap();
+    let missing = launch(&["trindle-no-such-proxy".into()], "unix:path=/x", &dir.join("bus"), None, &[]).err().unwrap();
     assert!(missing.contains("is not installed"), "{missing}");
-    let ended = launch("true", "unix:path=/x", &dir.join("bus"), None).err().unwrap();
+    let ended = launch(&["true".into()], "unix:path=/x", &dir.join("bus"), None, &[]).err().unwrap();
     assert!(ended.contains("ended as it started"), "{ended}");
-    let none = Bus::start_at(None, &dir, None).err().unwrap();
+    let none = Bus::start_at(None, &dir, None, &[]).err().unwrap();
     assert!(none.contains("not on a socket file"), "{none}");
     assert!(!dir.join("bus").exists());
     let _ = std::fs::remove_dir_all(&dir);
@@ -152,17 +164,30 @@ fn the_box_is_given_the_filtered_socket_inside_its_own_runtime_folder_or_no_bus(
 }
 
 #[test]
+fn the_box_is_given_only_its_own_view_of_handed_files_and_only_with_a_bus() {
+    let view = crate::store::boxed::docs::own_view(Path::new("/run/user/1000"), "org.trindle.box.appimage_a_0f");
+    let on = Gates { bus: Some("/run/user/1000/trindle-boxed/a-1/bus".into()), docs: Some(view.clone()), ..Gates::default() };
+    let a = walls(Path::new("/data/x"), &[], &on, &["true".to_string()]);
+    let at = a.windows(3).find(|w| w[0] == "--bind-try" && Path::new(&w[1]) == view).map(|w| w[2].clone()).unwrap();
+    assert!(at.ends_with("/doc"), "{at}");
+    assert!(!a.iter().any(|x| x.ends_with("/doc/by-app")), "never the whole of it: {a:?}");
+    let no_bus = walls(Path::new("/data/x"), &[], &Gates { docs: Some(view.clone()), ..Gates::default() }, &["true".to_string()]);
+    assert!(!no_bus.iter().any(|x| Path::new(x) == view), "{no_bus:?}");
+}
+
+#[test]
 fn the_proxy_ends_with_whoever_holds_it_even_if_that_is_killed() {
     crate::common::needs::programs(&["xdg-dbus-proxy", "dbus-daemon"]);
     let d = own_daemon();
     let dir = scratch("ends");
     let address = session_address(Some(&d.1)).unwrap();
-    let (mut child, alive) = launch("xdg-dbus-proxy", &address, &dir.join("bus"), None).unwrap();
+    let (mut child, alive, log) = launch(&[DBUS_PROXY.into()], &address, &dir.join("bus"), None, &[]).unwrap();
     assert!(child.try_wait().unwrap().is_none(), "running while held");
     drop(alive);
-    let ended = (0..200).any(|_| { std::thread::sleep(Duration::from_millis(20)); child.try_wait().unwrap().is_some() });
+    let ended = crate::common::test_clock::until(crate::common::test_clock::TURNS, || child.try_wait().unwrap().is_some());
     assert!(ended, "the closing of the holder's end stopped it");
-    let bus = Bus::start_at(Some(&d.1), &dir, None).unwrap();
+    assert_eq!(log.join().unwrap(), Heard::default(), "and its log's reader with it");
+    let bus = Bus::start_at(Some(&d.1), &dir, None, &[]).unwrap();
     let pid = bus.pid();
     assert!(bus.socket().starts_with(dir.to_str().unwrap()));
     drop(bus);
@@ -182,7 +207,7 @@ fn a_box_reaches_notifications_and_the_tray_and_no_other_name_nor_the_other_box(
     std::fs::create_dir_all(&one).unwrap();
     std::fs::create_dir_all(&two).unwrap();
     let (band1, band2) = (scratch_band(&dir), scratch_band(&dir));
-    let (bus1, bus2) = (Bus::start_at(Some(&d.1), &one, Some(&band1)).unwrap(), Bus::start_at(Some(&d.1), &two, Some(&band2)).unwrap());
+    let (bus1, bus2) = (Bus::start_at(Some(&d.1), &one, Some(&band1), &[]).unwrap(), Bus::start_at(Some(&d.1), &two, Some(&band2), &[]).unwrap());
     let (app, other) = (connect(&format!("unix:path={}", bus1.socket())), connect(&format!("unix:path={}", bus2.socket())));
     let _ = (app.object_server(), other.object_server());
 
@@ -221,10 +246,135 @@ fn a_box_reaches_notifications_and_the_tray_and_no_other_name_nor_the_other_box(
             let _ = tx.send(m.header().member().map(|m| m.to_string()));
         }
     });
-    std::thread::sleep(Duration::from_millis(200));
+    crate::common::test_clock::let_pass(200);
     server.emit_signal(None::<&str>, NOTIFY_PATH, NOTIFICATIONS, "NotificationClosed", &(7u32, 2u32)).unwrap();
-    assert_eq!(rx.recv_timeout(Duration::from_secs(5)).ok().flatten().as_deref(), Some("NotificationClosed"));
+    assert_eq!(crate::common::test_clock::heard(&rx, 5000).ok().flatten().as_deref(), Some("NotificationClosed"));
     drop((app, other, bus1, bus2));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+struct Look;
+
+#[zbus::interface(name = "org.freedesktop.portal.Settings")]
+impl Look {
+    #[zbus(out_args("value"))]
+    fn read(&self, _namespace: &str, _key: &str) -> zbus::zvariant::OwnedValue {
+        1u32.into()
+    }
+    #[zbus(out_args("value"))]
+    fn read_one(&self, _namespace: &str, _key: &str) -> zbus::zvariant::OwnedValue {
+        1u32.into()
+    }
+    fn read_all(&self, namespaces: Vec<String>) -> Vec<String> {
+        namespaces
+    }
+    fn write(&self) {}
+}
+
+#[test]
+fn a_box_reads_the_look_and_hears_it_change_and_no_more_of_it() {
+    crate::common::needs::programs(&["xdg-dbus-proxy", "dbus-daemon"]);
+    let (d, dir) = (own_daemon(), scratch("look"));
+    let (settings, elsewhere) = ("org.freedesktop.portal.Settings", "/org/freedesktop/portal/elsewhere");
+    let server = Builder::address(d.1.as_str()).unwrap().serve_at(PORTAL_PATH, Look).unwrap().serve_at(elsewhere, Look).unwrap().build().unwrap();
+    server.request_name(PORTAL).unwrap();
+    let bus = Bus::start_at(Some(&d.1), &dir, None, &[]).unwrap();
+    let app = connect(&format!("unix:path={}", bus.socket()));
+    let one = |path: &str, member: &str| app.call_method(Some(PORTAL), path, Some(settings), member, &("org.freedesktop.appearance", "color-scheme")).is_ok();
+    assert!(one(PORTAL_PATH, "Read") && one(PORTAL_PATH, "ReadOne"));
+    assert!(app.call_method(Some(PORTAL), PORTAL_PATH, Some(settings), "ReadAll", &(vec!["org.gnome.*"],)).is_ok());
+    assert!(!one(elsewhere, "Read"), "only where the portal is");
+    assert!(app.call_method(Some(PORTAL), PORTAL_PATH, Some(settings), "Write", &()).is_err(), "nothing but reading");
+    let rule = zbus::MatchRule::builder().msg_type(zbus::message::Type::Signal).interface(settings).unwrap().build();
+    let mut heard = zbus::blocking::MessageIterator::for_match_rule(rule, &app, Some(4)).unwrap();
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        if let Some(Ok(m)) = heard.next() {
+            let _ = tx.send(m.header().member().map(|m| m.to_string()));
+        }
+    });
+    crate::common::test_clock::let_pass(200);
+    for member in ["Other", "SettingChanged"] {
+        server.emit_signal(None::<&str>, PORTAL_PATH, settings, member, &("org.freedesktop.appearance", "color-scheme", zbus::zvariant::Value::from(2u32))).unwrap();
+    }
+    assert_eq!(crate::common::test_clock::heard(&rx, 5000).ok().flatten().as_deref(), Some("SettingChanged"), "the first it hears");
+    drop((app, bus));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+struct Opens;
+
+#[zbus::interface(name = "org.freedesktop.portal.OpenURI")]
+impl Opens {
+    #[zbus(name = "OpenURI")]
+    fn open_uri(&self) {}
+    fn open_file(&self) {}
+    fn open_directory(&self) {}
+}
+
+#[test]
+fn the_portal_opens_nothing_for_a_box_and_says_so_at_once() {
+    crate::common::needs::programs(&["xdg-dbus-proxy", "dbus-daemon"]);
+    let (d, dir) = (own_daemon(), scratch("opens"));
+    let server = Builder::address(d.1.as_str()).unwrap().serve_at(PORTAL_PATH, Opens).unwrap().build().unwrap();
+    server.request_name(PORTAL).unwrap();
+    let bus = Bus::start_at(Some(&d.1), &dir, None, &[]).unwrap();
+    let (outside, app) = (connect(&d.1), connect(&format!("unix:path={}", bus.socket())));
+    let call = |c: &Connection, member: &str| c.call_method(Some(PORTAL), PORTAL_PATH, Some("org.freedesktop.portal.OpenURI"), member, &());
+    for member in ["OpenURI", "OpenFile", "OpenDirectory"] {
+        call(&outside, member).unwrap_or_else(|e| panic!("{member} is there: {e}"));
+        assert!(matches!(call(&app, member), Err(zbus::Error::MethodError(name, ..)) if name == "org.freedesktop.DBus.Error.AccessDenied"), "{member}");
+    }
+    drop((app, bus));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn only_a_refused_name_is_read_from_the_log() {
+    let line = |name: &str, needs: u8| format!("Filtering message due to arg0 {name}, policy: 0 (required {needs})\n");
+    assert_eq!(refused_name(&line("org.example.Editor_1_2", 3)), Some("org.example.Editor_1_2"));
+    for other in [line("org.example.Editor", 1), line("org.example.Editor", 2), line("plain", 3), line("org.example.*", 3), line(":1.5", 3), line("", 3),
+                  line("org.mpris.MediaPlayer2.x", 3), line("org.kde.StatusNotifierItem-2-1", 3), " ".to_string() + &line("org.example.Editor", 3),
+                  "C3: -> org.freedesktop.DBus call org.freedesktop.DBus.RequestName at /org/freedesktop/DBus\n".into()] {
+        assert_eq!(refused_name(&other), None, "{other}");
+    }
+    let at = crate::common::test_clock::origin();
+    let log = [line("org.example.One", 3).into_bytes(), vec![0xff, b'\n'], vec![b'x'; 5000], b"\n".to_vec(), line("org.example.Two", 3).into_bytes(),
+               b"C4: something\n".to_vec()].concat();
+    assert_eq!(hear(log.as_slice(), || at), Heard { first: Some(at), refused: Some("org.example.Two".into()) }, "the last, past whatever else is there");
+    assert_eq!(hear(&b""[..], || at), Heard::default());
+}
+
+#[test]
+fn a_name_is_needed_only_by_a_program_that_ended_at_once_for_want_of_it() {
+    let first = crate::common::test_clock::origin();
+    let needs = |refused: Option<&str>, code: i32, after: Duration| Heard { first: Some(first), refused: refused.map(str::to_string) }.needs(code, first + after);
+    let (name, moment) = (Some("org.example.Editor"), Duration::from_millis(800));
+    assert_eq!(needs(name, 1, moment).as_deref(), name);
+    assert_eq!(needs(name, 1, SOON).as_deref(), name);
+    assert_eq!(needs(name, 1, SOON + Duration::from_millis(1)), None, "it had been open");
+    assert_eq!(needs(name, 0, moment), None, "it ended well");
+    assert_eq!(needs(name, 128 + 15, moment), None, "it was stopped");
+    assert_eq!(needs(None, 1, moment), None, "nothing was refused it");
+    assert_eq!(Heard::default().needs(1, first), None);
+}
+
+#[test]
+fn the_real_proxys_log_tells_the_refused_name() {
+    crate::common::needs::programs(&["xdg-dbus-proxy", "dbus-daemon"]);
+    let (d, dir) = (own_daemon(), scratch("log"));
+    let refused = |names: &[&str]| {
+        let bus = Bus::start_at(Some(&d.1), &dir, None, &["org.example.Given".to_string()]).unwrap();
+        let app = connect(&format!("unix:path={}", bus.socket()));
+        for name in names {
+            assert_eq!(app.request_name(*name).is_ok(), *name == "org.example.Given", "{name}");
+        }
+        let heard = bus.end();
+        assert!(heard.first.is_some());
+        heard.refused
+    };
+    assert_eq!(refused(&["org.example.Given"]), None);
+    assert_eq!(refused(&["org.example.Untold_1_2", "org.example.Given"]).as_deref(), Some("org.example.Untold_1_2"));
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -260,17 +410,15 @@ fn a_real_deb_box_and_a_real_appimage_box_get_the_filtered_bus_and_a_plugin_box_
     }
     let data = PathBuf::from(std::env::var_os("XDG_DATA_HOME").unwrap());
     assert!(data.to_string_lossy().contains("trindle-bus-box") && crate::common::files::data_home() == data, "only ever in the scratch folder");
+    let _documents = crate::store::boxed::docs::tests::Documents::default().serve(&std::env::var("DBUS_SESSION_BUS_ADDRESS").unwrap());
     let sh = |code: &str| ["sh", "-c", code].map(String::from).to_vec();
-
     let deb = crate::store::boxed::folder("probe-app");
     std::fs::create_dir_all(deb.join("home")).unwrap();
     std::fs::write(deb.join("version"), "1.0\n").unwrap();
     let mut args = vec!["trindle-boxed".to_string(), "probe-app".to_string()];
     args.extend(sh(&script));
-
     let image = data.join("probe.AppImage");
-    std::fs::write(&image, format!("#!/bin/sh\n{script}\n")).unwrap();
-    std::fs::set_permissions(&image, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+    crate::common::test_tmp::write_program(&image, format!("#!/bin/sh\n{script}\n"));
     let at = crate::store::loose::folder("appimage", "probe");
     crate::store::loose::prepare(&at, &[]).unwrap();
     let both = std::thread::spawn(move || crate::store::loose::appimage(&image, &[]));
@@ -282,7 +430,6 @@ fn a_real_deb_box_and_a_real_appimage_box_get_the_filtered_bus_and_a_plugin_box_
     for p in [a, b] {
         assert!(p >= BAND_FIRST && (p - BAND_FIRST) % BAND_PIDS == 0, "the app starts at its band's first number: {p}");
     }
-
     let none = "test -z \"$DBUS_SESSION_BUS_ADDRESS\" && ! test -e \"$XDG_RUNTIME_DIR/bus\" && test $$ -lt 64";
     assert_eq!(crate::store::boxed::run::run_boxed(&deb, "probe-app", &[], &sh(none)), 0, "a box not asked for one has none, nor a band");
 }

@@ -42,7 +42,7 @@ ring-act-pin = 고정
 # Tip of the button on a notification circle that opens the snooze choices.
 ring-act-snooze = 나중에 알림
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = 모두 지우기
+ring-act-clear-all = 모두 빼기
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = 복사했어요
 # Tip of the button on a notification circle that copies its message.
@@ -51,7 +51,7 @@ ring-act-copy = 메시지 복사
 ## Crash notices (src/ring/crashes.rs)
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = 눌러서 도우미에게 넘기세요.
+ring-crash-click = 클릭해서 도우미용 세부 정보를 복사하세요.
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
 # Name of the desktop part in the crash notice.
@@ -89,12 +89,10 @@ ring-lid-nothing = 아무것도 안 함
 # Choice for what closing the laptop lid does: shut down.
 ring-lid-shut-down = 종료
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = 덮개를 닫을 때 할 일은 설정의 전원에서 고를 수 있어요.
+ring-lid-reason = 덮개를 닫을 때 할 일은 설정의 전원에서 고르세요.
 
 ## Magnifier (src/ring/magnify.rs)
 
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = 화면 아무 곳이나 누르고 있으면 확대돼요
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = 돋보기
 # Tip of the lit button that puts the magnifier away.
@@ -102,12 +100,12 @@ ring-magnify-stop = 확대 멈추기
 
 ## Microphone switch (src/ring/mic.rs)
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = 모든 프로그램의 마이크 끄기
-# Tip of the switch in the ring that turns the microphone back on.
-ring-mic-on-tip = 마이크 켜기
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = 음소거
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = 음소거 해제
 # Line in the ring when something other than the person pressed the microphone switch on.
-ring-mic-own-press = 마이크는 직접 켜야만 켜져요.
+ring-mic-own-press = 컴퓨터 자체의 마우스나 키보드로 마이크를 다시 켜세요.
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle이 마이크 스위치를 바꾸지 못했어요: { $why }
 
@@ -123,7 +121,7 @@ ring-goes-not-started = 시작하지 못했어요
 ## Notification stack (src/ring/notes/)
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = 도우미를 위해 복사했어요
+ring-notes-copied = 도우미용으로 복사했어요
 # Screen reader name of a notification circle.
 ring-notes-name = 알림
 # Said when a pinned notification has been held long enough and now follows the pointer.
@@ -131,9 +129,9 @@ ring-notes-moving = 알림을 옮기는 중이에요. 놓으면 내려놓고, Es
 # Said when a pinned notification has been dropped or moved by keys.
 ring-notes-moved = 옮겼어요
 # Said when Escape put a held notification back.
-ring-notes-put-back = 제자리로 돌렸어요
+ring-notes-put-back = 이동 취소됨
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = 옮기려면 먼저 고정하세요
+ring-notes-pin-to-move = 고정해서 옮기기
 
 ## Notification circles (src/ring/notify.rs)
 
@@ -162,7 +160,7 @@ ring-plugin-needs = { $name }에 권한이 필요해요
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
 ring-plugin-cannot-work =
     { $asks ->
-       *[other] 아직 작동하지 못해요. 요청한 권한 { $asks }개를 하나도 허용하지 않았어요.
+       *[other] 아직 작동할 수 없어요. 권한 { $asks }개 중 허용된 것이 없어요.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
@@ -173,7 +171,7 @@ ring-copied-said = 복사했어요. { $said }
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = 네트워크에 접속했어요
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = 내 파일을 열어 두었어요
+ring-outside-files = 파일을 열어 두었어요
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
     { $more ->
@@ -183,3 +181,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = 그림 크기가 맞지 않았어요.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = 다시 시작 필요
+
+# Line under that heading.
+ring-restart-line = 업데이트가 자동으로 설치되었습니다. 다시 시작하면 완료됩니다.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = 중요 업데이트
+
+# Line under the critical heading.
+ring-restart-critical-line = 업데이트가 자동으로 설치되었습니다. 가능한 한 빨리 다시 시작하세요.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = 확인
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = 다음 시작 시 디스크 암호를 묻습니다.
+ring-clicker-on = 클릭 도우미 켜짐
+ring-act-switch-off = 끄기
+ring-act-keep = 유지

@@ -1,12 +1,10 @@
-//! The Lockdown portal: what a locked-down desktop forbids. Trindle forbids
-//! nothing, so every answer is no.
+//! The Lockdown portal.
 
 use zbus::zvariant::OwnedValue;
 
 use crate::toolkit::bus::{Asked, Offer, Props};
 
 pub(super) const INTERFACE: &str = "org.freedesktop.impl.portal.Lockdown";
-
 const LOCKS: [&str; 7] = [
     "disable-printing",
     "disable-save-to-disk",

@@ -46,4 +46,4 @@ Plugins are strangers' code. Design every plugin feature against a hostile plugi
 
 ## Sending a change
 
-See [CONTRIBUTING.md](../CONTRIBUTING.md). Sign off each commit with `git commit -s`.
+See [CONTRIBUTING.md](../CONTRIBUTING.md). Sign the contributor agreement before a change can be taken.

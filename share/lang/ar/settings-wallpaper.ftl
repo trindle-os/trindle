@@ -7,9 +7,6 @@ settings-wallpaper-title = الخلفية
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = خلفية صورة عرض شرائح صور شاشة سطح المكتب
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = استخدم لونًا واحدًا، أو صورة واحدة، أو مجلد صور تتغير بالمعدل الذي تختاره.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 ثوانٍ
 
@@ -104,28 +101,33 @@ settings-wallpaper-plain-below = لون ساده، يُضبط أدناه.
 settings-wallpaper-gone-below = الصورة أو المجلد لم يعد موجودًا. اختر غيره.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = لون واحد فقط.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [zero] صورة جديدة كل { $every }، من { $used } من صور Trindle.{ $extra }
-        [one] صورة جديدة كل { $every }، من { $used } من الصورة الواحدة التي تأتي مع Trindle.{ $extra }
-        [two] صورة جديدة كل { $every }، من { $used } من الصورتين اللتين تأتيان مع Trindle.{ $extra }
-        [few] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } التي تأتي مع Trindle.{ $extra }
-        [many] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } التي تأتي مع Trindle.{ $extra }
-       *[other] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } التي تأتي مع Trindle.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [zero] صورة جديدة كل { $every }، من { $used } من صور { $folder }.{ $extra }
-        [one] صورة جديدة كل { $every }، من { $used } من الصورة الواحدة في { $folder }.{ $extra }
-        [two] صورة جديدة كل { $every }، من { $used } من الصورتين في { $folder }.{ $extra }
-        [few] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } في { $folder }.{ $extra }
-        [many] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } في { $folder }.{ $extra }
-       *[other] صورة جديدة كل { $every }، من { $used } من الصور الـ { $all } في { $folder }.{ $extra }
+settings-wallpaper-plain = لون واحد
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [zero] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة مرفقة مع Trindle.
+                [one] صورة جديدة كل { $every }، من { $used } من أصل صورة واحدة مرفقة مع Trindle.
+                [two] صورة جديدة كل { $every }، من { $used } من أصل صورتين مرفقتين مع Trindle.
+                [few] صورة جديدة كل { $every }، من { $used } من أصل { $all } صور مرفقة مع Trindle.
+                [many] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة مرفقة مع Trindle.
+               *[other] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة مرفقة مع Trindle.
+            }
+       *[folder]
+            { $all ->
+                [zero] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة في { $folder }.
+                [one] صورة جديدة كل { $every }، من { $used } من أصل صورة واحدة في { $folder }.
+                [two] صورة جديدة كل { $every }، من { $used } من أصل صورتين في { $folder }.
+                [few] صورة جديدة كل { $every }، من { $used } من أصل { $all } صور في { $folder }.
+                [many] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة في { $folder }.
+               *[other] صورة جديدة كل { $every }، من { $used } من أصل { $all } صورة في { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -137,7 +139,7 @@ settings-wallpaper-more-than-looked-at = يحتوي المجلد على صور �
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }، إحدى الصور التي تأتي مع Trindle.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } تُعرض دائمًا.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -145,12 +147,6 @@ settings-wallpaper-file-refused = لا يستخدم Trindle تلك الصورة.
 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = الصورة لم تعد موجودة. اختر صورة أو مجلدًا.
-
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = تم الحفظ
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = تم التغيير
 
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = متحركة
@@ -192,7 +188,7 @@ settings-wallpaper-own-pictures = صور Trindle الخاصة
 settings-wallpaper-fit = الملاءمة
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = كيف تلائم الصورة الشاشة
+settings-wallpaper-fit-name = الملاءمة
 
 # Heading of the colour line.
 settings-wallpaper-colour = اللون
@@ -203,14 +199,11 @@ settings-wallpaper-colour-hidden = تخفيه الصورة.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = رمز سداسي عشري، مثل #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = استخدم لونًا واحدًا، أو صورة واحدة، أو مجلد صور تتغير بالمعدل الذي تختاره. يظهر اللون وحده إذا لم تكن هناك صورة، وحول صورة لا تغطي الشاشة. اكتبه برمز سداسي عشري، مثل #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = شغّل الخلفية لاستخدام هذه الخيارات.
+settings-wallpaper-waits = شغّل الخلفية لاستخدامها.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = غيّر الصورة من حين إلى آخر
+settings-wallpaper-rotate = تغيير الصور
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = التغيير كل
@@ -224,20 +217,11 @@ settings-wallpaper-next = الصورة التالية
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = تغيير الصور
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = يعرض كل صورة في المجلد، واحدة بعد الأخرى، بالمعدل الذي تختاره هنا، عشوائيًا أو حسب اسم الملف.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = يستخدم Trindle كل صورة غير معتّمة. اضغط على صورة لتجاوزها، واضغط عليها مرة أخرى لإعادتها. لا يُحذف شيء. الصورة الكبيرة هي الظاهرة على الشاشة الآن.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = اضغط على صورة لاستخدامها.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = الصور
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = لا صور بعد
+settings-wallpaper-no-pictures-name = لا صور
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = لا توجد صور للاختيار منها

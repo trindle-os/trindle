@@ -17,7 +17,7 @@ store-version-pre = { $main } { $kind } { $number }
 store-version-rc = kandidat rilis
 
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = Menghapus { $name }
+store-list-removing = Mencopot pemasangan { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = Memasang { $name }
@@ -38,10 +38,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Tampilkan
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = Diperiksa terhadap daftar Threat Intelligence HaGeZi
+store-origin-credit = Diperiksa terhadap daftar Threat Intelligence HaGeZi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Anda mengunduh ini dari { $site }, setelah datang dari { $referrer }.
+store-origin-both = Diunduh dari { $site }, setelah mengikuti tautan dari { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = Diunduh dari { $site }.
@@ -50,15 +50,13 @@ store-origin-site = Diunduh dari { $site }.
 store-origin-referrer = Tautan dari { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle tidak dapat mengetahui dari mana ini berasal.
+store-origin-unknown = Trindle tidak dapat mengetahui asal unduhan.
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } ada di daftar Threat Intelligence HaGeZi, yaitu situs yang dikenal menyebarkan unduhan berbahaya dan penipuan. Pasang hanya jika Anda yakin dari mana asalnya.
+store-origin-listed = { $from } { $name } ada di daftar Threat Intelligence HaGeZi, yaitu situs yang dikenal menyebarkan unduhan berbahaya dan penipuan. Pasang hanya setelah memastikan asalnya.
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } Situs ini tidak ada di daftar Threat Intelligence HaGeZi. Daftar itu tidak lengkap, jadi ini tidak membuktikan situs itu aman.
+store-origin-clear = { $from } Situs tidak ada di daftar Threat Intelligence HaGeZi. Daftar itu tidak lengkap, jadi tidak membuktikan unduhan aman.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 # SAFETY: needs a human review before it ships

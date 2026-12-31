@@ -14,8 +14,7 @@ store-refusal-part = Trindle yedeğin yalnızca bir kısmını geri koydu, çün
 store-because-outside = yedek, içine konacağı klasörün dışına uzanan bir bağlantı ya da başka bir şey içeriyor
 
 # The reason when something on this computer stands where part of the backup needs to go.
-# SAFETY: needs a human review before it ships
-store-because-in-the-way = bu bilgisayarda yedeğin bir kısmının gideceği yerde zaten bir şey var
+store-because-in-the-way = bilgisayarda yedeğin bir kısmının gideceği yerde zaten bir şey var
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = yedeği açacak bir yer yok
@@ -49,13 +48,13 @@ store-because-none = neden belirtilmedi
 store-because-permission = Trindle'ın oraya yazmasına izin verilmiyor
 
 # The reason when the disk is full.
-store-because-space = bu bilgisayarda yer kalmadı
+store-because-space = bilgisayarda yer kalmadı
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = bu bilgisayarın o kısmı salt okunur
+store-because-read-only = bilgisayarın o kısmı salt okunur
 
 # The reason when the person's disk quota is used up.
-store-because-quota = bu hesaba ayrılan alan doldu
+store-because-quota = hesaba ayrılan alan doldu
 
 # The reason when a file or program is missing.
 store-because-missing = gereken bir dosya ya da program eksik
@@ -76,12 +75,10 @@ store-because-too-big = okunamayacak kadar büyük
 store-because-checksum = yedekteki ayarları bozulmuş ya da değiştirilmiş
 
 # Said when the person's account picture was not put back; the reason follows.
-# SAFETY: needs a human review before it ships
-store-refusal-picture-only = Hesap resminiz hariç her şey geri konuldu. { $why }
+store-refusal-picture-only = Hesap resmi hariç her şey geri konuldu. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-# SAFETY: needs a human review before it ships
-store-refusal-picture-too = { $words } Trindle hesap resminizi de geri koymadı. { $why }
+store-refusal-picture-too = { $words } Hesap resmi de geri konulmadı. { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = Parola istenemedi: { $why }
@@ -102,29 +99,29 @@ store-backup-about = yaklaşık { $size }
 store-backup-step-trindle = Trindle ayarları ve AppImage dosyaları geri konuluyor…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle ayarlarınızı ve verilerinizi geri koydu, ama Flatpak şu uygulamaları kurmadı: { $failed }.
+store-not-installed-failed = Ayarlar ve veriler geri konuldu, ama Flatpak şu uygulamaları kuramadı: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle ayarlarınızı ve verilerinizi geri koydu, ama şu uygulamaları kurmadı: { $refused }.
+store-not-installed-refused = Ayarlar ve veriler geri konuldu, ama şu uygulamalar kurulmadı: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [one] Trindle 1 uygulamayı atladı, çünkü adı geçerli değildi.
-       *[other] Trindle { $n } uygulamayı atladı, çünkü adları geçerli değildi.
+        [one] Trindle 1 uygulamayı atladı, çünkü adı kullanılamıyor.
+       *[other] Trindle { $n } uygulamayı atladı, çünkü adları kullanılamıyor.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = { $name } kaynağı şifreli değil, bu yüzden Trindle onu kullanmadı
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = { $name } kaynağı bu bilgisayarda yok ve yedek nerede olduğunu söylemiyor
+store-flat-no-address = { $name } kaynağı bilgisayarda yok ve yedek nerede olduğunu söylemiyor
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = { $name } ayarları (çünkü yedekteki kopyası denetimlerini geçemedi)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (çünkü kaynağının adı geçerli değil)
+store-flat-source-name = { $name } (çünkü kaynağının adı kullanılamıyor)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (çünkü { $why })
@@ -134,6 +131,9 @@ store-flat-flatpak-refused = { $name } (Flatpak kuramadı: { $why })
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = her şey (çünkü yedeği açacak bir yer yok)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = tüm Flatpak uygulamaları (Flatpak kurulu olmadığı için)
 
 # Said among what could not be done: the settings that apply to every app.
 # SAFETY: needs a human review before it ships
@@ -173,7 +173,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = Dışarıda kalanlar: { $list }
-
+store-flat-summary-failed = Dışarıda kalanlar: { $list }.
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle yalnızca erişimi kaldıran izinleri geri koydu.

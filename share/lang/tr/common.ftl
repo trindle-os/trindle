@@ -7,7 +7,7 @@ common-removal-trindle = Trindle'ın bir parçası, bu yüzden kalır.
 
 # Said instead of an Uninstall button on an app that the computer cannot work without.
 # SAFETY: needs a human review before it ships
-common-removal-needed = Bilgisayarın buna ihtiyacı var, bu yüzden kalır.
+common-removal-needed = Sistem için gerekli. Kaldırılamaz.
 
 # Said instead of an Uninstall button on an app whose removal would take a part of Trindle with it.
 # SAFETY: needs a human review before it ships
@@ -39,12 +39,15 @@ common-updating-short-unknown = Başka yerde güncelleniyor
 
 # Headline of an updates page while the ring is installing updates.
 common-updating-sentence-ring = Güncellemeler halkadan kuruluyor.
+# Headline of an updates page while the ring is installing updates.
+# Shown instead of common-updating-sentence-ring when the desktop has the bar.
+common-updating-sentence-ring-bar = Güncellemeler çubuktan kuruluyor.
 
 # Headline of an updates page while Apps is installing updates.
 common-updating-sentence-apps = Güncellemeler Uygulamalar'dan kuruluyor.
 
 # Headline of an updates page while the daily security fixes are going into the apps' boxes.
-common-updating-sentence-boxes = Uygulamalarınız için güvenlik düzeltmeleri kuruluyor.
+common-updating-sentence-boxes = Uygulamalar için güvenlik düzeltmeleri kuruluyor.
 
 # Headline of an updates page while Debian's installer is at work (the daily security updates, apt in a terminal, or another person).
 common-updating-sentence-system = Debian'ın kurucusu çalışıyor; güvenlik güncellemeleri için her gün olduğu gibi.
@@ -73,26 +76,6 @@ common-updating-version-waiting = { $version } sürümü bekliyor
 # Beside a thing whose own version is shown, when the new version is not known.
 common-updating-update-waiting = bir güncelleme bekliyor
 
-# Said in the password box when Debian's and Trindle's updates are put in together.
-# SAFETY: needs a human review before it ships
-common-updating-reason-all = Debian ve Trindle güncellemeleri, bilgisayarı kullanan herkes için tüm bilgisayarı değiştirir, bu yüzden bir yönetici parolası gerekir. Kendiniz kurduğunuz uygulamalar parolasız güncellenir.
-
-# Said in the password box when only Debian's updates are put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-debian = Debian güncellemeleri, bilgisayarı kullanan herkes için tüm bilgisayarı değiştirir, bu yüzden bir yönetici parolası gerekir.
-
-# Said in the password box when only Trindle's own update is put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-trindle = Trindle güncellemesi, bilgisayarı kullanan herkes için tüm bilgisayarı değiştirir, bu yüzden bir yönetici parolası gerekir.
-
-# Said in the password box when new firmware is put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-firmware = Yeni bellenim bilgisayarın kendisini değiştirir, bu yüzden bir yönetici parolası gerekir.
-
-# Said in the password box when the lists of the whole computer's updates are fetched away from the computer's own screen.
-# SAFETY: needs a human review before it ships
-common-updating-reason-refresh = Bilgisayarın kendi ekranından sormazsanız, tüm bilgisayarın güncellemelerini denetlemek için bir yönetici parolası gerekir.
-
 # The end of a sentence saying why nothing was installed. { $why } is the reason, such as "no administrator's password was given".
 common-updating-because = çünkü { $why }.
 
@@ -114,16 +97,14 @@ common-refused-why-cancelled = yönetici parolası verilmedi
 common-refused-why-wrong = yönetici parolası kabul edilmedi
 
 # End of a sentence saying why a step was refused: this login may never do it. It follows "because".
-# SAFETY: needs a human review before it ships
-common-refused-why-not-allowed = hesabınızın bunu yapmasına izin verilmiyor, parola doğru olsa bile
+common-refused-why-not-allowed = hesabın bunu yapmasına izin verilmiyor, parola doğru olsa bile
 
 # End of a sentence saying why a step was refused: nothing was there to ask for the password. It follows "because".
 # SAFETY: needs a human review before it ships
 common-refused-why-unasked = parola kutusu hiç görünmedi
 
 # End of a sentence saying why a step was refused: it is not known which of the two reasons it was. It follows "because".
-# SAFETY: needs a human review before it ships
-common-refused-why-unclear = yönetici parolası kabul edilmedi ya da hesabınızın bunu yapmasına izin verilmiyor
+common-refused-why-unclear = yönetici parolası kabul edilmedi ya da hesabın bunu yapmasına izin verilmiyor
 
 # Sentence of its own saying a step was refused: the password box was closed.
 # SAFETY: needs a human review before it ships
@@ -134,16 +115,14 @@ common-refused-sentence-cancelled = Yönetici parolası verilmedi
 common-refused-sentence-wrong = Yönetici parolası kabul edilmedi
 
 # Sentence of its own saying a step was refused: this login may never do it.
-# SAFETY: needs a human review before it ships
-common-refused-sentence-not-allowed = Hesabınızın bunu yapmasına izin verilmiyor, parola doğru olsa bile
+common-refused-sentence-not-allowed = Hesabın bunu yapmasına izin verilmiyor, parola doğru olsa bile
 
 # Sentence of its own saying a step was refused: nothing was there to ask for the password.
 # SAFETY: needs a human review before it ships
 common-refused-sentence-unasked = Parola kutusu hiç görünmedi
 
 # Sentence of its own saying a step was refused: it is not known which of the two reasons it was.
-# SAFETY: needs a human review before it ships
-common-refused-sentence-unclear = Yönetici parolası kabul edilmedi ya da hesabınızın bunu yapmasına izin verilmiyor
+common-refused-sentence-unclear = Yönetici parolası kabul edilmedi ya da hesabın bunu yapmasına izin verilmiyor
 
 # Red words when a step was refused because the password box was closed.
 # SAFETY: needs a human review before it ships
@@ -154,16 +133,14 @@ common-refused-not-done-cancelled = Yapılmadı, çünkü yönetici parolası ve
 common-refused-not-done-wrong = Yapılmadı, çünkü yönetici parolası kabul edilmedi.
 
 # Red words when a step was refused because this login may never do it; the last sentence says what may help.
-# SAFETY: needs a human review before it ships
-common-refused-not-done-not-allowed = Yapılmadı. Hesabınızın bunu yapmasına izin verilmiyor, parola doğru olsa bile. Oturumu kapatıp yeniden açın, sonra tekrar deneyin.
+common-refused-not-done-not-allowed = Yapılmadı. Hesabın bunu yapmasına izin verilmiyor, parola doğru olsa bile. Oturumu kapatıp yeniden açın, sonra tekrar deneyin.
 
 # Red words when a step was refused because nothing was there to ask for the password; the last sentence says what may help.
 # SAFETY: needs a human review before it ships
 common-refused-not-done-unasked = Yapılmadı, çünkü parola kutusu hiç görünmedi. Oturumu kapatıp yeniden açın, sonra tekrar deneyin.
 
 # Red words when a step was refused and it is not known why; the last sentence says what may help.
-# SAFETY: needs a human review before it ships
-common-refused-not-done-unclear = Yapılmadı. Ya yönetici parolası kabul edilmedi ya da hesabınızın bunu yapmasına izin verilmiyor. Parola kutusu görünmediyse oturumu kapatıp yeniden açın, sonra tekrar deneyin.
+common-refused-not-done-unclear = Yapılmadı. Ya yönetici parolası kabul edilmedi ya da hesabın bunu yapmasına izin verilmiyor. Parola kutusu görünmediyse oturumu kapatıp yeniden açın, sonra tekrar deneyin.
 
 # Red words when a step behind the administrator's password failed and said nothing of why.
 common-refused-no-reason = Yapılmadı. Bir şey başarısız oldu ve neden bildirilmedi.
@@ -173,7 +150,7 @@ common-refused-no-reason = Yapılmadı. Bir şey başarısız oldu ve neden bild
 common-keyring-locked = Anahtar halkası kilitli. Oturumu kapatıp yeniden açın ya da kilidini açın, sonra tekrar deneyin.
 
 # Red words when this computer has no keyring to keep a login or key in.
-common-keyring-missing = Bu bilgisayarda bunu kaydedecek bir anahtar halkası yok.
+common-keyring-missing = Bilgisayarda kaydedilecek bir anahtar halkası yok.
 
 # Red words when the keyring is there and gives no answer in time.
 common-keyring-silent = Anahtar halkası zamanında yanıt vermedi.
@@ -187,8 +164,8 @@ common-keyring-turn-failed = Trindle anahtar halkasına erişemedi ({ $why }), b
 # Line shown while the keyring has not answered whether it kept or removed a login or key. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
 common-keyring-waiting =
     { $action ->
-        [removing] Anahtar halkası henüz yanıt vermedi, bu yüzden { $what } henüz kaldırılmadı. Anahtar halkası sonunda kaldırırsa bu ileti bunu söyler.
-       *[other] Anahtar halkası henüz yanıt vermedi, bu yüzden { $what } henüz kaydedilmedi. Anahtar halkası sonunda kaydederse bu ileti bunu söyler.
+        [removing] Anahtar halkası henüz yanıt vermedi, bu yüzden { $what } henüz kaldırılmadı.
+       *[other] Anahtar halkası henüz yanıt vermedi, bu yüzden { $what } henüz kaydedilmedi.
     }
 
 # Line shown when the keyring answered late and did what was asked. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
@@ -214,6 +191,9 @@ common-keyring-late-refused =
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
 common-renewed-ring = halka
+# Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
+# Shown instead of common-renewed-ring when the desktop has the bar.
+common-renewed-ring-bar = çubuk
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the window that opens and saves files for other programs.
 common-renewed-portal = aç ve kaydet penceresi
@@ -252,10 +232,10 @@ common-renewed-join = { $first }, { $next }
 common-renewed-join-last = { $most } ve { $last }
 
 # Sentence on Settings and Apps after an update, when some parts stay the old program until the next log out. { $list } is the names of the parts.
-common-renewed-sentence = Bu güncelleme zaten kullanımda; yalnızca şunlar hariç: { $list }. Bunlar, oturumu bir sonraki kapatışınızda yeni sürüme geçecek.
+common-renewed-sentence = Güncelleme zaten kullanımda, yalnızca { $list } hariç. Onlar bir sonraki oturum kapatmadan sonra yeni sürüme geçer.
 
 # Sentence on Settings and Apps after an update, when some parts may still be the old program and will change at the next safe moment or the next log out. { $list } is the names of the parts.
-common-renewed-sentence-latest = Bu güncelleme zaten kullanımda; yalnızca şunlar hariç: { $list }. Bunlar, en geç oturumu bir sonraki kapatışınızda yeni sürüme geçecek.
+common-renewed-sentence-latest = Güncelleme zaten kullanımda, yalnızca { $list } hariç. Onlar en geç bir sonraki oturum kapatmada yeni sürüme geçer.
 
 # Title of the notice, and red words in Apps, when the older-programs display for a box would not start.
 common-x11-would-not-start = Xwayland başlamadı
@@ -264,7 +244,7 @@ common-x11-would-not-start = Xwayland başlamadı
 common-x11-try-again = Bir dakika sonra yeniden deneyin
 
 # Head of the card in Settings, Permissions, and of the page in Welcome, that shows each mark with what it means.
-common-in-use-key = İşaretler ne demek
+common-in-use-key = İşaretlerin anlamı
 
 # Under the marks in that key: where a mark shows up. On the screen it is a half circle hung from the top edge; on a window tab it is a small dot.
 common-in-use-where = Yarım daireler ekranın üst ortasından sarkar. Pencere sekmelerinde küçük noktalar görünür.
@@ -291,13 +271,13 @@ common-in-use-screen-by = Ekranı kaydedenler: { $who }
 common-in-use-input = Fare ve klavye meşgul
 
 # Line on pointing at the dots, and its screen reader name, when programs have taken the mouse and keyboard. { $who } is the programs' names.
-common-in-use-input-by = Klavyenizi ve farenizi kullananlar: { $who }
+common-in-use-input-by = Klavyeyi ve fareyi kullanan: { $who }
 
 # Screen reader name of the copied files dot and its row, and the line shown on pointing at the dots, when no program is named.
-common-in-use-files = Kopyaladığınız dosyalar okunuyor
+common-in-use-files = Kopyalanan dosyalar okunuyor
 
 # Line on pointing at the dots, and its screen reader name, when programs read the files the person just copied. { $who } is the programs' names.
-common-in-use-files-by = Kopyaladığınız dosyaları okuyanlar: { $who }
+common-in-use-files-by = Kopyalanan dosyaları okuyan: { $who }
 
 # The ring's who-is-using-what row while a plugin reaches devices on the local network.
 common-in-use-home-network = Yerel ağ kullanımda
@@ -318,7 +298,10 @@ common-in-use-microphone-off = Mikrofon kapalı
 common-in-use-microphone-off-by = Mikrofon kapalı. { $who } kullanmaya çalıştı.
 
 # Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
-common-in-use-microphone-off-note = Halkadaki mikrofon düğmesiyle bunu her program için kendiniz kapattınız.
+common-in-use-microphone-off-note = Halkadaki mikrofon düğmesiyle her program için kapatıldı.
+# Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
+# Shown instead of common-in-use-microphone-off-note when the desktop has the bar.
+common-in-use-microphone-off-note-bar = Çubuğun menüsündeki mikrofon düğmesiyle her program için kapatıldı.
 
 # Said where the person is working when a file of their own was damaged, was put aside beside itself and a new one begun. { $what } names what the file keeps, such as "Launch counts".
 common-damaged-reset = { $what } sıfırlandı, çünkü dosyası zarar görmüştü. Zarar gören dosya yanında saklandı.
@@ -351,7 +334,7 @@ common-no-driver-known-driver = { $chip } için burada henüz sürücü yok. Sü
 common-no-driver-known-firmware = { $chip } için bellenim eksik; bellenim { $package } { $version } içinde gelir.
 
 # Said of a chip nothing is known about that has no driver. The class is Wi-Fi, Bluetooth, sound or graphics; the id is two hex numbers.
-common-no-driver-generic = Bu { $class } yongası için sürücü yok ({ $id }).
+common-no-driver-generic = { $class } yongası için sürücü yok ({ $id }).
 
 # Said of a chip nothing is known about whose firmware file could not be loaded.
 common-no-driver-generic-firmware = { $class } bellenimi eksik: { $file }.
@@ -360,7 +343,7 @@ common-no-driver-generic-firmware = { $class } bellenimi eksik: { $file }.
 common-no-driver-stick = Şimdilik bir USB Wi-Fi çubuğu işe yarar.
 
 # Tip of the small round i button that opens Help.
-common-no-driver-more = Bu konuda daha fazlası
+common-no-driver-more = Daha fazla
 
 common-no-driver-class-wifi = Wi-Fi
 
@@ -377,7 +360,7 @@ common-no-driver-device-none = { $name } aygıtının sürücüsü yok.
 # about it. Its tip, and the name a screen reader says.
 common-more = Daha fazla
 
-common-more-spoken = Bu konuda daha fazlası, Yardım'ı açar
+common-more-spoken = Daha fazla, Yardım'ı açar
 
 # First choice of "Ask for the password again after": the phone stays good for as long as it likes.
 common-pocketkey-never = Asla
@@ -403,42 +386,41 @@ common-pocketkey-weeks =
        *[other] { $n } hafta
     }
 
-# SAFETY: needs a human review before it ships
 # On the lock and login screens, when the time chosen has passed and the phone is not accepted: { $time } is such as "1 hour".
-common-pocketkey-due = { $time } süresi aşıldı, bu yüzden parolanızı yeniden yazmanız gerekiyor.
+common-pocketkey-due = { $time } süresinden fazla geçti. Parolayı yeniden yazın.
 
-# Said under the greyed Earlier versions card.
-common-snap-no-snapper = Önceki sürümler için snapper gerekir, ama bu bilgisayarda kurulu değil.
+# Said under the greyed Home folder snapshots card.
+common-snap-no-snapper = Ev klasörü anlık görüntüleri için snapper gerekir; bilgisayarda kurulu değil.
 
-# Said under the greyed Earlier versions card.
-common-snap-from-snapshot = Bilgisayar bir anlık görüntüden başlatılmışken olmaz.
+# Said under the greyed Home folder snapshots card.
+common-snap-from-snapshot = Bilgisayar bir anlık görüntüden başlatılmışken ev klasörü anlık görüntüleri kullanılamaz.
 
-# Said under the greyed Earlier versions card.
-common-snap-part-of-system = Bu bilgisayarda ev klasörü sistemin bir parçasıdır, diskte kendine ait bir bölüm değildir. Bu yüzden önceki sürümler sistemden ayrı tutulamaz.
+# Said under the greyed Home folder snapshots card.
+common-snap-part-of-system = Ev klasörü sistemin bir parçası, bu yüzden Trindle onun sistemden ayrı anlık görüntülerini alamaz.
 
-# Said under the greyed Earlier versions card.
-common-snap-network = Ev klasörü başka bir bilgisayarda duruyor, bu yüzden önceki sürümler burada saklanamaz.
+# Said under the greyed Home folder snapshots card.
+common-snap-network = Ev klasörü başka bir bilgisayarda duruyor, bu yüzden anlık görüntüleri burada alınamaz.
 
-# Said under the greyed Earlier versions card: { $fs } is the kind of file system, such as ext4.
-common-snap-not-btrfs = Önceki sürümler için ev klasörünün Btrfs üzerinde olması gerekir, burada ise { $fs } üzerinde.
+# Said under the greyed Home folder snapshots card: { $fs } is the kind of file system, such as ext4.
+common-snap-not-btrfs = Ev klasörü anlık görüntüleri için ev klasörünün Btrfs üzerinde olması gerekir; burada { $fs } üzerinde.
 
-# Said under the greyed Earlier versions card.
-common-snap-not-whole = Ev klasörünüz diskin başka bir bölümünün içinde, kendine ait bir bölümde değil, bu yüzden Trindle onun önceki sürümlerini tutamaz.
+# Said under the greyed Home folder snapshots card.
+common-snap-not-whole = Ev klasörü diskin başka bir bölümünün içinde, bu yüzden Trindle anlık görüntülerini alamaz.
 
-# Said under the greyed Earlier versions card.
-common-snap-read-only = Ev klasörüne şu anda yazılamıyor, bu yüzden hiçbir şey saklanamaz.
+# Said under the greyed Home folder snapshots card.
+common-snap-read-only = Ev klasörüne şu anda yazılamıyor, bu yüzden Trindle anlık görüntü alamaz.
 
-# Said under the greyed Earlier versions card.
-common-snap-locked-files = Buradaki bir ev klasörü tek bir kilitli dosya olarak saklanır ve her gün bir kopyasını almak diski doldurur.
+# Said under the greyed Home folder snapshots card.
+common-snap-locked-files = Ev klasörü tek bir kilitli dosya olarak tutuluyor ve her gün anlık görüntüsünü almak diski doldurur.
 
-# Said under the greyed Earlier versions card.
-common-snap-elsewhere = Ev klasörünüz, kopyaların alındığı /home içinde değil.
+# Said under the greyed Home folder snapshots card.
+common-snap-elsewhere = Ev klasörü, anlık görüntülerin alındığı /home içinde değil.
 
-# Said under the greyed Earlier versions card.
-common-snap-apart = Ev klasörünüz kilitli ya da diğerlerinden ayrı tutuluyor, bu yüzden kopyalara dahil edilemez.
+# Said under the greyed Home folder snapshots card.
+common-snap-apart = Ev klasörü kilitli ya da diğerlerinden ayrı tutuluyor, bu yüzden anlık görüntülere dahil edilemez.
 
-# Said under the greyed Earlier versions card.
-common-snap-own-part = Ev klasörünüz diskte kendine ait bir bölümdür ve /home kopyalarına dahil edilmez.
+# Said under the greyed Home folder snapshots card.
+common-snap-own-part = Ev klasörü diskin kendine ait bir bölümünde, bu yüzden /home anlık görüntüleri onu içermez.
 
 # Why a plugin's port line in plugin.ini is refused. { $text } is what was written.
 common-firewall-not-protocol-port = "{ $text }" protokol:bağlantı noktası biçiminde yazılmamış, örneğin tcp:24810.
@@ -481,25 +463,37 @@ common-firewall-too-low = { $port }, { $lowest } değerinin altında. Bu bağlan
 common-firewall-reserved = { $port } numaralı bağlantı noktasını Trindle ya da yaygın bir hizmet kullanıyor, bu yüzden bir eklenti onu isteyemez.
 
 # Why a plugin's port can't be opened. { $port } is such as TCP 24810, { $plugin } is the other plugin's name.
-common-firewall-taken = { $port } zaten { $plugin } tarafından kullanılıyor, bu yüzden bu eklenti için de açılamaz.
+common-firewall-taken = { $port } zaten { $plugin } tarafından kullanılıyor, bu yüzden eklenti için de açılamaz.
 
 # Why a plugin cannot open another port: { $max } is how many may be open.
-common-firewall-full = Eklentiler için açılabilecek en fazla bağlantı noktası olan { $max } zaten açık.
+common-firewall-full = Eklentiler için izin verilen en fazla açık bağlantı noktası zaten açık ({ $max }).
 
 # Told by a notice when the ring has been started again.
 common-ring-held-back = Halka art arda birkaç kez durdu, bu yüzden Trindle onu bir süre bekletti. Şimdi yeniden çalışıyor.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-held-back when the desktop has the bar.
+common-ring-held-back-bar = Çubuk art arda birkaç kez durdu, bu yüzden Trindle onu bir süre bekletti. Şimdi yeniden çalışıyor.
 
 # Told by a notice when the ring has been started again.
-common-ring-not-started = Halka bir süre başlatılamadı. Şimdi yeniden çalışıyor.
+common-ring-not-started = Trindle halkayı bir süre başlatamadı. Şimdi yeniden çalışıyor.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-started when the desktop has the bar.
+common-ring-not-started-bar = Trindle çubuğu bir süre başlatamadı. Şimdi yeniden çalışıyor.
 
 # Told by a notice when the ring has been started again.
-common-ring-not-ended = Halka yanıt vermeyi bıraktı ve bir süre sonlandırılamadı. Şimdi yeniden çalışıyor.
+common-ring-not-ended = Halka yanıt vermeyi bıraktı ve Trindle onu bir süre kapatamadı. Şimdi yeniden çalışıyor.
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-ended when the desktop has the bar.
+common-ring-not-ended-bar = Çubuk yanıt vermeyi bıraktı ve Trindle onu bir süre kapatamadı. Şimdi yeniden çalışıyor.
 
 # Told by a notice.
 common-ring-not-done = Bilgisayardan askıya alınması, yeniden başlatılması ya da kapatılması istendi, ama bunu yapmadı.
 
 # Told by a notice; the ring is what the round menu is called.
-common-ring-by-name = Masaüstü bu halkayı kendi başına başlatamadı, bu yüzden halka tam ekran pencerenin üstünde açılamaz ve bildirimleri üstte tutulmaz. Oturumu kapatıp yeniden açmak sorunu çözebilir.
+common-ring-by-name = Masaüstü halkayı başlatmadı, bu yüzden halka tam ekran pencerenin üstünde açılamaz ve bildirimleri üstte kalamaz. Yeniden denemek için oturumu kapatıp yeniden açın.
+# Told by a notice; the ring is what the round menu is called.
+# Shown instead of common-ring-by-name when the desktop has the bar.
+common-ring-by-name-bar = Masaüstü çubuğu başlatmadı, bu yüzden menüsü tam ekran pencerenin üstünde açılamaz ve bildirimleri üstte kalamaz. Yeniden denemek için oturumu kapatıp yeniden açın.
 
 # A group of apps in the ring.
 common-category-internet = İnternet
@@ -546,50 +540,47 @@ common-drive-arrived-disc = Disk takıldı
 # The ring's notice when something is plugged in (as above).
 common-drive-arrived-other = Sürücü bağlandı
 
-# Said in the password box after what the password is for.
-common-drive-every-time = Bir sürücü her değiştirildiğinde size sorulur. Bu kutuyu kapatırsanız hiçbir şey değişmez.
-
 # Said in the password box: { $rest } is what is being done, such as "format this drive".
-common-drive-password-needed-to = { $rest } için yönetici parolası gerekir
+common-drive-password-needed-to = { $rest } için bir yönetici parolası gerekir
 
 # Said in the password box when the action is not named.
-common-drive-password-needed = Bu sürücüyü değiştirmek için yönetici parolası gerekir
+common-drive-password-needed = Sürücüyü değiştirmek için bir yönetici parolası gerekir
 
 # Why a folder cannot be shared.
-common-share-not-yours = Yalnızca size ait klasörler paylaşılabilir.
+common-share-not-yours = Yalnızca oturum açan kullanıcının kendi klasörleri paylaşılabilir.
 
 # Why a share cannot have the name asked for.
-common-share-name-is-login = Bu ad, bu bilgisayarda birinin oturum açma adı, bu yüzden bir paylaşım bu adı alamaz. Başka bir ad seçin.
+common-share-name-is-login = Bu ad bilgisayarda zaten bir oturum açma adı. Paylaşım için başka bir ad seçin.
 
 # Why a share cannot have the name asked for.
 common-share-bad-name = Bir paylaşımın adında % < > * ? | / \ + = ; : " karakterlerinden ya da virgülden hiçbiri bulunamaz.
 
 # Why a folder cannot be shared.
-common-share-no-guests = Bu bilgisayarın Samba ayarları parolasız paylaşıma izin vermiyor.
+common-share-no-guests = Bilgisayarın Samba ayarları parolasız paylaşıma izin vermiyor.
 
 # Why a folder cannot be shared.
-common-share-most = Bu bilgisayar izin verdiği kadar klasörü zaten paylaşıyor.
+common-share-most = Bilgisayar izin verdiği kadar klasörü zaten paylaşıyor.
 
 # Why a folder cannot be shared.
 common-share-gone = Bu klasör artık yok.
 
 # Why a folder cannot be shared, when the program said nothing.
-common-share-no-reason = Samba nedenini söylemedi.
+common-share-no-reason = Samba bir neden belirtmedi.
 
 # Why a folder cannot be shared: { $said } is what the sharing program said.
-common-share-said = Samba şunu söyledi: { $said }
+common-share-said = Samba'dan ileti: { $said }
 
 # Why a screenshot could not be taken.
-common-shot-no-desktop = Ekran görüntüsü alınacak bir masaüstü yok.
+common-shot-no-desktop = Masaüstü olmadığı için Trindle ekran görüntüsü alamadı.
 
 # Why a screenshot could not be taken.
-common-shot-no-display = Ekran görüntüsü alınacak bir ekran yok.
+common-shot-no-display = Ekran olmadığı için Trindle ekran görüntüsü alamadı.
 
 # Why a screenshot could not be taken.
 common-shot-no-display-there = Masaüstünün o bölümünde ekran yok.
 
 # Why a screenshot could not be taken.
-common-shot-cannot = Bu masaüstünün ekran görüntüsü alınamıyor.
+common-shot-cannot = Trindle masaüstünde ekran görüntüsü alamıyor.
 
 # Why a screenshot could not be taken.
 common-shot-too-big = Ekran görüntüsü çok büyük.
@@ -598,52 +589,52 @@ common-shot-too-big = Ekran görüntüsü çok büyük.
 common-shot-no-size = Bir ekran boş bir görüntü verdi, bu yüzden Trindle ekran görüntüsünü alamadı.
 
 # Why a screenshot could not be taken.
-common-shot-unreadable = Masaüstü, bunun okuyabileceği bir görüntü sunmadı.
+common-shot-unreadable = Trindle ekran görüntüsünü okuyamadı.
 
 # Why a screenshot could not be taken.
-common-shot-no-memory = Görüntü için bellek kalmadı.
+common-shot-no-memory = Ekran görüntüsünü almak için yeterli bellek yoktu.
 
 # Why a screenshot could not be taken.
-common-shot-stopped = Masaüstü ekran görüntüsü almayı durdurdu.
+common-shot-stopped = Ekran görüntüsü bitmeden durdu.
 
 # Why a screenshot could not be taken.
-common-shot-failed = Masaüstü ekranın görüntüsünü alamadı.
+common-shot-failed = Trindle ekran görüntüsü alamadı.
 
 # Said where the person is working when no screen reader is installed.
-common-reader-none-yet = Kurulu bir ekran okuyucu yok.
+common-reader-none-yet = Kurulu ekran okuyucu yok
 
 # Said wherever hiding a drive is offered or shown.
-common-drive-not-a-lock = Gizlemek sürücüyü kilitlemez ya da korumaz. Kendini aynı şekilde tanıtan bir ikizi de onunla birlikte gizlenir.
+common-drive-not-a-lock = Bir sürücüyü gizlemek onu kilitlemez ya da korumaz. Ona birebir benzeyen her sürücü de gizlenir.
 
 # Said when typed words are not a change to a key.
-common-remap-not-a-key = Trindle'ın tanıdığı bir tuş değil. Escape, Ctrl+C ya da Sol Tık deneyin.
+common-remap-not-a-key = Trindle bu tuşu tanımıyor. Escape, Ctrl+C ya da Sol Tık deneyin.
 
 # Said when typed words are not a change to a key.
-common-remap-too-long = Bu, tek bir değişikliğin alabileceğinden fazla tuş.
+common-remap-too-long = Tek bir değişiklik için çok fazla tuş.
 
 # Said when typed words are not a change to a key or a button.
-common-no-equals = Bir değişiklik için basılan şey, bir eşittir işareti ve dönüşeceği şey gerekir.
+common-no-equals = Önce basılanı, sonra bir eşittir işaretini, sonra neye dönüşeceğini yazın.
 
 # Said when typed words are not a change to a key.
-common-remap-tapped-held = Kısa basıldığında ne olacağını ve basılı tutulduğunda ne olacağını yazın, örneğin kısa basınca Escape, basılı tutunca Ctrl.
+common-remap-tapped-held = Kısa basıldığında ve basılı tutulduğunda ne yaptığını yazın, örneğin kısa basınca Escape, basılı tutunca Ctrl.
 
 # Said when typed words are not a change to a controller button.
-common-pads-not-a-button = Trindle'ın tanıdığı bir düğme değil. South, Left Trigger ya da Escape deneyin.
+common-pads-not-a-button = Trindle bu düğmeyi tanımıyor. South, Left Trigger ya da Escape deneyin.
 
 # Said when typed words are not a change to a controller.
-common-pads-not-a-zone = Ölü bölge %0 ile %50 arasındadır.
+common-pads-not-a-zone = Ölü bölge %0 ile %50 arasında olmalıdır.
 
 # Said of a line in the controllers file that is not understood.
 common-pads-not-a-heading = Trindle bu oyun kumandası başlığını tanımıyor.
 
 # Said of a line in the controllers file that is not understood.
-common-pads-no-heading = Hiçbir oyun kumandasının başlığı altında değil.
+common-pads-no-heading = Satır bir oyun kumandası başlığının altında değil.
 
 # What a theme's tile says when its file holds more than a theme may.
-common-theme-too-big = Bu dosya tema olamayacak kadar büyük, bu yüzden kullanılmıyor. Bir tema en fazla 64 KB olabilir.
+common-theme-too-big = Dosya tema olamayacak kadar büyük. Bir tema en fazla 64 KB olabilir.
 
 # What a theme's tile says when it is not an ordinary file.
-common-theme-not-a-sheet = Bu, düz yazıdan oluşan sıradan bir dosya değil, bu yüzden tema olamaz ve kullanılmıyor.
+common-theme-not-a-sheet = Dosya bir metin dosyası değil, bu yüzden Trindle onu tema olarak kullanamaz.
 
 # What is said of a theme that was chosen and whose file has since gone.
 common-theme-gone = Dosyası artık yok.
@@ -655,22 +646,22 @@ common-theme-too-slow = Dosyasının okunması çok uzun sürdü, bu yüzden Tri
 common-theme-list-slow = Tema klasörlerinin okunması çok uzun sürdü, bu yüzden yalnızca Trindle'ın kendi görünümü listeleniyor.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-big = Kendi stil dosyanız style.css 256 KB'tan büyük, bu yüzden kullanılmıyor.
+common-theme-own-too-big = style.css stil dosyası 256 KB'tan büyük, bu yüzden kullanılmıyor.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-not-a-sheet = Kendi stil dosyanız style.css düz yazıdan oluşan sıradan bir dosya değil, bu yüzden kullanılmıyor.
+common-theme-own-not-a-sheet = style.css stil dosyası bir metin dosyası değil, bu yüzden Trindle onu kullanmıyor.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-slow = Kendi stil dosyanız style.css'in okunması çok uzun sürdü, bu yüzden kullanılmıyor.
+common-theme-own-too-slow = style.css stil dosyasının okunması çok uzun sürdü, bu yüzden kullanılmıyor.
 
 # What is said when colours in the person's own style sheet fall short of what can be read.
 common-theme-own-hard-to-read = Bazı renkler zor okunuyor.
 
 # What is said under the tiles when a folder holds more themes than are shown.
-common-theme-not-all = Bir tema klasöründe listelenenden fazla tema olabilir: bir klasörde yalnızca ilk kırk tema gösterilir ve yalnızca ilk 400 dosyasına bakılır.
+common-theme-not-all = Bir klasördeki ilk 400 dosyadan yalnızca ilk 40 tema gösterilir.
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-no-target = Kendi stil dosyanız style.css, var olmayan bir dosyaya bağlantı, bu yüzden kullanılmıyor.
+common-theme-own-no-target = style.css stil dosyası var olmayan bir dosyaya bağlantı, bu yüzden kullanılmıyor.
 
 # The name of a file set aside when damaged, said in a sentence: Clipboard history.
 common-damaged-clipboard = Pano geçmişi
@@ -682,7 +673,7 @@ common-damaged-last-used = Son kullanılan uygulamalar
 common-vm-qemu = bir QEMU sanal makinesi (GNOME Boxes, virt-manager ve benzerleri)
 
 # What kind of virtual machine this is, said in a sentence.
-common-vm-apple = bir Mac'in sanal makinesi
+common-vm-apple = bir Apple sanal makinesi
 
 # What kind of virtual machine this is, said in a sentence: { $name } is the name systemd gives it.
 common-vm-other = bir sanal makine ({ $name })
@@ -691,13 +682,13 @@ common-vm-other = bir sanal makine ({ $name })
 common-source-claude = Anthropic'in Claude uygulaması: sohbet, Cowork ve Claude Code
 
 # What a program offered in Software sources is for, in a line.
-common-source-tailscale = Kendi aygıtlarınız arasında özel bir ağ
+common-source-tailscale = Kişinin aygıtları arasında özel bir ağ
 
 # What a program offered in Software sources is for, in a line.
-common-source-syncthing = Klasörleri bilgisayarlarınızda bulut olmadan aynı tutar. Debian'ın kendi sürümü daha eski.
+common-source-syncthing = Klasörleri birkaç bilgisayarda bulut olmadan aynı tutar. Debian'ın kendi sürümü daha eski.
 
 # What a program offered in Software sources is for, in a line.
-common-source-jellyfin = Evdeki her ekran için kendi film, müzik ve fotoğraf sunucunuz
+common-source-jellyfin = Evdeki her ekran için bir film, müzik ve fotoğraf sunucusu
 
 # What a program offered in Software sources is for, in a line.
 common-source-nodejs = Node.js'in güncel uzun vadeli destek sürümü, geliştiriciler için. Debian'ınki sürüm 20.
@@ -714,20 +705,20 @@ common-volumes-passphrase-for = { $name } için parola ifadesi
 # The title of the box that asks for a drive's passphrase.
 common-volumes-unlock-title = Sürücünün kilidini aç
 
-# What a snapshot is, in the Earlier versions list: made just before software was changed.
+# What a snapshot is, in the snapshots list: made just before software was changed.
 common-snap-before-change = Yazılım değişikliğinden önce
 
-# What a snapshot is, in the Earlier versions list: made just after software was changed.
+# What a snapshot is, in the snapshots list: made just after software was changed.
 common-snap-after-change = Yazılım değişikliğinden sonra
 
-# What a snapshot is, in the Earlier versions list: made when the computer started.
-common-snap-boot = Bilgisayar başladığında
+# What a snapshot is, in the snapshots list: made when the computer started.
+common-snap-boot = Başlangıç zamanı
 
-# What a snapshot is, in the Earlier versions list: one taken on a schedule.
-common-snap-regular = Düzenli bir kopya
+# What a snapshot is, in the snapshots list: one taken on a schedule.
+common-snap-regular = Düzenli kopya
 
-# What a snapshot is, in the Earlier versions list, when it has no note.
-common-snap-plain = Bir anlık görüntü
+# What a snapshot is, in the snapshots list, when it has no note.
+common-snap-plain = Anlık görüntü
 
 # Said when a font file can't be added. { $name } is the file's name, { $error } the system's reason.
 common-pack-not-copied = Trindle { $name } dosyasını kopyalayamadı: { $error }
@@ -736,13 +727,13 @@ common-pack-not-copied = Trindle { $name } dosyasını kopyalayamadı: { $error 
 common-pack-not-fonts = { $name } bir yazı tipi ya da yazı tipi arşivi değil.
 
 # Said when a drive can't be hidden because it has no name of its own to remember it by.
-common-hidden-no-name = Trindle bu sürücüyü hatırlayamıyor, çünkü kendine ait bir adı yok.
+common-hidden-no-name = Trindle sürücüyü hatırlayamıyor, çünkü kendine ait bir adı yok.
 
 # Said when the list of hidden drives can't be read. { $error } is the system's reason.
-common-hidden-left = Gizli sürücülerin listesi olduğu gibi bırakıldı: { $error }
+common-hidden-left = Trindle gizli sürücülerin listesini değiştiremedi: { $error }
 
 # Said when a drive can't be released because your login session can't be found.
-common-leave-no-session = Trindle oturumunuzu bulamadı, bu yüzden hiçbir şey değiştirilmedi.
+common-leave-no-session = Trindle oturumu bulamadı, bu yüzden hiçbir şey değiştirilmedi.
 
 # Said under the sound choices when PipeWire gives no answer and says nothing about why.
 common-audio-no-answer = PipeWire yanıt vermedi.
@@ -773,8 +764,7 @@ common-app-not-started = Trindle { $program } programını başlatamadı: { $err
 common-keyfile-too-big = Bu dosya okunamayacak kadar büyük.
 
 # Said when a file Trindle was about to write at login isn't yours.
-common-login-file-not-yours = Oradaki dosya size ait değil.
-
+common-login-file-not-yours = Oradaki dosya başka bir kullanıcıya ait.
 
 # SAFETY: needs a human review before it ships
 # Said when only an app's saved data is to go and the app is running.
@@ -784,7 +774,6 @@ common-removal-data-running = Verileri silinmedi, çünkü uygulama çalışıyo
 # Said when the app's data path is a file, not a folder.
 common-removal-data-not-folder = Verileri silinmedi, çünkü Trindle klasörü olması gereken yerde bir dosya buldu.
 
-
 # A choice of "Ask for the password again after", and the time in the screen's label: { $n } minutes.
 common-pocketkey-minutes =
     { $n ->
@@ -793,25 +782,28 @@ common-pocketkey-minutes =
     }
 
 # Said where the person is working when one of Steam's own settings files is there but cannot be read, so it is left as it is.
-common-steam-unreadable = Steam'in ayarları okunamadı, bu yüzden hiçbir şey değiştirilmedi.
+common-steam-unreadable = Trindle Steam'in ayarlarını okuyamadı, bu yüzden hiçbir şeyi değiştirmedi.
 
 # Said when a permission is asked to be changed for something that is not an app's name.
 common-flatpak-not-an-app = Bu bir uygulama adı değil.
+
+# Said when a permission of a Flatpak app is asked to be changed on a computer where Flatpak is not installed.
+common-flatpak-not-installed = Flatpak kurulu değil.
 
 # Said when a permission is asked for that Trindle doesn't know.
 common-flatpak-not-a-permission = Bu, Trindle tarafından değiştirilebilen bir izin değil.
 
 # Said where fonts are being added when the file chosen holds far more than a set of fonts is, so none of it was unpacked.
-common-fonts-too-big = Bu dosya bir yazı tipi seti olamayacak kadar büyük, bu yüzden hiçbir şey açılmadı.
+common-fonts-too-big = Bu dosya bir yazı tipi seti olamayacak kadar büyük, bu yüzden Trindle onu açmadı.
 
 # Said where fonts are being added when the file chosen could not be unpacked.
-common-fonts-unpack-failed = Bu dosya açılamadı. Bozuk olabilir ya da söylediği türde olmayabilir.
+common-fonts-unpack-failed = Trindle bu dosyayı açamadı. Bozuk olabilir ya da adının gösterdiği türde olmayabilir.
 
 # Said where fonts are being added when the program that unpacks files could not run. { $error } is the system's reason.
-common-fonts-unpack-error = Bu dosya açılamadı: { $error }
+common-fonts-unpack-error = Trindle bu dosyayı açamadı: { $error }
 
 # Said where fonts are being added when the file chosen holds no fonts. Help has a section on adding fonts.
-common-fonts-none = Bu dosyada yazı tipi yok. Yardım'da yazı tipi eklemeye bakın.
+common-fonts-none = Bu dosyada yazı tipi yok. Daha fazlası için Yardım'daki "Yazı tipi ekleme" bölümüne bakın.
 
 # Said where displays are set when the desktop refused the change and gave no reason.
 common-displays-refused = Masaüstü ekranları bu şekilde ayarlayamadı.
@@ -826,10 +818,10 @@ common-displays-kept-changing = Ekranlar sürekli değişti, bu yüzden hiçbir 
 common-displays-no-desktop = Trindle masaüstünü bulamadı.
 
 # Said where displays are set when the desktop has no way to list its displays.
-common-displays-cannot-say = Bu masaüstü hangi ekranların olduğunu söyleyemiyor.
+common-displays-cannot-say = Trindle masaüstünde hangi ekranların olduğunu öğrenemiyor.
 
 # Said where displays are set when the desktop gave no list of its displays.
-common-displays-did-not-say = Masaüstü hangi ekranların olduğunu söylemedi.
+common-displays-did-not-say = Trindle hangi ekranların bağlı olduğunu öğrenemedi.
 
 # Said where displays are set when the change would switch every display off.
 common-displays-none-on = Bu durumda hiçbir ekran açık kalmaz.
@@ -838,16 +830,16 @@ common-displays-none-on = Bu durumda hiçbir ekran açık kalmaz.
 common-displays-stopped-answering = Masaüstü yanıt vermeyi bıraktı.
 
 # Said where the lock screen PIN is set when what was typed is not the right length. { $n } is how many digits a PIN has.
-common-pin-digits = PIN { $n } haneden oluşur.
+common-pin-digits = PIN { $n } haneli olmalıdır.
 
 # Said where the lock screen PIN is set when it could not be turned into the secret form it is kept in.
-common-pin-not-hashed = PIN kaydedilemedi.
+common-pin-not-hashed = Trindle PIN'i kaydedemedi.
 
 # Said where a theme is chosen when no theme has the name asked for.
 common-themes-no-such = Bu adda bir tema yok.
 
 # Said where a theme is saved when it could not be kept. { $error } is the system's reason.
-common-themes-not-kept = Tema saklanamadı: { $error }.
+common-themes-not-kept = Trindle temayı kaydedemedi: { $error }.
 
 # Said where a theme file is added, when its name doesn't end in .css. { $name } is the file's name.
 common-theme-add-not-css = { $name } bir tema değil. Tema, adı .css ile biten tek bir dosyadır.
@@ -865,7 +857,7 @@ common-theme-add-not-a-sheet = { $name } bir stil dosyası değil. Düz yazıdan
 common-theme-add-too-slow = { $name } dosyasının okunması çok uzun sürdü.
 
 # Said where a drive is unlocked when the passphrase did not open it.
-common-volumes-wrong-passphrase = Bu parola onu açmadı.
+common-volumes-wrong-passphrase = Parola yanlış.
 
 # Said where a drive is opened when it is open already.
 common-volumes-already-open = Zaten açık.
@@ -876,21 +868,6 @@ common-volumes-needs-passphrase = Açmak için bir parola gerekiyor.
 # Said where a drive is opened when the small window that asks for its passphrase could not be shown.
 common-volumes-window-failed = Parola penceresi açılamadı.
 
-# Under Trindle's own look on Settings, Appearance: a few words about it.
-common-theme-trindle-about = Trindle'ın kendi görünümü: yumuşak kenarlı, koyu mavi bir gece.
-
-# Under the Bold theme on Settings, Appearance.
-common-theme-bold-about = Net kenarlı siyah ve beyaz, daha büyük yazılar ve daha büyük düğmeler. Zayıf görenler için.
-
-# Under the Midnight theme on Settings, Appearance.
-common-theme-midnight-about = Koyu ve düz, gri tonlarında: siyah ve gri, kenarsız, küçük köşeler.
-
-# Under the Paper theme on Settings, Appearance.
-common-theme-paper-about = Krem renkli bir masada sıcak beyaz kâğıt, aydınlık odalar için. Açık bir görünüm.
-
-# Under the Snug theme on Settings, Appearance.
-common-theme-snug-about = Daha küçük ve daha sıkı, köşeli ve soğuk gri. Küçük ekrana daha çok şey sığar.
-
 # What the security updates switch says on a hover while it is on.
 common-auto-updates-on = Otomatik güncellemeler açık
 
@@ -898,4 +875,34 @@ common-auto-updates-on = Otomatik güncellemeler açık
 common-auto-updates-off = Otomatik güncellemeler kapalı
 
 # Said when polkit's list of the passwords it is keeping for this login couldn't be read, so Trindle can't make sure a password given for a drive is forgotten.
-common-leave-list-unread = Hangi parolaların hâlâ saklandığı okunamadı.
+common-leave-list-unread = Trindle hangi parolaların hâlâ kayıtlı olduğunu denetleyemedi.
+# The separator between names in a row, such as Firefox, GIMP, Thunderbird.
+common-list-comma = { ", " }
+# Puts one whole sentence after another; { $before } is what comes first and { $next } the sentence added.
+common-sentences-next = { $before } { $next }
+# A percentage; { $n } is the number, so each language places the sign.
+common-percent = %{ $n }
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and this computer has no copy of it. The chip is the device's name; the package is the driver's; it is fetched over a wired or phone connection.
+common-no-driver-wl = { $chip } için Broadcom'un sürücüsü { $package } gerekiyor. Bir kablo ya da USB ile bir telefon bağlayın, sonra Daha fazla'yı açın.
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and a copy is already on this computer, so no connection is needed.
+common-no-driver-wl-ready = { $chip } için Broadcom'un sürücüsü gerekiyor. Sürücü bilgisayarda, kurulmaya hazır.
+
+# Said when Broadcom's driver is installed but would not build for the kernel the computer now runs.
+common-no-driver-wl-failed = { $chip } için Broadcom'un sürücüsü çekirdek için derlenemedi, bu yüzden Wi-Fi bir güncelleme düzeltene kadar kapalı. Güncellemeler yine de kurulur.
+
+# Said when a known Wi-Fi chip has its driver but needs firmware that isn't on the image. The package is the firmware's name; it is fetched over a wired or phone connection.
+common-no-driver-known-addon-firmware = { $chip } için { $package } ek bellenimi gerekiyor. Bir kablo ya da USB ile bir telefon bağlayın, sonra Daha fazla'yı açın.
+
+# Said of a chip whose firmware only exists for a newer kernel than Trindle's. The class is Wi-Fi, Bluetooth, sound or graphics.
+common-no-driver-newer-kernel = { $class } yongası, Trindle'ınkinden daha yeni bir çekirdek gerektiriyor.
+# Said and heard when a key's plugin is not installed; { $name } is the plugin's name, such as the one below.
+common-on-demand-missing = { $name } kurulu değil. Uygulamalar açılıyor.
+# The screen reader's name, said when its key is pressed and it is not installed.
+common-on-demand-reader = Ekran okuyucu
+# Shown under the password box when Unlock is pressed with the box empty.
+# SAFETY: needs a human review before it ships
+common-password-first = Önce parolayı yazın
+
+common-wifi-wrong-password = Parola yanlış.

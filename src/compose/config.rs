@@ -1,4 +1,4 @@
-//! What the compositor is told: shortcuts, key repeat, workspaces, gaps and title bar colours.
+//! What the compositor is told.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -21,7 +21,6 @@ pub struct Mods {
 }
 
 impl Action {
-
     pub fn is_restart(&self) -> bool {
         matches!(self, Action::RestartParts | Action::RestartAll)
     }
@@ -36,7 +35,6 @@ impl Mods {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Action {
     Execute(String),
-
     Plugin(String),
     Close,
     ToggleMaximize,
@@ -46,12 +44,14 @@ pub enum Action {
     PreviousWindow,
     SnapLeft,
     SnapRight,
+    PreviousDesktop,
+    NextDesktop,
+    WindowToPreviousDesktop,
+    WindowToNextDesktop,
     Exit,
-
+    Touchpad(Option<bool>),
     RestartParts,
-
     RestartAll,
-
     Nothing,
 }
 
@@ -59,32 +59,37 @@ pub enum Action {
 pub struct Keybind {
     pub mods: Mods,
     pub key: Keysym,
-
     pub on_release: bool,
     pub action: Action,
 }
 
 pub const DEFAULT_EDGE_CLICKS: u8 = 1;
+pub const DEFAULT_EDGE: i32 = 6;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct WindowDrag {
+    pub mods: Mods,
+    pub button: u32,
+    pub resize: bool,
+}
 
 #[derive(Clone, Debug)]
 pub struct Config {
     pub keybinds: Vec<Keybind>,
+    pub window_drags: Vec<WindowDrag>,
     pub repeat_rate: i32,
     pub repeat_delay: i32,
     pub workspaces: usize,
-
     pub gap: i32,
-
+    pub edge: i32,
     pub edge_clicks: u8,
     pub corner_radius: i32,
-
     pub desktop_double_click: Option<String>,
     pub pointer: Pointer,
-
+    pub touch_screens: std::collections::BTreeMap<String, String>,
+    pub main_screen: crate::main_screen::Choice,
     pub theme: Theme,
-
     reading_plugins: bool,
-
     pub older_programs: bool,
 }
 
@@ -100,18 +105,13 @@ pub struct TitleColours {
 pub struct Theme {
     pub active: TitleColours,
     pub inactive: TitleColours,
-
     pub edge: [f32; 4],
-
     pub shadow: [[f32; 4]; sheet::MOST_LAYERS],
-
     pub shadow_colour: [f32; 4],
-
     pub button_corner: f32,
 }
 
 impl Theme {
-
     pub(crate) fn of(light: bool) -> Theme {
         let layers = sheet::layers();
         let c = |name: &str| layers.colour(name, light).unwrap_or([0.0, 0.0, 0.0, 1.0]);
@@ -162,14 +162,18 @@ impl Default for Config {
     fn default() -> Self {
         Config {
             keybinds: Vec::new(),
+            window_drags: Vec::new(),
             repeat_rate: 25,
             repeat_delay: 600,
             workspaces: 1,
             gap: 0,
+            edge: DEFAULT_EDGE,
             edge_clicks: DEFAULT_EDGE_CLICKS,
             corner_radius: 8,
             desktop_double_click: None,
             pointer: Pointer::load(),
+            touch_screens: crate::touch_screens::kept(&files::read_env(&files::trindle_conf())),
+            main_screen: crate::main_screen::Choice::Pointer,
             theme: Theme::default(),
             reading_plugins: false,
             older_programs: true,
@@ -196,17 +200,12 @@ pub fn sources() -> Vec<PathBuf> {
     all
 }
 
-const WORKSPACES_ON: usize = 9;
-
 #[derive(Default)]
 struct RcPosition {
-
     path: Vec<String>,
     bind: Option<(Mods, Keysym, bool)>,
     action: Option<(String, Vec<(String, String)>)>,
-
     context: Option<String>,
-
     mouse_button: Option<String>,
 }
 
@@ -223,8 +222,9 @@ impl Config {
         }
         c.add_setting_keys();
         c.theme = Theme::chosen();
-        c.workspaces = if files::setting("workspaces") == "on" { WORKSPACES_ON } else { 1 };
+        c.workspaces = crate::desktops::count(&files::setting(crate::desktops::SETTING));
         c.older_programs = crate::x11_rooms::allowed(&files::setting(crate::x11_rooms::SETTING));
+        c.main_screen = crate::main_screen::choice(&files::setting(crate::main_screen::SETTING));
         c
     }
 
@@ -233,8 +233,22 @@ impl Config {
         self.keybinds.iter().rev().find(|k| k.mods == mods && k.key == key)
     }
 
-    fn add(&mut self, bind: Keybind) {
+    fn add_window_drag(&mut self, rc: &str, action: &str) {
+        let Some((mods, button)) = parse_button(rc) else { return };
+        self.window_drags.retain(|d| !(d.mods == mods && d.button == button));
+        let resize = match action {
+            "Move" => false,
+            "Resize" => true,
+            _ => return,
+        };
+        self.window_drags.push(WindowDrag { mods, button, resize });
+    }
 
+    pub fn window_drag(&self, mods: Mods, button: u32) -> Option<WindowDrag> {
+        self.window_drags.iter().find(|d| d.mods == mods && d.button == button).copied()
+    }
+
+    fn add(&mut self, bind: Keybind) {
         self.keybinds.retain(|k| !(k.mods == bind.mods && k.key == bind.key));
         if bind.action != Action::Nothing || !self.keybinds.is_empty() {
             self.keybinds.push(bind);
@@ -306,6 +320,7 @@ impl Config {
                     (Some("Push"), _) => Some("Push".into()),
                     (Some("DoubleClick"), Some("Left")) => Some("DoubleLeft".into()),
                     (Some("DoubleClick"), _) => None,
+                    (Some("Drag"), Some(b)) if at.context.as_deref() == Some("Frame") => Some(format!("Drag {b}")),
                     _ => attr("button"),
                 };
             }
@@ -337,12 +352,14 @@ impl Config {
                 if let Ok(n) = text.parse::<u8>() { self.edge_clicks = n.clamp(1, 2); }
             }
             [.., "core", "gap"] => {
-                if let Ok(n) = text.parse() { self.gap = n; }
+                if let Ok(n) = text.parse::<i32>() { self.gap = n.clamp(0, 64); }
+            }
+            [.., "core", "edge"] => {
+                if let Ok(n) = text.parse::<i32>() { self.edge = n.clamp(1, 32); }
             }
             [.., "theme", "cornerRadius"] => {
                 if let Ok(n) = text.parse() { self.corner_radius = n; }
             }
-
             [.., "action", "command"] => {
                 if let Some((_, attrs)) = at.action.as_mut() {
                     attrs.push(("command".into(), text));
@@ -369,8 +386,13 @@ impl Config {
                   action: &mut Option<(String, Vec<(String, String)>)>, mouse: Option<(&str, &str)>) {
         let Some((name, attrs)) = action.take() else { return };
         let attr = |k: &str| attrs.iter().rev().find(|(n, _)| n == k).map(|(_, v)| v.clone());
-
         if self.reading_plugins && (name != "Execute" || mouse.is_some()) {
+            return;
+        }
+        if let Some(("Frame", b)) = mouse {
+            if let Some(rc) = b.strip_prefix("Drag ") {
+                self.add_window_drag(rc, &name);
+            }
             return;
         }
         let act = match name.as_str() {
@@ -385,7 +407,14 @@ impl Config {
             "Iconify" => Action::Iconify,
             "NextWindow" => Action::NextWindow,
             "PreviousWindow" => Action::PreviousWindow,
+            "PreviousDesktop" => Action::PreviousDesktop,
+            "NextDesktop" => Action::NextDesktop,
+            "WindowToPreviousDesktop" => Action::WindowToPreviousDesktop,
+            "WindowToNextDesktop" => Action::WindowToNextDesktop,
             "Exit" => Action::Exit,
+            "TouchpadToggle" => Action::Touchpad(None),
+            "TouchpadOn" => Action::Touchpad(Some(true)),
+            "TouchpadOff" => Action::Touchpad(Some(false)),
             "SnapToEdge" => match attr("direction").as_deref() {
                 Some("left") => Action::SnapLeft,
                 Some("right") => Action::SnapRight,
@@ -401,7 +430,6 @@ impl Config {
                 Action::Execute(c) => Some(c),
                 _ => None,
             };
-
             if let ("Root", "DoubleLeft") = place { self.desktop_double_click = run }
             return;
         }
@@ -419,7 +447,7 @@ pub fn lower(key: Keysym) -> Keysym {
     key
 }
 
-fn parse_combo(text: &str) -> Option<(Mods, Keysym)> {
+fn parse_mods(text: &str) -> Option<(Mods, &str)> {
     let mut mods = Mods::default();
     let parts: Vec<&str> = text.split('-').collect();
     let (name, held) = parts.split_last()?;
@@ -432,6 +460,19 @@ fn parse_combo(text: &str) -> Option<(Mods, Keysym)> {
             _ => return None,
         }
     }
+    Some((mods, name))
+}
+
+const BUTTONS: [(&str, u32); 3] = [("Left", 0x110), ("Right", 0x111), ("Middle", 0x112)];
+
+fn parse_button(text: &str) -> Option<(Mods, u32)> {
+    let (mods, name) = parse_mods(text)?;
+    let button = BUTTONS.iter().find(|(n, _)| *n == name)?.1;
+    (mods != Mods::default()).then_some((mods, button))
+}
+
+fn parse_combo(text: &str) -> Option<(Mods, Keysym)> {
+    let (mods, name) = parse_mods(text)?;
     let key = xkb::keysym_from_name(name, xkb::KEYSYM_NO_FLAGS);
     let key = if key.raw() == 0 { xkb::keysym_from_name(name, xkb::KEYSYM_CASE_INSENSITIVE) } else { key };
     (key.raw() != 0).then(|| (mods, lower(key)))
@@ -439,7 +480,6 @@ fn parse_combo(text: &str) -> Option<(Mods, Keysym)> {
 
 pub fn apply_environment() {
     for (k, v) in environment_from(&environment_files()) {
-
         std::env::set_var(k, v);
     }
 }
@@ -497,7 +537,6 @@ fn kept_at<T: Copy>(now: u64, cache: &Mutex<Option<(u64, T)>>, make: impl FnOnce
 
 #[cfg(test)]
 mod tests {
-
     #[test]
     fn the_environment_read_again_never_sets_the_compositors_own() {
         let dir = std::env::temp_dir().join(format!("trindle-reapply-{}", std::process::id()));
@@ -552,6 +591,33 @@ mod tests {
     }
 
     #[test]
+    fn super_drags_move_and_resize_windows_and_only_the_persons_file_changes_them() {
+        let mut c = trindle();
+        let logo = Mods { logo: true, ..Mods::default() };
+        assert_eq!(c.window_drag(logo, 0x110), Some(WindowDrag { mods: logo, button: 0x110, resize: false }));
+        assert_eq!(c.window_drag(logo, 0x111).map(|d| d.resize), Some(true));
+        assert_eq!(c.window_drag(Mods::default(), 0x110), None);
+        c.read_rc(r#"<trindle_desktop><mouse><context name="Frame"><mousebind button="W-Right" action="Drag"><action name="None" /></mousebind><mousebind button="Left" action="Drag"><action name="Move" /></mousebind></context></mouse></trindle_desktop>"#);
+        assert_eq!(c.window_drag(logo, 0x111), None, "the person's file did not unbind the resize");
+        assert_eq!(c.window_drag(Mods::default(), 0x110), None, "a plain click took hold of windows");
+        c.reading_plugins = true;
+        c.read_rc(r#"<trindle_desktop><mouse><context name="Frame"><mousebind button="A-Left" action="Drag"><action name="Move" /></mousebind></context></mouse></trindle_desktop>"#);
+        assert_eq!(c.window_drag(Mods { alt: true, ..Mods::default() }, 0x110), None, "a plugin bound a drag");
+    }
+
+    #[test]
+    fn a_drag_bind_outside_the_frame_is_read_as_a_bind_of_its_button_and_binds_no_window_drag() {
+        let mut c = trindle();
+        let before = c.desktop_double_click.clone();
+        c.read_rc(r#"<trindle_desktop><mouse><context name="Root"><mousebind button="DoubleLeft" action="Drag"><action name="Execute" command="foot" /></mousebind></context></mouse></trindle_desktop>"#);
+        assert_ne!(c.desktop_double_click, before, "a Drag bind in Root was no longer read as its button");
+        assert_eq!(c.desktop_double_click.as_deref(), Some("foot"));
+        let drags = c.window_drags.len();
+        c.read_rc(r#"<trindle_desktop><mouse><context name="Root"><mousebind button="W-Middle" action="Drag"><action name="Move" /></mousebind></context></mouse></trindle_desktop>"#);
+        assert_eq!(c.window_drags.len(), drags, "a Drag in Root bound a window drag");
+    }
+
+    #[test]
     fn a_file_of_keybinds_can_not_bind_a_restart() {
         let mut c = Config::default();
         c.read_rc(r#"<trindle_desktop><keyboard><keybind key="C-A-r"><action name="RestartAll" /></keybind><keybind key="C-A-p"><action name="RestartParts" /></keybind></keyboard></trindle_desktop>"#);
@@ -579,7 +645,6 @@ mod tests {
         let mut c = Config::default();
         c.read_rc(r#"<trindle_desktop><keyboard><keybind key="A-C-s"><action name="Execute" command="trindle-plugin run org.example.One shortcut switch" /></keybind></keyboard></trindle_desktop>"#);
         let (m, k) = parse_combo("C-A-s").unwrap();
-
         let mut p = Config { reading_plugins: true, ..Config::default() };
         p.read_rc(r#"<trindle_desktop><keyboard><keybind key="A-C-s"><action name="Execute" command="trindle-plugin run org.example.One shortcut switch" /></keybind><keybind key="A-C-q"><action name="Exit" /></keybind></keyboard></trindle_desktop>"#);
         assert_eq!(p.keybind(m, k).map(|b| &b.action),
@@ -605,10 +670,8 @@ mod tests {
         assert_eq!(ring.action, Action::Execute("trindle-ring".into()));
         let (m, k) = parse_combo("W-A-s").unwrap();
         assert_eq!(c.keybind(m, k).map(|b| &b.action), Some(&Action::Execute("trindle-settings --screen-reader".into())));
-
         let (m, k) = parse_combo("W-S-s").unwrap();
         assert_eq!(c.keybind(m, k).map(|b| &b.action), Some(&Action::Execute("trindle-screenshot".into())));
-
         let (m, k) = parse_combo("W-Down").unwrap();
         assert_eq!(c.keybind(m, k).map(|b| &b.action), Some(&Action::Iconify));
         let (m, k) = parse_combo("A-Tab").unwrap();
@@ -618,7 +681,12 @@ mod tests {
     #[test]
     fn the_rest_of_trindles_settings_are_read() {
         let c = trindle();
-        assert_eq!((c.repeat_rate, c.repeat_delay, c.gap, c.corner_radius), (30, 400, 6, 10));
+        assert_eq!((c.repeat_rate, c.repeat_delay, c.gap, c.edge, c.corner_radius), (30, 400, 0, 6, 10));
+    }
+
+    #[test]
+    fn with_no_main_screen_kept_new_windows_open_where_the_pointer_is() {
+        assert_eq!(Config::default().main_screen, crate::main_screen::Choice::Pointer);
     }
 
     #[test]
@@ -639,6 +707,19 @@ mod tests {
             <mousebind button="Middle" action="Press"><action name="Execute" command="foot" /></mousebind>
             </context></mouse></trindle_desktop>"#);
         assert_eq!(c.desktop_double_click.as_deref(), Some("trindle-ring"));
+    }
+
+    #[test]
+    fn the_desktop_keys_are_read_from_the_shipped_file_and_a_plugin_cannot_bind_them() {
+        let c = trindle();
+        let mods = |shift| Mods { logo: true, ctrl: true, shift, ..Mods::default() };
+        for (shift, key, action) in [(false, Keysym::Left, Action::PreviousDesktop), (false, Keysym::Right, Action::NextDesktop),
+                                     (true, Keysym::Left, Action::WindowToPreviousDesktop), (true, Keysym::Right, Action::WindowToNextDesktop)] {
+            assert_eq!(c.keybind(mods(shift), key).map(|k| &k.action), Some(&action), "{action:?}");
+        }
+        let mut p = Config { reading_plugins: true, ..Config::default() };
+        p.read_rc(r#"<k><keyboard><keybind key="W-C-Up"><action name="NextDesktop" /></keybind></keyboard></k>"#);
+        assert!(p.keybinds.is_empty(), "a plugin's file bound a desktop key");
     }
 
     #[test]
@@ -671,7 +752,6 @@ mod tests {
     fn light_and_dark_title_bars_differ() {
         assert_ne!(Theme::dark(), Theme::light());
         assert_eq!(Theme::light().active.background, [1.0, 1.0, 1.0, 1.0]);
-
         let byte = |c: [f32; 4]| c.map(|v| (v * 255.0).round() as u8);
         let dark = Theme::dark();
         assert_eq!(byte(dark.active.background), [0x0e, 0x17, 0x28, 255]);
@@ -689,18 +769,26 @@ mod tests {
 
     #[test]
     fn windows_cast_the_style_sheets_float_shadow() {
-
         let dark = Theme::dark();
         assert_eq!(dark.shadow, [[22.0, 54.0, 0.0, 0.55], [3.0, 10.0, 0.0, 0.40], [0.0; 4]]);
         assert_eq!(dark.shadow_colour.map(|v| (v * 255.0).round() as u8), [0x02, 0x06, 0x0e, 255]);
         let light = Theme::light();
         assert_eq!(light.shadow, [[10.0, 28.0, 0.0, 0.18], [0.0; 4], [0.0; 4]]);
-
         let held = sheet::shadow_layers("0 90px 200px 40px rgba(0, 0, 0, 2)", |c| sheet::plain_colour(c).map(|c| c[3]));
         assert_eq!(held, None, "a colour past solid does not read");
         let held = sheet::shadow_layers("0 90px 200px 40px #000", |c| sheet::plain_colour(c).map(|c| c[3]));
         assert_eq!(held, Some(vec![[32.0, 64.0, 16.0, 1.0]]));
         assert_eq!(sheet::shadow_layers("none", |_| None), Some(Vec::new()));
+    }
+
+    #[test]
+    fn the_touchpad_keys_read_as_toggle_on_and_off() {
+        let mut c = Config::default();
+        c.read_rc(r#"<trindle_desktop><keyboard><keybind key="XF86TouchpadToggle"><action name="TouchpadToggle" /></keybind><keybind key="XF86TouchpadOn"><action name="TouchpadOn" /></keybind><keybind key="XF86TouchpadOff"><action name="TouchpadOff" /></keybind></keyboard></trindle_desktop>"#);
+        let of = |name: &str| { let (m, k) = parse_combo(name).unwrap(); c.keybind(m, k).map(|b| b.action.clone()) };
+        assert_eq!(of("XF86TouchpadToggle"), Some(Action::Touchpad(None)));
+        assert_eq!(of("XF86TouchpadOn"), Some(Action::Touchpad(Some(true))));
+        assert_eq!(of("XF86TouchpadOff"), Some(Action::Touchpad(Some(false))));
     }
 
     #[test]
@@ -716,9 +804,10 @@ mod tests {
         let mut c = Config::default();
         c.read_rc(include_str!("../../config/desktop/shortcuts.xml"));
         for name in ["XF86AudioRaiseVolume", "XF86AudioLowerVolume", "XF86AudioMute", "XF86AudioMicMute",
-                     "XF86MonBrightnessUp", "XF86MonBrightnessDown"] {
+                     "XF86MonBrightnessUp", "XF86MonBrightnessDown", "XF86KbdBrightnessUp", "XF86KbdBrightnessDown",
+                     "XF86KbdLightOnOff", "XF86Display", "XF86TouchpadToggle", "XF86TouchpadOn", "XF86TouchpadOff"] {
             let (mods, key) = parse_combo(name).unwrap_or_else(|| panic!("{name} is not a key"));
-            assert!(matches!(c.keybind(mods, key).map(|b| &b.action), Some(Action::Execute(_))), "{name} runs nothing");
+            assert!(matches!(c.keybind(mods, key).map(|b| &b.action), Some(Action::Execute(_) | Action::Touchpad(_))), "{name} runs nothing");
         }
     }
 }

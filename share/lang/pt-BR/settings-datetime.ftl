@@ -7,12 +7,8 @@ settings-datetime-title = Data e hora
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = fuso horário relógio data hora
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Alterar o fuso horário ou a hora automática exige a senha de um administrador.
-
 # Spoken name of the picture of the clock at the top of the page.
-settings-datetime-time-now = A hora agora
+settings-datetime-time-now = Hora atual
 
 # Name of a way to write the ring's clock: hours 00 to 23.
 settings-datetime-24 = 24 horas
@@ -66,13 +62,13 @@ settings-datetime-not-real = Essa não é uma data real.
 settings-datetime-it-is = São { $time } de { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = O serviço de hora não está respondendo, então não é possível mudar a hora aqui.
+settings-datetime-service-down = O serviço de hora não está respondendo. Não é possível mudar a hora em Configurações.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = São { $time } de { $date }. O relógio se acerta sozinho.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = São { $time } de { $date }. O relógio vai se acertar assim que o computador estiver conectado à internet.
+settings-datetime-it-is-checks = São { $time } de { $date }. O relógio se acerta sozinho assim que o computador estiver conectado à internet.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = São { $time } de { $date }. O relógio foi acertado à mão.
@@ -86,11 +82,8 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = São { $time } de { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = O relógio no meio do anel pode mostrar 24 ou 12 horas, com ou sem segundos. Isso muda só o relógio do anel. Datas e horas nos programas seguem os formatos que você escolher em Região e idioma.
-
 # Heading of the card with the clock settings.
-settings-datetime-the-clock = O relógio
+settings-datetime-the-clock = Relógio
 
 # Heading of the line shown when the time service is not answering.
 settings-datetime-service-down-line = O serviço de hora não está respondendo
@@ -99,30 +92,25 @@ settings-datetime-service-down-line = O serviço de hora não está respondendo
 settings-datetime-needs-timesyncd = Instale o systemd-timesyncd primeiro.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Acertar a hora automaticamente
+settings-datetime-set-auto = Hora automática
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Fuso horário
 
 # Tip of the button that sets the date and time typed by hand.
-settings-datetime-set-date-time = Acertar a data e a hora
+settings-datetime-set-date-time = Acertar data e hora
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Acertar a hora à mão
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Com a hora automática ligada, o relógio se confere com servidores de hora na internet sempre que o computador está conectado. Com ela desligada, você digita a data e a hora à mão. O fuso horário também diz à luz noturna quando o sol se põe. Ambos precisam da senha de um administrador. O relógio no meio do anel pode mostrar 24 ou 12 horas, com ou sem segundos. Isso muda só o relógio do anel. Datas e horas nos programas seguem os formatos que você escolher em Região e idioma.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Com a hora automática ligada, o relógio se confere com servidores de hora na internet sempre que o computador está conectado. Com ela desligada, você digita a data e a hora à mão. O fuso horário também diz à luz noturna quando o sol se põe. Ambos precisam da senha de um administrador. Para acertar a hora pela internet, você precisa do systemd-timesyncd: sudo apt install systemd-timesyncd. O relógio no meio do anel pode mostrar 24 ou 12 horas, com ou sem segundos. Isso muda só o relógio do anel. Datas e horas nos programas seguem os formatos que você escolher em Região e idioma.
+settings-datetime-by-hand = Acertar à mão
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Mostrar como
+settings-datetime-show-as = Formato do relógio
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = O relógio do anel
+settings-datetime-rings-clock = Relógio do anel
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Relógio da barra

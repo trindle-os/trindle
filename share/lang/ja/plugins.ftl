@@ -9,7 +9,7 @@ plugins-check-no-manifest = Trindle はフォルダの先頭にある { $file } 
 # Red words when plugin.ini has no [Plugin] part. { $file } is the file's name, plugin.ini.
 plugins-check-no-plugin-part = { $file } に [Plugin] の部分がありません。
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = この版の Trindle は Interface={ $known } に対応しています。Interface={ $n } には対応していません。
+plugins-check-interface-other = Trindle が対応しているのは Interface={ $known } で、Interface={ $n } には対応していません。
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin] には Interface={ $known } が必要です。
 # Red words when plugin.ini has no usable Id.
@@ -19,7 +19,7 @@ plugins-check-needs-name = [Plugin] には Name が必要です。
 # Red words when plugin.ini has no Version.
 plugins-check-needs-version = [Plugin] には Version が必要です。
 # Red words when plugin.ini has a Summary that runs over more than one line.
-plugins-check-summary-one-line = [Plugin] の Summary は 1 行にしてください。
+plugins-check-summary-one-line = [Plugin] の Summary は 1 行にする必要があります。
 # Red words when a value of plugin.ini must be plain words on one line. { $group } is the part, { $key } the key and { $max } the most letters allowed.
 plugins-plain-line =
     { $max ->
@@ -31,12 +31,22 @@ plugins-permission-twice = 権限 { $name } が 2 回書かれています。
 plugins-home-network-or-network = { $home } か network のどちらか一方だけを求めてください。network はインターネットだけでなく、ローカルネットワークにも届きます。
 # Red words when plugin.ini asks for a permission that does not exist. { $name } is what it asked for; { $list } is the permissions there are, with commas between.
 plugins-check-permission-unknown = 権限 { $name } はありません。使える権限は { $list } です。
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring] には Icon が必要です。プラグインのフォルダにある SVG か PNG のファイルを指定してください。
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = [Ring] の Icon は { $icon } を指していますが、プラグインのフォルダにありません。
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring] には Label が必要です。ポインターを重ねたときに表示されます。
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }] には Icon が必要です。プラグインのフォルダにある SVG か PNG のファイルを指定してください。
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = [{ $part }] の Icon は { $icon } を指していますが、プラグインのフォルダにありません。
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }] には Label が必要です。ポインターを重ねたときに表示されます。
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float] を使うには、[Plugin] の Permissions に { $word } が必要です。
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = [Plugin] の Permissions に { $word } を書くには、[Float] の部分が必要です。
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = 入力はボタンから始まるため、{ $word } には [Plugin] の Permissions の { $float } が必要です。
+plugins-selection-needs-float = 読み取りはボタンかショートカットから始まるため、{ $word } には [Plugin] の Permissions の { $float } が必要です。
 # Red words when a part (the Ring, a menu item, a shortcut or the background part) has no Run. { $group } is the part.
 plugins-needs-run = [{ $group }] には、実行するコマンドを示す Run が必要です。
 # Red words when the [Settings] part names no fields.
@@ -63,7 +73,7 @@ plugins-note-needs-textfrom = [{ $group }] はメモなので、プラグイン�
 # Red words when a note field has a Default. { $group } is the part.
 plugins-note-default = [{ $group }] はメモなので、設定を保存しません。Default は付けられません。
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] の Kind が { $kind } になっていますが、switch、text、choice、note のどれかにしてください。
+plugins-field-kind = [{ $group }] の Kind が { $kind } になっていますが、switch、text、choice、note、button、list のどれかにしてください。
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] はスイッチなので、Default は true か false にしてください。
 # Red words when the [Background] part is given without the background permission.
@@ -84,21 +94,39 @@ plugins-run-missing = [{ $group }] の Run は { $program } を指していま�
 
 ## Ring menu items (src/plugins/mod.rs)
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-       *[other] [Ring] の Menu に項目が { $n } 個あります。最大 { $max } 個までです。
+       *[other] [{ $part }] の Menu に項目が { $n } 個あります。最大 { $max } 個までです。
     }
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = メニュー ID { $id } に使えるのは、英字、数字、ハイフン、アンダースコアだけです。
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = [Ring] の Menu に { $id } が 2 回書かれています。
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = [Ring] の Menu に { $id } がありますが、[{ $group }] の部分がありません。
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = [{ $part }] の Menu に { $id } が 2 回書かれています。
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = [{ $part }] の Menu に { $id } がありますが、[{ $group }] の部分がありません。
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
        *[other] [{ $group }] の Label は、{ $max } 文字以内の短い 1 行にしてください。
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask と AskLabels の項目数は同じにしてください (Ask は { $names } 個、AskLabels は { $labels } 個)。
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask に名前が { $n } 個あります。最大 { $max } 個までです。
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Ask の名前 { $name } に使えるのは、英字、数字、ハイフン、アンダースコアだけです。
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask に { $name } が 2 回書かれています。
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+       *[other] [{ $group }] AskLabels のラベル { $label } は、{ $max } 文字以内の短い 1 行にしてください。
     }
 
 ## The PIN part (src/plugins/mod.rs)
@@ -129,7 +157,7 @@ plugins-showwhen-value =
 # Red words when a ShowWhen names the field it is in. { $group } is the part.
 plugins-showwhen-own = [{ $group }] の ShowWhen が自分自身の項目を指しています。前にある別の項目を指してください。
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] の ShowWhen が項目 { $other } を指していますが、このプラグインの Fields にありません。
+plugins-showwhen-unknown = [{ $group }] の ShowWhen が項目 { $other } を指していますが、プラグインの Fields にありません。
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] の ShowWhen が項目 { $other } を指していますが、Fields ではそれが後ろにあります。前にある項目を指してください。
 # Red words when a ShowWhen names a field that has a ShowWhen too. { $group } is the part; { $other } is the field named.
@@ -140,6 +168,8 @@ plugins-showwhen-switch = [{ $group }] の ShowWhen がスイッチ { $other } �
 plugins-showwhen-not-choice = [{ $group }] の ShowWhen の値 { $value } は、{ $other } の Choices にありません。
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] の ShowWhen がメモ { $other } を指していますが、メモは設定を保存しません。スイッチ、選択式、テキストの項目を使ってください。
+plugins-showwhen-button = [{ $group }] の ShowWhen がボタン { $other } を指していますが、ボタンは設定を保存しません。スイッチ、選択式、テキストの項目を使ってください。
+plugins-showwhen-list = [{ $group }] の ShowWhen が一覧 { $other } を指していますが、一覧は設定を保存しません。スイッチ、選択式、テキストの項目を使ってください。
 
 ## Ports a plugin listens on (src/plugins/mod.rs)
 
@@ -152,7 +182,7 @@ plugins-listen-needs-listen = [Network] の Listen を使うには、[Plugin] �
 # Red words when a plugin has the listen permission and names no ports.
 plugins-listen-needs-ports = listen 権限を使うには、プラグインが接続を受けられるポートを [Network] の Listen に書く必要があります。
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = この plugin.ini は、この版の Trindle が対応していないインターフェースを使っています。
+plugins-ports-interface = plugin.ini が、インストール済みの Trindle が対応していないインターフェースを使っています。
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = 待ち受けるポートが書かれていません。
 # Red words when the ports to open for a plugin are asked and its plugin.ini cannot be read.
@@ -167,16 +197,22 @@ plugins-ports-changed = ポートの一覧が変わりました。もう一度�
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
 plugins-needs-none =
     { $n ->
-       *[other] { $name } は動かす前にあなたの許可が必要です。求めている { $n } 件の権限を、まだどれも許可していません。
+       *[other] { $name } は動作する前に許可が必要です。求めている { $n } 件の権限は、まだどれも許可されていません。
     }
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-plugins-needs-some = { $name } が求めている { $n } 件の権限のうち、{ $a } 件だけを許可しています。
+plugins-needs-some = { $name } が求めている { $n } 件の権限のうち、許可されているのは { $a } 件だけです。
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 plugins-settled =
     { $n ->
         [0] 求めている権限はありません。
        *[other] 求めている { $n } 件の権限は、すべて許可されています。
     }
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = プラグインカタログを取得するまで、{ $name } はこのコンピューターを操作できません。「アプリ」で「更新を確認」を押すと取得できます。
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Trindle のプラグインカタログは、{ $name } によるコンピューターの操作を許可していません。
 # Button that opens the window where a plugin's permissions are allowed.
 plugins-allow = 許可
 # Said among what a newer version of a plugin asks for that the old one did not: other ports to be reached on. It follows words such as "It asks for more than before:".
@@ -209,7 +245,7 @@ plugins-bg-which-session = どのデスクトップのセッションに参加�
 # Error text when a folder is where a plugin's file should be.
 plugins-folder-in-the-way = ファイルがあるべき場所にフォルダがあります
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = 正しい ID ではありません
+plugins-not-an-id = 使える ID ではありません
 
 ## Keyboard shortcuts of plugins (src/plugins/shortcuts.rs)
 
@@ -227,7 +263,7 @@ plugins-shortcut-no-part = [Plugin] の Shortcuts に { $id } がありますが
 # Red words when the keys a plugin asks for are already one of Trindle's shortcuts. { $group } is the part; { $keys } are the keys.
 plugins-shortcut-keys-trindle = [{ $group }] の Keys { $keys } は、すでに Trindle のショートカットです。別のキーを選んでください。
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] の Keys { $keys } は、このプラグインの別のショートカットですでに使われています。
+plugins-shortcut-keys-twice = [{ $group }] の Keys { $keys } は、プラグインの別のショートカットですでに使われています。
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }] には、Ctrl+Alt+S のような Keys が必要です。{ $why }
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
@@ -235,7 +271,7 @@ plugins-shortcut-typed-bad = そのキーの組み合わせはショートカッ
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } は、すでに Trindle のショートカットです。
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } は、すでにあなた自身のショートカットです。
+plugins-shortcut-yours = { $keys } は、すでに個人のショートカットです。
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } は、すでに { $holder } で使われています。
 # Red words in Settings when a shortcut that is not an installed plugin's is changed.
@@ -253,3 +289,12 @@ plugins-ports-not-closed = ポートを閉じられませんでした: { $why }�
 plugins-ports-not-opened = Trindle はポートを開けなかったため、待ち受けをもう一度オフにしました: { $why }。
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
 plugins-ports-not-opened-kept = ポートを開けませんでした（{ $why }）。待ち受けをオフに戻すこともできませんでした（{ $kept }）。開いているものはありません。設定の権限でオフにしてください。
+plugins-button-default = [{ $group }] ボタンに Default は指定できません。
+plugins-list-needs-rowsfrom = [{ $group }] 一覧には RowsFrom（history.txt のような単純なファイル名 1 つ）が必要です。
+plugins-list-default = [{ $group }] 一覧に Default は指定できません。
+plugins-list-ask-pairing = [{ $group }] AddとEditにはそれぞれAskとAskLabelsが必要で、AskとAskLabelsにはAddまたはEditが必要です。
+plugins-button-forgood = [{ $group }] ForGood は true か false です。
+plugins-list-window = [{ $group }] Window は true か false です。
+plugins-list-with-window = [{ $group }] With には Window=true が必要です。
+plugins-list-with-most = [{ $group }] With に指定できるのは { $most } 個までです。
+plugins-list-with-field = [{ $group }] With にはこのプラグインのスイッチとボタンを一度ずつ指定します：{ $name } は該当しません。

@@ -1,0 +1,57 @@
+#!/bin/sh
+# Lets the stick start on computers whose processor is 64-bit but whose UEFI
+# firmware is 32-bit (some tablets and small laptops of 2013 to 2016): they
+# look only for EFI/boot/bootia32.efi. Debian signs no 32-bit GRUB for this
+# kind of image, so live-build makes none; this makes an unsigned one, which
+# those computers accept, as they start with Secure Boot off or have none.
+set -e
+
+# Hooks for the image run inside the image folder itself.
+mods=../chroot/usr/lib/grub/i386-efi
+[ -f "$mods/configfile.mod" ] || { echo "grub-efi-ia32-bin is not in the image: the 32-bit UEFI starter cannot be made" >&2; exit 1; }
+[ -f boot/grub/efi.img ] || { echo "no boot/grub/efi.img to add the 32-bit UEFI starter to" >&2; exit 1; }
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+# Find the stick by its own mark and say where the menu and the modules are.
+# The menu is not opened from here: a menu opened by these first words never
+# reads the lists that say which module holds which command, and "linux" is
+# then unknown. Left alone, the starter opens $prefix/grub.cfg with the lists.
+cat > "$work/grub.cfg" <<'CFG'
+search --set=root --file /.disk/info
+set prefix=($root)/boot/grub
+CFG
+grub-mkimage -O i386-efi -d "$mods" -p /boot/grub -c "$work/grub.cfg" -o "$work/bootia32.efi" \
+    part_gpt part_msdos fat iso9660 search search_fs_file configfile normal
+
+# The modules the menu loads, beside the 64-bit ones.
+mkdir -p boot/grub/i386-efi EFI/boot
+cp "$mods"/*.mod "$mods"/*.lst boot/grub/i386-efi/
+cp "$work/bootia32.efi" EFI/boot/bootia32.efi
+
+# The small FAT image firmware reads from a stick or a disc is made only as
+# big as what it held, so it is made again with room for one more starter.
+mkdir "$work/old"
+mcopy -s -n -i boot/grub/efi.img '::*' "$work/old/"
+cp "$work/bootia32.efi" "$work/old/EFI/boot/bootia32.efi"
+size=$(du -sk "$work/old" | cut -f1)
+blocks=$(( (size + 128 + 31) / 32 * 32 ))
+rm -f boot/grub/efi.img
+mkfs.msdos -C boot/grub/efi.img "$blocks" >/dev/null
+( cd "$work/old" && for entry in *; do mcopy -s -m -i "$OLDPWD/boot/grub/efi.img" "$entry" "::$entry"; done )
+mdir -i boot/grub/efi.img ::EFI/boot | grep -qi bootia32 || { echo "the 32-bit UEFI starter did not reach efi.img" >&2; exit 1; }
+
+# A call from this 64-bit Linux into 32-bit firmware stops the kernel: at the
+# first one, in six starts of twelve in a test machine (26 November 2026),
+# and when the firmware's boot list was read. With those calls off
+# (efi=noruntime) it started twelve times of twelve. Only those computers
+# are told so.
+menu=boot/grub/grub.cfg
+grep -q "^[[:space:]]*linux[[:space:]].*boot=live" "$menu" || { echo "no start line in $menu to give the 32-bit setting to" >&2; exit 1; }
+sed -i 's|^\([[:space:]]*linux[[:space:]].*boot=live.*\)$|\1 ${small_firmware}|' "$menu"
+{
+    printf '%s\n' 'set small_firmware=' 'if [ "$grub_cpu" = "i386" ]; then set small_firmware=efi=noruntime; fi' 'export small_firmware'
+    cat "$menu"
+} > "$work/menu"
+cp "$work/menu" "$menu"
+[ "$(grep -c 'boot=live.* ${small_firmware}$' "$menu")" = "$(grep -c '^[[:space:]]*linux[[:space:]].*boot=live' "$menu")" ] || { echo "a start line in $menu did not get the 32-bit setting" >&2; exit 1; }

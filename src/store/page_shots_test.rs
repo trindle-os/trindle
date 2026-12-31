@@ -1,4 +1,4 @@
-//! Pictures of Apps' failures for the help pages (apps, plugins): each feeds the real window the real state and words.
+//! Pictures of Apps' failures for the help pages (apps, plugins).
 
 use super::*;
 use crate::toolkit::t;
@@ -8,7 +8,6 @@ fn snap(name: &str, s: &mut Store) {
     s.size.across = w as f32;
     s.size.tall = 692.0;
     let mut ui = Ui::new(s.whole(settings()), Theme::new(false, "#fbc711"));
-
     let h = (ui.natural_height(w as f32).ceil() as u32).clamp(692, 1000);
     let mut pix = tiny_skia::Pixmap::new(w, h).unwrap();
     ui.paint(&mut pix.as_mut(), 1.0);
@@ -44,7 +43,6 @@ fn plugins_page(said: &[(&str, &str)], own: Option<&str>) -> Store {
 }
 
 fn shoot_plugin_failures() {
-
     let id = "org.example.Plugin2";
     let words = t!("plugins-install-check", why = t!("plugins-check-needs-name"));
     snap("plugin-check-refused", &mut plugins_page(&[(id, words.as_str())], None));
@@ -59,7 +57,6 @@ fn shoot_plugin_failures() {
 #[test]
 #[ignore = "makes the pictures of Apps' failures for the help pages"]
 fn shoot_apps_failures() {
-
     let mut s = store();
     (s.failed, s.online) = (Some("Flathub did not answer.".into()), false);
     snap("discover-offline", &mut s);
@@ -81,8 +78,8 @@ fn shoot_apps_failures() {
     snap("firmware-failed", &mut s);
 
     let mut s = stocked();
-    s.view = View::GitHub;
-    s.github = pages::made_up::github("photos", Vec::new(), Vec::new(), true);
+    pages::shots_support::searching_github(&mut s, "photos");
+    s.github = pages::made_up::github("photos", Vec::new(), true);
     s.github = pages::made_up::github_key(std::mem::take(&mut s.github), None, false, Some(LIMIT_SAID));
     snap("github-limit", &mut s);
     let at = key_button_at(&mut s, 1278, 692);
@@ -154,7 +151,7 @@ fn offline_and_problem_pictures() {
     s.view = View::Installed;
     snap("offline-installed", &mut s);
     let mut s = without_catalogue(false);
-    s.view = View::GitHub;
+    pages::shots_support::searching_github(&mut s, "photos");
     snap("offline-github", &mut s);
 
     let mut s = stocked();
@@ -168,16 +165,16 @@ fn offline_and_problem_pictures() {
 }
 
 fn github_pictures() {
-    let found = |n: usize| github::Found { repo: format!("john-smith/example-{n}"), name: NAMES[n].into(), summary: LINES[n % LINES.len()].into(), stars: Some(120 * n as u64), ..Default::default() };
+    let found = |n: usize| github::Found { repo: format!("john-smith/example-{n}"), name: NAMES[n].into(), summary: LINES[n % LINES.len()].into(), stars: Some([0, 4810, 320, 12, 1][n]), ..Default::default() };
     let mut s = stocked();
-    s.view = View::GitHub;
-    s.github = pages::made_up::github("photos", (1..3).map(found).collect(), (3..5).map(found).collect(), true);
+    pages::shots_support::searching_github(&mut s, "photos");
+    s.github = pages::made_up::github("photos", (1..5).map(found).collect(), true);
     snap("github-results", &mut s);
-    s.github = pages::made_up::github("photos", Vec::new(), Vec::new(), true);
+    s.github = pages::made_up::github("photos", Vec::new(), true);
     let at = key_button_at(&mut s, 1278, 692);
     s.github = pages::made_up::github_key(std::mem::take(&mut s.github), Some(at), true, None);
     snap("github-key-stored-open", &mut s);
-    s.github = pages::made_up::github("photos", Vec::new(), Vec::new(), true);
+    s.github = pages::made_up::github("photos", Vec::new(), true);
     s.github = pages::made_up::github_key(std::mem::take(&mut s.github), Some(at), false, None);
     snap("github-key-open", &mut s);
 }

@@ -1,4 +1,4 @@
-//! Appearance: the themes, with a trial of each before it is kept, the light and dark looks and the sample of how a theme looks.
+//! Appearance.
 
 use std::path::PathBuf;
 
@@ -7,7 +7,7 @@ use crate::common::files::setting;
 use crate::common::{run, style, themes};
 use crate::common::sheet::asked_light;
 use crate::settings::ui::{confirm, group, help_link, line, on, Kit, Msg, Trial, not_saved, no_chooser};
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::colour::Colour;
 use crate::toolkit::t;
 use crate::toolkit::widget::{self, button, column, drawing, label, note, row, Length, Node, Rect};
@@ -15,17 +15,13 @@ use tiny_skia::PixmapMut;
 
 #[cfg(test)]
 thread_local! {
-
     pub(super) static SAMPLED: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
 impl Appearance {
-
     fn pick_theme(&mut self, kit: &mut Kit, id: &str, look: Option<bool>) {
-
         let look = look.filter(|_| self.themes.iter().any(|t| t.id == id && t.looks().len() == 2));
         let saved = setting(crate::common::sheet::LOOK_KEY) == "light";
-
         let standing_in = id.is_empty() && self.unusable.is_some();
         if self.theme == id && !standing_in {
             let Some(light) = look.filter(|l| *l != self.light) else { return };
@@ -39,14 +35,12 @@ impl Appearance {
             return;
         }
         let (id, tried) = (id.to_string(), id.to_string());
-
         self.off(kit, move || themes::try_out(&tried, look).inspect(|_| crate::toolkit::theme::reread()), move |me, kit, tried| {
             if kit.settle_quietly(THEME, tried, not_saved()).is_none() {
                 return;
             }
             me.theme = id;
             me.light = look.unwrap_or(saved);
-
             me.trials += 1;
             Trial::start(kit, me, TRIAL_FOR, |me: &mut Appearance| &mut me.trial, Appearance::go_back);
             kit.aloud(&t!("settings-appearance-aloud-trying", theme = me.theme_name(), seconds = TRIAL_FOR));
@@ -74,7 +68,6 @@ impl Appearance {
                 return;
             }
             kit.aloud(&t!("settings-appearance-aloud-kept", theme = me.theme_name()));
-
             std::thread::spawn(style::apply_system_theme);
         });
     }
@@ -90,7 +83,6 @@ impl Appearance {
             back
         };
         self.off(kit, back, |me, kit, back| {
-
             kit.settle_quietly(THEME, back, t!("settings-appearance-back-failed"));
             me.light = asked_light();
             kit.aloud(t!("settings-appearance-aloud-back"));
@@ -114,7 +106,9 @@ impl Appearance {
     }
 
     fn take_theme(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for(ADD_THEME) else { return };
+        if kit.session_for(ADD_THEME).is_none() {
+            return;
+        }
         let ask = Ask { title: t!("settings-appearance-chooser-title").into(), filters: vec![(t!("settings-appearance-chooser-filter").into(), vec!["*.css".into()])], ..Ask::default() };
         let back = kit.then::<Appearance, Option<PathBuf>>(|me, k, path| {
             me.asking_theme = None;
@@ -127,7 +121,7 @@ impl Appearance {
                 Err(e) => k.say(ADD_THEME, &e, false, false),
             });
         });
-        self.asking_theme = chooser::open(&bus, &kit.events, ask, back);
+        self.asking_theme = chooser::open(&kit.events, ask, back);
         kit.started(ADD_THEME, self.asking_theme.is_some(), no_chooser());
     }
 
@@ -184,8 +178,7 @@ impl Appearance {
     pub(super) fn theme_card(&self, kit: &Kit) -> Node<Msg> {
         let accent = if self.accent.is_empty() { saved_accent() } else { self.accent.clone() };
         let cards = self.themes.iter().map(|t| self.theme_tile(t, &accent)).collect::<Vec<_>>();
-        let add = button("list-add-symbolic", t!("settings-appearance-add-theme")).on_press(on::<Appearance>(|me, k| me.take_theme(k)));
-
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-appearance-add-theme")).on_press(on::<Appearance>(|me, k| me.take_theme(k)));
         let mut tiles = if self.listing && self.themes.is_empty() {
             vec![row(vec![widget::spinner().key(THEMES_WAIT).spoken(t!("settings-appearance-looking"))]).width(Length::Fill)]
         } else {
@@ -195,7 +188,6 @@ impl Appearance {
             note(words).tone(widget::Tone::Problem).key(trouble_key(n)).width(Length::Fill)
         }));
         group(t!("settings-appearance-theme-card")).icon("applications-graphics-symbolic")
-            .about(format!("{} {}", t!("settings-appearance-theme-about"), t!("settings-appearance-add-theme-about")))
             .rows(vec![
                 line(t!("settings-appearance-theme-line")).key(THEME).below(column(tiles).gap(8.0).width(Length::Fill)).node(kit),
                 line(t!("settings-appearance-add-theme"))
@@ -210,7 +202,6 @@ impl Appearance {
 
     fn tile_sample(&self, t: &themes::Theme, light: bool, accent: &str) -> crate::toolkit::theme::Sample {
         let mut kept = self.tile_samples.borrow_mut();
-
         if kept.len() > 64 {
             kept.clear();
         }
@@ -226,7 +217,6 @@ impl Appearance {
     }
 
     fn theme_tile(&self, t: &themes::Theme, accent: &str) -> Node<Msg> {
-
         if let Some(why) = t.refused {
             let said = note(why).tone(widget::Tone::Problem).key(refused_key(&t.id)).width(Length::Fill);
             return widget::card(column(vec![row(name_head(t, Length::Fill)).gap(8.0).width(Length::Fill), said]).gap(8.0));
@@ -237,11 +227,9 @@ impl Appearance {
             let id = id.clone();
             on::<Appearance>(move |me, k| me.pick_theme(k, &id, None))
         };
-
         let light = t.light(self.light);
         let s = self.tile_sample(t, light, accent);
         let corrected = s.theme.corrected;
-
         let mut head = name_head(t, Length::Shrink);
         head.push(crate::toolkit::widget::word_button(t!("settings-appearance-use-theme", name = &t.name)).on(chosen).on_press(pick()).key(use_key(&t.id)));
         let picture = theme_sample(&t.name, look_name_lower(light), s).key(picture_key(&t.id));
@@ -264,7 +252,7 @@ fn name_head(t: &themes::Theme, width: Length) -> Vec<Node<Msg>> {
     let mut head = vec![label(t.name.clone()).width(width)];
     if t.mine {
         let id = t.id.clone();
-        head.push(confirm::<Appearance>(&format!("theme:{}", t.id), "user-trash-symbolic", t!("settings-appearance-remove-theme"),
+        head.push(confirm::<Appearance>(&format!("theme:{}", t.id), crate::common::icons::REMOVE_ICON, t!("settings-appearance-remove-theme"),
                                         move |me, k| me.remove_theme(k, &id)));
     }
     head
@@ -281,18 +269,15 @@ fn with_look_buttons(t: &themes::Theme, picture: Node<Msg>, chosen: bool, light:
             .key(look_key(&t.id, look))
             .width(Length::Fill)
     }).collect();
-
     let apart = (SAMPLE.1 - 2.0 * tall).clamp(4.0, 16.0);
     row(vec![picture, column(looks).gap(apart).width(Length::Shrink)]).gap(LOOKS_GAP).width(Length::Fill)
 }
 
 const ADD_THEME: &str = "appearance:add-theme";
-
 pub(super) const THEMES_WAIT: &str = "appearance:themes-waiting";
 
 pub(super) const SAMPLE: (f32, f32) = (184.0, 72.0);
 const THEME_TILE: f32 = 216.0;
-
 pub(super) const LOOKS_GAP: f32 = 8.0;
 
 pub(super) fn look_name(light: bool) -> &'static str {
@@ -333,21 +318,18 @@ fn made_clearer() -> &'static str {
     t!("settings-appearance-corrected")
 }
 
-fn theme_sample(name: &str, look: &str, s: crate::toolkit::theme::Sample) -> Node<Msg> {
+pub(super) fn theme_sample(name: &str, look: &str, s: crate::toolkit::theme::Sample) -> Node<Msg> {
     use crate::toolkit::ui::fill;
     drawing(SAMPLE, t!("settings-appearance-sample-spoken", name = name, look = look), move |canvas, pen| {
         let (k, t) = (pen.scale, &s.theme);
         let (w, h) = (canvas.width() as f32, canvas.height() as f32);
-
         let f = h / 76.0;
         let wide = w / f;
         let at = |x: f32, y: f32, w: f32, h: f32| Rect { x: (x * f).round(), y: (y * f).round(), w: (w * f).round(), h: (h * f).round() };
-
         let narrow = wide < 150.0;
         let side = if narrow { 26.0 } else { 60.0 };
         let (sx, card) = (wide - 8.0 - side, (wide - 24.0 - side).max(24.0));
         let inner = card - 16.0;
-
         let edged = |canvas: &mut PixmapMut, r: Rect, radius: f32, c: Colour, edge: Colour| {
             if edge.a > 0.0 {
                 fill(canvas, r.inset(-k.round().max(1.0)), radius + k, edge);

@@ -3,28 +3,22 @@
 # The page's name in the side bar.
 settings-pads-title = Game controllers
 
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = Press a button on the controller to change it.
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = Now press the key for { $name }.
 
 # Heading of the line shown when no game controller is plugged in.
 settings-pads-none = None plugged in
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = Which controller
-# What the picture is, for the screen reader.
-settings-pads-picture = Picture of { $title }. Each button lights up as you press it.
+settings-pads-which = Controller
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = Buttons
-# Words behind the i of that card.
-settings-pads-buttons-about = Every button and trigger, and every direction on the sticks and d-pad. The one you pressed last is at the top. If you change a button into a key, it types that key in a game that has no controller support.
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = Change { $name } into a key
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = Stop changing { $name }
+settings-pads-stop = Cancel
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = What { $name } does
+settings-pads-choose = Action for { $name }
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = Press a key or choose a button
 # The next choice in that list: the Escape key.
@@ -55,13 +49,9 @@ settings-pads-stick-right = Right
 settings-pads-quick-title = Common changes
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = Other changes
-# Words behind the i of that card.
-settings-pads-other-about = Reverse or swap the sticks, or set a dead zone. Type a change like this: Left Stick dead zone = 10%, or Right Stick Y = inverted.
 
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = Profiles
-# Words behind the i of that card.
-settings-pads-profiles-about = A profile is a set of changes. Standard changes nothing, so games with their own controller support see the controller as it is. Every Steam game uses Standard unless you choose a profile for it here. Trindle switches to that profile when the game starts. Any other game means any game that Steam didn't start.
 # The one switch that turns every controller change off at once.
 settings-pads-changes = Controller changes
 # The game whose profile is shown.
@@ -80,7 +70,7 @@ settings-pads-profile-new = Profile { $n }
 settings-pads-profile-empty = Type a profile name.
 settings-pads-profile-standard = Standard is taken.
 settings-pads-profile-taken = That name is taken.
-settings-pads-profile-gone = That profile is gone.
+settings-pads-profile-gone = The profile no longer exists.
 settings-pads-not-a-game = Not a Steam app number.
 # Why the buttons cannot be changed while the shown game uses Standard.
 settings-pads-standard-why = Standard changes nothing. Add a profile first.
@@ -89,8 +79,36 @@ settings-pads-top-standard = Using Standard, with no changes.
 settings-pads-top-off = Controller changes are off.
 
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle couldn't read your changed buttons
+settings-pads-unread = Couldn't read the changed buttons
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = Until then, every button works as normal and nothing is saved. { $why }
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = Not saved. The file of changed buttons couldn't be read, so it was left as it is.
+settings-pads-not-saved-unread = Couldn't save the change because the changed buttons couldn't be read. Nothing was changed.
+
+## Controller button and axis names, as shown when the controller's own label is not known (the typed forms stay English in the file)
+
+settings-pads-button-south = South
+settings-pads-button-east = East
+settings-pads-button-north = North
+settings-pads-button-west = West
+settings-pads-button-left-shoulder = Left shoulder
+settings-pads-button-right-shoulder = Right shoulder
+settings-pads-button-left-trigger = Left trigger button
+settings-pads-button-right-trigger = Right trigger button
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = Left stick press
+settings-pads-button-right-stick = Right stick press
+settings-pads-axis-left-stick-x = Left stick X
+settings-pads-axis-left-stick-y = Left stick Y
+settings-pads-axis-left-trigger = Left trigger
+settings-pads-axis-right-stick-x = Right stick X
+settings-pads-axis-right-stick-y = Right stick Y
+settings-pads-axis-right-trigger = Right trigger
+settings-pads-axis-dpad-x = D-pad X
+settings-pads-axis-dpad-y = D-pad Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = Button { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = Axis { $axis }

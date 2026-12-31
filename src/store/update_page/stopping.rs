@@ -12,7 +12,6 @@ pub(crate) fn stop_key(key: &str) -> String {
 }
 
 impl UpdatesPage {
-
     pub(crate) fn stop_button(&self, key: &str) -> Option<Node<Msg>> {
         let stop = self.stops.get(key)?;
         let key = key.to_string();

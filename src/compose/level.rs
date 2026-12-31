@@ -1,4 +1,4 @@
-//! The level pill shown after a volume, microphone or brightness key.
+//! The level pill shown after a volume, microphone or brightness key, and with a dot for each desktop when the desktop changes.
 
 use std::cell::RefCell;
 use std::process::Child;
@@ -16,6 +16,7 @@ use crate::indicators::{kept, pixel_size, pixels, Overlay};
 use crate::levels::{self, Sound};
 use crate::render::CustomRenderElements;
 use crate::shell::ssd::{self, Paint};
+use crate::words::{self, Ask};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -42,6 +43,25 @@ pub struct Shown {
     pub icon: &'static str,
     pub share: f32,
     pub words: Option<&'static str>,
+    pub dots: Option<(usize, usize)>,
+}
+
+pub fn desktop(showing: usize, count: usize) -> Shown {
+    let count = count.clamp(1, crate::desktops::MOST);
+    Shown { icon: crate::desktops::ICON, share: 0.0, words: None, dots: Some((count, showing.min(count - 1))) }
+}
+
+pub fn touchpad(on: bool) -> Shown {
+    let words = if on { trindle_toolkit::t!("compose-level-touchpad-on") } else { trindle_toolkit::t!("compose-level-touchpad-off") };
+    Shown { icon: "input-touchpad-symbolic", share: if on { 1.0 } else { 0.0 }, words: Some(words), dots: None }
+}
+
+pub fn show_touchpad(on: bool) {
+    put(touchpad(on));
+}
+
+pub fn show_desktop(showing: usize, count: usize) {
+    put(desktop(showing, count));
 }
 
 pub fn shown(kind: Kind, sound: Sound) -> Shown {
@@ -56,13 +76,15 @@ pub fn shown(kind: Kind, sound: Sound) -> Shown {
             },
             share,
             words: sound.muted.then_some(trindle_toolkit::t!("compose-level-muted")),
+            dots: None,
         },
         Kind::Microphone => Shown {
             icon: if sound.muted { "microphone-sensitivity-muted-symbolic" } else { "audio-input-microphone-symbolic" },
             share,
             words: sound.muted.then_some(trindle_toolkit::t!("compose-level-mic-off")),
+            dots: None,
         },
-        Kind::Brightness => Shown { icon: BRIGHTNESS, share, words: None },
+        Kind::Brightness => Shown { icon: BRIGHTNESS, share, words: None, dots: None },
     }
 }
 
@@ -74,25 +96,45 @@ fn read(kind: Kind) -> Option<Sound> {
     }
 }
 
-static NOW: Mutex<Option<(Shown, Instant)>> = Mutex::new(None);
+static NOW: Mutex<Option<(Shown, Instant, Instant)>> = Mutex::new(None);
 
 fn put(what: Shown) {
     if let Ok(mut now) = NOW.lock() {
-        *now = Some((what, Instant::now()));
+        let at = Instant::now();
+        let out = |(_, since, came): &(Shown, Instant, Instant)| solid(*came, *since, at, Metrics::now().stays, crate::animate::pace()).map(|_| *came);
+        let came = now.as_ref().and_then(out).unwrap_or(at);
+        *now = Some((what, at, came));
     }
 }
 
-pub fn show_after(mut child: Child, kind: Kind) {
-    std::thread::spawn(move || {
-        let _ = child.wait();
-        if let Some(sound) = read(kind) {
-            put(shown(kind, sound));
-        }
-    });
+pub fn show_after(child: Child, kind: Kind) {
+    drop(after(child, kind, read));
 }
 
-fn still(since: Instant, now: Instant, stays: Duration) -> bool {
-    now.saturating_duration_since(since) < stays
+fn after(mut child: Child, kind: Kind, level: impl FnOnce(Kind) -> Option<Sound> + Send + 'static) -> std::thread::JoinHandle<()> {
+    std::thread::spawn(move || {
+        let _ = child.wait();
+        if let Some(sound) = level(kind) {
+            put(shown(kind, sound));
+        }
+    })
+}
+
+fn solid(came: Instant, since: Instant, now: Instant, stays: Duration, pace: crate::animate::Pace) -> Option<f32> {
+    let into = pace_share(pace, now.saturating_duration_since(came));
+    let over = now.saturating_duration_since(since).checked_sub(stays);
+    match over {
+        None => Some(into),
+        Some(gone) if pace.moves() && gone < pace.time => Some(into * (1.0 - pace_share(pace, gone))),
+        Some(_) => None,
+    }
+}
+
+fn pace_share(pace: crate::animate::Pace, gone: Duration) -> f32 {
+    if !pace.moves() {
+        return 1.0;
+    }
+    pace.ease.at(gone.as_secs_f32() / pace.time.as_secs_f32())
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -140,13 +182,6 @@ impl Metrics {
     }
 }
 
-fn width_of(words: &str) -> f32 {
-    ssd::face(400.0).map_or(words.chars().count() as f32 * 7.0, |font| {
-        let size = ab_glyph::PxScale::from(ssd::FONT_PX);
-        ssd::chars_width(&font, size, &words.chars().collect::<Vec<_>>())
-    })
-}
-
 fn width(m: &Metrics, text: f32) -> i32 {
     let words = if text > 0.0 { m.gap + text.ceil() as i32 } else { 0 };
     m.pad + m.icon + m.gap + m.bar_w + words + m.pad
@@ -187,7 +222,33 @@ fn lay_sun(px: &mut [Paint], pw: usize, at: (i32, i32), side: f32, ink: [f32; 4]
 
 const BRIGHTNESS: &str = "display-brightness-symbolic";
 
-fn paint(what: &Shown, m: &Metrics, w_logical: i32, scale: f64) -> (Vec<u8>, i32, i32) {
+fn dot_across(m: &Metrics) -> f32 {
+    (2 * m.bar_h) as f32
+}
+
+fn dot_centre(bx: f32, bw: f32, count: usize, i: usize) -> f32 {
+    bx + bw * (i as f32 + 0.5) / count.max(1) as f32
+}
+
+fn lay_dots(px: &mut [Paint], pw: usize, mid: (f32, f32), size: (f32, f32), (count, at): (usize, usize), ink: [f32; 4], track: f32) {
+    let r = size.1 / 2.0;
+    let ph = px.len() / pw.max(1);
+    for i in 0..count {
+        let cx = dot_centre(mid.0, size.0, count, i);
+        let colour = if i == at { ink } else { [ink[0], ink[1], ink[2], track] };
+        for y in (mid.1 - r - 1.0).max(0.0) as usize..((mid.1 + r + 1.0).ceil() as usize).min(ph) {
+            for x in (cx - r - 1.0).max(0.0) as usize..((cx + r + 1.0).ceil() as usize).min(pw) {
+                let d = ((x as f32 + 0.5 - cx).powi(2) + (y as f32 + 0.5 - mid.1).powi(2)).sqrt();
+                let cover = (0.5 - (d - r)).clamp(0.0, 1.0);
+                if cover > 0.0 {
+                    px[y * pw + x] = Paint::of(colour, cover).over(px[y * pw + x]);
+                }
+            }
+        }
+    }
+}
+
+fn paint(what: &Shown, m: &Metrics, w_logical: i32, scale: f64) -> Option<(Vec<u8>, i32, i32)> {
     let c = ssd::theme().0.active;
     let (w, h) = pixel_size((w_logical, m.height).into(), scale);
     let s = scale as f32;
@@ -207,14 +268,16 @@ fn paint(what: &Shown, m: &Metrics, w_logical: i32, scale: f64) -> (Vec<u8>, i32
     let at = ((m.pad as f32 * s).round() as i32, ((h as u32).saturating_sub(side) / 2) as i32);
     match crate::stopped::icon_in(&crate::stopped::bases(), &crate::stopped::sets(), what.icon, side) {
         Some(sign) => crate::stopped::lay_icon(&mut px, pw, &sign, at, c.text),
-
         None if what.icon == BRIGHTNESS => lay_sun(&mut px, pw, at, side as f32, c.text),
         None => {}
     }
-
     let bx = (m.pad + m.icon + m.gap) as f32 * s;
     let (bw, bh) = (m.bar_w as f32 * s, m.bar_h as f32 * s);
     let by = (h as f32 - bh) / 2.0;
+    if let Some((count, at)) = what.dots {
+        lay_dots(&mut px, pw, (bx, h as f32 / 2.0), (bw, dot_across(m) * s), (count, at), c.text, m.track);
+        return Some((ssd::to_bytes(&px), w, h));
+    }
     let fill = filled(m, what.share) as f32 * s;
     let round = bh / 2.0;
     for y in 0..ph {
@@ -236,13 +299,11 @@ fn paint(what: &Shown, m: &Metrics, w_logical: i32, scale: f64) -> (Vec<u8>, i32
             }
         }
     }
-    if let (Some(words), Some(font)) = (what.words, ssd::face(400.0)) {
-        let size = ab_glyph::PxScale::from(ssd::FONT_PX * s);
-        let text: Vec<char> = words.chars().collect();
-        let baseline = (h as f32 / 2.0 + 0.36 * size.y).round();
-        ssd::draw_chars(&mut px, pw, ph, &font, size, &text, c.text, bx + bw + m.gap as f32 * s, baseline);
+    if let Some(words) = what.words {
+        let words = words::line(&Ask::new(words, false, s, c.text, f32::INFINITY))?;
+        words.lay(&mut px, pw, bx + bw + m.gap as f32 * s, ssd::stands_at(h as f32 / 2.0, s), 0.0..pw as f32);
     }
-    (ssd::to_bytes(&px), w, h)
+    Some((ssd::to_bytes(&px), w, h))
 }
 
 pub fn elements<R>(renderer: &mut R, output: &Output) -> Vec<CustomRenderElements<R>>
@@ -251,13 +312,15 @@ where
     R::TextureId: Clone + Send + 'static,
 {
     let m = Metrics::now();
-    let what = match NOW.lock() {
+    let (what, alpha) = match NOW.lock() {
         Ok(mut now) => match now.as_ref() {
-            Some((what, since)) if still(*since, Instant::now(), m.stays) => what.clone(),
-            Some(_) => {
-                *now = None;
-                return Vec::new();
-            }
+            Some((what, since, came)) => match solid(*came, *since, Instant::now(), m.stays, crate::animate::pace()) {
+                Some(alpha) => (what.clone(), alpha),
+                None => {
+                    *now = None;
+                    return Vec::new();
+                }
+            },
             None => return Vec::new(),
         },
         Err(_) => return Vec::new(),
@@ -265,13 +328,15 @@ where
     let Some(mode) = output.current_mode() else { return Vec::new() };
     let screen = output.current_transform().transform_size(mode.size);
     let scale = output.current_scale().fractional_scale();
-    let w_logical = width(&m, what.words.map_or(0.0, width_of));
+    let Some(words) = what.words.map_or(Some(0.0), words::width) else { return Vec::new() };
+    let w_logical = width(&m, words);
     let c = ssd::theme().0.active;
     let key: Key = (what, scale.to_bits(), [c.background, c.border, c.text], m, w_logical);
-    let pill = PAINTED.with(|p| kept(p, key, |k| Overlay::new(&paint(&k.0, &m, w_logical, scale).0, (w_logical, m.height).into(), scale)));
+    let pill = PAINTED.with(|p| kept(p, key, |k| Some(Overlay::new(&paint(&k.0, &m, w_logical, scale)?.0, (w_logical, m.height).into(), scale))));
+    let Some(pill) = pill else { return Vec::new() };
     let (w, h) = (pixels(w_logical, scale) as f64, pixels(m.height, scale) as f64);
     let at = (((screen.w as f64 - w) / 2.0).round().max(0.0), (screen.h as f64 - h - m.bottom as f64 * scale).round().max(0.0));
-    pill.element(renderer, at).into_iter().collect()
+    pill.element_faded(renderer, at, alpha).into_iter().collect()
 }
 
 #[cfg(test)]
@@ -323,24 +388,108 @@ mod tests {
     }
 
     #[test]
-    fn the_icon_and_words_follow_what_changed() {
-        let s = |share, muted| Sound { share, muted };
-        assert_eq!(shown(Kind::Speakers, s(0.7, false)), Shown { icon: "audio-volume-high-symbolic", share: 0.7, words: None });
-        assert_eq!(shown(Kind::Speakers, s(0.5, false)).icon, "audio-volume-medium-symbolic");
-        assert_eq!(shown(Kind::Speakers, s(0.2, false)).icon, "audio-volume-low-symbolic");
-        assert_eq!(shown(Kind::Speakers, s(0.0, false)).icon, "audio-volume-muted-symbolic");
-        assert_eq!(shown(Kind::Speakers, s(0.7, true)), Shown { icon: "audio-volume-muted-symbolic", share: 0.0, words: Some("Muted") });
-        assert_eq!(shown(Kind::Microphone, s(0.7, true)), Shown { icon: "microphone-sensitivity-muted-symbolic", share: 0.0, words: Some("Microphone off") });
-        assert_eq!(shown(Kind::Microphone, s(0.7, false)).words, None);
-        assert_eq!(shown(Kind::Brightness, s(0.3, false)), Shown { icon: BRIGHTNESS, share: 0.3, words: None });
+    fn the_level_is_read_after_the_command_has_ended_never_before() {
+        let marker = std::env::temp_dir().join(format!("trindle-level-after-{}", std::process::id()));
+        let _ = std::fs::remove_file(&marker);
+        let mut child = std::process::Command::new("sh").arg("-c").arg(format!("read go; touch {}", marker.display()))
+            .stdin(std::process::Stdio::piped()).spawn().unwrap();
+        let mut go = child.stdin.take().unwrap();
+        let seen = marker.clone();
+        let read_at = after(child, Kind::Speakers, move |_| {
+            assert!(seen.exists(), "the level was read while the command was still running");
+            None
+        });
+        std::io::Write::write_all(&mut go, b"\n").unwrap();
+        drop(go);
+        read_at.join().expect("the level was read before the command ended");
+        let _ = std::fs::remove_file(&marker);
     }
 
     #[test]
-    fn the_display_goes_by_itself_after_its_time() {
-        let (t, stays) = (Instant::now(), Duration::from_millis(1500));
-        assert!(still(t, t, stays));
-        assert!(still(t, t + Duration::from_millis(1499), stays));
-        assert!(!still(t, t + stays, stays));
+    fn the_level_bar_is_never_a_bare_number() {
+        for kind in [Kind::Speakers, Kind::Microphone, Kind::Brightness] {
+            for share in [-1.0, 0.0, 0.05, 0.33, 0.5, 0.99, 1.0, 1.4, f32::NAN, f32::INFINITY] {
+                for muted in [false, true] {
+                    let words = shown(kind, Sound { share, muted }).words;
+                    assert!(words.is_none_or(|w| w == "Muted" || w == "Microphone off"), "{kind:?} at {share} said {words:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_touchpad_pill_says_which_state_it_is_in() {
+        assert_eq!(touchpad(true), Shown { icon: "input-touchpad-symbolic", share: 1.0, words: Some("Touchpad on"), dots: None });
+        assert_eq!(touchpad(false), Shown { icon: "input-touchpad-symbolic", share: 0.0, words: Some("Touchpad off"), dots: None });
+    }
+
+    #[test]
+    fn the_icon_and_words_follow_what_changed() {
+        let s = |share, muted| Sound { share, muted };
+        assert_eq!(shown(Kind::Speakers, s(0.7, false)), Shown { icon: "audio-volume-high-symbolic", share: 0.7, words: None, dots: None });
+        assert_eq!(shown(Kind::Speakers, s(0.5, false)).icon, "audio-volume-medium-symbolic");
+        assert_eq!(shown(Kind::Speakers, s(0.2, false)).icon, "audio-volume-low-symbolic");
+        assert_eq!(shown(Kind::Speakers, s(0.0, false)).icon, "audio-volume-muted-symbolic");
+        assert_eq!(shown(Kind::Speakers, s(0.7, true)), Shown { icon: "audio-volume-muted-symbolic", share: 0.0, words: Some("Muted"), dots: None });
+        assert_eq!(shown(Kind::Microphone, s(0.7, true)), Shown { icon: "microphone-sensitivity-muted-symbolic", share: 0.0, words: Some("Microphone off"), dots: None });
+        assert_eq!(shown(Kind::Microphone, s(0.7, false)).words, None);
+        assert_eq!(shown(Kind::Brightness, s(0.3, false)), Shown { icon: BRIGHTNESS, share: 0.3, words: None, dots: None });
+    }
+
+    #[test]
+    fn a_desktop_shows_a_dot_for_each_with_the_one_showing_filled() {
+        assert_eq!(desktop(1, 4), Shown { icon: crate::desktops::ICON, share: 0.0, words: None, dots: Some((4, 1)) });
+        assert_eq!(desktop(0, 1).dots, Some((1, 0)), "one desktop still shows its dot");
+        assert_eq!(desktop(12, 40).dots, Some((crate::desktops::MOST, crate::desktops::MOST - 1)), "held to the row");
+        assert_eq!(desktop(0, 0).dots, Some((1, 0)));
+        let m = Metrics::default();
+        for scale in [1.0f64, 1.25, 2.0] {
+            for (count, at) in [(1, 0), (4, 2), (9, 8)] {
+                let what = desktop(at, count);
+                let wl = width(&m, 0.0);
+                let (bytes, w, h) = paint(&what, &m, wl, scale).unwrap();
+                let (w, h) = (w as usize, h as usize);
+                let s = scale as f32;
+                let bx = (m.pad + m.icon + m.gap) as f32 * s;
+                let pixel = |x: usize| &bytes[((h / 2) * w + x) * 4..][..3];
+                let ground = pixel((bx - m.gap as f32 * s / 2.0) as usize);
+                let ink_at = |i: usize| {
+                    let x = dot_centre(bx, m.bar_w as f32 * s, count, i) as usize;
+                    pixel(x).iter().zip(ground).map(|(&p, &g)| (p as i32 - g as i32).unsigned_abs()).sum::<u32>()
+                };
+                for i in (0..count).filter(|&i| i != at) {
+                    assert!(ink_at(at) > ink_at(i), "x{scale} {count} desktops: the dot showing is not the boldest");
+                }
+            }
+        }
+    }
+
+    fn paced(reduced: bool) -> crate::animate::Pace {
+        crate::animate::Pace { time: Duration::from_millis(240), ease: trindle_toolkit::motion::Ease::Out, reduced }
+    }
+
+    #[test]
+    fn the_pill_fades_in_once_stays_then_fades_out_and_goes() {
+        let (t, stays) = (crate::rig::origin(), Duration::from_millis(1500));
+        let ms = |n| t + Duration::from_millis(n);
+        let pace = paced(false);
+        assert_eq!(solid(t, t, t, stays, pace), Some(0.0), "it comes from nothing, not at once");
+        let rising = solid(t, t, ms(100), stays, pace).unwrap();
+        assert!(rising > 0.0 && rising < 1.0, "{rising}");
+        assert_eq!(solid(t, t, ms(240), stays, pace), Some(1.0));
+        assert_eq!(solid(t, ms(1000), ms(1100), stays, pace), Some(1.0), "shown again while out, it does not fade in again");
+        let falling = solid(t, t, ms(1600), stays, pace).unwrap();
+        assert!(falling > 0.0 && falling < 1.0, "{falling}");
+        assert_eq!(solid(t, t, ms(1740), stays, pace), None);
+    }
+
+    #[test]
+    fn with_motion_reduced_the_pill_is_there_and_gone_at_once() {
+        let (t, stays) = (crate::rig::origin(), Duration::from_millis(1500));
+        let pace = paced(true);
+        assert_eq!(solid(t, t, t, stays, pace), Some(1.0));
+        assert_eq!(solid(t, t, t + Duration::from_millis(1499), stays, pace), Some(1.0));
+        assert_eq!(solid(t, t, t + stays, stays, pace), None);
     }
 
     #[test]
@@ -358,8 +507,8 @@ mod tests {
         for (kind, sound) in cases {
             let what = shown(kind, sound);
             for scale in [1.0f64, 1.25, 1.5, 2.0, 0.9, 1.65, 1.925] {
-                let wl = width(&m, what.words.map_or(0.0, width_of));
-                let (bytes, w, h) = paint(&what, &m, wl, scale);
+                let wl = width(&m, what.words.map_or(0.0, |w| words::width(w).unwrap()));
+                let (bytes, w, h) = paint(&what, &m, wl, scale).unwrap();
                 let (w, h) = (w as usize, h as usize);
                 let alpha = |x: usize, y: usize| bytes[(y * w + x) * 4 + 3];
                 let r = h as f32 / 2.0;
@@ -399,11 +548,10 @@ mod tests {
         let what = shown(Kind::Speakers, Sound { share: 0.5, muted: false });
         for scale in crate::indicators::every_scale() {
             for wl in [205, 215, 220, 230, 245, 300, 333] {
-                let (bytes, w, h) = paint(&what, &m, wl, scale);
+                let (bytes, w, h) = paint(&what, &m, wl, scale).unwrap();
                 assert_eq!((w, h), pixel_size((wl, m.height).into(), scale), "x{scale} w{wl}");
                 assert_eq!(bytes.len(), (w * h * 4) as usize, "x{scale} w{wl}");
             }
         }
     }
 }
-

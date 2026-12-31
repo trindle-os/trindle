@@ -7,11 +7,8 @@ settings-region-title = 地区和语言
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = 语言 区域 国家 格式 日期 货币
 
-# Help line at the foot of the Region and language page.
-settings-region-help = 语言和格式在你下次登录时生效。
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = 重新登录后可见。
+settings-region-later = 重新登录后可见更改。
 
 # Shown while the page reads the computer.
 settings-region-looking = 查看中…
@@ -54,12 +51,6 @@ settings-region-language = 语言
 # Name of the list of formats and heading of its line.
 settings-region-formats = 格式
 
-# Help text of the Language card (the information button).
-settings-region-language-about = 语言决定菜单和消息使用的文字。格式决定日期、时间、数字、货币和度量单位的写法，以及纸张尺寸，可以采用另一个国家的习惯。两者都在你下次登录时生效。
-
-# Under the Language heading.
-settings-region-language-sub = 菜单和消息在下次登录时更改。
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = 日期和数字
 
@@ -72,10 +63,6 @@ settings-region-in-use = 当前使用
 # Heading of the card for installing another language.
 settings-region-add = 添加语言
 
-# Help text of the Add a language card (the information button).
-# SAFETY: needs a human review before it ships
-settings-region-add-about = 安装另一种语言，这样你就可以将它用于菜单或格式。安装一种语言需要一点时间，并需要管理员密码。
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = 所有语言都已安装
 
@@ -85,15 +72,14 @@ settings-region-installed = 已安装
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-       *[other] 已安装 { $n } 种语言。
+       *[other] 已安装 { $n } 种语言
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = 安装其他语言
+settings-region-install-another = 要安装的语言
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = 安装此语言
+settings-region-install-this = 安装语言
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = 可添加
@@ -101,17 +87,15 @@ settings-region-ready = 可添加
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-       *[other] 你还可以安装 { $n } 种语言。
+       *[other] 还可以安装 { $n } 种语言。
     }
 
 settings-region-removing = 正在移除
 
 settings-region-removed-done = 已移除
 
-settings-region-remove-language = 移除此语言
+settings-region-remove-language = 移除语言
 
-settings-region-kept = 这台电脑上的语言
-
-settings-region-kept-about = 这台电脑上安装的所有语言。你可以移除不用的语言，但正在使用的那一种除外。移除语言需要管理员密码。
+settings-region-kept = 电脑上的语言
 
 settings-region-in-use-stays = 正在使用。

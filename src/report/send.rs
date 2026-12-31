@@ -9,17 +9,11 @@ use serde_json::Value;
 use crate::toolkit::t;
 
 pub const REPORTS_URL: &str = "https://buildmorphic.com/api/reports/trindle";
-
 pub const OWN: &str = "trindle";
-
 pub const FOLDERS_PROGRAM: &str = "trindle-folders";
-
 pub const SHEETS_URL: &str = "https://buildmorphic.com/communities/trindle-community/sheets";
-
 pub const COMMUNITY_URL: &str = "https://trindle.buildmorphic.com";
-
 const AGENT: &str = "Trindle";
-
 pub const MOST_BYTES: usize = 255 * 1024;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -38,7 +32,6 @@ const PLUGIN_SLUGS: [(&str, &str); 8] = [
     ("ScreenReader", "trindle-screen-reader"),
     ("Keyboard", "trindle-keyboard"),
 ];
-
 pub fn project_of(program: &str) -> Option<&'static str> {
     if program == FOLDERS_PROGRAM {
         return Some(FOLDERS_PROGRAM);
@@ -69,11 +62,8 @@ impl Server {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Answer {
-
     Taken(Option<u64>),
-
     Refused(String),
-
     Later(String),
 }
 
@@ -81,7 +71,6 @@ fn request(url: &str, body: Option<&str>) -> Result<(u16, String), String> {
     #[cfg(test)]
     ASKED.with(|n| n.set(n.get() + 1));
     let mut command = Command::new("curl");
-
     let limit = (20 + body.map_or(0, str::len) / 50_000).to_string();
     command.args(["-sS", "--max-time", limit.as_str(), "--proto", if cfg!(test) { "=http,https" } else { "=https" }]);
     if cfg!(test) {
@@ -107,7 +96,6 @@ fn request(url: &str, body: Option<&str>) -> Result<(u16, String), String> {
 
 #[cfg(test)]
 thread_local! {
-
     pub(super) static ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -118,7 +106,6 @@ fn error_of(body: &str, otherwise: &str) -> String {
 }
 
 pub fn accepting(server: &Server) -> bool {
-
     if cfg!(test) && server.post.starts_with(REPORTS_URL) {
         return false;
     }

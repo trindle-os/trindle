@@ -1,13 +1,10 @@
-//! "accessibility": what Trindle's own screen reader is lent. The accessibility bus's socket, to read what windows show,
-//! and its own key folder, where the compositor finds its key socket. Never the session bus, a keyboard or a mouse.
+//! "accessibility".
 
 use std::os::unix::fs::{DirBuilderExt, FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 
 pub const KEYS_FOLDER: &str = "trindle-screen-reader";
-
 pub const VOICE_FOLDER: &str = "trindle-voice";
-
 pub const BUS_ENV: &str = "AT_SPI_BUS_ADDRESS";
 
 fn mine(m: &std::fs::Metadata) -> bool {

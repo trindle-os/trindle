@@ -16,17 +16,6 @@ use std::{
 use rustix::mm;
 use tracing::{debug, instrument, trace};
 
-// Dropping Pool is actually pretty slow. Unmapping the memory can take 1-2 ms, but the real
-// offender is closing the file descriptor, which I've seen take up to 6 ms. It's waiting on some
-// spinlock in the kernel.
-//
-// Blocking the main thread for 6 ms is quite bad. In fact, 6 ms is almost the entire time budget
-// for a 165 Hz frame. To make matters worse, some clients will cause repeated creation and
-// dropping of shm pools, like Firefox during a focus-out animation. This results in dropped
-// frames.
-//
-// To work around this problem, we spawn a separate thread whose sole purpose is dropping stuff we
-// send it through a channel. Conveniently, Pool is already Send, so there's no problem doing this.
 static DROP_THIS: LazyLock<Sender<InnerPool>> = LazyLock::new(|| {
     let (tx, rx) = channel();
     thread::Builder::new()
@@ -103,18 +92,15 @@ impl InnerPool {
 
     #[instrument(level = "trace", skip_all, name = "wayland_shm")]
     pub fn with_data<T, F: FnOnce(*const u8, usize) -> T>(&self, f: F) -> Result<T, ()> {
-        // Place the sigbus handler
         unsafe { place_sigbus_handler() };
 
         let pool_guard = self.map.read().unwrap();
 
         trace!(fd = ?self.fd, "Buffer access on shm pool");
 
-        // Prepare the access
         SIGBUS_GUARD.with(|guard| {
             let (p, _) = guard.get();
             if !p.is_null() {
-                // Recursive call of this method is not supported
                 panic!("Recursive access to a SHM pool content is not supported.");
             }
             guard.set((&*pool_guard as *const MemMap, false))
@@ -122,7 +108,6 @@ impl InnerPool {
 
         let t = f(pool_guard.ptr as *const _, pool_guard.size);
 
-        // Cleanup Post-access
         SIGBUS_GUARD.with(|guard| {
             let (_, triggered) = guard.get();
             guard.set((ptr::null_mut(), false));
@@ -137,20 +122,16 @@ impl InnerPool {
 
     #[instrument(level = "trace", skip_all, name = "wayland_shm")]
     pub fn with_data_mut<T, F: FnOnce(*mut u8, usize) -> T>(&self, f: F) -> Result<T, ()> {
-        // Place the sigbus handler
         unsafe { place_sigbus_handler() };
 
-        // This is actually a write access.
         #[allow(clippy::readonly_write_lock)]
         let pool_guard = self.map.write().unwrap();
 
         trace!(fd = ?self.fd, "Mutable buffer access on shm pool");
 
-        // Prepare the access
         SIGBUS_GUARD.with(|guard| {
             let (p, _) = guard.get();
             if !p.is_null() {
-                // Recursive call of this method is not supported
                 panic!("Recursive access to a SHM pool content is not supported.");
             }
             guard.set((&*pool_guard as *const MemMap, false))
@@ -158,7 +139,6 @@ impl InnerPool {
 
         let t = f(pool_guard.ptr, pool_guard.size);
 
-        // Cleanup Post-access
         SIGBUS_GUARD.with(|guard| {
             let (_, triggered) = guard.get();
             guard.set((ptr::null_mut(), false));
@@ -220,16 +200,13 @@ impl MemMap {
         }
         // memunmap cannot fail, as we are unmapping a pre-existing map
         let _ = unsafe { unmap(self.ptr, self.size) };
-        // remap the fd with the new size
         match unsafe { map(fd, newsize) } {
             Ok(ptr) => {
-                // update the parameters
                 self.ptr = ptr;
                 self.size = usize::from(newsize);
                 Ok(())
             }
             Err(()) => {
-                // set ourselves in an empty state
                 self.ptr = ptr::null_mut();
                 self.size = 0;
                 Err(())
@@ -258,7 +235,6 @@ impl Drop for MemMap {
     }
 }
 
-/// A simple wrapper with some default arguments for `nix::mman::mmap`.
 unsafe fn map(fd: BorrowedFd<'_>, size: NonZeroUsize) -> Result<*mut u8, ()> {
     let ret = unsafe {
         mm::mmap(
@@ -273,7 +249,6 @@ unsafe fn map(fd: BorrowedFd<'_>, size: NonZeroUsize) -> Result<*mut u8, ()> {
     ret.map(|p| p as *mut u8).map_err(|_| ())
 }
 
-/// A simple wrapper for `nix::mman::munmap`.
 #[profiling::function]
 unsafe fn unmap(ptr: *mut u8, size: usize) -> Result<(), ()> {
     let ret = unsafe { mm::munmap(ptr as *mut _, size) };
@@ -292,13 +267,9 @@ unsafe fn nullify_map(ptr: *mut u8, size: usize) -> Result<(), ()> {
     ret.map(|_| ()).map_err(|_| ())
 }
 
-/// The sigbus handler will be placed only once
 unsafe fn place_sigbus_handler() {
     let _ = OLD_SIGBUS_HANDLER.get_or_init(|| {
-        // create our sigbus handler
         unsafe {
-            // We use `mem::zeroed()` because regular struct init as well as struct update syntax require all fields to be public
-            // and libc does not guarantee that for all targets
             let mut action: libc::sigaction = mem::zeroed();
             action.sa_sigaction = sigbus_handler as *const () as libc::sighandler_t;
             action.sa_flags = libc::SA_SIGINFO | libc::SA_NODEFER;
@@ -315,7 +286,6 @@ unsafe fn place_sigbus_handler() {
 }
 
 unsafe fn reraise_sigbus() {
-    // reset the old sigaction
     unsafe {
         libc::sigaction(libc::SIGBUS, OLD_SIGBUS_HANDLER.get().unwrap(), ptr::null_mut());
         libc::raise(libc::SIGBUS);
@@ -328,36 +298,24 @@ extern "C" fn sigbus_handler(_signum: libc::c_int, info: *mut libc::siginfo_t, _
         let (memmap, _) = guard.get();
         match unsafe { memmap.as_ref() }.map(|m| (m, m.contains(faulty_ptr))) {
             Some((m, true)) => {
-                // we are in a faulty memory pool !
-                // remember that it was faulty
                 guard.set((memmap, true));
-                // nullify the pool
                 if m.nullify().is_err() {
-                    // something terrible occurred !
                     unsafe { reraise_sigbus() }
                 }
             }
             _ => {
-                // something else occurred, let's die honorably
                 unsafe { reraise_sigbus() }
             }
         }
     });
 }
 
-/// This was shamelessly stolen from rustc's source
-/// so I expect it to work whenever rust works
-/// I guess it's good enough?
-///
-/// SAFETY:
-/// The returned pointer points to a struct. Make sure that you use it
-/// appropriately.
 #[cfg(any(target_os = "linux", target_os = "android"))]
 unsafe fn siginfo_si_addr(info: *mut libc::siginfo_t) -> *mut libc::c_void {
     #[repr(C)]
     #[allow(non_camel_case_types)]
     struct siginfo_t {
-        a: [libc::c_int; 3], // si_signo, si_errno, si_code
+        a: [libc::c_int; 3],
         si_addr: *mut libc::c_void,
     }
 

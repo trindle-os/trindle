@@ -1,4 +1,4 @@
-//! Keyboard: keys changed to other keys, the keys that keyboards and mice made by programs may press, and the shortcuts of plugins.
+//! Keyboard.
 
 use super::{KEYS_PAUSE, Keyboard, PICK_WAIT, not_told, nothing_pressed};
 use crate::common::remap::{self, Change as KeyChange, Table, To, SWAPS};
@@ -9,7 +9,6 @@ use crate::toolkit::widget::button;
 use crate::toolkit::widget::{entry, switch, Length, Node};
 
 impl Keyboard {
-
     pub(super) fn load_keys(&mut self) {
         match remap::load() {
             Ok(table) => {
@@ -27,7 +26,6 @@ impl Keyboard {
     }
 
     pub(super) fn keep_keys(&mut self, kit: &mut Kit, key: &str) {
-
         if self.table_unread.is_some() {
             kit.done(key, Some(t!("settings-keyboard-keys-not-saved-unread")), "");
             return;
@@ -99,7 +97,7 @@ impl Keyboard {
             return;
         };
         if let Some(i) = self.table.changes.iter().position(|c| c.swap.is_none() && c.from == code && c.device.is_none()) {
-            kit.say(KEYS_ADD, &t!("settings-keyboard-already", key = remap::name(code)), true, true);
+            kit.say(KEYS_ADD, &t!("settings-keyboard-already", key = remap::shown(code)), true, true);
             kit.say(&change_key(i), type_it(), true, true);
             return;
         }
@@ -109,13 +107,21 @@ impl Keyboard {
         kit.say(&change_key(i), type_it(), true, true);
     }
 
-    fn allow_made(&mut self, kit: &mut Kit, name: String, on: bool) {
+    pub(crate) fn allow_made(&mut self, kit: &mut Kit, id: String, name: &str, on: bool) {
         if !crate::toolkit::window::persons_own(crate::common::person_only::INPUT_MADE) {
-            kit.say(&made_key(&name), only_yours(), true, true);
+            kit.say(&made_key(&id), only_yours(), true, true);
             return;
         }
+        if on {
+            let (key, thing) = (made_key(&id), crate::common::password_ask::pairing(&id, name));
+            return crate::settings::ui::guarded::<Keyboard>(kit, crate::common::password_ask::Guard::MadeInput, &thing, &key, move |me, k| me.made_set(k, &id, true));
+        }
+        self.made_set(kit, &id, false);
+    }
+
+    fn made_set(&mut self, kit: &mut Kit, id: &str, on: bool) {
         let own = true;
-        if kit.settle(&made_key(&name), crate::common::own_helpers_set::allow_device(&name, on, own), not_saved()).is_some() {
+        if kit.settle(&made_key(id), crate::common::own_helpers_set::allow_device(id, on, own), not_saved()).is_some() {
             self.allowed = crate::common::own_helpers::allowed_devices();
         }
     }
@@ -132,7 +138,7 @@ impl Keyboard {
                 .node(kit));
         }
         let mut names: Vec<String> = vec![every_device().to_string()];
-        names.extend(self.devices.iter().map(|d| d.1.clone()).filter(|n| !n.is_empty()));
+        names.extend(self.devices.iter().map(|d| d.name.clone()));
         for (i, change) in self.table.changes.iter().enumerate().filter(|(_, c)| c.swap.is_none()) {
             let mut devices = names.clone();
             if let Some(d) = &change.device {
@@ -142,7 +148,7 @@ impl Keyboard {
             }
             let at = Some(change.device.as_ref().and_then(|d| devices.iter().position(|n| n == d)).unwrap_or(0));
             let chosen = devices.clone();
-            let title = remap::name(change.from);
+            let title = remap::shown(change.from);
             let typed = self.typed.get(&i).cloned().unwrap_or_else(|| change.to.words());
             let device = dropdown(&format!("keys-device:{i}"), devices, at, &t!("settings-keyboard-which-device", key = &title), move |n| {
                 let device = (n > 0).then(|| chosen[n].clone());
@@ -151,7 +157,7 @@ impl Keyboard {
             let becomes = entry(typed, t!("settings-keyboard-becomes", key = &title), move |text| {
                 on::<Keyboard>(move |me, k| me.change_typed(k, i, text.clone()))
             }).width(Length::Fixed(220.0));
-            let gone = button("user-trash-symbolic", t!("settings-keyboard-take-away")).on_press(on::<Keyboard>(move |me, k| me.take_away(k, i)));
+            let gone = button(crate::common::icons::REMOVE_ICON, t!("settings-keyboard-take-away")).on_press(on::<Keyboard>(move |me, k| me.take_away(k, i)));
             rows.push(line(title).key(change_key(i)).control(becomes).control(device).control(gone).node(kit));
         }
         for (n, text, why) in &self.table.unread {
@@ -164,7 +170,7 @@ impl Keyboard {
             let code = remap::named().nth(n).map(|(c, _)| c);
             on::<Keyboard>(move |me, k| me.picked(k, code))
         });
-        let press = button("list-add-symbolic", t!("settings-keyboard-keys-press")).on_press(on::<Keyboard>(|me, k| me.wait_for_press(k)));
+        let press = button(crate::common::icons::ADD_ICON, t!("settings-keyboard-keys-press")).on_press(on::<Keyboard>(|me, k| me.wait_for_press(k)));
         let sub = if self.picking { press_now() } else { "" };
         rows.push(line(t!("settings-keyboard-keys-add")).sub(sub).key(KEYS_ADD).control(press).control(list).node(kit));
         group(t!("settings-keyboard-keys-title")).icon("input-keyboard-symbolic")
@@ -174,14 +180,13 @@ impl Keyboard {
     }
 
     pub(super) fn made_card(&self, kit: &Kit) -> Node<Msg> {
-        let made: Vec<&String> = self.devices.iter().filter(|d| d.0).map(|d| &d.1).collect();
-        let mut rows: Vec<Node<Msg>> = made.iter().map(|name| {
-            let allowed = self.allowed.contains(name);
-            let named = (*name).clone();
-            line((*name).clone()).key(made_key(name))
-                .control(switch(allowed, t!("settings-keyboard-made-switch", name = *name), move |b| {
-                    let named = named.clone();
-                    on::<Keyboard>(move |me, k| me.allow_made(k, named.clone(), b))
+        let mut rows: Vec<Node<Msg>> = self.devices.iter().filter(|d| d.made).filter_map(|d| Some((d.id.clone()?, d.name.clone()))).map(|(id, name)| {
+            let allowed = self.allowed.contains(&id);
+            let key = made_key(&id);
+            line(name.clone()).key(key)
+                .control(switch(allowed, t!("settings-keyboard-made-switch", name = &name), move |b| {
+                    let (id, name) = (id.clone(), name.clone());
+                    on::<Keyboard>(move |me, k| me.allow_made(k, id.clone(), &name, b))
                 }))
                 .node(kit)
         }).collect();
@@ -225,14 +230,13 @@ impl Keyboard {
             let text = me.plugin_keys.iter().find(|b| b.plugin == plugin && b.id == id)
                 .and_then(|b| b.typed.clone()).unwrap_or_default();
             let said = shortcuts::choose(&plugin, &id, &text).err();
-            k.done(&format!("pluginkeys:{plugin}:{id}"), said.as_deref(), t!("settings-keyboard-plugin-saved"));
+            k.done(&format!("pluginkeys:{plugin}:{id}"), said.as_deref(), "");
         });
     }
 }
 
 const KEYS_ADD: &str = "keys-add";
 const KEYS_FILE: &str = "keys-file";
-
 fn swap_key(mark: &str) -> String {
     format!("keys-swap:{mark}")
 }
@@ -240,8 +244,8 @@ fn change_key(i: usize) -> String {
     format!("keys:{i}")
 }
 
-fn made_key(name: &str) -> String {
-    format!("keys-made:{name}")
+pub(crate) fn made_key(id: &str) -> String {
+    format!("keys-made:{id}")
 }
 
 fn only_yours() -> &'static str {
@@ -260,6 +264,11 @@ fn every_device() -> &'static str {
 }
 
 pub(super) fn key_names() -> &'static [String] {
-    static NAMES: std::sync::OnceLock<Vec<String>> = std::sync::OnceLock::new();
-    NAMES.get_or_init(|| remap::named().map(|(_, n)| n.to_string()).collect())
+    static NAMES: std::sync::Mutex<(u64, &'static [String])> = std::sync::Mutex::new((u64::MAX, &[]));
+    let now = crate::toolkit::lang::generation();
+    let mut cached = NAMES.lock().unwrap_or_else(|e| e.into_inner());
+    if cached.0 != now {
+        *cached = (now, Box::leak(remap::named().map(|(c, _)| remap::shown(c)).collect::<Vec<_>>().into_boxed_slice()));
+    }
+    cached.1
 }

@@ -4,10 +4,7 @@
 settings-audio-title = ऑडियो
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = आवाज़ ध्वनि वॉल्यूम स्पीकर हेडफ़ोन माइक्रोफ़ोन माइक म्यूट टेस्ट sound volume speakers headphones microphone mic mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = चुनें कि कौन-से स्पीकर या हेडफ़ोन आवाज़ चलाएँ, और कौन-सा माइक्रोफ़ोन इस्तेमाल हो।
+settings-audio-keywords = आवाज़ ध्वनि वॉल्यूम स्पीकर हेडफ़ोन माइक्रोफ़ोन माइक म्यूट टेस्ट sound volume speakers headphones microphone mic mute test टीवी टेलीविज़न आउटपुट hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = कोई आवाज़ नहीं, क्योंकि PipeWire इंस्टॉल नहीं है।
@@ -52,7 +49,7 @@ settings-audio-in-plug = माइक्रोफ़ोन या हेडस�
 settings-audio-device = डिवाइस
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = आवाज़ कहाँ चलती है
+settings-audio-out-device-name = आउटपुट डिवाइस
 
 # Name of the list of microphones.
 settings-audio-in-device-name = माइक्रोफ़ोन
@@ -81,14 +78,8 @@ settings-audio-test = परीक्षण
 # Name of the button that plays a test sound.
 settings-audio-test-button = परीक्षण ध्वनि बजाएँ
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = चुनें कि कौन-से स्पीकर या हेडफ़ोन आवाज़ चलाएँ। यहाँ का वॉल्यूम और म्यूट आपके कीबोर्ड की कुंजियों और रिंग के साउंड सर्कल की तरह ही काम करते हैं।
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = स्तर
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = चुनें कि कौन-सा माइक्रोफ़ोन इस्तेमाल हो। यह पेज खुला होने पर पट्टी दिखाती है कि वह कितनी आवाज़ पकड़ रहा है। Trindle कुछ भी रिकॉर्ड या सहेजता नहीं।
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = आवाज़
@@ -97,7 +88,7 @@ settings-audio-failed-title = आवाज़
 settings-audio-failed-heading = PipeWire जवाब नहीं दे रहा
 
 # Small words under that line.
-settings-audio-failed-about = हो सकता है आपके लॉग इन करने पर आवाज़ शुरू ही न हुई हो।
+settings-audio-failed-about = हो सकता है लॉग इन पर आवाज़ शुरू न हुई हो।
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle वॉल्यूम नहीं बदल सका। हो सकता है आवाज़ शुरू न हुई हो। लॉग आउट करके फिर लॉग इन करें, और दोबारा कोशिश करें।
@@ -112,8 +103,7 @@ settings-audio-no-unmute = Trindle आवाज़ फिर चालू नह
 settings-audio-not-chosen = उस डिवाइस पर स्विच नहीं हो सका।
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = परीक्षण ध्वनि इस डिवाइस से नहीं बजी।
-
+settings-audio-test-failed = परीक्षण ध्वनि नहीं बजी।
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -147,3 +137,9 @@ settings-audio-bt-silent-about = हो सकता है इसकी ध्�
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle को साउंड डिवाइस नहीं मिले।
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI से आवाज़
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = HDMI से आवाज़ चलाएँ

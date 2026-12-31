@@ -1,120 +1,110 @@
-## What an app can be allowed to do, and what goes wrong without it. Each
-## permission has a name (said after "asks for", as in "Weather asks for
-## the internet and sound"), the line under its switch, and for some a warning.
+## What an app can be allowed to do. Each permission has a name (said after
+## "asks for", as in "Weather asks for the internet and sound"), a title, and
+## for some a warning.
 
 access-network-name = internet
-access-network-without = Program ini tidak akan dapat menjangkau internet atau komputer lain di dekatnya.
 access-sound-name = suara
-access-sound-without = Program ini tidak akan mengeluarkan suara.
-access-microphone-name = mikrofon Anda
-access-microphone-without = Program ini tidak akan dapat mendengar Anda.
-access-sound-and-microphone-name = suara dan mikrofon Anda
-access-sound-and-microphone-without = Program ini tidak akan mengeluarkan suara dan tidak akan dapat mendengar Anda.
-access-files-name = folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop Anda
-access-files-without = Program ini tidak akan dapat membuka file Anda atau menyimpan ke folder Anda.
-access-home-name = semua isi folder beranda Anda, termasuk file pengaturan tersembunyi
-access-home-without = Program ini tidak akan dapat membuka file Anda atau menyimpan ke folder Anda.
-access-devices-name = kamera Anda dan perangkat lain yang tercolok
-access-devices-without = Program ini tidak akan dapat melihat Anda atau memakai apa pun yang Anda colokkan.
-access-bluetooth-name = perangkat Bluetooth seperti headphone
-access-bluetooth-without = Program ini tidak akan dapat terhubung ke apa pun lewat Bluetooth.
-access-notifications-name = notifikasi
-access-notifications-without = Program ini tidak akan dapat memberi tahu Anda saat sesuatu terjadi.
-access-background-name = mulai otomatis saat Anda masuk
-access-background-without = Program ini hanya akan berjalan saat Anda membukanya.
-access-screen-name = gambar layar Anda, apa yang Anda salin, dan pengetikan seolah-olah dari papan ketik Anda
-access-screen-without = Program ini tidak akan dapat melihat jendela lain atau membaca apa yang Anda salin kapan pun ia mau.
-access-x11-name = menggambar jendelanya dengan cara lama, yang memungkinkannya mengawasi program lama lain dan apa yang diketik di dalamnya
-access-x11-without = Jendelanya tidak akan terbuka.
-access-computer-name = bekerja di luar kotaknya, dengan semua yang dapat Anda jangkau sendiri
-access-computer-without = Apa yang Anda ketik di dalamnya tetap terkurung di kotaknya, jadi sudo dan file Anda sendiri tidak akan berfungsi di sana.
-access-control-name = kendali atas papan ketik, mouse, dan papan klip Anda
-access-control-without = Program ini tidak akan dapat menggerakkan penunjuk, mengetik, atau membagikan apa yang Anda salin.
-access-capture-name = berbagi mouse dan papan ketik Anda dengan komputer lain
-access-capture-without = Penunjuk tidak akan dapat berpindah ke komputer lain.
-access-copied-name = file yang Anda salin
-access-copied-without = Program ini tidak akan dapat membaca file yang Anda salin, jadi tidak bisa membawanya ke komputer lain.
-access-summon-name = membuka cincin di atas jendela layar penuh, seolah-olah Anda menekan tombolnya
-access-summon-without = Tombol dan kliknya hanya akan membuka cincin di desktop, tidak pernah di atas jendela layar penuh.
-access-listen-name = dijangkau oleh komputer lain di jaringan lokal Anda
-access-listen-without = Komputer lain di jaringan lokal Anda tidak akan dapat menemukan atau terhubung ke program ini.
-access-home-network-name = perangkat di jaringan lokal Anda saja
-access-home-network-without = Program ini tidak akan dapat menemukan atau berbicara dengan printer, pemindai, atau perangkat lain di jaringan lokal.
-access-usb-devices-name = pemindai dan perangkat USB
-access-usb-devices-without = Program ini tidak akan dapat memakai pemindai yang tercolok ke komputer ini.
-access-expand-name = memperluas kode singkat saat Anda mengetik
-access-expand-without = Kode singkatnya tidak akan diperluas saat Anda mengetik.
-access-accessibility-name = membacakan setiap jendela dengan suara
-access-accessibility-without = Program ini tidak akan dapat membacakan jendela Anda dengan suara.
-access-unnamed-name = sesuatu yang tidak disebutkannya
+access-microphone-name = mikrofon
+access-camera-name = kamera
+access-sound-and-microphone-name = suara dan mikrofon
+access-files-name = folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop
 
-access-control-warning = Plugin ini dapat mengetik, mengklik, dan membaca apa yang Anda salin seolah-olah itu Anda. Izinkan hanya untuk plugin yang Anda percaya.
-access-capture-warning = Selama penunjuk berada di komputer lain, semua yang Anda ketik dan klik dikirim ke plugin ini. Izinkan hanya untuk plugin yang Anda percaya.
-access-copied-warning = Plugin ini hanya dapat membaca file yang Anda salin selama diizinkan, dan tidak ada yang lain. Izinkan hanya untuk plugin yang Anda percaya.
-access-summon-warning = Plugin ini dapat menaruh cincin, yang menerima semua yang Anda ketik, di atas game atau film tanpa Anda menyentuh tombol apa pun. Izinkan hanya untuk plugin yang Anda percaya.
-access-home-network-warning = Plugin ini dapat berbicara dengan setiap perangkat di jaringan lokal Anda, termasuk router, tetapi tidak ke internet. Izinkan hanya untuk plugin yang Anda percaya.
-access-usb-devices-warning = Plugin ini dapat memakai pemindai dan perangkat gambar yang tercolok saat ia mulai, dan tidak ada perangkat USB lain. Izinkan hanya untuk plugin yang Anda percaya.
-access-expand-warning = Trindle memantau apa yang Anda ketik untuk mencari kodenya, lalu mengetikkan kata-katanya untuk Anda. Plugin tidak pernah melihat apa yang Anda ketik. Izinkan hanya untuk plugin yang Anda percaya.
-access-accessibility-warning = Plugin ini dapat membaca semua yang ada di layar Anda. Seperti pembaca layar lainnya, ia juga dapat menekan tombol dan mengetik teks di jendela lain, meski tidak punya papan ketik atau mouse sendiri. Izinkan hanya untuk plugin yang Anda percaya.
+access-home-name = semua isi folder beranda, termasuk file pengaturan tersembunyi
+access-devices-name = kamera dan perangkat lain yang tercolok
+access-bluetooth-name = perangkat Bluetooth seperti headphone
+access-notifications-name = notifikasi
+access-background-name = mulai saat masuk
+access-screen-name = gambar layar, apa yang disalin, dan mengetik seolah-olah papan ketik
+access-x11-name = menggambar jendelanya dengan cara lama, yang memungkinkannya mengawasi program lama lain dan apa yang diketik di dalamnya
+access-computer-name = bekerja di luar kotaknya, dengan semua yang dapat dijangkau akun
+access-control-name = kendali atas papan ketik, mouse, dan papan klip
+access-capture-name = berbagi mouse dan papan ketik dengan komputer lain
+access-copied-name = file yang disalin
+access-summon-name = membuka cincin di atas jendela layar penuh, seolah-olah tombolnya ditekan
+# Shown instead of access-summon-name when the desktop has the bar.
+access-summon-name-bar = membuka menu Bilah di atas jendela layar penuh, seolah-olah tombolnya ditekan
+access-listen-name = dijangkau oleh komputer lain di jaringan lokal
+access-home-network-name = perangkat di jaringan lokal saja
+access-usb-devices-name = pemindai dan perangkat USB
+access-expand-name = memperluas kode singkat saat diketik
+access-accessibility-name = membacakan setiap jendela dengan suara
+access-float-name = menaruh tombol di layar, di atas jendela
+access-type-name = mengetik kata-katanya ke jendela yang sedang dipakai dan menyalinnya, setelah tombol atau pintasannya ditekan
+access-selection-name = membaca sekali teks yang disorot, tepat setelah pintasan atau tombolnya ditekan
+access-unnamed-name = sesuatu yang tidak bernama
+access-flathub-everything-name = semua yang dapat diizinkan Flatpak
+access-flathub-everything-warning = Jika diberi semua yang dapat diizinkan Flatpak, aplikasi ini dapat membaca, mengubah, dan menghapus semua yang ada di akun ini, serta mengubah apa yang diizinkan untuk aplikasi lain. Ini tidak sama dengan tanpa sandbox.
+access-sandbox-off-name = membuka dengan sandbox dimatikan
+access-sandbox-off-warning = Dengan sandbox dimatikan, aplikasi ini dapat membaca, mengubah, dan menghapus semua yang ada di akun ini, serta mengubah apa yang diizinkan untuk aplikasi lain. Pengaturannya lalu disimpan di folder beranda, bukan di sandbox-nya.
+
+access-control-warning = Mengetik, mengklik, dan membaca apa yang disalin seolah-olah orang di depan papan ketik. Izinkan hanya untuk plugin tepercaya.
+# Said under control in the permission window for a plugin with a part that runs from login.
+# SAFETY: needs a human review before it ships
+access-control-background = Bagian latar belakangnya dapat menggerakkan mouse dan mengetik kapan saja.
+access-capture-warning = Selama penunjuk berada di komputer lain, semua yang diketik dan diklik dikirim ke plugin. Izinkan hanya untuk plugin tepercaya.
+access-copied-warning = Membaca persis file yang disalin selama diizinkan, dan tidak ada yang lain. Izinkan hanya untuk plugin tepercaya.
+access-summon-warning = Menaruh cincin, yang menerima semua yang diketik, di atas game atau film tanpa tombol apa pun disentuh. Izinkan hanya untuk plugin tepercaya.
+# Shown instead of access-summon-warning when the desktop has the bar.
+access-summon-warning-bar = Menaruh menu Bilah, yang menerima semua yang diketik, di atas game atau film tanpa tombol apa pun disentuh. Izinkan hanya untuk plugin tepercaya.
+access-home-network-warning = Berkomunikasi dengan setiap perangkat di jaringan lokal, termasuk router, tetapi tidak dengan internet. Izinkan hanya untuk plugin tepercaya.
+access-usb-devices-warning = Memakai pemindai dan perangkat gambar yang tercolok saat mulai, dan tidak ada perangkat USB lain. Izinkan hanya untuk plugin tepercaya.
+access-expand-warning = Trindle memantau apa yang diketik untuk mencari kode plugin, lalu mengetikkan kata-katanya sebagai gantinya. Plugin tidak pernah melihat apa yang diketik. Izinkan hanya untuk plugin tepercaya.
+access-accessibility-warning = Membaca semua yang ada di layar. Seperti pembaca layar lainnya, juga menekan tombol dan mengetik teks di jendela lain, meski tidak punya papan ketik atau mouse sendiri. Izinkan hanya untuk plugin tepercaya.
+# SAFETY: needs a human review before it ships
+access-type-warning = Selama sepuluh menit setelah tombol atau pintasannya ditekan, mengetik ke jendela yang sedang dipakai dan mengganti apa yang disalin. Tidak pernah melihat apa yang diketik atau disalin. Izinkan hanya untuk plugin tepercaya.
+# SAFETY: needs a human review before it ships
+access-selection-warning = Membaca teks yang disorot di jendela mana pun, yang mungkin bersifat pribadi, satu kali setiap tombol atau pintasannya ditekan, dalam lima detik. Tidak dapat mengubahnya. Izinkan hanya untuk plugin tepercaya.
 
 ## Titles (for a tooltip) and the line under a switch, which says what switching it off means.
 access-network-title = Internet
-access-network-off = Jika mati, program ini tidak dapat menjangkau internet atau komputer lain di dekatnya.
 access-sound-title = Memutar suara
-access-sound-off = Jika mati, tidak ada suara.
-access-microphone-title = Mikrofon Anda
-access-microphone-off = Jika mati, program ini tidak dapat mendengar Anda.
-access-sound-and-microphone-title = Memutar suara dan memakai mikrofon Anda
-access-sound-and-microphone-off = Jika mati, program ini tidak mengeluarkan suara dan tidak dapat mendengar Anda.
-access-files-title = Folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop Anda
-access-files-off = Jika mati, program ini tidak dapat membuka file Anda atau menyimpan ke folder Anda.
-access-home-title = Semua isi folder beranda Anda, termasuk file pengaturan tersembunyi
-access-home-off = Jika mati, program ini tidak dapat membuka file Anda atau menyimpan ke folder Anda.
-access-devices-title = Kamera Anda dan perangkat lain yang tercolok
-access-devices-off = Jika mati, program ini tidak dapat memakai kamera Anda atau apa pun yang Anda colokkan.
-access-bluetooth-title = Bluetooth, untuk headphone dan perangkat lain di dekat Anda
-access-bluetooth-off = Jika mati, program ini tidak dapat terhubung ke apa pun lewat Bluetooth.
+access-microphone-title = Mikrofon
+access-camera-title = Kamera
+access-sound-and-microphone-title = Putar suara dan pakai mikrofon
+access-files-title = Folder Dokumen, Unduhan, Gambar, Musik, Video, dan Desktop
+access-home-title = Semua isi folder beranda, termasuk file pengaturan tersembunyi
+access-devices-title = Kamera dan perangkat lain
+access-bluetooth-title = Perangkat Bluetooth
 access-notifications-title = Menampilkan notifikasi
-access-notifications-off = Jika mati, program ini tidak dapat memberi tahu Anda saat sesuatu terjadi.
-access-background-title = Mulai sendiri saat Anda masuk
-access-background-off = Jika mati, program ini hanya berjalan saat Anda membukanya.
-access-screen-title = Mengambil gambar layar Anda, membaca apa yang Anda salin, dan mengetik seolah-olah papan ketik Anda
-access-screen-off = Jika mati, program ini tidak dapat melihat jendela lain atau membaca apa yang Anda salin kapan pun ia mau.
+access-background-title = Mulai saat masuk
+access-screen-title = Ambil gambar layar, baca apa yang disalin, dan ketik seolah-olah papan ketik
 access-x11-title = Menggambar jendelanya dengan cara lama, yang memungkinkannya mengawasi program lama lain dan apa yang diketik di dalamnya
-access-x11-off = Jika mati, jendelanya tidak akan terbuka.
-access-computer-title = Bekerja di luar kotaknya, dengan semua yang dapat Anda jangkau sendiri
-access-computer-off = Jika mati, apa yang Anda ketik di dalamnya tetap terkurung di kotaknya, jadi sudo dan file Anda sendiri tidak akan berfungsi di sana.
-access-control-title = Mengendalikan papan ketik, mouse, dan papan klip Anda
-access-control-off = Jika mati, program ini tidak dapat menggerakkan penunjuk, mengetik, atau membagikan apa yang Anda salin.
-access-capture-title = Berbagi mouse dan papan ketik Anda dengan komputer lain
-access-capture-off = Jika mati, penunjuk tidak dapat berpindah ke komputer lain.
-access-copied-title = Membaca file yang Anda salin
-access-copied-off = Jika mati, program ini tidak dapat membaca file yang Anda salin atau mengirimkannya ke komputer lain.
-access-summon-title = Membuka cincin di atas jendela layar penuh, seolah-olah Anda menekan tombolnya
-access-summon-off = Jika mati, tombol dan kliknya hanya membuka cincin di desktop, tidak pernah di atas jendela layar penuh.
-access-listen-title = Biarkan komputer lain di jaringan lokal Anda menjangkaunya
-access-listen-off = Jika mati, komputer lain di jaringan lokal Anda tidak dapat menemukan atau terhubung ke program ini.
-access-home-network-title = Menjangkau perangkat di jaringan lokal Anda saja
-access-home-network-off = Jika mati, program ini tidak dapat menemukan atau terhubung ke printer, pemindai, atau perangkat lain di jaringan lokal.
+access-computer-title = Bekerja di luar kotaknya, dengan semua yang dapat dijangkau akun
+access-sandbox-off-title = Buka dengan sandbox dimatikan
+access-flathub-everything-title = Semua yang dapat diizinkan Flatpak
+access-control-title = Kendalikan papan ketik, mouse, dan papan klip
+access-capture-title = Berbagi mouse dan papan ketik
+access-copied-title = Baca file yang disalin
+access-summon-title = Buka cincin di atas jendela layar penuh, seolah-olah tombolnya ditekan
+# Shown instead of access-summon-title when the desktop has the bar.
+access-summon-title-bar = Buka menu Bilah di atas jendela layar penuh, seolah-olah tombolnya ditekan
+access-listen-title = Dapat dijangkau di jaringan lokal
+access-home-network-title = Jangkau jaringan lokal
 access-usb-devices-title = Memakai pemindai dan perangkat USB
-access-usb-devices-off = Jika mati, program ini tidak dapat memakai pemindai yang tercolok ke komputer ini.
-access-expand-title = Memperluas kode singkat Anda saat Anda mengetik
-access-expand-off = Jika mati, Trindle tidak akan memperluas kode singkatnya saat Anda mengetik.
-access-accessibility-title = Membaca apa yang ditampilkan setiap jendela dan mengucapkannya dengan suara
-access-accessibility-off = Jika mati, program ini tidak dapat membacakan jendela Anda dengan suara.
-access-unnamed-title = Sesuatu yang tidak disebutkannya
+access-expand-title = Perluas kode singkat
+access-accessibility-title = Bacakan jendela dengan suara
+# SAFETY: needs a human review before it ships
+access-float-title = Pertahankan tombol di layar
+# SAFETY: needs a human review before it ships
+access-type-title = Ketik kata ke jendela yang sedang dipakai dan salin
+# SAFETY: needs a human review before it ships
+access-selection-title = Membaca teks yang disorot
+access-unnamed-title = Akses tanpa nama
 
 ## The few words on a plugin's row of the Permissions page.
-access-note-acts-as-you = dapat bertindak sebagai Anda
-access-note-home-network = dapat menjangkau setiap perangkat di jaringan lokal Anda
-access-note-usb-devices = dapat memakai pemindai dan perangkat gambar
-access-note-expand = dapat mengetik di jendela Anda
-access-note-accessibility = dapat membaca semua yang ada di layar Anda
+access-note-acts-as-you = bertindak sebagai orang di depan papan ketik
+access-note-home-network = menjangkau setiap perangkat di jaringan lokal
+access-note-usb-devices = memakai pemindai dan perangkat gambar
+access-note-expand = mengetik di jendela
+access-note-sandbox-off = Sandbox mati
+access-note-flathub-everything = Semua yang dapat diizinkan Flatpak
+access-note-selection = membaca teks yang disorot
+access-note-accessibility = membaca semua yang ada di layar
 
-access-listen-detail = { $ports }, hanya dari komputer di jaringan lokal Anda. Internet juga harus diizinkan.
+access-listen-detail = { $ports }, hanya dari komputer di jaringan lokal. Akses internet juga diperlukan.
 
 ## A request that is unusual for the kind of app that makes it.
-access-unusual = Ini tidak lazim untuk { $kind }. Izinkan hanya jika Anda percaya dari mana aplikasi ini berasal.
+access-unusual = Tidak lazim untuk { $kind }. Izinkan hanya jika sumber aplikasi dapat dipercaya.
 access-kind-terminal = terminal
 access-kind-calculator = kalkulator
 access-kind-photo = aplikasi foto
@@ -126,4 +116,4 @@ access-kind-game = game
 access-kind-sound-video = aplikasi suara dan video
 access-kind-programming = alat pemrograman
 access-kind-utility = utilitas
-access-kind-other = aplikasi seperti ini
+access-kind-other = aplikasi seperti itu

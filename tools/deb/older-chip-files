@@ -1,0 +1,52 @@
+#!/bin/sh
+# Run by the package's postinst.
+set -e
+root=${1:-}
+n=0
+while [ "$n" -lt 90 ]; do
+    case "$(systemctl is-active trindle-chip.service 2>/dev/null)" in
+        activating|deactivating)
+            [ "$n" != 0 ] || echo "trindle: waiting for the security chip's first setup to finish, three minutes at most"
+            sleep 2 ;;
+        *) break ;;
+    esac
+    n=$((n + 1))
+done
+case "$(systemctl is-active trindle-chip.service 2>/dev/null)" in
+    active|activating|deactivating) ;;
+    *) for f in key pin; do
+           old=$root/etc/trindle/tpm-$f
+           [ -f "$old" ] || continue
+           if mountpoint -q "$root/swap" && chattr +C "$root/swap" && mv -f "$old" "$root/swap/trindle-chip-$f"; then
+               sed -i 's|/etc/trindle/tpm-|/swap/trindle-chip-|g' "$root/etc/trindle/chip.sh" "$root/etc/systemd/system/trindle-chip.service" || true
+           else
+               rm -f "$old"
+           fi
+       done ;;
+esac
+for f in "$root"/.snapshots/*/snapshot/etc/trindle/tpm-key "$root"/.snapshots/*/snapshot/etc/trindle/tpm-pin; do
+    snap=${f%/etc/trindle/tpm-*}
+    if [ ! -f "$f" ] || [ -L "$f" ] || [ -L "$snap/etc" ] || [ -L "$snap/etc/trindle" ]; then continue; fi
+    was=$(btrfs property get -ts "$snap" ro 2>/dev/null || true)
+    if [ "$was" = ro=true ]; then
+        trap 'btrfs property set -ts "$snap" ro true' EXIT
+        trap 'exit 1' INT TERM
+        btrfs property set -f -ts "$snap" ro false >/dev/null 2>&1 || true
+    fi
+    rm -f "$f" || echo "trindle: could not remove $f" >&2
+    if [ "$was" = ro=true ]; then
+        trap - EXIT INT TERM
+        btrfs property set -ts "$snap" ro true || { echo "trindle: could not lock $snap again" >&2; exit 1; }
+    fi
+done
+if [ -s "$root/var/lib/trindle/set-aside" ]; then
+    disk=$(findmnt -no SOURCE / 2>/dev/null | sed 's/\[.*//')
+    top=$root/run/trindle-set-aside
+    if [ -n "$disk" ] && mkdir -p "$top" && mount -o subvolid=5 "$disk" "$top" 2>/dev/null; then
+        for f in "$top"/*-before-restore-*/etc/trindle/tpm-key "$top"/*-before-restore-*/etc/trindle/tpm-pin; do
+            if [ -f "$f" ] && [ ! -L "$f" ]; then rm -f "$f" || echo "trindle: could not remove $f" >&2; fi
+        done
+        umount "$top" || echo "trindle: could not unmount $top" >&2
+    fi
+    rmdir "$top" 2>/dev/null || true
+fi

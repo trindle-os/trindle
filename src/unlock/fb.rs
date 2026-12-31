@@ -67,6 +67,8 @@ struct FixInfo {
     reserved: [u16; 2],
 }
 
+pub type Area = (usize, usize, usize, usize);
+
 pub struct Screen {
     file: std::fs::File,
     pixels: *mut u8,
@@ -75,11 +77,8 @@ pub struct Screen {
     pub height: usize,
     stride: usize,
     bytes: usize,
-
     places: (u32, u32, u32),
-
     back: Vec<u8>,
-
     scene: Vec<u8>,
 }
 
@@ -90,7 +89,8 @@ impl Screen {
         let mut var = VarInfo::default();
         let mut fix = FixInfo::default();
         // SAFETY: each asks the framebuffer driver to fill in a local struct
-
+        // laid out as the kernel's own, through a descriptor open for the whole
+        // call. Nothing of ours is read.
         if unsafe { libc::ioctl(fd, FBIOGET_VSCREENINFO, &mut var) } != 0
             // SAFETY: as above, for the fixed screen information.
             || unsafe { libc::ioctl(fd, FBIOGET_FSCREENINFO, &mut fix) } != 0
@@ -104,7 +104,8 @@ impl Screen {
         let stride = fix.line_length as usize;
         let size = stride * var.yres as usize;
         // SAFETY: `size` is the screen's own stride times its height, as the
-
+        // driver just reported them, so the mapping is exactly the framebuffer.
+        // It is released in Drop, and `file` keeps the descriptor open until then.
         let pixels = unsafe {
             libc::mmap(std::ptr::null_mut(), size, libc::PROT_READ | libc::PROT_WRITE,
                        libc::MAP_SHARED, fd, 0)
@@ -148,18 +149,7 @@ impl Screen {
     }
 
     fn read(&self, at: usize) -> (u8, u8, u8) {
-        let mut word = 0u32;
-        for i in 0..self.bytes {
-            word |= (self.back[at + i] as u32) << (8 * i);
-        }
-        let (r, g, b) = self.places;
-        let take = |shift: u32| ((word >> shift) & 0xff) as u8;
-        if self.bytes == 2 {
-
-            (((word >> 11) as u8 & 0x1f) << 3, ((word >> 5) as u8 & 0x3f) << 2, (word as u8 & 0x1f) << 3)
-        } else {
-            (take(r), take(g), take(b))
-        }
+        decode(self, &self.back, at)
     }
 
     fn word(&self, c: (u8, u8, u8)) -> u32 {
@@ -222,8 +212,75 @@ impl Screen {
             return;
         }
         // SAFETY: `back` was made `size` bytes long and never resized, and
-
+        // `pixels` maps `size` bytes; `start..end` lies inside both. The two
+        // never overlap: one is the framebuffer, the other this process's
+        // own heap.
         unsafe { std::ptr::copy_nonoverlapping(self.back.as_ptr().add(start), self.pixels.add(start), end - start) };
+    }
+
+    pub fn drawing(&self) -> Vec<u8> {
+        self.back.clone()
+    }
+
+    pub fn on_screen(&self) -> Vec<u8> {
+        if self.pixels.is_null() {
+            return self.back.clone();
+        }
+        let mut out = vec![0; self.size];
+        // SAFETY: `pixels` maps `size` bytes and `out` is that long; the two never overlap.
+        unsafe { std::ptr::copy_nonoverlapping(self.pixels, out.as_mut_ptr(), self.size) };
+        out
+    }
+
+    pub fn mixed_in(&self, before: &[u8], share: f32, area: Area) -> Vec<(usize, Vec<u8>)> {
+        let (left, top) = (area.0.min(self.width), area.1.min(self.height));
+        let (right, bottom) = ((left + area.2).min(self.width), (top + area.3).min(self.height));
+        if before.len() != self.back.len() {
+            return Vec::new();
+        }
+        let mix = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * share).round() as u8;
+        (top..bottom).map(|y| {
+            let from_byte = y * self.stride + left * self.bytes;
+            let mut row = Vec::with_capacity((right - left) * self.bytes);
+            for x in left..right {
+                let at = y * self.stride + x * self.bytes;
+                let (from, to) = (decode(self, before, at), self.read(at));
+                let word = self.word((mix(from.0, to.0), mix(from.1, to.1), mix(from.2, to.2)));
+                row.extend((0..self.bytes).map(|i| (word >> (8 * i)) as u8));
+            }
+            (from_byte, row)
+        }).collect()
+    }
+
+    pub fn show_outside(&mut self, area: Area) {
+        let (top, bottom) = (area.1.min(self.height), (area.1 + area.3).min(self.height));
+        self.show_rows(0, top);
+        self.show_rows(bottom, self.height);
+        if self.pixels.is_null() {
+            return;
+        }
+        let (left, right) = (area.0.min(self.width), (area.0 + area.2).min(self.width));
+        for y in top..bottom {
+            for (from, to) in [(0, left), (right, self.width)] {
+                let (start, end) = (y * self.stride + from * self.bytes, y * self.stride + to * self.bytes);
+                if start < end && end <= self.size {
+                    // SAFETY: `start..end` lies inside both `back` and the `size` bytes `pixels` maps; they never overlap.
+                    unsafe { std::ptr::copy_nonoverlapping(self.back.as_ptr().add(start), self.pixels.add(start), end - start) };
+                }
+            }
+        }
+    }
+
+    pub fn show_pieces(&mut self, pieces: &[(usize, Vec<u8>)]) {
+        if self.pixels.is_null() {
+            return;
+        }
+        for (at, row) in pieces {
+            if at + row.len() <= self.size {
+                // SAFETY: `at..at + row.len()` lies inside the `size` bytes `pixels` maps; `row` is our own heap.
+                unsafe { std::ptr::copy_nonoverlapping(row.as_ptr(), self.pixels.add(*at), row.len()) };
+            }
+        }
     }
 
     pub fn keep(&mut self) {
@@ -239,13 +296,27 @@ impl Screen {
     }
 }
 
+fn decode(screen: &Screen, pixels: &[u8], at: usize) -> (u8, u8, u8) {
+    let mut word = 0u32;
+    for i in 0..screen.bytes {
+        word |= (pixels[at + i] as u32) << (8 * i);
+    }
+    let (r, g, b) = screen.places;
+    let take = |shift: u32| ((word >> shift) & 0xff) as u8;
+    if screen.bytes == 2 {
+        (((word >> 11) as u8 & 0x1f) << 3, ((word >> 5) as u8 & 0x3f) << 2, (word as u8 & 0x1f) << 3)
+    } else {
+        (take(r), take(g), take(b))
+    }
+}
+
 impl Drop for Screen {
     fn drop(&mut self) {
         if self.pixels.is_null() {
             return;
         }
         // SAFETY: the same address and length mmap returned in `open`, released
-
+        // once, here, because `Screen` owns them and cannot be copied.
         unsafe { libc::munmap(self.pixels as *mut libc::c_void, self.size) };
         let _ = &self.file;
     }

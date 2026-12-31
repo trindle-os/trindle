@@ -17,7 +17,7 @@ store-version-rc = রিলিজ ক্যান্ডিডেট
 
 # Tip of the round button on an app's tile while it is being removed.
 # SAFETY: needs a human review before it ships
-store-list-removing = { $name } সরানো হচ্ছে
+store-list-removing = { $name } আনইনস্টল হচ্ছে
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = { $name } ইনস্টল হচ্ছে
@@ -38,11 +38,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = দেখান
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = HaGeZi-র Threat Intelligence তালিকার সঙ্গে মিলিয়ে দেখা হয়েছে
+store-origin-credit = HaGeZi-র Threat Intelligence তালিকার সঙ্গে মিলিয়ে দেখা হয়েছে।
 
 # Where a download came from: the site and the page that led to it.
-# SAFETY: needs a human review before it ships
-store-origin-both = আপনি এটি { $site } থেকে ডাউনলোড করেছেন, { $referrer } থেকে এসে।
+store-origin-both = { $referrer }-এর একটি লিংক থেকে এসে { $site } থেকে ডাউনলোড করা হয়েছে।
 
 # Where a download came from: the site.
 # SAFETY: needs a human review before it ships
@@ -53,16 +52,13 @@ store-origin-site = { $site } থেকে নামানো।
 store-origin-referrer = { $referrer } থেকে লিঙ্ক করা।
 
 # Said when nothing tells where a download came from.
-# SAFETY: needs a human review before it ships
-store-origin-unknown = এটি কোথা থেকে এসেছে Trindle বলতে পারে না।
+store-origin-unknown = ডাউনলোডটি কোথা থেকে এসেছে Trindle বলতে পারে না।
 
 # Warning when the site is on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-listed = { $from } { $name } HaGeZi-র Threat Intelligence তালিকায় আছে, যা ক্ষতিকর ডাউনলোড ও প্রতারণার জন্য পরিচিত সাইটের তালিকা। কোথা থেকে এসেছে সে বিষয়ে নিশ্চিত হলেই কেবল এটি ইনস্টল করুন।
+store-origin-listed = { $from } { $name } HaGeZi-র Threat Intelligence তালিকায় আছে, যা ক্ষতিকর ডাউনলোড ও প্রতারণার জন্য পরিচিত সাইটের তালিকা। কোথা থেকে এসেছে তা নিশ্চিত হওয়ার পরেই কেবল ইনস্টল করুন।
 
 # Said when the site is not on the list; the first part says where the download came from.
-# SAFETY: needs a human review before it ships
-store-origin-clear = { $from } সাইটটি HaGeZi-র Threat Intelligence তালিকায় নেই। তালিকাটি সম্পূর্ণ নয়, তাই এটি নিরাপদ বলে প্রমাণ হয় না।
+store-origin-clear = { $from } সাইটটি HaGeZi-র Threat Intelligence তালিকায় নেই। তালিকাটি সম্পূর্ণ নয়, তাই এতে প্রমাণ হয় না যে ডাউনলোডটি নিরাপদ।
 
 # Said when the list could not be fetched; the first part says where the download came from.
 # SAFETY: needs a human review before it ships

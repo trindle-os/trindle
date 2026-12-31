@@ -1,5 +1,4 @@
-//! Apps' words follow the person's language, one word at a time: what a
-//! language lacks is English, and a count picks its plural form.
+//! Apps' words follow the person's language, one word at a time.
 
 use super::{catalogue, pages, refusal};
 use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
@@ -26,8 +25,6 @@ fn apps_follows_the_language_and_falls_back_word_by_word() {
                   store-because-in-the-way = quelque chose est déjà là où une partie de la sauvegarde doit aller\n\
                   store-refusal-nothing = Rien n'a été remis, car { $why }.\n";
     with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
-        let open = pages::grid::open_without();
-        assert_eq!((open[0], open[1]), ("Installed", "Updates"), "words French lacks are English");
         assert_eq!(pages::links::back_name(&super::View::Home), "Découvrir");
         let office = catalogue::categories().iter().find(|c| c.0 == "Office").map(|c| c.1);
         assert_eq!(office, Some("Bureautique"));
@@ -46,7 +43,8 @@ fn no_page_of_apps_explains_an_ordinary_control() {
         .map(|f| std::fs::read_to_string(f.path()).unwrap()).collect();
     for key in ["store-gh-press-enter", "store-installed-remove-twice", "store-upd-security-note", "store-src-address-sub", "store-src-suite-sub",
                 "store-src-components-sub", "store-src-key-sub", "store-src-program-sub", "store-bk-data-sub", "store-bk-appimages-sub",
-                "store-bk-settings-sub", "store-bk-choose-sub", "store-deb-same-version-note"] {
+                "store-bk-settings-sub", "store-bk-choose-sub", "store-deb-same-version-note", "store-upd-hold-why", "store-upd-release-why",
+                "store-upd-yours-alone", "store-wait-comes-from", "store-grid-search-or-look", "store-grid-try-shorter", "store-installed-empty", "store-gh-key-how", "store-bk-line"] {
         assert!(!words.lines().any(|l| l.starts_with(&format!("{key} ="))), "{key} is back");
     }
 }

@@ -7,12 +7,8 @@ settings-datetime-title = تاریخ اور وقت
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = ٹائم زون گھڑی تاریخ وقت time zone clock date
 
-# SAFETY: needs a human review before it ships
-# Help line at the foot of the Date and time page.
-settings-datetime-help = ٹائم زون یا خودکار وقت بدلنے کے لیے منتظم کا پاس ورڈ چاہیے۔
-
 # Spoken name of the picture of the clock at the top of the page.
-settings-datetime-time-now = ابھی کا وقت
+settings-datetime-time-now = موجودہ وقت
 
 # Name of a way to write the ring's clock: hours 00 to 23.
 settings-datetime-24 = 24 گھنٹے
@@ -66,13 +62,13 @@ settings-datetime-not-real = یہ حقیقی تاریخ نہیں ہے۔
 settings-datetime-it-is = { $date } کو وقت { $time } ہے۔
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = وقت کی سروس جواب نہیں دے رہی، اس لیے آپ یہاں وقت نہیں بدل سکتے۔
+settings-datetime-service-down = وقت کی سروس جواب نہیں دے رہی۔ سیٹنگز میں وقت نہیں بدلا جا سکتا۔
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = { $date } کو وقت { $time } ہے۔ گھڑی خود بخود مقرر ہوتی ہے۔
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = { $date } کو وقت { $time } ہے۔ کمپیوٹر کے انٹرنیٹ سے جڑتے ہی گھڑی خود کو مقرر کر لے گی۔
+settings-datetime-it-is-checks = { $date } کو وقت { $time } ہے۔ کمپیوٹر کے آن لائن ہوتے ہی گھڑی خود مقرر ہو جاتی ہے۔
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = { $date } کو وقت { $time } ہے۔ گھڑی ہاتھ سے مقرر کی گئی ہے۔
@@ -86,9 +82,6 @@ settings-datetime-city-region-offset = { $city }، { $region }، { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = { $date } کو وقت { $time } ہے، { $zone }۔
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = حلقہ کے بیچ کی گھڑی 24 یا 12 گھنٹے دکھا سکتی ہے، سیکنڈ کے ساتھ یا بغیر۔ اس سے صرف حلقہ کی گھڑی بدلتی ہے۔ پروگراموں میں تاریخ اور وقت وہ شکلیں استعمال کرتے ہیں جو آپ علاقہ اور زبان میں چنتے ہیں۔
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = گھڑی
 
@@ -99,7 +92,7 @@ settings-datetime-service-down-line = وقت کی سروس جواب نہیں د�
 settings-datetime-needs-timesyncd = پہلے systemd-timesyncd انسٹال کریں۔
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = وقت خود بخود مقرر کریں
+settings-datetime-set-auto = خودکار وقت
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = ٹائم زون
@@ -108,21 +101,16 @@ settings-datetime-time-zone = ٹائم زون
 settings-datetime-set-date-time = تاریخ اور وقت مقرر کریں
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = وقت ہاتھ سے مقرر کریں
-
-# SAFETY: needs a human review before it ships
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = جب خودکار وقت چالو ہو تو کمپیوٹر کے جڑے ہونے پر گھڑی خود کو انٹرنیٹ پر وقت کے سرورز سے جانچتی ہے۔ جب یہ بند ہو تو آپ تاریخ اور وقت ہاتھ سے لکھتے ہیں۔ ٹائم زون نائٹ لائٹ کو یہ بھی بتاتا ہے کہ سورج کب غروب ہوتا ہے۔ دونوں کے لیے منتظم کا پاس ورڈ چاہیے۔ حلقہ کے بیچ کی گھڑی 24 یا 12 گھنٹے دکھا سکتی ہے، سیکنڈ کے ساتھ یا بغیر۔ اس سے صرف حلقہ کی گھڑی بدلتی ہے۔ پروگراموں میں تاریخ اور وقت وہ شکلیں استعمال کرتے ہیں جو آپ علاقہ اور زبان میں چنتے ہیں۔
-
-# SAFETY: needs a human review before it ships
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = جب خودکار وقت چالو ہو تو کمپیوٹر کے جڑے ہونے پر گھڑی خود کو انٹرنیٹ پر وقت کے سرورز سے جانچتی ہے۔ جب یہ بند ہو تو آپ تاریخ اور وقت ہاتھ سے لکھتے ہیں۔ ٹائم زون نائٹ لائٹ کو یہ بھی بتاتا ہے کہ سورج کب غروب ہوتا ہے۔ دونوں کے لیے منتظم کا پاس ورڈ چاہیے۔ انٹرنیٹ سے وقت مقرر کرنے کے لیے systemd-timesyncd چاہیے: sudo apt install systemd-timesyncd۔ حلقہ کے بیچ کی گھڑی 24 یا 12 گھنٹے دکھا سکتی ہے، سیکنڈ کے ساتھ یا بغیر۔ اس سے صرف حلقہ کی گھڑی بدلتی ہے۔ پروگراموں میں تاریخ اور وقت وہ شکلیں استعمال کرتے ہیں جو آپ علاقہ اور زبان میں چنتے ہیں۔
+settings-datetime-by-hand = ہاتھ سے مقرر کریں
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = اس طرح دکھائیں
+settings-datetime-show-as = گھڑی کا انداز
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = حلقہ کی گھڑی
+settings-datetime-rings-clock = حلقے کی گھڑی
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = بار کی گھڑی

@@ -3,11 +3,9 @@
 use std::os::unix::process::CommandExt;
 
 pub const WAITING_ROOM: &str = "/usr/lib/trindle/xwayland-later";
-
 #[cfg(test)]
 const WAITING_ROOM_ENV: &str = "TRINDLE_XWAYLAND_LATER";
 const REAL: &str = "/usr/bin/Xwayland";
-
 pub const STOP_ENV: &str = "TRINDLE_XWAYLAND_STOP";
 
 pub fn run_if_asked() {
@@ -25,12 +23,11 @@ pub fn run_if_asked() {
         let mut fds: Vec<libc::pollfd> = listening.iter()
             .map(|&fd| libc::pollfd { fd, events: libc::POLLIN, revents: 0 })
             .collect();
-
         if let Some(fd) = wayland {
             fds.push(libc::pollfd { fd, events: 0, revents: 0 });
         }
         // SAFETY: a plain syscall on an array of pollfd built just above,
-
+        // whose length is passed with it.
         let n = unsafe { libc::poll(fds.as_mut_ptr(), fds.len() as libc::nfds_t, -1) };
         if n < 0 {
             if std::io::Error::last_os_error().kind() == std::io::ErrorKind::Interrupted {
@@ -121,7 +118,6 @@ mod tests {
                    v(&[":3", "-verbose", "-rootless", "-terminate", "10", "-wm", "9", "-displayfd", "11", "-listenfd", "7"]));
         assert_eq!(real_args(&smithay, None),
                    v(&[":3", "-verbose", "-rootless", "-wm", "9", "-displayfd", "11", "-listenfd", "7"]));
-
         assert!(!real_args(&smithay, Some("10 -ac")).iter().any(|a| a.contains("-ac") || a == "-terminate"));
         assert!(!real_args(&smithay, Some("")).iter().any(|a| a == "-terminate"));
     }

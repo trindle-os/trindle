@@ -1,5 +1,4 @@
 //! The microphone's live level and the speaker test on the ring's Sound page.
-//! The level is read only while the page is open and is kept nowhere.
 
 use std::io::{Read, Write};
 use std::process::{Child, Command, Stdio};
@@ -7,9 +6,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 
 const RATE: u32 = 8000;
-
 const CHUNK: usize = (RATE as usize / 10) * 2;
-
 const LOUD: f32 = 0.35;
 
 pub struct Meter {

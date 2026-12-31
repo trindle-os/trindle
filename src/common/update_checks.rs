@@ -1,8 +1,4 @@
 //! The one switch "Check for updates", kept in trindle.conf as "yes" or "no".
-//! Off, nothing contacts an update or catalogue server unless the person asks: the ring, Apps, the plugin
-//! and app catalogues, and the DNS lists. Debian's daily list fetch and security fixes never stop
-//! (common::security_updates); the system-wide services learn of the switch from APT_OFF, which
-//! `trindle-admin update-checks off` writes.
 
 use std::path::Path;
 
@@ -89,15 +85,13 @@ mod tests {
         let mut timers: Vec<String> = std::fs::read_dir(dir).unwrap().flatten()
             .map(|e| e.file_name().to_string_lossy().into_owned()).filter(|n| n.ends_with(".timer")).collect();
         timers.sort();
-
-        assert_eq!(timers, ["trindle-boxed-patch.timer", "trindle-home-snapshots.timer", "trindle-read-only.timer"]);
+        assert_eq!(timers, ["trindle-auto-update-user.timer", "trindle-auto-update.timer", "trindle-boxed-patch.timer", "trindle-home-snapshots.timer", "trindle-read-only.timer"]);
         let patch = include_str!("../store/patch.rs").split_once("pub fn main()").unwrap().1;
         assert!(!patch[..300].contains("update_checks::on()"), "the box security fixes do not follow the switch");
         let cat = include_str!("../store/catalogue.rs").split_once("pub fn load(").unwrap().1;
         assert!(cat[..900].contains("may_fetch_catalogue"));
         let hub = include_str!("../store/hub.rs").split_once("pub fn fetch(").unwrap().1;
         assert!(hub[..600].contains("may_fetch_catalogue"));
-
         assert!(!may_ask_network(false, false));
         let ring = include_str!("../ring/updates.rs");
         assert!(ring.contains("may_ask_network(false, !self.off)"));

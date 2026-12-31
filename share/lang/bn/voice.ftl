@@ -23,7 +23,10 @@ voice-keep-awake-on = জেগে থাকছে
 voice-updates = আপডেট খোঁজা হচ্ছে
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle আপনার কথা শুনতে পায়নি। রিংয়ের মাঝখানে ছুঁয়ে কথা বলুন।
+voice-nothing-heard = Trindle কিছু শুনতে পায়নি। রিংয়ের মাঝখানে ছুঁয়ে কথা বলুন।
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle কিছু শুনতে পায়নি। মেনু বোতাম চেপে ধরে কথা বলুন।
 
 # Said under the ring when the volume goes up.
 voice-louder = আরও জোরে
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle “{ $heard }” কমান্ডটি চি�
 
 # Said in the ring when voice has not been added yet.
 voice-optional = ভয়েস একটি ঐচ্ছিক অতিরিক্ত সুবিধা। সেটিংসে, রিং পাতায় এটি যোগ করুন।
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = ভয়েস একটি ঐচ্ছিক অতিরিক্ত সুবিধা। সেটিংসে, বার পাতায় এটি যোগ করুন।
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = ভয়েস বন্ধ আছে। সেটিংসে, রিং পাতায় এটি চালু করুন।
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = ভয়েস বন্ধ আছে। সেটিংসে, বার পাতায় এটি চালু করুন।
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle মাইক্রোফোন ব্যবহার করতে পারেনি: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle মাইক্রোফোন ব্যবহার 
 voice-mic-not-started = রেকর্ড করার প্রোগ্রাম চালু না হওয়ায় Trindle মাইক্রোফোন ব্যবহার করতে পারেনি
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = কিছু রেকর্ড হয়নি।
+voice-nothing-recorded = কিছু রেকর্ড হয়নি
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle আপনার কথা শুনতে পায়নি। রিংয়ের মাঝখানে ছুঁয়ে কথা বলুন।
+voice-nothing-heard-after = Trindle কিছু শুনতে পায়নি। রিংয়ের মাঝখানে ছুঁয়ে কথা বলুন।
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle কিছু শুনতে পায়নি। মেনু বোতাম চেপে ধরে কথা বলুন।
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper ব্যর্থ হয়েছে
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper ব্যর্থ হয়েছে
 voice-installing-tools = সাময়িকভাবে তৈরির সরঞ্জাম ইনস্টল হচ্ছে: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = ভয়েস নিয়ন্ত্রণের জন্য whisper.cpp { $version } তৈরি হচ্ছে। এতে এক-দুই মিনিট লাগবে।
+voice-building = ভয়েস নিয়ন্ত্রণের জন্য whisper.cpp { $version } তৈরি হচ্ছে। এক-দুই মিনিট লাগে।
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = কথা শোনার মডেল ডাউনলোড হচ্ছে (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = তৈরির সরঞ্জাম এখন সরা
 
 # Said once voice is added and ready to use.
 voice-ready = ভয়েস নিয়ন্ত্রণ তৈরি। রিং খুলুন, মাঝখানে ছুঁয়ে কথা বলুন।
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = ভয়েস নিয়ন্ত্রণ তৈরি। মেনু বোতাম চেপে ধরে কথা বলুন।
 
 # Said once voice is removed.
-voice-removed = ভয়েস নিয়ন্ত্রণ সরানো হয়েছে।
+voice-removed = ভয়েস নিয়ন্ত্রণ সরানো হয়েছে
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = বন্ধ করতে Enter চাপুন।
@@ -134,7 +149,7 @@ voice-press-enter = বন্ধ করতে Enter চাপুন।
 voice-usage = ব্যবহার: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } কাজ করেনি।
+voice-step-failed = { $program } ব্যর্থ হয়েছে।
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = whisper.cpp-এর ডাউনলোডটি Trindle যা আশা করেছিল তা নয়, তাই এটি বানানো হয়নি।

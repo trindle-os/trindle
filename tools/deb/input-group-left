@@ -1,0 +1,15 @@
+#!/bin/sh
+# Run by the package's postinst with the version updated from, empty on a new install.
+set -e
+version=${1:-}
+root=${2:-}
+left=$root/var/lib/trindle/input-group-left
+if [ ! -e "$left" ]; then
+    first=$(getent passwd 1000 | cut -d: -f1)
+    if [ -n "$version" ] && [ -n "$first" ] && grep -qs '^# Written by the Trindle installer' "$root/etc/fstab" \
+        && id -nG "$first" 2>/dev/null | tr ' ' '\n' | grep -qx input && ! gpasswd -d "$first" input >/dev/null; then
+        echo "trindle: could not take $first out of group input" >&2
+    else
+        mkdir -p "$root/var/lib/trindle" && : > "$left"
+    fi
+fi

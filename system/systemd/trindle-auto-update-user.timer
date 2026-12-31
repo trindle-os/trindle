@@ -1,0 +1,10 @@
+[Unit]
+Description=Auto update of the apps and plugins, once a day
+
+[Timer]
+OnCalendar=*-*-* 7:00
+RandomizedDelaySec=60m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

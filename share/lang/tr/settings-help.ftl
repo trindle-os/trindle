@@ -20,16 +20,13 @@ settings-help-area-screen = Ekran ve görünüm
 settings-help-area-access = Görme ve işitme
 
 # Heading of the card of Help topics about networks, sound and connected devices.
-settings-help-area-devices = Ağlar, ses ve aygıtlar
+settings-help-area-devices = Ağ, ses ve aygıtlar
 
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = Güvende tutmak
+settings-help-area-safe = Güvenlik
 
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = Bu bilgisayar
-
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Trindle'a yeni mi başladınız? Hoş geldiniz bölümüyle başlayın ya da aradığınızı yazın.
+settings-help-area-computer = Bilgisayar
 
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = “{ $typed }” ile eşleşen bir şey yok. Daha kısa bir sözcük deneyin.
@@ -63,10 +60,12 @@ settings-help-search = Yardımda ara
 settings-help-back = Geri dön: { $title }
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = Yardım kendi penceresinde
+settings-help-program = Yardım penceresi
 
 # The hint on that row's button.
 settings-help-program-open = Yardım'ı aç
 
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = Yardım açılamadı.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

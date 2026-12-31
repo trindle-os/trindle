@@ -1,19 +1,15 @@
-//! The Updates page: one check for everything and one card for each area.
-//! Each update also goes in alone from its own button, taking the same turn
-//! as Install all (common::updating), so only one runs. Debian's packages
-//! go in as one group. What is held
-//! back (common::held, shared with the ring) is left out of every count.
+//! The Updates page.
 
 pub(super) mod cards;
 pub(super) mod check;
 pub(super) mod hold;
 pub(super) mod install;
-pub(super) mod read;
+pub(in crate::store) mod read;
 pub(in crate::store) mod rows;
 pub(super) mod stopping;
 pub(super) mod system_cards;
 pub(super) mod view;
-pub(super) mod words;
+pub(in crate::store) mod words;
 #[cfg(test)]
 mod tests;
 
@@ -33,22 +29,22 @@ use crate::store::catalogue::REMOTE;
 const APPS: &str = "apps";
 const SYSTEM: &str = "system";
 const FIRMWARE: &str = "firmware";
+const PLUGINS: &str = "plugins";
 
 const APPS_ROW: &str = "up:apps";
 const SYSTEM_ROW: &str = "up:system";
-
 const SECURITY_ROW: &str = "up:security";
+const AUTO_ROW: &str = "up:auto";
 
 const TRINDLE_ROW: &str = "up:trindle";
 const DEBIAN_ROW: &str = "up:debian";
-
 const REMIND_ROW: &str = "up:remind";
 
 const PART_ICON: &str = "application-x-addon-symbolic";
 
-pub(super) const HOLD_ICON: &str = "view-pin-symbolic";
+pub(super) use crate::common::icons::HOLD_ICON;
 
-const STOP_ICON: &str = "media-playback-stop-symbolic";
+use crate::common::icons::STOP_ICON;
 
 fn debian_name() -> &'static str {
     t!("store-upd-debian-name")
@@ -57,9 +53,7 @@ fn debian_name() -> &'static str {
 const FIRST_ROWS: usize = 8;
 const MORE_ROWS: usize = 20;
 
-const NEEDS_RESTART: &[&str] = &["linux-image", "linux-firmware", "systemd", "libc6", "dbus", "firmware-"];
-
-const REBOOT_REQUIRED: &str = "/run/reboot-required";
+use crate::common::restart_box::{NEEDS_RESTART, REBOOT_REQUIRED};
 
 pub fn app_key(id: &str) -> String {
     format!("up:app:{id}")
@@ -71,17 +65,13 @@ pub struct Flat {
     arch: String,
     branch: String,
     app: bool,
-
     origin: String,
-
     version: String,
     size: u64,
-
     name: String,
 }
 
 impl Flat {
-
     fn named(&self) -> String {
         format!("{}/{}/{}", self.id, self.arch, self.branch)
     }
@@ -131,64 +121,35 @@ pub(super) fn counts(s: &Store) -> (usize, usize) {
 
 #[derive(Default)]
 pub struct UpdatesPage {
-
     checking: BTreeSet<&'static str>,
-
     failed: HashMap<&'static str, String>,
-
     checked_at: Option<String>,
-
     pub(super) off: bool,
-
     pub(super) security_off: bool,
-
+    pub(super) auto_off: bool,
     pub(super) reminded: Option<usize>,
-
     sizes: HashMap<String, u64>,
-
     origins: HashMap<String, String>,
-
     jobs: u32,
-
     app_rows: HashMap<String, RingShare>,
-
     overall: crate::toolkit::tiles::RingShare,
-
     app_order: Vec<String>,
-
     wants_restart: bool,
-
     waits: Option<String>,
-
     firmware_done: bool,
-
     steam_waits: bool,
-
     restart: bool,
-
     shown: usize,
-
     flats: Vec<Flat>,
-
     one: Option<String>,
-
     round: u32,
-
     held_card: bool,
-
     held_rows: Vec<Thing>,
-
-    start_asked: bool,
-
-    reads_left: u8,
-
     pub(super) stops: HashMap<String, Stop>,
-
     pub(super) stopped: BTreeSet<String>,
 }
 
 impl UpdatesPage {
-
     pub(super) fn parts(&self) -> usize {
         self.flats.iter().filter(|f| !f.app).count()
     }
@@ -255,9 +216,26 @@ pub(super) fn refresh_off(s: &mut Store) {
     {
         s.upd.off = !crate::common::update_checks::on();
         s.upd.security_off = !crate::common::security_updates::switch_on();
+        s.upd.auto_off = !crate::common::auto_update::on();
     }
     #[cfg(test)]
     let _ = s;
+}
+
+pub(in crate::store) fn waits_on_catalogue(s: &Store) -> bool {
+    s.upd.checking.contains(PLUGINS)
+}
+
+pub(in crate::store) fn catalogue_read(s: &mut Store, refused: Option<&str>, reached: bool) {
+    if !s.upd.checking.contains(PLUGINS) {
+        return;
+    }
+    match refused {
+        Some(why) => check::could_not(s, PLUGINS, why),
+        None if !reached => check::could_not(s, PLUGINS, t!("store-upd-no-plugin-catalogue")),
+        None => {}
+    }
+    check::answered(s, PLUGINS);
 }
 
 pub(super) fn unchecked(s: &Store) -> bool {
@@ -270,7 +248,6 @@ fn phase(s: &Store) -> Phase {
     } else if !s.upd.checking.is_empty() {
         Phase::Checking
     } else if s.waiting_updates() > 0 {
-
         Phase::Found
     } else if s.upd.restart {
         Phase::Restart

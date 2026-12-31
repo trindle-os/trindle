@@ -3,11 +3,6 @@
 # why. A line is put here only once it has been looked at and its place has its reason in KEPT.
 admin/accounts.rs	valid_name_ok	valid_name(name).is_ok()
 admin/accounts.rs	group_members	let Ok(c) = CString::new(group) else { return Vec::new() };
-admin/accounts.rs	regular_user	let min = std::fs::read_to_string("/etc/login.defs").unwrap_or_default().lines()
-admin/accounts.rs	regular_user	(w.next() == Some("UID_MIN")).then(|| w.next().and_then(|v| v.parse::<u32>().ok())).flatten()
-admin/accounts.rs	regular_user	.next().unwrap_or(1000);
-admin/accounts.rs	read_password	std::io::stdin().read_line(&mut line).map_err(|_| t!("admin-password-none"))?;
-admin/accounts.rs	read_password	let pw = Zeroizing::new(line.strip_suffix('\n').unwrap_or(&line).to_string());
 admin/accounts.rs	delete	let caller = std::env::var("PKEXEC_UID").ok().and_then(|u| u.parse().ok()).and_then(name_of);
 admin/accounts.rs	delete_checked	let _ = run(&["loginctl", "terminate-user", name], None);
 admin/dns.rs	turn_on	let _ = run(&["nmcli", "general", "reload", "conf"], None);
@@ -22,9 +17,17 @@ admin/dns.rs	dns_off	let _ = run(&["nmcli", "general", "reload"], None);
 admin/dns.rs	dns_off	if passed_on.symlink_metadata().is_ok() {
 admin/dns.rs	dns_off	if tailscale::installed() && run(&["systemctl", "is-active", "--quiet", tailscale::SERVICE], None).is_ok() {
 admin/dns.rs	dns_allow	let _ = run(&["resolvectl", "flush-caches"], None);
-admin/firewall.rs	firewall_apply	let let_through = firewall::parse_entitled(&std::fs::read_to_string(at(firewall::PLUGINS)).unwrap_or_default());
+admin/driver.rs	asker	std::env::var("PKEXEC_UID").ok().and_then(|u| u.parse().ok()).ok_or_else(|| t!("admin-pkexec-only").into())
+admin/driver.rs	sha_of	let from = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(file).map_err(|_| t!("store-driver-not-same").to_string())?;
+admin/driver.rs	take_from	let found = input.metadata().map_err(|_| t!("store-driver-not-regular").to_string())?;
+admin/driver.rs	take_from	let place = std::fs::read_link(format!("/proc/self/fd/{}", input.as_raw_fd())).map_err(|_| t!("store-driver-not-regular").to_string())?;
+admin/driver.rs	put_back	told.extend(std::fs::read_to_string(at(list)).unwrap_or_default().lines().map(|l| PathBuf::from(l.trim_start_matches('/'))));
+admin/driver.rs	off_by_dpkg	if dpkg(&argv).is_ok() {
+admin/driver.rs	going	run(&["dpkg", "--compare-versions", now, "ge", &entry.version], None).map_err(|_| t!("store-driver-other-version").to_string())?;
+admin/driver.rs	builds_gone	let _ = folder.parent().map(std::fs::remove_dir);
 admin/firewall.rs	approved_now	parse_approved(&std::fs::read_to_string(at(APPROVED)).unwrap_or_default())
 admin/firewall.rs	parse_approved	Some((Entitled { uid: uid.parse().ok()?, id: id.to_string() }, doors.ok()?))
+admin/firewall.rs	adopt_unrecorded	if let Ok(doors) = files(e) {
 admin/firewall.rs	firewall_rules	let own = firewall::parse_own_list(&std::fs::read_to_string(at(firewall::PORTS)).unwrap_or_default());
 admin/home_room.rs	open_folder	std::fs::OpenOptions::new().read(true).custom_flags(libc::O_DIRECTORY | libc::O_NOFOLLOW).open(path).ok()
 admin/home_room.rs	without	let packed = self.packed.iter().filter(|(at, _)| other.packed.binary_search_by_key(at, |p| p.0).is_err())
@@ -36,10 +39,20 @@ admin/home_snapshots.rs	ensure_config	if std::fs::symlink_metadata(folder()).is_
 admin/home_snapshots.rs	ensure_config	let template = std::fs::read_to_string(at(home::SNAPPER_TEMPLATE)).unwrap_or_default();
 admin/home_snapshots.rs	on	let _ = run(&["systemctl", "start", home::TIMER], None);
 admin/home_snapshots.rs	daily	if !folder_there() || home::possible_here().is_err() {
+admin/install_gap.rs	read_stamp	let text = std::fs::read(path).ok()?;
+admin/install_gap.rs	read_stamp	(text.len() <= 24).then(|| String::from_utf8_lossy(&text).trim().parse().ok()).flatten()
+admin/install_gap.rs	note	let _ = std::fs::create_dir_all(dir).and_then(|()| crate::common::files::write_whole(stamp, now.to_string().as_bytes()));
+admin/install_gap.rs	taken	let file = std::fs::OpenOptions::new().read(true).write(true).custom_flags(libc::O_NOFOLLOW).open(lock).ok()?;
 admin/machine.rs	charge_limit_with	let _ = run(&["systemctl", "disable", charge::SERVICE], None);
-admin/mod.rs	watched	let _ = e.read_to_end(&mut bytes);
-admin/mod.rs	watched	let err = said.join().unwrap_or_default().trim().to_string();
-admin/mod.rs	read_line	out.read_until(b'\n', line).is_ok_and(|n| n > 0)
+admin/said.rs	without_login	let (address, after) = address.split_at(address.find(char::is_whitespace).unwrap_or(address.len()));
+admin/said.rs	without_login	let host_end = address.find(['/', '?', '#']).unwrap_or(address.len());
+admin/said.rs	without_login	out.push_str(&address[host..address.find('?').unwrap_or(address.len())]);
+admin/said.rs	failed	Err(reason(words).unwrap_or_else(|| t!("admin-tool-failed", tool = name)))
+admin/said.rs	watched	if say.send(Word::Ended(child.wait())).is_ok() {
+admin/said.rs	watched	let _ = say.send(Word::Enough);
+admin/said.rs	listen	let _ = say.send(word(std::mem::take(&mut line)));
+admin/said.rs	listen	let _ = say.send(Word::Closed);
+admin/said.rs	read_line	out.take(KEPT_BYTES as u64).read_until(b'\n', line).is_ok_and(|n| n > 0)
 admin/mod.rs	apt_share	let percent: f64 = parts.find_map(|p| p.trim().parse().ok())?;
 admin/mod.rs	reading	return answer.unwrap_or_default();
 admin/mod.rs	reading	Command::new(argv[0]).args(&argv[1..]).env("LC_ALL", "C").stderr(Stdio::null()).output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default()
@@ -56,13 +69,12 @@ admin/read_only.rs	local_writable	let Ok(mounts) = mounts else { return Ok(()) }
 admin/read_only.rs	relock	if closed.is_ok() {
 admin/read_only.rs	relock	let unbound = mounts.as_ref().is_ok_and(|m| bound(m, place).is_none());
 admin/shares.rs	caller	let uid = std::env::var("PKEXEC_UID").ok().and_then(|u| u.parse().ok()).ok_or(t!("admin-pkexec-only"))?;
-admin/shares.rs	user_folder	Err(_) => dir.create(at).map_err(|e| t!("admin-path-error", path = at.display().to_string(), why = e.to_string()))?,
-admin/shares.rs	write	Err(_) => dir.create(private).map_err(|e| t!("admin-path-error", path = PRIVATE, why = e.to_string()))?,
+admin/shares.rs	mount_args	[_, share] if share.rsplit(' ').next().is_some_and(|w| w.parse::<std::net::IpAddr>().is_ok()) => {
 admin/shares.rs	write	let _ = std::fs::remove_file(&path);
 admin/shares.rs	drop	let _ = std::fs::remove_file(&self.0);
 admin/shares.rs	read_login	std::io::stdin().take(MAX_INPUT).read_to_string(&mut text).map_err(|_| t!("admin-login-unreadable"))?;
-admin/shares.rs	mount	let _ = std::fs::remove_dir(&at);
-admin/shares.rs	mount	let _ = quiet(&["systemctl".into(), "start".into(), smb::tidy_unit(p.uid)]);
+admin/shares.rs	smb_mount	let _ = std::fs::remove_dir(&at);
+admin/shares.rs	smb_mount	let _ = quiet(&["systemctl".into(), "start".into(), smb::tidy_unit(p.uid)]);
 admin/shares.rs	nfs_mount	let _ = std::fs::remove_dir(&at);
 admin/shares.rs	nfs_mount	let _ = quiet(&["systemctl".into(), "start".into(), smb::tidy_unit(p.uid)]);
 admin/shares.rs	unmount	let _ = tx.send(quiet(&["umount".into(), "-i".into(), target.to_string_lossy().into_owned()]));
@@ -79,7 +91,7 @@ admin/sharing.rs	setup	let _ = run(&["systemctl", "disable", "--now", unit], Non
 admin/sharing.rs	setup	let _ = run(&["systemctl", "disable", sharing::SERVICE], None);
 admin/snapshots.rs	number	arg.parse::<u32>().ok().filter(|n| *n > 0).ok_or_else(|| t!("admin-snapshot-number-invalid").into())
 admin/snapshots.rs	root_place	let out = std::process::Command::new("findmnt").args(["-no", "UUID", "/"]).output().ok()?;
-admin/snapshots.rs	root_place	let fstab = std::fs::read_to_string("/etc/fstab").unwrap_or_default();
+admin/snapshots.rs	root_place	let sub = system_subvolume(&std::fs::read_to_string("/etc/fstab").unwrap_or_default())
 admin/snapshots.rs	unmount_top	let _ = run(&["umount", &top.to_string_lossy()], None);
 admin/snapshots.rs	unmount_top	let _ = std::fs::remove_dir(top);
 admin/snapshots.rs	copy_snapshot	let _ = run(&["btrfs", "subvolume", "delete", &path_text(fresh)], None);
@@ -105,6 +117,11 @@ admin/sources.rs	remove	let _ = run(&tidy, None);
 admin/sources.rs	remove	let _ = std::fs::remove_file(at("/etc/default/claude-desktop"));
 admin/tailscale.rs	tailscale_on	let user = std::env::var("PKEXEC_UID").ok().and_then(|u| u.parse().ok()).and_then(name_of)
 admin/tailscale.rs	tailscale_set	if last.is_ok() {
+admin/update_end.rs	updaters_of	let Ok(all) = std::fs::read_dir(proc) else { return Vec::new() };
+admin/update_end.rs	updaters_of	let mut found: Vec<i32> = all.flatten().filter_map(|e| {
+admin/update_end.rs	updaters_of	let pid: i32 = e.file_name().to_str()?.parse().ok()?;
+admin/update_end.rs	updaters_of	let root = e.metadata().ok()?.uid() == owner;
+admin/update_end.rs	updaters_of	let line = std::fs::read(e.path().join("cmdline")).ok()?;
 admin/updates.rs	driver_off	let text = std::fs::read_to_string(at(DRIVERS_FAILED)).unwrap_or_default();
 common/charge.rs	batteries_in	let Ok(dir) = std::fs::read_dir(root) else { return Vec::new() };
 common/charge.rs	batteries_in	let mut out: Vec<PathBuf> = dir.flatten().map(|e| e.path())
@@ -142,20 +159,173 @@ voice/setup.rs	remove_tools	let _ = std::fs::remove_file(LEFT_FILE);
 voice/setup.rs	tools_left	let noted = std::fs::read_to_string(LEFT_FILE).unwrap_or_default();
 voice/setup.rs	main	let _ = std::io::Write::flush(&mut std::io::stdout());
 voice/setup.rs	main	let _ = std::io::stdin().read_line(&mut String::new());
+admin/boot_menu.rs	switch	std::fs::create_dir_all(path.parent().unwrap_or(Path::new("/"))).map_err(|e| t!("admin-boot-menu-not-kept", why = e.to_string()))?;
+admin/boot_menu.rs	remake_with	let last = said.lines().map(str::trim).rfind(|l| !l.is_empty()).unwrap_or_default();
+admin/boot_menu.rs	package_run_or_menu	let menu_held = OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(at(LOCK)).is_ok_and(|menu| {
 admin/chip.rs	password	input.take(MOST_PASSWORD + 2).read_to_end(&mut bytes).map_err(|_| t!("admin-password-none"))?;
 admin/chip.rs	password	let text = std::str::from_utf8(&bytes).map_err(|_| t!("admin-chip-wrong-password"))?;
-admin/chip.rs	this_disk	let disk = std::fs::File::open(at(&device)).map_err(|_| t!("admin-chip-changed"))?;
-admin/chip.rs	reseal_with	if old.iter().any(|s| prove(&device, *s).is_ok()) {
-admin/chip.rs	reseal_with	.map_err(|_| t!("admin-chip-not-sealed"))?;
-admin/chip.rs	reseal_with	if prove(&device, new).is_err() {
-admin/chip.rs	reseal_with	.map_err(|_| t!("admin-chip-old-kept"))?;
 admin/chip.rs	checked	let (count, last) = std::fs::symlink_metadata(&tries).ok().filter(|m| m.is_file() && m.len() < 16)
 admin/chip.rs	checked	.map(|m| (std::fs::read_to_string(&tries).ok().and_then(|s| s.trim().parse::<u32>().ok()).unwrap_or(FREE_TRIES), m.modified().ok()))
 admin/chip.rs	checked	.unwrap_or((0, None));
 admin/chip.rs	checked	let waited = last.and_then(|l| l.elapsed().ok()).is_none_or(|e| e >= WAIT);
-admin/chip.rs	opened_slot	said.lines().find_map(|l| l.trim().strip_prefix("Key slot ")?.strip_suffix(" unlocked.")?.parse().ok())
 admin/chip.rs	answered	Ok(()) => Ok(super::stand_in::said(argv).and_then(Result::ok).unwrap_or_default()),
 admin/chip.rs	answered	Err(e) => Err((e.strip_prefix("exit ").and_then(|c| c.parse().ok()), e)),
 admin/chip.rs	answered	let _ = std::io::Write::write_all(&mut pipe, input.as_bytes());
+admin/auto_login.rs	auto_login_user	user_in(&std::fs::read_to_string(at(CONFIG)).ok()?)
+admin/auto_login.rs	shell_of	let Ok(c) = std::ffi::CString::new(name) else { return String::new() };
+admin/auto_login.rs	login_account	let uid = crate::common::files::uid_of(name).unwrap_or(0);
+admin/chip.rs	noted_disk	let disk = std::fs::File::open(at(&device)).map_err(|_| t!("admin-chip-changed"))?;
+admin/boot_menu.rs	chip_step	let _ = Command::new(UNLOCK).arg(step).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status();
+admin/chip.rs	after_repair	if noted_disk(&noted.uuid, &[Kind::New, Kind::NewPin, Kind::Old, Kind::OldPin]).is_ok_and(|(_, header, kind)| asks_after_repair(&header, kind)) {
+admin/chip.rs	move_on	chip.setup(device, password, pin, opened).map_err(|_| t!("admin-chip-not-sealed"))?;
+admin/chip.rs	password_set	let pin = std::str::from_utf8(&bytes[..cut]).ok().filter(|p| chip_pin::pin_shaped(p)).ok_or_else(|| t!("admin-chip-pin"))?;
+admin/chip.rs	password_set	let _ = std::fs::remove_file(room.file("new-password"));
+admin/chip.rs	password_set	let _ = kept_for_move(chip, &device, &header, kind);
+admin/chip.rs	add_password	let key = std::str::from_utf8(&key).map_err(|_| t!("admin-chip-not-sealed"))?;
+admin/chip.rs	add_password	.any(|old| super::run(&["sh", "-c", ADD_WITH_CLEVIS, "sh", device, &old.to_string(), &file, &new_slot], None).is_ok());
+admin/chip.rs	prove_password	let proved = answered(&["cryptsetup", "open", "--test-passphrase", "-v", "--key-file=-", device], new).ok().and_then(|s| slot_opened(&s));
+admin/chip.rs	resealing	chip.approve(&device).map_err(|_| t!("admin-chip-not-sealed"))?;
+admin/chip.rs	code_link	let clock = after::clock(&kept(&at("/etc/adjtime"))?, &std::fs::read(at("/etc/localtime")).unwrap_or_default(), now);
+admin/chip.rs	code_link	let secret = chip.code(&device, &pem, clock).map_err(|_| t!("admin-chip-not-sealed"))?;
+admin/chip.rs	lines	input.take(MOST_PASSWORD + 32).read_to_end(&mut bytes).map_err(|_| t!("admin-password-none"))?;
+admin/chip.rs	password_and_pin	let pin = std::str::from_utf8(&bytes[cut + 1..]).ok().filter(|p| way::new_pin_shaped(p)).ok_or_else(|| t!("admin-chip-pin"))?;
 admin/chip_tests.rs	the_password_is_taken_exactly_or_not_at_all	assert!(password(&mut &bad[..]).is_err(), "{bad:?}");
 admin/chip_tests.rs	the_password_is_taken_exactly_or_not_at_all	assert!(password(&mut &long[..]).is_err());
+admin/wifi_driver.rs	owned	let m = std::fs::symlink_metadata(path).map_err(|_| t!("admin-wl-missing").to_string())?;
+admin/wifi_driver.rs	package_of	file.file_name().map(|n| n.to_string_lossy().split('_').next().unwrap_or_default().to_string()).unwrap_or_default()
+admin/wifi_driver.rs	rehearsed	.filter(|n| !names.iter().any(|m| m == n.split(':').next().unwrap_or(n))).collect();
+admin/wifi_driver.rs	start_now	let loaded = std::fs::read_to_string("/proc/modules").unwrap_or_default();
+admin/wifi_driver.rs	start_now	let _ = run(&["modprobe", "-r", m], None);
+admin/wifi_driver.rs	start_now	let _ = run(&["modprobe", "wl"], None);
+admin/wifi_driver.rs	blue_screen_password	input.take(256).read_to_end(&mut bytes).map_err(|_| t!("admin-password-none"))?;
+admin/wifi_driver.rs	blue_screen_password	let password = Zeroizing::new(line.lines().next().unwrap_or_default().trim_end_matches(['\n', '\r']).to_string());
+admin/wifi_driver.rs	queue_key	owned(&key, false).map_err(|_| t!("admin-wl-key-missing").to_string())?;
+admin/flatpak_kept.rs	holds_something	std::fs::read_dir(dir).is_ok_and(|mut entries| entries.next().is_some())
+admin/flatpak.rs	people_in	let (name, uid, home) = (f.first()?, f.get(2)?.parse::<u32>().ok()?, f.get(5)?);
+admin/auto_pins.rs	drop	let _ = std::fs::remove_file(&self.0);
+admin/auto_pins.rs	pin	let existing = std::fs::read_to_string(at(PREFERENCES)).unwrap_or_default();
+admin/auto_pins.rs	pin	std::fs::create_dir_all(file.parent().ok_or_else(said)?).and_then(|()| std::fs::write(&file, pins)).map_err(|_| said())?;
+admin/updates.rs	staged_trindle_is_newer	let Ok(dir) = std::fs::read_dir(at(ARCHIVES)) else { return false };
+admin/updates.rs	staged_trindle_is_newer	dir.flatten().filter_map(|e| e.file_name().into_string().ok()).filter_map(|n| staged_version(&n))
+admin/updates.rs	staged_trindle_is_newer	.any(|v| run(&["dpkg", "--compare-versions", &v, "gt", &installed], None).is_ok())
+common/charge.rs	percent_in	let dir = std::fs::read_dir(root).ok()?;
+common/charge.rs	percent_in	dir.flatten().map(|e| e.path())
+common/charge.rs	percent_in	.filter(|p| std::fs::read_to_string(p.join("type")).is_ok_and(|t| t.trim() == "Battery") && !std::fs::read_to_string(p.join("scope")).is_ok_and(|s| s.trim() == "Device"))
+common/charge.rs	percent_in	.find_map(|p| std::fs::read_to_string(p.join("capacity")).ok()?.trim().parse().ok())
+admin/auto_pins.rs	trusted_in	for entry in std::fs::read_dir(&parts).ok()? {
+admin/auto_pins.rs	trusted_in	let name = entry.ok()?.file_name().to_string_lossy().into_owned();
+admin/auto_pins.rs	trusted_in	let hosts = hosts_in(&std::fs::read_to_string(parts.join(&name)).ok()?);
+admin/auto_pins.rs	trusted_in	trusted.trindle.extend(hosts_in(&std::fs::read_to_string(parts.join(&name)).ok()?));
+admin/auto_pins.rs	trusted_in	let hosts = hosts_in(&std::fs::read_to_string(apt.join("sources.list")).ok()?);
+admin/home_cache.rs	all_there	let Ok(entries) = std::fs::read_dir(&from) else { return false };
+admin/home_cache.rs	all_there	let Ok(e) = e else { return false };
+admin/home_cache.rs	all_there	tb.is_symlink() && std::fs::read_link(&a).ok() == std::fs::read_link(&b).ok()
+admin/home_cache.rs	discard	let _ = run(&["btrfs", "subvolume", "delete", &text(&fresh)], None);
+admin/home_cache.rs	discard	let _ = std::fs::remove_dir_all(staging);
+admin/home_cache.rs	leftover	if std::fs::symlink_metadata(&away).is_err() {
+admin/home_cache.rs	leftover	if std::fs::symlink_metadata(&cache).is_err() {
+admin/home_cache.rs	make	let staging = person.parent().unwrap_or(person).join(format!("{STAGING}{}", owner.uid()));
+admin/home_cache.rs	all	let Ok(entries) = std::fs::read_dir(at(home::HOME)) else { return };
+admin/home_cache.rs	all	for e in entries.flatten() {
+admin/home_cache.rs	busy	let Ok(procs) = std::fs::read_dir(at("/proc")) else { return true };
+admin/home_cache.rs	busy	procs.flatten().any(|e| {
+admin/home_cache.rs	busy	&& std::fs::symlink_metadata(e.path()).is_ok_and(|m| m.uid() == uid)
+admin/home_cache.rs	consider	if name.to_string_lossy().starts_with('.') || home::reaches(mountinfo, &Path::new(home::HOME).join(name), 0).is_err() {
+admin/home_cache.rs	consider	let Ok(m) = std::fs::symlink_metadata(person) else { return };
+admin/home_cache.rs	all	let Ok(mountinfo) = std::fs::read_to_string(at("/proc/self/mountinfo")) else { return };
+admin/home_cache.rs	at_login	login_if(home::Setting::read().on && home::possible_here().is_ok(), person);
+admin/home_cache.rs	login_if	let Ok(mountinfo) = std::fs::read_to_string(at("/proc/self/mountinfo")) else { return };
+admin/packages.rs	firmware_each	Err(why) => println!("{FIRMWARE_SAID} {id} failed {}", why.lines().last().unwrap_or_default()),
+admin/updates.rs	system_then_devices	let _ = super::packages::firmware_each(ids);
+admin/accounts.rs	login_defs	std::fs::read_to_string("/etc/login.defs").unwrap_or_default()
+admin/accounts.rs	uid_bounds	(w.next() == Some(key)).then(|| w.next().and_then(|v| v.parse::<u32>().ok())).flatten()
+admin/accounts.rs	uid_bounds	(said("UID_MIN").unwrap_or(1000), said("UID_MAX").unwrap_or(60000))
+admin/accounts.rs	password_from	input.by_ref().take(MOST_PASSWORD + 1).read_line(&mut line).map_err(|_| t!("admin-password-none"))?;
+admin/accounts.rs	password_from	let pw = Zeroizing::new(line.strip_suffix('\n').unwrap_or(&line).to_string());
+admin/firewall.rs	apply	let let_through = firewall::parse_entitled(&std::fs::read_to_string(at(firewall::PLUGINS)).unwrap_or_default());
+admin/shares.rs	take	if std::fs::symlink_metadata(path).is_ok_and(|now| now.ino() == here.ino() && now.dev() == here.dev()) {
+admin/shares.rs	drop	let _ = std::fs::remove_file(&self.path);
+admin/shares.rs	addresses	for a in (server, 445).to_socket_addrs().map_err(|_| unknown())? {
+admin/shares.rs	on_own_network	let Ok(ip) = address.split('%').next().unwrap_or_default().parse::<IpAddr>() else { return false };
+admin/shares.rs	source_for	let socket = std::net::UdpSocket::bind(any).ok()?;
+admin/shares.rs	source_for	socket.connect((ip, 445)).ok()?;
+admin/shares.rs	source_for	socket.local_addr().ok().map(|a| a.ip())
+admin/shares.rs	allowed	let stat = std::fs::read_to_string(format!("/proc/{parent}/stat")).map_err(|_| refused())?;
+admin/shares.rs	allowed	let start = stat.rsplit(')').next().and_then(|rest| rest.split_whitespace().nth(19)).and_then(|s| s.parse::<u64>().ok()).ok_or_else(refused)?;
+admin/shares.rs	allowed	let theirs = std::fs::metadata(format!("/proc/{parent}")).is_ok_and(|m| m.uid() == p.uid);
+admin/shares.rs	allowed	.stderr(Stdio::null()).status().is_ok_and(|s| s.success());
+admin/shares.rs	mount	let _ = keep_known(p.uid, &keys);
+admin/shares.rs	gateway_mac	let flags = u32::from_str_radix(f.get(3)?, 16).ok()?;
+admin/shares.rs	gateway_mac	Some(std::net::Ipv4Addr::from(u32::from_str_radix(f[2], 16).ok()?.to_ne_bytes()).to_string())
+admin/shares.rs	gateway_mac	let complete = u32::from_str_radix(f.get(2)?.trim_start_matches("0x"), 16).ok()? & 2 != 0;
+admin/shares.rs	network_of	let ip = address.split('%').next()?.parse::<IpAddr>().ok()?;
+admin/shares.rs	network_of	let index: u32 = read(&format!("/sys/class/net/{card}/ifindex"))?.trim().parse().ok()?;
+admin/shares.rs	saved_connection	let Ok(dir) = std::fs::read_dir(super::at(SAVED_CONNECTIONS)) else { return false };
+admin/shares.rs	saved_connection	dir.flatten().take(MOST_SAVED).any(|e| {
+admin/shares.rs	saved_connection	.is_ok_and(|m| m.is_file() && m.uid() == 0 && m.mode() & 0o022 == 0 && path.extension().is_some_and(|x| x == "nmconnection"));
+admin/shares.rs	read_list	crate::common::files::read_within(Path::new(f), 1 << 16).ok()
+admin/shares.rs	keep_known	let keys: Vec<&String> = keys.iter().flatten().collect();
+admin/shares.rs	known	.unwrap_or_default()
+admin/flatpak.rs	homes	people().map(|people| people.into_iter().map(|p| p.home).collect()).unwrap_or_default()
+admin/hands.rs	clicker_was_on	let text = read_under(&at(&person.home), &OWN_HELPERS, person.uid).unwrap_or_default();
+admin/hands.rs	keep_held	if writeln!(said, "{KEPT}").and_then(|()| said.flush()).is_ok() && taken() {
+admin/hands.rs	read_under	dir = open_in(dir.as_raw_fd(), &CString::new(*name).ok()?, libc::O_RDONLY | libc::O_DIRECTORY)?;
+admin/hands.rs	read_under	let file = open_in(dir.as_raw_fd(), &CString::new(*last).ok()?, libc::O_RDONLY | libc::O_NONBLOCK)?;
+admin/hands.rs	read_under	let meta = file.metadata().ok()?;
+admin/hands.rs	read_under	file.take(MOST + 1).read_to_end(&mut bytes).ok()?;
+admin/chip.rs	approvable	after::this_start(device, uuid, |s| Ok(keep_why(s, &after::kept_here(), after::unapprovable(s)))).unwrap_or(Keep::Changed)
+admin/chip_repair.rs	started_first	let var = |name: &str| raw(name).ok().filter(|v| v.len() <= 1 << 16);
+admin/chip_repair.rs	boot_disk	let part = strict(&["findmnt", "-no", "SOURCE", "/boot"]).ok()?;
+admin/chip_repair.rs	boot_disk	let disk = strict(&["lsblk", "-ndo", "PKNAME", part.trim()]).ok()?;
+common/chip_trust.rs	real	path.strip_prefix(&self.0).map(|p| format!("/{}", p.display())).unwrap_or_else(|_| path.display().to_string())
+common/chip_trust.rs	of	let small = std::fs::read_to_string(root.at(FIRMWARE_SIZE)).is_ok_and(|s| s.trim() == "32");
+common/chip_trust.rs	vouched	let owners = read(&["dpkg", "-S", "/boot"]).ok()?;
+common/chip_trust.rs	vouched	let installed = read(&["dpkg-query", "-W", "-f=${db:Status-Abbrev} ${Package}\n"]).ok()?;
+common/chip_trust.rs	vouched	let verify = read(&[&["dpkg", "--verify"][..], &names[..]].concat()).ok()?;
+common/chip_trust.rs	vouched	let files = read(&[&["dpkg", "-L"][..], &names[..]].concat()).ok()?;
+common/chip_trust.rs	image_made	&& std::fs::symlink_metadata(root.at(&kernel(v))).is_ok_and(|m| m.file_type().is_file())
+common/chip_trust.rs	lower	path.file_name().map(|n| n.to_string_lossy().to_ascii_lowercase()).unwrap_or_default()
+common/chip_trust.rs	empty_settings	std::fs::read(file).is_ok_and(|b| b.len() == 1024 && b.starts_with(b"# GRUB Environment Block\n") && b.split(|c| *c == b'\n').all(|l| l.starts_with(b"#")))
+common/chip_trust.rs	leads_to_menu	let Ok(text) = std::fs::read_to_string(file) else { return false };
+admin/bluetooth.rs	pair	let _ = call(&bus, &device.path, DEVICE, "CancelPairing", &());
+admin/bluetooth.rs	bonds_in	for entry in records.flatten().take(MOST_FOLDERS) {
+admin/bluetooth.rs	bonds_in	let Some(uid) = entry.file_name().to_str().and_then(|n| n.parse::<u32>().ok()) else { continue };
+admin/bluetooth.rs	adapters	let Ok(all) = std::fs::read_dir(kept) else { return Vec::new() };
+admin/bluetooth.rs	adapters	all.flatten().take(MOST_FOLDERS).filter_map(|e| e.file_name().to_str().and_then(address)).collect()
+admin/bluetooth.rs	drop	let _ = set(self.0, &self.1, ADAPTER, "Pairable", false);
+admin/bluetooth.rs	text_of	props.get(key).and_then(|v| <&str>::try_from(v).ok()).unwrap_or_default().to_string()
+admin/bluetooth.rs	yes	props.get(key).and_then(|v| bool::try_from(v).ok()).unwrap_or(false)
+admin/bluetooth.rs	device_in	let adapter = d.get("Adapter").and_then(|v| v.try_clone().ok()).and_then(|v| OwnedObjectPath::try_from(v).ok())?;
+admin/bluetooth.rs	afresh	.and_then(|()| looking(|| objects(bus).ok().and_then(|o| device_in(&o, at))).ok_or_else(|| format!("no Bluetooth device {at}")));
+admin/bluetooth.rs	afresh	let _ = call(bus, &device.adapter, ADAPTER, "StopDiscovery", &());
+admin/bluetooth.rs	bonds_in	let Ok(record) = read_to_change(&entry.path(), unsafe { libc::geteuid() }) else { continue };
+admin/bluetooth.rs	device_in	let class = d.get("Class").and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
+admin/bluetooth.rs	afresh	let list = std::fs::read_to_string(super::at(INPUT_DEVICES)).unwrap_or_default();
+admin/bluetooth.rs	afresh	let found = looking(|| objects(bus).ok().and_then(|o| device_in(&o, at)).filter(|d| d.pairing_mode(again.le)))
+admin/bluetooth.rs	nodes	let field = |key: &str| device.lines().find_map(|l| l.strip_prefix(key)).map(str::trim).unwrap_or("");
+admin/bluetooth.rs	nodes	let vendor = field("I: ").split_whitespace().find_map(|w| w.strip_prefix("Vendor=")).unwrap_or("");
+admin/bluetooth.rs	has_keys	let words: Vec<u64> = bitmap.split_whitespace().rev().map_while(|w| u64::from_str_radix(w, 16).ok()).collect();
+admin/bluetooth.rs	power	if !on && only_bluetooth_types(&std::fs::read_to_string(at(INPUT_DEVICES)).unwrap_or_default()) {
+admin/bluetooth.rs	bonds	let bus = bus().ok();
+admin/bluetooth.rs	bonds	let made = made::list().unwrap_or_default().into_iter().filter(|l| l.made).map(|l| (l.address, l.digest)).collect();
+admin/bluetooth.rs	bonds	let all = bus.as_ref().and_then(|b| objects(b).ok());
+admin/bluetooth.rs	bonds	let exposed = made::exposed(all.as_ref().map(adapters_in).into_iter().flatten());
+admin/bluetooth.rs	bonds	let bonded = bus.and_then(|bus| objects(&bus).ok()).map(|all| found_in(&all, &at(KEPT)).into_iter().map(|f| f.address).collect());
+admin/bluetooth.rs	radio_switch_settled	let Ok(path) = std::ffi::CString::new(at(rfkill::DEVICE).into_os_string().into_encoded_bytes()) else { return };
+admin/bluetooth.rs	process_start	stat.rsplit_once(')')?.1.split_whitespace().nth(19)?.parse().ok()
+admin/bluetooth.rs	device_in	Value::Array(a) => a.iter().find_map(|f| u8::try_from(f).ok()),
+admin/bluetooth.rs	found_in	let class = d.get("Class").and_then(|v| u32::try_from(v).ok()).unwrap_or(0);
+admin/bluetooth.rs	found_in	let adapter = d.get("Adapter").and_then(|v| v.try_clone().ok()).and_then(|v| OwnedObjectPath::try_from(v).ok())?;
+admin/bluetooth.rs	power	if powered.is_ok() {
+admin/bluetooth.rs	bluez	std::fs::symlink_metadata(&dir).ok().filter(|m| m.uid() == root)?;
+admin/bluetooth.rs	bluez	(std::fs::read_to_string(dir.join("comm")).ok()?.trim() == "bluetoothd").then_some(())?;
+admin/bluetooth.rs	bluez	let stat = std::fs::read_to_string(dir.join("stat")).ok()?;
+admin/bluetooth.rs	bluez	let boot = std::fs::read_to_string(at("/proc/stat")).ok()?.lines().find_map(|l| l.strip_prefix("btime ")?.trim().parse::<u64>().ok())?;
+admin/bluetooth.rs	bluez	let ticks = u64::try_from(unsafe { libc::sysconf(libc::_SC_CLK_TCK) }).ok().filter(|t| *t > 0)?;
+admin/bluetooth.rs	read_info	read_roots(path).ok().map(|(text, _)| text)
+admin/bluetooth.rs	read_roots	let meta = file.metadata().map_err(|_| false)?;
+admin/bluetooth.rs	read_roots	file.take(MOST_INFO).read_to_string(&mut text).map_err(|_| false)?;
+admin/bluetooth.rs	settings_safe	Ok((text, meta)) => Some((text, meta.modified().ok())),
+admin/bluetooth.rs	bluez_owner	let bus = bus().ok()?;
+admin/bluetooth.rs	bluez_owner	let owned = bus.call_method(Some("org.freedesktop.DBus"), "/org/freedesktop/DBus", Some("org.freedesktop.DBus"), "NameHasOwner", &(BLUEZ,)).ok()?;
+admin/bluetooth.rs	bluez_owner	if !owned.body().deserialize::<bool>().ok()? {

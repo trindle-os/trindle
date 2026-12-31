@@ -1,8 +1,4 @@
-//! A small moving picture of the ring, for the welcome window: the edge
-//! of the screen lights, the ring turns slowly, and the time sits in the
-//! middle. Flat greys from the theme, the picture colours that go with the
-//! highlight for the apps, and the highlight itself for the first app and
-//! the edge.
+//! A small moving picture of the ring, and a still one of the bar with its menu, for the welcome window.
 
 use crate::toolkit::colour::paint as ink;
 use std::f32::consts::PI;
@@ -59,4 +55,8 @@ pub fn paint(canvas: &mut PixmapMut, pen: &Pen, accent: Colour, turn: f32) {
         let x = cx + (i as f32 - 1.5) * 18.0 * s;
         disc(canvas, x, cy + r * 0.34, 5.0 * s, alpha(t.fg, 0.22));
     }
+}
+
+pub fn paint_bar(canvas: &mut PixmapMut, pen: &Pen) {
+    crate::settings::pictures::bar_art(&mut crate::toolkit::tiles::Sketch::fit(canvas, pen, crate::settings::pictures::BAR_VIEW));
 }

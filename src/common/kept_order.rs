@@ -1,11 +1,4 @@
-//! The order a list keeps while it is open: no list moves just because
-//! something in it is chosen. A list sorted by state, such as the connected
-//! device first, would move the row just pressed to another place. So a
-//! list is sorted once, when it is opened or read again because the person
-//! asked, and after that every row keeps its place however its state
-//! changes: a row that goes leaves the rest as they were, and a new one is
-//! added at the end. Settings' lists of Bluetooth devices and Wi-Fi
-//! networks and the ring's quick lists all keep their order this one way.
+//! The order a list keeps while it is open.
 
 #[derive(Default, Debug)]
 pub struct KeptOrder {
@@ -13,7 +6,6 @@ pub struct KeptOrder {
 }
 
 impl KeptOrder {
-
     pub fn forget(&mut self) {
         self.rows.clear();
     }
@@ -50,11 +42,9 @@ mod tests {
     #[test]
     fn a_row_keeps_its_place_when_its_state_changes() {
         let mut order = KeptOrder::default();
-
         let mut rows = sorted(vec![("mouse", false), ("headphones", true), ("keyboard", false)]);
         order.keep(&mut rows, |r| r.0.to_string());
         assert_eq!(names(&rows), ["headphones", "keyboard", "mouse"]);
-
         let mut rows = sorted(vec![("mouse", true), ("headphones", false), ("keyboard", false)]);
         assert_eq!(names(&rows), ["mouse", "headphones", "keyboard"]);
         order.keep(&mut rows, |r| r.0.to_string());
@@ -70,7 +60,6 @@ mod tests {
         let mut rows = sorted(vec![("c", false), ("aa", true), ("a", false)]);
         order.keep(&mut rows, |r| r.0.to_string());
         assert_eq!(names(&rows), ["a", "c", "aa"]);
-
         order.forget();
         let mut rows = sorted(vec![("c", false), ("aa", true), ("a", false)]);
         order.keep(&mut rows, |r| r.0.to_string());

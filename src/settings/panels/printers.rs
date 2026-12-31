@@ -1,11 +1,10 @@
-//! Printers via the CUPS command-line tools; CUPS has no D-Bus API for this.
-//! IPP Everywhere printers need no driver. Changes need lpadmin group membership.
-//! Reading the printers and the queue is common/cups.rs, shared with the print window.
+//! Printers via the CUPS command-line tools.
 
 use std::time::Duration;
 
 use crate::common::cups::{explain, is_job_id, parse_jobs, read_printers, run_blocking, Listing, Printer, Queued, WAKE};
 use crate::common::run::{capture, have, on_thread};
+use crate::common::system_programs::{LP, LPADMIN, LPSTAT};
 use crate::toolkit::widget::banded_list;
 use crate::settings::ui::{confirm, group, headline, line, on, own_or_why, page, Kit, Msg, Page};
 use crate::toolkit::t;
@@ -17,11 +16,8 @@ const ASKED_SECS: f64 = 25.0;
 const TEST_PAGE: &str = "/usr/share/cups/data/testprint";
 
 const SEARCH: &str = "printers:search";
-
 const ADDRESS: &str = "printers:address";
-
 const CUPS: &str = "printers:cups";
-
 const JOINED: Duration = Duration::from_millis(600);
 
 fn best_driver(list: &str, model: &str) -> Option<String> {
@@ -39,14 +35,12 @@ fn best_driver(list: &str, model: &str) -> Option<String> {
             best = Some((score, driver.to_string()));
         }
     }
-
     best.filter(|(score, _)| *score * 2 >= words.len()).map(|(_, d)| d)
 }
 
 #[derive(Clone)]
 struct Found {
     uri: String,
-
     model: Option<String>,
 }
 
@@ -63,7 +57,6 @@ fn parse_probe(out: &str) -> Vec<Found> {
         .filter_map(|line| {
             let rest = line.strip_prefix("network ")?;
             let (uri, rest) = rest.split_once(' ')?;
-
             let mut quoted = rest.split('"').skip(1).step_by(2);
             let model = quoted.nth(1).map(str::to_string).filter(|m| !m.is_empty());
             Some(Found { uri: uri.to_string(), model })
@@ -93,7 +86,6 @@ fn queue_name(uri: &str) -> String {
     let host = rest.split('/').next().unwrap_or("").split(':').next().unwrap_or("");
     let host = unescape(host).unwrap_or(host.to_string());
     let host = host.replace(".local", "");
-
     let mut name = String::new();
     let mut bad = false;
     for c in host.chars() {
@@ -111,7 +103,12 @@ fn queue_name(uri: &str) -> String {
         name.push('_');
     }
     let name: String = name.trim_matches('_').chars().take(60).collect();
-    if name.is_empty() { "Printer".to_string() } else { name }
+    if name.is_empty() {
+        let own = t!("printers-queue-unnamed");
+        if crate::common::cups::is_queue_name(own) { own.to_string() } else { "_".to_string() }
+    } else {
+        name
+    }
 }
 
 fn fail(ok: bool, err: &str, could_not: &str) -> Option<String> {
@@ -151,36 +148,23 @@ fn printer_key(name: &str) -> String {
 
 #[derive(Default)]
 pub struct Printers {
-
     installed: bool,
-
     read: bool,
-
     broken: Option<String>,
     printers: Vec<Printer>,
     default: Option<String>,
-
     searched: bool,
-
     can_search: bool,
-
     found: Option<Vec<Found>>,
-
     round: u32,
-
     address: String,
-
     jobs: Vec<Queued>,
-
     jobs_read: bool,
-
     waited: u32,
 }
 
 const WATCH_SECS: u32 = 3;
-
 const RETRY_SECS: u32 = 10;
-
 const JOBS: &str = "printers:jobs";
 
 fn job_key(id: &str) -> String {
@@ -198,9 +182,8 @@ impl Printers {
 
     fn refresh_jobs(&mut self, kit: &mut Kit) {
         self.waited = 0;
-
         let back = kit.then_if::<Printers, (bool, String)>(|me, _, (ok, out)| me.got_jobs(ok, &out));
-        capture(&["lpstat", "-o"], None, move |ok, out, _| back((ok, out)));
+        capture(&[LPSTAT, "-o"], None, move |ok, out, _| back((ok, out)));
     }
 
     fn got_jobs(&mut self, ok: bool, out: &str) -> bool {
@@ -240,7 +223,6 @@ impl Printers {
         self.printers = printers;
         self.default = default;
         self.refresh_jobs(kit);
-
         if !self.searched {
             self.search(kit);
         }
@@ -259,11 +241,9 @@ impl Printers {
         if !self.can_search {
             return;
         }
-
         let d = kit.start(SEARCH, t!("settings-printers-searching"));
         d.step(1, 2, "");
         d.expect(ANNOUNCED_SECS / 2.0);
-
         let limit = format!("{ANNOUNCED_SECS}");
         run(kit, &["timeout", &limit, "driverless"], move |me, k, _ok, out, _err| {
             if me.round != round {
@@ -285,7 +265,6 @@ impl Printers {
                         all.push(found);
                     }
                 }
-
                 k.finish(SEARCH, true, t!("settings-printers-search-done"));
                 k.after::<Printers>(JOINED, move |me, _| {
                     if me.round == round {
@@ -306,12 +285,12 @@ impl Printers {
 
     fn test_page(&mut self, kit: &mut Kit, name: &str) {
         let key = printer_key(name);
-        run(kit, &["lp", "-d", name, TEST_PAGE], move |_, k, ok, _o, e| k.done(&key, fail(ok, &e, t!("settings-printers-not-sent")).as_deref(), t!("settings-printers-sent")));
+        run(kit, &[LP, "-d", name, TEST_PAGE], move |_, k, ok, _o, e| k.done(&key, fail(ok, &e, t!("settings-printers-not-sent")).as_deref(), t!("settings-printers-sent")));
     }
 
     fn remove(&mut self, kit: &mut Kit, name: &str) {
         let key = printer_key(name);
-        run(kit, &["lpadmin", "-x", name], move |me, k, ok, _o, e| {
+        run(kit, &[LPADMIN, "-x", name], move |me, k, ok, _o, e| {
             k.done(&key, fail(ok, &e, t!("settings-printers-not-removed")).as_deref(), t!("settings-printers-removed"));
             if ok {
                 me.refresh(k);
@@ -330,7 +309,7 @@ impl Printers {
         let fallback = (!typed.contains("://")).then(|| format!("socket://{typed}:9100"));
         kit.say(ADDRESS, t!("settings-printers-adding"), true, true);
         let name2 = name.clone();
-        run(kit, &["lpadmin", "-p", &name, "-E", "-v", &uri, "-m", "everywhere"], move |me, k, ok, _o, e| {
+        run(kit, &[LPADMIN, "-p", &name, "-E", "-v", &uri, "-m", "everywhere"], move |me, k, ok, _o, e| {
             if ok {
                 k.done(ADDRESS, None, t!("settings-printers-added"));
                 me.refresh(k);
@@ -340,7 +319,7 @@ impl Printers {
                 k.done(ADDRESS, Some(&plain(&e, t!("settings-printers-not-added"))), t!("settings-printers-added"));
                 return;
             };
-            run(k, &["lpadmin", "-p", &name2, "-E", "-v", &fallback, "-m", "everywhere"], move |me, k, ok, _o, e| {
+            run(k, &[LPADMIN, "-p", &name2, "-E", "-v", &fallback, "-m", "everywhere"], move |me, k, ok, _o, e| {
                 k.done(ADDRESS, fail(ok, &e, t!("settings-printers-not-added")).as_deref(), t!("settings-printers-added"));
                 if ok {
                     me.refresh(k);
@@ -363,7 +342,7 @@ impl Printers {
         let (uri, name) = (printer.uri.clone(), name.to_string());
         run(kit, &["timeout", "30", "lpinfo", "-m"], move |_, k, _ok, out, _e| {
             let driver = best_driver(&out, &model).unwrap_or_else(|| "everywhere".into());
-            run(k, &["lpadmin", "-p", &name, "-E", "-v", &uri, "-m", &driver], move |me, k, ok, _o, e| {
+            run(k, &[LPADMIN, "-p", &name, "-E", "-v", &uri, "-m", &driver], move |me, k, ok, _o, e| {
                 k.done(&key, fail(ok, &e, t!("settings-printers-not-added")).as_deref(), t!("settings-printers-added"));
                 if ok {
                     me.refresh(k);
@@ -375,7 +354,7 @@ impl Printers {
     fn add(&mut self, kit: &mut Kit, key: &str, uri: &str, name: &str) {
         kit.say(key, t!("settings-printers-adding"), true, true);
         let key = key.to_string();
-        run(kit, &["lpadmin", "-p", name, "-E", "-v", uri, "-m", "everywhere"], move |me, k, ok, _o, e| {
+        run(kit, &[LPADMIN, "-p", name, "-E", "-v", uri, "-m", "everywhere"], move |me, k, ok, _o, e| {
             k.done(&key, fail(ok, &e, t!("settings-printers-not-added")).as_deref(), t!("settings-printers-added"));
             if ok {
                 me.refresh(k);
@@ -397,13 +376,12 @@ impl Printers {
                     .sub(t!("settings-printers-job-sub", user = &j.user, size = crate::common::volumes::size_words(j.bytes), when = &j.when))
                     .icon("document-print-symbolic")
                     .key(job_key(&j.id))
-                    .control(button("window-close-symbolic", t!("settings-printers-cancel-job"))
+                    .control(button(crate::common::icons::STOP_ICON, t!("settings-printers-cancel-job"))
                         .on_press(on::<Printers>(move |me, k| me.cancel(k, &id))))
                     .node(kit)
             }).collect())
         };
         group(t!("settings-printers-jobs")).icon("document-print-symbolic")
-            .about(t!("settings-printers-jobs-about"))
             .span(5, 8)
             .rows(rows)
             .node(kit)
@@ -426,14 +404,14 @@ impl Printers {
         let mut l = line(p.name.clone()).sub(sub).icon("printer-symbolic").key(key.clone());
         if !is_default {
             let n = p.name.clone();
-            l = l.control(button("starred-symbolic", t!("settings-printers-make-default"))
+            l = l.control(button(crate::common::icons::DEFAULT_ICON, t!("settings-printers-make-default"))
                 .on_press(on::<Printers>(move |me, k| me.make_default(k, &n))));
         }
         let n = p.name.clone();
         l = l.control(button("document-print-symbolic", t!("settings-printers-test-page"))
             .on_press(on::<Printers>(move |me, k| me.test_page(k, &n))));
         let n = p.name.clone();
-        l = l.control(confirm::<Printers>(&key, "user-trash-symbolic", t!("settings-printers-remove"),
+        l = l.control(confirm::<Printers>(&key, crate::common::icons::REMOVE_ICON, t!("settings-printers-remove"),
                                           move |me, k| me.remove(k, &n)));
         l.node(kit)
     }
@@ -441,7 +419,6 @@ impl Printers {
     fn add_card(&self, kit: &Kit) -> Node<Msg> {
         let mut rows = Vec::new();
         if !self.searched {
-
         } else if !self.can_search {
             rows.push(line(t!("settings-printers-needs-filters")).sub(t!("settings-printers-install-filters")).node(kit));
         } else if let Some(found) = &self.found {
@@ -454,7 +431,7 @@ impl Printers {
                 let title = printer.model.clone().unwrap_or_else(|| name.clone());
                 let p = printer.clone();
                 lines.push(line(title).sub(printer.uri.clone()).icon("printer-network-symbolic").key(found_key(&printer.uri))
-                    .control(button("list-add-symbolic", t!("settings-printers-add-found"))
+                    .control(button(crate::common::icons::ADD_ICON, t!("settings-printers-add-found"))
                         .on_press(on::<Printers>(move |me, k| me.add_found(k, &p, &name))))
                     .node(kit));
             }
@@ -469,17 +446,15 @@ impl Printers {
             }
             rows.push(wait.node(kit));
         }
-
         let typing = entry(self.address.clone(), t!("settings-printers-address-placeholder"), |t| on::<Printers>(move |me, _| me.address = t.clone()))
             .width(Length::Fill)
             .on_submit(on::<Printers>(|me, k| me.add_typed(k)));
-        let add = button("list-add-symbolic", t!("settings-printers-add-it")).on_press(on::<Printers>(|me, k| me.add_typed(k)));
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-printers-add-it")).on_press(on::<Printers>(|me, k| me.add_typed(k)));
         rows.push(line(t!("settings-printers-by-address"))
             .key(ADDRESS)
             .below(row(vec![typing, add]).gap(8.0).width(Length::Fill))
             .node(kit));
-        group(t!("settings-printers-add-card")).icon("list-add-symbolic")
-            .about(t!("settings-printers-add-about"))
+        group(t!("settings-printers-add-card")).icon(crate::common::icons::ADD_ICON)
             .span(4, 8)
             .rows(rows)
             .node(kit)
@@ -498,9 +473,6 @@ impl Page for Printers {
     }
     fn keywords(&self) -> &'static str {
         t!("settings-printers-keywords")
-    }
-    fn help(&self) -> &'static str {
-        t!("settings-printers-help")
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let (words, _) = if !self.installed {
@@ -523,7 +495,6 @@ impl Page for Printers {
                 .node(kit));
             return page(kit, self.title(), self.help(), items);
         }
-
         let rows = if self.broken.is_some() {
             vec![line(t!("settings-printers-cups-silent")).sub(t!("settings-printers-service")).key(CUPS).node(kit)]
         } else if self.printers.is_empty() {
@@ -532,7 +503,6 @@ impl Page for Printers {
             banded_list(self.printers.iter().map(|p| self.printer_line(kit, p)).collect())
         };
         items.push(group(t!("settings-printers-card")).icon("printer-symbolic")
-            .about(t!("settings-printers-card-about"))
             .span(5, 8)
             .rows(rows)
             .node(kit));
@@ -542,7 +512,7 @@ impl Page for Printers {
         page(kit, self.title(), self.help(), items)
     }
     fn shown(&mut self, kit: &mut Kit) {
-        self.installed = have("lpstat");
+        self.installed = std::path::Path::new(LPSTAT).is_file();
         self.searched = false;
         if self.installed {
             self.refresh(kit);
@@ -569,7 +539,6 @@ impl Page for Printers {
 
 #[cfg(test)]
 impl Printers {
-
     pub(crate) fn flipped() -> Vec<Printers> {
         let none = Printers { printers: Vec::new(), default: None, ..Printers::made_up() };
         let broken = Printers { broken: Some("It did not answer.".into()), ..Printers::made_up() };
@@ -679,6 +648,7 @@ mod tests {
     fn a_queue_name_unescapes_the_host() {
         assert_eq!(queue_name("ipp://My%20Printer.local:631/ipp/print"), "My_Printer");
         assert_eq!(queue_name("ipp://%zz/"), "zz");
+        assert_eq!(queue_name("ipp:///"), t!("printers-queue-unnamed"));
     }
 
     #[test]
@@ -690,7 +660,7 @@ mod tests {
             let ready = [printer("Office", "idle", false)];
             assert_eq!(sum_up(&ready, Some("Office")).0, "Prêt à imprimer sur Office.");
             assert_eq!((Paper::Letter.label(), Paper::A4.label()), ("Lettre", "A4"));
-            assert_eq!(sum_up(&[], None).0, "No printers yet. Any that Trindle finds on your network are listed below.");
+            assert_eq!(sum_up(&[], None).0, "No printers yet. Printers found on the network are listed below.");
         });
     }
 }

@@ -1,4 +1,4 @@
-//! The keyboard: keys read through xkbcommon, and what the lock screen takes them to mean.
+//! The keyboard.
 
 use std::ffi::{c_char, c_int, c_void, CStr};
 use std::os::fd::AsRawFd;
@@ -41,7 +41,6 @@ pub(super) enum Key {
     Back,
     ToPassword,
     Phone,
-
     Tab,
 }
 
@@ -53,7 +52,7 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for State {
             wl_keyboard::Event::Modifiers { mods_depressed, mods_latched, mods_locked, group, .. } => {
                 if !state.xkb_state.is_null() {
                     // SAFETY: a live xkb state, just checked not to be null,
-
+                    // and plain numbers from the compositor.
                     unsafe { xkb_state_update_mask(state.xkb_state, mods_depressed, mods_latched, mods_locked, 0, 0, group) };
                 }
             }
@@ -69,13 +68,14 @@ impl Dispatch<wl_keyboard::WlKeyboard, ()> for State {
 
 fn load_keymap(state: &mut State, fd: c_int, size: usize) {
     // SAFETY: the compositor sends a descriptor to a keymap of `size`
-
+    // bytes, which is what is mapped and copied. The mapping is
+    // unmapped before anything else runs, and each
+    // xkb handle is released before being replaced.
     unsafe {
         let map = libc::mmap(std::ptr::null_mut(), size, libc::PROT_READ, libc::MAP_PRIVATE, fd, 0);
         if map == libc::MAP_FAILED {
             return;
         }
-
         let mut text = std::slice::from_raw_parts(map as *const u8, size).to_vec();
         libc::munmap(map, size);
         text.retain(|b| *b != 0);
@@ -106,7 +106,8 @@ fn key_of(state: &State, code: u32) -> Option<Key> {
         _ => {
             let mut buf = [0 as c_char; 16];
             // SAFETY: a live xkb state, and a local buffer whose
-
+            // real length is handed over, so xkbcommon writes at
+            // most that much and NUL-terminates it.
             let n = unsafe { xkb_state_key_get_utf8(state.xkb_state, code, buf.as_mut_ptr(), buf.len()) };
             if n <= 0 {
                 return None;

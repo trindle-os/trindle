@@ -2,25 +2,22 @@
 # machine translated (German), not yet reviewed by a person.
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Sprache von Trindle
-
-# Words under the heading of that card.
-settings-language-about = Wähle die Sprache für die eigenen Programme von Trindle. Was noch nicht übersetzt ist, erscheint auf Englisch.
+settings-language-heading = Sprache
 
 # Title of the line with the list of languages.
 settings-language-pick = Sprache von Trindle
 
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Sprache für Trindles Programme wählen
+settings-language-pick-tip = Sprache von Trindle wählen
 
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Die Einstellungen nutzen es jetzt, andere Programme beim nächsten Start.
+settings-language-next-start = Die Einstellungen nutzen es jetzt. Andere Programme nutzen es beim nächsten Start.
 
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = Systemsprache
 
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = Wie viel übersetzt ist
+settings-language-how-complete = Übersetzt
 
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =

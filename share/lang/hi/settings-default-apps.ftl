@@ -6,9 +6,6 @@ settings-default-apps-title = डिफ़ॉल्ट ऐप
 # Words a person might type into the Settings search to find the default apps page; separate them with spaces.
 settings-default-apps-keywords = ब्राउज़र मेल ईमेल फ़ाइलें चित्र संगीत वीडियो pdf कैलेंडर इसमें खोलें टर्मिनल
 
-# Introduction under the heading of the default apps page, and the words behind the page i.
-settings-default-apps-help = चुनें कि वेब लिंक, ईमेल, चित्र, कैलेंडर और बाकी चीज़ें कौन-सा प्रोग्राम खोले। टर्मिनल आप ~/.config/xdg-terminals.list में चुनते हैं। अगर आपने कोई नहीं चुना, तो Trindle स्थापित पहला टर्मिनल इस्तेमाल करता है।
-
 # Name of a kind of thing to open, as the heading of a line and the name of its list on the default apps page.
 settings-default-apps-kind-web = वेब
 
@@ -66,20 +63,11 @@ settings-default-apps-kind-calendar-in-sentence = कैलेंडर
 # Title of a card on the default apps page.
 settings-default-apps-card-internet = इंटरनेट
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-internet-about = चुनें कि वेब लिंक, ईमेल पते और कैलेंडर के निमंत्रण कौन-से प्रोग्राम खोलें।
-
 # Title of a card on the default apps page.
 settings-default-apps-card-files = फ़ाइलें और दस्तावेज़
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-files-about = चुनें कि फ़ोल्डर, सादी टेक्स्ट फ़ाइलें और PDF दस्तावेज़ कौन-से प्रोग्राम खोलें।
-
 # Title of a card on the default apps page.
 settings-default-apps-card-media = चित्र और ध्वनि
-
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-media-about = चुनें कि चित्र, संगीत और वीडियो कौन-से प्रोग्राम खोलें।
 
 # Sentence at the top of the page when every kind has a program; { $web } is the program that opens web links.
 settings-default-apps-all-set-web = हर चीज़ को खोलने के लिए एक प्रोग्राम है, और वेब लिंक { $web } खोलता है।
@@ -91,13 +79,13 @@ settings-default-apps-all-set = हर चीज़ को खोलने क�
 settings-default-apps-one-missing = { $kind } खोलने के लिए एक प्रोग्राम चुनें।
 
 # Sentence at the top of the page when several kinds have no program chosen; { $kinds } is their names as a list joined with "or".
-settings-default-apps-many-missing = आपने अभी { $kinds } खोलने के लिए कोई प्रोग्राम नहीं चुना है।
+settings-default-apps-many-missing = { $kinds } खोलने के लिए कोई प्रोग्राम नहीं चुना गया है।
 
 # Small words under a kind that no installed program can open.
-settings-default-apps-none-installed = स्थापित कोई भी प्रोग्राम इन्हें अभी नहीं खोलता।
+settings-default-apps-none-installed = इंस्टॉल किया कोई प्रोग्राम इन्हें नहीं खोलता
 
 # First choice in a list when no program is chosen for that kind yet.
-settings-default-apps-not-chosen = अभी चुना नहीं गया
+settings-default-apps-not-chosen = नहीं चुना गया
 
-# Said in green under a kind's list after the choice was kept.
+# Said under a kind's list after the choice was kept.
 settings-default-apps-saved = सहेजा गया

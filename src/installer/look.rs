@@ -1,6 +1,4 @@
-//! What is on the other disks, found by looking inside them, so a computer
-//! with two drives says which one holds Windows, Ubuntu or Bazzite and
-//! nobody replaces the wrong one.
+//! What is on the other disks, found by looking inside them, so a computer with two drives says which one holds Windows, Ubuntu or Bazzite and nobody replaces the wrong one.
 
 use std::path::Path;
 use std::process::Command;
@@ -69,9 +67,7 @@ fn mounted(dev: &str) -> bool {
 
 #[derive(Debug, PartialEq)]
 pub enum Found {
-
     System(String),
-
     Guess(String),
 }
 
@@ -83,12 +79,10 @@ pub fn name_inside(root: &Path) -> Option<Found> {
                 return Some(Found::System(name));
             }
         }
-
         if let Some(name) = ostree(&base) {
             return Some(Found::System(name));
         }
     }
-
     if let Some(name) = boot_entry(&root.join("loader/entries")) {
         return Some(Found::System(name));
     }
@@ -193,7 +187,7 @@ mod tests {
         assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
         let (tell, hear) = std::sync::mpsc::channel();
         std::thread::spawn(move || tell.send(small_text(&pipe)).ok());
-        assert_eq!(hear.recv_timeout(std::time::Duration::from_secs(5)), Ok(None));
+        assert_eq!(crate::common::test_clock::heard(&hear, 5000), Ok(None));
         let _ = std::fs::remove_dir_all(&root);
     }
 

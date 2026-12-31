@@ -10,19 +10,17 @@ use crate::toolkit::tiles::RingShare;
 use crate::toolkit::widget::{button, note, row, space, Length, Node, Tone};
 use crate::toolkit::theme;
 use crate::store::look::{self, Dot};
-use super::installed::{plugin_offer, remove_installed};
+use super::installed::{ask_uninstalling, plugin_offer, remove_installed};
 use super::links::{link_button, red_about};
-use super::pictures::{app_icon, file_icon, icon, icon_or, own_icon};
+use super::pictures::{app_icon, icon_or, own_icon};
 use super::remove_ask::{ask_removing};
 use crate::store::catalogue::App;
 use crate::store::updates::Source;
 
 pub(super) fn installed_row(s: &Store, item: &updates::Installed) -> Node<Msg> {
     let size = theme::apps_list().row_icon;
-
     let known = s.apps.get(&item.id).filter(|_| matches!(item.source, Source::Flatpak { .. } | Source::AppImage(_)));
     let picture = row_picture(item, known, size);
-
     let from = match &item.source {
         Source::AppImage(path) => Some(s.owned.origins.get(path).cloned().unwrap_or(CameFrom::NotKnown)),
         _ => None,
@@ -36,8 +34,8 @@ pub(super) fn installed_row(s: &Store, item: &updates::Installed) -> Node<Msg> {
     let row_key = item.key();
     let under = said_under(s, item, &up.key);
     let remove = remove_button(s, item, up.going.is_some());
-    let about = about_button(&row_key, known);
-    let open = open_button(item).key(format!("open:{row_key}"));
+    let about = about_button(&row_key, known).unwrap_or_else(no_button);
+    let open = open_button(item).map_or_else(no_button, |b| b.key(format!("open:{row_key}")));
     let update = update_button(s, item, up);
     listing::row_of(Some(picture), item.name.clone(), facts, under, vec![remove, about, open, update])
 }
@@ -73,14 +71,14 @@ impl OwnUpdate {
         let (has_update, newer) = match &item.source {
             Source::Flatpak { .. } => (s.updatable.contains(&item.id), update_page::newer_version(s, &item.id).map(String::from)),
             Source::Plugin { .. } => (offer.is_some(), offer.as_ref().map(|o| o.entry.version.clone())),
-            Source::AppImage(_) | Source::Deb { .. } => (false, None),
+            Source::AppImage(_) | Source::Deb { .. } | Source::Driver(_) => (false, None),
         };
         let thing = if plugin { crate::common::held::Thing::plugin(&item.id) } else { crate::common::held::Thing::app(&item.id).filter(|_| flatpak) };
         let thing = thing.filter(|t| s.held.has(t));
         let going = match &item.source {
             Source::Flatpak { .. } => update_page::app_ring(s, &item.id),
             Source::Plugin { .. } => update_page::job_ring(s, &key),
-            Source::AppImage(_) | Source::Deb { .. } => None,
+            Source::AppImage(_) | Source::Deb { .. } | Source::Driver(_) => None,
         };
         OwnUpdate { key, offer, has_update, newer, thing, going }
     }
@@ -91,13 +89,12 @@ fn row_picture(item: &updates::Installed, known: Option<&App>, size: f32) -> Nod
         (_, Some(a)) => app_icon(a, size),
         (Source::Flatpak { .. }, None) => own_icon(item.id.clone(), size),
         (Source::AppImage(path), None) => {
-            match super::pictures::appimage_icon(path) {
-                Some(named) => file_icon(named, size),
-                None => icon(generic_icon_for(&item.id, &item.name), size),
-            }
+            let named = super::pictures::appimage_icon(path).map(|p| p.to_string_lossy().into_owned()).unwrap_or_default();
+            icon_or(named, generic_icon_for(&item.id, &item.name), size)
         }
         (Source::Deb { icon, .. }, None) => icon_or(icon.clone().unwrap_or_default(), generic_icon_for(&item.id, &item.name), size),
         (Source::Plugin { icon }, None) => icon_or(icon.clone().unwrap_or_default(), plugin_page::PLAIN_ICON, size),
+        (Source::Driver(_), None) => icon_or(String::new(), generic_icon_for(&item.id, &item.name), size),
     }
 }
 
@@ -111,7 +108,6 @@ fn row_facts(s: &Store, item: &updates::Installed, up: &OwnUpdate, from: Option<
     if !item.version.is_empty() {
         bits.push(t!("store-installed-version", version = &item.version));
     }
-
     let waits = crate::common::updating::waiting_words(Some(item.version.as_str()), up.newer.as_deref());
     let dot = match (&up.going, up.thing.is_some(), up.has_update) {
         (Some(share), _, _) => Dot::Filling(share.get().unwrap_or(0.0)),
@@ -150,7 +146,6 @@ fn said_under(s: &Store, item: &updates::Installed, key: &str) -> Vec<Node<Msg>>
 
 fn update_button(s: &Store, item: &updates::Installed, up: OwnUpdate) -> Node<Msg> {
     let OwnUpdate { key, offer, has_update, thing, going, .. } = up;
-    let room = || space().width(Length::Fixed(theme::icon_button()));
     match (going, thing, &item.source) {
         (Some(share), _, Source::Flatpak { .. }) => button(UPDATE_ICON, t!("store-installed-updating", name = &item.name)).key(key).working_following(&share, Tone::Accent),
         (_, Some(thing), _) => update_page::rows::hold_button(s, &thing, &item.name, &key),
@@ -162,17 +157,24 @@ fn update_button(s: &Store, item: &updates::Installed, up: OwnUpdate) -> Node<Ms
         (_, None, Source::Plugin { .. }) => match offer {
             Some(o) => plugin_page::job_in(&s.dials, update_page::busy(s), &key, UPDATE_ICON, &t!("store-installed-update", name = &item.name),
                                            move |s| plugin_page::install(s, &o)),
-            None => room(),
+            None => no_button(),
         },
-        _ => room(),
+        _ => no_button(),
     }
+}
+
+fn no_button() -> Node<Msg> {
+    space().width(Length::Fixed(theme::icon_button()))
 }
 
 fn remove_button(s: &Store, item: &updates::Installed, going: bool) -> Node<Msg> {
     let row_key = item.key();
     let gone = item.clone();
-    if matches!(item.source, Source::Flatpak { .. }) {
-        button(look::REMOVE_ICON, t!("store-app-remove")).key(format!("remove:{row_key}")).spoken(t!("store-app-remove"))
+    if matches!(item.source, Source::Driver(_)) {
+        button(crate::common::icons::UNINSTALL_ICON, t!("store-driver-uninstall")).key(format!("remove:{row_key}")).spoken(t!("store-driver-uninstall"))
+            .on_press(go(move |s| ask_uninstalling(s, &gone)))
+    } else if matches!(item.source, Source::Flatpak { .. }) {
+        button(crate::common::icons::UNINSTALL_ICON, t!("store-app-remove")).key(format!("remove:{row_key}")).spoken(t!("store-app-remove"))
             .on_press(go(move |s| ask_removing(s, None, Some(gone.clone()))))
     } else {
         look::remove(s, &format!("remove:{row_key}"), t!("store-app-remove"), move |s| remove_installed(s, &gone, false))
@@ -180,32 +182,27 @@ fn remove_button(s: &Store, item: &updates::Installed, going: bool) -> Node<Msg>
     }
 }
 
-fn about_button(row_key: &str, known: Option<&App>) -> Node<Msg> {
+fn about_button(row_key: &str, known: Option<&App>) -> Option<Node<Msg>> {
+    let a = known.cloned()?;
     let about = look::about_button(t!("store-installed-about")).key(format!("about:{row_key}"));
-    match known.cloned() {
-        Some(a) => about.on_press(go(move |s| s.open_detail(a.clone()))),
-        None => about.off(true),
-    }
+    Some(about.on_press(go(move |s| s.open_detail(a.clone()))))
 }
 
-fn open_button(item: &updates::Installed) -> Node<Msg> {
+fn open_button(item: &updates::Installed) -> Option<Node<Msg>> {
     let run = item.clone();
     match &item.source {
-
-        Source::Plugin { .. } => button(plugin_page::SETTINGS_ICON, plugin_page::open_settings_tip()).on_press(go(|_| plugin_page::open_settings())),
-
-        Source::Deb { launcher: None, .. } => look::open_button(t!("store-app-open-round")).off(true),
-        _ => look::open_button(t!("store-app-open-round")).on_press(go(move |_| match &run.source {
+        Source::Plugin { .. } => Some(button(plugin_page::SETTINGS_ICON, plugin_page::open_settings_tip()).on_press(go(plugin_page::open_settings))),
+        Source::Deb { launcher: None, .. } | Source::Driver(_) => None,
+        _ => Some(look::open_button(t!("store-app-open-round")).on_press(go(move |_| match &run.source {
             Source::Flatpak { .. } => open_app(&run.id),
             Source::AppImage(p) => super::image_tile::open_file(p),
             Source::Deb { launcher, .. } => {
-
                 let entry = launcher.as_ref().and_then(|at| crate::common::apps::entries().into_iter().find(|e| e.path == *at));
                 if let Some(entry) = entry {
                     crate::common::apps::launch(&entry, &[]);
                 }
             }
-            Source::Plugin { .. } => {}
-        })),
+            Source::Plugin { .. } | Source::Driver(_) => {}
+        }))),
     }
 }

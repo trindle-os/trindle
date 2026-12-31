@@ -1,5 +1,4 @@
-//! greetd IPC: length-prefixed JSON over $GREETD_SOCK. Exchanges run on a worker
-//! thread with a timeout so a stuck greetd cannot freeze the login screen.
+//! greetd IPC.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -40,7 +39,6 @@ impl Greetd {
         let waiting: Rc<RefCell<HashMap<u64, Done>>> = Rc::default();
         let w = waiting.clone();
         let back = events.post(move |(id, result): (u64, Result<Value, String>)| {
-
             let Some(done) = w.borrow_mut().remove(&id) else { return };
             match result {
                 Ok(reply) => done(Some(reply), None),
@@ -55,7 +53,6 @@ impl Greetd {
                 match job {
                     Job::Send(id, mut request) => {
                         let r = exchange(&path, &mut sock, &request);
-
                         wipe(&mut request);
                         if r.is_err() {
                             sock = None;

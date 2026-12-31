@@ -19,25 +19,17 @@ store-grid-updates-waiting =
 store-grid-home-line = Flathub پر چننے کے لیے { $apps }؛ { $more }۔
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = آپ کی ہر چیز تازہ ترین ہے
+store-grid-home-uptodate = ہر چیز تازہ ترین ہے
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }۔
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = “{ $text }” سے کوئی ایپ نہیں ملتی۔
+store-grid-none-found = “{ $text }” سے کوئی ایپ میل نہیں کھاتی
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = یہاں ابھی کوئی ایپ نہیں ہے۔
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = چھوٹا لفظ آزمائیں، یا بائیں طرف کوئی زمرہ چنیں۔
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = اوپر نام سے تلاش کریں، یا بائیں طرف کوئی اور زمرہ چنیں۔
+store-grid-none-here = فہرست میں ابھی کوئی ایپ نہیں
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = { $apps } میں سے { $shown } دکھائی جا رہی ہیں۔
+store-grid-showing = { $apps } میں سے { $shown } دکھائی جا رہی ہیں
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = { $next } مزید دکھائیں
@@ -49,19 +41,7 @@ store-wait-fetching = Flathub سے ایپس کی فہرست لائی جا رہی
 store-wait-no-reach = ایپس Flathub تک نہیں پہنچ سکیں۔
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = یہ کمپیوٹر انٹرنیٹ سے جڑا نہیں ہے۔ جڑتے ہی ایپس خود دوبارہ کوشش کرتی ہے۔
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = چننے کے لیے ایپس انٹرنیٹ کے ذریعے Flathub سے آتی ہیں۔
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } اور ایپس کی سیٹنگز، بائیں طرف، اس کے بغیر چلتی ہیں۔
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } اور ایپس کی سیٹنگز، بائیں طرف، Flathub کے بغیر چلتی ہیں۔
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } اور ایپس کی سیٹنگز، بائیں طرف، انٹرنیٹ کے بغیر چلتی ہیں۔
+store-wait-offline = انٹرنیٹ سے جڑا نہیں ہے۔ جڑتے ہی فہرست دوبارہ لائی جاتی ہے۔
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = دوبارہ کوشش کریں
@@ -74,9 +54,6 @@ store-no-browser = { $url } کھولنے کے لیے کوئی ویب براؤز�
 
 # Said in the card or under the title while the lists are being read.
 store-looking = دیکھا جا رہا ہے…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = یہ اب انسٹال شدہ میں ہے، اور حلقے میں بھی
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = ہٹا دیا گیا
@@ -106,7 +83,7 @@ store-tab-deb-files = Deb فائلیں
 store-tab-plugins = پلگ ان
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = ابھی کچھ انسٹال نہیں ہے۔ دریافت میں آپ کو آزمانے کے لیے ایپس ملیں گی۔
+store-installed-nothing = ابھی کچھ انسٹال نہیں۔ ایپس دریافت میں تلاش کریں۔
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -226,13 +203,10 @@ store-installed-other-busy = { $who } { $back }
 store-installed-add-appimage = AppImage شامل کریں
 
 # Placeholder of the typing box on the Installed page.
-store-installed-search = جو انسٹال ہے اس میں تلاش کریں
+store-installed-search = انسٹال شدہ میں تلاش کریں
 
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = AppImage شامل نہیں ہو سکی۔
-
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = جو کچھ آپ انسٹال کرتے ہیں وہ یہاں نظر آتا ہے: دریافت یا GitHub سے ایپس، AppImages، .deb فائلوں کے پروگرام، اور پلگ ان۔
 
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = “{ $find }” سے انسٹال شدہ کچھ نہیں ملتا۔
@@ -274,16 +248,16 @@ store-add-no-chooser = Trindle فائل چننے والی ونڈو نہیں کھ
 store-add-adding = شامل ہو رہی ہے…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } پہلے سے انسٹال ہے۔ آپ اسے انسٹال شدہ میں پائیں گے۔
+store-add-already = { $name } پہلے سے انسٹال ہے۔ اسے انسٹال شدہ میں دیکھیں۔
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = شامل کر دیا گیا۔ اب یہ آپ کی فہرست میں ہے۔
+store-add-in-ring = فہرست میں شامل کر دیا گیا۔
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = یہ ایسا Flatpak حوالہ نہیں جو یہ کمپیوٹر استعمال کر سکے۔
+store-add-bad-ref = یہ ایسا Flatpak حوالہ نہیں جو کمپیوٹر استعمال کر سکے۔
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } انسٹال ہو گئی۔
+store-add-installed-ref = { $name } انسٹال ہو گئی
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak اسے انسٹال نہیں کر سکا۔
@@ -293,6 +267,18 @@ store-add-ref-failed = Trindle { $name } انسٹال نہیں کر سکا۔ { $
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = بدلا جا رہا ہے…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Intel یا AMD کمپیوٹر کے لیے بنی ہے، اس کمپیوٹر کے لیے نہیں۔
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = ARM کمپیوٹر کے لیے بنی ہے، اس کمپیوٹر کے لیے نہیں۔
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = 32 بٹ کمپیوٹر کے لیے بنی ہے، اس کمپیوٹر کے لیے نہیں۔
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = کسی اور طرح کے کمپیوٹر کے لیے بنی ہے۔
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = یہ AppImage نہیں ہے۔
+store-add-link = لنکس نہیں کھولے جاتے۔ خود AppImage فائل منتخب کریں۔
+store-add-unreadable = فائل پڑھی نہیں جا سکی۔
 
 # Heading of the question when an AppImage has the name of one already there.
 # SAFETY: needs a human review before it ships
@@ -302,11 +288,10 @@ store-replace-head = { $name } پہلے سے موجود ہے
 store-replace-new = نئی والی
 
 # Small heading over the AppImage already there.
-store-replace-old = جو پہلے سے موجود ہے
+store-replace-old = موجودہ والی
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = چھوڑیں اور پرانی رکھیں
+store-replace-skip = پرانی رکھیں
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -314,7 +299,7 @@ store-replace-do = بدل دیں
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = کیا { $name } کو ہٹائیں؟
+store-flatpak-ask-head = کیا { $name } کو ان انسٹال کریں؟
 
 # Under that heading: how much saved data the app has.
 # SAFETY: needs a human review before it ships
@@ -333,15 +318,13 @@ store-flatpak-ask-undone = مٹایا ہوا ڈیٹا واپس نہیں آ سک�
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = ہٹائیں مگر ڈیٹا رکھیں
+store-flatpak-keep = ان انسٹال کریں مگر ڈیٹا رکھیں
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = ہٹائیں اور اس کا ڈیٹا مٹائیں
+store-flatpak-wipe = ڈیٹا سمیت ان انسٹال کریں
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = صرف اس کا ڈیٹا مٹائیں
+store-flatpak-data-only = صرف ڈیٹا مٹائیں
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = مٹانے کے لیے اس کا کوئی محفوظ ڈیٹا نہیں ہے۔
@@ -351,8 +334,7 @@ store-flatpak-data-only-none = مٹانے کے لیے اس کا کوئی محف�
 store-flatpak-cancel = منسوخ کریں
 
 # Said under the card or the row once only the data has been deleted.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-gone = اس کا محفوظ ڈیٹا مٹ چکا ہے۔
+store-flatpak-data-gone = محفوظ ڈیٹا مٹا دیا گیا
 
 # Words while only the data is being deleted.
 # SAFETY: needs a human review before it ships
@@ -362,32 +344,26 @@ store-flatpak-data-going = اس کا محفوظ ڈیٹا مٹایا جا رہا 
 store-job-no-reason = یہ مکمل نہیں ہوا۔ کوئی وجہ نہیں بتائی گئی۔
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = دکھائیں کہ مسئلہ کہاں ہے
+store-show-behind = مسئلہ دکھائیں
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = ایپس تلاش کریں (GitHub پر بھی تلاش کے لیے Enter دبائیں)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle انٹرنیٹ کنکشن کے بغیر GitHub پر تلاش نہیں کر سکا۔
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = AppImageHub پر ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle GitHub پر تلاش نہیں کر سکا، کیونکہ یہ کمپیوٹر انٹرنیٹ سے جڑا نہیں ہے۔
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = GitHub کی جانچ ہو رہی ہے…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = GitHub پر اور کچھ نہیں۔
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [one] { $n } پروجیکٹ میں AppImage اور Flatpak فائلیں تلاش کی جا رہی ہیں…
        *[other] { $n } پروجیکٹس میں AppImage اور Flatpak فائلیں تلاش کی جا رہی ہیں…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = GitHub پر ملنے والوں میں سے کسی کے پاس اس کمپیوٹر کے لیے AppImage یا Flatpak فائل نہیں ہے۔
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = GitHub پر ملنے والوں میں سے کسی کے پاس کمپیوٹر کے لیے AppImage یا Flatpak فائل نہیں ہے۔
 
 # Heading of the card of matches from GitHub.
 store-gh-on = GitHub پر
@@ -395,12 +371,9 @@ store-gh-on = GitHub پر
 # Heading of the card that holds the search box.
 store-gh-search-card = GitHub پر تلاش کریں
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = GitHub پر ایپس، AppImage یا Flatpak فائلوں کی صورت میں۔ انہیں کوئی نہیں جانچتا، اس لیے صرف ان لوگوں سے انسٹال کریں جن پر آپ بھروسا کرتے ہیں۔
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = جب تک یہ کمپیوٹر انٹرنیٹ سے جڑا نہیں، GitHub پر تلاش نہیں ہو سکتی۔
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = انٹرنیٹ کنکشن کے بغیر GitHub پر تلاش نہیں ہو سکتی۔
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak اور AppImage
@@ -425,12 +398,7 @@ store-gh-key = GitHub کلید
 store-gh-key-stored = GitHub کلید محفوظ ہے
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = غالباً آپ کو اس کی ضرورت نہیں۔ کلید کے بغیر GitHub اس کمپیوٹر سے ایک گھنٹے میں 60 درخواستوں کی اجازت دیتا ہے۔ کلید کے ساتھ 5,000 کی۔ کلید صرف یہ حد بڑھاتی ہے۔ یہ صرف عوامی فائلیں دیکھنے کے لیے استعمال ہوتی ہے اور کسی اور کام کے لیے نہیں۔ یہ Trindle کو آپ کے اکاؤنٹ تک کوئی راستہ نہیں دیتی، اور بناتے وقت آپ کوئی اجازت نہیں چنتے۔ یہ اس کمپیوٹر پر، آپ کی کی رنگ میں محفوظ ہوتی ہے، اور صرف GitHub کو بھیجی جاتی ہے۔
-
-# In the GitHub key's box: how to make a key.
-# SAFETY: needs a human review before it ships
-store-gh-key-how = GitHub پر کلید بنائیں، اسے کوئی بھی نام دیں اور ہر اجازت کو ویسے ہی رہنے دیں۔ Generate token دبائیں، پھر جو دکھائی دے اسے یہاں چسپاں کریں۔
+store-gh-key-words = کلید کی تقریباً یقیناً ضرورت نہیں۔ کلید کے بغیر GitHub کمپیوٹر سے ایک گھنٹے میں 60 درخواستوں کی اجازت دیتا ہے۔ کلید کے ساتھ 5,000 کی۔ کلید صرف عوامی فائلیں دیکھنے کے لیے استعمال ہوتی ہے، کسی اور کام کے لیے نہیں، اور Trindle کو GitHub اکاؤنٹ تک کوئی راستہ نہیں دیتی۔ یہ کی رنگ میں محفوظ ہوتی ہے اور صرف GitHub کو بھیجی جاتی ہے۔
 
 # Red words under the GitHub key's box when the key could not be removed.
 store-gh-key-not-removed = اسے ہٹایا نہیں گیا: { $why }
@@ -442,28 +410,22 @@ store-gh-key-not-kept = اسے محفوظ نہیں کیا گیا: { $why }
 store-gh-key-keep-empty = رکھنے کے لیے خالی چھوڑیں
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
 store-gh-key-paste = کلید چسپاں کریں
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = کلید ہٹائیں
 
 # Link in the GitHub key's box to the page where a key is made.
 store-gh-key-make = GitHub پر کلید بنائیں
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = کلید محفوظ کریں
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = اس کی نئی ترین ریلیز میں کچھ بھی اس کمپیوٹر پر انسٹال نہیں ہو سکتا۔
+store-gh-nothing-installs = اس کی نئی ترین ریلیز میں کچھ بھی کمپیوٹر پر انسٹال نہیں ہو سکتا۔
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = شامل کر دیا گیا
-
-# Line under the title of the Move your apps page.
-store-bk-line = آپ کی ایپس اور سیٹنگز، ایک فائل میں جو آپ کہیں بھی لے جا سکیں۔
 
 # Heading of the card that makes a backup.
 store-bk-card = بیک اپ
@@ -475,7 +437,7 @@ store-bk-making-tip = بیک اپ بنایا جا رہا ہے
 store-bk-make = بیک اپ بنائیں
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = اسے Folders میں دکھائیں
+store-bk-show = فولڈر کھولیں
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = ایپس
@@ -483,8 +445,8 @@ store-bk-apps = ایپس
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [one] آپ کی 1 Flatpak ایپ کی فہرست۔
-       *[other] آپ کی { $n } Flatpak ایپس کی فہرست۔
+        [one] 1 Flatpak ایپ کی فہرست۔
+       *[other] { $n } Flatpak ایپس کی فہرست۔
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -503,10 +465,10 @@ store-bk-settings = Trindle کی سیٹنگز
 store-bk-now = { $sub } ابھی { $size }۔
 
 # Name of the row that says where the backup goes.
-store-bk-where = یہ کہاں جاتا ہے
+store-bk-where = بیک اپ کا مقام
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = آپ کا ہوم فولڈر، { $name } کے نام سے
+store-bk-where-sub = ہوم فولڈر، { $name } کے نام سے
 
 # Heading of the card that puts a backup back.
 store-bk-back-card = بیک اپ بحال کریں
@@ -515,14 +477,13 @@ store-bk-back-card = بیک اپ بحال کریں
 store-bk-choose = بیک اپ فائل چنیں
 
 # Note in the card that puts a backup back.
-# SAFETY: needs a human review before it ships
-store-bk-back-note = بحال کرنے سے اس کی ایپس انسٹال ہوتی ہیں اور اس کا ڈیٹا اور سیٹنگز واپس رکھی جاتی ہیں۔ آپ کی دستاویزات اور تصویریں بیک اپ میں نہیں ہیں، اس لیے انہیں خود کاپی کریں۔
+store-bk-back-note = بحال کرنے سے ایپس انسٹال ہوتی ہیں اور ان کا ڈیٹا اور سیٹنگز واپس رکھی جاتی ہیں۔ دستاویزات اور تصویریں بیک اپ میں نہیں ہیں، اس لیے انہیں الگ سے کاپی کریں۔
 
 # Said while a backup is being made.
 store-bk-making = بیک اپ ہو رہا ہے۔ اس میں چند منٹ لگ سکتے ہیں۔
 
 # Said when a backup is made: the file and its size.
-store-bk-made = بیک اپ { $path } ({ $size }) ہے۔ اسے ساتھ لے جانے کے لیے USB اسٹک یا کلاؤڈ اسٹوریج پر کاپی کریں۔
+store-bk-made = بیک اپ { $path } ({ $size }) ہے۔ اسے کہیں اور لے جانے کے لیے USB اسٹک یا کلاؤڈ اسٹوریج پر کاپی کریں۔
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = کوئی بیک اپ نہیں چنا گیا، کیونکہ Trindle فائل چننے والی ونڈو سے جڑ نہیں سکتا۔
@@ -567,8 +528,7 @@ store-src-no-program = { $what }۔ ذریعہ شامل ہے، مگر پروگر�
 store-src-other-way = { $what }۔ دوسرے طریقے سے انسٹال۔
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = اسے اور اس کا ذریعہ ہٹائیں
+store-src-remove-both = ذریعے سمیت ہٹائیں
 
 # Link to a maker's page, naming the program.
 store-src-open = { $name } کھولیں
@@ -602,22 +562,19 @@ store-src-program = انسٹال کرنے کا پروگرام
 store-src-program-hint = اختیاری
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = یہ ذریعہ شامل کریں
+store-src-add-this = ذریعہ شامل کریں
 
 # Heading of the card that adds another source.
 store-src-another = ایک اور ذریعہ شامل کریں
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = ذریعہ پورے کمپیوٹر کے لیے اپ ڈیٹس انسٹال کر سکتا ہے، اس لیے صرف ان بنانے والوں کو شامل کریں جن پر آپ بھروسا کرتے ہیں۔ ہر ایک منتظم کا پاس ورڈ مانگتا ہے۔
+store-src-another-note = ذریعہ پورے کمپیوٹر کے لیے اپ ڈیٹس انسٹال کر سکتا ہے، اس لیے صرف قابلِ بھروسا بنانے والوں کو شامل کریں۔ ہر ایک منتظم کا پاس ورڈ مانگتا ہے۔
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = یہ ذریعہ ہٹائیں
+store-src-remove-this = ذریعہ ہٹائیں
 
 # Heading of the card of sources already on the computer.
-store-src-already = اس کمپیوٹر پر پہلے سے موجود
+store-src-already = کمپیوٹر پر پہلے سے موجود
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = دونوں پتے https:// سے شروع ہونے چاہییں
@@ -634,13 +591,10 @@ store-src-starting = شروع ہو رہا ہے
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Tailscale کا لاگ اِن صفحہ کھل رہا ہے…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = جو صفحہ کھلا ہے اس پر لاگ اِن کریں۔ آپ کے کرتے ہی Trindle خود آگے بڑھ جائے گا۔
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = جڑا ہوا
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = ایپس کا لنک خفیہ کردہ نہیں ہے۔
 
@@ -649,12 +603,10 @@ store-bk-http-line = ایپس کا لنک خفیہ کردہ نہیں ہے۔
 store-bk-http-title = خفیہ کردہ نہیں
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = یہ کنکشن خفیہ کردہ نہیں ہے۔ راستے میں کوئی بھیجا گیا ڈیٹا دیکھ سکتا ہے، اور بیک اپ کو کسی دوسرے سے بدل بھی سکتا ہے۔
+store-bk-http-card = کنکشن خفیہ کردہ نہیں ہے۔ راستے میں کوئی بھیجا گیا ڈیٹا دیکھ سکتا ہے، یا بیک اپ کو کسی دوسرے سے بدل سکتا ہے۔
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = میں سمجھتا ہوں اور یہ خطرہ قبول کرتا ہوں
+store-bk-http-tick = خطرہ قبول کریں
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -667,7 +619,8 @@ store-bk-http-cancel = منسوخ کریں
 # Under that heading when the folder of the saved data cannot be read, so its size is not known.
 store-flatpak-ask-uncounted = اس کا محفوظ ڈیٹا ناپا نہیں جا سکا۔
 
-store-hub-warning = AppImageHub صرف منصوبوں کی فہرست دیتا ہے۔ کوئی انہیں جانچتا یا اسکین نہیں کرتا، اور ان کا دستخط شدہ ہونا ضروری نہیں۔ Trindle ہر AppImage کو اپنے نجی ہوم فولڈر والے ڈبے میں چلاتا ہے۔ شروع میں وہ انٹرنیٹ اور آواز استعمال کر سکتی ہے، مگر آپ کی کوئی فائل نہیں دیکھ سکتی۔
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub صرف منصوبوں کی فہرست دیتا ہے۔ کوئی انہیں جانچتا یا اسکین نہیں کرتا، اور ان کا دستخط شدہ ہونا ضروری نہیں۔ Trindle ہر AppImage کو اپنے نجی ہوم فولڈر والے ڈبے میں چلاتا ہے۔ شروع میں وہ انٹرنیٹ، آواز اور Documents، Downloads، Pictures، Music، Videos اور Desktop فولڈرز استعمال کر سکتی ہے۔ ان میں سے ہر ایک کو اجازتیں میں بند کیا جا سکتا ہے۔
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = AppImage اپنے بارے میں جو بتاتی ہے کہ وہ کہاں سے آئی ہے، وہ صرف ایک اشارہ ہے۔ Trindle اسے جانچتا نہیں۔
@@ -676,7 +629,11 @@ store-from-hint = AppImage اپنے بارے میں جو بتاتی ہے کہ و
 store-from-github = GitHub پر: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = GitHub پر: { $repo }، { $stars } ستارے
+store-from-github-stars =
+    { $n ->
+        [one] GitHub پر: { $repo }، { $stars } ستارے
+       *[other] GitHub پر: { $repo }، { $stars } ستارے
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = GitHub پر نہیں۔ یہ { $site } سے آتی ہے
@@ -685,7 +642,7 @@ store-from-site = GitHub پر نہیں۔ یہ { $site } سے آتی ہے
 store-from-unknown = ماخذ معلوم نہیں
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = اس کی ویب سائٹ کھولیں
+store-from-site-open = ویب سائٹ کھولیں
 
 # When an app was last updated.
 store-age-updated = آخری اپ ڈیٹ: { $date }
@@ -706,16 +663,10 @@ store-age-created-unknown = بنایا گیا: معلوم نہیں
 store-age-not-known = معلوم نہیں
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = ایک شامل کرنے سے پہلے
+store-browse-about = شامل کرنے سے پہلے
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [one] AppImageHub پر { $count } AppImage درج ہے۔
-       *[other] AppImageHub پر { $count } AppImage درج ہیں۔
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = AppImageHub کی فہرست لائی جا رہی ہے…
@@ -724,38 +675,31 @@ store-browse-fetching = AppImageHub کی فہرست لائی جا رہی ہے…
 store-browse-failed = Trindle AppImageHub کی فہرست حاصل نہیں کر سکا۔
 
 # The same with no internet and no copy kept.
-store-browse-offline = جب تک یہ کمپیوٹر انٹرنیٹ سے جڑا نہ ہو، AppImageHub کی فہرست نہیں لائی جا سکتی۔
+store-browse-offline = انٹرنیٹ کنکشن کے بغیر AppImageHub کی فہرست نہیں لائی جا سکتی۔
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub میں ان میں سے کوئی نہیں ہے۔
+store-browse-none = کوئی AppImage درج نہیں
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = { $n } میں سے { $shown } دکھائی جا رہی ہیں۔
+store-browse-showing = { $n } میں سے { $shown } دکھائی جا رہی ہیں
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Trindle کی ایپس میں شامل کریں
+store-browse-add = ایپس میں شامل کریں
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = تفصیل اور فائلیں دیکھیں
-
-
+store-browse-details = تفصیل اور فائلیں
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = اپ ڈیٹس کی جانچ بند ہے
 
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = ChatGPT تب واپس آئے گا جب OpenAI اپنا ڈاؤن لوڈ دستخط کر دے گا۔
-
-
+store-chatgpt-returns = ChatGPT تب واپس آئے گا جب OpenAI اپنے ڈاؤن لوڈ پر دستخط کرے گا۔
 
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = Flathub اور AppImageHub پر چننے کے لیے { $apps }؛ { $more }۔
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = AppImageHub پر چننے کے لیے { $apps }۔
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = دونوں
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -773,13 +717,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage کی جانچ نہیں ہوتی۔ کوئی انہیں نہ دیکھتا ہے نہ اسکین کرتا ہے۔
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle ہر AppImage کو اپنے نجی ہوم فولڈر والے ڈبے میں چلاتا ہے۔ شروع میں وہ انٹرنیٹ اور آواز استعمال کر سکتی ہے، مگر آپ کی کوئی فائل نہیں دیکھ سکتی۔
+store-appimage-warn-box = Trindle ہر AppImage کو اپنے نجی ہوم فولڈر والے ڈبے میں چلاتا ہے۔ شروع میں وہ انٹرنیٹ، آواز اور Documents، Downloads، Pictures، Music، Videos اور Desktop فولڈرز استعمال کر سکتی ہے۔ ان میں سے ہر ایک کو اجازتیں میں بند کیا جا سکتا ہے۔
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = دوبارہ نہ دکھائیں
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = ٹھیک ہے
+store-appimage-warn-ok = جاری رکھیں
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = منسوخ کریں
@@ -790,11 +734,85 @@ store-cli-backed-up = بیک اپ ہو گیا ({ $size })
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = Trindle کی سیٹنگز واپس رکھ دی گئیں
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak)
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage)
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Flatpak ان انسٹال کریں
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Flatpak، اس کے ساتھ انسٹال کی گئی ہر ایپ اور ان ایپس کا ڈیٹا ہر اکاؤنٹ کے لیے مٹ جائے گا۔ کوئی چیز اسے واپس نہیں لا سکتی۔
+
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = انٹرنیٹ کنکشن نہیں ہے۔ Flatpak انٹرنیٹ سے انسٹال ہوتا ہے۔
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Flatpak ایپس کھلی ہیں۔ پہلے انہیں بند کریں۔
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = Flathub پر اور Debian میں چننے کے لیے { $apps }؛ { $more }۔
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = AppImageHub پر اور Debian میں چننے کے لیے { $apps }؛ { $more }۔
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = Flathub اور AppImageHub پر اور Debian میں چننے کے لیے { $apps }؛ { $more }۔
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = Debian میں چننے کے لیے { $apps }۔
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Debian کی ایپس کی فہرست ابھی کمپیوٹر پر نہیں ہے۔ یہ اپ ڈیٹس کی اگلی جانچ کے ساتھ آتی ہے۔
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = سب
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } نے جواب نہیں دیا
+store-source-fetching = نتائج حاصل کیے جا رہے ہیں
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = { $name } انسٹال کریں
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = { $name } ان انسٹال کریں
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = { $name } سب کے لیے ان انسٹال کریں
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = وہ ایپ Debian کی ایپس کی فہرست میں نہیں ہے۔
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Debian کی ایپس کی فہرست ابھی اس کمپیوٹر پر نہیں ہے۔ اپ ڈیٹس چیک کریں، پھر دوبارہ کوشش کریں۔
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Debian کے سرورز تک رسائی نہیں ہو سکی۔ انٹرنیٹ کنکشن چیک کریں، پھر دوبارہ کوشش کریں۔
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Debian سے { $name } ڈاؤن لوڈ نہیں ہو سکی۔ چند منٹ بعد دوبارہ کوشش کریں۔
+store-debian-large = { $name } بڑا ڈاؤن لوڈ ہے: { $size }۔ ڈاؤن لوڈ کرنے کے لیے دوبارہ انسٹال کریں۔
+
+
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = { $name } کا ڈاؤن لوڈ درمیان میں رک گیا۔ دوبارہ کوشش کریں۔
+
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = { $name } کے لیے جو فائل آئی وہ درست نہیں تھی، اس لیے کچھ انسٹال نہیں ہوا۔
+
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = ڈسک پر { $name } کے لیے کافی جگہ نہیں ہے۔ کچھ جگہ خالی کریں، پھر دوبارہ کوشش کریں۔
+store-too-many-installs = ایک وقت میں صرف { $most } فائلیں انسٹال ہونے کا انتظار کر سکتی ہیں۔

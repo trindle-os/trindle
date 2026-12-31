@@ -15,9 +15,7 @@ use crate::state::{Backend, Compose};
 mod which;
 
 const LOOK_EVERY: Duration = Duration::from_secs(2);
-
 const ASK_AGAIN: Duration = Duration::from_secs(60);
-
 const X_WAIT: Duration = Duration::from_secs(2);
 
 const PROFILES: &str = "org.freedesktop.UPower.PowerProfiles";
@@ -39,7 +37,6 @@ enum Program {
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub fn watch_game_power(&mut self) {
         if crate::session::launch().greeter {
             return;

@@ -1,4 +1,4 @@
-//! The reason a command or Flatpak gave for a failure: the last line it said, or the last message that was not progress.
+//! The reason a command or Flatpak gave for a failure.
 
 use crate::toolkit::t;
 

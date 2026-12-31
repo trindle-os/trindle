@@ -1,4 +1,4 @@
-//! Moving wallpapers: WebM files (VP8 or VP9) played by Trindle itself.
+//! Moving wallpapers.
 
 use std::ffi::OsString;
 use std::fs::File;
@@ -48,7 +48,6 @@ pub struct Clip {
     pub(super) codec: Codec,
     frames: Vec<(u64, u32)>,
     pub info: Info,
-
     #[cfg(test)]
     looks: usize,
 }
@@ -163,7 +162,6 @@ struct Track {
 struct Scan {
     scale: u64,
     tracks: Vec<Track>,
-
     video: Option<u64>,
     cluster_time: u64,
     frames: Vec<(u64, u32)>,
@@ -171,7 +169,6 @@ struct Scan {
 }
 
 impl Scan {
-
     fn element(&mut self, file: &mut Pieces, (id, data, size): (u64, u64, u64), bytes: u64) -> Option<bool> {
         let track = self.tracks.last_mut();
         match id {
@@ -202,9 +199,7 @@ impl Scan {
         }
         let (Some(want), Some((Some(number), n))) = (self.video, vint(file, data, false)) else { return Some(true) };
         let head: [u8; 3] = file.bytes(data + n, 3)?.try_into().ok()?;
-
         if number == want && head[2] & 0x06 == 0 && size > n + 3 {
-
             let len = size - n - 3;
             if len > MOST_FRAME || data.checked_add(size).is_none_or(|end| end > bytes) || self.frames.len() == MOST_FRAMES {
                 return Some(false);
@@ -243,7 +238,6 @@ impl Scan {
 }
 
 impl Clip {
-
     pub fn open(path: &Path) -> Option<Clip> {
         Clip::open_by(path, PIECE)
     }
@@ -278,7 +272,6 @@ impl Clip {
                 at = data;
                 continue;
             }
-
             let Some(size) = size else { break };
             if !scan.element(&mut file, (id, data, size), bytes)? {
                 break;
@@ -340,17 +333,18 @@ pub(super) struct Room {
 }
 
 // SAFETY: the mapping belongs to this value alone in this program and is
-
+// only reached through it, so moving it to another thread moves the only
+// way to touch it. The Wallpaper page hands a film to a thread for each
+// frame and takes it back with the frame.
 unsafe impl Send for Room {}
 
 impl Room {
-
     fn fixed(len: usize) -> Option<Room> {
         if len == 0 {
             return None;
         }
         // SAFETY: a plain call with a name that ends in a nought; it gives
-
+        // a new descriptor or -1.
         let fd = unsafe { libc::memfd_create(c"trindle-film".as_ptr(), libc::MFD_CLOEXEC | libc::MFD_ALLOW_SEALING) };
         if fd < 0 {
             return None;
@@ -359,7 +353,7 @@ impl Room {
         let fd = unsafe { OwnedFd::from_raw_fd(fd) };
         let seals = libc::F_SEAL_SHRINK | libc::F_SEAL_GROW | libc::F_SEAL_SEAL;
         // SAFETY: both act on that descriptor alone: its length is set,
-
+        // then fixed.
         let set = unsafe { libc::ftruncate(fd.as_raw_fd(), len as libc::off_t) == 0 && libc::fcntl(fd.as_raw_fd(), libc::F_ADD_SEALS, seals) == 0 };
         if !set {
             return None;
@@ -377,14 +371,14 @@ impl Room {
 
     fn mapped(fd: OwnedFd, len: usize) -> Option<Room> {
         // SAFETY: `len` bytes of a memory file at least that long, through
-
+        // a descriptor this value keeps. Unmapped once, in Drop.
         let map = unsafe { libc::mmap(std::ptr::null_mut(), len, libc::PROT_READ | libc::PROT_WRITE, libc::MAP_SHARED, fd.as_raw_fd(), 0) };
         (map != libc::MAP_FAILED).then_some(Room { fd, map: map as *mut u8, len })
     }
 
     pub(super) fn bytes_mut(&mut self) -> &mut [u8] {
         // SAFETY: `len` bytes mapped to be read and written, alive until
-
+        // Drop; `&mut self` makes this the only slice in this program.
         unsafe { std::slice::from_raw_parts_mut(self.map, self.len) }
     }
 
@@ -397,7 +391,8 @@ impl Room {
         for row in 0..h {
             let dst = &mut out[row * stride..row * stride + wide];
             // SAFETY: every row's `wide` bytes from `row * across` end at
-
+            // or before `from`, which was just held inside the mapping,
+            // and `dst` is `wide` bytes of the caller's own, apart from it.
             unsafe { std::ptr::copy_nonoverlapping(self.map.add(row * across), dst.as_mut_ptr(), wide) };
         }
         true
@@ -425,7 +420,7 @@ struct Running {
 
 impl Drop for Running {
     fn drop(&mut self) {
-
+        // bubblewrap takes the boxed program with it.
         let _ = self.child.kill();
         let _ = self.child.wait();
     }
@@ -433,7 +428,6 @@ impl Drop for Running {
 
 enum Heard {
     All,
-
     Ended,
     Late,
 }
@@ -461,7 +455,8 @@ fn hear(talk: &UnixStream, buf: &mut [u8], within: Duration) -> Heard {
 fn hand(cmd: &mut Command, talk: i32, room: i32) -> Option<[OwnedFd; 2]> {
     let high = |fd: i32| {
         // SAFETY: asks for a copy of a descriptor that is open, numbered
-
+        // ten or more and shut when another program is started; it gives
+        // the copy or -1.
         let copy = unsafe { libc::fcntl(fd, libc::F_DUPFD_CLOEXEC, 10) };
         // SAFETY: the copy just made, which nothing else owns.
         (copy >= 0).then(|| unsafe { OwnedFd::from_raw_fd(copy) })
@@ -469,7 +464,10 @@ fn hand(cmd: &mut Command, talk: i32, room: i32) -> Option<[OwnedFd; 2]> {
     let held = [high(talk)?, high(room)?];
     let moves = [(held[0].as_raw_fd(), TALK_FD), (held[1].as_raw_fd(), ROOM_FD)];
     // SAFETY: between fork and exec the hook only calls dup2, which is
-
+    // async-signal-safe, on copies numbered ten or more that stay open
+    // until the program has started, so neither is written over by the
+    // other's new number; a copy made by dup2 stays open in the program
+    // started.
     unsafe {
         cmd.pre_exec(move || {
             for (from, to) in moves {
@@ -492,7 +490,7 @@ fn started(cmd: Command, held: [OwnedFd; 2]) -> Option<Child> {
             for (mut cmd, held, back) in asked {
                 let child = cmd.spawn().ok();
                 drop(held);
-
+                // here, which leaves it to end with this program.
                 let _ = back.send(child);
             }
         };
@@ -520,21 +518,15 @@ pub(super) const NO_LIBRARY: i32 = 3;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Unstarted {
-
     NoLibrary,
-
     Other,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum How {
-
     NoBox,
-
     Ended(Option<i32>),
-
     Late,
-
     Another,
 }
 
@@ -569,17 +561,12 @@ fn no_decoder_words(why: Unstarted) -> &'static str {
 
 pub struct Player {
     clip: Clip,
-
     at: usize,
     room: Room,
     running: Option<Running>,
-
     endings: usize,
-
     over: bool,
-
     wait: Duration,
-
     #[cfg(test)]
     part: String,
     #[cfg(test)]
@@ -654,7 +641,6 @@ impl Player {
         let mut hello = [0u8; 16];
         match hear(&running.talk, &mut hello, START_WAIT) {
             Heard::All => {}
-
             Heard::Ended => {
                 let ended = ended_as(&mut running.child, ENDING_WAIT);
                 return Err((if ended == Some(NO_LIBRARY) { Unstarted::NoLibrary } else { Unstarted::Other }, How::Ended(ended)));
@@ -671,16 +657,13 @@ impl Player {
         let film = self.clip.file.try_clone().ok()?;
         #[cfg(not(test))]
         let (more, run): ([OsString; 0], [OsString; 1]) = ([], [DECODING.into()]);
-
         #[cfg(test)]
         let (more, run) = (["--setenv", tests::CHILD, self.part.as_str()].map(OsString::from),
                            ["--exact", "session::moving::tests::the_boxed_decoder", "--nocapture", "--test-threads=1"].map(OsString::from));
-
         let mut cmd = crate::common::boxed_self::boxed_self(&more, &run, ceiling(&self.clip.info), libc::RLIM_INFINITY)?;
         cmd.stdin(Stdio::from(film)).stdout(Stdio::null()).stderr(Stdio::null());
         let held = hand(&mut cmd, theirs.as_raw_fd(), self.room.fd.as_raw_fd())?;
         let child = started(cmd, held)?;
-
         drop(theirs);
         Some(Running { child, talk: mine })
     }
@@ -700,7 +683,6 @@ impl Player {
         let step = step.clamp(1, u32::MAX as usize);
         let (w, h) = (self.clip.info.width, self.clip.info.height);
         if self.running.is_none() {
-
             self.at = goes_on_from(self.at, &self.clip.info);
             if !self.start() {
                 return Err(());
@@ -766,7 +748,6 @@ pub fn first_frame(path: &Path, step: usize) -> Option<(u32, u32, Vec<u8>)> {
     let mut p = Player::open(path)?;
     let step = step.max(1);
     let (w, h) = p.frame(step).ok()??;
-
     let mut xrgb = vec![0u8; w as usize * h as usize * 4];
     if !p.room.rows(p.across(step), (w as usize, h as usize), &mut xrgb, w as usize * 4) {
         return None;

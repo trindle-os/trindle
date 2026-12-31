@@ -16,7 +16,7 @@ store-version-pre = { $main } { $kind } { $number }
 store-version-rc = релиз-кандидат
 
 # Tip of the round button on an app's tile while it is being removed.
-store-list-removing = Удаляется { $name }
+store-list-removing = Деинсталлируется { $name }
 
 # Tip of the round button on an app's tile while it is being installed.
 store-list-installing = Устанавливается { $name }
@@ -37,10 +37,10 @@ store-tab-count = { $name } { $n }
 store-tabs-show = Показать
 
 # Credit under a package's page for the list its site was checked against.
-store-origin-credit = Проверено по списку Threat Intelligence от HaGeZi
+store-origin-credit = Проверено по списку Threat Intelligence от HaGeZi.
 
 # Where a download came from: the site and the page that led to it.
-store-origin-both = Вы скачали это с сайта { $site }, перейдя со страницы { $referrer }.
+store-origin-both = Скачано с сайта { $site } по ссылке со страницы { $referrer }.
 
 # Where a download came from: the site.
 store-origin-site = Загружено с сайта { $site }.
@@ -49,13 +49,13 @@ store-origin-site = Загружено с сайта { $site }.
 store-origin-referrer = Ссылка со страницы { $referrer }.
 
 # Said when nothing tells where a download came from.
-store-origin-unknown = Trindle не может определить, откуда это взято.
+store-origin-unknown = Trindle не может определить, откуда взята загрузка.
 
 # Warning when the site is on the list; the first part says where the download came from.
-store-origin-listed = { $from } Сайт { $name } есть в списке Threat Intelligence от HaGeZi, куда входят сайты с вредоносными загрузками и мошенничеством. Устанавливайте это, только если уверены в источнике.
+store-origin-listed = { $from } Сайт { $name } есть в списке Threat Intelligence от HaGeZi, куда входят сайты с вредоносными загрузками и мошенничеством. Устанавливайте, только убедившись в источнике.
 
 # Said when the site is not on the list; the first part says where the download came from.
-store-origin-clear = { $from } Сайта нет в списке Threat Intelligence от HaGeZi. Список неполный, поэтому это не доказывает безопасность.
+store-origin-clear = { $from } Сайта нет в списке Threat Intelligence от HaGeZi. Список неполный, поэтому это не доказывает безопасность загрузки.
 
 # Said when the list could not be fetched; the first part says where the download came from.
 store-origin-not-checked = { $from } Trindle не смог проверить сайт, потому что не смог получить список Threat Intelligence от HaGeZi.

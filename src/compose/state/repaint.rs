@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What each frame tells the programs: timers, frame callbacks, feedback and which screen a window counts as on.
 
 use super::{Compose, Backend, DndIcon};
 
@@ -41,6 +42,8 @@ pub fn prefers_next_output(current_area: usize, next_area: usize, current_refres
     next_refresh > current_refresh
 }
 
+const WINDOW_SCANOUT_ADVICE: bool = false;
+
 pub fn steady_primary_scanout_output_compare<'a>(
     current_output: &'a Output,
     current_state: &RenderElementState,
@@ -56,9 +59,20 @@ pub fn steady_primary_scanout_output_compare<'a>(
 }
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn refresh_screens(&mut self) {
+        self.start_pointer();
+        self.tell_main_screen();
         crate::protocols::screens::refresh(self);
+        self.fit_windows_to_room();
+    }
+
+    fn start_pointer(&mut self) {
+        if self.pointer_started {
+            return;
+        }
+        let Some(screen) = self.main_output().and_then(|o| self.space.output_geometry(&o)) else { return };
+        self.pointer_started = true;
+        self.pointer.set_location(screen.loc.to_f64() + screen.size.to_f64().downscale(2.0).to_point());
     }
 
     pub fn pre_repaint(&mut self, output: &Output, frame_target: impl Into<Time<Monotonic>>) {
@@ -73,7 +87,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         for layer_surface in map.layers() {
             layer_surface.with_surfaces(|surface, states| signal_commit_timer(surface, states, frame_target, &mut clients));
         }
-
         std::mem::drop(map);
 
         if let CursorImageStatus::Surface(ref surface) = self.cursor_status {
@@ -139,13 +152,9 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             if self.space.outputs_for_element(window).contains(output) {
                 window.send_frame(output, time, THROTTLE, surface_primary_scanout_output);
                 if let Some(dmabuf_feedback) = dmabuf_feedback {
+                    let scanout = if WINDOW_SCANOUT_ADVICE { &dmabuf_feedback.scanout_feedback } else { &dmabuf_feedback.render_feedback };
                     window.send_dmabuf_feedback(output, surface_primary_scanout_output, |surface, _| {
-                        select_dmabuf_feedback(
-                            surface,
-                            render_element_states,
-                            &dmabuf_feedback.render_feedback,
-                            &dmabuf_feedback.scanout_feedback,
-                        )
+                        select_dmabuf_feedback(surface, render_element_states, &dmabuf_feedback.render_feedback, scanout)
                     });
                 }
             }
@@ -173,7 +182,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                 });
             }
         }
-
         std::mem::drop(map);
     }
 }
@@ -183,7 +191,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 struct Waiting(HashMap<ClientId, Client>);
 
 impl Waiting {
-
     fn add_owner(&mut self, surface: &WlSurface) {
         if let Some(client) = surface.client() {
             self.0.insert(client.id(), client);
@@ -360,6 +367,30 @@ mod steady_screen_tests {
     use super::prefers_next_output;
 
     #[test]
+    fn a_window_with_a_sliver_on_a_second_screen_never_leaves_its_own_whatever_order_the_frames_come_in() {
+        use smithay::backend::renderer::element::{Id, PrimaryScanoutOutput, RenderElementPresentationState, RenderElementState, RenderElementStates};
+        use smithay::output::{Mode, Output, PhysicalProperties, Subpixel};
+        let screen = |name: &str, refresh: i32| {
+            let o = Output::new(name.into(), PhysicalProperties { size: (0, 0).into(), subpixel: Subpixel::Unknown, make: String::new(), model: String::new() });
+            o.change_current_state(Some(Mode { size: (1920, 1080).into(), refresh }), None, None, None);
+            o
+        };
+        let (own, beside) = (screen("eDP-1", 59_999), screen("DP-2", 60_000));
+        let id = Id::new();
+        let shown = |area: usize| {
+            let mut states = RenderElementStates::default();
+            states.states.insert(id.clone(), RenderElementState { visible_area: area, presentation_state: RenderElementPresentationState::Rendering { reason: None } });
+            states
+        };
+        let mut kept = PrimaryScanoutOutput::default();
+        for own_frame in [true, false, false, true, false, false, false, true, true, false] {
+            let (output, states) = if own_frame { (&own, shown(1000)) } else { (&beside, shown(100)) };
+            let now = kept.update_from_render_element_states(id.clone(), output, &states, super::steady_primary_scanout_output_compare);
+            assert_eq!(now.as_ref(), Some(&own), "the window was moved to the screen that shows a sliver of it");
+        }
+    }
+
+    #[test]
     fn a_window_on_two_screens_settles_on_one_whatever_the_areas_and_refresh_rates() {
         for (a_area, a_hz, b_area, b_hz) in [
             (3000, 59_999, 1000, 60_000), (1000, 59_999, 3000, 60_000), (2000, 60_000, 1000, 144_000),
@@ -385,5 +416,16 @@ mod steady_screen_tests {
         assert!(!prefers_next_output(300, 100, 30_000, 144_000));
         assert!(prefers_next_output(100, 100, 60_000, 144_000));
         assert!(!prefers_next_output(100, 100, 144_000, 60_000));
+    }
+}
+
+#[cfg(test)]
+mod advice_tests {
+    #[test]
+    fn windows_are_never_told_to_change_buffers_for_full_screen() {
+        let code = include_str!("repaint.rs");
+        let windows = &code[code.find("fn windows_shown").unwrap()..code.find("fn panels_shown").unwrap()];
+        assert!(!windows.contains("&dmabuf_feedback.scanout_feedback,\n"), "the scanout advice goes only through the switch");
+        assert!(code.contains("const WINDOW_SCANOUT_ADVICE: bool = false;"));
     }
 }

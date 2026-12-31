@@ -1,13 +1,13 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
-# Said wherever the page offers a file from GitHub to install.
-store-gh-unchecked = Tệp này đã được tải về an toàn, nhưng chưa ai kiểm tra, vì tác giả không công bố chữ ký.
+# Over the projects GitHub found, while there are any: what is checked of a download and what is not.
+store-gh-unchecked = Không ai xem xét các dự án này. Mỗi tệp tải về được so với mã kiểm tra của GitHub nếu có; chữ ký không được kiểm tra.
 
 # What a project with nothing to install here is told as.
-store-gh-no-files = Các bản phát hành của dự án này không có tệp AppImage hay Flatpak cho máy này.
+store-gh-no-files = Các bản phát hành của dự án không có tệp AppImage, Flatpak hay .deb cho máy tính.
 
 # What a project that has never made a release is told as.
-store-gh-no-releases = GitHub không có bản phát hành nào cho dự án này.
+store-gh-no-releases = GitHub không có bản phát hành nào cho dự án.
 
 # In the GitHub key's box: the keyring is being asked.
 store-gh-keyis-looking = Đang tìm khóa trong chùm khóa
@@ -19,17 +19,16 @@ store-gh-keyis-stored = Đã lưu một khóa
 store-gh-keyis-none = Chưa lưu khóa nào
 
 # In the GitHub key's box: there is no keyring.
-store-gh-keyis-nokeyring = Máy này không có chùm khóa nên không thể lưu khóa
+store-gh-keyis-nokeyring = Không có chùm khóa, nên không thể lưu khóa
 
 # Red words: the key is still in a plain file; why it was not moved follows.
-store-gh-keyis-plain = Khóa GitHub của bạn vẫn nằm trong một tệp thường cũ trên máy này, mà Trindle không còn đọc nữa. { $why }
+store-gh-keyis-plain = Khóa GitHub vẫn nằm trong một tệp thường cũ, mà Trindle không còn đọc nữa. { $why }
 
 # Red words: the keyring could not say; why is given first.
 store-gh-keyis-hidden = { $why } Vì vậy Trindle dùng GitHub mà không có khóa, dù đã lưu khóa.
 
 # Red words: a stored key has a space or line break in it.
-# SAFETY: needs a human review before it ships
-store-gh-keyis-unsendable = Trindle không gửi được khóa GitHub đã lưu của bạn, vì bên trong có dấu cách hoặc ngắt dòng. Vì vậy Trindle dùng GitHub mà không có khóa. Hãy xóa khóa rồi dán lại.
+store-gh-keyis-unsendable = Trindle không gửi được khóa GitHub đã lưu vì bên trong có dấu cách hoặc ngắt dòng, nên GitHub được dùng mà không có khóa. Xóa khóa rồi dán lại.
 
 # Reason the plain file holding the key could not be removed.
 store-gh-keyis-file-stays = Không xóa được tệp đó.
@@ -38,7 +37,7 @@ store-gh-keyis-file-stays = Không xóa được tệp đó.
 store-gh-keyis-not-taken = Chùm khóa không lưu khóa, nên Trindle dùng GitHub mà không có khóa.
 
 # Red words when a pasted key has a space or line break in it.
-store-gh-key-spaces = Khóa chỉ gồm một dòng và không có dấu cách. Khóa này có ngắt dòng hoặc dấu cách bên trong. Hãy chỉ dán riêng khóa.
+store-gh-key-spaces = Khóa chỉ gồm một dòng, không có dấu cách. Khóa đã dán có ngắt dòng hoặc dấu cách. Chỉ dán riêng khóa.
 
 # GitHub's limit was reached: which limit, when it answers again.
 store-gh-limit = GitHub tạm ngừng trả lời, vì { $which }. { $when }
@@ -52,7 +51,6 @@ store-gh-wait-later = Hãy thử lại sau.
 # Part of the limit words: how long until GitHub answers again.
 store-gh-wait-minutes =
     { $n ->
-        [1] GitHub sẽ trả lời lại sau khoảng một phút.
        *[other] GitHub sẽ trả lời lại sau khoảng { $n } phút.
     }
 
@@ -63,26 +61,25 @@ store-gh-limit-search-key = nó chỉ cho phép 30 lượt tìm mỗi phút
 store-gh-limit-search = nó chỉ cho phép 10 lượt tìm mỗi phút
 
 # Part of the limit words: the limit of questions with a key.
-store-gh-limit-key = bạn đã dùng hết 5.000 yêu cầu mỗi giờ mà khóa của bạn cho phép
+store-gh-limit-key = đã dùng hết 5.000 yêu cầu mỗi giờ mà khóa cho phép
 
 # Part of the limit words: the limit of questions without a key.
 store-gh-limit-plain = nó chỉ cho phép 60 yêu cầu mỗi giờ từ một địa chỉ khi không có khóa
 
 # Part of the limit words: how the key raises the limit.
-store-gh-limit-key-hint = Khóa GitHub nâng mức đó lên 5.000. Nhấn nút chìa khóa ở góc trên bên phải của Tìm trên GitHub.
+store-gh-limit-key-hint = Khoá GitHub nâng mức đó lên 5.000. Bấm nút chìa khoá ở góc trên bên phải của Tìm trên GitHub.
 
 # Red words when GitHub does not accept the key.
-# SAFETY: needs a human review before it ships
-store-gh-key-refused = GitHub không chấp nhận khóa. Hãy tạo khóa mới, hoặc xóa khóa này, bằng nút chìa khóa ở góc trên bên phải của Tìm trên GitHub.
+store-gh-key-refused = GitHub không nhận khoá. Tạo khoá mới, hoặc gỡ khoá cũ, bằng nút chìa khoá ở góc trên bên phải của Tìm trên GitHub.
 
 # Red words when GitHub answered with a code and no words.
 store-gh-answered = GitHub trả về { $code }.
 
 # Red words when GitHub refused a question without saying why.
-store-gh-refused-plain = GitHub đã chặn việc này, dù bạn chưa chạm giới hạn của nó.
+store-gh-refused-plain = GitHub đã chặn yêu cầu, dù chưa chạm giới hạn.
 
 # Red words when GitHub refused a question; its reason is given.
-store-gh-refused = GitHub đã chặn việc này: { $why }.
+store-gh-refused = GitHub đã chặn yêu cầu: { $why }.
 
 # Red words: projects found could not be looked at.
 store-gh-unread =
@@ -101,7 +98,7 @@ store-gh-unread-why = { $which }: { $why }.
 store-gh-unreached = Không kết nối được với GitHub.
 
 # Red words over what a search found when only half of it was answered; why GitHub did not answer follows.
-store-gh-half = Trindle chỉ tìm các dự án có AppImage, vì GitHub không trả lời lượt tìm Flatpak. { $why }
+store-gh-half = Các dự án nhắc đến AppImage chưa được tìm, vì GitHub không trả lời. { $why }
 
 # Word on a GitHub file's dial while it downloads.
 store-gh-step-downloading = Đang tải
@@ -111,6 +108,10 @@ store-gh-step-installing = Đang cài
 
 # Red words when a download did not finish; what curl said follows.
 store-gh-download-failed = Việc tải chưa hoàn tất. { $why }
+# Red words when a download does not match the SHA-256 GitHub gives for it: it is removed, not installed.
+store-gh-sum-wrong = Tệp tải về không khớp với mã kiểm tra của GitHub, nên không được cài.
+# Reason a GitHub download did not start: its address does not begin with https.
+store-gh-not-https = Địa chỉ không bắt đầu bằng https.
 
 # The size of a download that is under a megabyte.
 store-size-under = dưới 1 MB

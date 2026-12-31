@@ -1,4 +1,4 @@
-//! The helper's steps for the whole computer: language, name, update checks, the charge limit and the radios.
+//! The helper's steps for the whole computer.
 
 use super::{Outcome, and_undone, at, gone, kept, replace, run};
 use crate::toolkit::t;
@@ -70,7 +70,6 @@ pub(super) fn hostname(args: &[String]) -> Outcome {
     if !valid_hostname(&name) {
         return Err(t!("admin-hostname-invalid").into());
     }
-
     let hosts = &at("/etc/hosts");
     let was_there = hosts.exists();
     let text = kept(hosts)?;
@@ -86,7 +85,6 @@ pub(super) fn hostname(args: &[String]) -> Outcome {
     if !found {
         lines.insert(1.min(lines.len()), format!("127.0.1.1\t{name}"));
     }
-
     replace(hosts, (lines.join("\n") + "\n").as_bytes(), 0o644)?;
     run(&["hostnamectl", "set-hostname", &name], None).map_err(|e| {
         let back = if was_there { replace(hosts, text.as_bytes(), 0o644) } else { gone(hosts) };
@@ -112,6 +110,15 @@ pub(super) fn security_updates(args: &[String]) -> Outcome {
     }
 }
 
+pub(super) fn auto_update(args: &[String]) -> Outcome {
+    use crate::common::auto_update::{APT_OFF, APT_OFF_TEXT};
+    match args {
+        [w] if w == "off" => replace(&at(APT_OFF), APT_OFF_TEXT.as_bytes(), 0o644),
+        [w] if w == "on" => gone(&at(APT_OFF)),
+        _ => Err("usage: trindle-admin auto-update on|off".into()),
+    }
+}
+
 pub(super) fn charge_limit(args: &[String]) -> Outcome {
     use crate::common::charge;
     let on = match args {
@@ -133,7 +140,6 @@ fn charge_limit_with(on: bool, apply: &dyn Fn(bool) -> Outcome) -> Outcome {
     } else {
         gone(&at(charge::STATE))
             .map_err(|e| t!("admin-charge-limit-returns", why = e))?;
-
         // charging to full at a start, which is what was asked.
         let _ = run(&["systemctl", "disable", charge::SERVICE], None);
         Ok(())
@@ -146,14 +152,12 @@ pub(super) fn radio_unblock(args: &[String]) -> Outcome {
         [w] => Radio::from_word(w),
         _ => None,
     }.ok_or("usage: trindle-admin radio-unblock wifi|bluetooth")?;
-
     rfkill::unblock(radio).map_err(|why| radio_refusal(radio, why))
 }
 
-fn radio_refusal(radio: crate::common::rfkill::Radio, why: crate::common::rfkill::Refused) -> String {
+pub(super) fn radio_refusal(radio: crate::common::rfkill::Radio, why: crate::common::rfkill::Refused) -> String {
     use crate::common::rfkill::{refused_words, Refused};
     match why {
-
         Refused::NotAllowed => refused_words(radio),
         Refused::Other(said) => t!("admin-radio-refused", words = refused_words(radio), said = said),
     }
@@ -184,7 +188,7 @@ mod tests {
     fn a_charge_limit_that_cannot_be_kept_for_the_next_start_is_not_called_on() {
         let s = StandIn::failing("charge-on", "systemctl enable", "Failed to enable unit.");
         let said = super::charge_limit_with(true, &|_| Ok(())).unwrap_err();
-        assert!(said.starts_with("The charging limit is on for now, but it will be lost when the computer is switched off"), "{said}");
+        assert!(said.starts_with("The charging limit is on for now, but it is lost when the computer is switched off"), "{said}");
         assert!(said.ends_with("Failed to enable unit."), "{said}");
         drop(s);
         let s = StandIn::all_well("charge-on");
@@ -198,8 +202,7 @@ mod tests {
         let s = StandIn::all_well("charge-off");
         s.stuck(charge::STATE);
         let said = super::charge_limit_with(false, &|_| Ok(())).unwrap_err();
-        assert!(said.starts_with("Charging to full is on for now, but the limit will come back the next time the computer starts"), "{said}");
-
+        assert!(said.starts_with("Charging to full is on for now, but the limit applies again the next time the computer starts"), "{said}");
         assert_eq!(super::charge_limit_with(false, &|_| Err("no".into())), Err("no".into()));
     }
 
@@ -212,7 +215,6 @@ mod tests {
         assert!(said.starts_with("Nothing was changed, because Trindle couldn't read") && said.contains("isn't text"), "{said}");
         assert_eq!(std::fs::read(s.path("/etc/hosts")).unwrap(), was);
         assert!(s.ran().is_empty(), "the name was changed though its list could not be");
-
         s.write("/etc/hosts", b"127.0.0.1\tlocalhost\n127.0.1.1\told\n10.0.0.9\tprinter\n");
         assert!(super::hostname(&["newname".to_string()]).is_ok());
         assert_eq!(std::fs::read_to_string(s.path("/etc/hosts")).unwrap(), "127.0.0.1\tlocalhost\n127.0.1.1\tnewname\n10.0.0.9\tprinter\n");
@@ -221,7 +223,6 @@ mod tests {
     #[test]
     fn a_name_and_its_line_in_the_list_of_hosts_change_together_or_not_at_all() {
         const WAS: &str = "127.0.0.1\tlocalhost\n127.0.1.1\told\n";
-
         let s = StandIn::all_well("hosts-stuck");
         s.write("/etc/hosts", WAS.as_bytes());
         s.stuck("/etc/hosts.trindle-new");
@@ -229,13 +230,11 @@ mod tests {
         assert!(s.ran().is_empty(), "the name was changed though its line could not be: {:?}", s.ran());
         assert_eq!(std::fs::read_to_string(s.path("/etc/hosts")).unwrap(), WAS);
         drop(s);
-
         let s = StandIn::failing("hosts-back", "hostnamectl", "Could not set the name.");
         s.write("/etc/hosts", WAS.as_bytes());
         assert_eq!(super::hostname(&["newname".to_string()]), Err("Could not set the name.".to_string()));
         assert_eq!(std::fs::read_to_string(s.path("/etc/hosts")).unwrap(), WAS);
         drop(s);
-
         let s = StandIn::failing("hosts-none", "hostnamectl", "Could not set the name.");
         std::fs::create_dir_all(s.path("/etc")).unwrap();
         assert!(super::hostname(&["newname".to_string()]).is_err());

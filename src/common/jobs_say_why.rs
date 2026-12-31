@@ -1,8 +1,4 @@
-//! A control the program will refuse while a job runs is greyed out and
-//! says why, through the toolkit's one call (`Node::off_because`, with
-//! `ui::wait_while` for the words), so a page never looks frozen. This
-//! holds, by reading the source of Apps, Settings, Folders and Drives, that
-//! no `.off(` is given a job's name without it, but for the lines listed.
+//! A control the program will refuse while a job runs is greyed out and says why, through the toolkit's one call (`Node::off_because`, with `ui::wait_while` for the words), so a page never looks frozen.
 
 use super::save_is_a_word::all_lines;
 
@@ -96,7 +92,6 @@ fn the_rule_tells_a_plain_off_from_one_that_says_why() {
     assert!(!plain_off("    button(a, b).on_press(c).off_because(wait_while(self.busy))"));
     assert!(!plain_off("    button(a, b).off(true)"));
     assert!(plain_off("    .off(r.busy || r.done)"));
-
     assert_eq!(plain_offs(&["    button(a, b)", "        .on_press(c)", "        .off(", "            self.busy", "        ),"]).len(), 1);
     assert_eq!(plain_offs(&["    button(a, b)", "        .off(self.busy)", "        .on_press(c),"]).len(), 1);
     assert!(plain_offs(&["    button(a, b)", "        .off(", "            self.busy,", "        )", "        .off_because(ui::wait_while(self.busy)),"]).is_empty());

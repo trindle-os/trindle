@@ -6,8 +6,6 @@
 
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = スクリーンショット
-# Note on the overlay before any part is chosen.
-screenshot-drag = 残したい部分をドラッグしてください
 # Name of the round button that keeps the whole screen.
 screenshot-whole = 画面全体
 # Name of the round button that closes the overlay or a pinned picture.
@@ -77,7 +75,7 @@ screenshot-not-saved = スクリーンショットを保存できませんでし
 # Title of the notice that says the screenshot could not be copied.
 screenshot-not-copied = スクリーンショットをコピーできませんでした
 # Words of that notice.
-screenshot-clipboard-refused = Trindle はコピーできませんでした。
+screenshot-clipboard-refused = Trindle はスクリーンショットをコピーできませんでした。
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = スクリーンショットを撮れませんでした。
 # Words of the notice that the screenshot could not be saved: no bus to ask on.
@@ -85,7 +83,7 @@ screenshot-no-bus = Trindle は保存先を尋ねられません。
 # Words of the notice that the screenshot could not be saved: the file chooser could not be asked.
 screenshot-no-chooser = ファイル選択を開けませんでした。
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = 空いている名前がありません
+screenshot-no-free-name = 空いているファイル名が見つかりませんでした。
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
 
@@ -94,28 +92,26 @@ screenshot-write-failed = { $path }: { $why }
 # Name of the eye dropper's window, and its title.
 screenshot-eye-title = スポイト
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = スポイトを押してから、画面のどこかをクリックすると、ポインターの下の色を取り込みます。Escape を押すと中止します。取り込んだ色はすぐに16進コードでコピーされ、下のリストに新しい順に追加されるので、後でもう一度コピーできます。
+screenshot-eye-help = スポイトを押してから画面をクリックすると、ポインターの下の色を取り込みます。Escape を押すと中止します。色はそれぞれ16進コードでコピーされ、下のリストに新しい順に追加されます。
 # Name of the i button beside the title.
 screenshot-eye-about = スポイトについて
 # Name of the main button that takes a colour.
 screenshot-eye-take = 色を選ぶ
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = 画面から色を選んでください。
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-       *[other] { $n } 色を選びました。最新は { $newest } です。
+       *[other] { $n } 色を選択、最新は { $newest }
     }
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = まだ色を選んでいません。
+screenshot-eye-latest-empty = まだ色を選んでいません
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = 最新の色
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = リストを消す
+screenshot-eye-clear = すべて外す
 # Head of the card with the list of colours taken.
-screenshot-eye-list = 選んだ色
+screenshot-eye-list = 色
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = まだ色を選んでいません。
+screenshot-eye-list-empty = まだ色を選んでいません
 # Name of the round button that takes a colour out of the list.
 screenshot-eye-remove = 外す
 # What the saved list of colours is called when it is found damaged and set aside.
@@ -134,7 +130,7 @@ screenshot-pick-screens = 画面
 # Heading over the windows that can be shared.
 screenshot-pick-windows = ウィンドウ
 # Shown when there is nothing to share.
-screenshot-pick-nothing = 共有できるものがありません。
+screenshot-pick-nothing = 共有できるものはありません
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = デスクトップ全体
 # Words under that choice.
@@ -144,7 +140,7 @@ screenshot-pick-size = { $width } × { $height }
 # What the screen reader says for a choice that is picked.
 screenshot-pick-chosen = { $name }、選択済み
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = 共有しない
+screenshot-pick-refuse = 許可しない
 # Name of the main button that shares what is picked.
 screenshot-pick-share = 共有
 
@@ -163,11 +159,11 @@ screenshot-portal-save = 保存
 # Name of the box where a name is typed.
 screenshot-portal-name = 名前
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = プログラムがあなたの情報を求めています
+screenshot-account-asks-unknown = プログラムがアカウント情報を求めています
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } があなたの情報を求めています
+screenshot-account-asks = { $who } がアカウント情報を求めています
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = あなたの画像
+screenshot-account-picture = アカウントの画像
 # Words under the person's name.
 screenshot-account-signed-in = { $id } でログイン中
 # Name of the search box in the window that asks which app should open a file.
@@ -175,7 +171,7 @@ screenshot-apps-search = アプリを探す
 # Shown when no app can open the file.
 screenshot-apps-none = 開けるアプリがありません
 # Name of the switch that remembers the choice.
-screenshot-apps-always = この種類のファイルには常にこのアプリを使う
+screenshot-apps-always = 同じ種類のファイルに常に使う
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } を開くアプリ
 # Title of that window when the file's name is not known.
@@ -195,11 +191,11 @@ screenshot-files-folder = フォルダを選ぶ
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = プログラム
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = これをアプリに追加しますか?
+screenshot-launcher-ask = アプリを追加しますか?
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } がこれをアプリに追加しようとしています
+screenshot-launcher-asks = { $who } がアプリを追加しようとしています
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = そのアイコン
+screenshot-launcher-icon = アプリのアイコン
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = { $target } を開きます
 # Title of the window that asks to add an app.
@@ -207,7 +203,7 @@ screenshot-launcher-title = アプリを追加
 # Name of the main button that adds the app.
 screenshot-launcher-add = 追加
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = この画像を壁紙にしますか?
+screenshot-wallpaper-ask = 壁紙に設定しますか?
 # Heading when a program offers a wallpaper.
 screenshot-wallpaper-asks = { $who } が壁紙を設定しようとしています
 # Name the screen reader gives to the picture offered.
@@ -222,7 +218,7 @@ screenshot-print-no-printer = プリンターが設定されていません。�
 # Red line under the printer box when the printing system does not answer.
 screenshot-print-not-answering = 印刷が応答していません。
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = このコンピューターには印刷がインストールされていません。
+screenshot-print-not-installed = コンピューターに印刷機能がインストールされていません。
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } は一時停止中です。
 # Label and name of the box where the printer is chosen.
@@ -266,7 +262,7 @@ screenshot-chooser-cut = 切り取り
 screenshot-chooser-paste = 貼り付け
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = 新しいフォルダ
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 screenshot-chooser-trash = ごみ箱に移動
 # Line in the menu on a file or folder: delete it for good, after asking.
 screenshot-chooser-delete = 完全に削除
@@ -310,7 +306,7 @@ screenshot-chooser-replace-ask = { $name } はすでにあります。置き換�
 # Words under the box when a key is pressed on Recent, which is not a folder.
 screenshot-chooser-recent-not-folder = 「最近」はフォルダではありません。先にフォルダを開いてください。
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = 何も選ばれていません。
+screenshot-chooser-nothing-picked = 何も選ばれていません
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } はすでにあります。
 # Name of the round button that hides the hidden files.
@@ -338,13 +334,13 @@ screenshot-chooser-rest-folders = すでにあるすべてのフォルダに同�
 # Words in the question when files are being pasted.
 screenshot-chooser-rest-files = すでにあるすべてのファイルに同じ操作をします。
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = 残りにも同じ操作をする
+screenshot-chooser-same = 残りにも適用
 # Words under the box after Cut.
 screenshot-chooser-was-cut = 移動の準備ができました: { $what }
 # Words under the box after Copy.
 screenshot-chooser-was-copied = コピーの準備ができました: { $what }
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = 切り取りもコピーもされていません。
+screenshot-chooser-nothing-cut = 切り取りもコピーもされていません
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle はまだ貼り付け中です。
 # Red line after some items could not be moved.
@@ -357,7 +353,7 @@ screenshot-chooser-not-copied =
     { $n ->
        *[other] Trindle は { $n } 件の項目をコピーできませんでした: { $names }。
     }
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
        *[other] Trindle は { $n } 件の項目をごみ箱に移せませんでした: { $names }。
@@ -383,11 +379,11 @@ screenshot-mail-too-big = ファイルが大きすぎて添付できません。
 # Why: a file could not be read as a plain file.
 screenshot-mail-bad-file = ファイルを添付できませんでした。
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = アドレスが正しくありません。
+screenshot-mail-bad-address = メールアドレスの書き方が正しくありません。
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = 件名が正しくありません。
+screenshot-mail-bad-subject = 件名が長すぎるか、通常と異なる文字が含まれています。
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = 本文が正しくありません。
+screenshot-mail-bad-words = 本文が長すぎるか、通常と異なる文字が含まれています。
 # Why: no private place to keep the files.
 screenshot-mail-no-place = ファイルを安全に保管できませんでした。
 # Why: the mail program did not start.

@@ -27,6 +27,13 @@ settings-window-in-folders-name = Folders 自体の設定
 # Words the Settings search matches the Folders settings row by, in lower case, separated by spaces.
 settings-window-in-folders-keywords =
     folders files file manager start pane home recent drives usb stick sd card plugged in open eject list endings extensions names tick boxes checkboxes picking selecting rows compact normal roomy フォルダー ファイル ファイルマネージャー ホーム 最近 ドライブ メモリー カード 取り出す 拡張子 名前 チェックボックス 選択 行 コンパクト
+
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub アプリ ソフトウェア ソース インストール 削除 スイッチ オン オフ steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = 一致するページがありません。もっと短い言葉を試すか、ヘルプを見てください。
 

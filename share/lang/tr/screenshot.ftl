@@ -4,9 +4,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = Ekran görüntüsü
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = Saklanacak bölümün üzerinden sürükleyin
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = Tüm ekran
 
@@ -111,7 +108,7 @@ screenshot-not-saved = Ekran görüntüsü kaydedilmedi
 screenshot-not-copied = Ekran görüntüsü kopyalanmadı
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle bunu kopyalayamadı.
+screenshot-clipboard-refused = Trindle ekran görüntüsünü kopyalayamadı.
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = Ekran görüntüsü alınamadı.
@@ -123,7 +120,7 @@ screenshot-no-bus = Trindle nereye kaydedileceğini soramıyor.
 screenshot-no-chooser = Dosya seçici açılamadı.
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = Boş ad yok
+screenshot-no-free-name = Boş bir dosya adı bulunamadı.
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -132,7 +129,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = Renk seçici
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = Renk seçiciye basın, sonra imlecin altındaki rengi almak için ekranda herhangi bir yere tıklayın. Vazgeçmek için Esc tuşuna basın. Her renk hemen onaltılık kod olarak kopyalanır ve aşağıdaki listeye, en yenisi başta olacak şekilde eklenir; böylece sonra yeniden kopyalayabilirsiniz.
+screenshot-eye-help = Renk seçiciye basın, sonra işaretçinin altındaki rengi almak için ekrana tıklayın. Vazgeçmek için Escape'e basın. Her renk onaltılık kod olarak kopyalanır ve aşağıdaki listeye en yenisi başta olacak şekilde eklenir.
 
 # Name of the i button beside the title.
 screenshot-eye-about = Renk seçici hakkında
@@ -140,31 +137,27 @@ screenshot-eye-about = Renk seçici hakkında
 # Name of the main button that takes a colour.
 screenshot-eye-take = Renk seç
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = Ekrandan bir renk seçin.
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] Bir renk seçildi: { $newest }.
-       *[other] { $n } renk seçildi. En yenisi { $newest }.
+        [one] Bir renk seçildi: { $newest }
+       *[other] { $n } renk seçildi, en yenisi { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = Henüz renk seçilmedi.
+screenshot-eye-latest-empty = Henüz renk seçilmedi
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = Son renk
 
 # Name of the round button that clears the list of colours.
-# SAFETY: needs a human review before it ships
-screenshot-eye-clear = Listeyi temizle
+screenshot-eye-clear = Tümünü kaldır
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = Renkleriniz
+screenshot-eye-list = Renkler
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = Henüz renk seçilmedi.
+screenshot-eye-list-empty = Henüz renk seçilmedi
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -174,14 +167,13 @@ screenshot-eye-remove = Kaldır
 screenshot-eye-damaged = Renk seçici renkleri
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = Ekranınız { $app } ile paylaşılsın mı?
+screenshot-pick-title = Ekran { $app } ile paylaşılsın mı?
 
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = Bir ya da daha fazlasını seçin. Uygulama paylaşmayı durdurana ya da kapanana kadar yalnızca seçtikleriniz paylaşılır.
+screenshot-pick-many = Bir ya da daha fazlasını seçin. Uygulama paylaşmayı durdurana ya da kapanana kadar yalnızca seçilenler paylaşılır.
 
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = Birini seçin. Uygulama paylaşmayı durdurana ya da kapanana kadar yalnızca seçtiğiniz paylaşılır.
+screenshot-pick-one = Birini seçin. Uygulama paylaşmayı durdurana ya da kapanana kadar yalnızca seçilen paylaşılır.
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = Ekranlar
@@ -190,7 +182,7 @@ screenshot-pick-screens = Ekranlar
 screenshot-pick-windows = Pencereler
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = Paylaşılacak bir şey yok.
+screenshot-pick-nothing = Paylaşılacak bir şey yok
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = Tüm masaüstü
@@ -206,7 +198,7 @@ screenshot-pick-chosen = { $name }, seçildi
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = Paylaşma
+screenshot-pick-refuse = İzin verme
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -234,15 +226,13 @@ screenshot-portal-save = Kaydet
 screenshot-portal-name = Ad
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = Bir program bilgilerinizi istiyor
+screenshot-account-asks-unknown = Bir program hesap bilgilerini istiyor
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } bilgilerinizi istiyor
+screenshot-account-asks = { $who } hesap bilgilerini istiyor
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = Resminiz
+screenshot-account-picture = Hesap resmi
 
 # Words under the person's name.
 screenshot-account-signed-in = { $id } olarak oturum açıldı
@@ -254,13 +244,13 @@ screenshot-apps-search = Uygulama ara
 screenshot-apps-none = Bunu açabilecek uygulama yok
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = Bu tür dosyalar için her zaman bu uygulamayı kullan
+screenshot-apps-always = Dosya türü için her zaman kullan
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } şununla açılsın
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = Bir uygulama seçin
+screenshot-apps-choose = Uygulama seç
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Trindle ekran paylaşımı
@@ -275,24 +265,22 @@ screenshot-cast-an-app = Bir uygulama
 screenshot-cast-window = Ekranı paylaş
 
 # Title of the window that saves several files into a folder.
-screenshot-files-save-many = Bir klasöre kaydet
+screenshot-files-save-many = Klasöre kaydet
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = Bir klasör seçin
+screenshot-files-folder = Klasör seç
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = Bir program
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = Bu, uygulamalarınıza eklensin mi?
+screenshot-launcher-ask = Uygulama eklensin mi?
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = { $who } bunu uygulamalarınıza eklemek istiyor
+screenshot-launcher-asks = { $who } bir uygulama eklemek istiyor
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = Simgesi
+screenshot-launcher-icon = Uygulama simgesi
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = { $target } adresini açar
@@ -305,8 +293,7 @@ screenshot-launcher-title = Uygulama ekle
 screenshot-launcher-add = Ekle
 
 # Heading when a program that cannot be named offers a wallpaper.
-# SAFETY: needs a human review before it ships
-screenshot-wallpaper-ask = Bu resim duvar kağıdınız olarak ayarlansın mı?
+screenshot-wallpaper-ask = Duvar kağıdı olarak ayarlansın mı?
 
 # Heading when a program offers a wallpaper.
 # SAFETY: needs a human review before it ships
@@ -326,7 +313,7 @@ screenshot-print-no-printer = Kurulu yazıcı yok. Ayarlar, Yazıcılar bölüm�
 screenshot-print-not-answering = Yazdırma yanıt vermiyor.
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = Bu bilgisayarda yazdırma kurulu değil.
+screenshot-print-not-installed = Bilgisayarda yazdırma kurulu değil.
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } duraklatıldı.
@@ -388,7 +375,7 @@ screenshot-chooser-paste = Yapıştır
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = Yeni klasör
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = Çöp kutusuna taşı
 
@@ -424,7 +411,7 @@ screenshot-chooser-replace-ask = { $name } zaten var. Değiştirmek için Deği�
 screenshot-chooser-recent-not-folder = Son kullanılanlar bir klasör değil. Önce bir klasör açın.
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = Hiçbir şey seçilmedi.
+screenshot-chooser-nothing-picked = Hiçbir şey seçilmedi
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } zaten var.
@@ -467,14 +454,13 @@ screenshot-chooser-replace-spoken = Değiştir. Mevcut klasör Çöp kutusuna ta
 screenshot-chooser-merge = Birleştir
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = Var olan her klasör için bunu uygula.
+screenshot-chooser-rest-folders = Var olan her klasör için aynısını yap.
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = Var olan her dosya için bunu uygula.
+screenshot-chooser-rest-files = Var olan her dosya için aynısını yap.
 
 # Name of the switch that gives the same answer to the rest.
-# SAFETY: needs a human review before it ships
-screenshot-chooser-same = Kalanlar için de aynısını yap
+screenshot-chooser-same = Kalanlara uygula
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = Taşımaya hazır: { $what }
@@ -483,7 +469,7 @@ screenshot-chooser-was-cut = Taşımaya hazır: { $what }
 screenshot-chooser-was-copied = Kopyalamaya hazır: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = Kesilen ya da kopyalanan bir şey yok.
+screenshot-chooser-nothing-cut = Kesilen ya da kopyalanan bir şey yok
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle hâlâ yapıştırıyor.
@@ -502,7 +488,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle { $n } öğeyi kopyalayamadı: { $names }.
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [one] Trindle bir öğeyi Çöp kutusuna taşıyamadı: { $names }.
@@ -523,7 +509,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = E-posta oluşturulamadı
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = Bir posta programı seçmediniz. Ayarlar, Varsayılan uygulamalar bölümünden bir tane seçin.
+screenshot-mail-no-app = Posta programı seçilmedi. Ayarlar, Varsayılan uygulamalar bölümünden bir tane seçin.
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = Eklenecek dosya sayısı çok fazla.
@@ -535,13 +521,13 @@ screenshot-mail-too-big = Dosyalar eklenemeyecek kadar büyük.
 screenshot-mail-bad-file = Bir dosya eklenemedi.
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = Bir adres geçerli değil.
+screenshot-mail-bad-address = Bir e-posta adresi doğru yazılmamış.
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = Konu geçerli değil.
+screenshot-mail-bad-subject = Konu çok uzun ya da olağan dışı karakterler içeriyor.
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = Metin geçerli değil.
+screenshot-mail-bad-words = Metin çok uzun ya da olağan dışı karakterler içeriyor.
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = Dosyalar güvenle saklanamadı.

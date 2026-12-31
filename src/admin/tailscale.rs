@@ -1,4 +1,4 @@
-//! The helper's steps for Tailscale: turning it on and off and the settings it is given.
+//! The helper's steps for Tailscale.
 
 use super::accounts::name_of;
 use super::{at, sources, Outcome, replace, run};
@@ -13,7 +13,6 @@ pub(super) fn tailscale_on() -> Outcome {
     }
     run(&["systemctl", "enable", "--now", tailscale::SERVICE], None)?;
     let operator = format!("--operator={user}");
-
     let blocking = crate::common::dns::holds_resolv();
     let accept = format!("--accept-dns={}", !blocking);
     tailscale_set(&[operator.as_str(), accept.as_str()])?;
@@ -32,7 +31,6 @@ pub(super) fn tailscale_set(what: &[&str]) -> Outcome {
         if last.is_ok() {
             break;
         }
-
         #[cfg(not(test))]
         std::thread::sleep(std::time::Duration::from_millis(250));
     }

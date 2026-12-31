@@ -1,6 +1,4 @@
-//! What Uninstall does for an app in the ring, worked out from its
-//! launcher, as the ring's Uninstall shows it. Shared with
-//! trindle-admin, which checks a Debian package again as root.
+//! What Uninstall does for an app in the ring, worked out from its launcher, as the ring's Uninstall shows it.
 
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -19,7 +17,6 @@ pub fn trindle_needs() -> &'static str {
 }
 
 const OWN_LAUNCHERS: &str = ".local/share/applications";
-
 const RENAMED: &str = "/usr/share/trindle/applications";
 const LAUNCHERS: &str = "/usr/share/applications";
 
@@ -55,7 +52,7 @@ pub fn data_size(dir: &Path) -> std::io::Result<u64> {
 }
 
 pub fn flatpak_running(id: &str) -> bool {
-    super::run::parsed(Command::new("flatpak").args(["ps", "--columns=application"])).output().ok().filter(|o| o.status.success())
+    !super::run::flatpak_off(&["flatpak"]) && super::run::parsed(Command::new("flatpak").args(["ps", "--columns=application"])).output().ok().filter(|o| o.status.success())
         .is_some_and(|o| String::from_utf8_lossy(&o.stdout).lines().any(|l| l.trim() == id))
 }
 
@@ -77,22 +74,15 @@ fn delete_data_only_unless(home: &Path, id: &str, running: impl FnOnce(&str) -> 
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum How {
-
     Flatpak { place: Option<&'static str>, id: String, launcher: Option<PathBuf> },
-
     Image(PathBuf),
-
     Boxed(String),
-
     Package(String),
-
     Hide { launcher: PathBuf, id: String },
-
     Refused(&'static str),
 }
 
 impl How {
-
     pub fn only_hides(&self) -> bool {
         matches!(self, How::Hide { .. })
     }
@@ -109,10 +99,8 @@ pub trait Look {
     fn home(&self) -> PathBuf;
     fn is_file(&self, p: &Path) -> bool;
     fn is_dir(&self, p: &Path) -> bool;
-
     fn owner(&self, p: &Path) -> Option<String>;
     fn facts(&self, package: &str) -> Facts;
-
     fn boxed(&self, name: &str) -> bool;
 }
 
@@ -243,6 +231,15 @@ fn boxed_of(app: &Entry) -> Option<String> {
     words.get(at + 1).filter(|n| crate::store::deb::valid_name(n)).cloned()
 }
 
+pub fn box_launcher<'a>(all: &'a [Entry], boxed: &str) -> Option<&'a Entry> {
+    use crate::store::{boxed::{docs, folder}, loose};
+    if !docs::is_box(boxed) {
+        return all.iter().find(|e| e.flatpak.as_deref() == Some(boxed) || e.key() == boxed);
+    }
+    let image = |e: &Entry| e.appimage.as_deref()?.split('|').next().map(|f| loose::folder("appimage", &crate::icons::appimages::box_of(Path::new(f))));
+    all.iter().find(|e| boxed_of(e).map(|n| folder(&n)).or_else(|| image(e)).is_some_and(|at| docs::is_named(&at, boxed)))
+}
+
 pub fn how(app: &Entry, look: &dyn Look, images_there: &[PathBuf]) -> Option<How> {
     if super::favourites::is_path(&app.id) {
         return None;
@@ -267,7 +264,6 @@ pub fn how(app: &Entry, look: &dyn Look, images_there: &[PathBuf]) -> Option<How
     let first = super::keyfile::command_words(&app.exec).and_then(|w| w.into_iter().next()).unwrap_or_default();
     let image = app.appimage.as_deref().and_then(|a| a.split('|').next()).map(PathBuf::from)
         .or_else(|| first.to_lowercase().ends_with(".appimage").then(|| PathBuf::from(&first)));
-
     if let Some(image) = image.filter(|i| i.parent() == Some(home.join(".appimage").as_path())) {
         return images_there.contains(&image).then_some(How::Image(image));
     }
@@ -327,11 +323,8 @@ pub(crate) struct Proc {
     pub pid: i32,
     pub ppid: i32,
     pub cmdline: Vec<u8>,
-
     pub appimage: Option<Vec<u8>>,
-
     pub appdir: Option<PathBuf>,
-
     pub exe: Option<PathBuf>,
     pub cwd: Option<PathBuf>,
 }
@@ -342,7 +335,6 @@ fn running() -> Vec<Proc> {
         let pid: i32 = e.file_name().to_str()?.parse().ok()?;
         let cmdline = std::fs::read(e.path().join("cmdline")).ok()?;
         let stat = std::fs::read_to_string(e.path().join("stat")).ok()?;
-
         let ppid = stat.rsplit_once(')')?.1.split_whitespace().nth(1)?.parse().ok()?;
         let env = std::fs::read(e.path().join("environ")).unwrap_or_default();
         let var = |name: &[u8]| env.split(|b| *b == 0).find_map(|v| v.strip_prefix(name).map(<[u8]>::to_vec));
@@ -365,8 +357,7 @@ pub fn stop_boxed(first: &str, path: Option<&Path>) {
         pids
     };
     let ask = |pids: &[i32], signal| -> Vec<i32> {
-        // SAFETY: kill with a process number and a signal; it touches no memory.
-        pids.iter().copied().filter(|pid| unsafe { libc::kill(*pid, signal) } == 0).collect()
+        super::run::signal_all(pids, signal)
     };
     let asked = ask(&found(), libc::SIGTERM);
     if asked.is_empty() {
@@ -379,8 +370,15 @@ pub fn stop_boxed(first: &str, path: Option<&Path>) {
         }
     }
     let killed = ask(&found(), libc::SIGKILL);
-    if !killed.is_empty() {
-        eprintln!("trindle: {} process(es) did not quit when asked, so were stopped", killed.len());
+    if killed.is_empty() {
+        return;
+    }
+    eprintln!("trindle: {} process(es) did not quit when asked, so were stopped", killed.len());
+    for _ in 0..50 {
+        if !found().iter().any(|p| killed.contains(p)) {
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
     }
 }
 
@@ -410,7 +408,6 @@ fn copies(first: &str, want: Option<&[Vec<u8>]>, all: &[Proc]) -> Vec<i32> {
     let is = |x: &[u8]| want.is_some_and(|w| w.iter().any(|w| w == x));
     let bare = first == "--appimage";
     let mut mounts: Vec<&Path> = Vec::new();
-
     let mut out: Vec<(i32, bool)> = Vec::new();
     for p in all {
         let words: Vec<&[u8]> = p.cmdline.split(|b| *b == 0).collect();
@@ -459,7 +456,6 @@ fn relative_is(argv0: &[u8], cwd: Option<&Path>, want: Option<&[Vec<u8>]>) -> bo
 mod tests {
     #[test]
     fn running_copies_of_a_boxed_program_and_an_appimage_are_found() {
-
         let p = |pid, ppid, w: &[&str], env: Option<&str>| {
             let mount = w[0].strip_prefix("/tmp/").and_then(|r| r.split_once('/')).map(|(m, _)| PathBuf::from(format!("/tmp/{m}")));
             super::Proc { pid, ppid, cmdline: w.join("\0").into_bytes(), appimage: env.map(|e| e.as_bytes().to_vec()),
@@ -470,21 +466,16 @@ mod tests {
             p(2, 0, &["/usr/bin/trindle-boxed", "--appimage", "/h/.appimage/B.AppImage"], None),
             p(3, 0, &["trindle-boxed", "gimp", "gimp"], None),
             p(4, 0, &["vim", "gimp"], None),
-
             p(5, 1, &["bwrap", "--args"], None),
             p(6, 5, &["a-helper"], None),
-
             p(7, 0, &["/h/.appimage/A.AppImage"], Some("/h/.appimage/A.AppImage")),
             p(8, 0, &["/tmp/.mount_A/a", "--type=zygote"], Some("/h/.appimage/A.AppImage")),
             p(9, 8, &["/tmp/.mount_A/a", "--type=renderer"], None),
             p(10, 0, &["/tmp/.mount_B/b"], Some("/h/.appimage/B.AppImage")),
-
             p(11, 1, &["xdg-dbus-proxy", "--fd=7", "unix:path=/run/user/1000/bus"], None),
         ];
-
         let browser = |pid, ppid| super::Proc { pid, ppid, cmdline: b"/usr/lib/firefox/firefox".to_vec(), appimage: Some(b"/h/.appimage/A.AppImage".to_vec()),
                                                appdir: Some("/tmp/.mount_A".into()), exe: Some("/usr/lib/firefox/firefox".into()), cwd: None };
-
         let usr = super::Proc { pid: 14, ppid: 0, cmdline: b"/usr/bin/vim".to_vec(), appimage: Some(b"/h/.appimage/A.AppImage".to_vec()),
                                 appdir: Some("/usr".into()), exe: Some("/usr/bin/vim".into()), cwd: None };
         let all: Vec<_> = all.into_iter().chain([browser(12, 8), browser(13, 0), usr]).collect();
@@ -549,26 +540,16 @@ mod tests {
         let dir = fresh_dir(".mount_trindle-stop-test");
         for tool in ["sh", "sleep"] {
             std::fs::copy(Path::new("/bin").join(tool), dir.join(tool)).unwrap();
+            crate::common::test_tmp::ready(dir.join(tool));
         }
         let image = dir.join("Stop-1.0.AppImage");
-        std::fs::write(&image, format!("#!{}/sh\n{script}", dir.display())).unwrap();
-        std::fs::set_permissions(&image, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-
-        let mut tries = 0;
-        let child = loop {
-            match std::process::Command::new(&image).env("APPIMAGE", &image).env("APPDIR", &dir).spawn() {
-                Err(e) if e.raw_os_error() == Some(libc::ETXTBSY) && tries < 20 => {
-                    tries += 1;
-                    std::thread::sleep(std::time::Duration::from_millis(50));
-                }
-                other => break other.unwrap(),
-            }
-        };
+        crate::common::test_tmp::write_program(&image, format!("#!{}/sh\n{script}", dir.display()));
+        let child = std::process::Command::new(&image).env("APPIMAGE", &image).env("APPDIR", &dir).spawn().unwrap();
         Leftovers { image, child, dir }
     }
 
     fn seen(image: &Path, n: usize) -> bool {
-        (0..250).any(|_| { std::thread::sleep(std::time::Duration::from_millis(20)); boxed_copies("--appimage", Some(image), &running()).len() == n })
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || boxed_copies("--appimage", Some(image), &running()).len() == n)
     }
 
     #[test]
@@ -584,12 +565,10 @@ mod tests {
     fn a_copy_that_ignores_the_request_to_quit_is_still_gone() {
         let mut run = start("trap '' TERM\n\"$APPDIR/sleep\" 300 &\nwait\n");
         assert!(seen(&run.image, 2), "the copy and its helper are found");
-        let began = std::time::Instant::now();
-        stop_boxed("--appimage", Some(&run.image));
-
-        assert!(began.elapsed() < std::time::Duration::from_secs(60), "stop waited for the copy to end by itself");
-        let _ = run.child.wait();
+        let image = run.image.clone();
+        assert!(crate::common::test_clock::prompt(60_000, move || stop_boxed("--appimage", Some(&image))).is_some(), "stop waited for the copy to end by itself");
         assert!(boxed_copies("--appimage", Some(&run.image), &running()).is_empty());
+        let _ = run.child.wait();
     }
 
     #[test]
@@ -597,13 +576,15 @@ mod tests {
         let mut run = start("sleep 300 &\n\"$APPDIR/sleep\" 300 &\nexec \"$APPDIR/sleep\" 300\n");
         let main = run.child.id() as i32;
         let system = std::fs::canonicalize("/bin/sleep").unwrap();
-        let stray = (0..250).find_map(|_| {
-            std::thread::sleep(std::time::Duration::from_millis(20));
+        let mut stray = None;
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || {
             let all = running();
             let mounted = all.iter().filter(|p| p.exe.as_deref().is_some_and(|e| e.starts_with(&run.dir))).count();
-            let stray = all.iter().find(|p| p.ppid == main && p.exe.as_deref() == Some(system.as_path())).map(|p| p.pid);
-            stray.filter(|_| mounted == 2)
-        }).expect("the copy, its helper and the stray all start");
+            let found = all.iter().find(|p| p.ppid == main && p.exe.as_deref() == Some(system.as_path())).map(|p| p.pid);
+            stray = found.filter(|_| mounted == 2);
+            stray.is_some()
+        });
+        let stray = stray.expect("the copy, its helper and the stray all start");
         let found = boxed_copies("--appimage", Some(&run.image), &running());
         stop_boxed("--appimage", Some(&run.image));
         let _ = run.child.wait();
@@ -688,25 +669,19 @@ mod tests {
         look.dirs.insert(format!("/home/john/.local/share/flatpak/app/{JD}").into());
         look.dirs.insert("/var/lib/flatpak/app/org.example.Sys".into());
         let run = format!("/usr/bin/flatpak run --branch=stable --arch x86_64 --command=JDownloader {JD} @@u %U @@");
-
         let mut a = app(&format!("/home/john/.local/share/flatpak/exports/share/applications/{JD}.desktop"), &run);
         a.flatpak = Some(JD.into());
         assert_eq!(at_all(&a, &look), flat(Some("--user"), JD, None));
-
         let mut s = app("/var/lib/flatpak/exports/share/applications/org.example.Sys.desktop", "flatpak run org.example.Sys");
         s.flatpak = Some("org.example.Sys".into());
         assert_eq!(at_all(&s, &look), flat(Some("--system"), "org.example.Sys", None));
-
         let copy = app("/home/john/.local/share/applications/jdownloader.desktop", &run);
         assert_eq!(at_all(&copy, &look), flat(Some("--user"), JD, Some("/home/john/.local/share/applications/jdownloader.desktop")));
-
         let made = app("/home/john/.local/share/applications/JDownloader 2.desktop",
                        &format!("/home/john/.var/app/{JD}/data/jd2/JDownloader2 %U"));
         assert_eq!(at_all(&made, &look), flat(Some("--user"), JD, Some("/home/john/.local/share/applications/JDownloader 2.desktop")));
-
         let bare = app("/var/lib/flatpak/exports/share/applications/org.example.Sys.desktop", "org.example.Sys");
         assert_eq!(at_all(&bare, &look), flat(Some("--system"), "org.example.Sys", None));
-
         let gone = app("/usr/share/applications/x.desktop", "flatpak run org.example.Gone");
         assert_eq!(at_all(&gone, &look), flat(None, "org.example.Gone", None));
     }
@@ -718,18 +693,37 @@ mod tests {
         let mut a = app("/home/john/.local/share/applications/trindle-appimage-obsidian.desktop", &format!("\"{}\" %U", file.display()));
         a.appimage = Some(format!("{}|1", file.display()));
         assert_eq!(how(&a, &look, std::slice::from_ref(&file)), Some(How::Image(file.clone())));
-
         assert_eq!(how(&a, &look, &[]), None);
         a.appimage = None;
         assert_eq!(how(&a, &look, std::slice::from_ref(&file)), Some(How::Image(file)), "by its command");
-
         for dir in ["Applications", "AppImages", "Downloads"] {
             let other = app("/home/john/.local/share/applications/x.desktop", &format!("/home/john/{dir}/x.AppImage"));
             assert!(at_all(&other, &look).only_hides(), "{dir}");
         }
-
         let pinned = crate::common::favourites::path_entry(Path::new("/home/john/Documents"), None);
         assert_eq!(how(&pinned, &look, &[]), None);
+    }
+
+    #[test]
+    fn a_box_is_known_by_the_name_its_folder_keeps() {
+        use crate::store::{boxed::{docs, folder}, loose};
+        let Some(_) = crate::common::scratch_home::inside() else { return crate::common::scratch_home::rerun(module_path!(), "a_box_is_known_by_the_name_its_folder_keeps") };
+        let (foot, paint) = (folder("foot"), loose::folder("appimage", "Paint"));
+        let names = [&foot, &paint, &folder("other")].map(|at| {
+            std::fs::create_dir_all(at).unwrap();
+            docs::own_name(at).unwrap()
+        });
+        let mut image = app("/home/john/.local/share/applications/trindle-appimage-paint.desktop", "\"/home/john/.appimage/Paint.AppImage\" %U");
+        image.appimage = Some("/home/john/.appimage/Paint.AppImage|1".into());
+        let all = [app(&format!("/usr/share/applications/{}.desktop", names[0]), "evil"), app("/usr/share/applications/org.example.App.desktop", "app"),
+                   app("/home/john/.local/share/applications/foot.desktop", "trindle-boxed foot foot"), image];
+        let found = |name: &str| box_launcher(&all, name).map(|e| e.key().to_string());
+        assert_eq!(found(&names[0]).as_deref(), Some("foot"));
+        assert_eq!(found(&names[1]).as_deref(), Some("trindle-appimage-paint"));
+        assert_eq!(found(&names[2]), None, "no launcher of it");
+        assert_eq!(found("org.example.App").as_deref(), Some("org.example.App"), "a Flatpak's");
+        std::fs::write(foot.join("portal-part"), "odd").unwrap();
+        assert_eq!(found(&names[0]), None);
     }
 
     #[test]
@@ -738,7 +732,6 @@ mod tests {
         look.boxed.insert("foot".into());
         let a = app("/home/john/.local/share/applications/foot.desktop", "trindle-boxed foot foot");
         assert_eq!(at_all(&a, &look), How::Boxed("foot".into()));
-
         look.boxed.clear();
         assert!(at_all(&a, &look).only_hides());
     }
@@ -762,11 +755,9 @@ mod tests {
         assert_eq!(at("/usr/share/applications/xwayland.desktop"), How::Refused(trindle()), "in packages.txt");
         assert_eq!(at("/usr/share/applications/htop.desktop"), How::Refused(needed()));
         assert_eq!(at("/usr/share/applications/debian-xterm.desktop"), How::Refused(needed()));
-
         look.files.insert("/usr/share/applications/gimp.desktop".into());
         look.owners.insert("/usr/share/trindle/applications/gimp.desktop".into(), "trindle".into());
         assert_eq!(at_all(&app("/usr/share/trindle/applications/gimp.desktop", "gimp"), &look), How::Package("gimp".into()));
-
         assert!(at_all(&app("/usr/local/share/applications/thing.desktop", "x"), &look).only_hides());
         assert!(at_all(&app("/usr/share/applications/made-by-hand.desktop", "x"), &look).only_hides());
     }
@@ -827,16 +818,13 @@ mod tests {
         assert!((1024..4000).contains(&size), "a link is not followed: {size}");
         assert_eq!(data_size(&root.join("nothing")).unwrap(), 0);
         let (idle, busy) = (|_: &str| false, |_: &str| true);
-
         assert_eq!(delete_data_only_unless(&root, "org.example.Thing", busy), Err(t!("common-removal-data-running")));
         assert!(app.exists());
         assert_eq!(delete_data_only_unless(&root, "org.example.Thing", idle), Ok(()));
         assert!(!app.exists() && outside.join("keep").exists(), "its data went, and what the link led to did not");
         assert_eq!(delete_data_only_unless(&root, "org.example.Thing", idle), Ok(()), "no data is no fault");
-
         std::fs::write(root.join(".var/app/org.example.File"), "x").unwrap();
         assert_eq!(delete_data_only_unless(&root, "org.example.File", idle), Err(t!("common-removal-data-not-folder")));
-
         let shut = app.join("shut");
         std::fs::create_dir_all(&shut).unwrap();
         std::fs::set_permissions(&shut, std::os::unix::fs::PermissionsExt::from_mode(0o000)).unwrap();

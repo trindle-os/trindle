@@ -4,6 +4,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = রিং খুলুন
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = বারের মেনু খুলুন
 
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = একটি টার্মিনাল খুলুন
@@ -25,6 +28,9 @@ ring-shortcuts-activity = কার্যকলাপ খুলুন
 
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = কিবোর্ড বিজ্ঞপ্তিতে যাবে
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = কিবোর্ড ভাসমান বোতামে যাবে
 
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = স্ক্রিন রিডার চালু বা বন্ধ
@@ -50,6 +56,18 @@ ring-shortcuts-snap-left = উইন্ডো বাঁ অর্ধেকে
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = উইন্ডো ডান অর্ধেকে
 
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = আগের ডেস্কটপ
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = পরের ডেস্কটপ
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = উইন্ডো আগের ডেস্কটপে
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = উইন্ডো পরের ডেস্কটপে
+ring-shortcuts-desktop-wheel = আগের বা পরের ডেস্কটপ
+ring-shortcuts-desktop-wheel-keys = Super+স্ক্রল
+ring-shortcuts-window-desktop-wheel = উইন্ডো আগের বা পরের ডেস্কটপে
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+স্ক্রল
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = স্ক্রিনশট নিন
 
@@ -76,6 +94,9 @@ ring-shortcuts-brightness-down = পর্দা আরও ম্লান
 
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = রিং ও সহায়ক অংশ আবার চালু করুন
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = বার ও সহায়ক অংশ আবার চালু করুন
 
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = সবকিছু আবার চালু করুন
@@ -96,7 +117,7 @@ ring-shortcuts-reader-keys = স্ক্রিন রিডার চালু 
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = আপনার নিজের শর্টকাট
+ring-shortcuts-other = নিজস্ব শর্টকাট
 
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = { $command } চালায়
@@ -132,9 +153,38 @@ ring-shortcuts-key-brightness-down = উজ্জ্বলতা কমানো
 ring-shortcuts-heading-plugins = প্লাগইন
 
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = আপনার
+ring-shortcuts-heading-yours = নিজস্ব
 
 
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = সমস্যা জানান
+ring-shortcuts-report = সমস্যা জানান বা মতামত দিন
 
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = কিবোর্ড বারে নিন
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = কিবোর্ডের আলো বাড়ান
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = কিবোর্ডের আলো কমান
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = কিবোর্ডের আলো চালু বা বন্ধ
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = পর্দা বদলান
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = টাচপ্যাড চালু বা বন্ধ
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = টাচপ্যাড চালু
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = টাচপ্যাড বন্ধ
+
+ring-shortcuts-move = উইন্ডো সরান
+ring-shortcuts-resize = উইন্ডোর আকার বদলান
+ring-shortcuts-key-drag = টানুন
+ring-shortcuts-key-right-drag = ডান বোতামে টানুন
+ring-shortcuts-key-middle-drag = মাঝের বোতামে টানুন

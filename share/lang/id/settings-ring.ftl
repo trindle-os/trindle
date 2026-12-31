@@ -1,17 +1,11 @@
 
 # machine translated (Indonesian), not yet reviewed by a person.
 
-# Name of the Settings page about the ring, in the list and as its heading.
+# Name of the Settings page about the ring, in the list and as its heading, while the desktop has the ring.
 settings-ring-title = Ring
 
 # Words a person might type into the Settings search to find the ring page; separate them with spaces.
-settings-ring-keywords = favorit peluncur tepi klik sudut suara ucapan jendela terbuka papan klip salin tempel riwayat lupakan notifikasi
-
-# Introduction under the heading of the ring page, and the words behind the page i.
-settings-ring-help = Favorit Anda berada di sekeliling bagian tengah ring. Anda memilihnya di ring itu sendiri. Klik kanan aplikasi mana pun di ring untuk menambah atau menghapusnya, dan seret favorit ke tempat lain untuk mengubah urutan.
-
-# Sentence at the top of the ring page saying how the ring opens.
-settings-ring-headline = Ring terbuka di tepi layar, dan jendela Anda yang terbuka muncul di dalamnya.
+settings-ring-keywords = cincin bilah bilah tugas panel menu favorit peluncur tepi klik sudut suara ucapan jendela terbuka papan klip salin tempel riwayat lupakan notifikasi desktop ruang kerja virtual
 
 # Line saying how many favourites the ring has; { $n } is the number.
 settings-ring-favourites =
@@ -22,33 +16,20 @@ settings-ring-favourites =
 # Title of the card about opening the ring.
 settings-ring-opening = Membuka ring
 
-# Words behind the i of the card about opening the ring.
-settings-ring-opening-about = Gerakkan penunjuk ke tepi layar lalu klik dua kali, atau tekan tombol Super, untuk membuka ring. Favorit Anda berada di sekeliling bagian tengah ring, dan jendela yang terbuka berada dalam lingkaran di sekitarnya. Klik jendela untuk membawanya ke depan, atau klik kanan untuk melihat tombolnya. Klik kanan aplikasi mana pun di ring untuk menambah atau menghapusnya.
-
 # Heading of the switch line, and the spoken name of the switch, for showing notifications as they arrive.
 settings-ring-notify-show = Tampilkan saat tiba
 
 # Heading of the list line, and the name of the list, for how long a notification stays.
-settings-ring-notify-long = Berapa lama tampil
-
-# Small words under the list for how long notifications stay.
-settings-ring-notify-long-about = Yang mendesak tetap ada sampai ditutup.
+settings-ring-notify-long = Waktu tampil
 
 # Heading of the list line, and the name of the list, for which corner notifications appear in.
-settings-ring-notify-where = Tempat muncul
-
-# Small words under the list for where notifications appear.
-settings-ring-notify-where-about = Notifikasi bertumpuk mulai dari sudut ini.
+settings-ring-notify-where = Lokasi
 
 # Title of the card about notifications.
 settings-ring-notify-title = Notifikasi
 
-# Words behind the i of the card about notifications.
-settings-ring-notify-about = Saat sebuah program punya sesuatu untuk disampaikan, notifikasi muncul beberapa detik lalu hilang. Jika Anda mematikannya, tidak ada yang muncul, tetapi semua notifikasi tetap terkumpul di lingkaran notifikasi di ring. Notifikasi mendesak tetap ada sampai Anda menutupnya, apa pun pilihan Anda di sini, sehingga Anda tidak melewatkan peringatan.
-
 # Heading of the list line, and the name of the list, for when copied lines are forgotten.
-# SAFETY: needs a human review before it ships
-settings-ring-clip-forget = Lupakan yang disalin
+settings-ring-clip-forget = Lepas yang disalin
 
 # Heading of the line saying how many lines the clipboard holds now.
 settings-ring-clip-now = Disalin sekarang
@@ -56,57 +37,43 @@ settings-ring-clip-now = Disalin sekarang
 # Small words under that line; { $n } is how many lines are kept and { $pinned } how many of them are pinned.
 settings-ring-clip-count =
     { $n ->
-       *[other] { $n } baris, { $pinned } disematkan.
+       *[other] { $n } baris, { $pinned } disematkan
     }
 
+# Title of the card about desktops.
+settings-ring-desktops-title = Desktop
+# Heading of the line, and the name of the list, for how many desktops there are.
+settings-ring-desktops-count = Jumlah desktop
 # Title of the card about the clipboard.
 settings-ring-clip-title = Papan klip
 
-# Words behind the i of the card about the clipboard.
-settings-ring-clip-about = Lingkaran papan klip di ring menyimpan apa yang Anda salin, sehingga Anda dapat menempelkan sesuatu dari sebelumnya. Baris yang disematkan selalu disimpan, apa pun pilihan di sini.
-
 # Small words under the voice line while voice is being added.
-settings-ring-voice-adding = Menambahkan suara. Anda dapat melanjutkan pekerjaan.
+settings-ring-voice-adding = Menambahkan suara
 
 # Small words under the voice line while its build tools are being removed.
-settings-ring-voice-removing-tools = Menghapus alat pembangunan.
+settings-ring-voice-removing-tools = Menghapus alat pembangunan
 
 # Small words under the voice line while voice is being removed.
-settings-ring-voice-removing = Menghapus suara.
+settings-ring-voice-removing = Menghapus suara
 
 # Heading of the voice line, and the spoken name of its switch.
 settings-ring-voice-control = Kontrol suara
 
-# Said, in green, under the voice switch after voice is turned on.
-settings-ring-voice-onoff-on = Nyala
-
-# Said, in green, under the voice switch after voice is turned off.
-settings-ring-voice-onoff-off = Mati
-
 # Heading of the line, and the name of its button, that removes voice.
 # SAFETY: needs a human review before it ships
-settings-ring-voice-remove = Hapus suara
-
-# Small words under the line that removes voice.
-settings-ring-voice-remove-about = Mengosongkan sekitar 150 MB.
+settings-ring-voice-remove = Lepas suara
 
 # Words on the line offering to remove the build tools that stayed after voice was added.
-settings-ring-voice-tools-left = Siap. Alat pembangunan disimpan.
+settings-ring-voice-tools-left = Siap. Alat pembangunan masih terpasang.
 
 # Name of the button that removes the build tools voice left behind.
-settings-ring-voice-tools-remove = Hapus alat pembangunan
+settings-ring-voice-tools-remove = Lepas alat pembangunan
 
 # Name of the button that adds voice control to the computer.
 settings-ring-voice-add = Tambahkan kontrol suara
 
-# Small words under the voice line before voice is added.
-settings-ring-voice-optional = Opsional. Memerlukan sekitar 150 MB.
-
 # Title of the card about voice.
 settings-ring-voice-title = Suara
-
-# Words behind the i of the voice card; the quoted words are examples of what to say.
-settings-ring-voice-card-about = Ucapkan nama aplikasi, “lebih keras” atau “pengaturan Wi-Fi” sebagai ganti mengklik. Ketuk bagian tengah ring, lalu bicaralah. Trindle berhenti mendengarkan saat Anda berhenti bicara. Ucapan Anda tetap di komputer ini dan tidak ada yang dikirim ke mana pun. Menambahkan suara memerlukan sekitar 150 MB dan beberapa menit, dan Anda dapat terus bekerja. Menghapusnya menghilangkan mesin ucapan dan modelnya.
 
 # Words beside the round progress dial while voice is being added.
 settings-ring-voice-working-add = Menambahkan suara
@@ -133,10 +100,7 @@ settings-ring-forget-fortnight = Setelah dua minggu
 settings-ring-forget-never = Tidak pernah
 
 # Heading of the switch line, and the spoken name of the switch, for showing a window's title under its picture when pointing at it in the ring.
-settings-ring-names = Tampilkan judul jendela saat ditunjuk
-
-# Small words under that switch.
-settings-ring-names-about = Jika dimatikan, pembaca layar tetap membaca judulnya.
+settings-ring-names = Judul saat ditunjuk
 
 # Red words when voice could not be added.
 settings-ring-voice-not-added = Trindle tidak dapat menambah suara.
@@ -146,3 +110,27 @@ settings-ring-voice-not-removed = Trindle tidak dapat menghapus suara.
 
 # Red words when the build tools left after adding voice could not be removed.
 settings-ring-voice-tools-not-removed = Trindle tidak dapat menghapus alat pembangun.
+
+# Heading of the card that chooses between the ring and the bar.
+settings-ring-where-title = Ring atau bilah
+
+# Name of the choice between the ring and the bar.
+settings-ring-where = Terbuka sebagai
+
+# A choice in the list of Opens as: the round ring.
+settings-ring-where-ring = Ring
+
+# A choice in the list of Opens as: the bar.
+settings-ring-where-bar = Bilah
+
+# Heading of the switch line, and the spoken name of the switch, for showing window titles beside the icons on the bar.
+settings-ring-bar-names = Judul di bilah
+
+# Heading of the line, and the spoken name of its list, that chooses which screens have the bar; shown only with more than one screen.
+settings-ring-bar-screens = Layar dengan bilah
+
+# A choice in the list of Show the bar on: a bar along the foot of every screen.
+settings-ring-bar-screens-every = Semua layar
+
+# A choice in the list of Show the bar on: one bar, on the main screen (Settings, Display). The other choices are the other screens by name.
+settings-ring-bar-screens-main = Hanya layar utama

@@ -1,28 +1,20 @@
-//! A plugin's short codes, read as hostile: the
-//! one reader of `expansions.json`, for the compositor and for Settings.
+//! A plugin's short codes, read as hostile.
 
 use std::path::Path;
 
 pub const WORD: &str = "expand";
-
 pub const FILE: &str = "expansions.json";
-
 pub const MOST_BYTES: u64 = 9 * 1024 * 1024;
-
 pub const MOST_ENTRIES: usize = 2000;
-
 pub const SHORTEST_TRIGGER: usize = 3;
 pub const LONGEST_TRIGGER: usize = 32;
-
 pub const LONGEST_WORDS: usize = 4000;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Expansion {
     pub trigger: String,
     pub words: String,
-
     pub word: bool,
-
     pub case: bool,
 }
 
@@ -138,7 +130,6 @@ mod tests {
         ] {
             assert!(one(bad).is_empty(), "{bad}");
         }
-
         assert_eq!(one("{\"trigger\":\"tn#\",\"replace\":\"\u{1F468}\\u200d\u{1F469}\"}").len(), 1);
         assert!(one(&format!(r#"{{"trigger":"{}","replace":"x"}}"#, "a".repeat(33))).is_empty());
         assert!(one(&format!(r#"{{"trigger":"tn#","replace":"{}"}}"#, "a".repeat(4001))).is_empty());

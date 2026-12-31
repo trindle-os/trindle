@@ -1,13 +1,7 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Ваши собственные слова
-
-# Under the heading.
-settings-words-about = Измените любое слово, которое показывает Trindle, на любом языке и поделитесь своими изменениями.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Меняйте только последний столбец. Если изменить что-то другое или таблица не принадлежит Trindle, Trindle её не примет.
+settings-words-heading = Собственные слова
 
 # The line that picks which language the boxes are for.
 settings-words-language = Язык
@@ -15,23 +9,21 @@ settings-words-language = Язык
 # The name of the language list for the screen reader.
 settings-words-language-tip = Язык таблицы
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Сохранить таблицу
-
-# Under the export line.
-settings-words-export-sub = Слева английский, рядом ваш язык. Меняйте правую часть.
+settings-words-export = Экспортировать таблицу
 
 # Title of the window that asks where to save the sheet.
-settings-words-export-title = Сохранить таблицу слов
+settings-words-export-title = Сохранение таблицы слов
 
 # The line that imports a sheet, and its button's tip.
 settings-words-import = Открыть таблицу
 
-# Under the import line.
-settings-words-import-sub = Если в ней что-то неверно, ничего не устанавливается.
-
 # Title of the window that asks which sheet to open.
-settings-words-import-title = Открыть таблицу слов
+settings-words-import-title = Открытие таблицы слов
 
 # Under the import button when a sheet was installed.
 settings-words-imported = Установлено
@@ -91,29 +83,22 @@ settings-words-placeholders = Метки подстановки в { $key } не
 settings-words-not-sheet = Trindle не смогла прочитать файл.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Настройки показывают ваши слова сразу, другие программы со следующего запуска.
+settings-words-next-start = «Настройки» показывают слова сразу. Другие программы покажут их при следующем запуске.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Контрольный код не совпадает.
 
-settings-words-reset = Вернуть слова Trindle
-
-settings-words-reset-sub = Возвращает слова Trindle. Ваши слова сохраняются в резервной копии.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Восстановить слова
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Поделиться таблицей
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Открывает страницу, где вы отправляете её сами. Trindle никогда не отправляет её за вас.
+settings-words-offer = Отправить таблицу
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Создать свой язык
-
-# Under the start line.
-settings-words-start-sub = Дайте ему любое имя. Он начинается как копия английского.
+settings-words-start = Новый язык
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Название вашего языка
+settings-words-name-tip = Название языка
 
 # Beside the start line when the language was made.
 settings-words-started = Создан
@@ -125,10 +110,7 @@ settings-words-name-length = Используйте от 1 до 30 букв
 settings-words-name-plain = Используйте только буквы, без форматирования, путей и скрытых символов.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = У вас уже есть язык с таким названием.
+settings-words-name-taken = Язык с таким названием уже есть.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (ваш)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Удаляет ваш язык и сохраняет резервную копию его слов.
+settings-words-own-label = { $name } (свой)

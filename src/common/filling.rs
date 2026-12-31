@@ -1,8 +1,4 @@
-//! The one way Trindle shows a job under way: a thin line filling round the
-//! edge of the round button that started it, clockwise from the top, with
-//! the button's own icon still in the middle. No number, nothing turning, no
-//! bar. Joined up at the top in the words' plain colour, it is done; red
-//! where it stopped, it was not.
+//! The one way Trindle shows a job under way.
 
 use std::cell::Cell;
 use std::time::{Duration, Instant};
@@ -11,17 +7,11 @@ use crate::toolkit::tiles::{RingShare, Sketch};
 use crate::toolkit::widget::{drawing, Node, Tone};
 
 pub const SIZE: i32 = 36;
-
 pub const STEP_SECS: f64 = 20.0;
-
 const CREEP: f64 = 0.85;
-
 const MOST: f64 = 0.98;
-
 const START: f64 = 0.03;
-
 pub const JOINED: Duration = Duration::from_millis(1500);
-
 pub const TURN: Duration = Duration::from_millis(250);
 const TURNS_A_SECOND: u32 = (1000 / TURN.as_millis()) as u32;
 
@@ -68,24 +58,37 @@ pub struct Dial {
     words: String,
     ring: RingShare,
     whole: Cell<u8>,
+    #[cfg(test)]
+    pinned: Cell<Option<Instant>>,
 }
 
 impl Default for Dial {
     fn default() -> Self {
         Dial { stepped: false, step: None, within: None, since: Instant::now(),
                step_secs: STEP_SECS, shown: Cell::new(0.0), ended: None, words: String::new(),
-               ring: RingShare::new(Some(START as f32)), whole: Cell::new(percent(START as f32)) }
+               ring: RingShare::new(Some(START as f32)), whole: Cell::new(percent(START as f32)),
+               #[cfg(test)] pinned: Cell::new(None) }
     }
 }
 
 impl Dial {
-
     pub fn expect(&mut self, secs: f64) {
         self.step_secs = secs;
     }
 
     pub fn by_steps(&mut self) {
         self.stepped = true;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn begun(&mut self, at: Instant) {
+        self.since = at;
+        self.pinned.set(Some(at));
+    }
+
+    #[cfg(test)]
+    pub(crate) fn pin(&self, at: Instant) {
+        self.pinned.set(Some(at));
     }
 
     pub fn step(&mut self, n: usize, of: usize, words: &str) {
@@ -134,13 +137,21 @@ impl Dial {
         &self.words
     }
 
+    fn now(&self) -> Instant {
+        #[cfg(test)]
+        if let Some(at) = self.pinned.get() {
+            return at;
+        }
+        Instant::now()
+    }
+
     pub fn share(&self) -> f32 {
         match self.ended {
             Some(true) => 1.0,
             Some(false) => self.shown.get() as f32,
             None if self.stepped && self.step.is_none() => START as f32,
             None => {
-                let secs = self.since.elapsed().as_secs_f64();
+                let secs = self.now().saturating_duration_since(self.since).as_secs_f64();
                 let share = how_far(self.step, self.within, secs, self.step_secs).max(self.shown.get());
                 self.shown.set(share);
                 share as f32
@@ -267,13 +278,9 @@ mod tests {
 
     #[test]
     fn each_step_has_an_equal_share() {
-
         assert!(near(how_far(Some((2, 4)), Some(0.5), 0.0, STEP_SECS), 0.375));
-
         assert!(near(how_far(Some((3, 4)), Some(0.0), 0.0, STEP_SECS), 0.5));
-
         assert!(near(how_far(None, Some(0.6), 0.0, STEP_SECS), 0.6));
-
         assert!(near(how_far(Some((5, 4)), Some(0.6), 0.0, STEP_SECS), 0.6));
     }
 
@@ -282,13 +289,10 @@ mod tests {
         let s = STEP_SECS;
         assert!(near(creep(0.0, s), 0.0));
         let (a, b, c) = (creep(s * 0.5, s), creep(s, s), creep(s * 1.5, s));
-
         assert!(b - a < a);
         assert!(c - b < b - a);
-
         assert!(creep(s * 1000.0, s) <= CREEP);
         assert!(how_far(Some((1, 2)), None, s * 1000.0, s) < 0.5);
-
         assert!(near(creep(-5.0, s), 0.0));
         assert!(creep(10.0, 0.0) <= CREEP);
     }
@@ -348,6 +352,7 @@ mod tests {
         let dial = std::rc::Rc::new({
             let mut d = Dial::default();
             d.expect(1.0);
+            d.begun(crate::common::test_clock::origin());
             d
         });
         let d = dial.clone();
@@ -357,8 +362,8 @@ mod tests {
             assert!(h.ui().only_turns(), "the window paints the ring alone");
         }
         let mut moved = false;
-        for _ in 0..20 {
-            std::thread::sleep(Duration::from_millis(50));
+        for turn in 1..=20 {
+            dial.pinned.set(Some(crate::common::test_clock::origin() + Duration::from_millis(50) * turn));
             moved |= dial.turn();
         }
         assert!(moved, "the guess moved on by whole percentages");
@@ -371,14 +376,15 @@ mod tests {
         let dial = std::rc::Rc::new({
             let mut d = Dial::default();
             d.expect(1.0);
+            d.begun(crate::common::test_clock::origin());
             d
         });
         let d = dial.clone();
         let mut h = counted(move || d.round(crate::toolkit::widget::button("list-add-symbolic", "Install")));
         let first = h.picture(1.0);
         let mut moved = false;
-        for _ in 0..20 {
-            std::thread::sleep(Duration::from_millis(50));
+        for turn in 1..=20 {
+            dial.pinned.set(Some(crate::common::test_clock::origin() + Duration::from_millis(50) * turn));
             moved |= dial.turn();
         }
         assert!(moved, "the guess moved on by whole percentages");
@@ -421,7 +427,7 @@ mod tests {
         crate::toolkit::motion::reduce(true);
         let mut loading = counted(|| crate::toolkit::tiles::loading_state(SIZE as f32));
         let first = loading.picture(1.0);
-        assert!(loading.ui().next_wake(Instant::now()).is_none(), "nothing wakes the window");
+        assert!(loading.ui().next_wake(crate::common::test_clock::origin()).is_none(), "nothing wakes the window");
         let dial = std::rc::Rc::new({
             let mut d = Dial::default();
             d.by_steps();
@@ -430,7 +436,6 @@ mod tests {
         let d = dial.clone();
         let mut held = counted(move || d.node());
         let still = held.picture(1.0);
-        std::thread::sleep(Duration::from_millis(300));
         assert!(!dial.turn(), "a dial waiting for its first step does not move");
         assert_eq!(loading.picture(1.0).data(), first.data(), "the loading ring stands still");
         assert_eq!(held.picture(1.0).data(), still.data(), "the dial's ring stands still");

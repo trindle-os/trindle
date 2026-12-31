@@ -111,7 +111,6 @@ where
                         .multiplier = Some(factor);
                 })
             }
-            // Switch back to not specifying the alpha multiplier of this surface.
             wp_alpha_modifier_surface_v1::Request::Destroy => {
                 let Some(surface) = data.wl_surface() else {
                     obj.post_error(
@@ -145,8 +144,5 @@ where
         _object: &WpAlphaModifierSurfaceV1,
         _data: &AlphaModifierSurfaceUserData,
     ) {
-        // Nothing to do here, graceful Destroy is already handled with double buffering
-        // and in case of client close WlSurface destroyed handler will clean up the data anyway,
-        // so there is no point in queuing new update
     }
 }

@@ -56,7 +56,7 @@ text-export-html = Exporter en page web
 text-export-pdf = Exporter en PDF
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = Renvoyer les longues lignes
+text-wrap = Renvoyer les lignes
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = Numéros de ligne
@@ -74,7 +74,7 @@ text-close-bar = Fermer la barre
 text-finished-look = Aperçu
 
 # Menu item that copies everything in the text.
-text-copy-all = Copier tout le texte
+text-copy-all = Tout copier
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = Couper
@@ -119,7 +119,7 @@ text-windows-endings = Fins de ligne Windows
 text-encoding = Encodage : { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = Ce texte n'a pas encore de fichier.
+text-no-file = Pas encore de fichier
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = Rechercher
@@ -143,15 +143,14 @@ text-replace-with = Remplacer par
 text-replace = Remplacer
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = Remplacer le mot trouvé
+text-replace-spoken = Remplacer le résultat
 
 # SAFETY: needs a human review before it ships
 # Button on the replace bar that replaces every word found.
 text-replace-all = Tout remplacer
 
-# SAFETY: needs a human review before it ships
 # The words a screen reader gives the Replace all button.
-text-replace-all-spoken = Remplacer chaque mot trouvé
+text-replace-all-spoken = Remplacer tous les résultats
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = Aucun résultat
@@ -169,7 +168,7 @@ text-replaced = { $n ->
     }
 
 # Words on the go to line bar when the number typed is not a line number.
-text-type-line = Tapez un numéro de ligne
+text-type-line = Saisir un numéro de ligne
 
 # Placeholder of the go to line box: the range of lines that can be typed. $lines is the number of lines.
 text-goto-placeholder = 1 à { $lines }
@@ -187,29 +186,28 @@ text-go-to-line = Aller à la ligne
 text-back = Retour au texte
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = a été ajouté à vos mots
+text-spell-added = a été ajouté au dictionnaire
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = n'est pas dans le dictionnaire, et il n'y a aucune suggestion
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = n'est pas dans le dictionnaire. Vouliez-vous dire l'un de ceux-ci ?
+text-spell-offers = n'est pas dans le dictionnaire
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = Utiliser cette orthographe
+text-use-spelling = Utiliser la suggestion
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = Ajouter à mes mots
+text-add-word = Ajouter au dictionnaire
 
 # Heading over the list of suggested spellings.
 text-suggestions = Orthographes proposées
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = Les fichiers que vous ouvrez ou enregistrez apparaissent ici.
+text-files-here = Aucun fichier ouvert ou enregistré pour l'instant
 
-# SAFETY: needs a human review before it ships
 # Button that clears the list of recent files.
-text-clear-list = Vider la liste
+text-clear-list = Tout retirer
 
 # Heading of the Text settings page.
 text-settings-title = Réglages de Text
@@ -218,16 +216,13 @@ text-settings-title = Réglages de Text
 text-starting = Démarrage
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = À l'ouverture de Text
+text-when-opens = À l'ouverture
 
 # First choice: Text opens the files it had open last time.
-text-reopen = Rouvrir les fichiers précédents
+text-reopen = Rouvrir les fichiers
 
 # Second choice: Text opens with an empty page.
 text-start-blank = Repartir de zéro
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = Votre travail non enregistré est conservé et restauré, quelle que soit l'option choisie.
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = Apparence du texte
@@ -242,7 +237,7 @@ text-text-size = Taille du texte
 text-spelling = Orthographe
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = Aucun dictionnaire Hunspell n'est installé.
+text-no-hunspell = Aucun dictionnaire Hunspell installé
 
 # Label of the list of spelling languages.
 text-language = Langue
@@ -260,21 +255,16 @@ text-font = Police
 text-own-font = Celle de Trindle
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = Lire le fichier comme
+text-read-as = Lire comme
 
 # Heading over the encodings a file is saved in.
 text-save-in = Enregistrer en
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = Le fichier utilisera cet encodage au prochain enregistrement.
-
-# SAFETY: needs a human review before it ships
 # Words saying the text has changes that are not saved to its file. $path is the file.
-text-changes-not-saved = { $name } a des modifications non enregistrées.
+text-changes-not-saved = Modifications non enregistrées dans { $name }
 
-# SAFETY: needs a human review before it ships
 # Words saying the text has changes and no file yet.
-text-not-saved = Ce texte n'est pas enregistré dans un fichier.
+text-not-saved = Non enregistré dans un fichier
 
 # SAFETY: needs a human review before it ships
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
@@ -283,17 +273,16 @@ text-save-named = Enregistrer { $name } ?
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-        [one] Encore { $left } onglet à enregistrer.
-       *[other] Encore { $left } onglets à enregistrer.
+        [one] Encore { $left } onglet à enregistrer
+       *[other] Encore { $left } onglets à enregistrer
     }
 
 # SAFETY: needs a human review before it ships
 # Button in the question before closing that closes the tab without saving it.
 text-close-no-save = Fermer sans enregistrer
 
-# SAFETY: needs a human review before it ships
 # Button in the question before closing that keeps the tab open.
-text-keep-open = Le garder ouvert
+text-keep-open = Annuler
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -302,7 +291,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } est un dossier.
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } est trop gros pour être ouvert ici.
+text-too-big = { $name } est trop volumineux pour être ouvert.
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle n'a pas pu ouvrir { $name } : { $reason }
@@ -317,16 +306,16 @@ text-cannot-save = Trindle n'a pas pu enregistrer { $name } : { $reason }
 text-cannot-read = Impossible de lire { $name } : { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle n'a pas pu enregistrer votre travail dans { $folder } : { $reason }
+text-work-not-kept = Trindle n'a pas pu enregistrer le travail dans { $folder } : { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = Impossible d'enregistrer les réglages : { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle n'a pas pu ajouter { $word } à votre dictionnaire : { $reason }
+text-word-not-added = Trindle n'a pas pu ajouter { $word } au dictionnaire : { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle n'a pas pu vider la liste : { $reason }
+text-list-not-cleared = Trindle n'a pas pu retirer la liste : { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = Impossible d'ouvrir le sélecteur de fichiers.
@@ -364,10 +353,8 @@ text-untitled-file = Sans titre.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = « { $word } »
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = Ce fichier a changé depuis son ouverture.
+text-changed-elsewhere = Le fichier a changé depuis son ouverture.
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = Enregistrer quand même
@@ -376,4 +363,6 @@ text-save-anyway = Enregistrer quand même
 text-reload = Recharger
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = Seules les adresses web s'ouvrent d'ici.
+text-link-not-opened = Seules les adresses web peuvent être ouvertes.
+text-too-many = Seuls { $most } documents peuvent être ouverts à la fois.
+text-not-opened = Trop de fichiers à la fois : { $count } non ouverts.

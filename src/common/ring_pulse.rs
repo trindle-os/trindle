@@ -4,8 +4,9 @@ use std::io::{ErrorKind, Write as _};
 use std::os::fd::AsRawFd;
 
 pub const SILENT_AFTER: u64 = 4000;
-
 pub const PULSE_EVERY: u64 = 1000;
+pub const UNANSWERED_MS: u64 = 8000;
+pub const KEEPER: &str = "TRINDLE_RING_KEEPER";
 
 pub fn now() -> u64 {
     let mut t = libc::timespec { tv_sec: 0, tv_nsec: 0 };
@@ -17,9 +18,7 @@ pub fn now() -> u64 {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Wrote {
     Sent,
-
     Full,
-
     Gone,
 }
 
@@ -37,7 +36,7 @@ pub fn write(pipe: &mut std::fs::File, now: u64) -> Wrote {
 fn brim(pipe: &std::fs::File) -> bool {
     let mut waiting: libc::c_int = 0;
     // SAFETY: FIONREAD only writes a count into the int it is handed, and
-
+    // F_GETPIPE_SZ only reads the size of a pipe this holds open.
     let (asked, size) = unsafe {
         (libc::ioctl(pipe.as_raw_fd(), libc::FIONREAD, &mut waiting), libc::fcntl(pipe.as_raw_fd(), libc::F_GETPIPE_SZ))
     };
@@ -46,11 +45,8 @@ fn brim(pipe: &std::fs::File) -> bool {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Looked {
-
     pub heard: Option<u64>,
-
     pub closed: bool,
-
     pub full: bool,
 }
 
@@ -65,7 +61,6 @@ const MOST_READ: usize = 128 * 1024;
 fn drain(pipe: &mut impl std::io::Read, heard: Option<u64>) -> (Option<u64>, bool) {
     let (mut heard, mut closed, mut read) = (heard, false, 0);
     let mut bytes = [0u8; 4096];
-
     while read < MOST_READ {
         match pipe.read(&mut bytes) {
             Ok(0) => {
@@ -77,7 +72,6 @@ fn drain(pipe: &mut impl std::io::Read, heard: Option<u64>) -> (Option<u64>, boo
                 read += n;
             }
             Err(e) if e.kind() == ErrorKind::Interrupted => {}
-
             Err(_) => break,
         }
     }
@@ -112,7 +106,6 @@ mod tests {
         assert!(!silent(None, 1_000_000));
         assert!(!silent(Some(10_000), 10_000 + SILENT_AFTER));
         assert!(silent(Some(10_000), 10_001 + SILENT_AFTER));
-
         assert!(!silent(Some(10_050), 10_000));
     }
 
@@ -130,35 +123,33 @@ mod tests {
     #[test]
     fn a_pipe_filled_to_the_brim_is_never_taken_for_silence_and_the_ring_never_waits_on_it() {
         let (mut read_end, mut write_end) = pipe();
-
-        let (mut clock, mut sent, mut last_sent) = (1_000_000u64, 0, 0);
-        let since = std::time::Instant::now();
-        for _ in 0..3 * 3600 {
-            clock += PULSE_EVERY;
-            match write(&mut write_end, clock) {
-                Wrote::Sent => {
-                    sent += 1;
-                    last_sent = clock;
+        let (clock, sent, last_sent, mut write_end) = crate::common::test_clock::prompt(60_000, move || {
+            let (mut clock, mut sent, mut last_sent) = (1_000_000u64, 0, 0);
+            for _ in 0..3 * 3600 {
+                clock += PULSE_EVERY;
+                match write(&mut write_end, clock) {
+                    Wrote::Sent => {
+                        sent += 1;
+                        last_sent = clock;
+                    }
+                    Wrote::Full => {}
+                    Wrote::Gone => panic!("a full pipe was taken for one nobody reads"),
                 }
-                Wrote::Full => {}
-                Wrote::Gone => panic!("a full pipe was taken for one nobody reads"),
             }
-        }
-        assert!(since.elapsed() < std::time::Duration::from_secs(60), "the ring waited on a full pipe");
+            (clock, sent, last_sent, write_end)
+        })
+        .expect("the ring waited on a full pipe");
         assert!(sent > 0 && sent < 3 * 3600, "the pipe never filled: {sent} pulses went in");
         assert!(clock - last_sent > SILENT_AFTER, "the newest pulse in the pipe is not an old one, so this shows nothing");
-
         let now = clock + 500;
         let looked = read(&mut read_end, None, now);
         assert!(looked.full && !looked.closed);
         let heard = looked.heard;
         assert_eq!(heard, Some(now), "the newest pulse in a full pipe was taken as the ring's last word");
         assert!(!silent(heard, now));
-
         assert_eq!(write(&mut write_end, now + 500), Wrote::Sent);
         let looked = read(&mut read_end, heard, now + 600);
         assert_eq!(looked, Looked { heard: Some(now + 500), closed: false, full: false });
-
         let looked = read(&mut read_end, looked.heard, now + 500 + SILENT_AFTER + 1);
         assert!(silent(looked.heard, now + 500 + SILENT_AFTER + 1));
     }
@@ -168,20 +159,23 @@ mod tests {
         use std::sync::atomic::{AtomicBool, Ordering};
         let (mut read_end, write_end) = pipe();
         let (stop, writing) = (std::sync::Arc::new(AtomicBool::new(false)), std::sync::Arc::new(AtomicBool::new(true)));
-
+        let wrote = std::sync::Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let flood: Vec<_> = (0..4).map(|_| {
-            let (s, w, mut end) = (stop.clone(), writing.clone(), write_end.try_clone().unwrap());
+            let (s, w, mut end, got_in) = (stop.clone(), writing.clone(), write_end.try_clone().unwrap(), wrote.clone());
             std::thread::spawn(move || {
                 let pulses: Vec<u8> = (0..8192u64).flat_map(|n| n.to_le_bytes()).collect();
-                let since = std::time::Instant::now();
-                while !s.load(Ordering::SeqCst) && since.elapsed() < std::time::Duration::from_secs(3) {
-                    let _ = end.write(&pulses);
+                for _ in 0..3_000_000 {
+                    if s.load(Ordering::SeqCst) {
+                        break;
+                    }
+                    if end.write(&pulses).is_ok() {
+                        got_in.fetch_add(1, Ordering::SeqCst);
+                    }
                 }
                 w.store(false, Ordering::SeqCst);
             })
         }).collect();
-
-        std::thread::sleep(std::time::Duration::from_millis(100));
+        assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || wrote.load(Ordering::SeqCst) > 0), "nothing was written");
         let looked = read(&mut read_end, None, 5);
         let still_writing = writing.load(Ordering::SeqCst);
         stop.store(true, Ordering::SeqCst);
@@ -190,7 +184,6 @@ mod tests {
         }
         assert!(still_writing, "the look at the pipe ended only when the ring stopped writing");
         assert!(looked.heard.is_some() && !looked.closed);
-
         struct Endless(u64);
         impl std::io::Read for Endless {
             fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
@@ -213,30 +206,21 @@ mod tests {
         let (read_end, mut write_end) = pipe();
         assert_eq!(write(&mut write_end, 5), Wrote::Sent);
         drop(read_end);
-
         let mut wrote = write(&mut write_end, 6);
-        for _ in 0..2000 {
-            if wrote == Wrote::Gone {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(1));
+        crate::common::test_clock::until(2000, || {
             wrote = write(&mut write_end, 6);
-        }
+            wrote == Wrote::Gone
+        });
         assert_eq!(wrote, Wrote::Gone);
-
         let (mut read_end, mut write_end) = pipe();
         assert_eq!(read(&mut read_end, None, 100), Looked { heard: None, closed: false, full: false });
         assert_eq!(write(&mut write_end, 7), Wrote::Sent);
         drop(write_end);
-
         let mut looked = read(&mut read_end, None, 100);
-        for _ in 0..2000 {
-            if looked.closed {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(1));
+        crate::common::test_clock::until(2000, || {
             looked = read(&mut read_end, looked.heard, 100);
-        }
+            looked.closed
+        });
         assert_eq!(looked, Looked { heard: Some(7), closed: true, full: false });
         assert_eq!(read(&mut read_end, Some(7), 200), Looked { heard: Some(7), closed: true, full: false });
     }

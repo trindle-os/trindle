@@ -5,26 +5,19 @@
 # The page's name in the side bar.
 settings-pads-title = ゲームコントローラー
 
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = 変更したいボタンをコントローラーで押してください。
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = 次に、{ $name } に使うキーを押してください。
 
 # Heading of the line shown when no game controller is plugged in.
 settings-pads-none = 接続されていません
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = どのコントローラーか
-# What the picture is, for the screen reader.
-settings-pads-picture = { $title } の画像。ボタンを押すと、そのボタンが光ります。
-
+settings-pads-which = コントローラー
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = ボタン
-# Words behind the i of that card.
-settings-pads-buttons-about = すべてのボタンとトリガー、スティックと十字キーのすべての方向です。最後に押したものが一番上に出ます。ボタンをキーに変えると、コントローラーに対応していないゲームでそのキーが入力されます。
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = { $name } をキーに変更
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = { $name } の変更をやめる
+settings-pads-stop = キャンセル
 # Name of the list of what a button becomes; { $name } is the button.
 settings-pads-choose = { $name } の動作
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
@@ -57,13 +50,8 @@ settings-pads-stick-right = 右
 settings-pads-quick-title = よく使う変更
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = その他の変更
-# Words behind the i of that card.
-settings-pads-other-about = スティックの反転や入れ替え、デッドゾーンを設定できます。次のように入力します: Left Stick dead zone = 10%、または Right Stick Y = inverted。
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = プロファイル
-# Words behind the i of that card.
-settings-pads-profiles-about = プロファイルは変更のまとまりです。「標準」は何も変更しないので、独自にコントローラーに対応しているゲームは、コントローラーをそのまま受け取ります。ここでプロファイルを選ばない限り、Steam のゲームはすべて「標準」を使います。ゲームが始まると、Trindle はそのプロファイルに切り替えます。「その他のゲーム」は、Steam が起動していないすべてのゲームです。
 # The one switch that turns every controller change off at once.
 settings-pads-changes = コントローラーの変更
 # The game whose profile is shown.
@@ -75,7 +63,7 @@ settings-pads-game-number = Steam ゲーム { $n }
 settings-pads-profile = プロファイル
 settings-pads-standard = 標準
 settings-pads-profile-add = プロファイルを追加
-settings-pads-profile-remove = { $name } を削除
+settings-pads-profile-remove = { $name } を外す
 settings-pads-profile-name = プロファイル名
 # The name a new profile is given.
 settings-pads-profile-new = プロファイル { $n }
@@ -91,8 +79,33 @@ settings-pads-top-standard = 「標準」を使用中で、変更はありませ
 settings-pads-top-off = コントローラーの変更はオフです。
 
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle は変更したボタンを読み込めませんでした
+settings-pads-unread = 変更したボタンを読み取れませんでした
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = 読み込めるまでは、すべてのボタンが通常どおり動き、何も保存されません。{ $why }
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = 保存されませんでした。変更したボタンのファイルを読み込めなかったため、そのままにしてあります。
+settings-pads-not-saved-unread = 変更したボタンを読み取れなかったため、保存できませんでした。何も変更していません。
+settings-pads-button-south = 下
+settings-pads-button-east = 右
+settings-pads-button-north = 上
+settings-pads-button-west = 左
+settings-pads-button-left-shoulder = 左ショルダー
+settings-pads-button-right-shoulder = 右ショルダー
+settings-pads-button-left-trigger = 左トリガーボタン
+settings-pads-button-right-trigger = 右トリガーボタン
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = 左スティック押し込み
+settings-pads-button-right-stick = 右スティック押し込み
+settings-pads-axis-left-stick-x = 左スティック X
+settings-pads-axis-left-stick-y = 左スティック Y
+settings-pads-axis-left-trigger = 左トリガー
+settings-pads-axis-right-stick-x = 右スティック X
+settings-pads-axis-right-stick-y = 右スティック Y
+settings-pads-axis-right-trigger = 右トリガー
+settings-pads-axis-dpad-x = 十字キー X
+settings-pads-axis-dpad-y = 十字キー Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = ボタン { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = 軸 { $axis }

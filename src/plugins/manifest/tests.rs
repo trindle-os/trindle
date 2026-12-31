@@ -50,9 +50,8 @@ fn a_plugin_may_ask_to_control_the_keyboard_mouse_and_clipboard() {
     let dir = folder_with("control", &GOOD.replace("network;notifications", "network;control"));
     assert_eq!(check(&dir).unwrap().asks, ["network", "control"]);
     let _ = std::fs::remove_dir_all(&dir);
-
     let a = crate::common::access::ask("control");
-    assert_eq!(a.name, "control of your keyboard, mouse and clipboard");
+    assert_eq!(a.name, "control of the keyboard, mouse and clipboard");
     assert!(crate::common::access::warning("control").unwrap().contains("trust"));
 }
 
@@ -61,7 +60,7 @@ fn a_plugin_may_ask_to_share_the_mouse_and_keyboard_apart_from_control() {
     let dir = folder_with("capture", &GOOD.replace("network;notifications", "network;control;capture"));
     assert_eq!(check(&dir).unwrap().asks, ["network", "control", "capture"]);
     let a = crate::common::access::ask("capture");
-    assert_eq!(a.name, "sharing your mouse and keyboard with another computer");
+    assert_eq!(a.name, "sharing the mouse and keyboard with another computer");
     assert!(crate::common::access::warning("capture").unwrap().contains("trust"));
 }
 
@@ -85,6 +84,51 @@ fn the_validator_checks_the_ring_menu() {
     assert!(odd.contains("menu ID dis connect can only contain"), "{odd}");
     let no_run = says(&MENU.replace("Run=bin/go connect\n", ""), "m-run");
     assert!(no_run.contains("[Menu connect] needs Run"), "{no_run}");
+}
+
+#[test]
+fn a_float_part_is_read_and_the_validator_checks_it() {
+    let dir = folder_with("float", FLOATING);
+    let p = check(&dir).unwrap();
+    let f = p.float.expect("read");
+    assert_eq!((f.label.as_str(), f.menu.as_slice()), ("Talk", ["teach".to_string(), "pause".to_string()].as_slice()));
+    assert_eq!(f.icon, dir.join("icon.svg"));
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(check(&folder_with("nofloat", GOOD)).unwrap().float.is_none());
+    let no_permission = says(&FLOATING.replace("background;float;type", "background"), "f-perm");
+    assert!(no_permission.contains("[Float] needs float in [Plugin] Permissions"), "{no_permission}");
+    let no_part = says(&FLOATING.replace("[Float]\nIcon=icon.svg\nLabel=Talk\nMenu=teach;pause\n", "[Settings]\nFields=a\n[Field a]\nKind=text\nLabel=A\n"), "f-part");
+    assert!(no_part.contains("float in [Plugin] Permissions needs a [Float] part"), "{no_part}");
+    let type_alone = says(&FLOATING.replace("background;float;type", "background;type"), "f-type");
+    assert!(type_alone.contains("type needs float in [Plugin] Permissions"), "{type_alone}");
+    assert!(type_alone.contains("[Float] needs float"), "the part is still refused: {type_alone}");
+    let selection_alone = says(&FLOATING.replace("background;float;type", "background;selection"), "f-selection");
+    assert!(selection_alone.contains("selection needs float in [Plugin] Permissions"), "{selection_alone}");
+    assert!(check(&folder_with("f-both", &FLOATING.replace("background;float;type", "background;float;selection"))).is_ok(), "selection with float is a good manifest");
+    let no_icon = says(&FLOATING.replace("Icon=icon.svg", "Icon="), "f-icon");
+    assert!(no_icon.contains("[Float] needs an Icon"), "{no_icon}");
+    let gone = says(&FLOATING.replace("Icon=icon.svg", "Icon=none.svg"), "f-gone");
+    assert!(gone.contains("[Float] Icon names none.svg"), "{gone}");
+    let outside = says(&FLOATING.replace("Icon=icon.svg", "Icon=../icon.svg"), "f-outside");
+    assert!(!outside.is_empty(), "an icon outside the folder is refused");
+    let no_label = says(&FLOATING.replace("Label=Talk", "Label="), "f-label");
+    assert!(no_label.contains("[Float] needs a Label"), "{no_label}");
+    let long = says(&FLOATING.replace("Label=Talk", &format!("Label={}", "T".repeat(49))), "f-long");
+    assert!(long.contains("[Float] Label must be plain text on one line, with no more than 48"), "{long}");
+}
+
+#[test]
+fn the_float_menu_follows_the_ring_menus_rules_and_a_shared_part_is_said_once() {
+    let missing = says(&FLOATING.replace("[Menu pause]\nLabel=Pause\nRun=bin/go pause\n", ""), "fm-missing");
+    assert!(missing.contains("[Float] Menu names pause, which has no [Menu pause] part"), "{missing}");
+    let twice = says(&FLOATING.replace("teach;pause", "teach;teach"), "fm-twice");
+    assert!(twice.contains("[Float] Menu names teach twice"), "{twice}");
+    let many = says(&FLOATING.replace("teach;pause", "a;b;c;d;e;f;g;h;i"), "fm-many");
+    assert!(many.contains("[Float] Menu has 9 items. At most 8"), "{many}");
+    let shared = FLOATING.replace("[Float]", "[Ring]\nIcon=icon.svg\nLabel=Talk\nRun=bin/go\nMenu=teach\n\n[Float]");
+    assert_eq!(says(&shared, "fm-shared-ok"), "");
+    let broken = says(&shared.replace("Label=Teach a word", "Label="), "fm-shared-bad");
+    assert_eq!(broken.matches("[Menu teach] needs a Label").count(), 1, "{broken}");
 }
 
 #[test]
@@ -132,10 +176,8 @@ fn a_ring_menu_has_at_most_eight_items() {
 fn a_choice_may_take_its_choices_from_a_file_of_the_plugin() {
     let p = check(&folder_with("from", FOUND)).unwrap();
     assert_eq!(p.fields[0].choices_from.as_deref(), Some("found.txt"));
-
     let none = says(&FOUND.replace("ChoicesFrom=found.txt\n", ""), "f-none");
     assert!(none.contains("needs Choices with two or more options, or ChoicesFrom, a file"), "{none}");
-
     let both = FOUND.replace("ChoicesFrom=found.txt", "Choices=a;b\nChoicesFrom=found.txt\nDefault=a");
     assert_eq!(says(&both, "f-both"), "");
     for bad in ["../found.txt", "/etc/passwd", "a/b", ".hidden", "found txt", "f\u{1b}x", &"x".repeat(65), "..", "a;b"] {
@@ -151,15 +193,11 @@ fn what_a_newer_version_asks_for_beyond_the_one_installed() {
     let old = check(&old_dir).unwrap();
     let v = |list: &[&str]| list.iter().map(|s| s.to_string()).collect::<Vec<String>>();
     let d = |list: &[&str]| list.iter().map(|s| Door::parse(s).unwrap()).collect::<Vec<Door>>();
-
     assert!(asks_more(&old, &v(&["listen", "network"]), Some(&d(&["udp:24811", "tcp:24810"]))).is_empty());
     assert!(asks_more(&old, &v(&["network"]), None).is_empty());
-
     assert!(asks_more(&old, &v(&["network", "listen"]), None).is_empty());
-
     assert_eq!(asks_more(&old, &v(&["network", "listen", "files", "control"]), None),
-               ["your Documents, Downloads, Pictures, Music, Videos and Desktop folders", "control of your keyboard, mouse and clipboard"]);
-
+               ["the Documents, Downloads, Pictures, Music, Videos and Desktop folders", "control of the keyboard, mouse and clipboard"]);
     for ports in [&["tcp:24810", "udp:24811", "tcp:24812"][..], &["tcp:24810"], &["tcp:24810", "udp:24899"]] {
         assert_eq!(asks_more(&old, &old.asks, Some(&d(ports))), [other_ports().to_string()], "{ports:?}");
     }
@@ -200,11 +238,13 @@ fn a_choice_from_a_file_with_fewer_than_two_is_not_shown() {
     assert!(!see(&home), "one choice is no choice");
     std::fs::write(home.join("found.txt"), "one|One\none|Again\n").unwrap();
     assert!(!see(&home), "the same value twice is one");
+    std::fs::write(home.join("found.txt"), "|Nobody\n").unwrap();
+    assert!(!see(&home), "nobody and nobody else");
+    std::fs::write(home.join("found.txt"), "|Nobody\none|One\n").unwrap();
+    assert!(see(&home), "nobody, or the one there is");
     std::fs::write(home.join("found.txt"), "one|One\ntwo\n").unwrap();
     assert!(see(&home), "two or more");
-
     assert!(!field_shown(&p, desk, &vals(&[("role", "controlled")]), &choices_of_in(&home, desk)));
-
     std::fs::remove_file(home.join("found.txt")).unwrap();
     std::fs::write(home.join("real.txt"), "one\ntwo\n").unwrap();
     std::os::unix::fs::symlink(home.join("real.txt"), home.join("found.txt")).unwrap();
@@ -220,10 +260,8 @@ fn a_choice_from_a_file_with_fewer_than_two_is_not_shown() {
     std::fs::remove_file(home.join("found.txt")).unwrap();
     std::fs::write(home.join("found.txt"), "x\ny\n".repeat(5000)).unwrap();
     assert!(!see(&home), "over 8 KB is not read");
-
     assert!(field_shown(&p, side, &vals(&[]), &[]));
     let _ = std::fs::remove_dir_all(&home);
-
     let both = ROLES.replace("ChoicesFrom=found.txt", "Choices=a;b\nChoicesFrom=found.txt");
     let dir = folder_with("roles-both", &both);
     let p = check(&dir).unwrap();
@@ -259,7 +297,7 @@ fn the_validator_refuses_a_bad_show_when_in_plain_words() {
         ("side", "town=a\u{202e}b", "needs a plain text value on one line"),
         ("side", "town=a  b", "needs a plain text value on one line"),
         ("side", "side=left", "names its own field"),
-        ("side", "nowhere=1", "names the field nowhere, which is not in this plugin's Fields"),
+        ("side", "nowhere=1", "names the field nowhere, which is not in the plugin's Fields"),
         ("side", "speed=true", "names the field speed, which comes after it in Fields"),
         ("role", "side=left", "names the field side, which comes after it in Fields"),
         ("side", "on=yes", "names the switch on, so its value must be true or false"),
@@ -270,14 +308,33 @@ fn the_validator_refuses_a_bad_show_when_in_plain_words() {
         assert!(got.contains(said), "{field} ShowWhen={when:?}: {got}");
         assert!(got.contains(&format!("[Field {field}] ShowWhen")), "the field is named: {got}");
     }
-
     let chain = ROLES.replace("ShowWhen=on=true", "ShowWhen=side=left");
     let got = says(&chain, "sw-chain");
     assert!(got.contains("[Field speed] ShowWhen names the field side, which has a ShowWhen of its own"), "{got}");
-
     assert_eq!(says(&with("side", "town=Mildenhall"), "sw-text"), "");
     let filled = ROLES.replace("Fields=role;on;town;side;speed;desk", "Fields=desk;role;on;town;side;speed")
         .replace("ChoicesFrom=found.txt\nShowWhen=role=controls", "ChoicesFrom=found.txt")
         .replace("ShowWhen=on=true", "ShowWhen=desk=anything at all");
     assert_eq!(says(&filled, "sw-filled"), "");
+}
+
+#[test]
+fn run_names_a_program_inside_the_plugins_folder_never_an_absolute_path_or_one_outside_it() {
+    let dir = folder_with("run-inside", GOOD);
+    std::os::unix::fs::symlink("/bin/true", dir.join("bin/linked")).unwrap();
+    std::fs::create_dir_all(dir.join("sub")).unwrap();
+    for bad in ["/bin/true", "/usr/bin/env x", "../go", "bin/../../go", "bin/linked", "./../go", "sub/../../go"] {
+        let mut problems = Vec::new();
+        assert!(command(&dir, "Ring", bad, &mut problems).is_none(), "{bad} was accepted");
+        assert_eq!(problems.len(), 1, "{bad}");
+    }
+    let mut problems = Vec::new();
+    assert_eq!(command(&dir, "Ring", "bin/go --show", &mut problems), Some(vec!["bin/go".into(), "--show".into()]));
+    assert!(problems.is_empty());
+    for (part, ini) in [("Ring", GOOD.replace("Run=bin/go --show", "Run=/bin/true")),
+        ("Background", GOOD.replace("network;notifications", "network;notifications;background") + "\n[Background]\nRun=/bin/true\n")] {
+        let said = says(&ini, "run-inside-check");
+        assert!(said.contains(&format!("[{part}] Run must name a program inside")), "{part}: {said}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
 }

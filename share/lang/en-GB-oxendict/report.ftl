@@ -2,5 +2,5 @@
 # Everything else falls back to English.
 
 # Red words in Settings, Crash reports, when the GitHub name holds letters that are not allowed.
-report-github-chars = A GitHub name holds letters, numbers, and dashes only.
+report-github-chars = A GitHub name can only use letters, numbers and dashes.
 

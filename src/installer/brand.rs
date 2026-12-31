@@ -1,20 +1,13 @@
 //! What the installer says and does for the system it is installing.
-//! Another project can use the Trindle Installer by writing its own
-//! /etc/trindle-installer.conf; nothing here is Trindle-only.
 
 use crate::common::files::read_keys;
 use crate::toolkit::t;
 
 pub struct Brand {
-
     pub name: String,
-
     pub accent: (f64, f64, f64),
-
     pub slides: Vec<(String, String)>,
-
     pub remove: Vec<String>,
-
     pub after: Option<String>,
 }
 
@@ -34,16 +27,10 @@ impl Default for Brand {
 }
 
 pub fn brand() -> Brand {
-    let brand = match PLACES.iter().find_map(|p| std::fs::read_to_string(p).ok()) {
+    match PLACES.iter().find_map(|p| std::fs::read_to_string(p).ok()) {
         Some(text) => read(&text),
         None => Brand::default(),
-    };
-    with_version(brand, env!("CARGO_PKG_VERSION"))
-}
-
-fn with_version(mut brand: Brand, version: &str) -> Brand {
-    brand.name = format!("{} {}", brand.name, crate::store::updates::shown(version));
-    brand
+    }
 }
 
 pub fn read(text: &str) -> Brand {
@@ -83,7 +70,7 @@ fn colour(hex: &str) -> Option<(f64, f64, f64)> {
 
 fn default_slides() -> [(&'static str, &'static str); 5] {
     [
-        (t!("installer-slide-ring"), t!("installer-slide-ring-text")),
+        (crate::common::t_ring_or_bar!(t!("installer-slide-ring"), t!("installer-slide-ring-bar")), crate::common::t_ring_or_bar!(t!("installer-slide-ring-text"), t!("installer-slide-ring-text-bar"))),
         (t!("installer-slide-snapshots"), t!("installer-slide-snapshots-text")),
         (t!("installer-slide-apps"), t!("installer-slide-apps-text")),
         (t!("installer-slide-yours"), t!("installer-slide-yours-text")),
@@ -106,7 +93,6 @@ mod tests {
     fn a_project_can_write_its_own() {
         let text = "name=Example Linux\naccent=#ACCENT\nremove=live-boot live-config\nafter=/usr/bin/example-setup\n\
                     slide1_title=One\nslide1_text=First\nslide2_title=Two\nslide2_text=Second\n";
-
         let b = read(&text.replace("ACCENT", "2295f1"));
         assert_eq!(b.name, "Example Linux");
         assert_eq!(b.slides.len(), 2);
@@ -121,19 +107,13 @@ mod tests {
         let french = "installer-slide-small = Petit et calme\ninstaller-user-needed = Un nom est nécessaire.\n\
                       installer-guess-minutes =\n    { $n ->\n        [one] Environ { $n } minute.\n       *[other] Environ { $n } minutes.\n    }\n";
         with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
-            let slides = Brand::default().slides;
+            let slides = crate::common::ring_or_bar::with_bar(false, || Brand::default().slides);
             assert_eq!(slides[4].0, "Petit et calme");
             assert_eq!(slides[0].0, "Everything in one circle", "a word French lacks is English");
             assert_eq!(super::super::plan::username_fault(""), Some("Un nom est nécessaire."));
             assert_eq!(crate::toolkit::t!("installer-guess-minutes", n = 1), "Environ 1 minute.");
             assert_eq!(crate::toolkit::t!("installer-guess-minutes", n = 5), "Environ 5 minutes.");
         });
-    }
-
-    #[test]
-    fn the_name_says_which_version_is_being_installed() {
-        assert_eq!(with_version(read("name=Trindle\n"), "0.9.1-beta.4").name, "Trindle 0.9.1 beta 4");
-        assert_eq!(with_version(read(""), "0.9.1-beta.4").name, "Trindle 0.9.1 beta 4");
     }
 
     #[test]

@@ -1,19 +1,19 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = समस्या बताएँ
+report-title-note = समस्या बताएँ या फ़ीडबैक दें
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = कुछ गड़बड़ हो गई। रिपोर्ट भेजें?
+report-title-crash = क्रैश रिपोर्ट
 
 # Under the title: what a report holds, and what it never holds.
-report-summary = यह आपके शब्द, कंप्यूटर की जानकारी, इस बूट की त्रुटियाँ और Trindle का लॉग भेजता है। Trindle जो जानकारी जुटाता है, उसमें से नाम और पते (ईमेल, नेटवर्क, Wi-Fi) हटा दिए जाते हैं। लॉग की पंक्तियों में फ़ाइलों के नाम और वेब पते अब भी दिख सकते हैं। यह आपकी फ़ाइलें या पासवर्ड नहीं भेजता।
+report-summary = लिखे गए शब्द, कंप्यूटर की जानकारी, मौजूदा बूट की त्रुटियाँ और Trindle का लॉग भेजता है। Trindle जो जानकारी जुटाता है, उसमें से नाम और पते (ईमेल, नेटवर्क, Wi-Fi) हटा दिए जाते हैं। लॉग की पंक्तियों में फ़ाइलों के नाम और वेब पते फिर भी दिख सकते हैं। फ़ाइलें और पासवर्ड नहीं भेजे जाते।
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = क्या हुआ?
+report-what-doing = विवरण
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = कौन सा ऐप?
+report-app-box = ऐप
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = पक्का नहीं
@@ -49,28 +49,28 @@ report-save = सहेजें
 report-not-taken = रिपोर्ट अभी भेजी नहीं जा सकतीं।
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = जाँच हो रही है।
+report-checking = जाँच हो रही है…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = एक साथ बहुत ज़्यादा रिपोर्ट आईं।
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = कनेक्शन का इंतज़ार है।
+report-waiting = कनेक्शन का इंतज़ार
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = कनेक्शन का इंतज़ार है। { $why }
 
 # Under the typing box after the report was sent.
-report-sent = भेज दी गई। धन्यवाद।
+report-sent = भेज दी गई
 
 # Under the typing box while the report is being posted.
-report-sending = भेजी जा रही है।
+report-sending = भेजी जा रही है…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Downloads/{ $name } के नाम से सहेजी गई।
+report-saved-as = Downloads/{ $name } के रूप में सहेजी गई
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = अपना Buildmorphic उपयोगकर्ता नाम लिखें, ईमेल पता नहीं। @ का इस्तेमाल न करें।
+report-no-at = Buildmorphic उपयोगकर्ता नाम लिखें, ईमेल पता नहीं (@ के बिना)।
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = उपयोगकर्ता नाम 2 से 31 वर्णों का होना चाहिए, जिसमें छोटे अक्षर, अंक या डैश हो सकते हैं।
@@ -112,16 +112,16 @@ report-answered = सर्वर ने { $code } भेजा।
 report-say-more = क्या हुआ, इसके बारे में कुछ और शब्द लिखें।
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = लॉग पढ़ा जा रहा है।
+report-reading-log = लॉग पढ़ा जा रहा है…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = रिपोर्ट के साथ भेजने के लिए कोई लॉग नहीं है, इसलिए इसे भेजा नहीं जा सकता। इसकी जगह सहेज लें।
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = वैकल्पिक तस्वीर। इसे केवल प्रोजेक्ट का मालिक देखता है।
+report-picture-line = चाहें तो तस्वीर जोड़ें। इसे केवल प्रोजेक्ट का मालिक देखता है।
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = PNG तस्वीर चुनें
+report-picture-choose = PNG चुनें
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = स्क्रीनशॉट लें
@@ -130,15 +130,15 @@ report-picture-shot = स्क्रीनशॉट लें
 report-picture-remove = तस्वीर हटाएँ
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = आपकी तस्वीर, { $width } गुणा { $height }
+report-picture-name = तस्वीर, { $width } गुणा { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = PNG तस्वीर चुनें
+report-picture-choose-title = PNG चुनें
 
 report-picture-filter = PNG तस्वीरें
 
 # Under the picture while it is being read.
-report-picture-reading = पढ़ी जा रही है।
+report-picture-reading = तस्वीर पढ़ी जा रही है…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = स्क्रीनशॉट नहीं लिया जा सका।
@@ -154,12 +154,9 @@ report-picture-too-large = तस्वीर बहुत बड़ी है�
 
 report-picture-damaged = तस्वीर खराब है।
 
-report-picture-unreadable = यह पढ़ी नहीं जा सकी।
+report-picture-unreadable = Trindle तस्वीर पढ़ नहीं सका।
 
-report-sent-as-bug = भेज दिया गया। आपकी बग रिपोर्ट का नंबर { $number } है। धन्यवाद।
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle बीटा में है। रिपोर्ट गुमनाम होती हैं: नाम, ईमेल पते और होम फ़ोल्डर हटा दिए जाते हैं। उपयोगकर्ता नाम वैकल्पिक है।
+report-sent-as-bug = बग रिपोर्ट { $number } के रूप में भेजी गई
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic उपयोगकर्ता नाम (वैकल्पिक)

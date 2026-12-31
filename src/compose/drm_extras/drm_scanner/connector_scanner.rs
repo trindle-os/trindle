@@ -1,4 +1,5 @@
 // Origin: smithay-drm-extras (MIT, Copyright (c) Bartłomiej Maryńczak), changed by Trindle. Licence text: THIRD-PARTY.txt.
+
 use std::collections::HashMap;
 
 use drm::control::{connector, Device as ControlDevice};
@@ -9,7 +10,6 @@ pub struct ConnectorScanner {
 }
 
 impl ConnectorScanner {
-
     pub fn scan(&mut self, drm: &impl ControlDevice) -> std::io::Result<ConnectorScanResult> {
         let res_handles = drm.resource_handles()?;
         let connector_handles = res_handles.connectors();
@@ -28,10 +28,8 @@ impl ConnectorScanner {
                 match (old.state(), curr_state) {
                     (State::Connected, State::Disconnected) => removed.push(conn),
                     (State::Disconnected | State::Unknown, State::Connected) => added.push(conn),
-
                     (State::Connected, State::Connected) => {}
                     (State::Disconnected, State::Disconnected) => {}
-
                     (State::Unknown, _) => {}
                     (_, State::Unknown) => {}
                 }
@@ -53,8 +51,6 @@ impl ConnectorScanner {
 
 #[derive(Debug, Default, Clone)]
 pub struct ConnectorScanResult {
-
     pub connected: Vec<connector::Info>,
-
     pub disconnected: Vec<connector::Info>,
 }

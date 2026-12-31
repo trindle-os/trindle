@@ -1,8 +1,4 @@
-//! trindle-dns: the computer's own name server, run by systemd while
-//! blocking is on. It answers on 127.0.2.53, blocks the sites on the
-//! HaGeZi lists, and asks the chosen private server over TLS, falling back
-//! to the network's own servers while that cannot be reached. Names on the
-//! home network, on a VPN and on Tailscale go where they always went.
+//! trindle-dns.
 
 mod cache;
 pub(crate) mod list;
@@ -14,6 +10,7 @@ mod wire;
 
 use std::collections::VecDeque;
 use std::io::{Read, Write};
+use crate::common::within::Until;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpListener, TcpStream, UdpSocket};
 use std::os::unix::process::CommandExt;
 use std::path::Path;
@@ -39,23 +36,17 @@ const RECENT: usize = 50;
 const TAILSCALE: &str = "/sys/class/net/tailscale0";
 const INTERFACES: &str = "/sys/class/net";
 const QUAD100: IpAddr = IpAddr::V4(Ipv4Addr::new(100, 100, 100, 100));
-
 const STALE: u64 = 86_400;
 const CHECK: Duration = Duration::from_secs(600);
 const RETRY: Duration = Duration::from_secs(120);
-
 const BIND_AGAIN: Duration = Duration::from_secs(5);
-
 const CANARY: &str = "use-application-dns.net";
-
 const PORTAL_CHECKS: [&str; 9] = [
     "network-test.debian.org", "nmcheck.gnome.org", "connectivity-check.ubuntu.com", "networkcheck.kde.org",
     "detectportal.firefox.com", "connectivitycheck.gstatic.com", "clients3.google.com", "captive.apple.com",
     "www.msftconnecttest.com",
 ];
-
 pub const LOCAL: [&str; 5] = ["lan", "home.arpa", "internal", "localdomain", "local"];
-
 const SPLIT_AGAIN: Duration = Duration::from_secs(60);
 
 static RELOAD: AtomicBool = AtomicBool::new(false);
@@ -64,7 +55,6 @@ static RELOAD: AtomicBool = AtomicBool::new(false);
 struct Stats {
     today: u64,
     day: i64,
-
     recent: VecDeque<String>,
 }
 
@@ -76,19 +66,13 @@ struct Shared {
     cache: Mutex<Cache>,
     private: RwLock<Arc<Private>>,
     network: RwLock<Arc<Network>>,
-
     vpn: RwLock<Vec<SocketAddr>>,
-
     search: RwLock<Vec<String>>,
-
     split: RwLock<Vec<Split>>,
-
     nat64: RwLock<Option<Prefix>>,
-
     moves: AtomicU64,
     stats: Mutex<Stats>,
     tailscale_up: AtomicBool,
-
     asked: AtomicBool,
     fetching: AtomicBool,
 }
@@ -168,7 +152,6 @@ pub fn main(args: Vec<String>) -> i32 {
         let s = s.clone();
         let _ = thread::Builder::new().name("lists".into()).stack_size(STACK).spawn(move || keep_lists(&s));
     }
-
     keep_status(&s);
     0
 }
@@ -200,8 +183,7 @@ fn started() {
     if !shared::resolved_running() {
         return;
     }
-    let counted = std::fs::read_to_string(list::folder().join(resolved::TLDS_FILE)).unwrap_or_default();
-    let text = resolved::drop_in(&counted, resolved::most_domains(resolved::systemd_version()));
+    let text = resolved::drop_in(&resolved::counted_in(&list::folder()), resolved::most_domains(resolved::systemd_version()));
     let path = Path::new(shared::RESOLVED_DROP_IN);
     if std::fs::read_to_string(path).is_ok_and(|t| t == text) {
         return;
@@ -258,15 +240,15 @@ fn serve_tcp(s: &Arc<Shared>, listener: &TcpListener) {
 }
 
 fn one_connection(s: &Shared, mut c: TcpStream) {
-    let _ = c.set_read_timeout(Some(TCP_WAIT));
     let _ = c.set_write_timeout(Some(TCP_WAIT));
     loop {
+        let mut asked = Until::new(&c, TCP_WAIT);
         let mut len = [0u8; 2];
-        if c.read_exact(&mut len).is_err() {
+        if asked.read_exact(&mut len).is_err() {
             return;
         }
         let mut msg = vec![0u8; u16::from_be_bytes(len) as usize];
-        if c.read_exact(&mut msg).is_err() {
+        if asked.read_exact(&mut msg).is_err() {
             return;
         }
         let Some(r) = handle(s, &msg, false) else { return };
@@ -281,7 +263,6 @@ fn one_connection(s: &Shared, mut c: TcpStream) {
 
 fn handle(s: &Shared, msg: &[u8], udp: bool) -> Option<Vec<u8>> {
     let Some(q) = wire::question(msg) else { return wire::formerr(msg) };
-
     if upstream::come_back(msg, &q) {
         return Some(wire::refused(msg, &q));
     }
@@ -294,13 +275,9 @@ fn handle(s: &Shared, msg: &[u8], udp: bool) -> Option<Vec<u8>> {
 
 #[derive(Debug, PartialEq)]
 enum Way {
-
     Tailscale(Vec<SocketAddr>),
-
     Local,
-
     Portal,
-
     Outside,
 }
 
@@ -389,7 +366,6 @@ fn outside(s: &Shared, query: &[u8], q: &Question, network: &Network) -> Vec<u8>
         return r;
     }
     let Some(mut r) = fetch(s, query, q, network) else { return wire::servfail(query, q) };
-
     let checking = wire::flavour(query, q) & 6 == 6;
     let prefix = *read(&s.nat64);
     if let Some((prefix, len)) = prefix {
@@ -437,7 +413,7 @@ extern "C" fn hangup(_: libc::c_int) {
 
 fn on_hangup() {
     // SAFETY: the action is zeroed, then given a handler that only stores to
-
+    // an atomic, which is safe inside a signal handler.
     unsafe {
         let mut act: libc::sigaction = std::mem::zeroed();
         act.sa_sigaction = hangup as extern "C" fn(libc::c_int) as usize;
@@ -450,7 +426,7 @@ fn on_hangup() {
 fn day() -> i64 {
     let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_secs()) as libc::time_t;
     // SAFETY: localtime_r fills the zeroed tm given from the time given, and
-
+    // keeps no pointer to either.
     unsafe {
         let mut tm: libc::tm = std::mem::zeroed();
         if libc::localtime_r(&now, &mut tm).is_null() {
@@ -536,13 +512,11 @@ fn keep_status(s: &Arc<Shared>) {
 
 #[derive(Default)]
 struct Keeper {
-
     through: Option<(SystemTime, Network)>,
     seen_ifs: Option<Vec<(String, IpAddr)>>,
     suffix: Option<String>,
     suffix_tried: Option<Instant>,
     split_asked: Option<Instant>,
-
     resolv: String,
     status: String,
 }
@@ -569,7 +543,6 @@ fn count_days(s: &Shared) {
 }
 
 impl Keeper {
-
     fn take_in_resolv(&mut self) {
         if !self.resolv.is_empty() {
             let text = std::fs::read_to_string(shared::RESOLV).unwrap_or_default();
@@ -615,7 +588,6 @@ impl Keeper {
             }
             if self.split_asked.is_none_or(|t| t.elapsed() >= SPLIT_AGAIN) {
                 self.split_asked = Some(Instant::now());
-
                 if let Some(routes) = tailnet::routes() {
                     if *read(&s.split) != routes {
                         *write(&s.split) = routes;
@@ -732,12 +704,103 @@ mod tests {
         assert_eq!(r("nmcheck.gnome.org", true), Way::Portal);
         assert_eq!(r("ads.nmcheck.gnome.org", false), Way::Outside);
         assert_eq!(r("network-test.debian.org", false), Way::Portal);
-
         assert_eq!(r("page.wiki.corp.example", true), Way::Tailscale(vec!["10.0.0.53:53".parse().unwrap()]));
         assert_eq!(r("page.wiki.corp.example", false), Way::Local);
         assert_eq!(r("mail.corp.example", true), Way::Local);
         assert_eq!(r("db.records.example", true), quad100);
         assert_eq!(r("db.records.example", false), Way::Outside);
+    }
+
+    fn recording_home() -> (SocketAddr, Arc<Mutex<Vec<Vec<u8>>>>) {
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        let at = fake(move |m, q| {
+            lock(&log).push(m[wire::HEADER..q.end].to_vec());
+            Some(a_answer(m, &[300]))
+        });
+        (at, seen)
+    }
+
+    fn blocking(blocked: &[&str], home: SocketAddr, tag: &str) -> Shared {
+        let dir = std::env::temp_dir().join(format!("trindle-dns-{tag}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(list::FILE);
+        let lines: Vec<String> = blocked.iter().map(|b| format!("{b}\n")).collect();
+        std::fs::write(&path, list::build(&lines, 1)).unwrap();
+        let s = Shared::new(List::open(&path).map(Arc::new), Vec::new(), Provider::Network);
+        *write(&s.network) = Arc::new(Network { servers: vec![home], ..Network::default() });
+        let _ = std::fs::remove_dir_all(&dir);
+        s
+    }
+
+    fn lookup(s: &Shared, name: &str) -> Vec<u8> {
+        let m = query(name, wire::A, None);
+        let q = wire::question(&m).unwrap();
+        answer(s, &m, &q)
+    }
+
+    fn is_blocked(r: &[u8]) -> bool {
+        r.ends_with(&[0, 0, 0, 0])
+    }
+
+    #[test]
+    fn the_sign_in_check_names_are_never_blocked() {
+        let (home, _) = recording_home();
+        let s = blocking(&PORTAL_CHECKS, home, "portal");
+        for name in PORTAL_CHECKS {
+            assert!(!is_blocked(&lookup(&s, name)), "{name}");
+        }
+    }
+
+    #[test]
+    fn local_names_never_leave_the_house() {
+        let (home, seen) = recording_home();
+        let (elsewhere, away) = recording_home();
+        let s = blocking(&["printer", "nas.lan"], home, "house");
+        *write(&s.vpn) = vec![elsewhere];
+        for name in ["printer", "nas.lan", "router.home.arpa", "1.1.168.192.in-addr.arpa"] {
+            assert!(!is_blocked(&lookup(&s, name)), "{name}");
+        }
+        assert_eq!(lock(&seen).len(), 4);
+        assert!(lock(&away).is_empty());
+    }
+
+    #[test]
+    fn tailscale_routes_are_never_blocked() {
+        let (home, _) = recording_home();
+        let (tail, seen) = recording_home();
+        let s = blocking(&["wiki.corp.example", "corp.example"], home, "tailnet");
+        s.tailscale_up.store(true, Ordering::Relaxed);
+        *write(&s.split) = vec![Split { suffix: "wiki.corp.example".into(), servers: vec![tail] }];
+        assert!(!is_blocked(&lookup(&s, "page.wiki.corp.example")));
+        assert_eq!(lock(&seen).len(), 1);
+    }
+
+    #[test]
+    fn the_status_names_only_what_was_blocked() {
+        let (home, _) = recording_home();
+        let s = blocking(&["ads.example.com"], home, "status");
+        lookup(&s, "example.org");
+        lookup(&s, "ads.example.com");
+        lookup(&s, "printer");
+        let st = current(&s);
+        assert_eq!((st.recent, st.today), (vec!["ads.example.com".to_string()], 1));
+    }
+
+    #[test]
+    fn a_passed_on_question_always_goes_out_with_its_case_scrambled() {
+        let (home, seen) = recording_home();
+        let m = query("www.example.org", wire::A, None);
+        let q = wire::question(&m).unwrap();
+        for _ in 0..40 {
+            assert!(upstream::plain(&m, &q, &[home]).is_some());
+        }
+        let own = &m[wire::HEADER..q.end];
+        let sent = lock(&seen);
+        assert_eq!(sent.len(), 40);
+        for s in sent.iter() {
+            assert!(s != own && s.eq_ignore_ascii_case(own));
+        }
     }
 
     #[test]
@@ -769,7 +832,6 @@ mod tests {
         let search = vec!["home.lan".to_string(), "corp.example".to_string()];
         let t = resolv_text(&search);
         assert!(t.contains("nameserver 127.0.2.53\nsearch home.lan corp.example\n"));
-
         assert_eq!(written_through(&t), None);
         assert_eq!(written_through(&network::fallback_text(&Network::default())), None);
         let vpn = written_through("# Generated by resolvconf\nnameserver 10.8.0.1\nsearch corp.example\n").unwrap();
@@ -811,7 +873,6 @@ mod tests {
 
     #[test]
     fn answers_on_every_network() {
-
         let home = fake(|m, q| {
             let mut r = match (q.name.as_str(), q.kind) {
                 ("ipv4only.arpa", wire::AAAA) => {
@@ -836,7 +897,6 @@ mod tests {
             assert!(wire::answers(&r, &m, &q), "{name}");
             (r, q)
         };
-
         let (r, q) = ask("x.ads.example.com", wire::A);
         assert_eq!(addresses(&r, &q, wire::A), [vec![0u8; 4]]);
         assert_eq!(wire::rcode(&ask(CANARY, wire::A).0), 3);
@@ -845,7 +905,6 @@ mod tests {
         assert_eq!(r[3] & 0x20, 0);
         let (r, q) = ask("detectportal.firefox.com", wire::A);
         assert_eq!(addresses(&r, &q, wire::A).len(), 1);
-
         let prefix = find_nat64(&[home]);
         assert_eq!(prefix.map(|p| p.1), Some(96));
         let (r, q) = ask("v4only.example", wire::AAAA);
@@ -854,7 +913,6 @@ mod tests {
         lock(&s.cache).clear();
         let (r, q) = ask("v4only.example", wire::AAAA);
         assert_eq!(addresses(&r, &q, wire::AAAA), [vec![0, 0x64, 0xff, 0x9b, 0, 0, 0, 0, 0, 0, 0, 0, 93, 184, 215, 14]]);
-
         let vpn = fake(|m, _| {
             let mut r = a_answer(m, &[60]);
             let n = r.len();
@@ -868,7 +926,6 @@ mod tests {
         let (r, q) = ask("nas.lan", wire::A);
         assert_eq!(addresses(&r, &q, wire::A), [vec![93u8, 184, 215, 14]]);
         assert_eq!(current(&s).private, shared::Private::Vpn);
-
         *write(&s.vpn) = Vec::new();
         *write(&s.network) = Arc::new(Network::default());
         assert_eq!(wire::rcode(&ask("printer", wire::A).0), wire::SERVFAIL);
@@ -919,45 +976,36 @@ mod tests {
         let home = fake(|m, _| Some(a_answer(m, &[300])));
         let ask = |name: &str| {
             let c = UdpSocket::bind("127.0.0.1:0").unwrap();
-            c.set_read_timeout(Some(Duration::from_secs(10))).unwrap();
             c.connect(at).unwrap();
             let m = query(name, wire::A, None);
-            let t = Instant::now();
             c.send(&m).unwrap();
             let mut b = [0u8; 4096];
-            let n = c.recv(&mut b).unwrap();
+            let n = recv_within(&c, &mut b, 1000).expect("no answer within a second");
             let q = wire::question(&m).unwrap();
-
             assert_eq!(&b[wire::HEADER..q.end], &m[wire::HEADER..q.end]);
-            (b[..n].to_vec(), q, t.elapsed())
+            (b[..n].to_vec(), q)
         };
         for lower in [false, true] {
             let dnsmasq = forwarder(at, lower);
-
             *write(&s.network) = Arc::new(Network { servers: vec![dnsmasq, home], ..Network::default() });
             let name = format!("printer{}.lan", u8::from(lower));
-            let (r, q, took) = ask(&name);
+            let (r, q) = ask(&name);
             assert_eq!(wire::rcode(&r), 0, "lower case: {lower}");
             assert_eq!(addresses(&r, &q, wire::A), [vec![93u8, 184, 215, 14]]);
-            assert!(took < Duration::from_secs(1), "{took:?}");
-
             *write(&s.network) = Arc::new(Network { servers: vec![dnsmasq], ..Network::default() });
-            let (r, _, took) = ask(&format!("nas{}.lan", u8::from(lower)));
+            let (r, _) = ask(&format!("nas{}.lan", u8::from(lower)));
             assert_eq!(wire::rcode(&r), wire::REFUSED);
-            assert!(took < Duration::from_secs(1), "{took:?}");
         }
-
         let slow = fake(|m, _| {
-            thread::sleep(Duration::from_millis(300));
+            crate::common::test_clock::let_pass(300);
             Some(a_answer(m, &[300]))
         });
         *write(&s.network) = Arc::new(Network { servers: vec![slow], ..Network::default() });
         let both: Vec<_> = (0..2).map(|_| thread::spawn(move || {
             let c = UdpSocket::bind("127.0.0.1:0").unwrap();
-            c.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
             c.send_to(&query("twice.lan", wire::A, None), at).unwrap();
             let mut b = [0u8; 512];
-            let n = c.recv(&mut b).unwrap();
+            let n = recv_within(&c, &mut b, 5000).expect("no answer within five seconds");
             wire::rcode(&b[..n])
         })).collect();
         for t in both {
@@ -965,9 +1013,18 @@ mod tests {
         }
     }
 
+    fn recv_within(c: &UdpSocket, buf: &mut [u8], turns: u32) -> Option<usize> {
+        c.set_nonblocking(true).unwrap();
+        let mut got = None;
+        crate::common::test_clock::until(turns, || {
+            got = c.recv(buf).ok();
+            got.is_some()
+        });
+        got
+    }
+
     #[test]
     fn port_held_by_another() {
-
         let dir = std::env::temp_dir().join(format!("trindle-dns-bind-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("run/NetworkManager")).unwrap();
@@ -977,10 +1034,7 @@ mod tests {
         let resolv = dir.join("resolv.conf");
         let (r, d) = (resolv.clone(), dir.clone());
         let took = thread::spawn(move || bind(at, &r, &d, Duration::from_millis(50)));
-        let t = Instant::now();
-        while !resolv.exists() && t.elapsed() < Duration::from_secs(5) {
-            thread::sleep(Duration::from_millis(10));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || resolv.exists());
         assert!(std::fs::read_to_string(&resolv).unwrap().contains("nameserver 192.0.2.1\n"));
         drop(other);
         let (udp, tcp) = took.join().unwrap();

@@ -59,10 +59,10 @@ store-upd-firmware-restart = 重启以完成固件更新。
 store-upd-checking = 正在检查更新。
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = 正在更新 { $name }。安装期间你可以继续工作。
+store-upd-updating-one = 正在更新 { $name }。
 
 # Headline while all the updates go in.
-store-upd-installing-all = 正在安装更新。安装期间你可以继续工作。
+store-upd-installing-all = 正在安装更新。
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = 请重启电脑，完成更新的安装。
@@ -71,13 +71,13 @@ store-upd-restart = 请重启电脑，完成更新的安装。
 store-upd-gone-in-restart = 重启以完成安装。
 
 # Added to the headline with no internet.
-store-upd-no-more = 这台电脑没有连接互联网，Trindle 无法查找更多更新。
+store-upd-no-more = 未联网，Trindle 无法查找更多更新。
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = 没有可用的更新
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle 不知道有任何待安装的更新。这台电脑没有连接互联网时，无法查找更多更新。
+store-upd-nothing-known = 没有已知的待安装更新。未联网，Trindle 无法查找更多更新。
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = 应用
@@ -104,7 +104,7 @@ store-upd-not-checked = 没有互联网无法检查
 store-upd-too-long = 检查花的时间太长。
 
 # Tip of the round button that checks again.
-store-upd-check-again = 再次检查
+store-upd-check-again = 检查更新
 
 # Main button while the check runs.
 store-upd-checking-main = 正在检查
@@ -123,6 +123,12 @@ store-upd-install-n =
 store-upd-restart-now = 立即重启
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = 稍后提醒我
+store-upd-remind-none = 无
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+       *[other] { $n } 小时后提醒。
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = 无法保存提醒：{ $why }。
 # One answer in the Remind me later box.
@@ -170,18 +176,9 @@ store-upd-from = 来自 { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = 共享组件，来自 { $from }
 
-# Note under the Apps card.
-# SAFETY: needs a human review before it ships
-store-upd-yours-alone = 这些应用只属于你自己，所以更新时不需要密码。应用更新时，也会安装它所需的共享组件。
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = 已暂缓的更新会停留在当前版本。在这里和圆环中点击“全部安装”时，它不会被安装，直到你重新允许更新。
-
 # Heading of the Apps card.
 store-upd-card-apps = 应用
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = 所有插件都是最新的。
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -199,13 +196,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = 插件
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = 没有暂缓的更新。
+store-upd-nothing-held = 没有暂缓的更新
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = 未暂缓
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = 重新允许更新后，在这里和圆环中点击“全部安装”时，它会和其他更新一起安装。
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = 某设备的固件
@@ -219,38 +213,29 @@ store-upd-card-held = 已暂缓
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from } 到 { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-       *[other] { $n } 个更新，一起安装
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = 显示 { $shown } 个 Debian 更新，共 { $total } 个。
+store-upd-debian-showing = 显示 { $shown } 个 Debian 更新，共 { $total } 个
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = 这台电脑使用的是 Trindle { $version }。
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = 安全更新
 
 # On the security card: its state.
 store-upd-security-on = 已开启，每天一次
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = 暂缓更新不会影响安全更新。
+store-upd-card-auto = 自动更新
+store-upd-auto-off = 关闭
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = 这台电脑没有固件更新工具。
+store-upd-fw-none = 没有固件更新工具
 
 # Firmware card: restart to finish.
 store-upd-fw-restart = 重启以完成
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = 版本 { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = 新固件会在电脑重启时安装。
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = 请安装 fwupd，以保持固件为最新。
@@ -263,6 +248,7 @@ store-upd-fw-no-list = fwupd 无法获取最新列表。
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = 无法连接 Flathub。
+store-upd-no-plugin-catalogue = 无法连接插件目录。
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle 无法获取 Debian 的列表。
@@ -277,10 +263,10 @@ store-upd-not-held-list = Trindle 未能暂缓它，因为无法保存已暂缓�
 store-upd-not-released-list = Trindle 未能重新允许更新，因为无法保存已暂缓更新的列表：{ $why }。
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = 它已在“应用”中暂缓，但 Trindle 无法在 Flatpak 中更改这一点。其他更新应用的程序仍可能安装它。
+store-upd-held-not-told = 已在“应用”中暂缓，但 Trindle 无法在 Flatpak 中同步更改。其他更新应用的程序仍可能安装它。
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = 已在“应用”中重新允许更新，但 Trindle 无法在 Flatpak 中更改这一点，所以 Flatpak 可能仍会跳过它。请先暂缓，再重新允许更新。
+store-upd-released-not-told = 已在“应用”中重新允许更新，但 Trindle 无法在 Flatpak 中同步更改，所以 Flatpak 可能仍会跳过它。先暂缓，再重新允许更新。
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak 提示：{ $why }
@@ -314,4 +300,3 @@ store-upd-stopped-all = 已停止。点击“安装”继续。
 
 # Note under the Apps card.
 store-upd-steam-restarts = 没有游戏在运行后，Steam 会重启。
-

@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What can hold the keyboard, pointer or touch focus.
 
 use std::borrow::Cow;
 
@@ -37,7 +38,6 @@ pub enum KeyboardFocusTarget {
     Window(Window),
     LayerSurface(LayerSurface),
     Popup(PopupKind),
-
     LockSurface(WlSurface),
 }
 

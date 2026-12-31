@@ -7,11 +7,10 @@ settings-display-title = Skrini
 settings-display-keywords = skrini kifuatiliaji azimio ukubwa kipimo kuza kubwa ndogo zungusha mzunguko mwanga wa usiku joto mwanga wa buluu jioni macho
 
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = Mabadiliko hutumika mara moja. Skrini ikiharibika, usifanye kitu. Itarudi yenyewe baada ya sekunde 15 isipokuwa ubonyeze Weka. Mwanga wa usiku hufanya skrini iwe na joto zaidi jioni.
+settings-display-help = Mabadiliko hutumika mara moja. Skrini ikiharibika, usifanye chochote: inarudi baada ya sekunde 15 isipokuwa Weka ibonyezwe.
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-# SAFETY: needs a human review before it ships
-settings-display-foot-keep = Weka mpangilio huu?
+settings-display-foot-keep = Weka mpangilio?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = Inakagua skrini…
@@ -102,19 +101,16 @@ settings-display-size = Ukubwa
 settings-display-rotation = Mzunguko
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = Tumia skrini hii
+settings-display-use = Tumia skrini
 
 # Small words under that line for the only display in use.
-settings-display-use-only = Huwezi kuzima skrini pekee inayotumika.
-
-# Words behind the i of a display's card.
-settings-display-card-about = Mabadiliko hutumika mara moja. Skrini ikiharibika, usifanye kitu. Itarudi yenyewe baada ya sekunde 15 isipokuwa ubonyeze Weka. Azimio linalopendekezwa ni lile ambalo skrini imetengenezewa. Ukubwa wa kawaida ni ule ambao Trindle ilichagua kwa skrini hii.
+settings-display-use-only = Skrini pekee inayotumika haiwezi kuzimwa.
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = Weka { $display }
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = Iweke
+settings-display-place-it = Mahali
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display } kulingana na { $other }
@@ -122,43 +118,33 @@ settings-display-relative = { $display } kulingana na { $other }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = Mpangilio
 
-# Words behind the i of that card.
-settings-display-arrangement-about = Weka mahali skrini zinapokaa kando ya nyingine, ili kielekezi kiweze kuvuka ukingo wanaoshiriki.
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = Unahitaji skrini mbili ili kuweka moja kando ya nyingine.
+settings-display-arrangement-waits = Kupanga skrini kunahitaji skrini mbili.
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = Haikuweza kubadilishwa.
+settings-display-refused = Skrini hazikuweza kubadilishwa. Jaribu tena.
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
-# SAFETY: needs a human review before it ships
 settings-display-aloud-changed =
     { $seconds ->
-        [one] Skrini zimebadilika. Zitarudi baada ya sekunde { $seconds } isipokuwa ubonyeze Weka.
-       *[other] Skrini zimebadilika. Zitarudi baada ya sekunde { $seconds } isipokuwa ubonyeze Weka.
+        [one] Skrini zimebadilika. Zinarudi baada ya sekunde { $seconds } isipokuwa Weka ibonyezwe.
+       *[other] Skrini zimebadilika. Zinarudi baada ya sekunde { $seconds } isipokuwa Weka ibonyezwe.
     }
 
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = Mabadiliko hayakuweza kutenguliwa. { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = Mpangilio unatumika sasa, lakini Trindle haikuweza kuuhifadhi kwa kuingia kunakofuata.
+settings-display-not-kept = Mpangilio unatumika, lakini haukuweza kuhifadhiwa kwa kuingia kunakofuata. Jaribu tena.
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = Hakuna kilichobadilishwa
 
 # Small words under that line.
-settings-display-refused-change = Haikuweza kufanya mabadiliko hayo.
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = Mabadiliko hutumika mara moja
+settings-display-refused-change = Skrini hazikuweza kubadilishwa. Jaribu tena.
 
 # Title of the night light card.
 settings-display-night-title = Mwanga wa usiku
-
-# Words behind the i of that card.
-settings-display-night-about = Skrini inakuwa na joto zaidi jioni, jambo linalopunguza uchovu wa macho. Hufuata jua kuzama na kuchomoza, kulingana na eneo lako la saa, au saa unazoweka mwenyewe. Trindle isipoweza kujua uko wapi kupitia eneo lako la saa, hutumia saa ulizoweka.
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = Mwanga wa usiku
@@ -176,7 +162,7 @@ settings-display-when-sun = Jua kuzama hadi kuchomoza
 settings-display-when-times = Saa zilizowekwa
 
 # Heading of the When line, and name of its list.
-settings-display-when = Lini
+settings-display-when = Ratiba
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = Kuanzia
@@ -213,7 +199,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = Hakuna skrini
 
 # Name of the large picture of the displays.
-settings-display-your-displays = Skrini zako
+settings-display-your-displays = Skrini
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle haikupata skrini yoyote.
@@ -228,13 +214,37 @@ settings-display-none-heading = Hakuna skrini iliyopatikana
 settings-display-graphics-title = Michoro
 
 # Words behind the i of that card.
-settings-display-graphics-about = Kompyuta hii ina kadi ya michoro ya NVIDIA inayotumia dereva huria. Inafanya kazi, lakini kadi ya kuanzia mwaka 2022 hivi itahisi polepole, kwa sababu dereva huria hawezi kuongeza kasi ya kadi. Unaweza kusakinisha dereva wa NVIDIA mwenyewe badala yake.
+settings-display-graphics-about = Kadi ya michoro ya NVIDIA inatumia dereva huria. Inafanya kazi, lakini kadi ya kuanzia mwaka 2022 hivi huhisi polepole, kwa sababu dereva huria hawezi kuongeza kasi ya kadi. Badala yake, dereva rasmi wa NVIDIA anaweza kusakinishwa.
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = Kadi ya NVIDIA yenye dereva huria
-
-# Small words under that line.
-settings-display-nvidia-about = Kadi za kuanzia 2022 huenda zikawa polepole.
+settings-display-nvidia = Dereva huria wa NVIDIA
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = Cha kufanya kuhusu hili
+settings-display-nvidia-help = Msaada kuhusu dereva
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = Sawa kwenye zote mbili
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = Skrini kuu
+
+# Name of the list of screens apps open on.
+settings-display-main = Skrini ya programu
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = Skrini yenye kielekezi
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = Mguso na kalamu
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = Otomatiki
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = Mzunguko wa kiotomatiki
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = Funguo za mwangaza
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = Skrini za nje

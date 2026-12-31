@@ -1,16 +1,35 @@
-//! Approving a driver's key. A driver built on this computer (NVIDIA's own,
-//! an add-on driver, VirtualBox's, the virtual camera's) is not signed by
-//! anyone Secure Boot trusts, so the next start shows a blue screen (shim's
-//! MOK manager) that asks for the password chosen when the key was queued
-//! with mokutil. It has an American keyboard and gives up after about ten
-//! seconds, so people are told the steps first. Every path that leads to
-//! that screen calls `before_restart` and shows what it gives; nothing else
-//! in the program names mokutil (a test reads the source to be sure).
-//! The words are in share/lang/en/key-enrolment.ftl.
+//! Approving a driver's key.
 
 use crate::toolkit::t;
 
 pub const HELP: &str = "secure-boot-key";
+
+pub const DKMS_KEY: &str = "/var/lib/dkms/mok.pub";
+
+pub fn secure_boot() -> bool {
+    std::fs::read("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")
+        .ok().and_then(|b| b.last().copied()) == Some(1)
+}
+
+pub fn fits_blue_screen(password: &str) -> bool {
+    (1..=64).contains(&password.len()) && password.bytes().all(|b| b.is_ascii_alphanumeric())
+}
+
+pub fn test_command(key: &str) -> [&str; 3] {
+    ["mokutil", "--test-key", key]
+}
+
+pub fn queue_command(key: &str) -> [&str; 3] {
+    ["mokutil", "--import", key]
+}
+
+pub fn pending_command() -> [&'static str; 2] {
+    ["mokutil", "--list-new"]
+}
+
+pub fn revoke_command() -> [&'static str; 2] {
+    ["mokutil", "--revoke-import"]
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Lead {
@@ -48,13 +67,13 @@ mod tests {
         for lead in LEADS {
             let n = before_restart(lead);
             assert_eq!(n.steps.len(), 5, "{lead:?}");
-            assert!(n.why.contains("before you restart"), "{lead:?}");
+            assert!(n.why.contains("before restarting"), "{lead:?}");
             let all = n.steps.join(" ");
             assert!(all.contains("letters and numbers"));
             assert!(all.contains("American keyboard"));
             assert!(all.contains("about 10 seconds"));
             let at = |w: &str| all.find(w).unwrap_or_else(|| panic!("{w}"));
-            assert!(at("Enroll MOK") < at("Continue") && at("Continue") < at("Yes") && at("Yes") < at("password you made") && at("password you made") < at("Reboot"));
+            assert!(at("Enroll MOK") < at("Continue") && at("Continue") < at("Yes") && at("Yes") < at("type the password") && at("type the password") < at("Reboot"));
             assert!(!n.steps[0].to_lowercase().contains("restart"), "the password comes before the restart");
             assert!(n.steps[1].starts_with("Restart"));
         }

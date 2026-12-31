@@ -23,7 +23,10 @@ voice-keep-awake-on = 保持唤醒
 voice-updates = 正在查找更新
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle 没有听到你的声音。请轻点圆环中间并说话。
+voice-nothing-heard = Trindle 没有听到任何声音。轻点圆环中间并说话。
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle 没有听到任何声音。按住菜单按钮并说话。
 
 # Said under the ring when the volume goes up.
 voice-louder = 调大声
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle 无法识别命令“{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = 语音是可选的附加功能。请在“设置”的“圆环”页面中添加。
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = 语音是可选的附加功能。请在“设置”的“任务栏”页面中添加。
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = 语音已关闭。请在“设置”的“圆环”页面中打开。
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = 语音已关闭。请在“设置”的“任务栏”页面中打开。
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle 无法访问麦克风：{ $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle 无法访问麦克风：{ $why }
 voice-mic-not-started = 录音程序没有启动，Trindle 无法访问麦克风
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = 没有录到任何内容。
+voice-nothing-recorded = 没有录到内容
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle 没有听到你的声音。请轻点圆环中间并说话。
+voice-nothing-heard-after = Trindle 没有听到任何声音。轻点圆环中间并说话。
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle 没有听到任何声音。按住菜单按钮并说话。
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper 失败
@@ -124,10 +136,12 @@ voice-removing-tools = 正在删除构建工具
 
 # Said once voice is added and ready to use.
 voice-ready = 语音控制已就绪。请打开圆环，轻点中间并说话。
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = 语音控制已就绪。请按住菜单按钮并说话。
 
 # Said once voice is removed.
-# SAFETY: needs a human review before it ships
-voice-removed = 语音控制已删除。
+voice-removed = 语音控制已删除
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = 按回车键关闭。
@@ -136,7 +150,7 @@ voice-press-enter = 按回车键关闭。
 voice-usage = 用法：trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } 没有成功。
+voice-step-failed = { $program } 失败。
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = 下载的 whisper.cpp 不是 Trindle 预期的那个，所以没有构建。
@@ -145,4 +159,5 @@ voice-whisper-fingerprint = 下载的 whisper.cpp 不是 Trindle 预期的那个
 voice-model-fingerprint = 下载的语音模型不是 Trindle 预期的那个，所以没有安装。
 
 
+# The reason after "Trindle couldn't access the microphone:" when the session has no private folder to keep a recording in.
 voice-no-private-folder = 没有可用的私有文件夹。

@@ -74,10 +74,10 @@ store-upd-firmware-restart = أعد التشغيل لإكمال تحديث ال�
 store-upd-checking = جارٍ البحث عن تحديثات.
 
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = جارٍ تحديث { $name }. يمكنك متابعة العمل أثناء ذلك.
+store-upd-updating-one = جارٍ تحديث { $name }.
 
 # Headline while all the updates go in.
-store-upd-installing-all = جارٍ تثبيت التحديثات. يمكنك متابعة العمل أثناء ذلك.
+store-upd-installing-all = جارٍ تثبيت التحديثات.
 
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = أعد تشغيل الحاسوب لإكمال تثبيت التحديثات.
@@ -86,13 +86,13 @@ store-upd-restart = أعد تشغيل الحاسوب لإكمال تثبيت ا�
 store-upd-gone-in-restart = أعد التشغيل لإكمال التثبيت.
 
 # Added to the headline with no internet.
-store-upd-no-more = هذا الحاسوب غير متصل بالإنترنت، لذلك لا يستطيع Trindle البحث عن تحديثات.
+store-upd-no-more = غير متصل بالإنترنت، لذا لا يستطيع Trindle البحث عن مزيد من التحديثات.
 
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = لا توجد تحديثات جاهزة
 
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = لا يعرف Trindle أي تحديثات منتظرة. ولا يستطيع البحث عن المزيد ما دام هذا الحاسوب غير متصل بالإنترنت.
+store-upd-nothing-known = لا تحديثات منتظرة معروفة. غير متصل بالإنترنت، لذا لا يستطيع Trindle البحث عن المزيد.
 
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = التطبيقات
@@ -119,7 +119,7 @@ store-upd-not-checked = لا يمكن الفحص دون إنترنت
 store-upd-too-long = استغرق الفحص وقتًا طويلًا.
 
 # Tip of the round button that checks again.
-store-upd-check-again = افحص من جديد
+store-upd-check-again = التحقق من التحديثات
 
 # Main button while the check runs.
 store-upd-checking-main = جارٍ الفحص
@@ -142,6 +142,17 @@ store-upd-install-n =
 store-upd-restart-now = أعد التشغيل الآن
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = ذكّرني لاحقًا
+store-upd-remind-none = لا شيء
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+        [zero] يأتي التذكير بعد { $n } ساعة.
+        [one] يأتي التذكير بعد ساعة واحدة.
+        [two] يأتي التذكير بعد ساعتين.
+        [few] يأتي التذكير بعد { $n } ساعات.
+        [many] يأتي التذكير بعد { $n } ساعة.
+       *[other] يأتي التذكير بعد { $n } ساعة.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = تعذّر حفظ التذكير: { $why }.
 # One answer in the Remind me later box.
@@ -194,17 +205,9 @@ store-upd-from = من { $from }
 # On a row: a part that apps share, and where it comes from.
 store-upd-shared-part = جزء مشترك، من { $from }
 
-# Note under the Apps card.
-store-upd-yours-alone = هذه التطبيقات لك وحدك، لذلك تتحدّث دون كلمة مرور. وتحديث التطبيق يثبّت أيضًا أي أجزاء مشتركة يحتاجها.
-
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = التحديث المحجوز يبقى عند إصداره الحالي. يُستثنى عند تثبيت كل التحديثات، هنا وفي الحلقة، إلى أن تسمح بالتحديثات من جديد.
-
 # Heading of the Apps card.
 store-upd-card-apps = التطبيقات
 
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = كل إضافة محدَّثة.
 
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held =
@@ -232,13 +235,10 @@ store-upd-plugins-have =
 store-upd-card-plugins = الإضافات
 
 # Held back card: nothing is held back.
-store-upd-nothing-held = لا شيء محجوز.
+store-upd-nothing-held = لا شيء محجوز
 
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = غير محجوز
-
-# Note under the Held back card: what releasing does.
-store-upd-release-why = بعد أن تسمح بالتحديثات من جديد، سيُثبَّت مع البقية، هنا وفي الحلقة.
 
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = البرنامج الثابت لجهاز
@@ -252,43 +252,29 @@ store-upd-card-held = محجوز
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = من { $from } إلى { $to }
 
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count =
-    { $n ->
-        [zero] لا تحديثات
-        [one] تحديث واحد، يُثبَّت وحده
-        [two] تحديثان، يُثبَّتان معًا
-        [few] { $n } تحديثات، تُثبَّت معًا
-        [many] { $n } تحديثًا، تُثبَّت معًا
-       *[other] { $n } تحديث، تُثبَّت معًا
-    }
 
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = يُعرض { $shown } من { $total } من تحديثات Debian.
+store-upd-debian-showing = عرض { $shown } من { $total } من تحديثات Debian
 
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = على هذا الحاسوب Trindle { $version }.
+store-upd-has-trindle = Trindle { $version }
 
 # Heading of the card about the daily security updates.
 store-upd-card-security = التحديثات الأمنية
 
 # On the security card: its state.
 store-upd-security-on = تعمل، كل يوم
-
-# On the security card: that holding back never stops these.
-store-upd-never-held = حجز تحديث لا يوقف التحديثات الأمنية أبدًا.
+store-upd-card-auto = تحديث تلقائي
+store-upd-auto-off = إيقاف
 
 # Firmware card: the computer has no updater.
-store-upd-fw-none = ليس في هذا الحاسوب أداة لتحديث البرنامج الثابت.
+store-upd-fw-none = لا أداة لتحديث البرنامج الثابت
 
 # Firmware card: restart to finish.
 store-upd-fw-restart = أعد التشغيل ليكتمل الأمر
 
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = الإصدار { $version }
-
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = يُثبَّت البرنامج الثابت الجديد عندما يُعاد تشغيل الحاسوب.
 
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = ثبّت fwupd لإبقاء البرنامج الثابت محدَّثًا.
@@ -301,6 +287,7 @@ store-upd-fw-no-list = تعذّر على fwupd جلب أحدث قائمة.
 
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = تعذّر الوصول إلى Flathub.
+store-upd-no-plugin-catalogue = تعذّر الوصول إلى فهرس الإضافات.
 
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = تعذّر على Trindle جلب قوائم Debian.
@@ -315,10 +302,10 @@ store-upd-not-held-list = تعذّر على Trindle حجزه لأنه لم يس�
 store-upd-not-released-list = تعذّر على Trindle السماح بالتحديثات من جديد لأنه لم يستطع حفظ قائمة التحديثات المحجوزة: { $why }.
 
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = حُجز في التطبيقات، لكن تعذّر على Trindle تغيير ذلك في Flatpak. وقد يثبّته برنامج آخر يحدّث التطبيقات.
+store-upd-held-not-told = حُجز في التطبيقات، لكن تعذّر على Trindle تغيير Flatpak ليطابق ذلك. وقد يثبّته برنامج آخر يحدّث التطبيقات.
 
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = سُمح بالتحديثات من جديد في التطبيقات، لكن تعذّر على Trindle تغيير ذلك في Flatpak، لذلك قد يتركه Flatpak خارجًا. احجزه ثم اسمح بالتحديثات من جديد.
+store-upd-released-not-told = سُمح بالتحديثات من جديد في التطبيقات، لكن تعذّر على Trindle تغيير Flatpak ليطابق ذلك، لذا قد يستثنيه Flatpak. احجزه ثم اسمح بالتحديثات من جديد.
 
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } قال Flatpak: { $why }
@@ -352,4 +339,3 @@ store-upd-stopped-all = أُوقف. ثبّت مرة أخرى للمتابعة.
 
 # Note under the Apps card.
 store-upd-steam-restarts = يُعاد تشغيل Steam عندما لا تكون أي لعبة قيد التشغيل.
-

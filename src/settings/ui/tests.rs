@@ -6,7 +6,7 @@ use super::stand::{made_up_clashes, made_up_taken};
 use super::*;
 use crate::toolkit::event::Loop;
 use crate::toolkit::t;
-use crate::toolkit::widget::{button, card as boxed, column, entry, main_action, note, row, switch, Node};
+use crate::toolkit::widget::{button, card as boxed, column, entry, main_action, note, row, switch, Length, Node};
 
 #[test]
 fn an_icon_fills_its_room_at_any_scale() {
@@ -37,7 +37,6 @@ fn clashes_with_the_switch_on_answer_the_rest_of_the_batch_and_it_goes_off_again
     assert!(c.same());
     let covered = c.answer();
     assert_eq!(covered.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["a.wav", "b.wav", "c.wav"]);
-
     assert_eq!(c.first().unwrap().name, "later.wav");
     assert!(!c.same());
     c.set_same(true);
@@ -64,7 +63,6 @@ fn the_question_is_one_height_with_or_without_the_switch() {
 #[test]
 fn every_page_that_asks_about_a_name_taken_uses_the_one_question() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/settings");
-
     let mut pages: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     let mut stack = vec![dir.clone()];
     while let Some(d) = stack.pop() {
@@ -144,11 +142,9 @@ fn after(kit: &mut Kit, words: &str, ok: bool, make: impl Fn() -> Line) -> (Vec<
 #[test]
 fn a_press_that_worked_on_a_line_of_buttons_glows_them_and_says_nothing() {
     let press = || button("list-add-symbolic", "Do it").on_press(nothing());
-
     assert_eq!(after(&mut kit(), "Saved", true, || line("One").control(press())), (vec!["button"], None));
     assert_eq!(after(&mut kit(), "Sent", true, || line("Three").controls(vec![press(), press(), press()])).0.len(), 3);
     assert_eq!(after(&mut kit(), "Done", true, || line("Under").below(row(vec![note("words"), press()]))), (vec!["button"], None));
-
     assert_eq!(after(&mut kit(), "Saved", true, || line("Pill").controls(vec![press(), main_action("go-next-symbolic", "Keep")])).0,
                vec!["button"]);
 }
@@ -158,7 +154,6 @@ fn a_line_with_a_typing_box_glows_the_box_alone_wherever_it_sits() {
     let typing = || entry("John Smith", "Name", |_| nothing());
     let press = || button("document-save-symbolic", "Keep").on_press(nothing());
     assert_eq!(after(&mut kit(), "Saved", true, || line("Beside").controls(vec![typing(), press()])), (vec!["box"], None));
-
     assert_eq!(after(&mut kit(), "Set", true, || line("Under").below(row(vec![typing(), typing(), press()]))).0, vec!["box", "box"]);
 }
 
@@ -178,7 +173,6 @@ fn a_failure_is_red_words_under_the_line_and_never_a_glow() {
     let why = Some(("It could not be done.".to_string(), true));
     assert_eq!(after(&mut kit(), "It could not be done.", false, || line("Button").control(press())), (vec![], why.clone()));
     assert_eq!(after(&mut kit(), "It could not be done.", false, || line("Box").control(typing())), (vec![], why));
-
     let mut k = kit();
     k.done("line", Some("Refused."), "Saved");
     assert_eq!(k.said("line"), Some(("Refused.", true)));
@@ -205,7 +199,6 @@ impl Page for Lamp {
 }
 
 impl Lamp {
-
     fn switch(&mut self, kit: &Kit, on: bool) -> impl FnOnce(Result<(), Failed>) + 'static {
         self.on = on;
         kit.settles::<Lamp, (), Failed>("lamp", "The lamp could not be switched.", move |me, _, done| {
@@ -221,14 +214,12 @@ use crate::toolkit::bus::Failed;
 #[test]
 fn an_action_that_worked_glows_and_one_that_failed_says_why_in_red_and_puts_its_control_back() {
     let mut s = stand::Stand::new(Box::new(Lamp { on: false }));
-
     let answer = s.page::<Lamp, _>(|lamp, k| lamp.switch(k, true));
     answer(Ok(()));
     s.turn();
     assert!(s.glows("lamp"));
     assert_eq!(s.red("lamp"), None);
     assert!(s.page::<Lamp, _>(|lamp, _| lamp.on));
-
     let answer = s.page::<Lamp, _>(|lamp, k| lamp.switch(k, false));
     assert!(!s.page::<Lamp, _>(|lamp, _| lamp.on), "it looks switched while the answer is awaited");
     answer(Err(Failed::new("org.example.Error.Odd", "0x2f: something went wrong")));
@@ -236,18 +227,16 @@ fn an_action_that_worked_glows_and_one_that_failed_says_why_in_red_and_puts_its_
     assert_eq!(s.red("lamp").as_deref(), Some("The lamp could not be switched."));
     assert!(!s.glows("lamp"));
     assert!(s.page::<Lamp, _>(|lamp, _| lamp.on), "a switch that failed does not stay looking switched");
-
     let answer = s.page::<Lamp, _>(|lamp, k| lamp.switch(k, false));
     answer(Err(Failed::new("org.freedesktop.DBus.Error.ServiceUnknown", "The name is not activatable")));
     s.turn();
     assert_eq!(s.red("lamp").as_deref(),
-               Some("The lamp could not be switched. The part of the system that does this isn't running."));
+               Some("The lamp could not be switched. The service behind it isn't running."));
 }
 
 #[test]
 fn a_failure_is_never_an_error_code_alone() {
     let could_not = "It could not be saved.";
-
     for (raw, cause) in [
         ("No space left on device (os error 28)", t!("settings-common-why-full")),
         ("Read-only file system (os error 30)", t!("settings-common-why-read-only")),
@@ -261,10 +250,8 @@ fn a_failure_is_never_an_error_code_alone() {
         assert_eq!(words, format!("{could_not} {cause}"));
         assert!(!words.contains("os error") && !words.contains("org."), "{words}");
     }
-
     assert_eq!(why("GDBus.Error:org.example.Odd: code 17", could_not), could_not);
     assert_eq!(why("", could_not), could_not);
-
     assert_eq!(std::io::Error::from_raw_os_error(28).words(could_not), "It could not be saved. The disk is full.");
     assert_eq!(Raw("exit status 1".into()).words(could_not), could_not);
     assert_eq!("Pair a phone first.".to_string().words(could_not), "Pair a phone first.", "Trindle's own words are said as they are");
@@ -272,10 +259,22 @@ fn a_failure_is_never_an_error_code_alone() {
     assert_eq!(().words(could_not), could_not);
     assert!(ran(true, "noise").is_ok());
     assert_eq!(ran(false, "Permission denied").err().map(|e| e.words(could_not)).as_deref(),
-               Some("It could not be saved. This account can't do that."));
-
+               Some("It could not be saved. The account can't do that."));
     assert_eq!(asked(false, "Request dismissed").err().as_deref(), Some("That wasn't done, because no administrator's password was given."));
     assert!(kept(true).is_ok() && kept(false).is_err());
+}
+
+#[test]
+fn another_programs_words_are_never_shown_only_trindles_own_or_the_lines_sentence() {
+    let could_not = "The printer could not be added.";
+    let own = ["Pair a phone first."];
+    assert_eq!(own_or_why(" Pair a phone first. ", &own, could_not), "Pair a phone first.");
+    for other in ["client-error-not-possible", "org.freedesktop.DBus.Error.Failed: code 17", "lpadmin: Unknown printer", ""] {
+        let words = own_or_why(other, &own, could_not);
+        assert_eq!(words, could_not, "{other}");
+    }
+    let words = own_or_why("org.freedesktop.DBus.Error.AccessDenied: lpadmin", &own, could_not);
+    assert!(words.starts_with(could_not) && !words.contains("DBus") && !words.contains("lpadmin"), "{words}");
 }
 
 #[test]
@@ -291,13 +290,11 @@ fn something_done_over_and_over_says_only_its_failures_and_clears_them_when_it_w
 
 #[test]
 fn a_press_never_does_nothing_when_what_it_needs_is_not_there() {
-
     let mut k = kit();
     assert!(k.system_for("line").is_none());
     assert_eq!(k.said("line"), Some((no_system_bus(), true)));
     assert!(k.session_for("other").is_none());
     assert_eq!(k.said("other"), Some((no_session_bus(), true)));
-
     assert!(!k.started("open", false, no_browser()));
     assert_eq!(k.said("open"), Some((no_browser(), true)));
     assert!(k.started("fine", true, no_browser()));
@@ -378,6 +375,24 @@ fn no_i_button_has_a_tip_but_each_keeps_its_name() {
 }
 
 #[test]
+fn every_i_is_at_the_end_of_its_names_row() {
+    let k = kit();
+    let end_of = |node: Node<Msg>, tip: &str| {
+        let mut ui = crate::toolkit::ui::Ui::new(node, crate::toolkit::theme::Theme::new(false, "#fbc711"));
+        ui.lay_at(900, 600);
+        let all = ui.round_and_worded();
+        let i = all.iter().find(|(t, _)| t == tip).unwrap_or_else(|| panic!("no {tip:?} in {all:?}")).1;
+        assert!(all.iter().all(|(_, r)| r.x <= i.x), "{tip:?} is the last of {all:?}");
+        i.x + i.w
+    };
+    let other = button("go-next-symbolic", "Permissions").on_press(Msg(Rc::new(|_: &mut Settings| ())));
+    let page = page_with(&k, "Plugins", "words", vec![other], Vec::new());
+    assert!(end_of(page, t!("settings-common-about-page")) > 800.0);
+    let card = column(vec![group("Flow").about("words").node(&k)]).width(Length::Fill);
+    assert!(end_of(card, &t!("settings-common-about-card", name = "Flow")) > 800.0);
+}
+
+#[test]
 fn a_line_does_not_say_again_what_its_words_already_say() {
     let k = kit();
     let on = line("Wi-Fi").control(switch(true, "Wi-Fi", |_| Msg(Rc::new(|_: &mut Settings| ()))).key("sw")).node(&k);
@@ -386,4 +401,13 @@ fn a_line_does_not_say_again_what_its_words_already_say() {
     assert_eq!(hovered(same, "same"), None);
     let own = line("Name").control(button("go-next-symbolic", "Rename it").key("own")).node(&k);
     assert_eq!(hovered(own, "own").as_deref(), Some("Rename it"));
+}
+
+#[test]
+fn every_secret_box_in_settings_is_a_secret_entry() {
+    let plain: Vec<String> = settings_code().into_iter()
+        .filter(|(_, code)| code.contains(".secret()") || code.matches(".secret_of(").count() > code.matches("secret_entry(").count())
+        .map(|(path, _)| path)
+        .collect();
+    assert!(plain.is_empty(), "plain entries made secret instead of secret_entry: {plain:?}");
 }

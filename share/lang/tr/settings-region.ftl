@@ -7,11 +7,8 @@ settings-region-title = Bölge ve dil
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = dil yerel ayar ülke biçimler tarih para birimi
 
-# Help line at the foot of the Region and language page.
-settings-region-help = Dil ve biçimler bir sonraki oturum açışınızda etkili olur.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Görmek için yeniden oturum açın.
+settings-region-later = Değişikliği görmek için yeniden oturum açın.
 
 # Shown while the page reads the computer.
 settings-region-looking = Aranıyor…
@@ -54,12 +51,6 @@ settings-region-language = Dil
 # Name of the list of formats and heading of its line.
 settings-region-formats = Biçimler
 
-# Help text of the Language card (the information button).
-settings-region-language-about = Dil, menülerin ve iletilerin dilidir. Biçimler; tarihlerin, saatlerin, sayıların, paranın, ölçülerin ve kâğıt boyutunun nasıl yazıldığıdır ve başka bir ülkenin düzenini izleyebilir. İkisi de bir sonraki oturum açışınızda etkili olur.
-
-# Under the Language heading.
-settings-region-language-sub = Menüler ve iletiler sonraki oturum açışta değişir.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Tarih ve sayı
 
@@ -72,10 +63,6 @@ settings-region-in-use = Şu an kullanımda
 # Heading of the card for installing another language.
 settings-region-add = Dil ekle
 
-# Help text of the Add a language card (the information button).
-# SAFETY: needs a human review before it ships
-settings-region-add-about = Başka bir dil kurar; böylece menüler veya biçimler için seçebilirsiniz. Kurmak biraz sürer ve bir yöneticinin parolasını gerektirir.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Her dil zaten kurulu
 
@@ -85,16 +72,15 @@ settings-region-installed = Kurulu
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] { $n } dil kurulu.
-       *[other] { $n } dil kurulu.
+        [one] { $n } dil kurulu
+       *[other] { $n } dil kurulu
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Başkasını kur
+settings-region-install-another = Kurulacak dil
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = Bu dili kur
+settings-region-install-this = Dili kur
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Eklemeye hazır
@@ -102,18 +88,16 @@ settings-region-ready = Eklemeye hazır
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] { $n } dil daha kurabilirsiniz.
-       *[other] { $n } dil daha kurabilirsiniz.
+        [one] { $n } dil daha kurulabilir.
+       *[other] { $n } dil daha kurulabilir.
     }
 
 settings-region-removing = Kaldırılıyor
 
 settings-region-removed-done = Kaldırıldı
 
-settings-region-remove-language = Bu dili kaldır
+settings-region-remove-language = Dili kaldır
 
-settings-region-kept = Bu bilgisayardaki diller
-
-settings-region-kept-about = Bu bilgisayarda kurulu tüm diller. Kullanmadıklarınızı kaldırın; yalnızca kullandığınız dil kalır. Bir dili kaldırmak yöneticinin parolasını gerektirir.
+settings-region-kept = Bilgisayardaki diller
 
 settings-region-in-use-stays = Kullanımda.

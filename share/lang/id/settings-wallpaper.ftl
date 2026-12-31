@@ -7,9 +7,6 @@ settings-wallpaper-title = Wallpaper
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = background picture slideshow photo latar belakang gambar foto tampilan slide
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Pakai warna polos, satu gambar, atau folder berisi gambar yang berganti sesering yang Anda pilih.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 detik
 
@@ -89,18 +86,23 @@ settings-wallpaper-plain-below = Warna polos, diatur di bawah.
 settings-wallpaper-gone-below = Gambar atau folder itu sudah tidak ada. Pilih yang lain.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Hanya warna polos.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-       *[other] Gambar baru setiap { $every }, dari { $used } dari { $all } gambar bawaan Trindle.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-       *[other] Gambar baru setiap { $every }, dari { $used } dari { $all } gambar di { $folder }.{ $extra }
+settings-wallpaper-plain = Warna polos
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+               *[other] Gambar baru setiap { $every }, memakai { $used } dari { $all } gambar bawaan Trindle.
+            }
+       *[folder]
+            { $all ->
+               *[other] Gambar baru setiap { $every }, memakai { $used } dari { $all } gambar di { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -112,7 +114,7 @@ settings-wallpaper-more-than-looked-at = Folder itu berisi lebih banyak gambar d
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, salah satu gambar bawaan Trindle.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } selalu ditampilkan.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -120,12 +122,6 @@ settings-wallpaper-file-refused = Trindle tidak memakai gambar itu. { $why } Gam
 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Gambar sudah tidak ada. Pilih gambar atau folder.
-
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Tersimpan
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Berganti
 
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Animasi
@@ -167,7 +163,7 @@ settings-wallpaper-own-pictures = Gambar bawaan Trindle
 settings-wallpaper-fit = Penyesuaian
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Cara gambar menyesuaikan layar
+settings-wallpaper-fit-name = Penyesuaian
 
 # Heading of the colour line.
 settings-wallpaper-colour = Warna
@@ -178,14 +174,11 @@ settings-wallpaper-colour-hidden = Tersembunyi oleh gambar.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Kode hex, misalnya #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Pakai warna polos, satu gambar, atau folder berisi gambar yang berganti sesering yang Anda pilih. Warna terlihat sendiri jika tidak ada gambar, dan di sekeliling gambar yang tidak menutupi layar. Ketik sebagai kode hex, misalnya #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Nyalakan Wallpaper untuk memakai ini.
+settings-wallpaper-waits = Nyalakan Wallpaper untuk memakainya.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Ganti gambar sesekali
+settings-wallpaper-rotate = Ganti gambar
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Ganti setiap
@@ -199,20 +192,11 @@ settings-wallpaper-next = Gambar berikutnya
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Gambar berganti
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Menampilkan setiap gambar dalam folder, satu demi satu, sesering yang Anda pilih di sini, acak atau menurut nama file.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle memakai setiap gambar yang tidak diredupkan. Tekan sebuah gambar untuk melewatinya, dan tekan lagi untuk mengembalikannya. Tidak ada yang dihapus. Gambar besar adalah gambar yang ada di layar sekarang.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Tekan sebuah gambar untuk memakainya.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Gambar
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Belum ada gambar
+settings-wallpaper-no-pictures-name = Tidak ada gambar
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Tidak ada gambar untuk dipilih

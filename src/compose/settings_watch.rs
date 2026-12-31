@@ -1,4 +1,4 @@
-//! Hears the settings files change through inotify: each file's folder is watched, or the nearest folder there is while it is missing.
+//! Hears the settings files change through inotify.
 
 use std::collections::HashMap;
 use std::ffi::CString;
@@ -15,9 +15,7 @@ const MASK: u32 = libc::IN_CLOSE_WRITE
     | libc::IN_ATTRIB
     | libc::IN_DELETE_SELF
     | libc::IN_MOVE_SELF;
-
 const READS_MOST: usize = 64;
-
 const PATH_MOST: usize = 4096;
 
 pub struct SettingsWatch {
@@ -27,7 +25,6 @@ pub struct SettingsWatch {
 }
 
 impl SettingsWatch {
-
     pub fn new(files: Vec<PathBuf>) -> io::Result<SettingsWatch> {
         if files.iter().any(|f| !f.is_absolute()) {
             return Err(io::Error::from_raw_os_error(libc::EINVAL));
@@ -66,7 +63,6 @@ impl SettingsWatch {
     }
 
     fn watch_all(&mut self) -> io::Result<()> {
-
         match self.try_watch_all() {
             Err(e) if matches!(e.raw_os_error(), Some(libc::ENOENT | libc::ENOTDIR)) => self.try_watch_all(),
             other => other,
@@ -146,7 +142,6 @@ impl SettingsWatch {
             if self.files.contains(&path) {
                 changed = true;
             } else if self.files.iter().any(|f| f.starts_with(&path)) {
-
                 changed = true;
                 rewatch = true;
             }

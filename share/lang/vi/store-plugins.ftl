@@ -2,30 +2,28 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = Mở cài đặt của nó
+store-plugins-open-settings = Mở cài đặt
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = Thất bại: { $why }
+store-plugins-not-done = Không khởi động lại được: { $why }
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = Bản cập nhật này cần một quyền mới, nên nó đang chờ bạn cho phép.
+store-plugins-waits-for-you = Bản cập nhật cần một quyền mới, nên đang chờ được cho phép.
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = Bản { $new } đã sẵn sàng. Bạn đang dùng bản { $mine }.
+store-plugins-waiting = Bản { $new } đã sẵn sàng. Đã cài bản { $mine }.
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = Bạn đang dùng phiên bản { $mine }. Phiên bản { $new } cần thêm quyền: { $more }. { $waits }
+store-plugins-waiting-more = Đã cài phiên bản { $mine }. Phiên bản { $new } cần thêm quyền: { $more }. { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = Các nút ở đây sẽ trở lại khi nó làm xong.
+store-plugins-come-back = Các nút sẽ trở lại khi xong.
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = Đang tìm các plugin…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = Chưa cài plugin nào, và cũng chưa có plugin nào để cài.
+store-plugins-none = Chưa có plugin nào được cài hoặc để cài
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -71,11 +69,10 @@ store-plugins-line-updates = { $installed }, và { $have }.
 store-plugins-line-updates-held = { $installed }, và { $have }. { $held }.
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = Nó không xin gì.
+store-plugins-asks-nothing = Không xin gì
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = Nó xin: { $list }.
+store-plugins-asks = Xin: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = Plugin
@@ -84,10 +81,10 @@ store-plugins-title = Plugin
 store-plugins-version-ready = Đã cài phiên bản { $mine }. Phiên bản { $new } đã sẵn sàng.
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = Phiên bản { $version } đã cài.
+store-plugins-version-installed = Đã cài phiên bản { $version }
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = Phiên bản { $version }.
+store-plugins-version-offered = Phiên bản { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }.
@@ -105,13 +102,27 @@ store-plugins-release = Cho phép cập nhật { $name }
 store-plugins-update-to = Cập nhật lên { $version }
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = Plugin đến từ đâu
-
-# Information on the card that says where plugins come from.
-store-plugins-come-from = Plugin chỉ đến từ danh sách riêng của Trindle, mà Trindle đọc từ trindle.org mỗi khi trang này mở. Bạn có thể gửi một plugin lên danh sách. Mỗi plugin được kiểm tra trước khi xuất hiện.
+store-plugins-where = Nguồn plugin
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = Đã cài, nhưng phần chạy nền của nó không hoạt động: { $why }
 
 # Red words under a plugin that could not be removed; the reason follows.
 store-plugins-not-removed = Không thể gỡ bỏ: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = Tiện ích thêm tùy chọn
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = Kết nối trợ lý
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = Cho phép một trợ lý AI trên máy tính xem cách máy được thiết lập, và thay đổi khi được cho phép.
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = Cài { $name }
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = Gỡ cài đặt { $name }
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = Không tìm thấy plugin

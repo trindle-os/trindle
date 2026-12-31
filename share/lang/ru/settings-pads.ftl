@@ -3,9 +3,6 @@
 # The page's name in the side bar.
 settings-pads-title = Игровые контроллеры
 
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = Нажмите кнопку на контроллере, чтобы изменить её.
-
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = Теперь нажмите клавишу для «{ $name }».
 
@@ -13,25 +10,19 @@ settings-pads-top-picked = Теперь нажмите клавишу для «{
 settings-pads-none = Ничего не подключено
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = Какой контроллер
-
-# What the picture is, for the screen reader.
-settings-pads-picture = Изображение: { $title }. Каждая кнопка подсвечивается, когда вы её нажимаете.
+settings-pads-which = Контроллер
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = Кнопки
-
-# Words behind the i of that card.
-settings-pads-buttons-about = Все кнопки и триггеры, а также все направления стиков и крестовины. Последняя нажатая кнопка вверху. Если назначить кнопке клавишу, она будет вводить эту клавишу в играх без поддержки контроллера.
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = Превратить «{ $name }» в клавишу
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = Не менять «{ $name }»
+settings-pads-stop = Отмена
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = Что делает «{ $name }»
+settings-pads-choose = Действие для «{ $name }»
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = Нажмите клавишу или выберите кнопку
@@ -67,11 +58,6 @@ settings-pads-quick-title = Частые изменения
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = Другие изменения
 
-# Words behind the i of that card.
-settings-pads-other-about = Переверните стики или поменяйте их местами, либо задайте мёртвую зону. Вводите изменение так: Left Stick dead zone = 10% или Right Stick Y = inverted.
-
-
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = Клавиатура: { $what }
 
@@ -86,13 +72,8 @@ settings-pads-right-click = Правый щелчок
 
 settings-pads-middle-click = Средний щелчок
 
-
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = Профили
-
-# Words behind the i of that card.
-settings-pads-profiles-about = Профиль - это набор изменений. «Стандартный» ничего не меняет, поэтому игры со своей поддержкой контроллеров видят контроллер как есть. Каждая игра Steam использует «Стандартный», пока вы не выберете для неё профиль здесь. Trindle переключается на этот профиль, когда игра запускается. «Любая другая игра» - это любая игра, которую запустил не Steam.
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = Изменения контроллера
@@ -113,7 +94,7 @@ settings-pads-standard = Стандартный
 
 settings-pads-profile-add = Добавить профиль
 
-settings-pads-profile-remove = Удалить «{ $name }»
+settings-pads-profile-remove = Убрать «{ $name }»
 
 settings-pads-profile-name = Название профиля
 
@@ -139,10 +120,35 @@ settings-pads-top-standard = Используется «Стандартный»
 settings-pads-top-off = Изменения контроллера выключены.
 
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle не смог прочитать ваши изменённые кнопки
+settings-pads-unread = Не удалось прочитать изменённые кнопки
 
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = До тех пор все кнопки работают как обычно, и ничего не сохраняется. { $why }
 
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = Не сохранено. Файл с изменёнными кнопками не удалось прочитать, поэтому он остался как есть.
+settings-pads-not-saved-unread = Не удалось сохранить изменение, потому что не удалось прочитать изменённые кнопки. Ничего не изменено.
+settings-pads-button-south = Юг
+settings-pads-button-east = Восток
+settings-pads-button-north = Север
+settings-pads-button-west = Запад
+settings-pads-button-left-shoulder = Левый бампер
+settings-pads-button-right-shoulder = Правый бампер
+settings-pads-button-left-trigger = Кнопка левого курка
+settings-pads-button-right-trigger = Кнопка правого курка
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = Нажатие левого стика
+settings-pads-button-right-stick = Нажатие правого стика
+settings-pads-axis-left-stick-x = Левый стик X
+settings-pads-axis-left-stick-y = Левый стик Y
+settings-pads-axis-left-trigger = Левый курок
+settings-pads-axis-right-stick-x = Правый стик X
+settings-pads-axis-right-stick-y = Правый стик Y
+settings-pads-axis-right-trigger = Правый курок
+settings-pads-axis-dpad-x = Крестовина X
+settings-pads-axis-dpad-y = Крестовина Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = Кнопка { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = Ось { $axis }

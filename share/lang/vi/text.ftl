@@ -50,13 +50,13 @@ text-go-to-line-key = Đi tới dòng (Ctrl+G)
 text-finished-key = Xem trước (Ctrl+E)
 
 # Button in the menu for a Markdown file that exports it as a web page. Also the title of the chooser for that.
-text-export-html = Xuất thành trang web
+text-export-html = Xuất trang web
 
 # Button in the menu for a Markdown file that exports it as a PDF. Also the title of the chooser for that.
-text-export-pdf = Xuất thành PDF
+text-export-pdf = Xuất PDF
 
 # Button in the menu that turns on wrapping of long lines.
-text-wrap = Ngắt dòng dài
+text-wrap = Ngắt dòng
 
 # Button in the menu that shows or hides the line numbers.
 text-line-numbers = Số dòng
@@ -74,7 +74,7 @@ text-close-bar = Đóng thanh
 text-finished-look = Xem trước
 
 # Menu item that copies everything in the text.
-text-copy-all = Sao chép toàn bộ văn bản
+text-copy-all = Sao chép tất cả
 
 # Menu items for the text box: cut, copy, paste and select all the words.
 text-cut = Cắt
@@ -115,7 +115,7 @@ text-windows-endings = Kết thúc dòng kiểu Windows
 text-encoding = Bảng mã: { $name }
 
 # Words in place of the file's name when the text has never been saved to a file.
-text-no-file = Văn bản này chưa có tệp.
+text-no-file = Chưa có tệp
 
 # Words on the find bar: the find box's label and placeholder.
 text-find = Tìm
@@ -139,15 +139,14 @@ text-replace-with = Thay bằng
 text-replace = Thay thế
 
 # The words a screen reader gives the Replace button.
-text-replace-spoken = Thay từ đã tìm thấy
+text-replace-spoken = Thay kết quả khớp
 
 # Button on the replace bar that replaces every word found.
 # SAFETY: needs a human review before it ships
 text-replace-all = Thay thế tất cả
 
 # The words a screen reader gives the Replace all button.
-# SAFETY: needs a human review before it ships
-text-replace-all-spoken = Thay mọi từ đã tìm thấy
+text-replace-all-spoken = Thay mọi kết quả khớp
 
 # Words on the find bar when a find has been asked for and has no match.
 text-none-found = Không có kết quả
@@ -164,7 +163,7 @@ text-replaced = { $n ->
     }
 
 # Words on the go to line bar when the number typed is not a line number.
-text-type-line = Hãy nhập số dòng
+text-type-line = Nhập số dòng
 
 # Placeholder of the go to line box: the range of lines that can be typed. $lines is the number of lines.
 text-goto-placeholder = 1 đến { $lines }
@@ -182,29 +181,28 @@ text-go-to-line = Đi tới dòng
 text-back = Quay lại văn bản
 
 # Words on the spelling bar, after the word: the word was added to the person's own words.
-text-spell-added = đã được thêm vào các từ của bạn
+text-spell-added = đã được thêm vào từ điển
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are no suggestions.
 text-spell-none = không có trong từ điển, và không có gợi ý nào
 
 # Words on the spelling bar, after the word: the word is not in the dictionary and there are suggestions.
-text-spell-offers = không có trong từ điển. Có phải bạn muốn viết một trong các từ này?
+text-spell-offers = không có trong từ điển
 
 # Button on the spelling bar that uses the spelling suggested.
-text-use-spelling = Dùng cách viết này
+text-use-spelling = Dùng gợi ý
 
 # Button on the spelling bar that adds the word to the person's own words.
-text-add-word = Thêm vào từ của tôi
+text-add-word = Thêm vào từ điển
 
 # Heading over the list of suggested spellings.
 text-suggestions = Cách viết gợi ý
 
 # Words in the list of recent files when none has been opened or saved yet.
-text-files-here = Tệp bạn mở hoặc lưu sẽ hiện ở đây.
+text-files-here = Chưa mở hoặc lưu tệp nào
 
 # Button that clears the list of recent files.
-# SAFETY: needs a human review before it ships
-text-clear-list = Xoá danh sách
+text-clear-list = Gỡ tất cả
 
 # Heading of the Text settings page.
 text-settings-title = Cài đặt Văn bản
@@ -213,16 +211,13 @@ text-settings-title = Cài đặt Văn bản
 text-starting = Khởi động
 
 # Label of the choice on the settings page: what happens when Text opens.
-text-when-opens = Khi Văn bản mở
+text-when-opens = Khi mở
 
 # First choice: Text opens the files it had open last time.
-text-reopen = Mở lại các tệp trước đó
+text-reopen = Mở lại tệp
 
 # Second choice: Text opens with an empty page.
 text-start-blank = Bắt đầu mới
-
-# Note under the start choice: work not saved to a file is kept whichever choice is made.
-text-keep-note = Phần việc chưa lưu của bạn luôn được giữ và khôi phục dù bạn chọn cách nào.
 
 # Heading of the group on the settings page for how the text looks.
 text-showing = Giao diện văn bản
@@ -237,7 +232,7 @@ text-text-size = Cỡ chữ
 text-spelling = Chính tả
 
 # Note on the settings page when no spelling dictionary is found on the computer.
-text-no-hunspell = Chưa cài từ điển Hunspell nào.
+text-no-hunspell = Chưa cài từ điển Hunspell nào
 
 # Label of the list of spelling languages.
 text-language = Ngôn ngữ
@@ -255,21 +250,16 @@ text-font = Phông chữ
 text-own-font = Của riêng Trindle
 
 # Heading over the encodings a file can be read as, when it is opened by a chosen encoding.
-text-read-as = Đọc tệp dưới dạng
+text-read-as = Đọc dưới dạng
 
 # Heading over the encodings a file is saved in.
 text-save-in = Lưu bằng
 
-# Note under the save encoding: the next save writes the file in this encoding.
-text-next-save = Tệp sẽ dùng bảng mã này vào lần lưu tiếp theo.
-
 # Words saying the text has changes that are not saved to its file. $path is the file.
-# SAFETY: needs a human review before it ships
-text-changes-not-saved = { $name } có thay đổi chưa được lưu.
+text-changes-not-saved = Thay đổi chưa lưu trong { $name }
 
 # Words saying the text has changes and no file yet.
-# SAFETY: needs a human review before it ships
-text-not-saved = Văn bản này chưa được lưu vào tệp.
+text-not-saved = Chưa lưu vào tệp
 
 # Heading of the question shown before closing a tab with changes. $name is the tab's file name.
 # SAFETY: needs a human review before it ships
@@ -278,7 +268,7 @@ text-save-named = Lưu { $name }?
 # Words in the question before closing: how many other tabs with changes are left after this one. $left is the number.
 text-more-after =
     { $left ->
-       *[other] Còn { $left } thẻ nữa cần lưu.
+       *[other] Còn { $left } thẻ nữa cần lưu
     }
 
 # Button in the question before closing that closes the tab without saving it.
@@ -286,8 +276,7 @@ text-more-after =
 text-close-no-save = Đóng mà không lưu
 
 # Button in the question before closing that keeps the tab open.
-# SAFETY: needs a human review before it ships
-text-keep-open = Giữ mở
+text-keep-open = Hủy
 
 # Two problems shown one after the other. $said is the first, $problem the next.
 text-two-problems = { $said } { $problem }
@@ -296,7 +285,7 @@ text-two-problems = { $said } { $problem }
 text-is-folder = { $name } là một thư mục.
 
 # Shown when the file is too big to open in Text. $name is the file's path.
-text-too-big = { $name } quá lớn để mở ở đây.
+text-too-big = { $name } quá lớn để mở.
 
 # Shown when a file could not be opened. $name is the file's path and $reason why.
 text-cannot-open = Trindle không mở được { $name }: { $reason }
@@ -311,16 +300,16 @@ text-cannot-save = Trindle không lưu được { $name }: { $reason }
 text-cannot-read = Không thể đọc { $name }: { $reason }
 
 # Shown when the list of open work could not be written. $folder is the folder and $reason why.
-text-work-not-kept = Trindle không lưu được phần việc của bạn trong { $folder }: { $reason }
+text-work-not-kept = Trindle không lưu được công việc trong { $folder }: { $reason }
 
 # Shown when the settings could not be saved. $reason says why.
 text-settings-not-saved = Không thể lưu cài đặt: { $reason }
 
 # Shown when a word could not be added to the person's own words. $word is the word and $reason why.
-text-word-not-added = Trindle không thêm được { $word } vào từ điển của bạn: { $reason }
+text-word-not-added = Trindle không thêm được { $word } vào từ điển: { $reason }
 
 # Shown when the list of recent files could not be cleared. $reason says why.
-text-list-not-cleared = Trindle không xoá được danh sách: { $reason }
+text-list-not-cleared = Trindle không gỡ được danh sách: { $reason }
 
 # Shown when the file chooser could not be opened.
 text-chooser-failed = Không thể mở bộ chọn tệp.
@@ -358,10 +347,8 @@ text-untitled-file = Chưa đặt tên.txt
 # The misspelt word, shown in quotation marks on the spelling bar. { $word } is the word.
 text-spell-word = ‘{ $word }’
 
-
-
 # Line under the Save button when the file was changed by something else after Text opened, saved or reloaded it. Nothing has been saved.
-text-changed-elsewhere = Tệp này đã thay đổi kể từ khi bạn mở nó.
+text-changed-elsewhere = Tệp đã thay đổi sau khi được mở.
 
 # Button beside that line: save the words here over the changed file.
 text-save-anyway = Cứ lưu
@@ -370,4 +357,6 @@ text-save-anyway = Cứ lưu
 text-reload = Tải lại
 
 # Shown when a link in the finished look is pressed and is not a web address, or no browser started.
-text-link-not-opened = Ở đây chỉ mở được địa chỉ web.
+text-link-not-opened = Chỉ mở được địa chỉ web.
+text-too-many = Mỗi lúc chỉ mở được { $most } tài liệu.
+text-not-opened = Quá nhiều tệp cùng lúc: { $count } tệp chưa được mở.

@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Graphics cards: choosing the main one, opening and dropping cards, and keeping their screens in step with what is plugged in.
 
 use std::{collections::hash_map::HashMap, path::Path};
 
@@ -39,7 +40,6 @@ const SUPPORTED_FORMATS: &[Fourcc] = &[
 const SUPPORTED_FORMATS_8BIT_ONLY: &[Fourcc] = &[Fourcc::Abgr8888, Fourcc::Argb8888];
 
 pub(super) fn choose_primary_gpu(session: &LibSeatSession) -> Option<DrmNode> {
-
     let chosen = std::env::var("TRINDLE_DRM_DEVICE").ok().and_then(|var| match DrmNode::from_path(&var) {
         Ok(node) => Some(node),
         Err(err) => {
@@ -66,7 +66,7 @@ fn panel_gpu(seat: &str) -> Option<DrmNode> {
             let built_in = name
                 .strip_prefix(card)
                 .and_then(|rest| rest.strip_prefix('-'))
-                .is_some_and(|c| ["eDP", "LVDS", "DSI"].iter().any(|k| c.starts_with(k)));
+                .is_some_and(trindle_shared::screen_scale::built_in_connector);
             built_in && std::fs::read_to_string(e.path().join("status")).is_ok_and(|s| s.trim() == "connected")
         })
     };
@@ -85,7 +85,6 @@ fn panel_gpu(seat: &str) -> Option<DrmNode> {
 
 impl Compose<UdevData> {
     pub(super) fn device_added(&mut self, node: DrmNode, path: &Path) -> Result<(), DeviceAddError> {
-
         let fd = self
             .backend_data
             .session
@@ -114,7 +113,6 @@ impl Compose<UdevData> {
         let allocator = self.card_allocator(render_node, &gbm)?;
         let framebuffer_exporter = GbmFramebufferExporter::new(gbm.clone(), render_node);
         let render_formats = self.card_render_formats(render_node)?;
-
         let registration_token = self.watch_vblanks(node, notifier)?;
         let color_formats = if std::env::var("TRINDLE_DISABLE_10BIT").is_ok() {
             SUPPORTED_FORMATS_8BIT_ONLY
@@ -158,7 +156,8 @@ impl Compose<UdevData> {
 
     fn init_gpu(&mut self, node: DrmNode, gbm: &GbmDevice<DrmDeviceFd>) -> Result<(DrmNode, bool), DeviceAddError> {
         // SAFETY: nothing else in this program makes or ends an EGL display
-
+        // for this card, and the GBM device is kept alive by this backend as
+        // long as the display made from it.
         let display = unsafe { EGLDisplay::new(gbm.clone()).map_err(DeviceAddError::AddNode)? };
         let egl_device = EGLDevice::device_for_display(&display).map_err(DeviceAddError::AddNode)?;
 
@@ -166,15 +165,12 @@ impl Compose<UdevData> {
         if software {
             info!(?node, "no 3D on this card: the processor draws, and windows do not move");
             crate::animate::disable();
-
             crate::session::set_env("TRINDLE_DRAWN_BY_PROCESSOR", "1");
         }
         let render_node = egl_device.try_get_render_node().ok().flatten().unwrap_or(node);
-
         let primary = self.backend_data.primary_gpu;
         let same_card = primary == node
             || node.node_with_type(NodeType::Render).and_then(|n| n.ok()).is_some_and(|n| n == primary);
-
         let main_missing = !same_card
             && !self.backend_data.backends.values().any(|b| b.render_node == Some(primary));
         if (software && same_card) || main_missing {
@@ -241,12 +237,12 @@ impl Compose<UdevData> {
             BackendData {
                 registration_token,
                 clean_start: CleanStart::default(),
+                link_retries: Default::default(),
                 drm_output_manager,
                 drm_scanner: DrmScanner::new(),
                 non_desktop_connectors: Vec::new(),
                 render_node,
                 surfaces: HashMap::new(),
-
                 leasing_global: (!software)
                     .then(|| DrmLeaseState::new_with_filter::<Compose<UdevData>, _>(&self.display_handle, &node, crate::state::unsandboxed))
                     .and_then(|lease| {
@@ -258,7 +254,6 @@ impl Compose<UdevData> {
                 active_leases: Vec::new(),
             },
         );
-
         if self.backend_data.backends.get(&node).is_some_and(|b| b.leasing_global.is_some()) {
             self.backend_data.retired_leases.remove(&node);
         }
@@ -335,8 +330,27 @@ impl Compose<UdevData> {
             }
         }
 
+        self.retrain_bad_links(node);
+
         crate::shell::fixup_positions(&mut self.space, self.pointer.current_location());
         self.refresh_screens();
+        self.lid_reconcile();
+    }
+
+    fn retrain_bad_links(&mut self, node: DrmNode) {
+        let Some(device) = self.backend_data.backends.get_mut(&node) else { return };
+        let card = device.drm_output_manager.device();
+        let links: Vec<_> = device
+            .drm_scanner
+            .connectors()
+            .iter()
+            .filter(|(_, info)| info.state() == smithay::reexports::drm::control::connector::State::Connected)
+            .map(|(handle, _)| (*handle, crate::link_status::is_bad(card, *handle)))
+            .collect();
+        if device.link_retries.due(links) {
+            warn!("a screen's link failed training on {node}: setting the screens up again");
+            self.set_screens_up_again(node);
+        }
     }
 
     pub(super) fn device_removed(&mut self, node: DrmNode) {
@@ -365,7 +379,6 @@ impl Compose<UdevData> {
             }
 
             if let Some(render_node) = backend_data.render_node {
-
                 let still_used = self.backend_data.backends.values().any(|b| b.render_node == Some(render_node));
                 if render_node == self.backend_data.primary_gpu && !still_used {
                     let next = self.backend_data.backends.values().find_map(|b| b.render_node);

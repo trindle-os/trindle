@@ -2,7 +2,7 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = Nền tảng bên dưới
+settings-thanks-kind-underneath-it-all = Nền tảng
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = Màn hình nền
@@ -74,7 +74,7 @@ settings-thanks-project-smithay = Các khối xây dựng bằng Rust của hệ
 settings-thanks-project-alacritty = Terminal, viết bằng Rust
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = Khởi động máy, đăng nhập cho bạn và cho máy ngủ
+settings-thanks-project-systemd = Khởi động máy, đăng nhập người dùng và cho máy ngủ
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = Điều khiển chip đồ họa
@@ -146,13 +146,11 @@ settings-thanks-project-udisks = Ổ đĩa và USB
 settings-thanks-project-cups = In ấn
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = Hỏi mật khẩu của bạn trước khi thay đổi hệ thống
+settings-thanks-project-polkit = Hỏi mật khẩu trước khi thay đổi hệ thống
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Chạy các chương trình X11 cũ hơn
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = Bàn phím trên màn hình, cho cảm ứng
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = Các bản chụp nhanh
@@ -163,8 +161,6 @@ settings-thanks-project-btrfs = Định dạng đĩa giúp tạo được bản 
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Cập nhật phần sụn
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Cho phép các chương trình khác dùng thư mục chia sẻ mạng và điện thoại
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Định dạng và kiểm tra ổ đĩa mà Windows và máy ảnh đọc được
@@ -179,7 +175,7 @@ settings-thanks-project-avahi = Tìm máy in trên mạng
 settings-thanks-project-hplip = Máy in và máy quét HP
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = Điều khiển bằng giọng nói trên máy này
+settings-thanks-project-whisper-cpp = Điều khiển bằng giọng nói trên máy tính
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Vẽ chữ trên thanh tiêu đề và màn hình khởi động, và vẽ hình dạng của mọi chữ Trindle hiển thị
@@ -254,7 +250,7 @@ settings-thanks-included-voice-control-name = Điều khiển bằng giọng nó
 settings-thanks-included-voice-control = whisper.cpp (MIT) và mô hình Whisper.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = Cả hai chỉ được tải về máy này khi bạn bật điều khiển bằng giọng nói. Giấy phép của chúng nằm trong thư mục mà chúng được tải vào.
+settings-thanks-included-voice-control-where = Cả hai chỉ được tải về khi bật điều khiển bằng giọng nói. Giấy phép của chúng nằm trong thư mục tải về.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Biểu tượng Papirus
@@ -282,12 +278,12 @@ settings-thanks-keywords = cảm ơn ghi công dự án mã nguồn mở phần 
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Cảm ơn tất cả những người đã xây dựng các dự án này. Nếu một dự án trong số đó quan trọng với bạn, hãy bấm biểu tượng trái tim để xem nơi bạn có thể ủng hộ.
+    Cảm ơn tất cả những người xây dựng các dự án trong danh sách.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-       *[other] Trindle được xây dựng trên { $n } dự án tự do, phần lớn do tình nguyện viên làm ra. Cảm ơn.
+       *[other] Trindle được xây dựng trên { $n } dự án tự do, phần lớn do tình nguyện viên làm ra.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -312,7 +308,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Các thư viện Rust
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Đang đọc danh sách.
+settings-thanks-rust-reading = Đang đọc danh sách
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -321,10 +317,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle không tìm thấy danh sách trên máy này.
+settings-thanks-rust-missing = Không tìm thấy danh sách trên máy tính.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Mở toàn bộ danh sách dưới dạng văn bản
+settings-thanks-open-list = Mở danh sách dạng văn bản
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Không mở được danh sách.

@@ -1,12 +1,7 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
-
-
 # The page's name in the side bar.
 settings-pads-title = Tay cầm chơi game
-
-# The sentence at the top of the page when a controller is plugged in.
-settings-pads-top-idle = Nhấn một nút trên tay cầm để đổi nó.
 
 # The sentence at the top of the page when a button has been pressed; { $name } is the button.
 settings-pads-top-picked = Bây giờ hãy nhấn phím cho { $name }.
@@ -15,25 +10,19 @@ settings-pads-top-picked = Bây giờ hãy nhấn phím cho { $name }.
 settings-pads-none = Chưa cắm tay cầm nào
 
 # Name of the list that chooses which controller is shown; { $title } is the one shown now.
-settings-pads-which = Tay cầm nào
-
-# What the picture is, for the screen reader.
-settings-pads-picture = Hình của { $title }. Mỗi nút sáng lên khi bạn nhấn.
+settings-pads-which = Tay cầm
 
 # Title of the card of the controller's buttons.
 settings-pads-buttons-title = Các nút
-
-# Words behind the i of that card.
-settings-pads-buttons-about = Mọi nút và cò, cùng mọi hướng của cần analog và phím chéo. Nút bạn nhấn gần nhất nằm ở trên cùng. Nếu bạn đổi một nút thành phím, nó sẽ gõ phím đó trong trò chơi không hỗ trợ tay cầm.
 
 # Name of the round button that starts changing a button; { $name } is the button.
 settings-pads-change = Đổi { $name } thành một phím
 
 # Name of the round button that stops changing a button; { $name } is the button.
-settings-pads-stop = Ngừng đổi { $name }
+settings-pads-stop = Hủy
 
 # Name of the list of what a button becomes; { $name } is the button.
-settings-pads-choose = { $name } làm gì
+settings-pads-choose = Thao tác cho { $name }
 
 # What the list says while a button waits for its key: the clue, and a choice that does nothing.
 settings-pads-waiting = Nhấn một phím hoặc chọn một nút
@@ -69,11 +58,6 @@ settings-pads-quick-title = Thay đổi thường dùng
 # Title of the card of changes that are not one button into another.
 settings-pads-other-title = Thay đổi khác
 
-# Words behind the i of that card.
-settings-pads-other-about = Đảo ngược hoặc đổi chỗ các cần analog, hoặc đặt vùng chết. Gõ một thay đổi như thế này: Left Stick dead zone = 10%, hoặc Right Stick Y = inverted.
-
-
-
 # Where a choice in that list comes from; { $what } is the key, mouse button or controller button.
 settings-pads-on-keyboard = Bàn phím: { $what }
 
@@ -88,13 +72,8 @@ settings-pads-right-click = Nhấp chuột phải
 
 settings-pads-middle-click = Nhấp chuột giữa
 
-
-
 # Title of the card that chooses a profile for each game.
 settings-pads-profiles-title = Hồ sơ
-
-# Words behind the i of that card.
-settings-pads-profiles-about = Hồ sơ là một bộ thay đổi. Chuẩn không đổi gì cả, nên game có sẵn hỗ trợ tay cầm sẽ thấy tay cầm đúng như nó vốn có. Mọi game Steam đều dùng Chuẩn trừ khi bạn chọn hồ sơ cho nó ở đây. Trindle chuyển sang hồ sơ đó khi game khởi động. Game khác nghĩa là mọi game không do Steam khởi động.
 
 # The one switch that turns every controller change off at once.
 settings-pads-changes = Thay đổi tay cầm
@@ -140,12 +119,36 @@ settings-pads-top-standard = Đang dùng Chuẩn, không có thay đổi nào.
 
 settings-pads-top-off = Thay đổi tay cầm đang tắt.
 
-
 # Heading of the line shown when the file of changed controller buttons could not be read.
-settings-pads-unread = Trindle không đọc được các nút bạn đã đổi
+settings-pads-unread = Không đọc được các nút đã đổi
 
 # Small words under that line; { $why } is the reason.
 settings-pads-unread-about = Cho đến lúc đó, mọi nút vẫn hoạt động bình thường và không có gì được lưu. { $why }
 
 # Shown beside a change that was not saved because the file of changed buttons could not be read.
-settings-pads-not-saved-unread = Chưa lưu. Không đọc được tệp các nút đã đổi, nên tệp được giữ nguyên.
+settings-pads-not-saved-unread = Không lưu được thay đổi vì không đọc được các nút đã đổi. Chưa có gì thay đổi.
+settings-pads-button-south = Nam
+settings-pads-button-east = Đông
+settings-pads-button-north = Bắc
+settings-pads-button-west = Tây
+settings-pads-button-left-shoulder = Vai trái
+settings-pads-button-right-shoulder = Vai phải
+settings-pads-button-left-trigger = Nút cò trái
+settings-pads-button-right-trigger = Nút cò phải
+settings-pads-button-select = Select
+settings-pads-button-start = Start
+settings-pads-button-home = Home
+settings-pads-button-left-stick = Nhấn cần trái
+settings-pads-button-right-stick = Nhấn cần phải
+settings-pads-axis-left-stick-x = Cần trái X
+settings-pads-axis-left-stick-y = Cần trái Y
+settings-pads-axis-left-trigger = Cò trái
+settings-pads-axis-right-stick-x = Cần phải X
+settings-pads-axis-right-stick-y = Cần phải Y
+settings-pads-axis-right-trigger = Cò phải
+settings-pads-axis-dpad-x = D-pad X
+settings-pads-axis-dpad-y = D-pad Y
+# Name of a controller button the list does not know; { $code } is its number.
+settings-pads-button-unknown = Nút { $code }
+# Name of a controller axis the list does not know; { $axis } is its number.
+settings-pads-axis-unknown = Trục { $axis }

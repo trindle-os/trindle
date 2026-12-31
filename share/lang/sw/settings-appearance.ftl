@@ -6,14 +6,11 @@ settings-appearance-title = Mwonekano
 # Words a person might type into the Settings search to find the appearance page; separate them with spaces.
 settings-appearance-keywords = rangi lafudhi mandhari mwonekano giza mwanga mwangaza jua aikoni fonti kielekezi skrini msomaji kipofu soma kwa sauti ufikivu lebo vidokezo majina kuelekeza
 
-# Introduction under the heading of the appearance page, and the words behind the page i.
-settings-appearance-help = Chagua mwanga au giza, rangi, aikoni, fonti na kielekezi, au washa kisomaji cha skrini. Baadhi ya programu huonyesha mabadiliko baada ya kuzifungua tena.
-
 # Question along the bottom of the page while a theme is on trial.
-settings-appearance-foot-keep = Kuweka mwonekano huu?
+settings-appearance-foot-keep = Kuweka mwonekano?
 
 # Small words beside the question along the bottom while a theme is on trial.
-settings-appearance-foot-escape = Escape hutendua sasa.
+settings-appearance-foot-escape = Bonyeza Escape ili kutendua
 
 # Name of the dark look, on a theme's button and in the top sentence.
 settings-appearance-look-dark = Giza
@@ -31,7 +28,7 @@ settings-appearance-look-light-lower = mwanga
 settings-appearance-theme-spoken = { $name }, { $look }
 
 # Spoken description of the small picture of a theme; { $name } is the theme and { $look } its look, such as dark.
-settings-appearance-sample-spoken = Jinsi { $name } inavyoonekana, { $look }
+settings-appearance-sample-spoken = Onyesho la { $name }, { $look }
 
 # Said aloud after Dark or Light was chosen; { $look } is dark or light.
 settings-appearance-aloud-look = Mwonekano wa { $look }.
@@ -57,9 +54,6 @@ settings-appearance-shape-round = duara
 # Name of Trindle's own highlight colour, first in the list of colours.
 settings-appearance-trindle-yellow = Njano ya Trindle
 
-# Start of the words behind the i of the reading the screen card.
-settings-appearance-reading-says = Kisomaji cha skrini husoma kwa sauti kilicho kwenye skrini na unachoandika. Bonyeza Super, Alt na S pamoja ili kukiwasha au kukizima.
-
 # Red words under the icon shape line when the icons could not be remade.
 settings-appearance-no-icons = Trindle haikuweza kusasisha aikoni zote, kwa hiyo baadhi bado zina umbo la zamani. Chagua seti tena ili ujaribu tena.
 
@@ -69,8 +63,8 @@ settings-appearance-corrected = Trindle imefanya baadhi ya maandishi kusomeka kw
 # Said aloud when a theme is tried; { $theme } is its name and { $seconds } how long until the old look comes back.
 settings-appearance-aloud-trying =
     { $seconds ->
-        [one] Inajaribu mandhari ya { $theme }. Mwonekano uliokuwa nao utarudi baada ya sekunde { $seconds } usipobonyeza Weka. Bonyeza Escape ili kurudi sasa.
-       *[other] Inajaribu mandhari ya { $theme }. Mwonekano uliokuwa nao utarudi baada ya sekunde { $seconds } usipobonyeza Weka. Bonyeza Escape ili kurudi sasa.
+        [one] Inajaribu mandhari ya { $theme }. Mwonekano wa awali utarudi baada ya sekunde { $seconds } Weka isipobonyezwa. Bonyeza Escape ili kurudi sasa.
+       *[other] Inajaribu mandhari ya { $theme }. Mwonekano wa awali utarudi baada ya sekunde { $seconds } Weka isipobonyezwa. Bonyeza Escape ili kurudi sasa.
     }
 
 # Name of Trindle's own theme when none is named.
@@ -80,10 +74,10 @@ settings-appearance-trindle = Trindle
 settings-appearance-aloud-kept = Mandhari ya { $theme } imewekwa.
 
 # Red words under the Theme line when the old look could not be written back.
-settings-appearance-back-failed = Mwonekano uliokuwa nao utarudi muda ukiisha.
+settings-appearance-back-failed = Mwonekano wa awali hurudi muda ukiisha.
 
 # Said aloud when the look from before is back.
-settings-appearance-aloud-back = Mwonekano uliokuwa nao umerudi.
+settings-appearance-aloud-back = Mwonekano wa awali umerudi.
 
 # Title of the window for choosing a theme file.
 settings-appearance-chooser-title = Chagua mandhari
@@ -91,18 +85,17 @@ settings-appearance-chooser-title = Chagua mandhari
 # Name of the filter in that window that shows only themes.
 settings-appearance-chooser-filter = Mandhari
 
-# Green words under the Add a theme line after a theme was added; { $name } is its name.
-settings-appearance-added = { $name } sasa iko kwenye orodha hapo juu.
+# Words under the Add a theme line after a theme was added; { $name } is its name.
+settings-appearance-added = { $name } imeongezwa
 
 # Red words under the Theme line when a theme could not be removed.
-settings-appearance-not-removed = Haikuweza kuondoa mandhari.
+settings-appearance-not-removed = Haikuweza kuondoa mandhari. Jaribu tena.
 
 # Red words under the theme tiles when a theme cannot be used; { $theme } is its name and { $why } the reason.
 settings-appearance-cannot-use = Trindle haiwezi kutumia mandhari ya { $theme }. { $why }
 
 # Name of the bin button that removes one of the person's own themes.
-# SAFETY: needs a human review before it ships
-settings-appearance-remove-theme = Ondoa mandhari hii
+settings-appearance-remove-theme = Ondoa mandhari
 
 # Name of the button that chooses a theme; { $name } is the theme.
 settings-appearance-use-theme = Tumia { $name }
@@ -119,23 +112,17 @@ settings-appearance-looking = Inatafuta mandhari
 # Title of the Theme card.
 settings-appearance-theme-card = Mandhari
 
-# Words behind the i of the Theme card.
-settings-appearance-theme-about = Mandhari ni mwonekano mzima katika faili moja: rangi, pembe, ukubwa na nafasi. Bonyeza mandhari ili uijaribu. Kila dirisha la Trindle hubadilika mara moja. Usipobonyeza Weka, mwonekano uliokuwa nao hurudi wenyewe baada ya sekunde 30, kwa hiyo hutakwama kamwe na mandhari usiyoweza kuisoma. Mandhari ikiwa na mwonekano wa giza na wa mwanga, vitufe vya Giza na Mwanga vinaonekana kando ya picha yake. Mwanga ni rahisi kuona kwenye jua kali, na programu kutoka Apps huutumia zinapofunguliwa tena. Mandhari yenye mwonekano mmoja haina vitufe hivyo. Rangi yako ya kuangazia inabaki yako kwenye kila mandhari. Trindle husoma tu mandhari unayoongeza na haiiendeshi kamwe, na hufanya maneno magumu kusoma kuwa wazi zaidi. Ili kurudisha mwonekano wa Trindle wenyewe kutoka terminal, endesha trindle-settings --theme default.
-
 # Heading of the line holding the theme tiles.
 settings-appearance-theme-line = Mandhari
 
-# Small words under the Add a theme line.
-settings-appearance-add-theme-about = Faili moja ya .css, kama ile ambayo mtu amekushirikisha.
-
 # Words of the link that opens help about what a theme file holds.
-settings-appearance-theme-file-help = Kilicho ndani ya faili ya mandhari
+settings-appearance-theme-file-help = Yaliyomo kwenye faili ya mandhari
 
 # Red words under the colour box when what was typed is not a colour.
 settings-appearance-hex-bad = Tumia 0-9 na a-f, kama #fbc711.
 
 # Spoken description of the small dot that shows the colour typed.
-settings-appearance-dot = Rangi uliyoandika
+settings-appearance-dot = Rangi iliyoandikwa
 
 # Placeholder of the box for typing a colour code.
 settings-appearance-hex-code = Msimbo wa hex
@@ -146,29 +133,20 @@ settings-appearance-hex-spoken = Rangi yoyote, kama msimbo wa hex kama #fbc711
 # Heading of the line for typing any colour.
 settings-appearance-any-colour = Rangi yoyote
 
-# Small words under that line.
-settings-appearance-any-colour-about = Tarakimu sita au nane, kama #fbc711.
-
 # Title of the Colour card.
 settings-appearance-colour-title = Rangi
-
-# Words behind the i of the Colour card.
-settings-appearance-colour-about = Rangi ya kuangazia huashiria vitufe, swichi, pete inapojaa na mahali ulipo. Madirisha ya Trindle yenyewe hubadilika mara moja, na pete hubadilika inapofunguliwa tena. Rangi ikiwa nyeusi mno kuonekana kwenye kadi, Trindle huiwasha hadi isomeke. Kwenye mwonekano wa mwanga, Trindle huifanya nyeusi rangi iliyofifia mno. Chagua Giza au Mwanga kwenye kigae cha mandhari yenyewe, chini ya Mandhari.
 
 # Heading of the line with the highlight colour swatches.
 settings-appearance-highlight = Kuangazia
 
 # Heading of the line, and name of its switch, for reading the screen aloud.
-settings-appearance-reader = Soma skrini kwa sauti
+settings-appearance-reader = Soma kwa sauti
 
 # Heading of the line, and name of its switch, for keeping labels while pointing.
-settings-appearance-labels = Weka lebo wakati wa kuelekeza
+settings-appearance-labels = Weka lebo
 
 # Title of the Reading the screen card.
 settings-appearance-reading-title = Kusoma skrini
-
-# Words behind the i of that card; { $says } is the first sentences, from the key reading-says.
-settings-appearance-reading-about = { $says } Jina la kitufe kwa kawaida hupotea baada ya sekunde moja na nusu. Ukiweka lebo, hubaki kwa muda wote kielekezi kikiwa juu ya kitufe. Skrini inaposomwa kwa sauti, kila kitufe huonyesha jina lake chini yake.
 
 # Name of the set of round icons.
 settings-appearance-icons-circles = Duara
@@ -179,7 +157,7 @@ settings-appearance-icons-squares = Miraba
 # Words beside the turning ring while the icons are remade.
 settings-appearance-icons-working = Inabadilisha aikoni
 
-# Green words under the shape line after the icons were remade.
+# Words under the shape line after the icons were remade.
 settings-appearance-icons-changed = Zimebadilishwa
 
 # Name of the button that chooses an icon set; { $name } is the set, such as Circles.
@@ -190,9 +168,6 @@ settings-appearance-shape = Umbo
 
 # Title of the Icons card.
 settings-appearance-icons-title = Aikoni
-
-# Words behind the i of the Icons card.
-settings-appearance-icons-about = Aikoni za Trindle huja za duara au za mraba. Trindle isipokuwa na aikoni ya programu, hutengeneza inayolingana. Pete pia hutumia umbo jipya.
 
 # Name of the list of font families, and heading of the font line.
 settings-appearance-font = Fonti
@@ -207,38 +182,32 @@ settings-appearance-font-size = Ukubwa wa fonti
 settings-appearance-add-fonts = Ongeza fonti
 
 # Words of the link that opens help about what a font file must contain.
-settings-appearance-fonts-help = Faili lazima iwe na nini
+settings-appearance-fonts-help = Mahitaji ya faili
 
 # Title of the Text card.
 settings-appearance-text-title = Maandishi
-
-# Words behind the i of the Text card.
-settings-appearance-text-about = Fonti na ukubwa ambao programu hutumia kwa maneno yake. Fonti unazoongeza hapa, kama faili za .ttf au .otf au zip yake, huongezwa kwenye orodha ya fonti kwa ajili yako tu. Baadhi ya programu huzionyesha baada ya kuzifungua tena tu.
 
 # Title of the window for choosing font files.
 settings-appearance-chooser-fonts = Chagua fonti
 
 # Red words when a font could not be replaced; { $name } is the file name.
-# SAFETY: needs a human review before it ships
-settings-appearance-font-not-replaced = Haikuweza kubadilisha { $name }.
+settings-appearance-font-not-replaced = Haikuweza kubadilisha { $name }. Jaribu tena.
 
-# Green words after one font took the place of the one there; { $name } is the file name.
-# SAFETY: needs a human review before it ships
-settings-appearance-font-replaced-one = Trindle imebadilisha { $name }. Programu utakazoanzisha kuanzia sasa zitaitumia.
+# Words after one font took the place of the one there; { $name } is the file name.
+settings-appearance-font-replaced-one = Trindle imebadilisha { $name }. Programu zinazoanzishwa kuanzia sasa huitumia.
 
-# Green words after several fonts took the place of the ones there; { $n } of { $total } were done.
-# SAFETY: needs a human review before it ships
-settings-appearance-font-replaced-some = Trindle imebadilisha fonti { $n } kati ya { $total }. Programu utakazoanzisha kuanzia sasa zitazitumia.
+# Words after several fonts took the place of the ones there; { $n } of { $total } were done.
+settings-appearance-font-replaced-some = Trindle imebadilisha fonti { $n } kati ya { $total }. Programu zinazoanzishwa kuanzia sasa huzitumia.
 
-# Green words after fonts were added; { $n } is how many.
+# Words after fonts were added; { $n } is how many.
 settings-appearance-fonts-added =
     { $n ->
-        [one] Fonti { $n } sasa iko kwenye orodha hapo juu.
-       *[other] Fonti { $n } sasa ziko kwenye orodha hapo juu.
+        [one] Fonti { $n } imeongezwa
+       *[other] Fonti { $n } zimeongezwa
     }
 
-# Green words after added fonts were already in the list.
-settings-appearance-fonts-in-list = Fonti hizo tayari ziko kwenye orodha.
+# Words after added fonts were already in the list.
+settings-appearance-fonts-in-list = Fonti tayari ziko kwenye orodha
 
 # Choice in the list of cursor sizes: the normal size.
 settings-appearance-cursor-normal = Kawaida
@@ -252,8 +221,10 @@ settings-appearance-cursor-larger = Kubwa zaidi
 # Spoken name of a picture of a cursor size; { $size } is its name, such as Large.
 settings-appearance-pointer-spoken = Kielekezi { $size }
 
-# Name of the standard cursor theme (the one every system has).
+# Name of Trindle's own pointer set in the list of pointer sets: the one every Trindle starts with.
 settings-appearance-cursor-standard = Cha kawaida
+# Name of Trindle's own big pointer set in the list of pointer sets.
+settings-appearance-cursor-big = Vielekezi vikubwa
 
 # Name of the list of cursor themes, and heading of its line.
 settings-appearance-cursor = Kielekezi

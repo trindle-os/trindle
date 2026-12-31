@@ -6,10 +6,6 @@ settings-datetime-title = Ngày và giờ
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = múi giờ đồng hồ ngày giờ
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Việc đổi múi giờ hoặc giờ tự động cần mật khẩu của quản trị viên.
-
 # Spoken name of the picture of the clock at the top of the page.
 settings-datetime-time-now = Giờ hiện tại
 
@@ -65,13 +61,13 @@ settings-datetime-not-real = Đó không phải ngày có thật.
 settings-datetime-it-is = Bây giờ là { $time }, ngày { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Dịch vụ giờ không phản hồi, nên bạn không thể đổi giờ ở đây.
+settings-datetime-service-down = Dịch vụ giờ không phản hồi. Không thể đổi giờ trong Cài đặt.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Bây giờ là { $time }, ngày { $date }. Đồng hồ tự đặt giờ.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Bây giờ là { $time }, ngày { $date }. Đồng hồ sẽ tự đặt giờ khi máy kết nối internet.
+settings-datetime-it-is-checks = Bây giờ là { $time }, ngày { $date }. Đồng hồ tự đặt giờ khi máy tính kết nối internet.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Bây giờ là { $time }, ngày { $date }. Đồng hồ được đặt bằng tay.
@@ -85,9 +81,6 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Bây giờ là { $time }, ngày { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = Đồng hồ ở giữa vòng có thể hiện 24 hoặc 12 giờ, có hoặc không có giây. Cách này chỉ đổi đồng hồ của vòng. Ngày và giờ trong các chương trình theo định dạng bạn chọn trong Vùng và ngôn ngữ.
-
 # Heading of the card with the clock settings.
 settings-datetime-the-clock = Đồng hồ
 
@@ -98,7 +91,7 @@ settings-datetime-service-down-line = Dịch vụ giờ không phản hồi
 settings-datetime-needs-timesyncd = Hãy cài systemd-timesyncd trước.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Đặt giờ tự động
+settings-datetime-set-auto = Giờ tự động
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Múi giờ
@@ -107,19 +100,16 @@ settings-datetime-time-zone = Múi giờ
 settings-datetime-set-date-time = Đặt ngày và giờ
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Đặt giờ bằng tay
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-settings-datetime-about = Khi giờ tự động đang bật, đồng hồ tự đối chiếu với máy chủ giờ trên internet mỗi khi máy có kết nối. Khi tắt, bạn nhập ngày và giờ bằng tay. Múi giờ cũng cho chế độ ánh sáng đêm biết khi nào mặt trời lặn. Cả hai đều cần mật khẩu của quản trị viên. Đồng hồ ở giữa vòng có thể hiện 24 hoặc 12 giờ, có hoặc không có giây. Cách này chỉ đổi đồng hồ của vòng. Ngày và giờ trong các chương trình theo định dạng bạn chọn trong Vùng và ngôn ngữ.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-settings-datetime-about-no-ntp = Khi giờ tự động đang bật, đồng hồ tự đối chiếu với máy chủ giờ trên internet mỗi khi máy có kết nối. Khi tắt, bạn nhập ngày và giờ bằng tay. Múi giờ cũng cho chế độ ánh sáng đêm biết khi nào mặt trời lặn. Cả hai đều cần mật khẩu của quản trị viên. Để đặt giờ từ internet, bạn cần systemd-timesyncd: sudo apt install systemd-timesyncd. Đồng hồ ở giữa vòng có thể hiện 24 hoặc 12 giờ, có hoặc không có giây. Cách này chỉ đổi đồng hồ của vòng. Ngày và giờ trong các chương trình theo định dạng bạn chọn trong Vùng và ngôn ngữ.
+settings-datetime-by-hand = Đặt bằng tay
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Hiển thị dạng
+settings-datetime-show-as = Định dạng đồng hồ
 
 # Heading of the line for the ring's clock.
 settings-datetime-rings-clock = Đồng hồ của vòng
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Đồng hồ Thanh

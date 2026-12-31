@@ -4,13 +4,13 @@ plugins-refused-no-key = Trindle can't check the plugin catalog because its veri
 
 plugins-refused-no-signature = Trindle's plugin catalog has no signature, so Trindle didn't use it.
 
-plugins-refused-wrong-size = The signature on Trindle's plugin catalog is the wrong size, so Trindle didn't use the catalog.
+plugins-refused-wrong-size = The signature on Trindle's plugin catalog has an incorrect size, so Trindle didn't use the catalog.
 
 plugins-refused-not-signed = Trindle's plugin catalog isn't signed with Trindle's key, so Trindle didn't use it.
 
 plugins-refused-no-number = Trindle's plugin catalog has no version number, so Trindle didn't use it.
 
-plugins-refused-older = Trindle didn't use this plugin catalog because it's older than one it used before.
+plugins-refused-older = Trindle didn't use the plugin catalog because it's older than one it used before.
 
 plugins-refused-unreadable = Trindle's plugin catalog is signed but can't be read, so Trindle didn't use it: { $why }
 
@@ -18,7 +18,7 @@ plugins-catalogue-too-big = The catalog is too big.
 
 plugins-catalogue-not-one = It isn't a plugin catalog, because { $file } has no [Catalog] part with a Format.
 
-plugins-catalogue-newer = This catalog uses a newer format than this version of Trindle can read. Trindle supports Format={ $format }.
+plugins-catalogue-newer = The catalog uses a newer format than the installed Trindle can read. Trindle supports Format={ $format }.
 
 plugins-catalogue-left-out =
     { $id } is left out: { $why ->

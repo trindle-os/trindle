@@ -1,13 +1,14 @@
-//! `trindle-boxed --restart-ask`: the question before everything, the compositor too, is restarted. Nothing happens unless Restart is pressed.
+//! `trindle-boxed --restart-ask`.
 
 use crate::toolkit::t;
 use std::cell::Cell;
 use std::rc::Rc;
 
+use crate::common::over_screen;
 use crate::toolkit::event::Loop;
-use crate::toolkit::ui::{App, Shown};
+use crate::toolkit::ui::App;
 use crate::toolkit::widget::{button, column, headline, main_action, note, row, space, Node};
-use crate::toolkit::window::{Display, Edges, Keys, Kind, Layer, Panel};
+use crate::toolkit::window::{Edges, Keys, Kind, Layer, Panel};
 
 #[derive(Clone)]
 pub enum Msg {
@@ -36,12 +37,11 @@ impl App for Ask {
 pub fn view_of() -> Node<Msg> {
     let actions = vec![
         space(),
-        button("window-close-symbolic", t!("session-restart-cancel")).on_press(Msg::Cancel),
-        main_action("system-reboot-symbolic", t!("session-restart-go")).on_press(Msg::Restart),
+        button(crate::common::icons::CLOSE_ICON, t!("session-restart-cancel")).on_press(Msg::Cancel),
+        main_action(crate::common::icons::RESTART_ICON, t!("session-restart-go")).on_press(Msg::Restart),
     ];
-
-    column(vec![headline(t!("session-restart-question")), note(t!("session-restart-windows")), row(actions).gap(12.0).centred()])
-        .gap(16.0).padding(24.0).on_escape(Msg::Cancel)
+    let items = vec![headline(t!("session-restart-question")), note(t!("session-restart-windows")), row(actions).gap(12.0).centred()];
+    over_screen::framed(column(items).gap(16.0)).on_escape(Msg::Cancel)
 }
 
 const WIDTH: u32 = 520;
@@ -57,10 +57,7 @@ fn lock() -> Option<std::fs::File> {
 fn everything() {
     let Some(flag) = crate::common::restart::flag() else { return };
     everything_with(&flag, || { crate::common::restart::end(crate::common::restart::PARTS); }, crate::common::compositor::desktop(),
-                    |pid| {
-                        // SAFETY: kill only sends a signal.
-                        unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM); }
-                    });
+                    |pid| { crate::common::run::signal_found(pid as libc::pid_t, libc::SIGTERM); });
 }
 
 fn everything_with(flag: &std::path::Path, end_parts: impl FnOnce(), compositor: Option<u32>, end_compositor: impl FnOnce(u32)) {
@@ -74,9 +71,11 @@ fn everything_with(flag: &std::path::Path, end_parts: impl FnOnce(), compositor:
 
 pub fn after_update() -> i32 {
     use crate::common::updating::{begin_waiting, Who};
-
     let Some(_turn) = begin_waiting(Who::Boxes, std::time::Duration::from_secs(3600)) else { return 0 };
-    crate::common::restart::parts_now();
+    crate::common::app_theme::write();
+    crate::store::loose::give_files_once(&crate::store::loose::root());
+    crate::store::boxed::forget_images(&crate::store::loose::sweep(&crate::store::loose::root(), &crate::icons::appimages::added_ids()));
+    crate::common::restart::parts_now("an update");
     0
 }
 
@@ -84,20 +83,17 @@ pub fn main() -> i32 {
     let Some(_one_at_a_time) = lock() else { return 1 };
     let events = Loop::new();
     let gone = events.clone();
-    let Some(display) = Display::connect(&events, move || gone.quit()) else {
+    let Some(display) = crate::common::screen::connect(&events, move || gone.quit()) else {
         eprintln!("trindle-boxed: no screen to ask on");
         return 1;
     };
-
     let shape = Kind::Panel(Panel {
         layer: Layer::Overlay, edges: Edges::NONE, keep: -1, margins: [0; 4], keys: Keys::Always,
         name: "trindle-permissions".into(), screen: None,
     });
     let restart = Rc::new(Cell::new(false));
     let ask = Ask { restart: restart.clone(), events: events.clone() };
-    let Some(shown) = Shown::open(&events, &display, shape, (WIDTH, 1), ask) else { return 1 };
-    let shown = Rc::new(shown);
-    shown.fit();
+    let Some(shown) = over_screen::open(&events, &display, shape, WIDTH, ask) else { return 1 };
     let quit = events.clone();
     shown.window.on_close(move || quit.quit());
     events.run();
@@ -117,7 +113,7 @@ mod tests {
     fn the_restart_question_draws_only_pairs_the_table_holds() {
         use crate::toolkit::theme::{drawn, Theme};
         drawn::none(drawn::in_every_look("the restart question", 5, || {
-            drawn::window("the question", view_of(), Theme::chosen(), (WIDTH, 220), false);
+            drawn::window("the question", view_of(), Theme::chosen(), (over_screen::window_width(WIDTH), 280), true);
         }));
     }
 
@@ -154,5 +150,12 @@ mod tests {
             let rule = part_named(p.name).map(|r| r.rule);
             assert!(matches!(rule, Some(Rule::InPlace | Rule::HandsOver)), "{} is not a renewing part", p.name);
         }
+    }
+
+    #[test]
+    fn it_is_one_floating_card_in_every_language() {
+        use crate::common::{cut_window::unframed, shipped_languages::{in_language, tags}};
+        let wrong: Vec<String> = tags().iter().flat_map(|tag| in_language(tag, || unframed(view_of, over_screen::window_width(WIDTH)))).collect();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 }

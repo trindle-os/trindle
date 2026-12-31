@@ -1,5 +1,5 @@
 #!/bin/sh
-# Holds Trindle's question to the real polkit: whether polkit would ask
+# Holds Trindle's question to the real polkit.
 set -eu
 
 here=$(cd "$(dirname "$0")/.." && pwd)

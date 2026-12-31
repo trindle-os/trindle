@@ -1,9 +1,4 @@
-//! Making a catalogue and signing it: for whoever publishes Trindle's
-//! plugins, and for the test build. This file is not in the release
-//! program (see `mod publisher` in the parent): nobody who has Trindle installed can make, sign or add a
-//! plugin or a catalogue. It is built into `trindle-plugin` only with
-//! `--features publisher`, or `--features test-catalogue` for a build with
-//! its own test key and address.
+//! Making a catalogue and signing it.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -207,7 +202,6 @@ pub fn sign_main(catalogue: &Path, key: &Path) -> i32 {
         println!("{} could not be written: {e}", beside.display());
         return 1;
     }
-
     let mut public = [0u8; KEY_BYTES];
     public.copy_from_slice(pair.public_key().as_ref());
     let wrote = small_file(&beside, SIGNATURE_BYTES as u64).unwrap_or_default();
@@ -274,9 +268,7 @@ mod release_tests {
         std::fs::create_dir_all(&shelf).unwrap();
         std::fs::write(dir.join("plugin.ini"), "[Plugin]\nInterface=1\nId=org.example.Fake\nName=Fake\nVersion=1.0\nSummary=A made-up plugin.\nPermissions=notifications\n\n[Ring]\nIcon=icon.svg\nLabel=Fake\nRun=bin/go\n").unwrap();
         std::fs::write(dir.join("icon.svg"), "<svg xmlns='http://www.w3.org/2000/svg'/>").unwrap();
-        std::fs::write(dir.join("bin/go"), "#!/bin/sh\n").unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(dir.join("bin/go"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::common::test_tmp::write_program(dir.join("bin/go"), "#!/bin/sh\n");
         crate::common::needs::programs(&["tar", "zstd"]);
         let ok = std::process::Command::new("tar").args(["--zstd", "-cf"]).arg(shelf.join("org.example.Fake.tar.zst")).arg("-C").arg(top.join("work")).arg("org.example.Fake").status().unwrap().success();
         assert!(ok);
@@ -285,7 +277,6 @@ mod release_tests {
 
     #[test]
     fn a_release_made_with_a_throwaway_key_checks_and_every_change_is_refused() {
-
         use std::os::unix::fs::DirBuilderExt;
         let mut bytes = [0u8; 8];
         std::io::Read::read_exact(&mut std::fs::File::open("/dev/urandom").unwrap(), &mut bytes).unwrap();

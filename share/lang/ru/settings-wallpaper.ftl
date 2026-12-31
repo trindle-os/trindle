@@ -6,9 +6,6 @@ settings-wallpaper-title = Обои
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = фон картинка изображение слайд-шоу фото обои
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Один цвет, одно изображение или папка с изображениями, которые меняются с выбранной вами периодичностью.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 секунд
 
@@ -97,24 +94,29 @@ settings-wallpaper-plain-below = Один цвет, задаётся ниже.
 settings-wallpaper-gone-below = Изображения или папки здесь больше нет. Выберите другое изображение или другую папку.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Просто один цвет.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображения из комплекта Trindle.{ $extra }
-        [few] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображений из комплекта Trindle.{ $extra }
-        [many] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображений из комплекта Trindle.{ $extra }
-       *[other] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображения из комплекта Trindle.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображения в папке «{ $folder }».{ $extra }
-        [few] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображений в папке «{ $folder }».{ $extra }
-        [many] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображений в папке «{ $folder }».{ $extra }
-       *[other] Изображение меняется, интервал: { $every }. Используется { $used } из { $all } изображения в папке «{ $folder }».{ $extra }
+settings-wallpaper-plain = Сплошной цвет
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] Новое изображение каждые { $every }, из { $used } из { $all } изображения, входящего в Trindle.
+                [few] Новое изображение каждые { $every }, из { $used } из { $all } изображений, входящих в Trindle.
+                [many] Новое изображение каждые { $every }, из { $used } из { $all } изображений, входящих в Trindle.
+               *[other] Новое изображение каждые { $every }, из { $used } из { $all } изображений, входящих в Trindle.
+            }
+       *[folder]
+            { $all ->
+                [one] Новое изображение каждые { $every }, из { $used } из { $all } изображения в { $folder }.
+                [few] Новое изображение каждые { $every }, из { $used } из { $all } изображений в { $folder }.
+                [many] Новое изображение каждые { $every }, из { $used } из { $all } изображений в { $folder }.
+               *[other] Новое изображение каждые { $every }, из { $used } из { $all } изображений в { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -126,7 +128,7 @@ settings-wallpaper-more-than-looked-at = В папке больше изобра
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, одно из изображений из комплекта Trindle.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } показывается всегда.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -135,23 +137,17 @@ settings-wallpaper-file-refused = Trindle не использует это из�
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Изображения больше нет. Выберите изображение или папку.
 
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Сохранено
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Изменено
-
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Анимация
 
 # Title of the window for choosing a picture.
-settings-wallpaper-chooser-title = Выберите изображение
+settings-wallpaper-chooser-title = Выбор изображения
 
 # Name of the filter in that window that shows only pictures.
 settings-wallpaper-chooser-filter = Изображения
 
 # Title of the window for choosing a folder of pictures.
-settings-wallpaper-chooser-folder = Выберите папку с изображениями
+settings-wallpaper-chooser-folder = Выбор папки с изображениями
 
 # Spoken description of the large picture when the wallpaper is a plain colour.
 settings-wallpaper-plain-name = Один цвет
@@ -181,7 +177,7 @@ settings-wallpaper-own-pictures = Изображения из комплекта
 settings-wallpaper-fit = Размещение
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Как изображение размещается на экране
+settings-wallpaper-fit-name = Размещение
 
 # Heading of the colour line.
 settings-wallpaper-colour = Цвет
@@ -192,14 +188,11 @@ settings-wallpaper-colour-hidden = Скрыт изображением.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Hex-код, например #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Один цвет, одно изображение или папка с изображениями, которые меняются с выбранной вами периодичностью. Цвет виден сам по себе, если нет изображения, и вокруг изображения, которое не закрывает весь экран. Введите его в виде hex-кода, например #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Включите «Обои», чтобы пользоваться этим.
+settings-wallpaper-waits = Включите «Обои», чтобы пользоваться ими.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Время от времени менять изображение
+settings-wallpaper-rotate = Смена изображений
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Менять каждые
@@ -213,20 +206,11 @@ settings-wallpaper-next = Следующее изображение
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Смена изображений
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Показывает все изображения из папки одно за другим с выбранной здесь периодичностью, в случайном порядке или по имени файла.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle использует все изображения, которые не приглушены. Нажмите на изображение, чтобы пропустить его, и нажмите ещё раз, чтобы вернуть. Ничего не удаляется. Изображение, которое сейчас на экране, показано в большом окне.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Нажмите на изображение, чтобы использовать его.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Изображения
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Пока нет изображений
+settings-wallpaper-no-pictures-name = Нет изображений
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Нет изображений для выбора

@@ -1,11 +1,6 @@
-//! The keyring's file: every secret sealed with a key made from the login
-//! password, beside a clear index that lets a search find items while the
-//! keyring is still locked.
+//! The keyring's file.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::io::Write;
-use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 
 use argon2::{Algorithm, Argon2, Params, Version};
@@ -14,15 +9,21 @@ use blake2::Blake2bMac512;
 use chacha20poly1305::aead::{Aead, Payload};
 use chacha20poly1305::{XChaCha20Poly1305, XNonce};
 use serde::{Deserialize, Serialize};
-use zeroize::Zeroizing;
+use zeroize::{Zeroize, Zeroizing};
 
 use crate::toolkit::t;
 
+mod disk;
+#[cfg(test)]
+mod tests;
+
 const MAGIC: &[u8; 4] = b"RKR1";
-const VERSION: u8 = 1;
+const OLD_VERSION: u8 = 1;
+const VERSION: u8 = 2;
 pub const SALT_LEN: usize = 16;
 const NONCE_LEN: usize = 24;
 const HEAD_LEN: usize = MAGIC.len() + 1 + SALT_LEN + NONCE_LEN;
+const INDEX_LABEL: &[u8] = b"trindle keyring search index";
 
 pub const ARGON: (u32, u32, u32) = (64 * 1024, 3, 1);
 
@@ -37,6 +38,7 @@ pub enum Error {
     WrongPassword,
     NoSuch,
     Damaged,
+    Newer,
     Io(String),
 }
 
@@ -47,6 +49,7 @@ impl std::fmt::Display for Error {
             Error::WrongPassword => write!(f, "{}", t!("keyring-error-wrong-password")),
             Error::NoSuch => write!(f, "{}", t!("keyring-error-no-such")),
             Error::Damaged => write!(f, "{}", t!("keyring-error-damaged")),
+            Error::Newer => write!(f, "{}", t!("keyring-error-newer")),
             Error::Io(e) => write!(f, "{e}"),
         }
     }
@@ -54,7 +57,11 @@ impl std::fmt::Display for Error {
 
 impl From<std::io::Error> for Error {
     fn from(e: std::io::Error) -> Self {
-        Error::Io(e.to_string())
+        match e.raw_os_error() {
+            Some(libc::ENOSPC) | Some(libc::EDQUOT) => Error::Io(t!("keyring-error-full").into()),
+            Some(libc::EROFS) => Error::Io(t!("keyring-error-read-only").into()),
+            _ => Error::Io(e.to_string()),
+        }
     }
 }
 
@@ -70,13 +77,12 @@ pub struct Item {
 
 impl Drop for Item {
     fn drop(&mut self) {
-        zeroize::Zeroize::zeroize(&mut self.secret);
+        self.secret.zeroize();
     }
 }
 
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 struct Body {
-
     items: BTreeMap<String, BTreeMap<u64, Item>>,
 }
 
@@ -91,13 +97,14 @@ pub struct Shelf {
     pub label: String,
     pub created: u64,
     pub modified: u64,
-
     pub items: BTreeMap<u64, BTreeSet<String>>,
 }
 
 pub struct Store {
     path: PathBuf,
     salt: [u8; SALT_LEN],
+    version: u8,
+    index_key: Option<Key>,
     pub index: Index,
     open: Option<(Key, Body)>,
 }
@@ -116,8 +123,18 @@ pub fn derive(password: &[u8], salt: &[u8]) -> Key {
     key
 }
 
-fn hash(salt: &[u8], name: &str, value: &str) -> String {
-    let mut mac = <Blake2bMac512 as KeyInit>::new_from_slice(salt).expect("a 16-byte key suits blake2b");
+fn index_key_of(key: &Key) -> Key {
+    let mut mac = <Blake2bMac512 as KeyInit>::new_from_slice(&key[..]).expect("a 32-byte key suits blake2b");
+    mac.update(INDEX_LABEL);
+    let mut full = mac.finalize().into_bytes();
+    let mut out = Zeroizing::new([0u8; 32]);
+    out.copy_from_slice(&full[..32]);
+    full.as_mut_slice().zeroize();
+    out
+}
+
+fn hash(key: &[u8], name: &str, value: &str) -> String {
+    let mut mac = <Blake2bMac512 as KeyInit>::new_from_slice(key).expect("a 16 or 32-byte key suits blake2b");
     mac.update(name.as_bytes());
     mac.update(&[0]);
     mac.update(value.as_bytes());
@@ -142,7 +159,7 @@ pub fn backup(path: &Path) -> PathBuf {
 }
 
 pub fn salt_in(bytes: &[u8]) -> Option<[u8; SALT_LEN]> {
-    if bytes.len() < HEAD_LEN || &bytes[..4] != MAGIC || bytes[4] != VERSION {
+    if bytes.len() < HEAD_LEN || &bytes[..4] != MAGIC || !(OLD_VERSION..=VERSION).contains(&bytes[4]) {
         return None;
     }
     bytes[5..5 + SALT_LEN].try_into().ok()
@@ -152,10 +169,24 @@ pub fn new_salt() -> [u8; SALT_LEN] {
     random()
 }
 
-type Parsed<'a> = ([u8; SALT_LEN], [u8; NONCE_LEN], Index, &'a [u8], &'a [u8]);
+struct Parsed<'a> {
+    version: u8,
+    salt: [u8; SALT_LEN],
+    nonce: [u8; NONCE_LEN],
+    index: Index,
+    head: &'a [u8],
+    sealed: &'a [u8],
+}
 
 fn parse(bytes: &[u8]) -> Result<Parsed<'_>, Error> {
-    if bytes.len() < HEAD_LEN + 4 || &bytes[..4] != MAGIC || bytes[4] != VERSION {
+    if bytes.len() <= MAGIC.len() || &bytes[..4] != MAGIC {
+        return Err(Error::Damaged);
+    }
+    let version = bytes[4];
+    if version > VERSION {
+        return Err(Error::Newer);
+    }
+    if version < OLD_VERSION || bytes.len() < HEAD_LEN + 4 {
         return Err(Error::Damaged);
     }
     let salt: [u8; SALT_LEN] = bytes[5..5 + SALT_LEN].try_into().map_err(|_| Error::Damaged)?;
@@ -166,15 +197,24 @@ fn parse(bytes: &[u8]) -> Result<Parsed<'_>, Error> {
         return Err(Error::Damaged);
     }
     let index = serde_json::from_slice(&bytes[HEAD_LEN + 4..end]).map_err(|_| Error::Damaged)?;
-    Ok((salt, nonce, index, &bytes[..end], &bytes[end..]))
+    Ok(Parsed { version, salt, nonce, index, head: &bytes[..end], sealed: &bytes[end..] })
+}
+
+fn open_body(key: &Key, p: &Parsed) -> Result<Body, Error> {
+    let cipher = XChaCha20Poly1305::new(key.as_ref().into());
+    let plain = Zeroizing::new(cipher.decrypt(XNonce::from_slice(&p.nonce), Payload { msg: p.sealed, aad: p.head })
+        .map_err(|_| Error::WrongPassword)?);
+    serde_json::from_slice(&plain).map_err(|_| Error::Damaged)
 }
 
 impl Store {
-
     pub fn create(path: &Path, password: &[u8]) -> Result<Store, Error> {
         let salt = random::<SALT_LEN>();
         let key = derive(password, &salt);
-        let mut store = Store { path: path.to_path_buf(), salt, index: Index::default(), open: Some((key, Body::default())) };
+        let mut store = Store {
+            path: path.to_path_buf(), salt, version: VERSION, index_key: Some(index_key_of(&key)),
+            index: Index::default(), open: Some((key, Body::default())),
+        };
         store.add_collection(LOGIN, "Login")?;
         store.index.aliases.insert(DEFAULT_ALIAS.into(), LOGIN.into());
         store.save()?;
@@ -182,16 +222,16 @@ impl Store {
     }
 
     pub fn load(path: &Path) -> Result<Store, Error> {
-        let bytes = fs::read(path).map_err(Error::from).and_then(|b| { parse(&b)?; Ok(b) });
-        let bytes = match bytes {
+        let bytes = match disk::read(path).and_then(|b| parse(&b).map(drop).map(|()| b)) {
             Ok(b) => b,
-            Err(e) => match fs::read(backup(path)) {
+            Err(Error::Newer) => return Err(Error::Newer),
+            Err(e) => match disk::read(&backup(path)) {
                 Ok(b) if parse(&b).is_ok() => b,
                 _ => return Err(e),
             },
         };
-        let (salt, _, index, ..) = parse(&bytes)?;
-        Ok(Store { path: path.to_path_buf(), salt, index, open: None })
+        let p = parse(&bytes)?;
+        Ok(Store { path: path.to_path_buf(), salt: p.salt, version: p.version, index_key: None, index: p.index, open: None })
     }
 
     pub fn salt(&self) -> [u8; SALT_LEN] {
@@ -200,6 +240,26 @@ impl Store {
 
     pub fn key(&self) -> Option<Key> {
         self.open.as_ref().map(|(key, _)| key.clone())
+    }
+
+    pub fn index_key(&self) -> Option<Key> {
+        self.index_key.clone()
+    }
+
+    pub fn take_index_key(&mut self, key: Key) {
+        self.index_key = Some(key);
+    }
+
+    pub fn can_search(&self) -> bool {
+        self.hash_key().is_some()
+    }
+
+    fn hash_key(&self) -> Option<&[u8]> {
+        if self.version == OLD_VERSION {
+            Some(&self.salt)
+        } else {
+            self.index_key.as_ref().map(|k| &k[..])
+        }
     }
 
     pub fn is_locked(&self) -> bool {
@@ -216,48 +276,47 @@ impl Store {
     }
 
     pub fn unlock_with_key(&mut self, key: Key) -> Result<(), Error> {
-        let mut bytes = fs::read(&self.path)?;
-        if parse(&bytes).map(|p| p.0) != Ok(self.salt) {
-            bytes = fs::read(backup(&self.path))?;
-        }
-        let (salt, nonce, index, aad, sealed) = parse(&bytes)?;
-        if salt != self.salt {
+        let main = disk::read(&self.path)?;
+        let from_main = match parse(&main) {
+            Err(Error::Newer) => return Err(Error::Newer),
+            p => p.is_ok_and(|p| p.salt == self.salt),
+        };
+        let bytes = if from_main { main.clone() } else { disk::read(&backup(&self.path))? };
+        let p = parse(&bytes)?;
+        if p.salt != self.salt {
             return Err(Error::Damaged);
         }
-        let cipher = XChaCha20Poly1305::new(key.as_ref().into());
-        let plain = Zeroizing::new(cipher.decrypt(XNonce::from_slice(&nonce), Payload { msg: sealed, aad })
-            .map_err(|_| Error::WrongPassword)?);
-        let body = serde_json::from_slice(&plain).map_err(|_| Error::Damaged)?;
-        self.index = index;
+        let body = open_body(&key, &p)?;
+        let old = p.version < VERSION;
+        self.index = p.index;
+        self.version = VERSION;
+        self.index_key = Some(index_key_of(&key));
         self.open = Some((key, body));
+        self.reindex();
+        if old {
+            let on_disk = if from_main { &bytes } else { &main };
+            if let Err(e) = disk::write(self, disk::Seal::Fresh, Some(on_disk)) {
+                eprintln!("trindle-keyring: {}: left in the old form: {e}", self.path.display());
+            }
+        }
         Ok(())
     }
 
     pub fn rekey_with(&mut self, salt: [u8; SALT_LEN], key: Key) -> Result<(), Error> {
-        if self.open.is_none() {
-            return Err(Error::Locked);
-        }
-        let old = (self.salt, self.open.as_ref().map(|o| o.0.clone()));
+        let Some((old_key, _)) = self.open.as_mut() else { return Err(Error::Locked) };
+        let old_key = std::mem::replace(old_key, key.clone());
+        let old = (self.salt, self.index_key.replace(index_key_of(&key)));
         self.salt = salt;
-        if let Some(o) = self.open.as_mut() {
-            o.0 = key;
-        }
-        self.reindex();
-        if let Err(e) = self.save() {
+        if let Err(e) = disk::write(self, disk::Seal::Fresh, None) {
             self.salt = old.0;
-            if let (Some(o), Some(k)) = (self.open.as_mut(), old.1) {
-                o.0 = k;
+            self.index_key = old.1;
+            if let Some(o) = self.open.as_mut() {
+                o.0 = old_key;
             }
             self.reindex();
             return Err(e);
         }
-
-        match fs::remove_file(backup(&self.path)) {
-            Ok(()) => {}
-            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(e.into()),
-        }
-        self.save()
+        Ok(())
     }
 
     fn body(&self) -> Result<&Body, Error> {
@@ -269,7 +328,8 @@ impl Store {
     }
 
     pub fn search(&self, collection: Option<&str>, attributes: &BTreeMap<String, String>) -> Vec<(String, u64)> {
-        let wanted: Vec<String> = attributes.iter().map(|(n, v)| hash(&self.salt, n, v)).collect();
+        let Some(key) = self.hash_key() else { return Vec::new() };
+        let wanted: Vec<String> = attributes.iter().map(|(n, v)| hash(key, n, v)).collect();
         let mut found = Vec::new();
         for (name, shelf) in &self.index.collections {
             if collection.is_some_and(|c| c != name) {
@@ -352,15 +412,20 @@ impl Store {
     }
 
     fn reindex(&mut self) {
+        let Some(key) = self.hash_key().map(|k| Zeroizing::new(k.to_vec())) else { return };
         let Some((_, body)) = &self.open else { return };
         for (name, shelf) in self.index.collections.iter_mut() {
             shelf.items = body.items.get(name).into_iter().flatten()
-                .map(|(id, item)| (*id, item.attributes.iter().map(|(n, v)| hash(&self.salt, n, v)).collect()))
+                .map(|(id, item)| (*id, item.attributes.iter().map(|(n, v)| hash(&key, n, v)).collect()))
                 .collect();
         }
     }
 
     pub fn save(&mut self) -> Result<(), Error> {
+        disk::write(self, disk::Seal::Same, None)
+    }
+
+    fn sealed(&mut self) -> Result<Vec<u8>, Error> {
         self.reindex();
         let (key, body) = self.open.as_ref().ok_or(Error::Locked)?;
         let nonce = random::<NONCE_LEN>();
@@ -375,142 +440,17 @@ impl Store {
         let plain = Zeroizing::new(serde_json::to_vec(body).map_err(|e| Error::Io(e.to_string()))?);
         let cipher = XChaCha20Poly1305::new(key.as_ref().into());
         let sealed = cipher.encrypt(XNonce::from_slice(&nonce), Payload { msg: &plain, aad: &out })
-            .map_err(|_| Error::Io("could not seal the keyring".into()))?;
+            .map_err(|_| Error::Io(t!("keyring-error-not-sealed").into()))?;
         out.extend_from_slice(&sealed);
+        Ok(out)
+    }
 
-        let dir = self.path.parent().ok_or_else(|| Error::Io("the keyring has no folder".into()))?;
-        fs::create_dir_all(dir)?;
-        fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
-        let temp = self.path.with_extension("new");
-        let mut f = fs::OpenOptions::new().write(true).create(true).truncate(true).mode(0o600).open(&temp)?;
-        f.write_all(&out)?;
-        f.sync_all()?;
-        drop(f);
-        if self.path.exists() {
-            let bak = backup(&self.path);
-            let _ = fs::remove_file(&bak);
-            fs::hard_link(&self.path, &bak)?;
+    fn proves(&self, bytes: &[u8]) -> Result<(), Error> {
+        let (key, _) = self.open.as_ref().ok_or(Error::Locked)?;
+        let p = parse(bytes)?;
+        if p.version != VERSION || p.salt != self.salt {
+            return Err(Error::Damaged);
         }
-        fs::rename(&temp, &self.path)?;
-        fs::File::open(dir)?.sync_all()?;
-        Ok(())
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn place(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("trindle-keyring-test-{}-{name}", std::process::id()));
-        let _ = fs::remove_dir_all(&dir);
-        dir.join("keyring")
-    }
-
-    fn attrs(pairs: &[(&str, &str)]) -> BTreeMap<String, String> {
-        pairs.iter().map(|(a, b)| (a.to_string(), b.to_string())).collect()
-    }
-
-    fn secret(label: &str, pairs: &[(&str, &str)], s: &str) -> Item {
-        Item { label: label.into(), attributes: attrs(pairs), secret: s.as_bytes().to_vec(),
-               content_type: "text/plain".into(), created: 0, modified: 0 }
-    }
-
-    #[test]
-    fn a_large_keyring_still_gives_its_salt_from_the_head() {
-        let path = place("salt");
-        let mut s = Store::create(&path, b"correct horse").unwrap();
-        for n in 0..20 {
-            s.put(LOGIN, secret(&format!("Login {n}"), &[("service", "mail"), ("n", &n.to_string())], "hunter2"), true).unwrap();
-        }
-        s.save().unwrap();
-        let bytes = fs::read(&path).unwrap();
-        assert!(bytes.len() > 256);
-        assert_eq!(salt_in(&bytes[..256]), Some(s.salt()));
-        assert_eq!(salt_in(b"RKR1"), None);
-    }
-
-    #[test]
-    fn a_secret_comes_back_after_a_reload() {
-        let path = place("round");
-        let mut s = Store::create(&path, b"correct horse").unwrap();
-        let id = s.put(LOGIN, secret("Mail", &[("service", "mail"), ("user", "john")], "hunter2"), true).unwrap();
-        s.save().unwrap();
-        assert_eq!(fs::metadata(&path).unwrap().permissions().mode() & 0o777, 0o600);
-
-        let mut again = Store::load(&path).unwrap();
-        assert!(again.is_locked());
-        assert_eq!(again.index.aliases.get(DEFAULT_ALIAS).map(String::as_str), Some(LOGIN));
-        again.unlock(b"correct horse").unwrap();
-        let item = again.item(LOGIN, id).unwrap();
-        assert_eq!(item.secret, b"hunter2");
-        assert_eq!(item.label, "Mail");
-
-        let same = again.put(LOGIN, secret("Mail", &[("service", "mail"), ("user", "john")], "new"), true).unwrap();
-        assert_eq!(same, id);
-        assert_eq!(again.index.collections[LOGIN].items.len(), 1);
-        fs::remove_dir_all(path.parent().unwrap()).unwrap();
-    }
-
-    #[test]
-    fn a_wrong_password_is_refused() {
-        let path = place("wrong");
-        Store::create(&path, b"right").unwrap();
-        let mut s = Store::load(&path).unwrap();
-        assert_eq!(s.unlock(b"wrong"), Err(Error::WrongPassword));
-        assert!(s.is_locked());
-        assert_eq!(s.put(LOGIN, Item::default(), false), Err(Error::Locked));
-        fs::remove_dir_all(path.parent().unwrap()).unwrap();
-    }
-
-    #[test]
-    fn a_search_finds_items_while_locked() {
-        let path = place("search");
-        let mut s = Store::create(&path, b"pw").unwrap();
-        let a = s.put(LOGIN, secret("A", &[("app", "one"), ("user", "john")], "1"), false).unwrap();
-        s.put(LOGIN, secret("B", &[("app", "two"), ("user", "john")], "2"), false).unwrap();
-        s.save().unwrap();
-
-        let locked = Store::load(&path).unwrap();
-        assert_eq!(locked.search(None, &attrs(&[("app", "one")])), vec![(LOGIN.to_string(), a)]);
-        assert_eq!(locked.search(None, &attrs(&[("user", "john")])).len(), 2);
-        assert!(locked.search(None, &attrs(&[("app", "three")])).is_empty());
-        assert_eq!(locked.item(LOGIN, a), Err(Error::Locked));
-
-        let bytes = fs::read(&path).unwrap();
-        assert!(!bytes.windows(4).any(|w| w == b"john"));
-        fs::remove_dir_all(path.parent().unwrap()).unwrap();
-    }
-
-    #[test]
-    fn a_new_password_opens_it_and_the_old_one_does_not() {
-        let path = place("rekey");
-        let mut s = Store::create(&path, b"old").unwrap();
-        s.put(LOGIN, secret("A", &[("k", "v")], "x"), false).unwrap();
-        let salt = new_salt();
-        s.rekey_with(salt, derive(b"new", &salt)).unwrap();
-        let mut again = Store::load(&path).unwrap();
-        assert_eq!(again.unlock(b"old"), Err(Error::WrongPassword));
-        again.unlock(b"new").unwrap();
-        assert_eq!(again.search(None, &attrs(&[("k", "v")])).len(), 1);
-
-        assert!(backup(&path).exists());
-        let copy = place("rekey-copy");
-        fs::create_dir_all(copy.parent().unwrap()).unwrap();
-        fs::copy(backup(&path), &copy).unwrap();
-        let mut old_copy = Store::load(&copy).unwrap();
-        assert_eq!(old_copy.unlock(b"old"), Err(Error::WrongPassword));
-        assert!(old_copy.unlock(b"new").is_ok());
-        fs::write(&path, b"nonsense").unwrap();
-        assert!(Store::load(&path).is_ok());
-        fs::remove_dir_all(copy.parent().unwrap()).unwrap();
-        fs::remove_dir_all(path.parent().unwrap()).unwrap();
-    }
-
-    #[test]
-    #[ignore = "makes a keyring file for the tests below; run by hand with TRINDLE_KEYRING_TEST"]
-    fn make_a_test_keyring() {
-        let path = PathBuf::from(std::env::var("TRINDLE_KEYRING_TEST").unwrap());
-        Store::create(&path, b"test").unwrap();
+        open_body(key, &p).map(drop)
     }
 }

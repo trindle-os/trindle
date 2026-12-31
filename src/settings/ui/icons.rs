@@ -1,4 +1,4 @@
-//! Icons and small pictures drawn for Settings pages: theme icons, app icons, logos and the in-use dots.
+//! Icons and small pictures drawn for Settings pages.
 
 use crate::toolkit::colour::Colour;
 use crate::toolkit::widget::{drawing, label,
@@ -28,7 +28,7 @@ pub fn icon_in<M>(name: impl Into<String>, size: f32, colour: impl Fn(&crate::to
 pub fn app_icon<M>(names: Vec<String>, size: f32) -> Node<M> {
     drawing((size, size), "", move |canvas, pen| {
         let (side, s) = icon_px(size, pen.scale);
-        let found = names.iter().any(|n| pen.icons.draw(canvas, n, 0, 0, side, s, pen.theme.fg).is_some());
+        let found = crate::common::apps::draw_first(pen.icons, canvas, &names, 0, 0, side, s, pen.theme.fg);
         if !found {
             pen.icons.draw(canvas, crate::common::apps::GENERIC_ICONS[0], 0, 0, side, s, pen.theme.fg);
         }

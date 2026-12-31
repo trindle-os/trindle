@@ -8,9 +8,6 @@
 settings-power-title = 電源
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = バッテリー 電池 スリープ 休止 シャットダウン 電源を切る 再起動 ログアウト 画面オフ 待機 暗くする ロック パスワード PIN テンキー 起きたまま 充電 充電中 上限 80 バッテリーの状態 battery suspend sleep shut down restart log out screen off idle dim lock password pin keypad caffeine keep awake charge charging limit battery health
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = 電源モードと、画面を暗くする、ロックする、消すタイミングを選びます。ノートパソコンでは、バッテリー駆動のときと充電器につないだときを別々に設定できます。リングの中のカップは、画面をつけたままにします。ここからロック、再起動、シャットダウンもできます。
-
 ## Times in the lists
 
 # Choice in a list of how long to wait.
@@ -60,9 +57,9 @@ settings-power-lid-shut-down = シャットダウン
 ## Idle timers
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = 画面を暗くするまで
+settings-power-timer-dim = 暗くするまで
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = 動く時計を表示するまで
+settings-power-timer-clock = 時計を表示するまで
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = 画面を消すまで
 # Heading of an idle timer line, and the name of its lists.
@@ -71,9 +68,9 @@ settings-power-timer-suspend = スリープするまで
 ## Warnings and states
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = 選択を保存できなかったので、Trindle は画面をつけたままにできませんでした。
+settings-power-no-awake = Trindle は選択を保存できなかったので、画面をつけたままにできませんでした。もう一度試してください。
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle は選択を保存できなかったので、画面はつけたままになります。
+settings-power-no-sleep = Trindle は選択を保存できなかったので、画面はつけたままになります。もう一度試してください。
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = 省電力
 # Name of the balanced power mode.
@@ -98,9 +95,9 @@ settings-power-minutes = { $m }分
 ## Top sentence
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = 電源につながっています。このコンピューターにはバッテリーがありません。
+settings-power-top-no-battery = 電源につながっています。バッテリーはありません。
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = 電源につながっています。モード: { $mode }。このコンピューターにはバッテリーがありません。
+settings-power-top-no-battery-mode = 電源につながっています。モード: { $mode }。バッテリーはありません。
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = 充電中、{ $percent }%。
 # Sentence at the top of the page while charging; { $percent } is how full and { $left } how long until full.
@@ -119,15 +116,15 @@ settings-power-top-looking = バッテリーを確認しています…
 ## Power mode and battery card
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = 電源モードを変更できませんでした。
+settings-power-mode-failed = 電源モードを変更できませんでした。もう一度試してください。
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = 電源モード
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = 保存しました
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = バッテリー残量がここまで減ったら警告
+settings-power-warn-name = 警告する残量
 # Heading of the line for the battery warning.
-settings-power-warn = ここまで減ったら警告
+settings-power-warn = 警告する残量
 # Choice in the list of battery levels: never warn.
 settings-power-never = しない
 # Heading of the line, and name of its switch, for stopping charging at 80%.
@@ -135,28 +132,22 @@ settings-power-limit = 80%で充電を止める
 # Title of the battery card on a laptop.
 settings-power-card-battery = バッテリー
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = バッテリーを大切に
-# Words behind the i of the battery card.
-settings-power-battery-about = 省電力は温度を抑え、バッテリーを長持ちさせます。パフォーマンスはより速く動きます。バランスはその中間です。警告は、バッテリーが減ってきたときに画面の中央に1回表示されます。ほとんど電源につないだまま使うノートパソコンでは、80%で止めるとバッテリーが長い年数もちます。1日コンセントから離れるときは、オフにしてください。
+settings-power-card-looking-after = バッテリーの手入れ
 # Words under the charge limit line while the password window is open.
 settings-power-limit-waiting = パスワードを待っています…
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = 80%で止まります
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = 満充電まで充電します
 
 ## Screen cards
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = 画面をつけたままにする
+settings-power-awake = 画面をつけたまま
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = 画面
-# Words behind the i of the Screen card.
-settings-power-screen-about = 「画面をつけたままにする」がオンの間は、これらは起きません。リングの中のカップでもオンとオフを切り替えられます。暗くできるのは、ノートパソコンのように専用の明るさ調整がある画面だけです。動く時計は画面を暗くして、ゆっくり動く時刻だけを表示します。マウスを動かすかキーを押すと、すべて元に戻ります。ノートパソコンでは、各時間をバッテリー用と充電器用の2回設定します。
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = 画面オフとスリープ
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = キーを押すかマウスを動かすと、画面がまたつきます。スリープは、起こすまでコンピューターを一時停止します。ノートパソコンでは、各時間をバッテリー用と充電器用の2回設定します。2台目の画面がつながっているときは、カバーを閉じても何も起きないので、大きい画面で作業を続けられます。
 # Heading of the line for what closing the lid does.
 settings-power-lid = カバーを閉じたとき
 
@@ -181,37 +172,32 @@ settings-power-lock-after-name = ロックするまで
 settings-power-lock-sleep = スリープ時にロック
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = 今すぐロック
-# Small words under the lock now line.
-settings-power-lock-now-about = Super キーと L キーを押しても同じです。
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = ロック画面が起動しなかったので、Trindle は画面をロックできませんでした。
+settings-power-lock-now-failed = Trindle はロック画面を起動できませんでした。もう一度試してください。
 # Title of the locking card.
 settings-power-lock-title = ロック
-# Words behind the i of the locking card.
-settings-power-lock-card-about = 席を離れると、画面がロックされます。パスワード、または設定していれば4桁の PIN で解除するまで、何も表示されません。ログインには、いつもパスワードが必要です。「ロックするまで」は、画面やスリープの時間に関係なく、放っておいてからロックされるまでの時間です。それまでは、戻ってきても PIN は要りません。ロックをオフにすると、PIN も削除されます。「PIN が使える時間」を過ぎたとき、または5回間違えたときは、代わりにパスワードが必要です。
-
 ## PIN
 
 # Heading of the line for adding a PIN.
-settings-power-pin-add = PIN でも解除する
+settings-power-pin-add = PIN でも解除
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
 settings-power-pin-works-name = PIN が使える時間
 # Name of the bin button that stops using a PIN.
-settings-power-pin-stop = PIN を使わない
+settings-power-pin-stop = PIN を外す
 # Heading of the line shown when a PIN is kept.
 settings-power-pin-kept = PIN が設定されています
 # Placeholder of the box for typing a new PIN.
 settings-power-pin-new = 新しい PIN
 # Name of the button that keeps the PIN typed.
-settings-power-pin-keep = この PIN を保存
+settings-power-pin-keep = PIN を保存
 # Placeholder of the box for typing your account password before a PIN is saved.
 settings-power-pin-password = パスワード
 # Red words under the PIN box when no password was typed.
 settings-power-pin-need-password = 先にパスワードを入力してから、PIN を保存してください。
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = パスワードが違うので、Trindle は PIN を保存しませんでした。
+settings-power-pin-wrong-password = パスワードが違うため、PIN は保存されませんでした。もう一度試してください。
 # Red words under the PIN line when the PIN could not be removed.
-settings-power-pin-not-removed = Trindle は PIN を削除できなかったので、PIN でまだ画面を解除できます。
+settings-power-pin-not-removed = PIN を削除できなかったため、PIN でまだ画面を解除できます。もう一度試してください。
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
     { $n ->
@@ -224,12 +210,10 @@ settings-power-pin-digits =
 settings-power-log-out = ログアウト
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = セッション
-# Words behind the i of the session card.
-settings-power-session-about = ログアウトすると、すべてのウィンドウが閉じて、ログイン画面に戻ります。スリープは、起こすまでコンピューターを一時停止します。リングの中の電源の選択と同じように、どのボタンも確認のためにもう一度押す必要があるので、うっかり押しても何も起きません。
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = システムサービスに接続できません。
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = コンピューターがそれを実行できませんでした。
+settings-power-would-not = 操作を完了できませんでした。もう一度試してください。
 
 ## Pictures
 
@@ -266,3 +250,9 @@ settings-power-pin-hours =
     }
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours }{ $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = ブートメニューを表示
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = 圧縮メモリ

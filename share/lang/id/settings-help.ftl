@@ -23,13 +23,10 @@ settings-help-area-access = Melihat dan mendengar
 settings-help-area-devices = Jaringan, suara, dan perangkat
 
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = Menjaga keamanan
+settings-help-area-safe = Keamanan
 
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = Komputer ini
-
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Baru di Trindle? Mulailah dengan Selamat datang, atau ketik apa yang Anda cari.
+settings-help-area-computer = Komputer
 
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = Tidak ada yang cocok dengan “{ $typed }”. Coba kata yang lebih pendek.
@@ -62,10 +59,12 @@ settings-help-search = Cari bantuan
 settings-help-back = Kembali ke { $title }
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = Bantuan di jendelanya sendiri
+settings-help-program = Jendela Bantuan
 
 # The hint on that row's button.
 settings-help-program-open = Buka Bantuan
 
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = Tidak dapat membuka Bantuan.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

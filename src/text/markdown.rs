@@ -1,7 +1,4 @@
-//! Markdown: read into blocks, written out as a web page, and laid out in
-//! its finished look, both for the window and for PDF pages. HTML in the
-//! text is shown as text and never run, and links that would run a script
-//! are dropped.
+//! Markdown.
 
 use std::collections::HashMap;
 use blocks::{fence, reference};
@@ -20,9 +17,7 @@ pub enum Span {
     Italic(Vec<Span>),
     Strike(Vec<Span>),
     Code(String),
-
     Link(Vec<Span>, String),
-
     Image(String, String),
     Break,
 }
@@ -37,7 +32,6 @@ pub enum Align {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Item {
-
     pub task: Option<bool>,
     pub blocks: Vec<Block>,
 }
@@ -47,12 +41,9 @@ pub enum Block {
     Heading(u8, Vec<Span>),
     Para(Vec<Span>),
     Quote(Vec<Block>),
-
     List(Option<u64>, Vec<Item>),
-
     Code(String, String),
     Rule,
-
     Table(Vec<Align>, Vec<Vec<Span>>, Vec<Vec<Vec<Span>>>),
 }
 

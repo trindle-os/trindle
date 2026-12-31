@@ -14,9 +14,9 @@ mcp-title-ask = Assistant request
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = An assistant connected to Trindle wants to:
 # Button that refuses the change the assistant asked for.
-mcp-no = No
+mcp-no = Don't allow
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = Yes, go ahead
+mcp-yes = Allow
 
 ## What the question says, one line for each kind of change (src/mcp/tools.rs)
 
@@ -47,14 +47,14 @@ mcp-ask-allow = let { $id } use { $what }
 # The question for taking a permission away from an app; the app's Flathub id and the permission come in.
 mcp-ask-deny = stop { $id } using { $what }
 # The question for putting settings back; the name of the saved point comes in.
-mcp-ask-undo = put settings and app permissions back as they were before: { $note }
+mcp-ask-undo = restore settings and app permissions to their previous state: { $note }
 # The question for putting back a snapshot that also holds an app's own settings file or cache; the app's id and the earlier question, in quotes, come in.
-mcp-ask-undo-app = put settings, app permissions and the files of { $id } back as they were before: { $note }. { $id } is closed first if it is open
+mcp-ask-undo-app = restore settings, app permissions and the files of { $id } to their previous state: { $note }. { $id } is closed first if it is open
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = close { $id } and start it again. Anything not saved in it is lost
+mcp-ask-restart = close { $id } and start it again. Anything unsaved in it will be lost
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = change { $key } in { $file } of { $id } from { $from } to { $to }. { $id } is closed first if it is open
 # The same question when the setting is not in the file yet and is added.
 mcp-ask-app-setting-new = add { $key } as { $to } in { $file } of { $id }. { $id } is closed first if it is open
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = clear the cache of { $id }. { $id } is closed first if it is open, and a copy of the cache is kept so it can be put back
+mcp-ask-cache = empty the cache of { $id }. { $id } is closed first if it is open, and a copy of the cache is kept so it can be restored

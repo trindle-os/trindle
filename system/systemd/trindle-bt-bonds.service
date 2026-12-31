@@ -1,0 +1,9 @@
+# Removes every Bluetooth bond root's own pairing did not make, and drops from root's records every bond whose key BlueZ no longer keeps.
+[Unit]
+Description=Trindle: Bluetooth bonds checked against BlueZ's keys
+After=bluetooth.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/trindle/libexec/trindle-admin bt-bonds
+TimeoutStartSec=120

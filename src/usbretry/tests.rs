@@ -1,4 +1,4 @@
-//! Fake /sys in a scratch folder: nothing here touches a real USB port.
+//! Fake /sys in a scratch folder.
 
 use std::cell::RefCell;
 use std::fs;
@@ -76,11 +76,9 @@ fn reads_the_kernels_words() {
     assert_eq!(failed_port(b).as_deref(), Some("usb3-port1"));
     let c = "3,812,5000;usb 3-1.4-port3: unable to enumerate USB device";
     assert_eq!(failed_port(c).as_deref(), Some("3-1.4-port3"));
-
     assert_eq!(failed_port("3,1,5;usb 3-1: device descriptor read/64, error -71"), None);
     assert_eq!(failed_port("3,1,5;usb ../../etc: unable to enumerate USB device"), None);
     assert_eq!(failed_port("3,1,5;hello unable to enumerate USB device"), None);
-
     assert_eq!(failed_port("6,9,1;usb 1-1: Product: usb3-port1: unable to enumerate USB device"), None);
     assert_eq!(failed_port("6,9,1;3-1.4-port3: unable to enumerate USB device"), None);
     assert_eq!(failed_port("3,1,5;usb 3-1-port2: unable to enumerate USB device later"), None);
@@ -112,7 +110,6 @@ fn never_a_second_time() {
         assert_eq!(r.consider("3-1-port2"), Err(Skip::Done));
     }
     assert_eq!(writes.borrow().len(), 2);
-
     let (mut again, writes2) = f.retrier();
     assert_eq!(again.consider("3-1-port2"), Err(Skip::Done));
     assert!(writes2.borrow().is_empty());
@@ -165,7 +162,6 @@ fn says_when_a_device_came_up() {
         Box::new(|_, _| Ok(())),
         Box::new(move |_| {
             *n.borrow_mut() += 1;
-
             if *n.borrow() == 4 {
                 fs::create_dir_all(sys.join("bus/usb/devices/3-1.2")).unwrap();
             }
@@ -203,7 +199,6 @@ fn watching_the_log_tries_each_named_port_once() {
     let kmsg = f.root.join("kmsg");
     fs::write(&kmsg, "3,1,5;usb usb3-port1: unable to enumerate USB device").unwrap();
     let (mut r, writes) = f.retrier();
-
     watch(&mut r, &kmsg).unwrap();
     watch(&mut r, &kmsg).unwrap();
     assert_eq!(writes.borrow().len(), 2);
@@ -264,7 +259,7 @@ fn a_controller_still_dead_after_that_says_to_switch_off_and_on() {
     assert!(!log[0].worked && log[0].controller);
     assert_eq!(
         log[0].words(),
-        "USB port usb3-port1 didn't start. Trindle restarted its USB controller, but no device was detected. Switch the computer off and on again to bring the port back."
+        "USB port usb3-port1 didn't start. Trindle restarted its USB controller, but no device was detected. Switch the computer off and on again to restore the port."
     );
 }
 
@@ -290,7 +285,6 @@ fn the_desktops_bus_with_a_printer_and_a_dongle_is_restarted() {
 
 #[test]
 fn a_controller_with_a_disk_on_it_is_never_restarted() {
-
     for how in 0..3 {
         let f = Fake::new();
         let pci = desktop(&f);

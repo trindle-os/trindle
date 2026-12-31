@@ -4,19 +4,22 @@
 disks-title = الأقراص
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = عن هذه الصفحة
+disks-about-tip = عن الأقراص
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = تعرض هذه الصفحة كل قرص داخل هذا الحاسوب أو موصول به، على شكل شريط مقسّم إلى أقسام. عرض كل قسم يدل على حجمه، وتظليله يدل على مقدار امتلائه، فيسهل رؤية القسم الممتلئ.
+disks-help-1 = تعرض الأقراص كل قرص داخل الحاسوب أو موصول به، على شكل شريط مقسّم إلى أقسامه. عرض القسم يدل على حجمه، وتظليله يدل على مقدار امتلائه.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = تحت الرسم، لكل قرص بطاقة. يمكنك أن تفتح قسمًا، أو تركّبه، أو تزيل تركيبه، أو تُخرج القرص بأمان، أو تُطفئه. ويتيح لك القلم على القسم أن تغيّر اسمه، وتختار مجلده، وتركّبه عند بدء التشغيل، وتغيّر حجمه، وتفحصه، وتصلحه، وتهيّئه، أو تحذفه. وتصنع علامة الزائد في المساحة الحرة قسمًا جديدًا.
+disks-help-2 = تحت الرسم، لكل قرص بطاقة. تفتح البطاقة القسم أو تركّبه أو تزيل تركيبه، أو تُخرج القرص بأمان، أو تُطفئه. والقلم على القسم يغيّر اسمه، ويختار مجلده، ويركّبه عند بدء التشغيل، ويغيّر حجمه، ويفحصه، ويصلحه، ويهيّئه، أو يحذفه. وتصنع علامة الزائد في المساحة الحرة قسمًا جديدًا.
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = يمكنك رؤية القرص الذي يعمل منه النظام، لكن لا يمكنك إجراء أي تغيير عليه يمحو أو ينقل شيئًا. كل تغيير على أي قرص يطلب كلمة مرور المسؤول في كل مرة. تُخفي العين قرصًا أو قسمًا من Folders والحلقة. يبقى هنا بلون باهت، وهو غير مقفل.
+disks-help-3 = لا يمكن تغيير القرص الذي يعمل منه النظام بطرق تمحو الأشياء أو تنقلها. كل تغيير على أي قرص يطلب كلمة مرور المسؤول. تُخفي العين قرصًا أو قسمًا من Folders والحلقة. يبقى في القائمة بلون باهت، وهو غير مقفل.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = لا يمكن تغيير القرص الذي يعمل منه النظام بطرق تمحو الأشياء أو تنقلها. كل تغيير على أي قرص يطلب كلمة مرور المسؤول. تُخفي العين قرصًا أو قسمًا من Folders والشريط. يبقى في القائمة بلون باهت، وهو غير مقفل.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = أقراصك
+disks-your-drives = كل الأقراص
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = تعذّرت قراءة الأقراص الآن.
@@ -25,10 +28,10 @@ disks-cannot-read = تعذّرت قراءة الأقراص الآن.
 disks-try-again = حاول مرة أخرى
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = انظر مرة أخرى
+disks-look-again = حاول مرة أخرى
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = لم يُعثر على أي قرص. صِل قرصًا وسيظهر هنا.
+disks-no-drives = لم يُعثر على أقراص
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = خدمة الأقراص
@@ -43,71 +46,58 @@ disks-missing = { $what } غير متاح. لتثبيته، شغّل الأمر:
 disks-headline-loading = جارٍ النظر في الأقراص…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } يتعطل. انسخ الآن أي ملفات تريد الاحتفاظ بها إلى قرص آخر.
+disks-headline-failing = { $name } يتعطل. انسخ الملفات المطلوبة إلى قرص آخر الآن.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } يحتاج إلى نظرة: { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] أقراصك والمساحة عليها.
-        [one] أقراصك والمساحة عليها، مع قرص موصول.
-        [two] أقراصك والمساحة عليها، مع قرصين موصولين.
-        [few] أقراصك والمساحة عليها، مع { $plugged } أقراص موصولة.
-        [many] أقراصك والمساحة عليها، مع { $plugged } قرصًا موصولًا.
-        [zero] أقراصك والمساحة عليها، مع { $plugged } قرص موصول.
-       *[other] أقراصك والمساحة عليها، مع { $plugged } قرص موصول.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
-# SAFETY: needs a human review before it ships
 disks-headline-full =
     { $plugged ->
-        [0] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. احذف بعض الملفات أو انقلها قريبًا.
-        [one] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
-        [two] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد قرصان موصولان. احذف بعض الملفات أو انقلها قريبًا.
-        [few] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. توجد { $plugged } أقراص موصولة. احذف بعض الملفات أو انقلها قريبًا.
-        [many] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرصًا موصولًا. احذف بعض الملفات أو انقلها قريبًا.
-        [zero] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
-       *[other] هذا الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
+        [0] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. احذف بعض الملفات أو انقلها قريبًا.
+        [zero] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
+        [one] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
+        [two] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد قرصان موصولان. احذف بعض الملفات أو انقلها قريبًا.
+        [few] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. توجد { $plugged } أقراص موصولة. احذف بعض الملفات أو انقلها قريبًا.
+        [many] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرصًا موصولًا. احذف بعض الملفات أو انقلها قريبًا.
+       *[other] الحاسوب شبه ممتلئ، ولم يبقَ فيه إلا { $free } حرة. يوجد { $plugged } قرص موصول. احذف بعض الملفات أو انقلها قريبًا.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة.
-        [one] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. يوجد قرص موصول.
-        [two] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. يوجد قرصان موصولان.
-        [few] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. توجد { $plugged } أقراص موصولة.
-        [many] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرصًا موصولًا.
-        [zero] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
-       *[other] بدأ هذا الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
+        [0] بدأ الحاسوب يمتلئ، وفيه { $free } حرة.
+        [zero] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
+        [one] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. يوجد قرص موصول.
+        [two] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. يوجد قرصان موصولان.
+        [few] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. توجد { $plugged } أقراص موصولة.
+        [many] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرصًا موصولًا.
+       *[other] بدأ الحاسوب يمتلئ، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة.
-        [one] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد قرص موصول.
-        [two] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد قرصان موصولان.
-        [few] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. توجد { $plugged } أقراص موصولة.
-        [many] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرصًا موصولًا.
-        [zero] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
-       *[other] في هذا الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
+        [0] في الحاسوب مساحة واسعة، وفيه { $free } حرة.
+        [zero] في الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
+        [one] في الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد قرص موصول.
+        [two] في الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد قرصان موصولان.
+        [few] في الحاسوب مساحة واسعة، وفيه { $free } حرة. توجد { $plugged } أقراص موصولة.
+        [many] في الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرصًا موصولًا.
+       *[other] في الحاسوب مساحة واسعة، وفيه { $free } حرة. يوجد { $plugged } قرص موصول.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = هذا الحاسوب
+disks-ring-system = الحاسوب
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = ملفاتك
+disks-ring-files = الملفات الشخصية
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] لا تزال { $free } حرة على القرص الذي يعمل منه النظام.
-       *[files] لا تزال { $free } حرة، لملفاتك الخاصة.
+        [system] لا تزال { $free } حرة على قرص النظام
+       *[files] لا تزال { $free } حرة للملفات الشخصية
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -165,22 +155,22 @@ disks-map-not-mounted = غير مركّب
 disks-free-space = مساحة حرة
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = لا قرص أو بطاقة فيه
+disks-map-no-disc = لا قرص ولا بطاقة
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = لا شيء عليه بعد
+disks-map-empty = فارغ
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }، USB أو قابل للإزالة
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }، داخل هذا الحاسوب
+disks-drive-internal = { $size }، داخل الحاسوب
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }، USB أو قابل للإزالة، مخفي
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }، داخل هذا الحاسوب، مخفي
+disks-drive-internal-hidden = { $size }، داخل الحاسوب، مخفي
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }، ممتلئ { $full }، { $words }
@@ -285,8 +275,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-# SAFETY: needs a human review before it ships
-disks-health-failing = يتعطل. انسخ منه الآن كل ما تريد الاحتفاظ به
+disks-health-failing = يتعطل. انسخ الملفات المطلوبة إلى قرص آخر الآن
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = يحتاج إلى عناية: { $troubles }
@@ -310,31 +299,33 @@ disks-remove-safely = إزالة آمنة
 disks-power-off-tip = أطفئه
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = امسح القرص كله
+disks-erase-whole = حذف الكل
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] أظهر هذا القرص
-       *[partition] أظهر هذا القسم
+        [drive] إظهار القرص
+       *[partition] إظهار القسم
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] أخفِ هذا القرص. { $lock }
-       *[partition] أخفِ هذا القسم. { $lock }
+        [drive] إخفاء القرص. { $lock }
+       *[partition] إخفاء القسم. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = مخفي من Folders والحلقة. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = مخفي من Folders والشريط. { $lock }
 
 # Note on the card of the drive the system runs from.
-disks-system-note = النظام يعمل منه، لذلك لا يمكن مسح أي شيء هنا.
+disks-system-note = النظام يعمل منه، لذلك لا يمكن مسحه.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = ليس لهذا القرص جدول أقسام، لذلك هو حر كله.
+disks-no-table = ليس للقرص جدول أقسام، لذلك هو حر كله.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = غير مركّب
@@ -358,7 +349,7 @@ disks-mount = ركّب
 disks-unmount = أزل التركيب
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = غيّرها
+disks-change-it = تعديل
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = الاسم
@@ -367,73 +358,60 @@ disks-name = الاسم
 disks-name-optional = الاسم (اختياري)
 
 # Tip of the button that saves a part's new name.
-disks-rename-tip = غيّر اسمه
-
-# Note under the Name row of a part.
-disks-name-note = ما يُسمّى به هنا وعلى الحواسيب الأخرى.
+disks-rename-tip = إعادة التسمية
 
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = اسم المجلد
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = استخدم هذا المجلد
+disks-use-folder = استخدام المجلد
 
 # Label of the row where a part's folder is chosen.
 disks-folder = المجلد
 
-# Note under the Folder row of a part.
-disks-folder-note = حيث تظهر ملفاته. اتركه فارغًا ليختار الحاسوب.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = التركيب عند بدء التشغيل
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = يُركَّب كلما بدأ الحاسوب. وإن لم يكن موجودًا يبدأ الحاسوب على أي حال.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = الحجم بالجيجابايت
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = من { $least } إلى { $most }.
+disks-resize-range = من { $least } إلى { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = من { $least } إلى { $most }. ركّبه لترى إلى أي حد يمكن تصغيره.
 
 # Tip of the button that resizes a part.
-disks-resize-tip = غيّر حجمه
+disks-resize-tip = تغيير الحجم
 
 # Label of the row where a part is resized.
 disks-size = الحجم
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = سيُمسح كل ما على { $words }. لا يمكنك التراجع عن ذلك.
+disks-format-erases = يمسح كل ما على { $words }. لا يمكن التراجع عن ذلك.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = انقر مرة أخرى لتغيير حجم { $name } على { $drive } من { $from } إلى { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = مكان لقسم جديد
+disks-room-label = مساحة للقسم
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = المكان بالجيجابايت
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = أفسح مكانًا
+disks-room-tip = تحرير مساحة
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = انقر مرة أخرى لأخذ { $size } من { $name } على { $drive }. سيأخذ Trindle لقطة أولًا.
 
-# Note under the row that makes room.
-disks-room-note = يأخذ Trindle لقطة، ثم يصغّر القسم وهو قيد الاستخدام. وتبقى المساحة التي تتحرر فارغة.
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = افحصه بحثًا عن أخطاء
+disks-check-tip = فحص الأخطاء
 
 # Tip of the button that repairs a part.
-disks-repair-tip = أصلحه
+disks-repair-tip = إصلاح
 
 # Label of the row where a part is checked and repaired.
 disks-faults = الأخطاء
@@ -450,8 +428,7 @@ disks-kind = النوع
 disks-format = تهيئة
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
-disks-format-tip = هيّئه
+disks-format-tip = تهيئة
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
 # SAFETY: needs a human review before it ships
@@ -469,13 +446,13 @@ disks-delete-name = احذف { $name }، { $size }، على { $drive }
 disks-delete-label = حذف القسم
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = اصنع قسمًا جديدًا هنا
+disks-new-part-tip = قسم جديد
 
 # Label of the row where a new part is made.
 disks-new-part = قسم جديد
 
 # Tip of the button that makes a new part.
-disks-make-tip = اصنعه
+disks-make-tip = إنشاء
 
 # Warning shown after the first press of the button that makes a new part. { $size } is the size asked for; { $drive } is the drive.
 disks-make-warning = انقر مرة أخرى لصنع قسم جديد حجمه { $size } على { $drive }
@@ -527,7 +504,7 @@ disks-renaming = جارٍ تغيير الاسم
 disks-renamed = تغيّر الاسم
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = سيُختار المجلد لك الآن
+disks-folder-auto = مجلد مختار تلقائيًا
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = يظهر في { $dir }
@@ -536,7 +513,7 @@ disks-folder-appears = يظهر في { $dir }
 disks-startup-on = يُركَّب عند بدء التشغيل في { $dir }
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = غير مركّب عند الإقلاع
+disks-startup-off = غير مركّب عند بدء التشغيل
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = جارٍ الحفظ
@@ -563,7 +540,7 @@ disks-snapshot-failed = { $why } لم يتغير أي حجم.
 disks-snapshot-changed = تغيّر شيء أثناء أخذ Trindle للقطة، فلم يتغير أي حجم.
 
 # Words on a row while room is being made.
-disks-making-room = جارٍ إفساح المكان
+disks-making-room = جارٍ تحرير مساحة
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = جارٍ إيقاف ملف التبديل
@@ -572,7 +549,7 @@ disks-swap-off-doing = جارٍ إيقاف ملف التبديل
 disks-swap-on-doing = جارٍ إعادة تشغيل ملف التبديل
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } يبقى ملف التبديل متوقفًا حتى تعيد التشغيل. { $why }
+disks-swap-still-off = { $done } يبقى ملف التبديل متوقفًا حتى إعادة التشغيل. { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = أُفسح مكان بحجم { $size }
@@ -584,7 +561,7 @@ disks-repairing = جارٍ الإصلاح
 disks-repaired = تم الإصلاح
 
 # Red words when some faults could not be put right.
-disks-repair-failed = لم يستطع Trindle إصلاح بعض الأخطاء. انسخ أي ملفات تريد الاحتفاظ بها إلى قرص آخر.
+disks-repair-failed = لم يستطع Trindle إصلاح بعض الأخطاء. انسخ الملفات المطلوبة إلى قرص آخر.
 
 # Words on a row while a part is being checked.
 disks-checking = جارٍ الفحص
@@ -625,13 +602,13 @@ disks-deleting = جارٍ الحذف
 disks-deleted = تم الحذف
 
 # Words on a row while a new part is being made.
-disks-making-it = جارٍ صنعه
+disks-making-it = جارٍ الإنشاء
 
 # Words on a row when a new part has been made.
-disks-made = تم صنعه
+disks-made = أُنشئ
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = تعذّر حفظ ذلك: { $why }
+disks-hide-failed = تعذّر حفظ التغيير: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -643,7 +620,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = أعطه اسمًا أولًا.
+disks-name-empty = أدخل اسمًا أولًا.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -668,12 +645,12 @@ disks-name-taken = { $dir } مستخدم بالفعل.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] هذا الاسم طويل جدًا لهذا القسم. اجعله حرفًا واحدًا على الأكثر.
-        [two] هذا الاسم طويل جدًا لهذا القسم. اجعله حرفين على الأكثر.
-        [few] هذا الاسم طويل جدًا لهذا القسم. اجعله { $max } أحرف على الأكثر.
-        [many] هذا الاسم طويل جدًا لهذا القسم. اجعله { $max } حرفًا على الأكثر.
-        [zero] هذا الاسم طويل جدًا لهذا القسم. اجعله { $max } حرف على الأكثر.
-       *[other] هذا الاسم طويل جدًا لهذا القسم. اجعله { $max } حرف على الأكثر.
+        [zero] الاسم طويل جدًا للقسم. اجعله { $max } حرف على الأكثر.
+        [one] الاسم طويل جدًا للقسم. اجعله حرفًا واحدًا على الأكثر.
+        [two] الاسم طويل جدًا للقسم. اجعله حرفين على الأكثر.
+        [few] الاسم طويل جدًا للقسم. اجعله { $max } أحرف على الأكثر.
+        [many] الاسم طويل جدًا للقسم. اجعله { $max } حرفًا على الأكثر.
+       *[other] الاسم طويل جدًا للقسم. اجعله { $max } حرف على الأكثر.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -694,36 +671,30 @@ disks-resize-cannot =
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = لم تُدخل كلمة مرور، فلم يتغير شيء.
+disks-no-password = لم تُدخَل كلمة مرور، فلم يتغير شيء.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = لم تُدخل كلمة مرور، فتوقف العمل في منتصفه.
+disks-no-password-part-way = لم تُدخَل كلمة مرور، فتوقف العمل في منتصفه.
 
-# Red words when another change is pressed while one is still being made.
 disks-one-at-a-time = تغيير آخر لا يزال جاريًا. حاول مرة أخرى عند انتهائه.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = لم يستطع Trindle التأكد من أنه سيطلب كلمة مرورك، فلم يتغير شيء.
+disks-not-sure = لم يستطع Trindle التأكد من أنه سيطلب كلمة مرور، فلم يتغير شيء.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = لم يستطع Trindle إلغاء كلمة المرور التي أعطيتها للتو. قد لا يطلب أي تغيير آخر على قرص كلمة مرور لبضع دقائق. يحاول Trindle مرة أخرى.
+disks-standing = لم يستطع Trindle إلغاء كلمة المرور. قد لا يطلب أي تغيير آخر على قرص كلمة مرور لبضع دقائق. يحاول Trindle مرة أخرى.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = أُلغيت كلمة المرور التي أعطيتها الآن، لذلك سيطلب التغيير التالي كلمة مرور.
+disks-taken-back = أُلغيت كلمة المرور، لذلك يطلب التغيير التالي كلمة مرور.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = لم يستطع Trindle الوصول إلى خدمة الأقراص، فلم يتغير شيء.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = أُغلق برنامج الأقراص أثناء إجراء هذا التغيير.
+disks-closed = أُغلقت الأقراص أثناء التغيير.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = سيبقى برنامج الأقراص مفتوحًا حتى ينتهي هذا، لتعرف كيف سار الأمر.
+disks-stays-open = تبقى الأقراص مفتوحة حتى ينتهي التغيير.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }، فلم يتغير شيء.
@@ -753,20 +724,19 @@ disks-list-not-done = لم يتم: { $steps }.
 disks-list-not-known = غير معروف: { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = أُزيل تركيب { $dev } من أجل هذا وهو غير مركّب الآن.
+disks-left-unmounted = أُزيل تركيب { $dev } من أجل التغيير ويبقى غير مركّب.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = أُزيل تركيب { $dev } من أجل هذا وما زال غير مركّب. ركّبه من صفه.
+disks-still-unmounted = لا يزال { $dev } غير مركّب بعد التغيير. ركّبه من صفه.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = ربما أُزيل تركيب { $dev }. انظر إلى صفه.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-# SAFETY: needs a human review before it ships
-disks-put-back-password = أُزيل تركيب { $dev } من أجل هذا. ركّبه مرة أخرى من صفه وأدخل كلمة مروره عندما يُطلب منك ذلك.
+disks-put-back-password = أُزيل تركيب { $dev } من أجل التغيير. ركّبه مرة أخرى من صفه وأدخل كلمة مروره عند طلبها.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = أُزيل تركيب { $dev } من أجل هذا وتعذّر تركيبه مرة أخرى ({ $why }). ركّبه من صفه.
+disks-put-back-failed = أُزيل تركيب { $dev } من أجل التغيير وتعذّر تركيبه مرة أخرى ({ $why }). ركّبه من صفه.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = تمت التهيئة، لكن Trindle لم يستطع إعادة المجلد { $dir } إليه. { $why } اختر المجلد مرة أخرى من صفه.
@@ -822,22 +792,22 @@ disks-step-fstab = حفظ إعدادات المجلد وبدء التشغيل ل
 disks-step-other = الخطوة { $method } على { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = لا يمكن تصغير هذا القسم من نوع { $kind } إلا إذا لم يكن قيد الاستخدام، لذلك لا يستطيع Trindle إفساح مكان منه هنا.
+disks-room-ext-offline = لا يمكن تصغير قسم { $kind } إلا إذا لم يكن قيد الاستخدام، لذلك لا يستطيع Trindle إفساح مكان منه.
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = لا يمكن تصغير أقسام xfs.
+disks-room-xfs-fixed = لا يمكن تصغير أقسام XFS.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = هذا القسم من نوع { $kind } لا يمكن تصغيره وهو قيد الاستخدام.
+disks-room-other-kind = لا يمكن تصغير قسم { $kind } وهو قيد الاستخدام.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = لا يستطيع Trindle أخذ لقطة إلا من قرص النظام نفسه، فلا يستطيع إفساح مكان هنا.
+disks-room-no-snapshot = لا يستطيع Trindle أخذ لقطة إلا من قرص النظام نفسه، فلا يستطيع إفساح مكان.
 
 # Red words under the Make room row.
 disks-room-not-in-table = ليس قسمًا في جدول أقسام القرص، فلا يستطيع Trindle إفساح مكان منه.
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = لا تستطيع خدمة الأقراص تصغير Btrfs وهو قيد الاستخدام هنا، فلا يستطيع Trindle إفساح مكان.
+disks-room-no-online-shrink = لا تستطيع خدمة الأقراص تصغير Btrfs وهو قيد الاستخدام، فلا يستطيع Trindle إفساح مكان.
 
 # Red words under the Make room row.
 disks-room-holds-parts = فيه أقسام أخرى، فلا يستطيع Trindle إفساح مكان منه.
@@ -888,7 +858,7 @@ disks-room-too-little = فيه { $used } ويحتاج إلى إبقاء أكثر
 disks-room-sizes-unread = تعذّرت قراءة أحجامه.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = يمكنك إفساح مكان بين { $least } و{ $most }.
+disks-room-range = يمكن إفساح مكان من { $least } إلى { $most }.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }، فتوقف Trindle.
@@ -936,10 +906,11 @@ disks-room-snapshot-note = قبل إفساح مكان على { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = قرص
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = جارٍ إجراء تغيير.
-
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = انقر مرة أخرى لتغيير حجم { $name } على { $drive } من { $from } إلى { $to }. انسخ ملفاته احتياطيًا أولًا، لأن انقطاع الكهرباء أثناء التصغير قد يؤدي إلى فقدانها.

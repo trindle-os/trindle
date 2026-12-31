@@ -10,7 +10,7 @@ store-refusal-part = Trindle chỉ khôi phục được một phần bản sao 
 store-because-outside = bản sao lưu có một liên kết hoặc thứ khác trỏ ra ngoài thư mục mà nó được khôi phục vào
 
 # The reason when something on this computer stands where part of the backup needs to go.
-store-because-in-the-way = trên máy này đã có thứ gì đó ở chỗ mà một phần bản sao lưu cần đặt vào
+store-because-in-the-way = trên máy tính đã có thứ gì đó ở chỗ mà một phần bản sao lưu cần đặt vào
 
 # The reason when there is nowhere to unpack the backup.
 store-because-no-unpack = không có chỗ để giải nén bản sao lưu
@@ -43,13 +43,13 @@ store-because-none = không nêu lý do
 store-because-permission = Trindle không được phép ghi vào đó
 
 # The reason when the disk is full.
-store-because-space = máy này không còn chỗ trống
+store-because-space = máy tính không còn chỗ trống
 
 # The reason when a part of the computer is read-only.
-store-because-read-only = phần đó của máy này chỉ cho phép đọc
+store-because-read-only = phần đó của máy tính chỉ cho phép đọc
 
 # The reason when the person's disk quota is used up.
-store-because-quota = dung lượng cho phép của tài khoản này đã dùng hết
+store-because-quota = dung lượng cho phép của tài khoản đã dùng hết
 
 # The reason when a file or program is missing.
 store-because-missing = thiếu một tệp hoặc chương trình mà nó cần
@@ -70,10 +70,10 @@ store-because-too-big = nó quá lớn nên không đọc được
 store-because-checksum = cài đặt của nó trong bản sao lưu đã bị hỏng hoặc bị thay đổi
 
 # Said when the person's account picture was not put back; the reason follows.
-store-refusal-picture-only = Mọi thứ đã được khôi phục, trừ ảnh tài khoản của bạn. { $why }
+store-refusal-picture-only = Mọi thứ đã được khôi phục, trừ ảnh tài khoản. { $why }
 
 # Said when something else failed and the account picture was not put back either.
-store-refusal-picture-too = { $words } Trindle cũng không khôi phục ảnh tài khoản của bạn. { $why }
+store-refusal-picture-too = { $words } Ảnh tài khoản cũng không được khôi phục. { $why }
 
 # Said when the pkexec program could not be started.
 store-refusal-pkexec = Không thể hỏi mật khẩu: { $why }
@@ -94,29 +94,28 @@ store-backup-about = khoảng { $size }
 store-backup-step-trindle = Đang khôi phục cài đặt và AppImage của Trindle…
 
 # Said after a restore when some apps could not be installed because Flatpak refused them.
-store-not-installed-failed = Trindle đã khôi phục cài đặt và dữ liệu của bạn, nhưng Flatpak không cài được các ứng dụng này: { $failed }.
+store-not-installed-failed = Cài đặt và dữ liệu đã được khôi phục, nhưng Flatpak không cài được các ứng dụng: { $failed }.
 
 # Said after a restore when some apps were left out before Flatpak was asked.
-store-not-installed-refused = Trindle đã khôi phục cài đặt và dữ liệu của bạn, nhưng không cài các ứng dụng này: { $refused }.
+store-not-installed-refused = Cài đặt và dữ liệu đã được khôi phục, nhưng các ứng dụng chưa được cài: { $refused }.
 
 # Said among what could not be done, when some apps were skipped because their names were not valid.
 store-flat-skipped =
     { $n ->
-        [1] Trindle đã bỏ qua 1 ứng dụng, vì tên của nó không hợp lệ.
-       *[other] Trindle đã bỏ qua { $n } ứng dụng, vì tên của chúng không hợp lệ.
+       *[other] Trindle đã bỏ qua { $n } ứng dụng, vì tên của chúng không dùng được.
     }
 
 # Said beside an app whose source is not secure: the source's name is given.
 store-flat-not-secure = nguồn { $name } không được mã hóa, nên Trindle không dùng nó
 
 # Said when a source is not on this computer and the backup does not say where it is.
-store-flat-no-address = nguồn { $name } chưa có trên máy này và bản sao lưu không cho biết nó ở đâu
+store-flat-no-address = nguồn { $name } không có trên máy tính và bản sao lưu không cho biết nó ở đâu
 
 # Said among what could not be done: an app's settings failed their checks.
 store-flat-settings-checks = cài đặt của { $name } (vì bản sao của chúng trong bản sao lưu không qua được bước kiểm tra)
 
 # Said among what could not be done: the name of an app's source is not valid.
-store-flat-source-name = { $name } (vì tên nguồn của nó không hợp lệ)
+store-flat-source-name = { $name } (vì tên nguồn của nó không dùng được)
 
 # Said among what could not be done: something and the reason it was not put back.
 store-flat-failed-because = { $what } (vì { $why })
@@ -126,6 +125,9 @@ store-flat-flatpak-refused = { $name } (Flatpak không cài được: { $why })
 
 # Said among what could not be done when there was nowhere to unpack the backup.
 store-flat-nowhere = tất cả (vì không có chỗ để giải nén bản sao lưu)
+
+# Said among what could not be done when the backup holds Flatpak apps and Flatpak is not installed on this computer.
+store-flat-no-flatpak = mọi ứng dụng Flatpak (vì Flatpak chưa được cài đặt)
 
 # Said among what could not be done: the settings that apply to every app.
 store-flat-every-app = quyền cho mọi ứng dụng
@@ -161,7 +163,6 @@ store-flat-summary-already =
     }
 
 # Summary of a restore: what could not be put back, as a list.
-store-flat-summary-failed = Bỏ qua: { $list }
-
+store-flat-summary-failed = Bỏ qua: { $list }.
 # Said among what could not be done when a backup's permissions asked for more than the app had: only ones that take access away are put back.
 store-flat-grants-left-out = { $what }: Trindle chỉ khôi phục các quyền thu hẹp truy cập.

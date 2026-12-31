@@ -1,7 +1,8 @@
-//! Network: Wi-Fi and wired connections, through NetworkManager over D-Bus.
+//! Network.
 
 mod join;
 mod refresh;
+mod vpn;
 
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -13,8 +14,9 @@ use crate::common::kept_order::KeptOrder;
 use crate::settings::ui::{confirm, group, headline, line, loading, missing, on, page, Cause, Kit, Msg, Page};
 use crate::toolkit::bus::{Failed, Listen};
 use crate::toolkit::t;
-use crate::toolkit::widget::{button, entry, note, row, switch, Length, Node, Tone};
-use join::{disconnect, joining, Password};
+use zeroize::Zeroizing;
+use crate::toolkit::widget::{button, note, row, secret_entry, switch, Length, Node, Tone};
+use join::{disconnect, joining, Heard, KeyMgmt, Password};
 
 const NM: &str = "org.freedesktop.NetworkManager";
 const NM_PATH: &str = "/org/freedesktop/NetworkManager";
@@ -29,7 +31,7 @@ const WIFI: &str = "network:wifi";
 
 fn refused_words(e: &Failed) -> String {
     let said = format!("{} {}", e.name, e.text).to_lowercase();
-    if said.contains("psk") || said.contains("802-11-wireless-security") {
+    if said.contains("wireless-security.psk") {
         t!("settings-network-bad-password").to_string()
     } else {
         e.words(t!("settings-network-join-refused"))
@@ -92,8 +94,8 @@ struct Ap {
     path: String,
     strength: u32,
     secure: bool,
-
     enterprise: bool,
+    mgmt: KeyMgmt,
 }
 
 #[derive(Clone)]
@@ -108,9 +110,7 @@ struct Found {
     waiting: usize,
     wired: Vec<Wired>,
     wifi: bool,
-
     wifi_read: bool,
-
     device_state: u32,
     active_ap: String,
     bitrate: u32,
@@ -118,7 +118,6 @@ struct Found {
     saved_waiting: usize,
     aps: HashMap<String, Ap>,
     aps_waiting: usize,
-
     listed: bool,
 }
 
@@ -132,13 +131,10 @@ enum Asking {
 pub struct Network {
     state: State,
     hearing: Vec<Listen>,
-
     wait: u64,
-
     round: u64,
     next: Found,
     shown: Found,
-
     ready: bool,
     enabled: bool,
     problem: String,
@@ -146,10 +142,10 @@ pub struct Network {
     no_driver: bool,
     asking: Option<Asking>,
     name_typed: String,
-    pass_typed: String,
-
+    pass_typed: Zeroizing<String>,
     ap_names: Vec<String>,
     order: KeptOrder,
+    vpn: vpn::Vpn,
 }
 
 impl Page for Network {
@@ -165,9 +161,6 @@ impl Page for Network {
     fn keywords(&self) -> &'static str {
         t!("settings-network-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-network-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         let Some(bus) = kit.system.clone() else {
             self.state = State::NoBus;
@@ -177,7 +170,10 @@ impl Page for Network {
             let tell: Rc<dyn Fn(&str)> = Rc::new(kit.heard::<Network>(|me, k, what| match what {
                 "up" => me.refresh(k),
                 "gone" => me.gone(),
-                _ => me.soon(k),
+                _ => {
+                    me.soon(k);
+                    me.vpn.soon(k);
+                }
             }));
             let (up, down, changed) = (tell.clone(), tell.clone(), tell);
             if let Ok(l) = bus.watch(NM, &kit.events, move |_| up("up"), move || down("gone")) {
@@ -189,13 +185,12 @@ impl Page for Network {
         }
         self.refresh(kit);
         self.scan(kit);
+        self.vpn.list(kit);
     }
-    fn hidden(&mut self, _kit: &mut Kit) {
+    fn hidden(&mut self, kit: &mut Kit) {
         self.hearing.clear();
-
-        self.pass_typed.clear();
-        self.asking = None;
-
+        self.vpn.hide();
+        self.close_entry(kit);
         self.order.forget();
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
@@ -210,7 +205,6 @@ impl Page for Network {
             State::Gone => {
                 items.push(headline(t!("settings-network-top-gone")));
                 items.push(missing(kit, "NetworkManager", "network-manager"));
-
                 crate::settings::ui::add_no_driver(kit, &mut items, crate::common::no_driver::Class::Wifi);
                 return page(kit, self.title(), self.help(), items);
             }
@@ -225,18 +219,17 @@ impl Page for Network {
                 items.push(headline(words));
             }
         }
-
         items.push(self.wifi_card(kit));
         if self.shown.wifi || self.shown.listed {
             items.push(self.networks(kit));
         }
+        items.push(self.vpn.card(kit));
         crate::settings::ui::add_no_driver(kit, &mut items, crate::common::no_driver::Class::Wifi);
         page(kit, self.title(), self.help(), items)
     }
 }
 
 impl Network {
-
     fn link(&self) -> Option<(String, u32)> {
         let f = &self.shown;
         f.aps.iter().find(|(_, ap)| ap.path == f.active_ap).map(|(name, ap)| (name.clone(), ap.strength))
@@ -258,7 +251,6 @@ impl Network {
             None => t!("settings-network-wifi-idle").into(),
         };
         let mut wifi = line(t!("settings-network-use-wifi")).sub(sub).key(WIFI);
-
         if self.shown.wifi {
             wifi = wifi.control(switch(self.enabled, t!("settings-network-use-wifi"), |v| on::<Network>(move |me, k| me.switch_wifi(k, v))));
         }
@@ -269,11 +261,9 @@ impl Network {
         if self.wifi_device.is_some() {
             rows.push(self.hidden_line(kit));
         }
-
         rows.extend(self.shown.wired.iter().map(|w| self.wired_line(kit, w)));
         group(if self.shown.wired.is_empty() { t!("settings-network-wifi-card") } else { t!("settings-network-wifi-cable-card") })
             .icon("network-wireless-symbolic")
-            .about(t!("settings-network-wifi-about"))
             .rows(rows)
             .node(kit)
     }
@@ -282,7 +272,6 @@ impl Network {
         let Some(bus) = kit.system_for(WIFI) else { return };
         self.enabled = on_now;
         let could_not = if on_now { t!("settings-network-on-failed") } else { t!("settings-network-off-failed") };
-
         let back = kit.settles_quietly::<Network, (), Failed>(WIFI, could_not, move |me, _, done| {
             if done.is_none() {
                 me.enabled = !on_now;
@@ -313,7 +302,7 @@ impl Network {
                 let Some(bus) = k.system_for(&key) else { return };
                 let key = key.clone();
                 k.say(&key, t!("settings-network-connecting"), true, true);
-                let back = joining(k, key, p.clone(), false, Password::None);
+                let back = joining(k, key, p.clone(), false, Password::None, None, Heard::on(&bus, &p));
                 bus.call(NM, NM_PATH, NM)
                     .method("ActivateConnection", &(op("/"), op(&p), op("/")), false, None, &k.events, back);
             })));
@@ -330,7 +319,6 @@ impl Network {
             crate::toolkit::widget::banded_list(lines)
         };
         group(t!("settings-network-in-range")).icon("network-wireless-signal-excellent-symbolic")
-            .about(t!("settings-network-in-range-about"))
             .span(5, 8)
             .waits_for((!self.enabled).then_some(t!("settings-network-switch-on")))
             .rows(rows)
@@ -368,7 +356,6 @@ impl Network {
 
     fn ap_words(&self, ap: &Ap, active: bool, saved: bool) -> String {
         let f = &self.shown;
-
         let speed = match f.bitrate {
             kb if active && kb > 0 => t!("settings-network-speed", n = kb / 1000),
             _ => String::new(),
@@ -388,7 +375,7 @@ impl Network {
         if !speed.is_empty() {
             bits.push(&speed);
         }
-        bits.join(", ")
+        crate::common::words_list::names(&bits)
     }
 
     fn password_row(&self, name: &str, ap: &Ap) -> Node<Msg> {
@@ -397,25 +384,23 @@ impl Network {
             let word = me.pass_typed.clone();
             me.add(k, &n, &ap, Some(word));
         });
-        let pass = entry(self.pass_typed.clone(), t!("settings-network-password"), |t| on::<Network>(move |me, _| me.pass_typed = t.clone()))
+        let pass = secret_entry(&self.pass_typed, t!("settings-network-password"), |t| on::<Network>(move |me, _| me.pass_typed = Zeroizing::new(t.to_string())))
             .key("network:password")
-            .secret()
             .on_submit(join.clone())
             .width(Length::Fill)
             .first();
         row(vec![
             pass,
             crate::toolkit::widget::word_button(t!("settings-network-join")).on_press(join),
-            button("window-close-symbolic", t!("settings-network-cancel")).on_press(on::<Network>(|me, _| me.close_entry())),
+            button(crate::common::icons::CLOSE_ICON, t!("settings-network-cancel")).on_press(on::<Network>(|me, k| me.close_entry(k))),
         ]).gap(8.0).width(Length::Fill)
     }
 }
 
 fn forget_button(key: &str, conn: String) -> Node<Msg> {
     let k2 = key.to_string();
-    confirm::<Network>(key, "user-trash-symbolic", t!("settings-network-forget"), move |_, k| {
+    confirm::<Network>(key, crate::common::icons::REMOVE_ICON, t!("settings-network-forget"), move |_, k| {
         let Some(bus) = k.system_for(&k2) else { return };
-
         let back = k.settles::<Network, Message, Failed>(&k2, t!("settings-network-forget-failed"), |me, k, _| me.refresh(k));
         bus.call(NM, &conn, CONNECTION).method("Delete", &(), false, None, &k.events, back);
     })
@@ -427,7 +412,6 @@ fn ap_key(name: &str) -> String {
 
 #[cfg(test)]
 impl Network {
-
     pub(crate) fn flipped() -> Vec<Network> {
         let mut off = Network::made_up();
         off.enabled = false;
@@ -443,7 +427,7 @@ impl Network {
                                 listed: true, ..Found::default() };
         for (i, (name, strength, secure)) in [("Home", 82, true), ("Home guests", 78, true), ("Cafe on the corner", 55, false),
                                               ("Number 14", 40, true), ("Printer setup", 22, false)].into_iter().enumerate() {
-            shown.aps.insert(name.to_string(), Ap { path: format!("/ap/{}", i + 1), strength, secure, enterprise: false });
+            shown.aps.insert(name.to_string(), Ap { path: format!("/ap/{}", i + 1), strength, secure, enterprise: false, mgmt: KeyMgmt::Psk });
         }
         shown.saved.insert("Home".into(), "/saved/1".into());
         shown.saved.insert("Number 14".into(), "/saved/2".into());

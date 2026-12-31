@@ -1,6 +1,4 @@
-//! The Wallpaper portal: a picture a program offers is shown first, and only
-//! becomes the wallpaper after a press. It is copied into Trindle's own
-//! wallpapers folder first, so it stays when the program's copy goes.
+//! The Wallpaper portal.
 
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
@@ -50,7 +48,6 @@ fn keep(from: &Path, dir: &Path) -> Option<PathBuf> {
         match std::fs::metadata(&to) {
             Ok(m) if m.len() == size && std::fs::read(&to).ok() == *mine.get_or_init(|| std::fs::read(from).ok()) => return Some(to),
             Ok(_) => continue,
-
             Err(_) => match crate::common::copies::copy_new(from, &to) {
                 Ok(()) => return Some(to),
                 Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => continue,
@@ -83,13 +80,11 @@ fn set_uri(kit: &Kit, asked: Asked) {
         .deserialize::<(OwnedObjectPath, String, String, String, Options)>() else {
         return asked.fail("org.freedesktop.DBus.Error.InvalidArgs", "SetWallpaperURI takes a handle, an app, a window, an address and options");
     };
-
     let on = get::<String>(&options, "set-on").unwrap_or_default();
     let path = crate::toolkit::chooser::from_uri(&uri).filter(|p| p.is_file());
     let Some(path) = path.filter(|_| on != "lockscreen") else {
         return asked.reply(&(FAILED,));
     };
-
     if crate::session::wallpaper_limits::over(&path).any() {
         return asked.reply(&(FAILED,));
     }
@@ -179,7 +174,6 @@ mod tests {
         let none: HashMap<&str, Value> = HashMap::new();
         let r: (u32,) = call(&rig, INTERFACE, "SetWallpaperURI", &(&handle, "", "", "https://example.com/a.png", &none)).expect("reply");
         assert_eq!(r.0, FAILED, "only files can be set");
-
         let r: (u32,) = call(&rig, INTERFACE, "SetWallpaperURI", &(&handle, "", "", "file:///etc/hostname", &none)).expect("reply");
         assert_eq!(r.0, FAILED);
         assert_eq!(rig.stay.busy.get(), 0);

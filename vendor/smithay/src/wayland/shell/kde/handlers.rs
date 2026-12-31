@@ -1,4 +1,5 @@
 //! Handlers for KDE decoration events.
+
 use tracing::trace;
 
 use wayland_protocols_misc::server_decoration::server::org_kde_kwin_server_decoration::{
@@ -33,7 +34,6 @@ where
     ) {
         let kde_decoration_manager = data_init.init(resource, ());
 
-        // Set default decoration mode.
         let default_mode = state.kde_decoration_state().default_mode;
         kde_decoration_manager.default_mode(default_mode);
 

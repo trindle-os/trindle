@@ -1,7 +1,4 @@
-//! The page Apps shows for one app. It is one fixed layout: every part keeps
-//! its place whatever the app has to show, and what is the app's own in
-//! length is kept to one line, so nothing moves as a picture, a rating or a
-//! size arrives, or when Install is pressed.
+//! The page Apps shows for one app.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -15,6 +12,7 @@ use super::screen::CARD_GAP;
 use super::catalogue::open_app;
 use super::side::page_room;
 use super::{go, reviews, update_page, Msg, Store};
+use crate::common::{over_screen, widest};
 use crate::toolkit::picture;
 use crate::toolkit::t;
 use crate::toolkit::theme::{self, alpha};
@@ -38,62 +36,43 @@ impl<T> Asked<T> {
 }
 
 pub enum State {
-
     Absent,
-
     Fetching(RingShare),
-
     PuttingIn(f32),
     Removing,
-
     Updating(RingShare),
-
     Here { version: String, waiting: bool, newer: String, kept: bool },
 }
 
 pub enum Shot {
     Waiting,
-
     Missed,
     Here(Rc<image::DynamicImage>),
 }
 
 pub struct Shown {
     pub app: App,
-
     pub back: String,
     pub state: State,
-
     pub problem: Option<String>,
-
     pub problem_page: &'static str,
-
     pub held: Option<String>,
-
     pub busy: bool,
     pub facts: Asked<AppFacts>,
     pub ratings: Asked<reviews::Ratings>,
     pub said: Asked<Vec<reviews::Review>>,
-
     pub shots: Vec<Shot>,
-
     pub shot: usize,
     pub online: bool,
-
     pub ask: Option<pages::remove_ask::RemoveAsk>,
-
     pub across: f32,
-
     pub pulsing: Rc<Cell<bool>>,
-
     pub created: Asked<u64>,
-
     pub now: u64,
 }
 
 const REVIEWS: usize = 3;
 const REVIEW_CHARS: usize = 220;
-
 const ALMOST: f32 = 0.97;
 use super::listing::BLANK;
 fn from_service() -> &'static str {
@@ -148,7 +127,6 @@ pub fn gather(s: &Store, a: &App) -> Shown {
     } else {
         State::Absent
     };
-
     let problem_at = [id.clone(), update_page::app_key(id)].into_iter()
         .find(|k| s.words.said.get(k).is_some_and(|(words, tone)| matches!(tone, Tone::Problem) && !words.is_empty()));
     let problem_page = problem_at.as_deref().map_or(super::help::INSTALL, |k| s.page_of(k));
@@ -219,7 +197,7 @@ fn one_line(a: &App) -> String {
 fn head(v: &Shown, narrow: bool) -> Node<Msg> {
     let a = &v.app;
     let (dot, words) = state_words(v);
-    let state = row(vec![look::dot_marking(&v.pulsing, dot), note(words).cut()]).gap(8.0);
+    let state = state_line(look::dot_marking(&v.pulsing, dot), words, narrow, v.across);
     let names = vec![page_title(a.name.clone()).cut(), headline(one_line(a)).cut(), state];
     head_of(app_icon(a, theme::app_page().icon), names, |first| actions(v, first), narrow)
 }
@@ -233,21 +211,26 @@ pub(super) fn head_of(icon: Node<Msg>, names: Vec<Node<Msg>>, actions: impl Fn(b
     }
 }
 
+pub(super) fn state_line(dot: Node<Msg>, words: String, narrow: bool, across: f32) -> Node<Msg> {
+    const GAP: f32 = 8.0;
+    let actions = if narrow { 0.0 } else { CARD_GAP + look::action_room() + 3.0 * (theme::icon_button() + theme::sheet().gap) };
+    let beside = theme::app_page().icon + CARD_GAP + actions + look::dot_size() + GAP + 2.0;
+    let tall = widest::note_tall(&words, (room(across) - beside).max(1.0)).max(widest::note_tall("a\na", f32::MAX));
+    over_screen::kept(Some(row(vec![dot, note(words).width(Length::Fill)]).gap(GAP)), tall)
+}
+
 fn state_words(v: &Shown) -> (Dot, String) {
     match &v.state {
         State::Removing => (Dot::Checking, t!("store-app-state-removing").into()),
         State::Fetching(share) => (Dot::Filling(share.get().unwrap_or(0.0)), t!("store-app-state-downloading").into()),
         State::PuttingIn(share) => (Dot::Filling(*share), t!("store-app-state-putting-in").into()),
         State::Updating(share) => (Dot::Filling(share.get().unwrap_or(0.0)), t!("store-app-state-updating").into()),
-
         State::Here { version, waiting: true, newer, kept: true } => (Dot::Quiet, update_page::words::held_words(Some(version), Some(newer))),
         State::Here { version, waiting: false, kept: true, .. } if version.is_empty() => (Dot::Quiet, t!("store-app-state-held").into()),
         State::Here { version, waiting: false, kept: true, .. } => (Dot::Quiet, t!("store-app-state-held-version", version = version)),
         State::Here { version, waiting, newer, .. } => {
-
             let waits = crate::common::updating::waiting_words(Some(version.as_str()), Some(newer.as_str()));
             match (&v.held, *waiting) {
-
                 (Some(who), true) => (Dot::Checking, who.clone()),
                 (_, true) if version.is_empty() => (Dot::Waiting, t!("store-app-state-waiting", waits = waits)),
                 (_, true) => (Dot::Waiting, t!("store-app-state-waiting-version", version = version, waits = waits)),
@@ -276,15 +259,14 @@ fn actions(v: &Shown, first: bool) -> Node<Msg> {
         State::Updating(share) => (None, row(vec![look::ring_with_figure(share, theme::sheet().action_height)])),
         State::Fetching(share) => {
             let i = id.clone();
-            (Some(button("process-stop-symbolic", t!("store-app-stop")).on_press(go(move |s| pages::install::give_up(s, &i)))),
+            (Some(button(crate::common::icons::STOP_ICON, t!("store-app-stop")).on_press(go(move |s| pages::install::give_up(s, &i)))),
              row(vec![look::ring_with_figure(share, theme::sheet().action_height)]))
         }
         State::PuttingIn(_) => (None, busy(t!("store-app-busy-installing"))),
         State::Here { waiting, kept, .. } => {
             let (gone, o) = (a.clone(), id.clone());
-            let remove = button(look::REMOVE_ICON, t!("store-app-remove")).key(format!("remove:{id}")).spoken(t!("store-app-remove"))
+            let remove = button(crate::common::icons::UNINSTALL_ICON, t!("store-app-remove")).key(format!("remove:{id}")).spoken(t!("store-app-remove"))
                 .on_press(go(move |s| pages::remove_ask::ask_removing(s, Some(gone.clone()), None)));
-
             let main = if let Some(thing) = crate::common::held::Thing::app(&id).filter(|_| *kept) {
                 open = Some(look::open_button(t!("store-app-open-round")).key(OPEN).on_press(go(move |_| open_app(&o))));
                 let row = update_page::app_key(&id);
@@ -296,7 +278,7 @@ fn actions(v: &Shown, first: bool) -> Node<Msg> {
                 pill(crate::settings::ui::UPDATE_ICON, t!("store-app-update")).on_press(go(move |s| update_page::install::update_app(s, &i)))
                     .off_because(crate::common::ui::wait_while(v.busy || v.held.is_some()))
             } else {
-                pill("media-playback-start-symbolic", t!("store-app-open")).on_press(go(move |_| open_app(&o)))
+                pill(crate::common::icons::OPEN_APP_ICON, t!("store-app-open")).on_press(go(move |_| open_app(&o)))
             };
             (Some(remove), main)
         }
@@ -314,7 +296,6 @@ pub(super) fn action_places(open: Option<Node<Msg>>, second: Option<Node<Msg>>, 
         Some(b) => row(vec![b]).width(round),
         None => space().width(round),
     };
-
     let wide = look::action_room();
     let place = drawing((wide, theme::sheet().action_height), "", |_, _| {}).key(ACTION_PLACE);
     let main = layers(vec![place, main]).width(Length::Fixed(wide)).height(Length::Fixed(theme::sheet().action_height));
@@ -380,8 +361,8 @@ fn picture_buttons(v: &Shown) -> Node<Msg> {
             None => b,
         }
     };
-    row(vec![to("go-previous-symbolic", t!("store-app-picture-earlier"), at.checked_sub(1)), space(), note(words).cut(), space(),
-             to("go-next-symbolic", t!("store-app-picture-later"), (at + 1 < n).then_some(at + 1))])
+    row(vec![to(crate::common::icons::EARLIER_ICON, t!("store-app-picture-earlier"), at.checked_sub(1)), space(), note(words).cut(), space(),
+             to(crate::common::icons::LATER_ICON, t!("store-app-picture-later"), (at + 1 < n).then_some(at + 1))])
 }
 
 pub(super) fn part<M>(icon: &str, name: &str, body: Vec<Node<M>>) -> Node<M> {
@@ -451,14 +432,13 @@ fn rating(v: &Shown) -> Node<Msg> {
     let mut side = vec![note(words).cut()];
     for star in (0..5).rev() {
         let n = counts.map(|r| r.stars[star]);
-        side.push(row(vec![note(format!("{} \u{2605}", star + 1)).cut().width(Length::Fixed(k.bar_name)),
+        side.push(row(vec![note(t!("store-app-stars", n = star + 1)).cut().width(Length::Fixed(k.bar_name)),
                            bar(n.unwrap_or(0) as f32 / most),
                            note(n.map_or_else(|| BLANK.to_string(), crate::common::thousands)).cut().width(Length::Fixed(k.bar_count))]).gap(8.0));
     }
     let ring = row(vec![title(figure).cut().width(Length::Fixed(k.figure)), standard_ring_with(Some(share), None, k.ring)]).width(Length::Shrink);
-
     let foot = if matches!(v.ratings, Asked::Nothing) && !v.online { t!("store-app-rating-offline") } else { from_service() };
-    part("starred-symbolic", t!("store-app-rating"), vec![row(vec![ring, column(side).gap(4.0)]).gap(CARD_GAP), if matches!(v.ratings, Asked::Nothing) && !v.online { super::help::beside(note(foot).cut(), super::pages::links::more_about(super::help::OFFLINE)) } else { super::help::beside_room(note(foot).cut()) }]).key(RATING_PLACE)
+    part(crate::common::icons::RATING_ICON, t!("store-app-rating"), vec![row(vec![ring, column(side).gap(4.0)]).gap(CARD_GAP), if matches!(v.ratings, Asked::Nothing) && !v.online { super::help::beside(note(foot).cut(), super::pages::links::more_about(super::help::OFFLINE)) } else { super::help::beside_room(note(foot).cut()) }]).key(RATING_PLACE)
 }
 
 fn about(v: &Shown) -> Node<Msg> {
@@ -475,7 +455,7 @@ fn people(v: &Shown) -> Node<Msg> {
             if r.text.chars().count() > REVIEW_CHARS {
                 text = format!("{}\u{2026}", text.trim_end());
             }
-            column(vec![label(head).cut(), note(text), note(format!("{}, {}", r.who, r.when))]).gap(4.0)
+            column(vec![label(head).cut(), note(text), note(t!("store-review-by-when", who = &r.who, when = &r.when))]).gap(4.0)
         }).collect()).gap(CARD_GAP),
         Asked::Nothing if v.online => note(t!("store-app-people-none")),
         Asked::Nothing => super::help::beside(note(t!("store-app-people-offline")), super::pages::links::more_about(super::help::OFFLINE)),
@@ -510,9 +490,9 @@ mod tests {
             homepage: if n % 2 == 0 { "https://example.com".into() } else { String::new() },
             keywords: String::new(),
             screenshots: (0..shots).map(|i| (format!("https://example.com/{n}/{i}.png"), if i % 2 == 0 { format!("The window, {i}") } else { String::new() })).collect(),
-
             released: [Some(NOW - 86_400), Some(NOW - 400 * 86_400), None][n % 3],
             repo: String::new(),
+            rest: None,
         }
     }
 
@@ -621,7 +601,6 @@ mod tests {
             let first = places(&case(0, across), down);
             let want: Vec<Place> = HELD.iter().map(|k| place(&first, k)).collect();
             let (action, shot, facts, rating) = (want[0], want[2], want[3], want[4]);
-
             assert!(action.w > 0.0 && action.h > 0.0 && action.y + action.h < down / 2.0, "{across}: {action:?}");
             assert_eq!((shot.w, shot.h), (room(across), frame_height(room(across))), "{across}");
             assert!(shot.y > action.y + action.h && facts.y > shot.y + shot.h, "{across}: the head, the picture, then the facts");
@@ -637,14 +616,11 @@ mod tests {
                 for (key, want) in HELD.iter().zip(&want) {
                     assert_eq!(place(&all, key), *want, "{across} wide, case {i}: {key}");
                 }
-
                 if let Some((_, pill)) = all.iter().find(|(id, _)| id == MAIN_ACTION) {
                     assert_eq!(*pill, action, "{across} wide, case {i}");
                 }
                 assert_eq!(matches!(v.state, State::Absent | State::Here { .. }), all.iter().any(|(id, _)| id == MAIN_ACTION), "case {i}");
-
                 assert_eq!(matches!(v.state, State::Here { waiting: true, .. } | State::Here { kept: true, .. }), all.iter().any(|(id, _)| id == OPEN), "case {i}");
-
                 let end = shot.x + shot.w;
                 for (id, r) in all.iter().filter(|(id, _)| !id.starts_with("app-page:")) {
                     assert!(r.x >= shot.x - 0.5 && r.x + r.w <= end + 0.5, "{across} wide, case {i}: {id} at {r:?} runs past {end}");
@@ -654,14 +630,58 @@ mod tests {
     }
 
     #[test]
+    fn a_long_state_is_drawn_to_its_last_word() {
+        for (tag, words, ends) in [("en_GB", "Updates wait until the ones being installed from the ring are finished, then they go in by themselves, ", ["one", "two"]),
+                                   ("ar", "تنتظر التحديثات حتى ينتهي تثبيت التحديثات الجارية من الحلقة ثم يجري تثبيتها تلقائيا دون أي تدخل ", ["نعم", "كلا"])] {
+            for across in [780.0, 1720.0] {
+                let drawn = |end: &str| crate::common::shipped_languages::in_language(tag, || {
+                    let v = Shown { state: state(6), held: Some(format!("{}{end}", words.repeat(3))), ..case(0, across) };
+                    let mut ui = Ui::new(head(&v, narrow(across)), Theme::new(false, "#fbc711"));
+                    let mut pix = tiny_skia::Pixmap::new(room(across) as u32, 400).unwrap();
+                    ui.paint(&mut pix.as_mut(), 1.0);
+                    let words = (theme::app_page().icon + CARD_GAP + look::dot_size() + 4.0) as usize;
+                    pix.pixels().chunks(pix.width() as usize).flat_map(|line| line[words..].to_vec()).collect::<Vec<_>>()
+                });
+                assert!(drawn(ends[0]) == drawn(ends[0]), "{tag} {across}: it is not drawn the same twice");
+                assert!(drawn(ends[0]) != drawn(ends[1]), "{tag} {across}: the end of the state is not drawn");
+            }
+        }
+    }
+
+    #[test]
+    fn facts_is_always_the_same_six_lines_with_a_dash_where_one_is_not_known() {
+        let names = [t!("store-app-fact-download"), t!("store-app-fact-source"), t!("store-app-fact-version"), "", t!("store-app-fact-made-by"), t!("store-app-fact-created")];
+        for i in 0..240 {
+            let v = case(i, 1100.0);
+            let said = facts(&v).said();
+            assert_eq!(said.len(), 1 + 2 * 6, "case {i}: {said:?}");
+            for (n, name) in names.iter().enumerate().filter(|(_, name)| !name.is_empty()) {
+                assert_eq!(said[1 + 2 * n], *name, "case {i}: line {n}");
+            }
+            assert!(said[1..].chunks(2).all(|line| !line[1].trim().is_empty()), "case {i}: a line has no value, not even a dash: {said:?}");
+        }
+    }
+
+    #[test]
+    fn the_strip_a_scroll_bar_takes_is_always_left_clear_so_a_long_page_is_laid_out_as_a_short_one() {
+        let k = theme::sheet();
+        for (across, _) in SIZES {
+            let v = case(9, across);
+            let inside = |all: Vec<(String, Place)>| all.into_iter().filter(|(id, _)| id.contains('/')).collect::<Vec<_>>();
+            let (scrolling, whole) = (inside(places(&v, 200.0)), inside(places(&v, 6000.0)));
+            assert_eq!(scrolling, whole, "{across}: the page moved when it had to scroll");
+            let right = whole.iter().filter(|(id, _)| !id.starts_with("app-page:")).map(|(_, r)| r.x + r.w).fold(0.0, f32::max);
+            assert!(right <= page_room(across) - k.page_padding - k.scrollbar_hover - 2.0 * k.scrollbar_inset + 0.5, "{across}: {right} runs into the scroll bar's strip");
+        }
+    }
+
+    #[test]
     fn the_arrangement_changes_with_the_windows_width_alone() {
         assert!(narrow(SIZES[0].0) && !narrow(SIZES[1].0) && !narrow(SIZES[2].0));
-
         let (short, tall) = (places(&case(9, 1100.0), 400.0), places(&case(9, 1100.0), 1400.0));
         for key in HELD {
             assert_eq!(place(&short, key), place(&tall, key), "{key}");
         }
-
         let k = theme::app_page();
         assert_eq!(frame_height(100.0), k.picture_least);
         assert_eq!(frame_height(10_000.0), k.picture_most);
@@ -675,9 +695,7 @@ mod tests {
                 let (x, y, w, h) = fit_whole(picture, frame);
                 let (x, y, w, h) = (x as f32, y as f32, w as f32, h as f32);
                 assert!(x >= 0.0 && y >= 0.0 && x + w <= frame.0 && y + h <= frame.1, "{picture:?} in {frame:?}: all of it is inside");
-
                 assert!(frame.0 - w < 1.5 || frame.1 - h < 1.5, "{picture:?} in {frame:?}");
-
                 assert!((x - (frame.0 - w - x)).abs() <= 1.0 && (y - (frame.1 - h - y)).abs() <= 1.0, "{picture:?} in {frame:?}");
                 assert!((w - h * picture.0 / picture.1).abs() <= 1.5 || (h - w * picture.1 / picture.0).abs() <= 1.5, "{picture:?} in {frame:?}");
             }
@@ -698,7 +716,6 @@ mod tests {
                 ui.paint(&mut pix.as_mut(), 1.0);
                 let (x, y, w, h) = fit_whole((iw as f32, ih as f32), (frame.w, frame.h));
                 let (x, y, w, h) = (frame.x + x as f32, frame.y + y as f32, w as f32, h as f32);
-
                 let seen = |px: f32, py: f32| {
                     let c = pix.pixel(px as u32, py as u32).unwrap();
                     (c.red(), c.green(), c.blue())
@@ -738,22 +755,20 @@ mod tests {
         v.said = Asked::Nothing;
         v.facts = Asked::Nothing;
         let said = words(&v);
-        for want in ["This app has no pictures.", "No ratings yet.", "This app has no description.", "Nobody has written about this app yet."] {
+        for want in ["No pictures", "No ratings yet", "No description", "No reviews yet"] {
             assert!(said.iter().any(|w| w == want), "{want}: {said:?}");
         }
-
         assert_eq!(said.iter().filter(|w| *w == "\u{2013}").count(), 5, "{said:?}");
         v.online = false;
         v.app = made_up(1, 1, 0);
         v.shots = vec![Shot::Waiting];
         let said = words(&v);
-        for want in ["Connect to the internet to see pictures.", "This computer is not connected to the internet.", "Connect to the internet to read reviews."] {
+        for want in ["Connect to the internet to see pictures.", "The computer isn't connected to the internet", "Connect to the internet to read reviews."] {
             assert!(said.iter().any(|w| w == want), "{want}: {said:?}");
         }
-        assert!(said.iter().any(|w| w == "No ratings to show."));
+        assert!(said.iter().any(|w| w == "No ratings to show"));
         v.shots = vec![Shot::Missed];
-        assert!(words(&v).iter().any(|w| w == "Trindle couldn't get this picture."));
-
+        assert!(words(&v).iter().any(|w| w == "Trindle couldn't get the picture."));
         v.online = true;
         v.shots = vec![Shot::Waiting];
         v.ratings = Asked::Waiting;
@@ -767,9 +782,9 @@ mod tests {
     #[test]
     fn the_one_line_names_who_made_it() {
         let mut a = made_up(0, 0, 0);
-        assert_eq!(one_line(&a), "Look after your pictures, by John Smith.");
+        assert_eq!(one_line(&a), "Look after your pictures, by John Smith");
         a.developer.clear();
-        assert_eq!(one_line(&a), "Look after your pictures.");
+        assert_eq!(one_line(&a), "Look after your pictures");
         a.summary.clear();
         assert_eq!(one_line(&a), BLANK);
     }
@@ -812,6 +827,17 @@ mod tests {
             let mut pix = tiny_skia::Pixmap::new(w as u32, h).unwrap();
             ui.paint(&mut pix.as_mut(), 1.0);
             pix.save_png(std::path::Path::new(&dir).join(format!("app-page-{name}.png"))).unwrap();
+        }
+    }
+
+    #[test]
+    fn stars_and_who_wrote_it_are_keys() {
+        let code = crate::common::source::code(include_str!("app_page.rs"));
+        for said in [
+            ["format!(\"{} \\u{2605}", "\", star + 1)"].concat(),
+            ["format!(\"{}, ", "{}\", r.who, r.when)"].concat(),
+        ] {
+            assert!(!code.contains(&said), "{said} is written in the code, not in a key");
         }
     }
 }

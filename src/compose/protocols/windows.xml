@@ -18,7 +18,7 @@
     until they close.
   </description>
 
-  <interface name="trindle_windows_manager_v1" version="1">
+  <interface name="trindle_windows_manager_v1" version="3">
     <description summary="where the window list is asked for">
       Binding this is asking for the list. A window object is sent for every
       window already open, and then one for each that opens later.
@@ -38,7 +38,7 @@
     </event>
   </interface>
 
-  <interface name="trindle_window_v1" version="1">
+  <interface name="trindle_window_v1" version="3">
     <description summary="one open window">
       Until the compositor sends "gone", requests act on the window it stands
       for. After "gone" they do nothing.
@@ -46,13 +46,14 @@
 
     <enum name="flag" bitfield="true">
       <description summary="what a window is doing">
-        The compositor reports all four; a program can ask to change the last
-        three.
+        The compositor reports all five; a program can ask to change
+        minimized, maximized and fullscreen.
       </description>
       <entry name="active" value="1" summary="has the keyboard, and is on top"/>
       <entry name="minimized" value="2" summary="put away"/>
       <entry name="maximized" value="4" summary="fills the space it is given"/>
       <entry name="fullscreen" value="8" summary="fills its whole screen"/>
+      <entry name="attention" value="16" summary="asked to come forward while another window had the keyboard; reported only, until it is active"/>
     </enum>
 
     <request name="destroy" type="destructor">
@@ -64,7 +65,9 @@
     <request name="raise">
       <description summary="bring it to the front">
         Takes the desktop to the window's workspace, brings the window back
-        if it was put away, puts it on top and gives it the keyboard.
+        if it was put away, puts it on top and gives it the keyboard. A
+        window the person has not chosen yet (one another program brought
+        out) comes forward without the keyboard: only "choose" chooses it.
       </description>
     </request>
 
@@ -86,6 +89,30 @@
       </description>
       <arg name="turn_on" type="uint" summary="flags to turn on"/>
       <arg name="turn_off" type="uint" summary="flags to turn off"/>
+    </request>
+
+    <request name="move_to_desktop" since="2">
+      <description summary="put it on another desktop">
+        The window goes to that desktop; the desktop showing stays as it is,
+        so a window moved away from it leaves the screen. A minimised window
+        stays minimised. An index past the end of the row does nothing.
+      </description>
+      <arg name="index" type="uint" summary="the desktop, counting from 0"/>
+    </request>
+
+    <request name="choose" since="3">
+      <description summary="the person chose it with a press">
+        As raise, for the press numbered serial on this window's own item
+        (its button, its entry in a list of windows). The window is the
+        person's choice, keyboard and all, only when the program asking is
+        the desktop's own bar or ring and serial is a press or let-go of a
+        real device that the compositor passed to it, with none of the
+        person's passed elsewhere since, and that no "choose" or activation
+        token has named before; otherwise it is raise. A program never
+        names a press for a raise or a restore it makes on another
+        program's words.
+      </description>
+      <arg name="serial" type="uint" summary="the serial of the press that chose it"/>
     </request>
 
     <event name="title">
@@ -129,6 +156,14 @@
       <description summary="the window has closed">
         Nothing more is sent for it. The program should destroy the object.
       </description>
+    </event>
+
+    <event name="desktop" since="2">
+      <description summary="which desktop the window is on">
+        Sent with the window's first details and whenever it changes, before
+        "done". Counts from 0, as trindle_workspaces_v1 does.
+      </description>
+      <arg name="index" type="uint" summary="the desktop, counting from 0"/>
     </event>
   </interface>
 </protocol>

@@ -1,7 +1,4 @@
-//! Text: a plain text editor drawn by the Trindle Toolkit. Several tabs,
-//! each file read and written in the encoding it came in, work kept in
-//! Trindle's state folder as it goes, and a question before anything not
-//! saved to a file is closed.
+//! Text.
 
 use crate::toolkit::t;
 use crate::toolkit::editing::doc;
@@ -26,7 +23,7 @@ use std::rc::{Rc, Weak};
 use std::time::Duration;
 
 use crate::common::files;
-use crate::toolkit::bus::{Asked, Bus, Listen, Offer, Props, Served};
+use crate::toolkit::bus::{Bus, Listen, Served};
 use crate::toolkit::chooser;
 use crate::toolkit::dnd::{Given, Way};
 use crate::toolkit::event::{Flow, Loop, Post};
@@ -42,17 +39,13 @@ use enc::Form;
 
 const NAME: &str = "org.trindle.Text";
 const PATH: &str = "/org/trindle/Text";
-const XML: &str = r#"<interface name="org.trindle.Text"><method name="Show"/><method name="Open"><arg type="as" direction="in"/></method></interface>"#;
+const PART: &str = "trindle-text";
 const SIZE: (u32, u32) = (960, 640);
-
 const SLIDER_REST: Duration = Duration::from_millis(500);
-
 const KEEP_EVERY: Duration = Duration::from_secs(2);
-
+const MOST_TABS: usize = 100;
 const NOTE_FOR: Duration = Duration::from_secs(2);
-
 const TAB_WIDTH: f32 = 180.0;
-
 const TAB_NAME: usize = 24;
 
 struct Tab {
@@ -61,14 +54,10 @@ struct Tab {
     form: Form,
     pane: Rc<RefCell<Pane>>,
     markdown: bool,
-
     shown: bool,
     finished: Rc<RefCell<markdown::finished::Finished>>,
-
     kept: u64,
-
     stamp: Option<store::Stamp>,
-
     changed: bool,
 }
 
@@ -122,7 +111,6 @@ enum Bar {
     Find,
     Replace,
     Goto,
-
     Spell,
 }
 
@@ -132,7 +120,6 @@ struct Spelling {
     word: String,
     offers: Vec<String>,
     pick: usize,
-
     version: u64,
     added: bool,
 }
@@ -140,9 +127,7 @@ struct Spelling {
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Purpose {
     Open,
-
     SaveAs { id: u64, closing: bool },
-
     Export { id: u64, pdf: bool },
 }
 
@@ -157,7 +142,6 @@ enum Answer {
 enum Msg {
     Key(Input),
     Pointer(Pointer),
-
     Dropped(f32, f32, Given),
     SaveAnyway,
     Reload,
@@ -199,9 +183,7 @@ enum Msg {
     Lang(usize),
     Finished,
     Export(bool),
-
     SpellHere,
-
     CopyAll,
     Pick(usize),
     UseWord,
@@ -213,11 +195,9 @@ enum Do {
     Open(Vec<String>),
     Chosen(Purpose, Vec<PathBuf>),
     Exported(Result<(), String>),
-
     Speller(String, Result<Box<spell::Speller>, String>),
     Paste(String),
     NoteGone(u32),
-
     SaveSettings(u32),
     Restyle,
     CloseWindow,
@@ -241,34 +221,23 @@ struct Text {
     with: String,
     how: Find,
     goto: String,
-
     closing: Vec<u64>,
-
     choosing: bool,
-
     settings_turn: u32,
     settings_unsaved: bool,
     quitting: bool,
-
     said: Option<String>,
-
     found: Option<String>,
-
     noted: Option<(&'static str, u32)>,
     turn: u32,
-
     grab: u32,
     grab_bar: bool,
     listen: Option<Listen>,
-
     at: Cell<(f32, f32)>,
-
     counted: RefCell<Option<(u64, u64, Range<usize>, doc::Counts)>>,
-
     written: Vec<store::Entry>,
     written_active: usize,
     speller: Option<Rc<RefCell<spell::Speller>>>,
-
     loading: Option<String>,
     spelling: Option<Spelling>,
 }
@@ -279,6 +248,39 @@ fn look(s: &store::Settings) -> Look {
 
 fn dictionaries() -> Vec<String> {
     spell::installed(Path::new(spell::FOLDER))
+}
+
+const NOT_OPENED: &str = "--not-opened=";
+
+fn not_opened(word: &str) -> Option<usize> {
+    word.strip_prefix(NOT_OPENED).and_then(|n| n.parse().ok())
+}
+
+fn carried(args: &[String]) -> Vec<String> {
+    use crate::common::desktop_word::handed_on;
+    const MOST_WORDS: usize = 63;
+    let mut left = 0usize;
+    let mut paths: Vec<String> = Vec::new();
+    for word in args.iter().skip(1) {
+        if let Some(n) = not_opened(word) {
+            left = left.saturating_add(n);
+            continue;
+        }
+        let Some(path) = absolute(word) else { continue };
+        let mut tried = paths.clone();
+        tried.extend([path.display().to_string(), format!("{NOT_OPENED}{}", usize::MAX)]);
+        if left == 0 && tried.len() <= MOST_WORDS && handed_on(&tried).is_some() {
+            paths.push(path.display().to_string());
+        } else {
+            left = left.saturating_add(1);
+        }
+    }
+    let mut words = vec![PART.to_string()];
+    words.extend(paths);
+    if left > 0 {
+        words.push(format!("{NOT_OPENED}{left}"));
+    }
+    words
 }
 
 fn absolute(arg: &str) -> Option<PathBuf> {
@@ -308,7 +310,6 @@ impl Text {
     }
 
     fn in_folder(events: &Loop, asks: Post<Do>, bus: Option<Bus>, settings: store::Settings, dir: PathBuf) -> Text {
-
         let mended = store::mend(&dir);
         let recent = store::recent(&dir);
         let reset = crate::common::damaged::take_notes().join(" ");
@@ -393,7 +394,6 @@ impl Text {
                 let (text, form) = enc::read_as(&bytes, named);
                 (text, form, false)
             };
-
             let stamp = if unsaved { e.stamp } else { e.path.as_deref().and_then(store::stamp) };
             let mut doc = Doc::new(text);
             if unsaved {
@@ -433,7 +433,6 @@ impl Text {
                     at
                 }
             };
-
             let version = self.tabs[at].pane.borrow().doc.version;
             self.tabs[at].kept = version.wrapping_sub(1);
             self.active = at;
@@ -482,13 +481,16 @@ impl Text {
 
 struct Running {
     _shown: Rc<Shown<Text>>,
-    _served: Option<Served>,
+    _heard: Option<crate::common::hand_on::Hearing>,
     _raise: Option<Served>,
 }
 
 pub fn main(args: Vec<String>) -> i32 {
-
-    let args: Vec<String> = args.iter().skip(1).filter_map(|a| absolute(a)).map(|p| p.display().to_string()).collect();
+    let carried = carried(&args);
+    if crate::common::handed::reopened(PART, &carried) {
+        return 0;
+    }
+    let args = carried[1..].to_vec();
     let events = Loop::new();
     let Some(bus) = Bus::session(&events).ok() else { return open(&events, args) };
     let code = Rc::new(Cell::new(0));
@@ -496,7 +498,7 @@ pub fn main(args: Vec<String>) -> i32 {
     let kept = Rc::new(RefCell::new(None));
     let (k, b) = (kept.clone(), bus.clone());
     let first = RefCell::new(Some(args.clone()));
-    let (ev2, b2, ev3) = (ev.clone(), b.clone(), ev.clone());
+    let ev2 = ev.clone();
     crate::toolkit::once::claim(&bus, &events, NAME, PATH, move || {
         match start(&ev, &b, first.borrow_mut().take().unwrap_or_default()) {
             Some(running) => *k.borrow_mut() = Some(running),
@@ -506,7 +508,8 @@ pub fn main(args: Vec<String>) -> i32 {
             }
         }
     }, move || {
-        b2.call(NAME, PATH, NAME).method("Open", &(args.clone(),), false, Some(Duration::from_secs(2)), &ev2, move |_| ev3.quit());
+        crate::common::hand_on::hand_on(PART, &args);
+        ev2.quit();
     });
     events.run();
     drop(kept);
@@ -515,25 +518,14 @@ pub fn main(args: Vec<String>) -> i32 {
 
 fn start(events: &Loop, bus: &Bus, args: Vec<String>) -> Option<Running> {
     let (shown, asks) = window(events, args, Some(bus.clone()))?;
-    let served = bus
-        .serve(PATH, Offer {
-            name: NAME.into(),
-            xml: XML.into(),
-            call: Box::new(move |asked: Asked| {
-                if asked.member() == "Open" {
-                    let args = asked.message().body().deserialize::<(Vec<String>,)>().map(|a| a.0).unwrap_or_default();
-                    asks.send(Do::Open(args));
-                }
-                asks.send(Do::Show);
-                asked.reply(&());
-            }),
-            props: Box::new(Props::new),
-            set: None,
-        })
-        .map_err(|e| eprintln!("{NAME}: cannot be asked to show: {e:?}"))
-        .ok();
+    let heard = crate::common::hand_on::hear(events, PART, move |args, unasked, _| {
+        asks.send(Do::Open(args));
+        if !unasked {
+            asks.send(Do::Show);
+        }
+    });
     let raise = crate::toolkit::once::serve_window(bus, PATH, &shown.window).map_err(|e| eprintln!("{NAME}: cannot be raised: {e:?}")).ok();
-    Some(Running { _shown: shown, _served: served, _raise: raise })
+    Some(Running { _shown: shown, _heard: heard, _raise: raise })
 }
 
 fn open(events: &Loop, args: Vec<String>) -> i32 {
@@ -570,7 +562,6 @@ fn window(events: &Loop, args: Vec<String>, bus: Option<Bus>) -> Option<(Rc<Show
     shown.window.on_close(move || {
         c.send(Do::CloseWindow);
     });
-
     let kept = Rc::downgrade(&shown);
     events.every(KEEP_EVERY, move || match kept.upgrade() {
         Some(shown) => {
@@ -646,6 +637,8 @@ pub(crate) mod kept_files {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use tests::corner_walk;
 
 #[cfg(test)]
 mod language_tests {

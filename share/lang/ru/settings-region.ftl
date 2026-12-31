@@ -6,11 +6,8 @@ settings-region-title = Регион и язык
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = язык локаль страна регион форматы дата валюта деньги
 
-# Help line at the foot of the Region and language page.
-settings-region-help = Язык и форматы вступят в силу при следующем входе в систему.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Войдите снова, чтобы увидеть.
+settings-region-later = Войдите снова, чтобы увидеть изменение.
 
 # Shown while the page reads the computer.
 settings-region-looking = Поиск…
@@ -53,12 +50,6 @@ settings-region-language = Язык
 # Name of the list of formats and heading of its line.
 settings-region-formats = Форматы
 
-# Help text of the Language card (the information button).
-settings-region-language-about = Язык используется для меню и сообщений. Форматы определяют, как записываются даты, время, числа, деньги и единицы измерения, а также размер бумаги. Они могут соответствовать обычаям другой страны. И то и другое вступает в силу при следующем входе.
-
-# Under the Language heading.
-settings-region-language-sub = Меню и сообщения изменятся при следующем входе.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Дата и число
 
@@ -71,9 +62,6 @@ settings-region-in-use = Используется сейчас
 # Heading of the card for installing another language.
 settings-region-add = Добавить язык
 
-# Help text of the Add a language card (the information button).
-settings-region-add-about = Устанавливает ещё один язык, чтобы его можно было выбрать для меню или форматов. Установка занимает некоторое время и требует пароля администратора.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Все языки уже установлены
 
@@ -83,18 +71,17 @@ settings-region-installed = Установлено
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-        [one] Установлен { $n } язык.
-        [few] Установлено { $n } языка.
-        [many] Установлено { $n } языков.
-       *[other] Установлено { $n } языка.
+        [one] Установлен { $n } язык
+        [few] Установлено { $n } языка
+        [many] Установлено { $n } языков
+       *[other] Установлено { $n } языка
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Установить ещё
+settings-region-install-another = Язык для установки
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = Установить этот язык
+settings-region-install-this = Установить язык
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Можно добавить
@@ -102,20 +89,18 @@ settings-region-ready = Можно добавить
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-        [one] Вы можете установить ещё { $n } язык.
-        [few] Вы можете установить ещё { $n } языка.
-        [many] Вы можете установить ещё { $n } языков.
-       *[other] Вы можете установить ещё { $n } языка.
+        [one] Можно установить ещё { $n } язык.
+        [few] Можно установить ещё { $n } языка.
+        [many] Можно установить ещё { $n } языков.
+       *[other] Можно установить ещё { $n } языка.
     }
 
 settings-region-removing = Удаление
 
 settings-region-removed-done = Удалено
 
-settings-region-remove-language = Удалить этот язык
+settings-region-remove-language = Убрать язык
 
-settings-region-kept = Языки на этом компьютере
-
-settings-region-kept-about = Все языки, установленные на этом компьютере. Удалите те, которыми не пользуетесь, кроме текущего. Для удаления нужен пароль администратора.
+settings-region-kept = Языки на компьютере
 
 settings-region-in-use-stays = Используется.

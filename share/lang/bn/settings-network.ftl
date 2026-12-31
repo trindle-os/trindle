@@ -6,37 +6,30 @@ settings-network-rfkill-hard = { $radio } কম্পিউটারের ন�
 # Said in red when the system blocks a radio and the block could not be taken off; the radio is Wi-Fi or Bluetooth.
 settings-network-rfkill-refused = সিস্টেম { $radio } আটকে রেখেছে, আর Trindle সেই বাধা সরাতে পারেনি।
 
-# Said in red under a Wi-Fi network when its password was typed and not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-typed = পাসওয়ার্ডটি নেওয়া হয়নি। আবার চেষ্টা করুন।
 
 # Said in red under a Wi-Fi network when the password kept for it was not accepted.
-# SAFETY: needs a human review before it ships
-settings-network-join-password-kept = এই নেটওয়ার্কের সংরক্ষিত পাসওয়ার্ডটি নেওয়া হয়নি। ঝুড়ি বোতাম দিয়ে নেটওয়ার্কটি ভুলে যান, তারপর আবার যুক্ত হোন।
+settings-network-join-password-kept = সংরক্ষিত পাসওয়ার্ডটি নেওয়া হয়নি। নেটওয়ার্কটি সরান, তারপর আবার যুক্ত হোন।
 
 # Said in red under a Wi-Fi network that could not be found.
-settings-network-join-not-found = Trindle নেটওয়ার্কটি খুঁজে পায়নি। এর নাম ঠিক আছে কিনা এবং এটি নাগালের মধ্যে আছে কিনা দেখুন।
+settings-network-join-not-found = Trindle নেটওয়ার্কটি খুঁজে পায়নি। এর নাম ঠিক আছে কিনা এবং এটি নাগালে আছে কিনা দেখুন।
 
 # Said in red under a Wi-Fi network that let the computer in but gave it no address.
-settings-network-join-no-address = এই কম্পিউটার নেটওয়ার্কে যুক্ত হয়েছে কিন্তু কোনো ঠিকানা পায়নি। আবার চেষ্টা করুন, অথবা রাউটার আবার চালু করুন।
+settings-network-join-no-address = নেটওয়ার্কে যুক্ত হয়েছে কিন্তু কোনো ঠিকানা পায়নি। আবার চেষ্টা করুন, অথবা রাউটার আবার চালু করুন।
 
 # Said in red under a Wi-Fi network that did not let the computer join, for any other reason.
-settings-network-join-failed = এই কম্পিউটার নেটওয়ার্কে যুক্ত হতে পারেনি। রাউটারের কাছে সরে এসে আবার চেষ্টা করুন।
+settings-network-join-failed = নেটওয়ার্কে যুক্ত হওয়া যায়নি। রাউটারের কাছে সরে এসে আবার চেষ্টা করুন।
 
 # Said in red when the password typed is one a Wi-Fi network cannot have.
-# SAFETY: needs a human review before it ships
-settings-network-bad-password = এটি Wi-Fi পাসওয়ার্ড হতে পারে না। দেখে নিয়ে আবার চেষ্টা করুন।
+settings-network-bad-password = এই পাসওয়ার্ড Wi-Fi-এর জন্য ব্যবহার করা যায় না। দেখে নিয়ে আবার চেষ্টা করুন।
 
 # Said in red when joining a network failed for no known reason.
-settings-network-join-refused = নেটওয়ার্কে যুক্ত হওয়া যায়নি।
+settings-network-join-refused = নেটওয়ার্কে যুক্ত হওয়া যায়নি। আবার চেষ্টা করুন।
 
 # Small line of a shared folder: who may open it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-open = আপনার পাসওয়ার্ড দিয়ে খোলা যায়
+settings-network-access-open = পাসওয়ার্ড দিয়ে খোলা যায়
 
 # Small line of a shared folder: who may open and change it with a password.
-# SAFETY: needs a human review before it ships
-settings-network-access-change = আপনার পাসওয়ার্ড দিয়ে খোলা ও বদলানো যায়
+settings-network-access-change = পাসওয়ার্ড দিয়ে খোলা ও বদলানো যায়
 
 # Small line of a shared folder: anyone on the local network may open it.
 # SAFETY: needs a human review before it ships
@@ -105,7 +98,7 @@ settings-network-top-wifi =
 settings-network-top-cable = তারের মাধ্যমে সংযুক্ত।
 
 # Headline of the page when Wi-Fi is off and there is no cable.
-settings-network-top-wifi-off = Wi-Fi বন্ধ, তাই এই কম্পিউটার সংযুক্ত নয়।
+settings-network-top-wifi-off = Wi-Fi বন্ধ।
 
 # Headline of the page when not connected.
 settings-network-top-none = সংযুক্ত নয়। নিচ থেকে একটি নেটওয়ার্ক বেছে নিন।
@@ -123,10 +116,7 @@ settings-network-the-bus = সিস্টেম বাস
 settings-network-title = নেটওয়ার্ক
 
 # Words the settings search looks for on this page (not shown).
-settings-network-keywords = ওয়াইফাই ইন্টারনেট ইথারনেট তার পাসওয়ার্ড সংযোগ ফায়ারওয়াল ভাগ প্রিন্টার ফোল্ডার wifi wi-fi wireless internet ethernet wired password connect firewall sharing share printer folder
-
-# Help text at the top of the page.
-settings-network-help = Wi-Fi চালু বা বন্ধ করুন, নেটওয়ার্কে যুক্ত হোন, যে নেটওয়ার্ক আর চান না তা ভুলে যান, অথবা অন্য কম্পিউটারকে যুক্ত হতে দিন।
+settings-network-keywords = ওয়াইফাই ইন্টারনেট ইথারনেট তার পাসওয়ার্ড সংযোগ ফায়ারওয়াল ভাগ প্রিন্টার ফোল্ডার wifi wi-fi wireless internet ethernet wired password connect firewall sharing share printer folder vpn
 
 # Small line under the Use Wi-Fi switch when joined to a network; the level is strong, good, fair or weak.
 settings-network-signal-from =
@@ -137,17 +127,17 @@ settings-network-signal-from =
        *[other] { $name } থেকে দুর্বল সিগন্যাল।
     }
 
-# Small line under the Use Wi-Fi switch when the Wi-Fi chip needs a newer Linux.
-settings-network-chip = Wi-Fi-র জন্য নতুন Linux দরকার।
+# Small line under the Use Wi-Fi switch when the running Linux has no driver for the Wi-Fi chip.
+settings-network-chip = Wi-Fi চিপের জন্য এখনও ড্রাইভার নেই।
 
 # Small line under the Use Wi-Fi line when the computer has no working Wi-Fi.
-settings-network-no-wifi = এই কম্পিউটারে কাজ করার মতো Wi-Fi নেই।
+settings-network-no-wifi = কাজ করার মতো Wi-Fi নেই।
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is off.
 settings-network-wifi-off = বন্ধ। নেটওয়ার্কে যুক্ত হতে চালু করুন।
 
 # Small line under the Use Wi-Fi switch when Wi-Fi is on and no network is joined.
-settings-network-wifi-idle = চালু, কোনো নেটওয়ার্কে যুক্ত নয়।
+settings-network-wifi-idle = কোনো নেটওয়ার্কে যুক্ত নয়
 
 # Heading of the line with the Wi-Fi switch, and the name of the switch.
 settings-network-use-wifi = Wi-Fi ব্যবহার করুন
@@ -158,11 +148,8 @@ settings-network-wifi-card = Wi-Fi
 # Heading of the Wi-Fi card when the computer also has a cable.
 settings-network-wifi-cable-card = Wi-Fi ও তার
 
-# Help text (i button) of the Wi-Fi card.
-settings-network-wifi-about = Wi-Fi তার ছাড়াই এই কম্পিউটারকে নেটওয়ার্কে যুক্ত করে। বন্ধ করলে এটি নেটওয়ার্ক খোঁজা থামায় এবং সামান্য ব্যাটারি বাঁচে। যে নেটওয়ার্ক নিজের নাম লুকিয়ে রাখে, তা নাগালের মধ্যের তালিকায় কখনও আসে না। তাতে যুক্ত হতে এখানে তার নাম বড় হাতের অক্ষরসহ ঠিকঠাক লিখুন। কিছু Wi-Fi চিপের জন্য এমন ড্রাইভার লাগে যা Trindle যে Linux সংস্করণ ব্যবহার করে তাতে এখনও নেই। সেগুলোর জন্য নতুন সংস্করণের Linux দরকার। নেটওয়ার্ক তারের জন্য আলাদা একটি লাইন আছে, সংযোগ করা বা বিচ্ছিন্ন করার বোতামসহ।
-
 # Heading of the line with the switch that lets other computers connect, and the name of the switch.
-settings-network-share-switch = অন্য কম্পিউটারকে যুক্ত হতে দিন
+settings-network-share-switch = অন্য কম্পিউটার থেকে সংযোগ
 
 # Line in the Sharing card while the shared folders are read.
 settings-network-share-looking = ভাগ করা ফোল্ডার খোঁজা হচ্ছে…
@@ -173,25 +160,17 @@ settings-network-share-unreadable = ভাগ করা ফোল্ডার �
 # Line in the Sharing card when folders are shared but the switch is off.
 settings-network-not-reachable = এখনও নাগালের বাইরে
 
-# Small line under it.
-settings-network-not-reachable-sub = ভাগ করা বন্ধ থাকলে অন্য কম্পিউটার এগুলো খুলতে পারে না।
-
 # Line in the Sharing card when no folder is shared.
-settings-network-no-shared = কোনো ফোল্ডার ভাগ করা নেই
+settings-network-no-shared = কোনো ভাগ করা ফোল্ডার নেই
 
 # Heading of the Sharing card.
 settings-network-sharing = ভাগ করা
-
-# Help text (i button) of the Sharing card.
-# SAFETY: needs a human review before it ships
-settings-network-sharing-about = "অন্য কম্পিউটারকে যুক্ত হতে দিন" বন্ধ থাকলে, নেটওয়ার্কের অন্য কম্পিউটার এটিতে শুধু তখনই পৌঁছাতে পারে যদি এই কম্পিউটার আগে তাদের সঙ্গে যোগাযোগ করে থাকে। এতে একই Wi-Fi-র কেউ ঢোকার চেষ্টা করতে পারে না। বাড়ির অন্য কম্পিউটারের সঙ্গে ফোল্ডার বা প্রিন্টার ভাগ করতে এটি চালু করুন। ফোল্ডার ভাগ করতে, Folders-এ সেটিতে ডান-ক্লিক করে "নেটওয়ার্কে ভাগ করুন" বেছে নিন। ভাগ করা প্রতিটি ফোল্ডার দেখায় কে কী করতে পারবে। আপনার পাসওয়ার্ড দিয়ে: অন্যরা আপনার ভাগ করার পাসওয়ার্ড জানলে ফাইল খুলতে, অথবা খুলতে ও বদলাতে পারে। বাড়ির যে কেউ: নেটওয়ার্কের যে কেউ পাসওয়ার্ড ছাড়াই ফাইল খুলতে, অথবা খুলতে ও বদলাতে পারে। সুইচ বন্ধ থাকলে বাড়ির অন্য কম্পিউটার এগুলোর কোনোটিই খুলতে পারে না।
 
 # Shown under a shared folder while sharing it is stopped.
 settings-network-stopping = বন্ধ করা হচ্ছে…
 
 # Shown beside the sharing switch while the password is asked for.
-# SAFETY: needs a human review before it ships
-settings-network-waiting = আপনার পাসওয়ার্ডের অপেক্ষায়…
+settings-network-waiting = পাসওয়ার্ডের অপেক্ষায়…
 
 # Shown beside the sharing switch after other computers were allowed in.
 # SAFETY: needs a human review before it ships
@@ -202,10 +181,10 @@ settings-network-sharing-allowed = ভাগ করা চালু আছে
 settings-network-kept-out = আটকানো হয়েছে
 
 # Said in red when Wi-Fi could not be switched on.
-settings-network-on-failed = Wi-Fi চালু করা যায়নি।
+settings-network-on-failed = Wi-Fi চালু করা যায়নি। আবার চেষ্টা করুন।
 
 # Said in red when Wi-Fi could not be switched off.
-settings-network-off-failed = Wi-Fi বন্ধ করা যায়নি।
+settings-network-off-failed = Wi-Fi বন্ধ করা যায়নি। আবার চেষ্টা করুন।
 
 # Name of a wired network device that has no name of its own.
 settings-network-ethernet = ইথারনেট
@@ -225,9 +204,6 @@ settings-network-none-in-range = নাগালের মধ্যে কোন
 # Heading of the card that lists Wi-Fi networks in range.
 settings-network-in-range = নাগালের মধ্যে নেটওয়ার্ক
 
-# Help text (i button) of the Networks in range card.
-settings-network-in-range-about = এই কম্পিউটার যতগুলো Wi-Fi নেটওয়ার্ক ধরতে পারে সবগুলো। পাতা খুললে যেটি আপনি ব্যবহার করছেন সেটি প্রথমে আসে, তারপর সংরক্ষিত নেটওয়ার্কগুলো, তারপর বাকিগুলো সিগন্যালের জোর অনুযায়ী। পাতা খোলা থাকলে এই ক্রম বদলায় না। একটিতে যুক্ত হতে তীর চিহ্নে চাপুন। নিরাপদ নেটওয়ার্ক প্রথমবার তার পাসওয়ার্ড চায়। ঝুড়ি বোতাম একটি সংরক্ষিত নেটওয়ার্ক ও তার পাসওয়ার্ড ভুলে যায়। খোলা নেটওয়ার্ক এনক্রিপ্ট করা নয়, তাই কাছের অন্যরা আপনি এর মাধ্যমে যা পাঠান তা দেখতে পারে।
-
 # Shown on the Networks in range card while Wi-Fi is off.
 settings-network-switch-on = নাগালের মধ্যের নেটওয়ার্ক দেখতে Wi-Fi চালু করুন।
 
@@ -244,10 +220,10 @@ settings-network-open = খোলা, এনক্রিপ্ট করা ন�
 settings-network-speed = { $n } Mb/s
 
 # Tip of the bin button that forgets a saved network.
-settings-network-forget = এই নেটওয়ার্ক ভুলে যান
+settings-network-forget = নেটওয়ার্ক সরান
 
 # Said in red when a saved network could not be forgotten.
-settings-network-forget-failed = নেটওয়ার্কটি ভুলে যাওয়া যায়নি।
+settings-network-forget-failed = নেটওয়ার্কটি সরানো যায়নি। আবার চেষ্টা করুন।
 
 # Placeholder of the box where a network's password is typed.
 # SAFETY: needs a human review before it ships
@@ -274,8 +250,7 @@ settings-network-hidden = লুকানো নেটওয়ার্কে �
 settings-network-hidden-name = নেটওয়ার্কের নাম
 
 # Placeholder of the box where a hidden network's password is typed.
-# SAFETY: needs a human review before it ships
-settings-network-hidden-password = পাসওয়ার্ড, যদি থাকে
+settings-network-hidden-password = পাসওয়ার্ড (ঐচ্ছিক)
 
 # Said in red when no name was typed for a hidden network.
 settings-network-name-needed = নেটওয়ার্কের নাম লিখুন।
@@ -284,26 +259,25 @@ settings-network-name-needed = নেটওয়ার্কের নাম �
 settings-network-joined = যুক্ত হয়েছে
 
 # Said in red when a join failed and the settings made for it could not be forgotten; the first sentence says why it failed.
-settings-network-kept-anyway = { $words } নেটওয়ার্কটি তবুও সংরক্ষিত হয়ে গেছে। আবার যুক্ত হওয়ার আগে ঝুড়ি বোতাম দিয়ে এটি ভুলে যান।
+settings-network-kept-anyway = { $words } নেটওয়ার্কটি তবুও সংরক্ষিত হয়ে গেছে। আবার যুক্ত হওয়ার আগে এটি সরান।
 
 # Said in red when a network would not disconnect.
-settings-network-disconnect-failed = বিচ্ছিন্ন করা যায়নি।
-
+settings-network-disconnect-failed = বিচ্ছিন্ন করা যায়নি। আবার চেষ্টা করুন।
 
 # Heading of the card that lists the ports opened by hand.
 settings-network-ports = খোলা পোর্ট
 
 # Help text (i button) of the Open ports card.
-settings-network-ports-about = এই কম্পিউটার আগে অন্যটির সঙ্গে যোগাযোগ না করলে প্রতিটি পোর্ট বন্ধ থাকে। যে প্রোগ্রাম অন্যদের যুক্ত হওয়ার অপেক্ষা করে, যেমন গেম সার্ভার বা সিঙ্ক টুল, আপনি এখানে তার পোর্ট না খোলা পর্যন্ত তার কাছে পৌঁছানো যায় না। খোলা পোর্ট দিয়ে এই কম্পিউটারের একই স্থানীয় নেটওয়ার্কের যেকোনো কম্পিউটার ঢুকতে পারে, কিন্তু বৃহত্তর ইন্টারনেট থেকে কখনও নয়। ক্যাফে, হোটেল বা অফিসের নেটওয়ার্কে এর মানে সেখানকার অন্য সবাইও। পোর্ট খুলতে বা বন্ধ করতে অ্যাডমিনিস্ট্রেটরের পাসওয়ার্ড লাগে।
+settings-network-ports-about = কম্পিউটার আগে অন্যটির সঙ্গে যোগাযোগ না করলে প্রতিটি পোর্ট বন্ধ থাকে। যে প্রোগ্রাম সংযোগের অপেক্ষা করে, যেমন গেম সার্ভার বা সিঙ্ক টুল, তার পোর্ট খোলা না হওয়া পর্যন্ত তার কাছে পৌঁছানো যায় না। খোলা পোর্ট দিয়ে একই স্থানীয় নেটওয়ার্কের যেকোনো কম্পিউটার ঢুকতে পারে, কিন্তু বৃহত্তর ইন্টারনেট থেকে কখনও নয়। ক্যাফে, হোটেল বা অফিসের নেটওয়ার্কে এর মধ্যে সেখানকার সবাই পড়ে। পোর্ট খুলতে বা বন্ধ করতে অ্যাডমিনিস্ট্রেটরের পাসওয়ার্ড লাগে।
 
 # Line in the Open ports card when no port is open.
 settings-network-ports-none = কোনো পোর্ট খোলা নেই
 
 # Tooltip of the button that closes an open port. { $port } is like TCP 37666.
-settings-network-port-close = { $port } বন্ধ করুন
+settings-network-port-close = { $port } সরান
 
 # Heading of the line that opens a port.
-settings-network-port-add = একটি পোর্ট খুলুন
+settings-network-port-add = পোর্ট খুলুন
 
 # Placeholder in the box where the port number is typed.
 settings-network-port-number = পোর্ট নম্বর
@@ -327,7 +301,7 @@ settings-network-port-open = খুলুন
 settings-network-port-not-a-port = ১ থেকে ৬৫৫৩৫ এর মধ্যে একটি সংখ্যা লিখুন।
 
 # Red words when the port is already open.
-settings-network-port-already = আগে থেকেই খোলা।
+settings-network-port-already = পোর্টটি আগে থেকেই খোলা
 
 # Said under the line once the port is open.
 settings-network-port-opened = খোলা হয়েছে
@@ -336,4 +310,60 @@ settings-network-port-opened = খোলা হয়েছে
 settings-network-username = ব্যবহারকারীর নাম লাগে
 
 # Red words when someone tries to join a network that signs in with a username.
-settings-network-username-unsupported = এই নেটওয়ার্কে পাসওয়ার্ডের পাশাপাশি ব্যবহারকারীর নামও লাগে। Trindle এখনও এমন নেটওয়ার্কে যুক্ত হতে পারে না।
+settings-network-username-unsupported = নেটওয়ার্কটিতে পাসওয়ার্ডের পাশাপাশি ব্যবহারকারীর নামও লাগে। Trindle এখনও এমন নেটওয়ার্কে যুক্ত হতে পারে না।
+# Red words when someone tries to join a network with a kind of security Trindle cannot join yet.
+settings-network-security-unsupported = নেটওয়ার্কের নিরাপত্তা এখনও সমর্থিত নয়।
+
+## VPN card (src/settings/panels/network/vpn.rs)
+
+# Name of the card that lists VPNs, and the page's word for them.
+settings-network-vpn = VPN
+# Heading of the line and tip of the button that imports a VPN file.
+settings-network-vpn-import = ফাইল আমদানি
+# Line in the VPN card when none is imported.
+settings-network-vpn-none = এখনও কোনো VPN নেই
+# Title of the window for choosing a VPN file.
+settings-network-vpn-chooser-title = VPN ফাইল বেছে নিন
+# Name of the file type shown in the window for choosing a VPN file.
+settings-network-vpn-filter = VPN ফাইল
+# Shown under the import line while a VPN file is imported.
+settings-network-vpn-importing = আমদানি হচ্ছে…
+# Part of a VPN's small line: the kind is WireGuard. Keep the name as it is.
+settings-network-vpn-wireguard = WireGuard
+# Part of a VPN's small line: the kind is OpenVPN. Keep the name as it is.
+settings-network-vpn-openvpn = OpenVPN
+# Part of a VPN's small line: the kind is L2TP. Keep the name as it is.
+settings-network-vpn-l2tp = L2TP
+# Part of a VPN's small line: the kind is OpenConnect. Keep the name as it is.
+settings-network-vpn-openconnect = OpenConnect
+# Part of a VPN's small line: the kind is PPTP. Keep the name as it is.
+settings-network-vpn-pptp = PPTP
+# Part of a VPN's small line: the kind is strongSwan. Keep the name as it is.
+settings-network-vpn-strongswan = strongSwan
+# Part of a VPN's small line: the kind is SSTP. Keep the name as it is.
+settings-network-vpn-sstp = SSTP
+# Tip of the minus button that removes an imported VPN, pressed twice.
+settings-network-vpn-remove = VPN সরান
+# Said in red when the file chosen does not end in .conf or .ovpn.
+settings-network-vpn-bad-name = .conf বা .ovpn ফাইল বেছে নিন।
+# Said in red when the file chosen is a link, a folder or not an ordinary file.
+settings-network-vpn-not-plain = লিংক বা ফোল্ডার নয়, ফাইলটিই বেছে নিন।
+# Said in red when the file chosen is too large to be a VPN file.
+settings-network-vpn-too-big = ফাইলটি খুব বড়।
+# Said in red when the file chosen could not be read.
+settings-network-vpn-unreadable = ফাইলটি পড়া যায়নি।
+# Said in red when the file chosen is not text.
+settings-network-vpn-not-text = এটি VPN ফাইল নয়।
+# Said in red when NetworkManager would not import the file.
+settings-network-vpn-import-failed = ফাইলটি আমদানি করা যায়নি। এটি WireGuard বা OpenVPN ফাইল কি না দেখুন।
+# Said in red when an OpenVPN file is chosen and OpenVPN support is missing.
+settings-network-vpn-no-openvpn = এই কম্পিউটারে OpenVPN ইনস্টল করা নেই।
+# Said in red when an OpenVPN file names a file outside its own folder.
+settings-network-vpn-outside = ফাইলটি তার ফোল্ডারের বাইরের ফাইলের উল্লেখ করেছে।
+settings-network-vpn-unsupported = এমন ফাইল দরকার যা কপি করা যায় না।
+# Said in red when a VPN would not connect.
+settings-network-vpn-connect-failed = সংযোগ করা যায়নি। আবার চেষ্টা করুন।
+# Said in red when a VPN needs a username and password to connect.
+settings-network-vpn-needs-signin = VPN-এর জন্য ব্যবহারকারীর নাম ও পাসওয়ার্ড লাগবে। Trindle এখনও তা চাইতে পারে না।
+# Said in red when an imported VPN could not be removed.
+settings-network-vpn-remove-failed = VPN সরানো যায়নি। আবার চেষ্টা করুন।

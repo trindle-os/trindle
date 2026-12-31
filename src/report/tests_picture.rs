@@ -1,4 +1,4 @@
-//! Tests for the one optional picture a report may carry. The server here is a fake on this computer's own address only.
+//! Tests for the one optional picture a report may carry.
 
 use std::io::Cursor;
 
@@ -274,8 +274,8 @@ fn the_window_with_a_picture_fits_a_short_screen_and_has_named_buttons() {
             let mut r = with_picture(Mode::Note);
             r.details = details;
             r.picture_fault = Some(Fault::TooBig.words());
-            r.fit_to(Some(room));
-            let need = super::room::natural(r.view());
+            r.fit_to(SIZE.0 as f32, Some(room));
+            let need = r.natural(r.view());
             assert!(need <= room + 0.5, "needs {need} of {room}, details {details}");
         }
     }

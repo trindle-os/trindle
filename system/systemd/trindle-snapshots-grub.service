@@ -1,8 +1,10 @@
 [Unit]
 Description=Trindle: list the snapshots in the boot menu
-# Keep the real boot menu when booted from a snapshot.
 ConditionKernelCommandLine=!trindle.snapshot
 
 [Service]
 Type=oneshot
-ExecStart=/usr/sbin/update-grub
+ExecStartPre=/bin/sleep 30
+ExecStart=/usr/bin/flock --fcntl -w 900 /var/lib/dpkg/lock-frontend /usr/bin/flock -w 900 /run/trindle-grub.lock /usr/sbin/update-grub
+Nice=19
+IOSchedulingClass=idle

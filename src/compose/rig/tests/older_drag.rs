@@ -18,7 +18,6 @@ const WORDS: &[u8] = b"Letter to John Smith";
 struct Target {
     conn: RustConnection,
     window: Window,
-
     early: bool,
     entered: bool,
     positions: usize,

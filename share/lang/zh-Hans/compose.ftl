@@ -12,6 +12,9 @@ compose-capture-unknown-program = 某个程序
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = 圆环已停止。按 Super 键可重新启动。
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = 任务栏已停止。按 Super 键可重新启动。
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = 截图工具已停止并关闭。
@@ -26,7 +29,7 @@ compose-flow-not-locked = 屏幕没有锁定。
 compose-flow-no-pin = 没有设置 PIN。
 
 # Sent to Flow when you try its PIN after the time allowed for it has run out.
-compose-flow-late = PIN 的有效时间已过。
+compose-flow-late = PIN 已超时。
 
 # Sent to Flow when the wrong PIN has been tried too many times.
 compose-flow-too-many = 尝试次数太多。
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
     { $left ->
        *[other] PIN 错误。还剩 { $left } 次机会。
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = 触摸板已开启
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = 触摸板已关闭

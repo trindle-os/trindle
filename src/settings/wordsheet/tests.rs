@@ -1,4 +1,4 @@
-//! The word sheet: a good sheet comes back whole, and every hostile sheet is refused with nothing installed.
+//! The word sheet.
 
 use super::*;
 
@@ -338,15 +338,12 @@ fn what_other_languages_write_is_not_mistaken_for_an_attack() {
         let row = Row { key: "k".into(), english: english.into(), marks: lang::placeholders(english).unwrap() };
         check_words(&row, words)
     };
-
     assert!(one("{ $n } could not be taken out", "{ $n ->\n    [one] 1 \u{e9}l\u{e9}ment\n   *[other] { $n } \u{e9}l\u{e9}ments\n}").is_ok());
     assert!(one("{ $n ->\n    [one] 1 found\n   *[other] { $n } found\n}", "\u{627e}\u{5230} { $n } \u{9879}").is_ok());
     assert!(one("{ $n } found", "{ $n ->\n   *[other] { $n } found\n}").is_ok());
-
     assert!(one("{ $n } found", "{ $m ->\n   *[other] { $n } found\n}").is_err());
     assert!(one("{ $n } found", "{ $n ->\n   *[other] { $m } found\n}").is_err());
     assert!(one("{ $n } found", "{ $m } found").is_err());
-
     assert!(one("of { $amount }", "/ { $amount }").is_ok());
     assert!(one("Port { $port } worked", "\u{644}\u{645} USB \u{200f}{ $port } \u{628}").is_ok());
     assert!(one("Open { $path }", "/etc/passwd { $path }").is_err(), "a path is still refused");
@@ -355,7 +352,6 @@ fn what_other_languages_write_is_not_mistaken_for_an_attack() {
     assert!(one("Read it in /usr/share/doc/.", "\u{5728} /usr/share/doc/ \u{4e2d}\u{9605}\u{8bfb}\u{3002}").is_ok());
     assert!(one("Read it in /usr/share/doc/.", "\u{5728}/usr/share/doc/\u{4e2d}\u{9605}\u{8bfb}").is_ok());
     assert!(one("Open { $path }", "<b>{ $path }</b>").is_err());
-
     let english = "word ".repeat(300);
     let hindi = "\u{936}\u{92c}\u{94d}\u{926} ".repeat(300);
     assert!(hindi.len() > 2000 && one(&english, hindi.trim()).is_ok());
@@ -366,17 +362,13 @@ fn what_other_languages_write_is_not_mistaken_for_an_attack() {
 fn a_joiner_is_kept_between_letters_of_the_scripts_that_need_it_and_nowhere_else() {
     let greet = rows().into_iter().find(|r| r.key == "greet").unwrap();
     let ok = |w: &str| check_words(&greet, &format!("{w} {{ $name }}")).is_ok();
-
     assert!(ok("\u{645}\u{6cc}\u{200c}\u{62e}\u{648}\u{627}\u{647}\u{645}"));
-
     assert!(ok("\u{d28}\u{d4d}\u{200d}"));
     assert!(ok("\u{d28}\u{d4d}\u{200d}\u{d28}"));
-
     for bad in ["Bon\u{200c}jour", "Bon\u{200d}jour", "\u{200c}\u{645}\u{6cc}", "\u{200d}\u{d28}", "\u{645}\u{200c}\u{200c}\u{6cc}",
                 "\u{645}\u{200c}\u{200d}\u{6cc}", "\u{645}\u{200c} \u{6cc}", "\u{645}\u{200c}", "\u{645}\u{200b}\u{6cc}"] {
         assert!(!ok(bad), "kept {bad:?}");
     }
-
     let persian = "\u{645}\u{6cc}\u{200c}\u{62e}\u{648}\u{627}\u{647}\u{645} { $name }";
     let sheet = export("fa", &rows(), &words(&[("greet", persian)]));
     assert_eq!(import(sheet.as_bytes(), &rows()).unwrap().words, words(&[("greet", persian)]));
@@ -411,7 +403,7 @@ fn a_folder_that_cannot_be_written_keeps_the_old_words_and_an_import_says_not_sa
     std::fs::write(&file, good()).unwrap();
     std::fs::set_permissions(base.join("fr"), std::fs::Permissions::from_mode(0o500)).unwrap();
     if std::fs::write(base.join("fr").join("probe"), b"x").is_ok() {
-
+        // Running as a user the permissions do not stop (root): nothing to prove.
         let _ = std::fs::remove_dir_all(&dir);
         return;
     }
@@ -436,7 +428,6 @@ fn an_import_keeps_the_words_it_replaces_as_a_backup_the_reader_never_takes() {
     let bak = std::fs::read_to_string(base.join("fr").join(format!("{PART}000.ftl.bak"))).unwrap();
     assert_eq!(lang::raw_messages(&bak).into_iter().collect::<BTreeMap<_, _>>(), mine, "the earlier words are kept");
     assert!(lang::folder_files(&base.join("fr")).iter().all(|(n, _)| !n.ends_with(".bak")), "the reader never takes it");
-
     let blank = export("fr", &rows(), &BTreeMap::new());
     std::fs::write(&file, blank).unwrap();
     assert_eq!(take(&file, &rows(), &base), Ok("fr".to_string()));
@@ -607,7 +598,7 @@ fn languages_of_your_own_are_listed_after_the_real_ones_by_their_name_and_never_
                      Tongue { code: "fr".into(), name: "Français".into(), done: 9, all: 9, machine: false }];
     let listed = own::with_own(found, &base);
     assert_eq!(listed.iter().map(|t| t.code.as_str()).collect::<Vec<_>>(), ["fr", "x-klingon"]);
-    assert!(listed[1].name.contains("Klingon") && listed[1].name.contains("(your own)") && !listed[1].machine && listed[1].done == 1);
+    assert!(listed[1].name.contains("Klingon") && listed[1].name.contains("(own)") && !listed[1].machine && listed[1].done == 1);
     own::start(&base, "Elvish", std::slice::from_ref(&base)).unwrap();
     let listed = own::with_own(Vec::new(), &base);
     assert_eq!(listed.iter().map(|t| t.code.as_str()).collect::<Vec<_>>(), ["x-elvish", "x-klingon"], "one with no words yet is listed too");
@@ -616,7 +607,7 @@ fn languages_of_your_own_are_listed_after_the_real_ones_by_their_name_and_never_
 
 #[test]
 fn a_sheet_never_changes_the_way_out_of_a_language_through_the_language_list() {
-    let rows = rows_of(&[("t.ftl", "settings-language-pick = Trindle's language\nsettings-language-auto = Follow the system\nsettings-language-heading = Language of Trindle\nsettings-words-reset-own-sub = Removes it\nopen = Open the file\n")]);
+    let rows = rows_of(&[("t.ftl", "settings-language-pick = Trindle's language\nsettings-language-auto = Follow the system\nsettings-language-heading = Language of Trindle\nsettings-words-reset = Removes it\nopen = Open the file\n")]);
     let dir = temp("way-out");
     let file = dir.join("sheet.txt");
     let all: Vec<(&str, &str)> = rows.iter().map(|r| (r.key.as_str(), "Qapla")).collect();
@@ -632,4 +623,21 @@ fn words_that_begin_on_the_next_line_keep_that_break() {
     let rows = rows_of(&[("t.ftl", "note =\n    First line\n    Second line\n")]);
     let ftl = as_ftl(&words(&[("note", &rows[0].english)]));
     assert_eq!(rows_of(&[("t.ftl", &ftl[0])]), rows);
+}
+
+#[test]
+fn the_words_sheet_is_always_english_on_the_left_and_the_words_in_use_beside_it() {
+    let shown = good();
+    let rows = rows();
+    let lines: Vec<Vec<&str>> = shown.lines().skip_while(|l| !l.is_empty()).skip(1).map(|l| l.split('\t').collect()).collect();
+    assert_eq!(lines.len(), rows.len(), "a line for each row");
+    for (line, row) in lines.iter().zip(&rows) {
+        assert_eq!(line.len(), 3, "the key, English, then the words: no third column of Trindle's own: {line:?}");
+        assert_eq!((line[0], line[1]), (row.key.as_str(), escape(&row.english).as_str()), "English is the left of the two");
+    }
+    for (tag, put) in [("fr", words(&[("open", "Ouvrir le fichier")])), ("tlh", words(&[("open", "Qagh")])), ("en", words(&[]))] {
+        let sheet = export(tag, &rows, &put);
+        let english: Vec<&str> = sheet.lines().skip_while(|l| !l.is_empty()).skip(1).filter_map(|l| l.split('\t').nth(1)).collect();
+        assert_eq!(english, rows.iter().map(|r| escape(&r.english)).collect::<Vec<_>>(), "{tag}: the left changed with the language");
+    }
 }

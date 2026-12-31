@@ -8,9 +8,7 @@ use crate::disks::plan::unescape;
 use crate::toolkit::t;
 
 const MOST: usize = 32;
-
 const RESUME: &str = "/etc/default/grub.d/trindle-resume.cfg";
-
 const KERNEL: &str = "/sys/power/resume_offset";
 
 pub fn off(args: &[String]) -> Outcome {
@@ -30,14 +28,12 @@ pub fn off(args: &[String]) -> Outcome {
 pub fn on(args: &[String]) -> Outcome {
     let (files, fstab) = checked(args, "swap-on")?;
     let active = kept(&at("/proc/swaps"))?;
-
     let failed: Vec<String> = files.iter().filter(|f| !is_on(&active, f))
         .filter_map(|f| run(&["swapon", f], None).err().map(|why| t!("admin-swap-not-on", path = f.as_str(), why = why)))
         .collect();
     if !failed.is_empty() {
         return Err(failed.join(" "));
     }
-
     if let [only] = listed(&fstab).as_slice() {
         if files.contains(only) {
             if let Err(why) = keep_resume(only) {
@@ -58,8 +54,9 @@ fn keep_resume(file: &str) -> Outcome {
         return Err(t!("admin-swap-resume-unread").into());
     }
     if now != old {
+        let _held = super::boot_menu::lock()?;
         replace(&path, cfg.replace(&format!("resume_offset={old}"), &format!("resume_offset={now}")).as_bytes(), 0o644)?;
-        run(&["update-grub"], None)?;
+        super::boot_menu::remake().map_err(|why| and_undone(why, replace(&path, cfg.as_bytes(), 0o644)))?;
     }
     follow_in_kernel(now)
 }
@@ -101,7 +98,7 @@ fn listed(fstab: &str) -> Vec<String> {
 
 fn roots_own(file: &Path) -> Result<(), String> {
     // SAFETY: asks the kernel for this process's own effective user id. It
-
+    // reads nothing and cannot fail. The helper runs as root; a test as its own user.
     let me = unsafe { libc::geteuid() };
     let mut step = Some(file);
     while let Some(p) = step {
@@ -134,6 +131,7 @@ mod tests {
     fn computer(s: &StandIn, swaps: &str) {
         s.write("/etc/fstab", FSTAB.as_bytes());
         s.write("/proc/swaps", swaps.as_bytes());
+        std::fs::create_dir_all(s.path("/run")).unwrap();
         s.write("/swap/swapfile", b"");
         let mode = |p: &str, m: u32| std::fs::set_permissions(s.path(p), std::fs::Permissions::from_mode(m)).unwrap();
         mode("/swap/swapfile", 0o600);
@@ -177,10 +175,34 @@ mod tests {
         s.write(super::KERNEL, b"533760\n");
         super::on(&args(&["/swap/swapfile"])).unwrap();
         assert_eq!(std::fs::read_to_string(s.path(super::RESUME)).unwrap(), cfg.replace("533760", "81920"));
-        assert_eq!(s.ran(), ["swapon /swap/swapfile", "update-grub"]);
+        let chip = |step: &str| format!("/usr/lib/trindle/bin/trindle-unlock {step}");
+        assert_eq!(s.ran(), ["swapon /swap/swapfile".to_string(), chip("--chip-before-menu"), "update-grub".into(), chip("--chip-after-menu")],
+                   "the chip's record is kept round the new menu");
         assert_eq!(std::fs::read_to_string(s.path(super::KERNEL)).unwrap(), "81920", "hibernating works before a restart");
         drop(s);
-
+        let s = StandIn::all_well("swap-resume-busy");
+        computer(&s, OFF);
+        s.write(super::RESUME, cfg.as_bytes());
+        s.prints("btrfs inspect-internal map-swapfile -r /swap/swapfile", "81920\n");
+        s.write(super::KERNEL, b"533760\n");
+        let held = crate::admin::boot_menu::lock().unwrap();
+        assert_eq!(super::keep_resume("/swap/swapfile").unwrap_err(), crate::toolkit::t!("admin-boot-menu-busy"));
+        assert_eq!(std::fs::read_to_string(s.path(super::RESUME)).unwrap(), cfg, "left as the menu has it");
+        assert_eq!(std::fs::read_to_string(s.path(super::KERNEL)).unwrap(), "533760\n");
+        assert!(s.ran().is_empty(), "{:?}", s.ran());
+        drop(held);
+        super::keep_resume("/swap/swapfile").unwrap();
+        assert_eq!(std::fs::read_to_string(s.path(super::RESUME)).unwrap(), cfg.replace("533760", "81920"), "done at the next call");
+        drop(s);
+        let s = StandIn::failing("swap-resume-no-menu", "update-grub", "grub-mkconfig: No space left on device");
+        computer(&s, OFF);
+        s.write(super::RESUME, cfg.as_bytes());
+        s.prints("btrfs inspect-internal map-swapfile -r /swap/swapfile", "81920\n");
+        s.write(super::KERNEL, b"533760\n");
+        assert_eq!(super::keep_resume("/swap/swapfile").unwrap_err(), "grub-mkconfig: No space left on device");
+        assert_eq!(std::fs::read_to_string(s.path(super::RESUME)).unwrap(), cfg, "put back, byte for byte");
+        assert_eq!(std::fs::read_to_string(s.path(super::KERNEL)).unwrap(), "533760\n");
+        drop(s);
         let s = StandIn::all_well("swap-resume-unread");
         computer(&s, OFF);
         s.write(super::RESUME, cfg.as_bytes());
@@ -203,7 +225,6 @@ mod tests {
         assert_eq!(s.ran(), ["swapon /swap/swapfile"], "the start-up line was right already");
         assert_eq!(std::fs::read_to_string(s.path(super::KERNEL)).unwrap(), "81920");
         drop(s);
-
         let s = StandIn::all_well("swap-resume-no-kernel");
         computer(&s, OFF);
         s.write(super::RESUME, cfg.as_bytes());
@@ -223,7 +244,6 @@ mod tests {
         }
         assert!(super::on(&[]).is_err());
         assert!(super::on(&vec!["/swap/swapfile".to_string(); super::MOST + 1]).is_err());
-
         let mode = |p: &str, m: u32| std::fs::set_permissions(s.path(p), std::fs::Permissions::from_mode(m)).unwrap();
         mode("/swap/swapfile", 0o644);
         assert!(super::on(&args(&["/swap/swapfile"])).unwrap_err().contains("/swap/swapfile"));

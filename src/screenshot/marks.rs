@@ -7,6 +7,9 @@ use super::area::{between, Pt, Rect};
 use crate::common::kit::Rgb;
 use crate::toolkit::colour::Colour;
 use crate::toolkit::t;
+use unicode_segmentation::UnicodeSegmentation;
+use crate::toolkit::edit::facing;
+use crate::toolkit::input::Keysym;
 use crate::toolkit::text::{Fonts, Style};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -41,6 +44,32 @@ impl Tool {
     }
 }
 
+pub const GRIP_RADIUS: f64 = 12.0;
+
+const BODY_REACH: f64 = 4.0;
+
+pub fn grip_hit(mark: Option<&Mark>, fonts: &Fonts, scale: f64, shown: Pt, p: Pt) -> bool {
+    let Some(m) = mark else { return false };
+    let q = (shown.0 + p.0 * scale, shown.1 + p.1 * scale);
+    let g = m.grip(fonts, scale);
+    (g.0 - q.0).hypot(g.1 - q.1) <= GRIP_RADIUS * scale
+}
+
+pub fn body_at(marks: &[Mark], part: Option<Rect>, fonts: &Fonts, scale: f64, shown: Pt, p: Pt) -> Option<usize> {
+    if part.is_some_and(|r| p.0 < r.x || p.0 > r.x + r.w || p.1 < r.y || p.1 > r.y + r.h) {
+        return None;
+    }
+    let q = (shown.0 + p.0 * scale, shown.1 + p.1 * scale);
+    let pad = BODY_REACH * scale;
+    marks.iter().rposition(|m| {
+        if matches!(&m.shape, Shape::Text(_, w) if w.is_empty()) {
+            return false;
+        }
+        let b = m.bounds(fonts);
+        q.0 >= b.x - pad && q.0 <= b.x + b.w + pad && q.1 >= b.y - pad && q.1 <= b.y + b.h + pad
+    })
+}
+
 pub const RED: Rgb = (0.953, 0.259, 0.212);
 pub const BLUE: Rgb = (0.129, 0.588, 0.953);
 pub const GREEN: Rgb = (0.294, 0.682, 0.310);
@@ -68,7 +97,6 @@ pub fn against(c: Rgb) -> Rgb {
     use crate::toolkit::theme::contrast;
     let on = colour_of(c);
     let ink = if contrast(colour_of(BLACK), on) >= contrast(colour_of(WHITE), on) { BLACK } else { WHITE };
-
     #[cfg(test)]
     crate::toolkit::theme::drawn::vouch(colour_of(ink), &[on]);
     ink
@@ -82,11 +110,8 @@ pub enum Shape {
     Box(Pt, Pt),
     Ring(Pt, Pt),
     Marker(Vec<Pt>),
-
     Text(Pt, String),
-
     Number(Pt, u32),
-
     Blur(Pt, Pt, Option<Pixmap>),
 }
 
@@ -94,14 +119,11 @@ pub enum Shape {
 pub struct Mark {
     pub shape: Shape,
     pub colour: Rgb,
-
     pub thick: f64,
-
     pub unit: f64,
 }
 
 impl Mark {
-
     pub fn begin(tool: Tool, p: Pt, colour: Rgb, thick: f64, unit: f64, number: u32) -> Mark {
         let shape = match tool {
             Tool::Pen => Shape::Pen(vec![p]),
@@ -120,7 +142,6 @@ impl Mark {
     pub fn drag(&mut self, p: Pt) {
         match &mut self.shape {
             Shape::Pen(points) | Shape::Marker(points) => {
-
                 if points.last().is_none_or(|l| (l.0 - p.0).hypot(l.1 - p.1) >= self.unit) {
                     points.push(p);
                 }
@@ -131,6 +152,63 @@ impl Mark {
                 *made = None;
             }
             Shape::Text(at, _) | Shape::Number(at, _) => *at = p,
+        }
+    }
+
+    pub fn translate(&mut self, d: Pt) {
+        let by = |p: &mut Pt| {
+            p.0 += d.0;
+            p.1 += d.1;
+        };
+        match &mut self.shape {
+            Shape::Pen(points) | Shape::Marker(points) => points.iter_mut().for_each(by),
+            Shape::Line(a, b) | Shape::Arrow(a, b) | Shape::Box(a, b) | Shape::Ring(a, b) => {
+                by(a);
+                by(b);
+            }
+            Shape::Blur(a, b, made) => {
+                by(a);
+                by(b);
+                *made = None;
+            }
+            Shape::Text(at, _) | Shape::Number(at, _) => by(at),
+        }
+    }
+
+    pub fn bounds(&self, fonts: &Fonts) -> Rect {
+        let around = |points: &[Pt]| {
+            let (mut lo, mut hi) = ((f64::INFINITY, f64::INFINITY), (f64::NEG_INFINITY, f64::NEG_INFINITY));
+            for p in points {
+                lo = (lo.0.min(p.0), lo.1.min(p.1));
+                hi = (hi.0.max(p.0), hi.1.max(p.1));
+            }
+            if points.is_empty() { Rect { x: 0.0, y: 0.0, w: 0.0, h: 0.0 } } else { Rect { x: lo.0, y: lo.1, w: hi.0 - lo.0, h: hi.1 - lo.1 } }
+        };
+        match &self.shape {
+            Shape::Pen(points) | Shape::Marker(points) => around(points),
+            Shape::Line(a, b) | Shape::Arrow(a, b) | Shape::Box(a, b) | Shape::Ring(a, b) | Shape::Blur(a, b, _) => between(*a, *b),
+            Shape::Text(p, words) => {
+                let size = self.text_size();
+                let w = fonts.layout(words, &style(size as f32), None).width as f64;
+                Rect { x: p.0, y: p.1 - size * 0.6, w, h: size * 1.15 }
+            }
+            Shape::Number(p, _) => {
+                let r = spot_radius(self.thick, self.unit);
+                Rect { x: p.0 - r, y: p.1 - r, w: 2.0 * r, h: 2.0 * r }
+            }
+        }
+    }
+
+    pub fn grip(&self, fonts: &Fonts, scale: f64) -> Pt {
+        let b = self.bounds(fonts);
+        let off = GRIP_RADIUS * scale;
+        ((b.x - off).max(0.0), (b.y - off).max(0.0))
+    }
+
+    pub fn words(&self) -> Option<&str> {
+        match &self.shape {
+            Shape::Text(_, w) => Some(w),
+            _ => None,
         }
     }
 
@@ -159,11 +237,11 @@ impl Mark {
         (14.0 + 2.4 * self.thick) * self.unit
     }
 
-    pub fn caret(&self, fonts: &Fonts) -> Option<(Pt, f64)> {
+    pub fn caret(&self, fonts: &Fonts, at: usize) -> Option<(Pt, f64)> {
         let Shape::Text(p, words) = &self.shape else { return None };
         let size = self.text_size();
-        let end = p.0 + fonts.layout(words, &style(size as f32), None).width as f64;
-        Some(((end + 2.0 * self.unit, p.1 - size * 0.6), size * 1.15))
+        let x = p.0 + fonts.layout(words, &style(size as f32), None).caret(at).0 as f64;
+        Some(((x + 2.0 * self.unit, p.1 - size * 0.6), size * 1.15))
     }
 
     pub fn make_blur(&mut self, still: &Pixmap) {
@@ -173,7 +251,7 @@ impl Mark {
         }
     }
 
-    pub fn draw(&self, canvas: &mut PixmapMut, at: Transform, fonts: &Fonts, caret: bool) {
+    pub fn draw(&self, canvas: &mut PixmapMut, at: Transform, fonts: &Fonts, caret: Option<usize>) {
         let w = self.width() as f32;
         let ink = paint(self.colour, 1.0);
         let round = line(w, LineCap::Round, LineJoin::Round);
@@ -204,9 +282,8 @@ impl Mark {
             }
             Shape::Text(p, words) => {
                 let size = self.text_size();
-                let end = words_at(canvas, at, fonts, *p, words, size, self.colour);
-                if caret {
-                    let x = end + 2.0 * self.unit;
+                words_at(canvas, at, fonts, *p, words, size, self.colour);
+                if let Some(((x, _), _)) = caret.and_then(|c| self.caret(fonts, c)) {
                     if let Some(bar) = segment((x, p.1 - size * 0.6), (x, p.1 + size * 0.55)) {
                         canvas.stroke_path(&bar, &ink, &line((2.0 * self.unit) as f32, LineCap::Round, LineJoin::Round), at, None);
                     }
@@ -221,7 +298,6 @@ impl Mark {
                             &PixmapPaint::default(), at, None);
                     }
                     None => {
-
                         let u = self.unit as f32;
                         let dashed = Stroke { dash: StrokeDash::new(vec![6.0 * u, 4.0 * u], 0.0),
                                               ..line(1.5 * u, LineCap::Butt, LineJoin::Miter) };
@@ -295,7 +371,6 @@ fn arrow(canvas: &mut PixmapMut, a: Pt, b: Pt, width: f64, unit: f64, ink: &Pain
     let (ux, uy) = (dx / len, dy / len);
     let head = (width * 3.6).max(14.0 * unit).min(len);
     let half = head * 0.55;
-
     if let Some(p) = segment(a, (b.0 - ux * head * 0.7, b.1 - uy * head * 0.7)) {
         canvas.stroke_path(&p, ink, stroke, at, None);
     }
@@ -320,12 +395,11 @@ fn place(at: Transform, p: Pt) -> (f32, f32) {
     (q.x, q.y)
 }
 
-fn words_at(canvas: &mut PixmapMut, at: Transform, fonts: &Fonts, p: Pt, words: &str, size: f64, colour: Rgb) -> f64 {
+fn words_at(canvas: &mut PixmapMut, at: Transform, fonts: &Fonts, p: Pt, words: &str, size: f64, colour: Rgb) {
     let k = at.sx.max(f32::EPSILON);
     let laid = fonts.layout(words, &style(size as f32 * k), None);
     let (x, y) = place(at, (p.0, p.1 - size * 0.6));
     fonts.draw(canvas, &laid, x, y, colour_of(colour));
-    p.0 + (laid.width / k) as f64
 }
 
 fn colour_of(c: Rgb) -> Colour {
@@ -346,14 +420,12 @@ fn number_in(canvas: &mut PixmapMut, at: Transform, fonts: &Fonts, p: Pt, n: u32
     let r = spot_radius(thick, unit);
     let Some(spot) = PathBuilder::from_circle(p.0 as f32, p.1 as f32, r as f32) else { return };
     canvas.fill_path(&spot, &paint(colour, 1.0), FillRule::Winding, at, None);
-
     canvas.stroke_path(&spot, &paint(edge, 0.55), &line((1.5 * unit) as f32, LineCap::Butt, LineJoin::Round), at, None);
     let k = at.sx.max(f32::EPSILON);
     let size = r as f32 * 1.15 * k;
     let laid = fonts.layout(&n.to_string(), &style(size), None);
     let baseline = laid.lines.first().map_or(size * 0.8, |l| l.baseline);
     let (cx, cy) = place(at, p);
-
     fonts.draw(canvas, &laid, cx - laid.width / 2.0, cy + size * 0.36 - baseline, colour_of(edge));
 }
 
@@ -405,7 +477,7 @@ pub fn render<'a>(still: &Pixmap, marks: impl Iterator<Item = &'a Mark>, part: (
         let mut canvas = out.as_mut();
         canvas.draw_pixmap(0, 0, still.as_ref(), &PixmapPaint::default(), at, None);
         for m in marks {
-            m.draw(&mut canvas, at, fonts, false);
+            m.draw(&mut canvas, at, fonts, None);
         }
     }
     Some(out)
@@ -427,11 +499,25 @@ pub fn png(picture: &Pixmap) -> Option<Vec<u8>> {
 pub struct History<T> {
     done: Vec<T>,
     undone: Vec<T>,
+    steps: Vec<(usize, Step<T>)>,
+    unstepped: Vec<(usize, Step<T>)>,
+}
+
+#[derive(Clone, Debug)]
+pub enum Step<T> {
+    Moved(Move),
+    Edited { index: usize, was: T, now: T },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Move {
+    pub index: usize,
+    pub by: Pt,
 }
 
 impl<T> Default for History<T> {
     fn default() -> Self {
-        History { done: Vec::new(), undone: Vec::new() }
+        History { done: Vec::new(), undone: Vec::new(), steps: Vec::new(), unstepped: Vec::new() }
     }
 }
 
@@ -439,6 +525,21 @@ impl<T> History<T> {
     pub fn push(&mut self, t: T) {
         self.done.push(t);
         self.undone.clear();
+        self.unstepped.clear();
+    }
+
+    pub fn moved(&mut self, m: Move) {
+        self.step(Step::Moved(m));
+    }
+
+    pub fn edited(&mut self, index: usize, was: T, now: T) {
+        self.step(Step::Edited { index, was, now });
+    }
+
+    fn step(&mut self, s: Step<T>) {
+        self.steps.push((self.done.len(), s));
+        self.undone.clear();
+        self.unstepped.clear();
     }
 
     pub fn undo(&mut self) -> bool {
@@ -465,17 +566,57 @@ impl<T> History<T> {
         &self.done
     }
 
+    pub fn done_mut(&mut self) -> &mut [T] {
+        &mut self.done
+    }
+
     pub fn can_undo(&self) -> bool {
         !self.done.is_empty()
     }
 
     pub fn can_redo(&self) -> bool {
-        !self.undone.is_empty()
+        !self.undone.is_empty() || !self.unstepped.is_empty()
+    }
+}
+
+impl<T: Clone> History<T> {
+    pub fn undo_step(&mut self) -> Option<Step<T>> {
+        if self.steps.last()?.0 != self.done.len() {
+            return None;
+        }
+        let (at, s) = self.steps.pop()?;
+        self.unstepped.push((at, s.clone()));
+        Some(s)
+    }
+
+    pub fn redo_step(&mut self) -> Option<Step<T>> {
+        if self.unstepped.last()?.0 != self.done.len() {
+            return None;
+        }
+        let (at, s) = self.unstepped.pop()?;
+        self.steps.push((at, s.clone()));
+        Some(s)
     }
 }
 
 pub fn next_number(marks: &[Mark]) -> u32 {
     marks.iter().filter(|m| matches!(m.shape, Shape::Number(..))).count() as u32 + 1
+}
+
+pub fn edge_before(words: &str, at: usize) -> usize {
+    words.get(..at).and_then(|b| b.grapheme_indices(true).next_back()).map_or(0, |(i, _)| i)
+}
+
+pub fn edge_after(words: &str, at: usize) -> usize {
+    words.get(at..).and_then(|a| a.graphemes(true).next()).map_or(words.len(), |g| at + g.len())
+}
+
+pub fn caret_step(sym: Keysym, words: &str) -> Option<isize> {
+    match facing(sym, words) {
+        Keysym::Left => Some(-1),
+        Keysym::Right => Some(1),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -509,14 +650,12 @@ mod tests {
 
     #[test]
     fn blocks_are_the_average_of_what_was_there() {
-
         let mut data = vec![
             0, 0, 0, 255, 100, 200, 50, 255, 10, 10, 10, 255, 30, 30, 30, 255, 7, 7,
         ];
         pixelate(&mut data, 18, 4, 1, 2);
         assert_eq!(&data[0..8], &[50, 100, 25, 255, 50, 100, 25, 255]);
         assert_eq!(&data[8..16], &[20, 20, 20, 255, 20, 20, 20, 255]);
-
         assert_eq!(&data[16..], &[7, 7]);
     }
 
@@ -536,7 +675,6 @@ mod tests {
         let Some(dir) = std::env::var_os("TRINDLE_SHOTS").map(std::path::PathBuf::from) else { return };
         std::fs::create_dir_all(&dir).unwrap();
         let fonts = Fonts::new();
-
         let was = |c: Rgb| if 0.2126 * c.0 + 0.7152 * c.1 + 0.0722 * c.2 > 0.6 { BLACK } else { WHITE };
         let rules: [(&str, &dyn Fn(Rgb) -> Rgb); 2] = [("before", &was), ("after", &against)];
         for (when, ink) in rules {
@@ -597,7 +735,6 @@ mod tests {
         assert_eq!((out.width(), out.height()), (30, 20));
         let stride = out.width() as usize * 4;
         let data = out.data();
-
         let px = |x: usize, y: usize| &data[y * stride + x * 4..y * stride + x * 4 + 3];
         assert_eq!(px(0, 10), &[255, 255, 255]);
         assert_eq!(px(10, 10), &[0, 0, 0]);

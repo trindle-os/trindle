@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Applying the arrangement Display settings asks for: checking it, changing modes, and switching screens on, off or elsewhere.
 
 use smithay::{
     backend::{
@@ -22,7 +23,6 @@ use crate::{
 type Planned<'a> = (DrmNode, crtc::Handle, &'a ScreenPlan, Option<DrmMode>);
 
 pub(super) fn apply(state: &mut Compose<UdevData>, targets: &[ScreenPlan], test_only: bool) -> Result<(), String> {
-
     let plan = check(&state.backend_data, targets)?;
     if test_only {
         return Ok(());
@@ -40,7 +40,7 @@ pub(super) fn apply(state: &mut Compose<UdevData>, targets: &[ScreenPlan], test_
             state.arrange_surface(node, crtc, target, mode);
         }
     }
-    crate::shell::fixup_positions(&mut state.space, state.pointer.current_location());
+    crate::shell::fixup_windows(&mut state.space, state.pointer.current_location());
     Ok(())
 }
 
@@ -124,7 +124,7 @@ impl UdevData {
         })
     }
 
-    fn use_drm_mode(&mut self, node: DrmNode, crtc: crtc::Handle, mode: DrmMode) -> Result<(), String> {
+    pub(super) fn use_drm_mode(&mut self, node: DrmNode, crtc: crtc::Handle, mode: DrmMode) -> Result<(), String> {
         let primary_gpu = self.primary_gpu;
         let device = self.backends.get_mut(&node).ok_or("the graphics card is gone")?;
         let render_node = device.render_node.unwrap_or(primary_gpu);
@@ -141,7 +141,6 @@ impl UdevData {
                 &DrmOutputRenderElements::default(),
             )
             .map_err(|err| err.to_string())?;
-
         if let Err(err) = device.drm_output_manager.try_to_restore_modifiers::<_, OutputRenderElements<
             UdevRenderer<'_>,
             WindowRenderElement<UdevRenderer<'_>>,
@@ -154,7 +153,6 @@ impl UdevData {
 }
 
 impl Compose<UdevData> {
-
     pub(super) fn disable_surface(&mut self, node: DrmNode, crtc: crtc::Handle) {
         let active = self.backend_data.session.is_active();
         let Some(surface) = self
@@ -220,12 +218,10 @@ impl Compose<UdevData> {
             surface.powered = true;
             surface.global = Some(output.create_global::<Compose<UdevData>>(&self.display_handle));
         }
-
         surface.drm_output.reset_buffers();
         self.space.map_output(&output, position);
         smithay::desktop::layer_map_for_output(&output).arrange();
         if newly_enabled {
-
             self.handle
                 .insert_idle(move |state| state.render_surface(node, crtc, state.clock.now()));
         }

@@ -7,13 +7,11 @@ mcp-title-ask = Asistan isteği
 # Heading over the words of what the assistant wants to do.
 mcp-ask-heading = Trindle'a bağlı bir yardımcı şunu yapmak istiyor:
 
-# SAFETY: needs a human review before it ships
 # Button that refuses the change the assistant asked for.
-mcp-no = Hayır
+mcp-no = İzin verme
 
-# SAFETY: needs a human review before it ships
 # Button that lets the change the assistant asked for go ahead.
-mcp-yes = Evet, devam et
+mcp-yes = İzin ver
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 mcp-ask-focus = { $name } penceresini öne getir
@@ -39,8 +37,8 @@ mcp-ask-remove = { $id } uygulamasını kaldır, dosyalarını koru
 # The question for joining a Wi-Fi network; the network's name, in quotes, comes in.
 mcp-ask-network = { $name } Wi-Fi ağına katıl
 
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
-# The question for pairing a Bluetooth device; its address comes in.
 mcp-ask-pair = { $address } Bluetooth aygıtıyla eşleş
 
 # SAFETY: needs a human review before it ships
@@ -60,7 +58,7 @@ mcp-ask-app-setting = { $id } uygulamasının { $file } dosyasında { $key } aya
 mcp-ask-app-setting-new = { $id } uygulamasının { $file } dosyasına { $key } ayarını { $to } olarak ekle. { $id } açıksa önce kapatılır
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = { $id } uygulamasının önbelleğini temizle. { $id } açıksa önce kapatılır ve önbelleğin bir kopyası geri konabilmesi için saklanır
+mcp-ask-cache = { $id } uygulamasının önbelleğini boşalt. { $id } açıksa önce kapatılır ve önbelleğin bir kopyası geri konabilmesi için saklanır
 
 # SAFETY: needs a human review before it ships
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.

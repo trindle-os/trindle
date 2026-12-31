@@ -13,6 +13,17 @@ ring-plugin-not-open = Kapatılacak açık bir şey yok
 # Name of the line or button that opens Settings from the ring (plugin menus, the ring's own tools).
 ring-settings = Ayarlar
 
+
+# Line of a plugin's tray icon menu that shows its floating button again after it was closed.
+ring-float-show = Düğmeyi göster
+
+# Button of the small window a plugin's menu line opens to ask for words: runs the line with the words typed.
+ring-float-ask-save = Kaydet
+
+# Button of the same window: shuts it and runs nothing.
+# SAFETY: needs a human review before it ships
+ring-float-ask-cancel = İptal
+
 # First line of the ring's --help, printed in a terminal.
 ring-cli-usage = Kullanım:
 
@@ -26,19 +37,28 @@ ring-cli-options = Seçenekler:
 ring-cli-say = Mikrofon kullanmadan metinden sesli komut çalıştır
 
 # Help for the ring's --background option, printed in a terminal.
-ring-cli-background = Görünmeden başlat, böylece halka ilk seferde anında açılır
+ring-cli-background = Görünmeden başlat, böylece ilk açılış anında olur
 
 # Help for the ring's --show-desktop option, printed in a terminal.
-ring-cli-show-desktop = Masaüstünü göstermek için tüm pencereleri gizle ya da geri getir (Super ve D tuşları bunu yapar)
+ring-cli-show-desktop = Masaüstünü göstermek için tüm pencereleri gizle ya da geri getir (Super+D)
 
 # Help for the ring's --listen option, printed in a terminal.
 ring-cli-listen = Halkayı, bir klavye kısayolunun yaptığı gibi, sesli komut için zaten dinler durumda aç
+# Help for the ring's --listen option, printed in a terminal.
+# Shown instead of ring-cli-listen when the desktop has the bar.
+ring-cli-listen-bar = Çubuğun menüsünü, bir klavye kısayolunun yaptığı gibi, sesli komut için zaten dinler durumda aç
 
 # Help for the ring's --all option, printed in a terminal.
 ring-cli-all = Halkayı, çevresinde tüm uygulamalar gösterilerek aç
+# Help for the ring's --all option, printed in a terminal.
+# Shown instead of ring-cli-all when the desktop has the bar.
+ring-cli-all-bar = Çubuğun menüsünü tüm uygulamalar gösterilerek aç
 
 # Help for the ring's --power option, printed in a terminal.
 ring-cli-power = Halkanın güç seçeneklerini aç: oturumu kapat, yeniden başlat ve kapat
+# Help for the ring's --power option, printed in a terminal.
+# Shown instead of ring-cli-power when the desktop has the bar.
+ring-cli-power-bar = Çubuğun güç seçeneklerini aç: oturumu kapat, yeniden başlat ve kapat
 
 # Help for the ring's --favourites option, printed in a terminal.
 ring-cli-favourites = Ayarlar'daki sık kullanılanlar sayfasını aç
@@ -50,28 +70,36 @@ ring-cli-restyle = Ayarlar'dan yeni bir görünümü (açık veya koyu, ya da ye
 ring-cli-corners = Üst köşelerdeki dokunma noktalarını yeniden oluştur
 
 # Help for the ring's --notes option, printed in a terminal.
-ring-cli-notes = Klavye denetimini ekrandaki bildirim dairelerine taşı (Super ve N tuşları bunu yapar)
+ring-cli-notes = Klavye denetimini ekrandaki bildirimlere taşı (Super+N)
+
+# Help for the ring's --float option, printed in a terminal.
+ring-cli-float = Klavye denetimini bir eklentinin yüzen düğmesine, sonra sıradakine taşı (Super+B)
 
 # Error printed in a terminal when the ring is given an option it does not know.
 ring-cli-unknown = bilinmeyen seçenek { $option }
 
 # Error printed in a terminal when --say is given no words.
 ring-cli-missing-say = --say için bağımsız değişken eksik
+# Error printed in a terminal when --say or --listen is run other than by a keyboard shortcut.
+ring-cli-key-only = --say ve --listen yalnızca bir klavye kısayolundan çalışır
 
 # SAFETY: needs a human review before it ships
 # Tip of the round button on an app's menu that removes the app.
-ring-uninstall = Kaldır
+ring-uninstall = Yüklemeyi kaldır
 
 # SAFETY: needs a human review before it ships
 # Line that replaces the uninstall button while the app is being removed.
-ring-uninstalling = Kaldırılıyor
+ring-uninstalling = Yükleme kaldırılıyor
 
 # SAFETY: needs a human review before it ships
 # Line that replaces the uninstall button once the app is removed.
-ring-uninstalled = Kaldırıldı
+ring-uninstalled = Yükleme kaldırıldı
 
 # Tip of the round button on the menu of an app put there by hand: it only leaves the ring.
 ring-take-off = Halkadan kaldır
+# Tip of the round button on the menu of an app put there by hand: it only leaves the ring.
+# Shown instead of ring-take-off when the desktop has the bar.
+ring-take-off-bar = Çubuktan kaldır
 
 # Line that replaces that button while the app is being taken off the ring.
 ring-taking-off = Kaldırılıyor
@@ -104,7 +132,7 @@ ring-tool-magnifier = Büyüteç
 ring-tool-eye-dropper = Renk seçici
 
 # Name of the ring's round button that opens the report a problem window.
-ring-tool-report = Sorun bildir
+ring-tool-report = Sorun bildir veya geri bildirim gönder
 
 # Line in the ring when the item that was pressed is not there any more.
 ring-gone = Bu artık yok.
@@ -113,10 +141,10 @@ ring-gone = Bu artık yok.
 ring-could-not-open = Trindle bunu açamıyor.
 
 # Line in the ring while it listens to a spoken command.
-ring-listening = Dinliyor… Komutunuzu söyleyin. Konuşmayı bırakınca dinleme durur
+ring-listening = Dinleniyor… Bir komut söyleyin.
 
 # Line in the ring while it works out what was said.
-ring-working-out = Anlaşılıyor…
+ring-working-out = İşleniyor…
 
 # Answer to the spoken command to close windows when none are open.
 ring-nothing-to-close = Kapatılacak bir şey yok
@@ -125,7 +153,10 @@ ring-nothing-to-close = Kapatılacak bir şey yok
 ring-voice-time = Saat { $time }, { $date }
 
 # Answer to the spoken command to change brightness when the screen has no brightness control.
-ring-brightness-fixed = Bu ekranın parlaklığı buradan değiştirilemez
+ring-brightness-fixed = Parlaklık halkadan değiştirilemez
+# Answer to the spoken command to change brightness when the screen has no brightness control.
+# Shown instead of ring-brightness-fixed when the desktop has the bar.
+ring-brightness-fixed-bar = Parlaklık çubuktan değiştirilemez
 
 # Answer to the spoken command for the on-screen keyboard when it is not installed.
 ring-keyboard-missing = Ekran klavyesi kurulu değil
@@ -145,12 +176,21 @@ ring-window-restore-size = Boyutu geri yükle
 # Tip of the button on a window's menu that maximises it.
 ring-window-maximise = Ekranı kaplat
 
+# Tip of the button on a window's menu that moves the window to another desktop; { $n } is that desktop's number.
+ring-window-move-desktop = { $n } numaralı masaüstüne taşı
+# Tip of the marked button on a window's menu for the desktop the window is on; { $n } is its number.
+ring-window-on-desktop = { $n } numaralı masaüstünde
+# Tip of the ring's desktops button; { $n } is the desktop showing and { $count } how many there are.
+ring-desktops = Masaüstü { $n }, toplam { $count }
+# Tip of a button in the ring's card of desktops that goes to that desktop; { $n } is its number.
+ring-desktop-go = { $n } numaralı masaüstüne git
 # SAFETY: needs a human review before it ships
 # Tip of the button on a window's menu that stops a program that does not answer.
 ring-window-force-close = Zorla kapat
 
 # Name and screen reader name of the button in the ring that shows every app.
 ring-all-apps = Tüm uygulamalar
+ring-bar-letters = İlk harfe göre uygulamalar
 
 # Name of the ring's round button that opens the power page.
 ring-power = Güç
@@ -176,6 +216,9 @@ ring-close-window =
 
 # Tip of the star on the menu of a folder or file pinned to the ring: takes it off the ring.
 ring-star-unpin = Halkadan kaldır
+# Tip of the star on the menu of a folder or file pinned to the ring: takes it off the ring.
+# Shown instead of ring-star-unpin when the desktop has the bar.
+ring-star-unpin-bar = Çubuktan kaldır
 
 # SAFETY: needs a human review before it ships
 # Tip of the star on the menu of a favourite app: removes it from the favourites.
@@ -185,12 +228,10 @@ ring-star-remove = Sık kullanılanlardan kaldır
 ring-star-add = Sık kullanılanlara ekle
 
 # Screen reader name of the red button that shows why an uninstall failed.
-ring-not-done = Neden olmadı?
+ring-not-done = Nedeni göster
 
 # Note on an app's menu when the middle of the ring has no room for another favourite; the number is how many it holds.
-ring-middle-full =
-    Ortada { $n } uygulama yer alıyor.
-    Yer açmak için birini kaldırın.
+ring-middle-full = En fazla { $n } sık kullanılan sayısına ulaşıldı
 
 # Choice on the ring's power page: lock the screen.
 ring-power-lock = Kilitle
@@ -216,16 +257,12 @@ ring-power-restart = Yeniden başlat
 # Choice on the ring's power page: turn the computer off.
 ring-power-shut-down = Bilgisayarı kapat
 
-# Grey line in the middle of the ring when there are no favourites.
-ring-empty-hint = Tüm uygulamalar'a tıklayın, sonra buraya eklemek için bir uygulamaya sağ tıklayın
-
 # SAFETY: needs a human review before it ships
 # Line in the ring when a spoken or typed power choice needs a click to confirm.
 ring-power-only-click = Onaylamak için tıklayın.
 
-# SAFETY: needs a human review before it ships
 # Line in the ring when something other than the person tried to shut the computer down.
-ring-power-only-own = Bu bilgisayarı yalnızca siz kapatabilirsiniz.
+ring-power-only-own = Bilgisayarın kendi faresi ya da klavyesiyle kapatın.
 
 # SAFETY: needs a human review before it ships
 # Line in the ring when the power page closed because a program pressed a key.
@@ -236,16 +273,70 @@ ring-startup-add = Oturum açılınca başlat
 ring-startup-remove = Oturum açılınca başlatmayı durdur
 
 # Help for the option that opens the shortcut list, or closes it when it is showing.
-ring-cli-shortcuts = Tüm klavye kısayollarının listesini göster ya da listeyi gizle (Super ve K, Ayarlar'da değiştirmediyseniz)
+ring-cli-shortcuts = Klavye kısayolları listesini göster ya da gizle (Super ve K, Ayarlar'da değiştirilmediyse)
 
-# Notice from the new ring after the parts were restarted from the keyboard.
-ring-restarted = Yeniden başlatıldı
-
-# Under the notice above.
-ring-restarted-why = Halka ve yardımcı parçalar yeniden başladı.
-ring-uninstall-failed = Kaldırılamadı.
+# Tip on the app menu's red button when removing the app did not work.
+ring-uninstall-failed = Yükleme kaldırılamadı.
+# Shorter name of the Sound and video piece of All apps, for when the full name does not fit along it.
 ring-category-media-short = Ses
-ring-voice-failed = Bu işe yaramadı.
+# Line in the ring when a spoken command, such as turning the sound down, did not work.
+ring-voice-failed = Komut çalıştırılamadı.
 
 # Said under the ring when sleep, log out, restart or shut down is pressed while Trindle is being installed.
 ring-power-installing = Trindle kuruluyor. Bitene kadar bekleyin.
+
+# Help for the option that moves the keyboard onto the bar.
+ring-cli-bar = Kullanımdaysa klavye denetimini çubuğa taşı (Super+T)
+
+# Screen reader name of the bar.
+ring-bar = Çubuk
+
+# Choice on the right click of a tool in the bar's tools list: take it out of the list.
+ring-bar-hide = Gizle
+
+# Tip and screen reader name of the bar button with a spanner, which opens the list of tools; also the list's name.
+ring-bar-tools = Araçlar
+# Choice on the right click of a hidden tool in the bar's tools list: list it again.
+ring-bar-unhide = Göster
+# Tip of the eye at the top of the bar's tools list, which shows the hidden tools too, greyed; and while they show.
+ring-bar-eye-on = Gizlileri göster
+ring-bar-eye-off = Gizlileri gizle
+# Said by the screen reader after the name of a hidden tool in the bar's tools list.
+ring-bar-hidden-said = gizli
+
+# Tip and screen reader name of the bar button with a star and a list, which opens the list of every favourite; also the list's name.
+ring-bar-favourites = Sık kullanılanlar
+# Tip of the button at the head of a favourite's menu with the bar: keep it on the bar as an icon, or take it off (it stays a favourite).
+ring-bar-keep = Çubukta tut
+ring-bar-take-off = Çubuktan kaldır
+# Said by the screen reader after the name of a favourite kept on the bar, in the favourites list.
+ring-bar-kept-said = çubukta
+# Red line above the bar when a tool was hidden or put back but the choice could not be saved, so the strip is as it was.
+ring-bar-tools-not-kept = Kaydedilmedi. Çubuk eskisi gibi duruyor.
+
+# Choice on the menu of a tray icon the bar does not show: put it back on the bar.
+ring-bar-add = Göster
+
+# Said by the screen reader after a window's title on the bar, parted by commas: the window is in front, put away, or asking to be looked at.
+ring-bar-window-front = önde
+
+ring-bar-window-minimised = küçültülmüş
+
+ring-bar-window-attention = ilgi bekliyor
+
+# Tip of the button at the end of the bar's windows when they do not all fit; it opens the rest.
+ring-bar-more-windows =
+    { $count ->
+        [one] Bir pencere daha
+       *[other] { $count } pencere daha
+    }
+
+# Screen reader name of the clock on the bar: the time, then the date.
+ring-bar-clock = { $time }, { $date }
+
+# Screen reader name of the bar's menu of apps.
+ring-bar-menu = Uygulamalar
+
+# Tip of the app menu button that starts the app on the second graphics card; shown only on a computer with two.
+ring-other-gpu = Diğer ekran kartını kullan
+ring-layout = Düzen: { $name }

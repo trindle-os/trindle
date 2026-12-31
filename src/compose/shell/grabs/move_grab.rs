@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Dragging a window by its title bar or a finger, with the pointer or a touch.
 
 use smithay::{
     input::{
@@ -24,6 +25,7 @@ fn move_window<BackendData: Backend>(
     loc: Point<i32, Logical>,
 ) {
     data.space.map_element(window.clone(), loc, true);
+    window.decoration_state().header_bar.forget_click();
     if let Some(x11) = window.0.x11_surface() {
         let _ = x11.configure(Rectangle::new(loc + window.deco_offset(), x11.geometry().size));
     }
@@ -56,7 +58,6 @@ pub struct PointerMoveSurfaceGrab<BackendData: Backend + 'static> {
     pub start_data: PointerGrabStartData<Compose<BackendData>>,
     pub window: WindowElement,
     pub initial_window_location: Point<i32, Logical>,
-
     pub restore_pending: bool,
 }
 
@@ -68,7 +69,6 @@ impl<BackendData: Backend> PointerGrab<Compose<BackendData>> for PointerMoveSurf
         _focus: Option<(PointerFocusTarget, Point<f64, Logical>)>,
         event: &MotionEvent,
     ) {
-
         handle.motion(data, None, event);
 
         let delta = event.location - self.start_data.location;
@@ -100,7 +100,6 @@ impl<BackendData: Backend> PointerGrab<Compose<BackendData>> for PointerMoveSurf
     ) {
         handle.button(data, event);
         if handle.current_pressed().is_empty() {
-
             handle.unset_grab(self, data, event.serial, event.time, true);
         }
     }
@@ -205,7 +204,6 @@ pub struct TouchMoveSurfaceGrab<BackendData: Backend + 'static> {
     pub start_data: TouchGrabStartData<Compose<BackendData>>,
     pub window: WindowElement,
     pub initial_window_location: Point<i32, Logical>,
-
     pub restore_pending: bool,
 }
 

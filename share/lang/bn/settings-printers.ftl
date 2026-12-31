@@ -2,10 +2,10 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = এখনও কোনো প্রিন্টার নেই। Trindle আপনার নেটওয়ার্কে যা খুঁজে পায় তা নিচে দেখানো হয়েছে।
+settings-printers-sum-none = এখনও কোনো প্রিন্টার নেই। নেটওয়ার্কে পাওয়া প্রিন্টার নিচে দেখানো হয়েছে।
 
 # Sentence at the top of the page when the printer used first is paused.
-settings-printers-sum-paused = { $name } থামানো আছে, তাই আপাতত এতে কিছু ছাপা হবে না।
+settings-printers-sum-paused = { $name } থামানো আছে, তাই আপাতত এতে কিছু ছাপা হয় না।
 
 # Sentence at the top of the page when the printer used first is printing.
 settings-printers-sum-printing = { $name } ছাপছে।
@@ -17,10 +17,10 @@ settings-printers-sum-ready = { $name }-এ ছাপার জন্য তৈ�
 settings-printers-sum-state = { $name } এখন { $state }।
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } সাজানো আছে, কিন্তু আপনি ডিফল্ট প্রিন্টার বাছেননি।
+settings-printers-sum-one-unchosen = { $name } সাজানো আছে, কিন্তু কোনো ডিফল্ট প্রিন্টার বাছা হয়নি।
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = { $n }টি প্রিন্টার সাজানো আছে, কিন্তু আপনি ডিফল্ট প্রিন্টার বাছেননি।
+settings-printers-sum-many-unchosen = { $n }টি প্রিন্টার সাজানো আছে, কিন্তু কোনো ডিফল্ট প্রিন্টার বাছা হয়নি।
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = ওই কাজটি আর নেই।
@@ -29,7 +29,7 @@ settings-printers-bad-job = ওই কাজটি আর নেই।
 settings-printers-cancelled = বাতিল হয়েছে
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = পরীক্ষা ব্যর্থ হয়েছে।
+settings-printers-lpstat-failed = প্রিন্টারগুলো পরীক্ষা করা যায়নি। আবার চেষ্টা করুন।
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = প্রিন্টিং সেবা চলছে না বা পাওয়া যাচ্ছে না।
@@ -68,14 +68,10 @@ settings-printers-job = { $printer }-এ কাজ { $number }
 settings-printers-job-sub = { $user }, { $size }, { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = এই কাজটি বাতিল করুন
+settings-printers-cancel-job = ছাপা থামান
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = ছাপার কাজ
-
-# Help text (i button) of the Print jobs card.
-settings-printers-jobs-about = যেকোনো প্রিন্টারে ছাপার অপেক্ষায় থাকা প্রতিটি কাজ। এই পাতা খোলা থাকলে Trindle কয়েক সেকেন্ড পরপর তালিকা নতুন করে। যে পাতা আগেই ছাপা হয়ে গেছে তা বাতিল করা যায় না।
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS সাড়া দিচ্ছে না
@@ -102,14 +98,13 @@ settings-printers-state-printing = ছাপছে
 settings-printers-default-state = ডিফল্ট, { $state }
 
 # Tip of the star button that makes a printer the one used first.
-settings-printers-make-default = এটিকে ডিফল্ট করুন
+settings-printers-make-default = ডিফল্ট করুন
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = একটি পরীক্ষার পাতা ছাপুন
+settings-printers-test-page = পরীক্ষার পাতা
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = এই প্রিন্টারটি সরিয়ে দিন
+settings-printers-remove = প্রিন্টার সরান
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = খোঁজার জন্য cups-filters লাগে
@@ -118,7 +113,7 @@ settings-printers-needs-filters = খোঁজার জন্য cups-filters �
 settings-printers-install-filters = এটি ইনস্টল করতে এই কমান্ড চালান: sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = এই প্রিন্টারটি যোগ করুন
+settings-printers-add-found = প্রিন্টার যোগ করুন
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = নতুন কিছু পাওয়া যায়নি
@@ -127,7 +122,7 @@ settings-printers-nothing-new = নতুন কিছু পাওয়া য
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = যোগ করুন
+settings-printers-add-it = প্রিন্টার যোগ করুন
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = ঠিকানা দিয়ে যোগ করুন
@@ -135,20 +130,14 @@ settings-printers-by-address = ঠিকানা দিয়ে যোগ ক�
 # Heading of the card for adding printers.
 settings-printers-add-card = একটি প্রিন্টার যোগ করুন
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trindle আগে সেই প্রিন্টারগুলো খোঁজে যারা নিজেদের জানান দেয়, তারপর নেটওয়ার্কের প্রতিটি ডিভাইস একে একে পরীক্ষা করে। প্রিন্টারটি চালু ও একই নেটওয়ার্কে থাকতে হবে। কিছু প্রিন্টার নিজেদের জানান দেয় না, আর কিছু নেটওয়ার্ক সেই ঘোষণা এগিয়ে দেয় না। তখন প্রিন্টারটি তার ঠিকানা দিয়ে যোগ করুন, যেমন 192.168.1.50। ঠিকানাটি প্রিন্টারের নিজের পর্দায়, নেটওয়ার্ক সেটিংসের ভেতরে পাবেন।
-
 # Name of the page in the list of settings pages.
 settings-printers-title = প্রিন্টার
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = প্রিন্টার ছাপা স্ক্যানার printer print scanner
 
-# Help text at the top of the page.
-settings-printers-help = Trindle আপনার নেটওয়ার্কের প্রিন্টার নিজে থেকেই খুঁজে পায়। ব্যবহার করতে একটির পাশে "এই প্রিন্টারটি যোগ করুন" চাপুন।
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = এই কম্পিউটারে ছাপার ব্যবস্থা ইনস্টল করা নেই।
+settings-printers-top-not-installed = ছাপার ব্যবস্থা ইনস্টল করা নেই।
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = দেখা হচ্ছে…
@@ -160,7 +149,7 @@ settings-printers-top-silent = Trindle ছাপার সেবায় পৌ
 settings-printers-printing = ছাপা
 
 # Help text (i button) of that card.
-settings-printers-printing-about = ছাপার জন্য CUPS লাগে, যা এই কম্পিউটারে নেই। এটি ইনস্টল হলে Trindle আপনার নেটওয়ার্কের প্রিন্টার নিজে থেকেই খুঁজে পাবে।
+settings-printers-printing-about = ছাপার জন্য CUPS লাগে, যা ইনস্টল করা নেই। এটি ইনস্টল হলে Trindle নেটওয়ার্কের প্রিন্টার নিজে থেকেই খুঁজে পায়।
 
 # Line in that card.
 settings-printers-unavailable = ছাপা পাওয়া যাচ্ছে না
@@ -180,14 +169,11 @@ settings-printers-none = এখনও কোনো প্রিন্টার �
 # Heading of the card that lists the printers.
 settings-printers-card = প্রিন্টার
 
-# Help text (i button) of the Printers card.
-settings-printers-card-about = এই কম্পিউটারে সাজানো প্রতিটি প্রিন্টার। বদলাতে আপনার অ্যাকাউন্ট lpadmin গ্রুপে থাকতে হবে।
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = উদাহরণ: 1-3, 5
+printers-bad-range = পাতার নম্বর লিখুন, যেমন 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = ১ থেকে ৯৯টি কপি।
+printers-bad-copies = ১ থেকে ৯৯টি কপি দিন
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = এক পাশে
@@ -220,17 +206,16 @@ printers-orientation-portrait = খাড়া
 printers-orientation-landscape = আড়াআড়ি
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = আপনার এটি করার অনুমতি নেই। আপনার অ্যাকাউন্ট lpadmin গ্রুপে থাকতে হবে। তারপর লগ আউট করে আবার লগ ইন করুন।
+printers-not-allowed = অনুমতি নেই। অ্যাকাউন্টটি lpadmin গ্রুপে থাকতে হবে। যোগ করুন, তারপর লগ আউট করে আবার লগ ইন করুন।
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS রাজি হয়নি।
+printers-refused = CUPS অনুরোধটি গ্রহণ করেনি।
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = এই প্রিন্টারের নাম অনুমোদিত নয়।
+printers-bad-name = এই প্রিন্টারের নাম অনুমোদিত নয়। অন্য একটি বেছে নিন।
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = এই কম্পিউটারে ছাপার ব্যবস্থা ইনস্টল করা নেই।
+printers-not-installed = ছাপার ব্যবস্থা ইনস্টল করা নেই।
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } আর সাজানো নেই।
@@ -239,22 +224,28 @@ printers-gone = { $name } আর সাজানো নেই।
 printers-paused = { $name } থামানো আছে।
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = নথিটি পাঠাতে অনেক বেশি সময় লেগেছে।
+printers-too-slow = নথিটি পাঠাতে অনেক বেশি সময় লেগেছে। আবার চেষ্টা করুন।
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle কাজটি বাতিল করতে পারেনি।
+settings-printers-not-cancelled = কাজটি বাতিল করা যায়নি। আবার চেষ্টা করুন।
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle এটিকে ডিফল্ট প্রিন্টার করতে পারেনি।
+settings-printers-not-default = এটিকে ডিফল্ট প্রিন্টার করা যায়নি। আবার চেষ্টা করুন।
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle পরীক্ষার পাতা পাঠাতে পারেনি।
+settings-printers-not-sent = পরীক্ষার পাতা পাঠানো যায়নি। প্রিন্টার চালু আছে কিনা দেখে আবার চেষ্টা করুন।
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle প্রিন্টারটি সরাতে পারেনি।
+settings-printers-not-removed = প্রিন্টারটি সরানো যায়নি। আবার চেষ্টা করুন।
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle প্রিন্টারটি যোগ করতে পারেনি।
+settings-printers-not-added = প্রিন্টারটি যোগ করা যায়নি। এটি চালু আছে কিনা দেখে আবার চেষ্টা করুন।
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle প্রিন্টারের তালিকা পড়তে পারেনি।
+settings-printers-not-read = প্রিন্টারের তালিকা পড়া যায়নি। আবার চেষ্টা করুন।
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = শিরোনামহীন নথি
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = প্রিন্টার
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = ছাপা যায়নি। { $why }

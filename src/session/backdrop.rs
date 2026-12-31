@@ -1,7 +1,4 @@
-//! The wallpaper itself: one picture drawn behind everything on every screen,
-//! through the compositor's background layer. trindle-wallpaper says what to
-//! show; this puts it there, and draws it again when a screen is plugged in or
-//! changes size.
+//! The wallpaper itself.
 
 use std::cell::{Cell, RefCell};
 use std::os::fd::AsRawFd;
@@ -40,7 +37,6 @@ pub struct Look {
 }
 
 struct Screen {
-
     name: u32,
     output: wl_output::WlOutput,
     surface: wl_surface::WlSurface,
@@ -48,12 +44,9 @@ struct Screen {
     viewport: Option<WpViewport>,
     fractional: Option<WpFractionalScaleV1>,
     size: (i32, i32),
-
     scale: i32,
-
     scale120: u32,
     configured: bool,
-
     film: Option<Film>,
 }
 
@@ -61,7 +54,6 @@ struct Film {
     surface: wl_surface::WlSurface,
     sub: wl_subsurface::WlSubsurface,
     viewport: WpViewport,
-
     waiting: bool,
 }
 
@@ -69,10 +61,8 @@ struct Movie {
     path: PathBuf,
     player: moving::Player,
     size: (i32, i32),
-
     memory: shm::Memory,
     buffers: [wl_buffer::WlBuffer; 2],
-
     busy: [bool; 2],
     shown: Option<usize>,
     every: Duration,
@@ -82,12 +72,19 @@ struct Movie {
 
 struct Slot(usize);
 
+const BATTERY_LOOK: Duration = Duration::from_secs(5);
+
 const REST_AFTER: Duration = Duration::from_secs(5);
 
 const AGAIN_AFTER: Duration = Duration::from_secs(1);
 
 fn asked_again(over: bool, now: Instant) -> Option<Instant> {
     (!over).then(|| now + AGAIN_AFTER)
+}
+
+fn after_a_frame(due: Instant, every: Duration, now: Instant) -> Instant {
+    let next = due + every;
+    if next < now { now + every } else { next }
 }
 
 fn stands_still(on_battery: bool, shown: bool) -> bool {
@@ -111,12 +108,11 @@ pub struct Backdrop {
     queue: RefCell<EventQueue<State>>,
     state: RefCell<State>,
     events: Loop,
-
     timer: Cell<bool>,
+    battery_clock: Cell<bool>,
 }
 
 impl Backdrop {
-
     pub fn start(look: Look, events: &Loop, gone: impl Fn() + 'static) -> Option<Rc<Backdrop>> {
         let conn = Connection::connect_to_env().map_err(|e| eprintln!("trindle-wallpaper: no compositor: {e}")).ok()?;
         let (globals, queue) = registry_queue_init::<State>(&conn).ok()?;
@@ -146,7 +142,7 @@ impl Backdrop {
             add_screen(&mut state, &qh, globals.registry(), name, version);
         }
         let me = Rc::new(Backdrop { conn, queue: RefCell::new(queue), state: RefCell::new(state), events: events.clone(),
-            timer: Cell::new(false) });
+            timer: Cell::new(false), battery_clock: Cell::new(false) });
         me.pump();
         me.tick();
         let fd = me.conn.backend().poll_fd().as_raw_fd();
@@ -160,12 +156,7 @@ impl Backdrop {
             me.tick();
             Flow::Continue
         });
-        let weak = Rc::downgrade(&me);
-        events.every(Duration::from_secs(5), move || {
-            let Some(me) = weak.upgrade() else { return Flow::Stop };
-            me.check_battery();
-            Flow::Continue
-        });
+        me.watch_battery();
         Some(me)
     }
 
@@ -196,6 +187,7 @@ impl Backdrop {
             draw(&mut state, &qh, i);
         }
         drop(state);
+        self.watch_battery();
         self.tick();
         let _ = self.conn.flush();
     }
@@ -221,7 +213,6 @@ impl Backdrop {
         let len = (w * h * 4) as usize;
         let frame = &mut movie.memory.bytes_mut()[slot * len..(slot + 1) * len];
         if movie.player.next(frame, w as usize * 4).is_none() {
-
             if let Some(due) = asked_again(movie.player.over(), now) {
                 movie.due = due;
                 self.tick_in(due - now);
@@ -229,10 +220,7 @@ impl Backdrop {
             return;
         }
         movie.shown = Some(slot);
-        movie.due += movie.every;
-        if movie.due < now {
-            movie.due = now + movie.every;
-        }
+        movie.due = after_a_frame(movie.due, movie.every, now);
         for s in screens.iter_mut() {
             if let Some(f) = s.film.as_mut().filter(|f| !f.waiting) {
                 put_up(f, movie, slot, &qh, s.name);
@@ -255,6 +243,22 @@ impl Backdrop {
         });
     }
 
+    fn watch_battery(self: &Rc<Self>) {
+        if self.state.borrow().movie.is_none() || self.battery_clock.replace(true) {
+            return;
+        }
+        let weak = Rc::downgrade(self);
+        self.events.every(BATTERY_LOOK, move || {
+            let Some(me) = weak.upgrade() else { return Flow::Stop };
+            me.check_battery();
+            if me.state.borrow().movie.is_some() {
+                return Flow::Continue;
+            }
+            me.battery_clock.set(false);
+            Flow::Stop
+        });
+    }
+
     fn check_battery(self: &Rc<Self>) {
         let mut state = self.state.borrow_mut();
         let Some(movie) = state.movie.as_mut() else { return };
@@ -271,10 +275,9 @@ impl Backdrop {
 
 fn start_movie(state: &State, qh: &QueueHandle<State>) -> Option<Movie> {
     let path = state.look.picture.as_deref().filter(|p| moving::is_moving(p))?;
-    if !graphics::moving() || state.viewporter.is_none() || state.subsurfaces.is_none() {
+    if !graphics::film_plays() || state.viewporter.is_none() || state.subsurfaces.is_none() {
         return None;
     }
-
     let clip = crate::common::files::gently(path, super::wallpaper::PICTURE_WAIT, moving::Clip::open).flatten()?;
     let player = moving::Player::of(clip)?;
     let info = player.info();
@@ -344,7 +347,6 @@ fn placement(fit: &str, (vw, vh): (f64, f64), (w, h): (f64, f64), scale: f64) ->
     let sy = ((y0 - oy) / ky).clamp(0.0, vh);
     let sw = ((x1 - x0) / kx).min(vw - sx);
     let sh = ((y1 - y0) / ky).min(vh - sy);
-
     let (x0, y0, x1, y1) = (x0.round(), y0.round(), x1.round(), y1.round());
     ((sx, sy, sw, sh), (x0 as i32, y0 as i32, (x1 - x0) as i32, (y1 - y0) as i32))
 }
@@ -395,7 +397,6 @@ fn draw_movie(state: &mut State, qh: &QueueHandle<State>, i: usize) {
 fn add_screen(state: &mut State, qh: &QueueHandle<State>, registry: &wl_registry::WlRegistry, name: u32, version: u32) {
     let output = registry.bind::<wl_output::WlOutput, _, _>(name, version.min(4), qh, name);
     let surface = state.compositor.create_surface(qh, ());
-
     let region = state.compositor.create_region(qh, ());
     surface.set_input_region(Some(&region));
     region.destroy();
@@ -465,7 +466,6 @@ fn draw(state: &mut State, qh: &QueueHandle<State>, i: usize) {
             s.surface.set_buffer_scale(s.scale.max(1));
         }
     }
-
     let opaque = state.compositor.create_region(qh, ());
     opaque.add(0, 0, w, h);
     s.surface.set_opaque_region(Some(&opaque));
@@ -473,9 +473,8 @@ fn draw(state: &mut State, qh: &QueueHandle<State>, i: usize) {
     s.surface.attach(Some(&buffer), 0, 0);
     s.surface.damage_buffer(0, 0, pw, ph);
     s.surface.commit();
-
     // SAFETY: a plain call into the C library's allocator, which it makes
-
+    // safe to call at any time; no memory of ours is touched.
     unsafe { libc::malloc_trim(0) };
 }
 
@@ -486,7 +485,6 @@ fn colour(text: &str) -> Colour {
 }
 
 fn load(path: &Path) -> Option<image::DynamicImage> {
-
     crate::common::files::gently(path, super::wallpaper::PICTURE_WAIT, load_here).flatten()
 }
 
@@ -564,7 +562,6 @@ impl Dispatch<ZwlrLayerSurfaceV1, u32> for State {
                 if let Some(i) = state.screens.iter().position(|s| s.name == *name) {
                     let size = (width as i32, height as i32);
                     let s = &mut state.screens[i];
-
                     if s.configured && s.size == size {
                         s.surface.commit();
                     } else {
@@ -639,6 +636,23 @@ mod tests {
     use super::*;
 
     #[test]
+    fn the_battery_is_looked_at_only_while_a_film_plays() {
+        let source = include_str!("backdrop.rs");
+        let body = |name: &str| source.split_once(&format!("fn {name}(")).unwrap().1.split_once("\n    }\n").unwrap().0.to_string();
+        let (start, watch) = (body("start"), body("watch_battery"));
+        assert!(!start.contains("from_secs(5)") && !start.contains("check_battery"), "a clock is made for every wallpaper");
+        assert!(watch.contains("movie.is_none()") && watch.contains("Flow::Stop") && watch.contains("battery_clock.set(false)"));
+        assert!(body("show").contains("self.watch_battery()") && start.contains("me.watch_battery()"));
+    }
+
+    #[test]
+    fn a_film_starts_only_where_graphics_chip_draws() {
+        let source = include_str!("backdrop.rs");
+        let start = source.split_once("fn start_movie(").unwrap().1.split_once("\n}\n").unwrap().0;
+        assert!(start.contains("graphics::film_plays()") && !start.contains("graphics::moving()"));
+    }
+
+    #[test]
     fn a_plain_colour_fills_the_screen() {
         let look = Look { picture: None, fit: "fill".into(), color: "#102030".into() };
         let img = paint(&look, 4, 3).expect("drawn");
@@ -648,16 +662,13 @@ mod tests {
     #[test]
     fn a_moving_wallpaper_is_placed_by_the_fit() {
         let video = (1920.0, 1080.0);
-
         let (src, dst) = placement("fill", video, (1000.0, 1000.0), 1.0);
         assert_eq!(dst, (0, 0, 1000, 1000));
         assert!((src.0 - 420.0).abs() < 1.0 && (src.2 - 1080.0).abs() < 1.0 && src.3 == 1080.0);
-
         let (src, dst) = placement("fit", video, (1000.0, 1000.0), 1.0);
         assert_eq!(dst.0, 0);
         assert_eq!(dst.2, 1000);
         assert!(dst.1 > 0 && dst.3 < 1000 && near(src, (0.0, 0.0, 1920.0, 1080.0)));
-
         let (src, dst) = placement("center", video, (800.0, 400.0), 2.0);
         assert_eq!(dst, (0, 0, 800, 400));
         assert!(near(src, (160.0, 140.0, 1600.0, 800.0)));
@@ -669,10 +680,25 @@ mod tests {
 
     #[test]
     fn a_film_that_gave_no_frame_is_asked_again_unless_its_decoder_is_over() {
-        let now = Instant::now();
+        let now = crate::common::test_clock::origin();
         assert_eq!(asked_again(false, now), Some(now + AGAIN_AFTER));
         assert_eq!(asked_again(true, now), None);
         assert!(AGAIN_AFTER >= Duration::from_millis(200) && AGAIN_AFTER < REST_AFTER, "asked again before the film is taken to be at rest");
+    }
+
+    #[test]
+    fn a_wallpaper_film_never_plays_faster_than_its_own_rate() {
+        let every = Duration::from_millis(100);
+        let start = crate::common::test_clock::origin();
+        let (mut due, mut shown, mut at) = (start, 0u32, start);
+        for late in [0u64, 0, 40, 250, 5, 0, 900, 1, 99, 100, 101, 0, 0, 30] {
+            at = at.max(due) + Duration::from_millis(late);
+            due = after_a_frame(due, every, at);
+            shown += 1;
+            assert!(due >= at, "the next frame was due in the past");
+            let run = (at - start).as_millis() as u32;
+            assert!(shown <= run / 100 + 1, "{shown} frames in {run} ms is faster than 10 a second");
+        }
     }
 
     #[test]

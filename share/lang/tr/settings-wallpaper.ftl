@@ -7,9 +7,6 @@ settings-wallpaper-title = Duvar kâğıdı
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = arka plan resim slayt gösterisi fotoğraf
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Düz bir renk, tek bir resim ya da istediğiniz sıklıkta değişen resimlerden oluşan bir klasör kullanabilirsiniz.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 saniye
 
@@ -92,20 +89,25 @@ settings-wallpaper-plain-below = Düz bir renk, aşağıda ayarlanır.
 settings-wallpaper-gone-below = Resim ya da klasör artık orada değil. Başka birini seçin.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Yalnızca düz bir renk.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] Her { $every } yeni bir resim, Trindle ile gelen { $all } resimden { $used } tanesi arasından.{ $extra }
-       *[other] Her { $every } yeni bir resim, Trindle ile gelen { $all } resimden { $used } tanesi arasından.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] Her { $every } yeni bir resim, { $folder } içindeki { $all } resimden { $used } tanesi arasından.{ $extra }
-       *[other] Her { $every } yeni bir resim, { $folder } içindeki { $all } resimden { $used } tanesi arasından.{ $extra }
+settings-wallpaper-plain = Düz renk
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] Trindle ile gelen { $all } resmin { $used } tanesinden { $every } arayla yeni bir resim.
+               *[other] Trindle ile gelen { $all } resmin { $used } tanesinden { $every } arayla yeni bir resim.
+            }
+       *[folder]
+            { $all ->
+                [one] { $folder } içindeki { $all } resmin { $used } tanesinden { $every } arayla yeni bir resim.
+               *[other] { $folder } içindeki { $all } resmin { $used } tanesinden { $every } arayla yeni bir resim.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -117,7 +119,7 @@ settings-wallpaper-more-than-looked-at = Klasörde Trindle'ın bakabileceğinden
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, Trindle ile gelen resimlerden biri.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } her zaman gösterilir.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -126,23 +128,17 @@ settings-wallpaper-file-refused = Trindle bu resmi kullanmıyor. { $why } Bunun 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Resim artık yok. Bir resim ya da klasör seçin.
 
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Kaydedildi
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Değişti
-
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Hareketli
 
 # Title of the window for choosing a picture.
-settings-wallpaper-chooser-title = Bir resim seçin
+settings-wallpaper-chooser-title = Resim seç
 
 # Name of the filter in that window that shows only pictures.
 settings-wallpaper-chooser-filter = Resimler
 
 # Title of the window for choosing a folder of pictures.
-settings-wallpaper-chooser-folder = Bir resim klasörü seçin
+settings-wallpaper-chooser-folder = Resim klasörü seç
 
 # Spoken description of the large picture when the wallpaper is a plain colour.
 settings-wallpaper-plain-name = Düz bir renk
@@ -160,10 +156,10 @@ settings-wallpaper-wallpaper = Duvar kâğıdı
 settings-wallpaper-picture = Resim
 
 # Name of the round button that chooses one picture.
-settings-wallpaper-choose-picture-button = Bir resim seç
+settings-wallpaper-choose-picture-button = Resim seç
 
 # Name of the round button that chooses a folder of pictures.
-settings-wallpaper-choose-folder = Bir klasör seç
+settings-wallpaper-choose-folder = Klasör seç
 
 # Name of the round button that chooses Trindle's own pictures.
 settings-wallpaper-own-pictures = Trindle'ın kendi resimleri
@@ -172,7 +168,7 @@ settings-wallpaper-own-pictures = Trindle'ın kendi resimleri
 settings-wallpaper-fit = Sığdırma
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Ekrana nasıl sığacağı
+settings-wallpaper-fit-name = Sığdırma
 
 # Heading of the colour line.
 settings-wallpaper-colour = Renk
@@ -183,14 +179,11 @@ settings-wallpaper-colour-hidden = Resim tarafından gizlenir.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Onaltılı bir kod, örneğin #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Düz bir renk, tek bir resim ya da istediğiniz sıklıkta değişen resimlerden oluşan bir klasör kullanabilirsiniz. Renk, resim yokken tek başına ve ekranı kaplamayan bir resmin çevresinde görünür. Onu #09090b gibi onaltılı bir kod olarak yazın.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Bunları kullanmak için Duvar kâğıdı'nı açın.
+settings-wallpaper-waits = Kullanmak için Duvar kâğıdı'nı açın.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Resmi ara sıra değiştir
+settings-wallpaper-rotate = Resimleri değiştir
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Şu sürede bir değiştir
@@ -204,20 +197,11 @@ settings-wallpaper-next = Sonraki resim
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Değişen resimler
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Bir klasördeki her resmi, burada seçtiğiniz sıklıkta sırayla gösterir; karışık ya da dosya adına göre.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle, karartılmamış her resmi kullanır. Bir resmi atlamak için ona basın, geri getirmek için yeniden basın. Hiçbir şey silinmez. Büyük resim, şu an ekrandaki resimdir.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Bir resmi kullanmak için ona basın.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Resimler
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Henüz resim yok
+settings-wallpaper-no-pictures-name = Resim yok
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Seçilecek resim yok

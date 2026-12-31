@@ -7,11 +7,10 @@ settings-display-title = ডিসপ্লে
 settings-display-keywords = পর্দা মনিটর রেজোলিউশন আকার স্কেল জুম বড় ছোট ঘোরানো রিফ্রেশ নাইট লাইট উষ্ণ নীল আলো সন্ধ্যা চোখ screen monitor resolution size scale zoom bigger smaller rotate refresh night light warm blue light evening eyes
 
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = পরিবর্তন সঙ্গে সঙ্গে কাজ করে। পর্দা ঠিকমতো না দেখালে কিছু করবেন না। রাখুন না চাপলে ১৫ সেকেন্ড পরে নিজে থেকেই আগের অবস্থায় ফিরে যাবে। নাইট লাইট সন্ধ্যায় পর্দা উষ্ণ করে।
+settings-display-help = পরিবর্তন সঙ্গে সঙ্গে কাজ করে। পর্দা ঠিকমতো না দেখালে কিছু করবেন না: রাখুন না চাপলে ১৫ সেকেন্ড পরে আগের অবস্থায় ফিরে যায়।
 
 # Question along the bottom of the page while a change of displays waits to be kept.
-# SAFETY: needs a human review before it ships
-settings-display-foot-keep = এই বিন্যাস রাখবেন?
+settings-display-foot-keep = বিন্যাস রাখবেন?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = ডিসপ্লে পরীক্ষা করা হচ্ছে…
@@ -102,19 +101,16 @@ settings-display-size = আকার
 settings-display-rotation = ঘূর্ণন
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = এই ডিসপ্লে ব্যবহার করুন
+settings-display-use = ডিসপ্লে ব্যবহার
 
 # Small words under that line for the only display in use.
-settings-display-use-only = ব্যবহারে থাকা একমাত্র ডিসপ্লে আপনি বন্ধ করতে পারবেন না।
-
-# Words behind the i of a display's card.
-settings-display-card-about = পরিবর্তন সঙ্গে সঙ্গে কাজ করে। পর্দা ঠিকমতো না দেখালে কিছু করবেন না। রাখুন না চাপলে ১৫ সেকেন্ড পরে নিজে থেকেই আগের অবস্থায় ফিরে যাবে। প্রস্তাবিত রেজোলিউশন হলো পর্দা যে মাপের জন্য তৈরি সেটি। সাধারণ আকার হলো Trindle এই পর্দার জন্য যেটি বেছেছে।
+settings-display-use-only = ব্যবহারে থাকা একমাত্র ডিসপ্লে বন্ধ করা যায় না।
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = { $display } বসান
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = এটি বসান
+settings-display-place-it = অবস্থান
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $other }-এর তুলনায় { $display }
@@ -122,14 +118,11 @@ settings-display-relative = { $other }-এর তুলনায় { $display }
 # Title of the card about where displays sit.
 settings-display-arrangement-title = বিন্যাস
 
-# Words behind the i of that card.
-settings-display-arrangement-about = ডিসপ্লেগুলো পাশাপাশি কোথায় বসবে তা ঠিক করুন, যাতে পয়েন্টার তাদের সাধারণ প্রান্ত পেরিয়ে যেতে পারে।
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = একটিকে অন্যটির পাশে বসাতে আপনার দুটি ডিসপ্লে লাগবে।
+settings-display-arrangement-waits = ডিসপ্লে বসাতে দুটি ডিসপ্লে লাগে।
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = এটি বদলানো যায়নি।
+settings-display-refused = ডিসপ্লে বদলানো যায়নি। আবার চেষ্টা করুন।
 
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
@@ -142,22 +135,16 @@ settings-display-aloud-changed =
 settings-display-not-undone = পরিবর্তনটি ফেরানো যায়নি। { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = বিন্যাসটি এখন ব্যবহার হচ্ছে, কিন্তু Trindle পরের লগইনের জন্য এটি সংরক্ষণ করতে পারেনি।
+settings-display-not-kept = বিন্যাসটি ব্যবহার হচ্ছে, কিন্তু পরের লগইনের জন্য সংরক্ষণ করা যায়নি। আবার চেষ্টা করুন।
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = কিছু বদলানো হয়নি
 
 # Small words under that line.
-settings-display-refused-change = পরিবর্তনটি করা যায়নি।
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = পরিবর্তন সঙ্গে সঙ্গে কাজ করে
+settings-display-refused-change = ডিসপ্লে বদলানো যায়নি। আবার চেষ্টা করুন।
 
 # Title of the night light card.
 settings-display-night-title = নাইট লাইট
-
-# Words behind the i of that card.
-settings-display-night-about = সন্ধ্যায় পর্দা উষ্ণ হয়, যা চোখের জন্য আরামদায়ক। এটি আপনার সময় অঞ্চল থেকে হিসাব করা সূর্যাস্ত ও সূর্যোদয় অনুসরণ করে, অথবা আপনার নিজের ঠিক করা সময়। সময় অঞ্চল থেকে আপনি কোথায় আছেন তা Trindle বুঝতে না পারলে আপনার ঠিক করা সময় ব্যবহার হয়।
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = নাইট লাইট
@@ -175,7 +162,7 @@ settings-display-when-sun = সূর্যাস্ত থেকে সূর�
 settings-display-when-times = ঠিক করা সময়
 
 # Heading of the When line, and name of its list.
-settings-display-when = কখন
+settings-display-when = সময়সূচি
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = শুরু
@@ -212,7 +199,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = ডিসপ্লে নেই
 
 # Name of the large picture of the displays.
-settings-display-your-displays = আপনার ডিসপ্লে
+settings-display-your-displays = ডিসপ্লে
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle কোনো ডিসপ্লে খুঁজে পায়নি।
@@ -227,13 +214,37 @@ settings-display-none-heading = কোনো ডিসপ্লে পাওয�
 settings-display-graphics-title = গ্রাফিক্স
 
 # Words behind the i of that card.
-settings-display-graphics-about = এই কম্পিউটারে একটি NVIDIA গ্রাফিক্স কার্ড আছে, যা ওপেন ড্রাইভার ব্যবহার করে। এটি কাজ করে, কিন্তু ২০২২ সাল বা তার পরের কার্ডে ধীর মনে হবে, কারণ ওপেন ড্রাইভার কার্ডের গতি বাড়াতে পারে না। আপনি এর বদলে NVIDIA-র নিজের ড্রাইভার ইনস্টল করতে পারেন।
+settings-display-graphics-about = NVIDIA গ্রাফিক্স কার্ড ওপেন ড্রাইভার ব্যবহার করে। এটি কাজ করে, কিন্তু মোটামুটি ২০২২ সাল বা তার পরের কার্ড ধীর লাগে, কারণ ওপেন ড্রাইভার কার্ডের গতি বাড়াতে পারে না। এর বদলে NVIDIA-র নিজের ড্রাইভার ইনস্টল করা যায়।
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = ওপেন ড্রাইভারসহ NVIDIA কার্ড
-
-# Small words under that line.
-settings-display-nvidia-about = ২০২২ সাল ও তার পরের কার্ড ধীরে চলতে পারে।
+settings-display-nvidia = NVIDIA ওপেন ড্রাইভার
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = এ নিয়ে কী করবেন
+settings-display-nvidia-help = ড্রাইভার নিয়ে সাহায্য
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = দুটিতেই একই
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = প্রধান পর্দা
+
+# Name of the list of screens apps open on.
+settings-display-main = অ্যাপের পর্দা
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = পয়েন্টার যে পর্দায়
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = টাচ ও পেন
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = স্বয়ংক্রিয়
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = স্বয়ংক্রিয় ঘোরানো
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = উজ্জ্বলতার কী
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = বাইরের পর্দা

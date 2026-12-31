@@ -34,6 +34,12 @@ settings-window-in-folders-name = Folders की अपनी सेटिंग
 settings-window-in-folders-keywords =
     folders files file manager start pane home recent drives usb stick sd card plugged in open eject list endings extensions names tick boxes checkboxes picking selecting rows compact normal roomy फ़ोल्डर फ़ाइल फ़ाइल मैनेजर होम हाल ड्राइव यूएसबी
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub ऐप्स सॉफ़्टवेयर स्रोत इंस्टॉल हटाएँ स्विच चालू बंद steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = कोई पन्ना मेल नहीं खाता। छोटा शब्द आज़माएँ, या सहायता में देखें।
 

@@ -1,8 +1,5 @@
 #!/bin/sh
-# Puts Trindle's start-up screens in the start-up image: the turning mark
-# shown while the computer starts, and, on an encrypted disk, the password
-# screen in place of the plain text prompt. Only the start-up image is
-# changed; the installed system keeps cryptsetup's own askpass.
+# Puts Trindle's start-up screens in the start-up image.
 PREREQ=""
 prereqs() { echo "$PREREQ"; }
 case "${1:-}" in
@@ -14,21 +11,36 @@ esac
 unlock=/usr/lib/trindle/bin/trindle-unlock
 [ -x "$unlock" ] || exit 0
 
-# The turning mark, started by scripts/init-top/trindle-spin.
 copy_exec "$unlock" /usr/bin/trindle-unlock
 
-# The mouse, the touchpad and the touchscreen, so the eye in the password box
-# can be clicked. evdev is what lets a program read them, and nothing loads it
-# on its own. The drivers are all of them, not a guess at which: a wireless
-# receiver or an odd touchpad needs its own, and together they come to under
-# two megabytes. udev loads the ones the hardware asks for.
 force_load evdev
 copy_modules_dir kernel/drivers/hid
 copy_modules_dir kernel/drivers/input/mouse
 manual_add_modules psmouse usbhid
+manual_add_modules xhci_pci xhci_hcd ehci_pci ehci_hcd ohci_pci ohci_hcd uhci_hcd
 
 [ -d "${DESTDIR}/lib/cryptsetup" ] || exit 0
 
-# copy_exec leaves a file that is already there, so take cryptsetup's out first.
+manual_add_modules btrfs
+
 rm -f "${DESTDIR}/lib/cryptsetup/askpass" "${DESTDIR}/usr/lib/cryptsetup/askpass"
 copy_exec "$unlock" /lib/cryptsetup/askpass
+
+missing="" found=""
+for tool in tpm2_pcrextend tpm2_pcrread tpm2_nvdefine tpm2_nvundefine tpm2_nvincrement tpm2_nvread tpm2_createprimary tpm2_create tpm2_startauthsession tpm2_sessionconfig tpm2_readpublic tpm2_policypcr tpm2_policyauthvalue tpm2_policyauthorize tpm2_policynv tpm2_nvreadpublic tpm2_loadexternal tpm2_verifysignature tpm2_load tpm2_unseal tpm2_flushcontext; do
+    path=$(command -v "$tool") || { missing="$missing $tool"; continue; }
+    copy_exec "$path" "/usr/bin/$tool"
+    found=1
+done
+if [ -n "$missing" ] && [ -n "$found" ]; then
+    echo "E: trindle-unlock-hook: chip steps missing:$missing" >&2
+    exit 1
+fi
+for lib in /usr/lib/*/libtss2-tcti-device.so*; do
+    if [ -e "$lib" ]; then copy_exec "$lib"; fi
+done
+if [ -n "$found" ]; then
+    mkdir -p "${DESTDIR}/usr/lib/trindle"
+    : > "${DESTDIR}/usr/lib/trindle/chip-steps"
+fi
+exit 0

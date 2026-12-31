@@ -1,16 +1,10 @@
-//! Every box a password, a passphrase, a PIN or a key is typed in has the
-//! eye that shows what is typed, and the toolkit draws it: a page makes a
-//! secret box with `.secret()` and gets the eye with it. This walks the
-//! source so a new password box cannot be added without one:
+//! Every box a password, a passphrase, a PIN or a key is typed in has the eye that shows what is typed, and the toolkit draws it.
 
 use std::path::{Path, PathBuf};
 
 const READ_ON_PURPOSE: [(&str, &str); 3] = [
-
-    ("src/common/words_tests.rs", "administrator's password"),
-
+    ("src/common/words_tests.rs", "settings-common-why-password"),
     ("src/toolkit/widget/tests.rs", "entry(\"hunter2\", \"Password\""),
-
     ("src/settings/panels/bluetooth.rs", "\"PIN\""),
 ];
 
@@ -28,7 +22,6 @@ fn sources() -> Vec<(String, String)> {
             }
         }
     }
-
     let mut files: Vec<(String, PathBuf)> = Vec::new();
     for (tree, prefix) in crate::common::source::trees() {
         let mut found = Vec::new();
@@ -36,7 +29,6 @@ fn sources() -> Vec<(String, String)> {
         files.extend(found.into_iter().filter_map(|p| Some((format!("src/{prefix}{}", p.strip_prefix(&tree).ok()?.to_string_lossy()), p))));
     }
     files.sort();
-
     files.into_iter().filter_map(|(name, p)| {
         Some((name, std::fs::read_to_string(&p).ok()?))
     }).filter(|(name, text)| name != "src/common/every_secret_has_an_eye.rs" && (!boxes(text).is_empty() || OWN_DRAWN.contains(&name.as_str())))
@@ -67,7 +59,6 @@ fn closes(text: &str, open: usize) -> usize {
 fn boxes(text: &str) -> Vec<(&str, &str)> {
     let mut out = Vec::new();
     for (at, _) in text.match_indices("entry(") {
-
         if text[..at].chars().next_back().is_some_and(|c| c.is_alphanumeric() || c == '_' || c == '.' || c == ':') {
             continue;
         }
@@ -98,8 +89,28 @@ fn names_a_secret(hint: &str) -> bool {
     low.contains("password") || low.contains("passphrase") || low.contains("passcode") || word("PIN")
 }
 
-fn makes_secret(code: &str) -> bool {
-    code.contains(".secret()") || code.contains(".secret_of(")
+fn makes_secret(line: &str) -> bool {
+    if line.trim_start().starts_with("//") {
+        return false;
+    }
+    let code = outside_quotes(line);
+    let calls = code.match_indices("secret_entry(").any(|(at, _)| !code[..at].ends_with(|c: char| c == '_' || c.is_alphanumeric()));
+    code.contains(".secret()") || code.contains(".secret_of(") || calls
+}
+
+fn outside_quotes(line: &str) -> String {
+    let mut out = String::new();
+    let (mut quoted, mut escaped) = (false, false);
+    for c in line.chars() {
+        match (quoted, escaped, c) {
+            (true, false, '\\') => escaped = true,
+            (true, true, _) => escaped = false,
+            (_, _, '"') => quoted = !quoted,
+            (false, _, c) => out.push(c),
+            _ => {}
+        }
+    }
+    out
 }
 
 #[test]
@@ -133,6 +144,22 @@ fn every_box_that_takes_a_secret_is_made_secret_and_so_has_the_eye() {
 }
 
 #[test]
+fn every_secret_box_outside_settings_hands_its_words_over_as_a_wiped_secret() {
+    let mut plain = Vec::new();
+    for (name, text) in sources() {
+        if name.starts_with("src/toolkit/") || name.starts_with("src/settings/") {
+            continue;
+        }
+        for (call, chain) in boxes(&text) {
+            if chain.contains(".secret()") || chain.contains(".secret_of(") {
+                plain.push(format!("{name}: {}", call.lines().next().unwrap_or("")));
+            }
+        }
+    }
+    assert!(plain.is_empty(), "a secret box is made with secret_entry, so what is typed is wiped: {plain:?}");
+}
+
+#[test]
 fn no_page_keeps_a_show_button_of_its_own() {
     let mut found = Vec::new();
     for (name, text) in sources() {
@@ -141,17 +168,15 @@ fn no_page_keeps_a_show_button_of_its_own() {
             if !makes_secret(line) {
                 continue;
             }
-
             let code = line.trim_start();
             let before = lines[..i].iter().rev().map(|l| l.trim()).find(|l| !l.is_empty()).unwrap_or("");
             let chosen = code.contains("if ") || code.contains("else") || before.ends_with("else {")
-
-                || (code.contains(" = ") && !code.starts_with("let ") && before.starts_with("if ") && before != "if secret {");
+                || (code.contains(" = ") && !code.starts_with("let ") && before.starts_with("if ") && before != "if secret {"
+                    && !outside_quotes(code).contains("secret_entry("));
             if chosen {
                 found.push(format!("{name}:{}: {code}", i + 1));
             }
         }
-
         if !name.starts_with("src/toolkit/") {
             for said in ["Show the password", "Hide the password", "Show the PIN", "Hide the PIN", "Show the key", "Hide the key",
                          "Show password", "Hide password"] {
@@ -169,7 +194,6 @@ fn every_secret_box_has_a_name_for_its_eye_to_be_kept_under() {
     let mut nameless = Vec::new();
     for (name, text) in sources() {
         if name.starts_with("src/toolkit/") {
-
             continue;
         }
         let lines: Vec<&str> = text.lines().collect();
@@ -177,9 +201,11 @@ fn every_secret_box_has_a_name_for_its_eye_to_be_kept_under() {
             if !makes_secret(line) {
                 continue;
             }
-
             let from = i.saturating_sub(6);
-            let to = (i + 3).min(lines.len());
+            let indent = |l: &str| l.len() - l.trim_start().len();
+            let end = lines[i..].iter().position(|l| l.trim_end().ends_with(';') && indent(l) <= indent(lines[i]))
+                .map_or(i + 3, |n| i + n + 1);
+            let to = end.min(i + 12).min(lines.len());
             if !lines[from..to].iter().any(|l| l.contains(".key(")) {
                 nameless.push(format!("{name}:{}", i + 1));
             }

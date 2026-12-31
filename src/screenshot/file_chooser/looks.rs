@@ -129,7 +129,6 @@ pub(super) mod ran_on {
 }
 
 impl Chooser {
-
     pub(super) fn aside(&mut self, look: impl FnOnce() -> Msg + Send + 'static) {
         match self.post.clone() {
             Some(post) => {
@@ -154,7 +153,6 @@ impl Chooser {
             return;
         }
         let (named, kept, app_id, home) = (self.ask.folder.clone(), self.kept.clone(), self.ask.app_id.clone(), self.home.clone());
-
         self.start_out = true;
         self.wait_for(Waited::Start);
         self.aside(move || Msg::Began(begun(named, &kept, &app_id, &home)));
@@ -206,11 +204,9 @@ impl Chooser {
             return;
         }
         self.looks.push((at.clone(), hidden));
-
         let unwatched = matches!(&at, Where::Folder(f) if !self.watched.contains(f));
         let ear = self.watching.as_ref().filter(|_| unwatched).and_then(|w| w.lend());
         self.wait_for(Waited::Place(at.clone(), hidden));
-
         self.aside(move || listed_look(ear, at, hidden));
     }
 
@@ -267,7 +263,6 @@ impl Chooser {
             self.chosen = self.entries.iter().position(|e| e.path == next);
             self.picked = self.chosen.into_iter().collect();
         }
-
         self.seen_old = true;
         if std::mem::take(&mut self.again) {
             self.list();

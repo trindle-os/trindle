@@ -1,8 +1,4 @@
-//! The small card of round buttons floating beside the chosen part: the
-//! drawing tools, undo and redo on the top row; colours and thicknesses
-//! below them, and what to do with the picture on a row of its own. The tools have no icons in the icon
-//! set, so each is drawn here, in the button's own colour, so it lights up
-//! with the button like any icon would.
+//! The small card of round buttons floating beside the chosen part.
 
 use tiny_skia::{FillRule, LineCap, LineJoin, Paint, PathBuilder, Path, PixmapMut, Rect as Area, Stroke, Transform};
 
@@ -14,7 +10,6 @@ use crate::toolkit::text::Style;
 use crate::toolkit::widget::{button, card, column, row, space, word_button, Length, Node, Pen, Rect};
 
 const SPACING: f32 = 4.0;
-
 const GROUP: f32 = 12.0;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -29,7 +24,6 @@ pub enum Act {
     SaveAs,
     Pin,
     Cancel,
-
     AddToReport,
 }
 
@@ -52,7 +46,7 @@ pub fn card_of<M: Clone + 'static>(now: &Now, wrap: fn(Act) -> M, for_report: bo
         .collect();
     top.push(space());
     top.push(gap());
-    let mut undo = button("edit-undo-symbolic", t!("screenshot-undo"));
+    let mut undo = button(crate::common::icons::UNDO_ICON, t!("screenshot-undo"));
     if now.undo {
         undo = undo.on_press(wrap(Act::Undo));
     }
@@ -84,16 +78,16 @@ pub fn card_of<M: Clone + 'static>(now: &Now, wrap: fn(Act) -> M, for_report: bo
             word_button(t!("screenshot-add-to-report")).on_press(wrap(Act::AddToReport)),
             space(),
             gap(),
-            button("window-close-symbolic", t!("screenshot-close")).on_press(wrap(Act::Cancel)),
+            button(crate::common::icons::CLOSE_ICON, t!("screenshot-close")).on_press(wrap(Act::Cancel)),
         ]
     } else { vec![
-        button("edit-copy-symbolic", t!("screenshot-copy")).on_press(wrap(Act::Copy)),
+        button(crate::common::icons::COPY_ICON, t!("screenshot-copy")).on_press(wrap(Act::Copy)),
         word_button(t!("screenshot-save")).on_press(wrap(Act::Save)),
         word_button(t!("screenshot-save-as")).on_press(wrap(Act::SaveAs)),
-        button("view-pin-symbolic", t!("screenshot-pin")).on_press(wrap(Act::Pin)),
+        button(crate::common::icons::PIN_ICON, t!("screenshot-pin")).on_press(wrap(Act::Pin)),
         space(),
         gap(),
-        button("window-close-symbolic", t!("screenshot-cancel")).on_press(wrap(Act::Cancel)),
+        button(crate::common::icons::CLOSE_ICON, t!("screenshot-cancel")).on_press(wrap(Act::Cancel)),
     ] };
 
     let rows = vec![

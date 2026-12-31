@@ -1,4 +1,4 @@
-//! Stopping a program from its bubble: a first press to arm, a second to end it, and force quit when it will not go.
+//! Stopping a program from its bubble.
 
 use std::time::Duration;
 
@@ -12,7 +12,6 @@ pub(super) const FORCED_SHOWN_SECONDS: u64 = 10;
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) enum Stop {
-
     Refuse,
     Arm,
     Send,
@@ -27,7 +26,6 @@ pub(super) fn stop_step(armed: bool, own: bool) -> Stop {
 }
 
 impl Activity {
-
     pub(super) fn stop(&mut self) {
         match stop_step(self.armed, crate::toolkit::window::persons_own(crate::common::person_only::STOP)) {
             Stop::Refuse => self.armed = false,
@@ -44,7 +42,6 @@ impl Activity {
                 if let Some(key) = self.orbit.picked() {
                     if let Some(m) = self.members.get(&key) {
                         procs::stop(m);
-
                         let title = self.infos.get(&key).map(|i| i.title.clone()).unwrap_or_default();
                         let (m, asks) = (m.clone(), self.asks.clone());
                         self.events.after(Duration::from_secs(FORCE_AFTER_SECONDS), move || { asks.send(Do::Force(m, title)); });

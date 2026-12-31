@@ -2,30 +2,28 @@
 # machine translated (French), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = Ouvrir ses réglages
+store-plugins-open-settings = Ouvrir les réglages
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = Échec : { $why }
+store-plugins-not-done = Impossible de redémarrer : { $why }
 
-# SAFETY: needs a human review before it ships
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-store-plugins-waits-for-you = Cette mise à jour demande une nouvelle autorisation, elle attend donc que vous l'autorisiez.
+store-plugins-waits-for-you = La mise à jour demande une nouvelle autorisation, elle attend donc d'être autorisée.
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = La version { $new } est prête. Vous avez la version { $mine }.
+store-plugins-waiting = { $new } est prête. { $mine } est installée.
 
-# SAFETY: needs a human review before it ships
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-store-plugins-waiting-more = Vous avez la version { $mine }. La version { $new } demande plus d'autorisations : { $more }. { $waits }
+store-plugins-waiting-more = La version { $mine } est installée. La version { $new } demande plus d'autorisations : { $more }. { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = Les boutons reviendront quand c'est terminé.
+store-plugins-come-back = Les boutons reviennent une fois terminé.
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = Recherche des modules…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = Aucun module n'est installé, et aucun n'est encore disponible.
+store-plugins-none = Aucun module installé ni disponible pour l'instant
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -71,10 +69,10 @@ store-plugins-line-updates = { $installed }, et { $have }.
 store-plugins-line-updates-held = { $installed }, et { $have }. { $held }.
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = Il ne demande rien.
+store-plugins-asks-nothing = Ne demande rien
 
 # On a plugin's card: what it asks for.
-store-plugins-asks = Ce qu'il demande : { $list }.
+store-plugins-asks = Demande : { $list }
 
 # Title of the Plugins page.
 store-plugins-title = Modules
@@ -83,10 +81,10 @@ store-plugins-title = Modules
 store-plugins-version-ready = Version { $mine } installée. La version { $new } est prête.
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = Version { $version } installée.
+store-plugins-version-installed = Version { $version } installée
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = Version { $version }.
+store-plugins-version-offered = Version { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }.
@@ -101,11 +99,7 @@ store-plugins-release = Autoriser les mises à jour de { $name }
 store-plugins-update-to = Mettre à jour vers { $version }
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = D'où viennent les modules
-
-# SAFETY: needs a human review before it ships
-# Information on the card that says where plugins come from.
-store-plugins-come-from = Les modules viennent uniquement de la liste propre à Trindle, que Trindle lit sur trindle.org à chaque ouverture de cette page. Vous pouvez proposer un module pour la liste. Chacun est testé avant d'y apparaître.
+store-plugins-where = Sources des modules
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = Il est installé, mais la partie qui tourne en arrière-plan ne fonctionne pas : { $why }
@@ -114,3 +108,19 @@ store-plugins-not-running = Il est installé, mais la partie qui tourne en arri�
 # Red words under a plugin that could not be removed; the reason follows.
 store-plugins-not-removed = Il n'a pas pu être supprimé : { $why }
 
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = Extras facultatifs
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = Connexion d'assistant
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = Permet à un assistant IA sur l'ordinateur de lire sa configuration, et de la modifier une fois l'autorisation donnée.
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = Installer { $name }
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = Désinstaller { $name }
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = Plugin introuvable

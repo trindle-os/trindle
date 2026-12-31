@@ -1,9 +1,10 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Window edges: the shapes and clicks that resize a window, and the empty desktop under the pointer.
 
 use super::BTN_LEFT;
 use crate::{
     screen_edge,
-    shell::{ssd::BORDER, FullscreenSurface, ResizeEdge, WindowElement},
+    shell::{FullscreenSurface, ResizeEdge, WindowElement},
     state::Backend, Compose,
 };
 
@@ -18,11 +19,10 @@ use smithay::{
 };
 
 const EDGE_MARGIN: i32 = 8;
-
 const EDGE_CORNER: i32 = 20;
 
-fn resizable(window: &WindowElement) -> bool {
-    if window.is_fullscreen() || window.is_maximized() {
+pub(super) fn resizable(window: &WindowElement) -> bool {
+    if window.held_to_its_room() {
         return false;
     }
     if let Some(x11) = window.0.x11_surface() {
@@ -43,11 +43,30 @@ fn resizable(window: &WindowElement) -> bool {
     min.w == 0 || min != max
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(super) enum Hand {
+    Mouse,
+    Finger,
+}
+
+#[derive(Default, Debug)]
+pub struct DesktopTaps {
+    pub(super) mouse: Option<(u32, Point<f64, Logical>)>,
+    finger: Option<(u32, Point<f64, Logical>)>,
+}
+
+impl DesktopTaps {
+    fn of(&mut self, by: Hand) -> &mut Option<(u32, Point<f64, Logical>)> {
+        match by {
+            Hand::Mouse => &mut self.mouse,
+            Hand::Finger => &mut self.finger,
+        }
+    }
+}
+
 impl<BackendData: Backend> Compose<BackendData> {
-
     fn nothing_under(&self, location: Point<f64, Logical>, windows_ok: bool) -> bool {
-
-        if !windows_ok && (self.space.element_under(location).is_some() || self.edge_under(location).is_some()) {
+        if !windows_ok && (self.window_under(location).is_some() || self.edge_under(location).is_some()) {
             return false;
         }
         let Some(output) = self.space.output_under(location).next() else { return true };
@@ -61,10 +80,12 @@ impl<BackendData: Backend> Compose<BackendData> {
     pub fn edge_under(&self, pos: Point<f64, Logical>) -> Option<(WindowElement, ResizeEdge)> {
         for window in self.space.elements().rev() {
             let Some(loc) = self.space.element_location(window) else { continue };
-            let geo = Rectangle::new(loc, window.geometry().size).to_f64();
+            if crate::shell::screen_filled_by(&self.space, window).is_some() {
+                continue;
+            }
+            let geo = Rectangle::new(loc, window.whole_size()).to_f64();
             let render_loc = (loc - window.geometry().loc).to_f64();
             if window.is_in_input_region(&(pos - render_loc)) {
-
                 return None;
             }
             let outside = EDGE_MARGIN as f64;
@@ -78,7 +99,7 @@ impl<BackendData: Backend> Compose<BackendData> {
             if !resizable(window) {
                 return None;
             }
-            let border = if window.has_ssd() { BORDER as f64 } else { 0.0 };
+            let border = if window.has_ssd() { window.border() as f64 } else { 0.0 };
             let (x0, x1) = (geo.loc.x + border, geo.loc.x + geo.size.w - border);
             let (y0, y1) = (geo.loc.y + border, geo.loc.y + geo.size.h - border);
             let mut edges = ResizeEdge::NONE;
@@ -92,7 +113,6 @@ impl<BackendData: Backend> Compose<BackendData> {
             } else if pos.y >= y1 {
                 edges |= ResizeEdge::BOTTOM;
             }
-
             let corner = EDGE_CORNER as f64;
             if edges.intersects(ResizeEdge::LEFT | ResizeEdge::RIGHT) {
                 if pos.y < geo.loc.y + corner {
@@ -117,8 +137,8 @@ impl<BackendData: Backend> Compose<BackendData> {
         self.space.outputs().filter_map(|o| self.space.output_geometry(o)).collect()
     }
 
-    pub(super) fn desktop_double(&mut self, pos: Point<f64, Logical>, time: u32, slop: f64, grabbed: bool, one_click_at_edge: bool) -> bool {
-        let first = self.desktop_tap.take();
+    pub(super) fn desktop_double(&mut self, pos: Point<f64, Logical>, time: u32, grabbed: bool, by: Hand) -> bool {
+        let first = self.desktop_taps.of(by).take();
         if self.is_locked() || grabbed {
             return false;
         }
@@ -126,26 +146,42 @@ impl<BackendData: Backend> Compose<BackendData> {
         if output.user_data().get::<FullscreenSurface>().and_then(|f| f.get()).is_some() {
             return false;
         }
-
-        let at_edge = screen_edge::at_outer_edge(&self.screens(), pos, self.config.gap);
+        let at_edge = self.at_screen_edge(pos);
         if !self.nothing_under(pos, at_edge) {
             return false;
         }
-
-        if at_edge && one_click_at_edge && self.config.edge_clicks <= 1 {
+        if at_edge && by == Hand::Mouse && self.at_ring_edge(pos) && self.config.edge_clicks <= 1 {
             return true;
         }
+        let slop = match by {
+            Hand::Mouse => crate::pointer::DOUBLE_CLICK_SLOP,
+            Hand::Finger => crate::pointer::DOUBLE_TAP_SLOP,
+        };
         let double = first.is_some_and(|(then, at)| {
             time.wrapping_sub(then) <= crate::pointer::DOUBLE_CLICK_MS && (pos - at).to_f64().x.hypot((pos - at).to_f64().y) <= slop
         });
         if !double {
-            self.desktop_tap = Some((time, pos));
+            *self.desktop_taps.of(by) = Some((time, pos));
         }
         double
     }
 
+    pub(crate) fn at_screen_edge(&self, pos: Point<f64, Logical>) -> bool {
+        screen_edge::at_outer_edge(&self.screens(), pos, self.config.edge)
+    }
+
+    pub(crate) fn at_ring_edge(&self, pos: Point<f64, Logical>) -> bool {
+        !trindle_shared::ring_or_bar::bar_chosen() && self.at_screen_edge(pos)
+    }
+
+    pub(super) fn say_double(&self, pos: Point<f64, Logical>, how: &str) {
+        let edge = self.at_screen_edge(pos);
+        tracing::info!(target: crate::capture::LOG, "a double {how} at ({:.0}, {:.0}) asks for the ring; at the screen's edge: {edge}", pos.x, pos.y);
+    }
+
     pub(crate) fn tap_desktop(&mut self, pos: Point<f64, Logical>, time: u32, grabbed: bool) {
-        if self.desktop_double(pos, time, crate::pointer::DOUBLE_TAP_SLOP, grabbed, false) {
+        if self.desktop_double(pos, time, grabbed, Hand::Finger) {
+            self.say_double(pos, "tap");
             if let Some(cmd) = self.config.desktop_double_click.clone() {
                 self.spawn(&cmd);
             }
@@ -177,12 +213,11 @@ impl<BackendData: Backend> Compose<BackendData> {
         if button != BTN_LEFT || self.pointer.is_grabbed() || self.surface_under(pos).is_some() {
             return false;
         }
-
-        if screen_edge::at_outer_edge(&self.screens(), pos, self.config.gap) {
+        if self.at_ring_edge(pos) {
             return false;
         }
         let Some((window, edges)) = self.edge_under(pos) else { return false };
-        self.focus_window(&window);
+        self.choose_window(&window);
         let start_data = PointerGrabStartData { focus: None, button, location: pos };
         self.start_pointer_resize(window, edges, start_data, serial);
         true

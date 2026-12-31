@@ -1,4 +1,4 @@
-//! Asking upstream servers: private DNS over TLS or HTTPS, or the network's own.
+//! Asking upstream servers.
 
 use std::io::{self, Read, Write};
 use std::net::{IpAddr, SocketAddr, TcpStream, UdpSocket};
@@ -15,12 +15,9 @@ use crate::common::dns::Provider;
 const CONNECT: Duration = Duration::from_secs(2);
 const WAIT: Duration = Duration::from_secs(3);
 const UDP_WAIT: Duration = Duration::from_secs(2);
-
 const IDLE: Duration = Duration::from_secs(15);
 const KEEP: usize = 4;
-
 const REST: Duration = Duration::from_secs(60);
-
 const TRY_FOR: Duration = Duration::from_secs(4);
 
 type Tls = StreamOwned<ClientConnection, TcpStream>;
@@ -77,13 +74,10 @@ pub struct Private {
     host: &'static str,
     name: Option<ServerName<'static>>,
     addresses: Vec<IpAddr>,
-
     ports: [u16; 2],
     pool: Mutex<Vec<Conn>>,
-
     way: Mutex<Way>,
     down_until: Mutex<Option<Instant>>,
-
     trying: AtomicBool,
 }
 
@@ -144,7 +138,6 @@ impl Private {
         if !self.up() {
             return None;
         }
-
         let _trying = if lock(&self.down_until).is_some() {
             if self.trying.swap(true, Ordering::SeqCst) {
                 return None;
@@ -158,7 +151,6 @@ impl Private {
             pool.retain(|c| c.used.elapsed() < IDLE);
             pool.pop()
         };
-
         if let Some(mut c) = kept {
             if let Some((r, again)) = self.over(&mut c, query, q) {
                 if again {
@@ -170,7 +162,6 @@ impl Private {
         let first = *lock(&self.way);
         let other = if first == Way::Tls { Way::Https } else { Way::Tls };
         let give_up = Instant::now() + TRY_FOR;
-
         for &ip in &self.addresses {
             for way in [first, other] {
                 if Instant::now() >= give_up {
@@ -221,9 +212,7 @@ mod h2 {
     const ACK: u8 = 0x1;
     const END_HEADERS: u8 = 0x4;
     const PADDED: u8 = 0x8;
-
     const FRAME_MOST: usize = 16_384;
-
     pub const LAST_STREAM: u32 = 1 << 30;
 
     fn bad(why: &str) -> io::Error {
@@ -251,14 +240,12 @@ mod h2 {
         } else {
             block.extend_from_slice(&[0x1f, name - 15]);
         }
-
         let v = &value.as_bytes()[..value.len().min(126)];
         block.push(v.len() as u8);
         block.extend_from_slice(v);
     }
 
     pub fn ask<S: Read + Write>(s: &mut S, host: &str, stream: u32, query: &[u8]) -> io::Result<(Vec<u8>, bool)> {
-
         let mut block = vec![0x83, 0x87];
         header(&mut block, 4, "/dns-query");
         header(&mut block, 1, host);
@@ -296,7 +283,6 @@ mod h2 {
                         return Err(bad("too big"));
                     }
                     body.extend_from_slice(part);
-
                     if len > 0 {
                         frame(&mut reply, WINDOW_UPDATE, 0, 0, &(len as u32).to_be_bytes());
                     }
@@ -327,7 +313,7 @@ fn random_id() -> [u8; 2] {
 
 fn random(out: &mut [u8]) {
     // SAFETY: fills exactly the bytes of the slice given, which lives until
-
+    // the call returns.
     let n = unsafe { libc::getrandom(out.as_mut_ptr().cast(), out.len(), 0) };
     if n != out.len() as isize {
         let mut t = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)
@@ -340,7 +326,6 @@ fn random(out: &mut [u8]) {
 }
 
 struct Out {
-
     sent: Vec<u8>,
     name: String,
     kind: u16,
@@ -390,7 +375,6 @@ pub fn come_back(msg: &[u8], q: &Question) -> bool {
 fn udp(query: &[u8], q: &Question, to: SocketAddr) -> Option<Vec<u8>> {
     let any: SocketAddr = if to.is_ipv4() { "0.0.0.0:0" } else { "[::]:0" }.parse().ok()?;
     let s = UdpSocket::bind(any).ok()?;
-
     s.connect(to).ok()?;
     s.set_read_timeout(Some(UDP_WAIT)).ok()?;
     s.send(query).ok()?;
@@ -429,7 +413,6 @@ pub fn plain(query: &[u8], q: &Question, servers: &[SocketAddr]) -> Option<Vec<u
         let Some(mut r) = reply else { continue };
         r[..2].copy_from_slice(&query[..2]);
         r[wire::HEADER..q.end].copy_from_slice(&query[wire::HEADER..q.end]);
-
         wire::not_checked(&mut r);
         if matches!(wire::rcode(&r), wire::SERVFAIL | wire::REFUSED) {
             failed = Some(r);
@@ -483,25 +466,20 @@ mod tests {
         let mut opening = Vec::new();
         h2::start(&mut opening).unwrap();
         assert!(opening.starts_with(b"PRI * HTTP/2.0\r\n\r\nSM\r\n\r\n"));
-
         let mut s = fake(&[frame(4, 0, 0, &[0, 3, 0, 0, 0, 100]), frame(6, 0, 0, b"12345678"),
                            frame(1, 4, 3, &[0x88]), frame(0, 0, 3, b"ab"), frame(0, 9, 3, &[2, b'c', 0, 0])]);
         assert_eq!(h2::ask(&mut s, "dns.quad9.net", 3, b"xy").unwrap(), (b"abc".to_vec(), true));
         let sent = s.sent;
-
         assert_eq!(&sent[3..9], &[1, 4, 0, 0, 0, 3]);
         assert!(sent.windows(13).any(|w| w == b"dns.quad9.net"));
         let data = frame(0, 1, 3, b"xy");
         assert!(sent.windows(data.len()).any(|w| w == data));
-
         assert!(sent.windows(9).any(|w| w == frame(4, 1, 0, &[])));
         assert!(sent.windows(17).any(|w| w == frame(6, 1, 0, b"12345678")));
         assert!(sent.windows(13).any(|w| w == frame(8, 0, 0, &[0, 0, 0, 2])));
-
         assert!(h2::ask(&mut fake(&[frame(3, 0, 1, &[0, 0, 0, 7])]), "h", 1, b"q").is_err());
         assert!(h2::ask(&mut fake(&[frame(1, 5, 1, &[0x88])]), "h", 1, b"q").is_err());
         assert!(h2::ask(&mut fake(&[frame(0, 0, 1, b"ab")]), "h", 1, b"q").is_err());
-
         let mut s = fake(&[frame(7, 0, 0, &[0, 0, 0, 1, 0, 0, 0, 0]), frame(0, 1, 1, b"a")]);
         assert_eq!(h2::ask(&mut s, "h", 1, b"q").unwrap(), (b"a".to_vec(), false));
     }
@@ -513,34 +491,28 @@ mod tests {
         use crate::dns::wire::{question, tests::query};
         use std::net::TcpListener;
         use std::sync::atomic::Ordering;
-        use std::time::{Duration, Instant};
         let tls = TcpListener::bind("127.0.0.1:0").unwrap();
         let https = TcpListener::bind("127.0.0.1:0").unwrap();
         let mut p = Private::new(Provider::Quad9);
         p.addresses = vec!["127.0.0.1".parse().unwrap(), "127.0.0.1".parse().unwrap()];
         p.ports = [tls.local_addr().unwrap().port(), https.local_addr().unwrap().port()];
         let m = query("example.org", 1, None);
-        let q = question(&m).unwrap();
-        let t = Instant::now();
-        assert!(p.ask(&m, &q).is_none());
-        assert!(t.elapsed() < Duration::from_secs(8), "{:?}", t.elapsed());
-
+        let p = std::sync::Arc::new(p);
+        let asked = |turns: u32| {
+            let (p, m) = (p.clone(), m.clone());
+            crate::common::test_clock::prompt(turns, move || p.ask(&m, &question(&m).unwrap()))
+        };
+        assert_eq!(asked(8000), Some(None), "the lookup waited past its time");
         tls.set_nonblocking(true).unwrap();
         https.set_nonblocking(true).unwrap();
         assert!(tls.accept().is_ok());
         assert!(https.accept().is_ok());
         assert!(!p.up());
-
-        let t = Instant::now();
-        assert!(p.ask(&m, &q).is_none());
-        assert!(t.elapsed() < Duration::from_millis(100));
-
-        *lock(&p.down_until) = Some(Instant::now());
+        assert_eq!(asked(100), Some(None), "a resting server was waited for");
+        *lock(&p.down_until) = Some(crate::common::test_clock::origin());
         p.trying.store(true, Ordering::SeqCst);
-        let t = Instant::now();
-        assert!(p.up() && p.ask(&m, &q).is_none());
-        assert!(t.elapsed() < Duration::from_millis(100));
-
+        assert!(p.up());
+        assert_eq!(asked(100), Some(None), "a lookup waited while another was trying");
         p.fresh();
         assert!(p.up() && lock(&p.down_until).is_none());
     }
@@ -558,7 +530,6 @@ mod tests {
             for way in [Way::Tls, Way::Https] {
                 let got = p.connect(p.addresses[0], way).map(|mut c| {
                     let one = p.over(&mut c, &m, &q).map(|r| r.0.len());
-
                     let two = p.over(&mut c, &m, &q).map(|r| r.0.len());
                     (one, two)
                 });

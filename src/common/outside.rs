@@ -1,7 +1,4 @@
-//! Which ordinary programs (outside any box) reach the network or have the
-//! person's files open, read from the kernel's own tables with no special
-//! rights, and the list of those the person said are fine. It sees what is open when it looks; it
-//! tells, and stops nothing.
+//! Which ordinary programs (outside any box) reach the network or have the person's files open, read from the kernel's own tables with no special rights, and the list of those the person said are fine.
 
 use std::fmt::Write as _;
 use std::collections::{BTreeMap, HashMap, HashSet};
@@ -45,10 +42,8 @@ impl Kind {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Seen {
-
     pub key: String,
     pub name: String,
-
     pub exe: String,
     pub network: bool,
     pub files: bool,
@@ -155,7 +150,6 @@ pub fn identity(exe: &Path, cmdline: &[u8]) -> (String, String, String) {
 
 fn trindle_own(exe: &Path) -> bool {
     let named = exe.file_name().is_some_and(|n| n.to_string_lossy().starts_with("trindle"));
-
     let flatpak = exe == Path::new("/usr/bin/flatpak") || exe.starts_with("/usr/libexec") && exe.file_name().is_some_and(|n| n.to_string_lossy().starts_with("flatpak"));
     flatpak
         || (named && exe.parent().is_some_and(|d| d == Path::new("/usr/bin") || d == Path::new("/usr/sbin")))
@@ -169,7 +163,6 @@ pub fn personal_folders(home: &Path) -> Vec<PathBuf> {
 const MOST_PROCESSES: usize = 8192;
 const MOST_OPEN: usize = 4096;
 const LONGEST_CMDLINE: u64 = 4096;
-
 const MOST_SKIPPED: u32 = 11;
 
 type Stamp = (std::time::SystemTime, u64, u64);
@@ -183,7 +176,6 @@ fn stamp(path: &Path) -> Option<Stamp> {
 struct Known {
     start: u64,
     exe: PathBuf,
-
     who: Option<(String, String, String)>,
     told_net: bool,
     told_files: bool,
@@ -227,7 +219,6 @@ impl Watch {
         let (net, files) = self.switches();
         let fine = stamp(&self.fine);
         if fine != self.fine_stamp {
-
             self.fine_stamp = fine;
             self.known.values_mut().for_each(|k| (k.told_net, k.told_files) = (false, false));
             (self.sockets, self.files_in) = (HashSet::new(), 0);
@@ -463,7 +454,6 @@ mod tests {
             std::fs::create_dir_all(top.join("proc/self/ns")).unwrap();
             std::fs::create_dir_all(top.join("proc/net")).unwrap();
             std::os::unix::fs::symlink("mnt:[1]", top.join("proc/self/ns/mnt")).unwrap();
-
             std::fs::write(top.join("trindle.conf"), "outside_network=yes\n").unwrap();
             FakeProc(top)
         }
@@ -534,6 +524,31 @@ mod tests {
         fake.proc("10", 2, "mnt:[1]", "/usr/bin/firefox-esr", b"firefox-esr\0", &["/home/john/Documents/a.odt"]);
         let again = (0..3).map(|_| watch.look()).find(|s| !s.is_empty()).unwrap_or_default();
         assert_eq!(FakeProc::names(&again), [("firefox-esr", false, true)], "a later process given the same number is new");
+    }
+
+    #[test]
+    #[ignore]
+    fn time_a_look_on_this_computer() {
+        let top = std::env::temp_dir().join(format!("trindle-outside-time-{}", std::process::id()));
+        std::fs::create_dir_all(&top).unwrap();
+        std::fs::write(top.join("trindle.conf"), "outside_network=yes\noutside_files=yes\n").unwrap();
+        let mut watch = Watch::at(Path::new("/proc"), personal_folders(&files::home()), top.join("trindle.conf"), top.join("outside-fine"));
+        let time = |what: &str, mut f: Box<dyn FnMut()>| {
+            let ((), took) = crate::common::test_clock::timed(|| {
+                for _ in 0..20 {
+                    f();
+                }
+            });
+            println!("{what}: {:?} each", took / 20);
+        };
+        time("tables read and sorted", Box::new(|| drop(reaching(&Tables::read(Path::new("/proc/net"))))));
+        let mine = my_room(Path::new("/proc")).unwrap();
+        let processes = std::fs::read_dir("/proc").unwrap().flatten().filter(|e| e.file_name().to_str().is_some_and(|n| n.bytes().all(|b| b.is_ascii_digit()))).count();
+        println!("{processes} processes");
+        let mut walker = Watch::at(Path::new("/proc"), personal_folders(&files::home()), top.join("trindle.conf"), top.join("outside-fine"));
+        time("a whole walk", Box::new(move || drop(walker.walk(&HashSet::new(), true, &mine))));
+        time("a look, as the ring makes them", Box::new(move || drop(watch.look())));
+        let _ = std::fs::remove_dir_all(&top);
     }
 
     #[test]

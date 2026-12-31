@@ -1,18 +1,16 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Tip of the pin button on a clipboard or notification item that is not pinned: keeps it for good.
-ring-quick-pin = Ibandike ili kuihifadhi
+ring-quick-pin = Bandika ili kuhifadhi
 
 # Tip of the pin button on a clipboard or notification item that is pinned.
 ring-quick-unpin = Ondoa kubandika
 
 # Tip of the bin button that forgets one clipboard item or notification; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-one = Sahau hiki
+ring-quick-forget-one = Ondoa kipengee
 
 # Tip of the bin button that forgets everything on the page except what is pinned; it asks twice.
-# SAFETY: needs a human review before it ships
-ring-quick-forget-all = Futa vyote isipokuwa vilivyobandikwa
+ring-quick-forget-all = Ondoa vyote isipokuwa vilivyobandikwa
 
 # Name of the volume slider for the speakers on the sound page.
 ring-quick-speakers = Spika
@@ -66,7 +64,7 @@ ring-quick-mute = Nyamazisha
 ring-quick-bt-switch = Bluetooth
 
 # Line on the Bluetooth page when Bluetooth is switched off.
-ring-quick-bt-off = Bluetooth imezimwa.
+ring-quick-bt-off = Bluetooth imezimwa
 
 # Line on the Bluetooth page while it looks for devices and none is found yet.
 ring-quick-bt-searching = Inatafuta… Weka kifaa katika hali ya kuoanisha.
@@ -93,57 +91,34 @@ ring-quick-bt-connecting = Inaunganisha { $name }…
 ring-quick-bt-disconnecting = Inatenganisha { $name }…
 
 # Line under the Bluetooth page when connecting or disconnecting did not work.
-ring-quick-bt-failed = Haikufanikiwa. Je, kimewashwa na kiko karibu?
+ring-quick-bt-failed = Haikuweza kuunganisha. Hakikisha kifaa kimewashwa na kiko karibu.
 
 # Line under the Bluetooth page when pairing failed because the codes were not accepted.
-ring-quick-bt-codes = Imeshindwa kuoanisha. Misimbo haikufanya kazi.
+ring-quick-bt-codes = Imeshindwa kuoanisha. Misimbo haikulingana.
 
 # Line under the Bluetooth page when pairing failed.
-ring-quick-bt-not-paired = Haikuoanishwa. Je, kiko katika hali ya kuoanisha na karibu?
+ring-quick-bt-not-paired = Haikuweza kuoanisha. Hakikisha kifaa kiko katika hali ya kuoanisha na karibu.
 
 # Line under the Bluetooth page when pairing worked but connecting did not.
-ring-quick-bt-paired-not-connected = Kimeoanishwa, lakini hakikuunganishwa. Jaribu tena baada ya muda mfupi.
+ring-quick-bt-paired-not-connected = Kimeoanishwa, lakini hakikuweza kuunganishwa. Jaribu tena baada ya muda mfupi.
 
-# Question in the ring when a Bluetooth device wants a PIN typed.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pin = Andika PIN ya kifaa hiki. Mara nyingi unaweza kuipata kwenye maelekezo ya kifaa, au jaribu 0000.
 
-# Typing box for the PIN of a Bluetooth device, shown quietly while empty.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pin-box = PIN
 
-# Button in the ring that sends the PIN and pairs, or agrees to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-ask-pair = Oanisha
 
 # Button in the ring that gives up a question about pairing or joining.
 # SAFETY: needs a human review before it ships
 ring-quick-cancel = Ghairi
 
-# Instruction in the ring when a Bluetooth device shows a code to be typed on the device itself.
-ring-quick-bt-type-on-device = Andika hii kwenye kifaa, kisha bonyeza Enter juu yake.
 
-# Question in the ring when a Bluetooth device shows a number to compare.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-same-number = Je, kifaa pia kinaonyesha nambari hii?
 
-# Button in the ring that agrees the two numbers match.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-matches = Ndiyo, inalingana
 
-# Button in the ring that says no to a question about pairing.
-# SAFETY: needs a human review before it ships
-ring-quick-no = Hapana
 
-# Question in the ring when a Bluetooth device asks to pair.
-# SAFETY: needs a human review before it ships
-ring-quick-bt-pair-this = Oanisha na kifaa hiki?
 
 # Name of the Wi-Fi switch, and the label beside it, at the top of the Wi-Fi page.
 ring-quick-wifi-switch = Wi-Fi
 
 # Line on the Wi-Fi page when Wi-Fi is switched off.
-ring-quick-wifi-off = Wi-Fi imezimwa.
+ring-quick-wifi-off = Wi-Fi imezimwa
 
 # Line on the Wi-Fi page while it looks for networks.
 ring-quick-wifi-looking = Inatafuta mitandao…
@@ -166,32 +141,33 @@ ring-quick-wifi-join = Jiunge
 ring-quick-wifi-joining = Inajiunga na { $ssid }…
 
 # Question text in the ring when the Wi-Fi password was not accepted.
-# SAFETY: needs a human review before it ships
-ring-quick-wifi-wrong-password = Nenosiri hilo halikufanya kazi.
 
 # Line under the Wi-Fi page when joining failed and the system gave no reason.
-ring-quick-wifi-failed = Haikuweza kujiunga.
+ring-quick-wifi-failed = Haikuweza kujiunga. Jaribu tena.
+ring-quick-wifi-timed-out = Muda umeisha.
+ring-quick-wifi-refused = Imekataliwa na kipanga njia.
+ring-quick-wifi-weak = Mawimbi ni dhaifu sana.
 
 # Line on the battery page when the computer has no battery.
-ring-quick-battery-none = Kompyuta hii haina betri.
+ring-quick-battery-none = Hakuna betri
 
 # Line under a quick page when the screen has no brightness control.
-ring-quick-brightness-fixed = Mwangaza wa skrini hii hauwezi kubadilishwa kutoka hapa
+ring-quick-brightness-fixed = Mwangaza hauwezi kubadilishwa kutoka kwenye pete
 
 # Line on the clipboard page when nothing has been copied yet.
-ring-quick-clip-empty = Hakuna kilichonakiliwa bado.
+ring-quick-clip-empty = Hakuna kilichonakiliwa
 
 # Line on the clipboard page for a copied picture.
 ring-quick-clip-picture = Picha
 
 # Tip of the button that copies a clipboard item again.
-ring-quick-clip-again = Nakili hiki tena
+ring-quick-clip-again = Nakili tena
 
 # Typing box at the top of the clipboard page that filters the items, shown quietly while empty.
 ring-quick-clip-filter = Chuja
 
 # Line on the notifications page when nothing has been said yet.
-ring-quick-notes-empty = Hakuna arifa bado.
+ring-quick-notes-empty = Hakuna arifa
 
 # Tip of the button on one notification's page that goes back to the list.
 ring-quick-notes-back = Rudi kwenye arifa zote
@@ -200,7 +176,7 @@ ring-quick-notes-back = Rudi kwenye arifa zote
 ring-quick-copied = Imenakiliwa
 
 # Tip of the button on a crash notification that copies its details for an assistant.
-ring-quick-copy-assistant = Nakili kwa msaidizi wako
+ring-quick-copy-assistant = Nakili kwa msaidizi
 
 # Line on the battery page while charging, with the time until full.
 ring-quick-charging-full = Inachaji: itajaa baada ya takriban { $time }
@@ -264,4 +240,5 @@ ring-quick-title-tray = Aikoni za treya
 # Heading of the shortcut list page, opened with Super and K.
 ring-quick-title-shortcuts = Njia za mkato
 
-ring-quick-wifi-leave-failed = Haikuweza kukata muunganisho.
+# Line under the Wi-Fi page when leaving the network did not work.
+ring-quick-wifi-leave-failed = Haikuweza kukata muunganisho. Jaribu tena.

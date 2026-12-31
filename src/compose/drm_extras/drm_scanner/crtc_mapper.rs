@@ -1,10 +1,10 @@
 // Origin: smithay-drm-extras (MIT, Copyright (c) Bartłomiej Maryńczak), changed by Trindle. Licence text: THIRD-PARTY.txt.
+
 use std::collections::HashMap;
 
 use drm::control::{connector, crtc, Device as ControlDevice};
 
 pub trait CrtcMapper {
-
     fn map<'a>(
         &mut self,
         drm: &impl ControlDevice,

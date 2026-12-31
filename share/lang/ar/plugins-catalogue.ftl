@@ -37,8 +37,7 @@ plugins-refused-not-signed = فهرس إضافات Trindle غير موقّع ب�
 plugins-refused-no-number = فهرس إضافات Trindle بلا رقم إصدار، لذلك لم يستخدمه Trindle.
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-# SAFETY: needs a human review before it ships
-plugins-refused-older = لم يستخدم Trindle فهرس الإضافات هذا لأنه أقدم من فهرس استخدمه من قبل.
+plugins-refused-older = لم يستخدم Trindle فهرس الإضافات لأنه أقدم من فهرس استخدمه من قبل.
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 # SAFETY: needs a human review before it ships
@@ -57,7 +56,7 @@ plugins-catalogue-too-big = الفهرس كبير جداً.
 plugins-catalogue-not-one = ليس فهرس إضافات، لأن { $file } لا يحتوي على قسم [Catalogue] فيه Format.
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = يستخدم هذا الفهرس صيغة أحدث مما يستطيع هذا الإصدار من Trindle قراءته. يدعم Trindle الصيغة Format={ $format }.
+plugins-catalogue-newer = يستخدم الفهرس صيغة أحدث مما يستطيع Trindle المثبّت قراءته. يدعم Trindle الصيغة Format={ $format }.
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

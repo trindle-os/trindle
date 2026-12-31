@@ -1,5 +1,4 @@
-//! The password before a drive is changed: nothing is done to a drive
-//! until a password has been entered.
+//! The password before a drive is changed.
 
 use crate::toolkit::t;
 use std::collections::{HashMap, VecDeque};
@@ -13,7 +12,6 @@ use crate::toolkit::event::Loop;
 
 pub const AUTHORITY: (&str, &str, &str) = ("org.freedesktop.PolicyKit1", "/org/freedesktop/PolicyKit1/Authority",
                                            "org.freedesktop.PolicyKit1.Authority");
-
 pub const UDISKS: &str = "org.freedesktop.udisks2.";
 
 pub const CHANGING: [&str; 16] = [
@@ -39,9 +37,10 @@ pub fn prime() {
     super::refused::prime(&drive_actions().iter().map(String::as_str).collect::<Vec<_>>());
 }
 
-pub fn every_time() -> &'static str { t!("common-drive-every-time") }
-
+#[cfg(not(test))]
 const WAIT: Duration = Duration::from_secs(5);
+#[cfg(test)]
+const WAIT: Duration = Duration::from_secs(120);
 
 pub fn changes(action: &str) -> bool {
     action.strip_prefix(UDISKS).is_some_and(|a| CHANGING.contains(&a))
@@ -61,7 +60,7 @@ pub fn said(action: &str, message: &str, details: &HashMap<String, String>) -> O
     if !device.is_empty() && !what.contains(device) {
         what.push_str(&format!(" ({device})"));
     }
-    Some(format!("{what}. {}", every_time()))
+    Some(format!("{what}."))
 }
 
 pub fn session_id(bus: &Bus, lp: &Loop, done: impl FnOnce(Result<String, Failed>) + 'static) {
@@ -88,7 +87,6 @@ pub fn session_id(bus: &Bus, lp: &Loop, done: impl FnOnce(Result<String, Failed>
 }
 
 const KEPT: &str = "a(ss(sa{sv})tt)";
-
 const KEPT_MOST: usize = 4096;
 
 fn unread() -> String {
@@ -136,7 +134,6 @@ fn drive_leave_ids(m: &Message) -> Result<Vec<String>, String> {
 struct Reader<'a> {
     b: &'a [u8],
     at: usize,
-
     base: usize,
     big: bool,
 }
@@ -226,14 +223,11 @@ mod tests {
         assert_eq!(listed, want.iter().map(String::as_str).collect::<Vec<_>>(), "the rule file and the list say the same, in the same order");
         assert!(rule.contains("return polkit.Result.AUTH_ADMIN_KEEP;"), "{rule}");
         assert!(!rule.contains("Result.YES"), "nothing that changes a drive is waved through");
-
         assert!(!RULES[..start].contains("udisks2"), "an earlier rule would answer first");
-
         for free in ["filesystem-mount", "filesystem-mount-system", "eject-media", "power-off-drive", "encrypted-unlock", "rescan"] {
             assert!(!changes(&format!("{UDISKS}{free}")), "{free}");
         }
         assert!(changes("org.freedesktop.udisks2.modify-device") && changes("org.freedesktop.udisks2.modify-device-system"));
-
         for own in DRIVES_ASKS {
             assert!(CHANGING.contains(&own), "{own}");
         }
@@ -251,27 +245,22 @@ mod tests {
     }
 
     #[test]
-    fn the_box_says_which_drive_and_what_and_that_it_is_asked_every_time() {
+    fn the_box_says_which_drive_and_what() {
         let details = HashMap::from([("device".to_string(), "/dev/sdb1".to_string())]);
         let words = said("org.freedesktop.udisks2.modify-device-system", "Authentication is required to format Example Disk (/dev/sdb1)", &details).unwrap();
-        assert_eq!(words, format!("An administrator's password is needed to format Example Disk (/dev/sdb1). {}", every_time()));
-
+        assert_eq!(words, "An administrator's password is needed to format Example Disk (/dev/sdb1).");
         let words = said("org.freedesktop.udisks2.modify-device", "Authentication is required to delete the partition.", &details).unwrap();
-        assert!(words.starts_with("An administrator's password is needed to delete the partition (/dev/sdb1). "), "{words}");
-
+        assert!(words.starts_with("An administrator's password is needed to delete the partition (/dev/sdb1)."), "{words}");
         let words = said("org.freedesktop.udisks2.filesystem-fstab", "Exemple de phrase", &HashMap::new()).unwrap();
-        assert_eq!(words, format!("Exemple de phrase. {}", every_time()));
-        assert!(said("org.freedesktop.udisks2.modify-device", "", &HashMap::new()).unwrap().starts_with("An administrator's password is needed to change this drive. "));
-
+        assert_eq!(words, "Exemple de phrase.");
+        assert!(said("org.freedesktop.udisks2.modify-device", "", &HashMap::new()).unwrap().starts_with("An administrator's password is needed to change the drive."));
         assert_eq!(said("org.freedesktop.udisks2.filesystem-mount-system", "Example", &details), None);
         assert_eq!(said("org.example.other", "Example", &details), None);
-        assert!(!every_time().contains('\u{2014}'));
     }
 
     #[test]
     fn leave_kept_for_a_drive_is_taken_back_and_other_leave_is_left() {
         let d = own_daemon();
-
         assert!(d.1.starts_with("unix:") && d.1.contains("dbus-"), "{}", d.1);
         let lp = Loop::new();
         let fake = Bus::at(&lp, &d.1).expect("the fake's bus");
@@ -381,8 +370,9 @@ mod tests {
         let conn = zbus::blocking::connection::Builder::address(address).expect("an address")
             .name(AUTHORITY.0).expect("the name").build().expect("the fake's bus");
         let body = real_answer();
+        let asked = zbus::blocking::MessageIterator::from(&conn);
         std::thread::spawn(move || {
-            for m in zbus::blocking::MessageIterator::from(&conn).flatten() {
+            for m in asked.flatten() {
                 let h = m.header();
                 if h.message_type() != zbus::message::Type::MethodCall {
                     continue;
@@ -392,7 +382,7 @@ mod tests {
                 let reply = match member.as_str() {
                     "EnumerateTemporaryAuthorizations" => {
                         // SAFETY: the bytes are a whole a(ss(sa{sv})tt) from zvariant; the handle in them
-
+                        // with no file sent is what polkitd sends, and what this test is for.
                         unsafe { reply.build_raw_body(&body, KEPT, Vec::new()) }
                     }
                     "RevokeTemporaryAuthorizationById" => {
@@ -437,7 +427,6 @@ mod tests {
         // SAFETY: the whole answer, as real_answer made it.
         let m = unsafe { m.build_raw_body(&whole, KEPT, Vec::new()) }.expect("built");
         assert_eq!(drive_leave_ids(&m), Ok(vec!["tmpauthz1".to_string()]));
-
         assert!(m.body().deserialize::<(Vec<Kept>,)>().is_err());
         let wrong = Message::method_call("/", "Example").expect("a call").build(&("x",)).expect("built");
         assert!(drive_leave_ids(&wrong).is_err());

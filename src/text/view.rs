@@ -1,7 +1,7 @@
-//! Drawing the window: the tab row, the bars, the editor, the status row and the pages.
+//! Drawing the window.
 
 use crate::toolkit::input::{Cursor, Input, Keysym, Mods};
-use crate::toolkit::widget::{Length, MenuRow, Node, Tone, button, card, choice, column, drawing, entry, even_grid, grid, item, label, list, main_word, note, one_of, row, scroll, slider, space, switch, title, word_button};
+use crate::toolkit::widget::{Length, MenuRow, Node, Tone, button, card, choice, column, drawing, entry, even_grid, grid, item, label, list, main_action, main_word, note, one_of, row, scroll, slider, space, switch, title, word_button};
 use crate::toolkit::{t, theme};
 use super::{Answer, Bar, Msg, SIZE, TAB_NAME, TAB_WIDTH, Tab, Text, View, cut, dictionaries, dropped, enc, spell, store, takes};
 
@@ -9,7 +9,6 @@ impl Text {
     pub(super) fn tabs_row(&self) -> Node<Msg> {
         let mut tabs = self.tab_cards();
         let tools = self.tool_row();
-
         let width = match self.pane().borrow().width() {
             w if w > 0.0 => w,
             _ => SIZE.0 as f32 - 2.0 * theme::sheet().gap,
@@ -30,7 +29,7 @@ impl Text {
                 if t.unsaved() {
                     name.push_str(" *");
                 }
-                let close = button("window-close-symbolic", t!("text-close-tab", name = t.name())).flat().on_press(Msg::CloseTab(i));
+                let close = button(crate::common::icons::CLOSE_ICON, t!("text-close-tab", name = t.name())).flat().on_press(Msg::CloseTab(i));
                 let tab = card(row(vec![label(name), space(), close]).gap(4.0)).on_press(Msg::Tab(i));
                 if i == self.active { tab } else { tab.flat() }
             })
@@ -42,19 +41,18 @@ impl Text {
         let tab = &self.tabs[self.active];
         let mut tools = vec![
             button("document-new-symbolic", t!("text-new-key")).on_press(Msg::New),
-            button("document-open-symbolic", t!("text-open-key")).on_press(Msg::Open),
+            button(crate::common::icons::OPEN_ICON, t!("text-open-key")).on_press(Msg::Open),
             button("document-open-recent-symbolic", t!("text-recent-files")).on_press(Msg::Show(View::Recent)).on(self.view == View::Recent),
-
             word_button(t!("text-save")).spoken(t!("text-save-key")).on_press(Msg::Save),
             word_button(t!("text-save-as")).spoken(t!("text-save-as-key")).on_press(Msg::SaveAs),
-            button("edit-undo-symbolic", t!("text-undo-key")).on_press(Msg::Undo).off(!pane.doc.can_undo()),
+            button(crate::common::icons::UNDO_ICON, t!("text-undo-key")).on_press(Msg::Undo).off(!pane.doc.can_undo()),
             button("edit-redo-symbolic", t!("text-redo-key")).on_press(Msg::Redo).off(!pane.doc.can_redo()),
-            button("edit-find-symbolic", t!("text-find-key")).on_press(Msg::Bar(Bar::Find)).on(self.view == View::Edit && self.bar == Bar::Find),
+            button(crate::common::icons::SEARCH_ICON, t!("text-find-key")).on_press(Msg::Bar(Bar::Find)).on(self.view == View::Edit && self.bar == Bar::Find),
             button("edit-find-replace-symbolic", t!("text-find-replace-key")).on_press(Msg::Bar(Bar::Replace)).on(self.view == View::Edit && self.bar == Bar::Replace),
             button("go-jump-symbolic", t!("text-go-to-line-key")).on_press(Msg::Bar(Bar::Goto)).on(self.view == View::Edit && self.bar == Bar::Goto),
         ];
         if tab.markdown {
-            tools.push(button("view-reveal-symbolic", t!("text-finished-key")).on_press(Msg::Finished).on(self.view == View::Edit && tab.shown));
+            tools.push(button(crate::common::icons::PREVIEW_ICON, t!("text-finished-key")).on_press(Msg::Finished).on(self.view == View::Edit && tab.shown));
             tools.push(button("text-html-symbolic", t!("text-export-html")).on_press(Msg::Export(false)));
             tools.push(button("document-export-symbolic", t!("text-export-pdf")).on_press(Msg::Export(true)));
             if let Some(t) = self.noted_at("export") {
@@ -85,7 +83,7 @@ impl Text {
     }
 
     pub(super) fn bar_row(&self) -> Option<Node<Msg>> {
-        let close = button("window-close-symbolic", t!("text-close-bar")).on_press(Msg::Back);
+        let close = button(crate::common::icons::CLOSE_ICON, t!("text-close-bar")).on_press(Msg::Back);
         let bar = match self.bar {
             Bar::None => return None,
             Bar::Find => {
@@ -170,9 +168,8 @@ impl Text {
         if !s.added && !s.offers.is_empty() {
             items.push(button("tools-check-spelling-symbolic", t!("text-use-spelling")).on_press(Msg::UseWord));
         }
-        items.push(button("list-add-symbolic", t!("text-add-word")).on_press(Msg::AddWord).off(s.added));
+        items.push(button(crate::common::icons::ADD_ICON, t!("text-add-word")).on_press(Msg::AddWord).off(s.added));
         items.push(close);
-
         Some(if s.added || s.offers.is_empty() {
             row(items)
         } else {
@@ -192,12 +189,11 @@ impl Text {
         let node = drawing((0.0, 0.0), t!("text-title"), move |canvas, pen| paint.borrow_mut().paint(canvas, pen))
             .key(format!("editor-{}", self.tabs[self.active].id))
             .menu(move |x, y| {
-
                 let key = |sym| Msg::Key(Input::Key { sym, text: None, mods: Mods { ctrl: true, ..Mods::default() }, repeat: false });
                 let mut rows = vec![
                     MenuRow::send("edit-cut-symbolic", t!("text-cut"), key(Keysym::x)).keys("Ctrl+X"),
-                    MenuRow::send("edit-copy-symbolic", t!("text-copy"), key(Keysym::c)).keys("Ctrl+C"),
-                    MenuRow::send("edit-paste-symbolic", t!("text-paste"), key(Keysym::v)).keys("Ctrl+V"),
+                    MenuRow::send(crate::common::icons::COPY_ICON, t!("text-copy"), key(Keysym::c)).keys("Ctrl+C"),
+                    MenuRow::send(crate::common::icons::PASTE_ICON, t!("text-paste"), key(Keysym::v)).keys("Ctrl+V"),
                     MenuRow::send("edit-select-all-symbolic", t!("text-select-all"), key(Keysym::a)).keys("Ctrl+A"),
                 ];
                 let pane = menu.borrow();
@@ -306,9 +302,9 @@ impl Text {
             row(vec![
                 title(t!("text-recent-files")),
                 space(),
-                crate::toolkit::widget::remove("edit-clear-all-symbolic", t!("text-clear-list")).key("forget-recent").on_press(Msg::ForgetRecent)
+                crate::toolkit::widget::remove(crate::common::icons::REMOVE_ICON, t!("text-clear-list")).key("forget-recent").on_press(Msg::ForgetRecent)
                     .off(self.recent.is_empty()),
-                button("go-previous-symbolic", t!("text-back")).on_press(Msg::Back),
+                button(crate::common::icons::BACK_ICON, t!("text-back")).on_press(Msg::Back),
             ])
             .gap(4.0),
             body,
@@ -332,7 +328,7 @@ impl Text {
         if let Some(t) = self.noted_at("settings") {
             head.push(t);
         }
-        head.push(button("go-previous-symbolic", t!("text-back")).on_press(Msg::Back));
+        head.push(button(crate::common::icons::BACK_ICON, t!("text-back")).on_press(Msg::Back));
         let line = |words: &str, control: Node<Msg>| row(vec![label(words.to_string()), space(), control]).gap(12.0);
         let starting = card(
             column(vec![
@@ -341,7 +337,6 @@ impl Text {
                     t!("text-when-opens"),
                     choice(vec![t!("text-reopen").into(), t!("text-start-blank").into()], if s.reopen { 0 } else { 1 }, t!("text-when-opens"), Msg::Reopen).hushed(),
                 ),
-                note(t!("text-keep-note")),
             ])
             .gap(10.0),
         );
@@ -382,25 +377,24 @@ impl Text {
             column(vec![
                 title(t!("text-read-as")),
                 if tab.path.is_some() {
-                    list(names(), now, Msg::ReadAs).called(t!("text-read-as")).height(Length::Fill)
+                    scroll("read-as", list(names(), now, Msg::ReadAs).called(t!("text-read-as"))).height(Length::Fill)
                 } else {
                     note(t!("text-no-file"))
                 },
             ])
             .gap(10.0)
             .height(Length::Fill),
-        );
+        ).height(Length::Fill);
         let save = card(
             column(vec![
                 title(t!("text-save-in")),
-                note(t!("text-next-save")),
-                list(names(), now, Msg::SaveIn).called(t!("text-save-in")).height(Length::Fill),
+                scroll("save-in", list(names(), now, Msg::SaveIn).called(t!("text-save-in"))).height(Length::Fill),
             ])
             .gap(10.0)
             .height(Length::Fill),
-        );
+        ).height(Length::Fill);
         column(vec![
-            row(vec![title(t!("text-encoding", name = tab.form.enc.name())), space(), button("go-previous-symbolic", t!("text-back")).on_press(Msg::Back)]).gap(4.0),
+            row(vec![title(t!("text-encoding", name = tab.form.enc.name())), space(), button(crate::common::icons::BACK_ICON, t!("text-back")).on_press(Msg::Back)]).gap(4.0),
             row(vec![read, save]).gap(12.0).height(Length::Fill),
         ])
         .gap(12.0)
@@ -423,10 +417,9 @@ impl Text {
                 column(vec![
                     column(words).gap(8.0),
                     row(vec![
-
                         main_word(t!("text-save")).on_press(Msg::Answer(Answer::Save)),
-                        button("window-close-symbolic", t!("text-close-no-save")).on_press(Msg::Answer(Answer::Discard)),
-                        button("go-previous-symbolic", t!("text-keep-open")).on_press(Msg::Answer(Answer::Keep)).grab(self.grab),
+                        main_action(crate::common::icons::DELETE_ICON, t!("text-close-no-save")).cannot_be_undone().on_press(Msg::Answer(Answer::Discard)),
+                        button(crate::common::icons::CLOSE_ICON, t!("text-keep-open")).on_press(Msg::Answer(Answer::Keep)).grab(self.grab),
                     ])
                     .gap(8.0),
                 ])

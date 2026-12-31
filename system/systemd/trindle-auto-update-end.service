@@ -1,0 +1,22 @@
+# Puts Trindle's own update in early at the next boot, before the login screen, from what the daily run
+# fetched, so the desktop never changes under the person and nothing is installed as the computer goes off.
+# It never fetches (so needs no network) and does nothing unless a newer package was fetched. It asks for
+# no password. A stuck install is stopped after the time below, so the login screen always comes. A stop leaves
+# a package half installed or configured: the next daily run (`trindle-admin auto-update-run`) finishes it first
+# with `dpkg --configure -a`.
+[Unit]
+Description=Put Trindle's own update in before the login screen
+After=local-fs.target trindle-read-only.service
+Before=greetd.service
+ConditionPathExists=!/etc/apt/apt.conf.d/55trindle-no-auto-update
+ConditionPathExists=!/etc/apt/apt.conf.d/53trindle-no-update-checks
+ConditionPathExistsGlob=/var/cache/apt/archives/trindle_*.deb
+
+[Service]
+Type=oneshot
+Environment=TRINDLE_BOOT_INSTALL=1
+ExecStart=/usr/lib/trindle/libexec/trindle-admin auto-update-end
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

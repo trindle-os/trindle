@@ -3,9 +3,9 @@
 ## Groups of projects (src/settings/panels/thanks.rs)
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = Underneath it all
+settings-thanks-kind-underneath-it-all = Foundations
 # Heading of a card on the Thanks page that groups projects: "The desktop".
-settings-thanks-kind-the-desktop = The desktop
+settings-thanks-kind-the-desktop = Desktop
 # Heading of a card on the Thanks page that groups projects: "Drawing and letters".
 settings-thanks-kind-drawing-and-letters = Graphics and fonts
 # Heading of a card on the Thanks page that groups projects: "Folders and drives".
@@ -47,7 +47,7 @@ settings-thanks-project-skrifa-fontations = Makes the letters in Trindle's own w
 # What the project "resvg" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-resvg = Draws the icons
 # What the project "AccessKit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-accesskit = Lets screen readers read Trindle's own windows
+settings-thanks-project-accesskit = Allows screen readers to read Trindle's own windows
 # What the project "zbus" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-zbus = How Trindle talks to the rest of the system
 # What the project "fontdb" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -57,7 +57,7 @@ settings-thanks-project-smithay = The Rust building blocks of Trindle's window s
 # What the project "Alacritty" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-alacritty = The Terminal, written in Rust
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = Starts the computer, logs you in and puts it to sleep
+settings-thanks-project-systemd = Starts the computer, logs people in and puts it to sleep
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = Runs the graphics chip
 # What the project "PipeWire" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -85,7 +85,7 @@ settings-thanks-project-noto = Fonts for every language
 # What the project "Samba" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-samba = Shares folders over the network
 # What the project "libarchive" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-libarchive = Lets Folders open RAR files, disc images and other archives
+settings-thanks-project-libarchive = Allows Folders to open RAR files, disc images and other archives
 # What the project "AppImageHub" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-appimagehub = The AppImages that Apps searches
 # What the project "ODRS" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -93,7 +93,7 @@ settings-thanks-project-odrs = The app reviews in Apps
 # What the project "HaGeZi's DNS Blocklists" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-hagezi-s-dns-blocklists = Blocks adverts, trackers and bad sites, and checks where a downloaded package came from using its Threat Intelligence list
 # What the project "xdg-desktop-portal" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-xdg-desktop-portal = Lets apps open and save files
+settings-thanks-project-xdg-desktop-portal = Allows apps to open and save files
 # What the project "BlueZ" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-bluez = Bluetooth
 # What the project "UPower" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -105,19 +105,15 @@ settings-thanks-project-udisks = Drives and USB sticks
 # What the project "CUPS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-cups = Printing
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-polkit = Asks for your password before system changes
+settings-thanks-project-polkit = Asks for a password before system changes
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Runs older X11 programs
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = The on-screen keyboard for touch
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = The snapshots
 # What the project "Btrfs" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-btrfs = The disk format that makes snapshots possible
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Firmware updates
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Lets other programs use network shares and phones
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Formats and checks drives that Windows and cameras can read
 # What the project "ModemManager" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -127,7 +123,7 @@ settings-thanks-project-avahi = Finds printers on the network
 # What the project "HPLIP" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-hplip = HP printers and scanners
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = Voice control on this computer
+settings-thanks-project-whisper-cpp = Voice control on the computer
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Draws the letters on title bars and the start-up screen, and draws the shape of every letter Trindle shows
 # What the project "serde, quick-xml, flate2" does in Trindle, the line under its name on the Thanks page (also on the website).
@@ -180,7 +176,7 @@ settings-thanks-included-voice-control-name = Voice control
 # What the included work "Voice control" is in Trindle and its licence, the line under its name in the Licences card.
 settings-thanks-included-voice-control = whisper.cpp (MIT) and the Whisper model.
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = Both are downloaded to this computer only when you switch on voice control. Their licences are in the folder they are downloaded to.
+settings-thanks-included-voice-control-where = Both are downloaded only when voice control is switched on. Their licences are in the download folder.
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus icons
 # What the included work "Papirus icons" is in Trindle and its licence, the line under its name in the Licences card.
@@ -202,12 +198,12 @@ settings-thanks-title = Thanks
 settings-thanks-keywords = thanks credits projects open source free software donate donation contributors
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Thank you to everyone who builds these projects. If one of them matters to you, click the heart to see where you can donate.
+    Thanks to everyone who builds the projects in the list.
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle is built on { $n } free project, made by volunteers. Thank you.
-       *[other] Trindle is built on { $n } free projects, most of them made by volunteers. Thank you.
+        [one] Trindle is built on { $n } free project, made by volunteers.
+       *[other] Trindle is built on { $n } free projects, most of them made by volunteers.
     }
 # Tip of the heart button beside a project that takes donations; name is the project.
 settings-thanks-donate = Donate to { $name }
@@ -224,7 +220,7 @@ settings-thanks-where = { $name }: { $where_read }
 # Name of the line in the Licences card that counts the Rust libraries.
 settings-thanks-rust = The Rust libraries
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Reading the list.
+settings-thanks-rust-reading = Reading the list
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
     { $total ->
@@ -232,8 +228,8 @@ settings-thanks-rust-counts =
        *[other] { $total } Rust libraries, { $n } of them under { $licence }
     }
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle couldn't find the list on this computer.
+settings-thanks-rust-missing = Couldn't find the list on the computer.
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Open the full list as text
+settings-thanks-open-list = Open list as text
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Couldn't open the list.

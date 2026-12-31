@@ -4,6 +4,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = Abrir o anel
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = Abrir o menu da barra
 
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = Abrir um terminal
@@ -25,6 +28,9 @@ ring-shortcuts-activity = Abrir a Atividade
 
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = Teclado para as notificações
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = Teclado para os botões flutuantes
 
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = Ligar ou desligar o leitor de tela
@@ -50,6 +56,18 @@ ring-shortcuts-snap-left = Janela na metade esquerda
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = Janela na metade direita
 
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = Área de trabalho anterior
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = Próxima área de trabalho
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = Janela para a área de trabalho anterior
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = Janela para a próxima área de trabalho
+ring-shortcuts-desktop-wheel = Área de trabalho anterior ou próxima
+ring-shortcuts-desktop-wheel-keys = Super+rolagem
+ring-shortcuts-window-desktop-wheel = Janela para a área de trabalho anterior ou próxima
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+rolagem
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = Fazer uma captura de tela
 
@@ -76,6 +94,9 @@ ring-shortcuts-brightness-down = Tela mais escura
 
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = Reiniciar o anel e as partes auxiliares
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = Reiniciar a barra e as partes auxiliares
 
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = Reiniciar tudo
@@ -96,7 +117,7 @@ ring-shortcuts-reader-keys = Teclas do leitor de tela enquanto ele está ligado
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = Seu próprio atalho
+ring-shortcuts-other = Atalho personalizado
 
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = Executa { $command }
@@ -132,9 +153,38 @@ ring-shortcuts-key-brightness-down = Tecla de diminuir o brilho
 ring-shortcuts-heading-plugins = Plugins
 
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = Os seus
+ring-shortcuts-heading-yours = Personalizados
 
 
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = Relatar um problema
+ring-shortcuts-report = Relatar um problema ou enviar feedback
 
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = Teclado para a barra
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = Mais luz no teclado
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = Menos luz no teclado
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = Luz do teclado ligada ou desligada
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = Trocar de tela
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = Touchpad ligado ou desligado
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = Touchpad ligado
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = Touchpad desligado
+
+ring-shortcuts-move = Mover a janela
+ring-shortcuts-resize = Redimensionar a janela
+ring-shortcuts-key-drag = arrastar
+ring-shortcuts-key-right-drag = arrastar com o botão direito
+ring-shortcuts-key-middle-drag = arrastar com o botão do meio

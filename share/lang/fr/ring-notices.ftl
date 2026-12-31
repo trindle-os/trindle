@@ -53,7 +53,7 @@ ring-act-pin = Épingler
 ring-act-snooze = Reporter
 
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = Tout effacer
+ring-act-clear-all = Tout retirer
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = Copié
@@ -62,7 +62,7 @@ ring-act-copied = Copié
 ring-act-copy = Copier le message
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = Cliquez pour le transmettre à votre assistant.
+ring-crash-click = Cliquer pour copier les détails pour un assistant.
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -110,10 +110,7 @@ ring-lid-nothing = Rien
 ring-lid-shut-down = Éteindre
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = Vous pouvez choisir ce qui se passe à la fermeture du couvercle dans les paramètres, sous Alimentation.
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = Maintenez n'importe où pour agrandir
+ring-lid-reason = Choisir ce qui se passe à la fermeture du couvercle dans Réglages, sous Alimentation.
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = Loupe
@@ -121,17 +118,14 @@ ring-magnify-name = Loupe
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = Arrêter l'agrandissement
 
-# SAFETY: needs a human review before it ships
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = Couper le microphone pour tous les programmes
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = Couper le micro
 
-# SAFETY: needs a human review before it ships
-# Tip of the switch in the ring that turns the microphone back on.
-ring-mic-on-tip = Réactiver le microphone
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = Réactiver le micro
 
-# SAFETY: needs a human review before it ships
 # Line in the ring when something other than the person pressed the microphone switch on.
-ring-mic-own-press = Vous seul pouvez réactiver le microphone.
+ring-mic-own-press = Réactiver le microphone avec la souris ou le clavier de l'ordinateur lui-même.
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle n'a pas pu modifier l'interrupteur du microphone : { $why }
@@ -146,7 +140,7 @@ ring-goes-other-program = Envoyée par un autre programme
 ring-goes-not-started = Impossible de le lancer
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = Copié pour votre assistant
+ring-notes-copied = Copié pour un assistant
 
 # Screen reader name of a notification circle.
 ring-notes-name = Notification
@@ -158,10 +152,10 @@ ring-notes-moving = Déplacement de la notification. Relâchez pour la déposer,
 ring-notes-moved = Déplacée
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = Remise en place
+ring-notes-put-back = Déplacement annulé
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = Épinglez-la pour la déplacer
+ring-notes-pin-to-move = Épingler pour déplacer
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -172,7 +166,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = Jusqu'à sa fermeture
+ring-notify-until-closed = Jusqu'à la fermeture
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = Hier { $clock }
@@ -189,28 +183,24 @@ ring-notify-top-left = En haut à gauche
 # Choice in Settings, Ring, for where notification circles stack from.
 ring-notify-top-right = En haut à droite
 
-# SAFETY: needs a human review before it ships
 # Title of the notice when a plugin that asks for permissions has been given none.
-ring-plugin-needs = { $name } a besoin de votre autorisation
+ring-plugin-needs = { $name } a besoin d'une autorisation
 
-# SAFETY: needs a human review before it ships
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
 ring-plugin-cannot-work =
     { $asks ->
-        [one] Il ne peut pas encore fonctionner. Vous n'avez pas accordé la seule autorisation qu'il demande.
-       *[other] Il ne peut pas encore fonctionner. Vous n'avez accordé aucune des { $asks } autorisations qu'il demande.
+        [one] Ne peut pas encore fonctionner. Sa seule autorisation n'est pas accordée.
+       *[other] Ne peut pas encore fonctionner. Aucune des { $asks } autorisations n'est accordée.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = Copié. { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = A accédé au réseau
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = A vos fichiers ouverts
+ring-outside-files = A des fichiers ouverts
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -222,3 +212,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = L'image n'avait pas la bonne taille.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = Redémarrage nécessaire
+
+# Line under that heading.
+ring-restart-line = Des mises à jour ont été installées automatiquement. Un redémarrage les termine.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = Mise à jour critique
+
+# Line under the critical heading.
+ring-restart-critical-line = Des mises à jour ont été installées automatiquement. Redémarrer dès que possible.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = OK
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = Le prochain démarrage demandera le mot de passe du disque.
+ring-clicker-on = Aide au clic activée
+ring-act-switch-off = Désactiver
+ring-act-keep = Garder

@@ -42,7 +42,7 @@ ring-act-pin = 固定
 # Tip of the button on a notification circle that opens the snooze choices.
 ring-act-snooze = 後で通知
 # Tip of the button on the stack of notification circles that clears them all.
-ring-act-clear-all = すべて消去
+ring-act-clear-all = すべて外す
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = コピーしました
 # Tip of the button on a notification circle that copies its message.
@@ -51,7 +51,7 @@ ring-act-copy = メッセージをコピー
 ## Crash notices (src/ring/crashes.rs)
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = クリックすると、アシスタントに渡します。
+ring-crash-click = クリックすると、アシスタント用に詳細をコピーします。
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
 # Name of the desktop part in the crash notice.
@@ -89,12 +89,10 @@ ring-lid-nothing = 何もしない
 # Choice for what closing the laptop lid does: shut down.
 ring-lid-shut-down = シャットダウン
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = ふたを閉じたときの動作は、設定の電源で選べます。
+ring-lid-reason = ふたを閉じたときの動作は、設定の「電源」で選べます。
 
 ## Magnifier (src/ring/magnify.rs)
 
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = 画面のどこかを押し続けると拡大します
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = 拡大鏡
 # Tip of the lit button that puts the magnifier away.
@@ -102,12 +100,12 @@ ring-magnify-stop = 拡大をやめる
 
 ## Microphone switch (src/ring/mic.rs)
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = すべてのプログラムでマイクをオフにする
-# Tip of the switch in the ring that turns the microphone back on.
-ring-mic-on-tip = マイクをオンにする
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = ミュート
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = ミュート解除
 # Line in the ring when something other than the person pressed the microphone switch on.
-ring-mic-own-press = マイクを再びオンにできるのは、あなただけです。
+ring-mic-own-press = マイクは、コンピューター本体のマウスかキーボードで再びオンにしてください。
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Trindle はマイクのスイッチを切り替えられませんでした: { $why }
 
@@ -131,9 +129,9 @@ ring-notes-moving = 通知を移動中です。放すと置き、Escape を押�
 # Said when a pinned notification has been dropped or moved by keys.
 ring-notes-moved = 移動しました
 # Said when Escape put a held notification back.
-ring-notes-put-back = 元に戻しました
+ring-notes-put-back = 移動を取り消しました
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = 移動するには固定してください
+ring-notes-pin-to-move = 固定して移動
 
 ## Notification circles (src/ring/notify.rs)
 
@@ -162,7 +160,7 @@ ring-plugin-needs = { $name } には許可が必要です
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
 ring-plugin-cannot-work =
     { $asks ->
-       *[other] まだ動作できません。求められている { $asks } 件の許可を、1 件も許可していません。
+       *[other] まだ動作できません。{ $asks } 件の権限がどれも許可されていません。
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
@@ -183,3 +181,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = 画像のサイズが正しくありませんでした。
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = 再起動が必要です
+
+# Line under that heading.
+ring-restart-line = 更新が自動でインストールされました。再起動すると完了します。
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = 重要な更新
+
+# Line under the critical heading.
+ring-restart-critical-line = 更新が自動でインストールされました。できるだけ早く再起動してください。
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = OK
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = 次回の起動ではディスクのパスワードを求められます。
+ring-clicker-on = クリック補助はオンです
+ring-act-switch-off = オフにする
+ring-act-keep = 維持する

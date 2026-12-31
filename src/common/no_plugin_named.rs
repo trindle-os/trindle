@@ -1,27 +1,17 @@
-//! The desktop never adapts to one plugin: a plugin is a plugin, and there
-//! may be hundreds. So nothing under src may name a plugin's id. Trindle's
-//! plugins take ids of the same shape as the names of Trindle's own
-//! programs, so every name of that shape in the source has to be one of
-//! Trindle's own, listed here; anything else is a plugin's and fails. A
-//! made-up plugin in a test takes an id such as org.example.One.
+//! The desktop never adapts to one plugin.
 
 use std::path::Path;
 
-const OWN: [&str; 28] = [
-    "activity", "admin", "apps", "boxed", "disks", "drives", "eyedropperlist", "filechooser", "files", "folders", "greeter", "help",
+const OWN: [&str; 29] = [
+    "activity", "admin", "apps", "box", "boxed", "disks", "drives", "eyedropperlist", "filechooser", "files", "folders", "greeter", "help",
     "installer", "portal", "report", "ring", "screenshot", "settings", "store", "text", "welcome",
-
     "test",
-
     "onewindow", "oncetest", "oncehung", "oncerefuse",
-
     "toolkit",
-
     "screenreader",
 ];
 
 fn start() -> String {
-
     ["org.", "trindle", "."].concat()
 }
 
@@ -62,7 +52,6 @@ fn no_plugin_is_named_in_the_source() {
     for (src, _) in crate::common::source::trees() {
         scan(&src, &start(), &mut found);
     }
-
     let flow = format!("{}flow in {}", start(), crate::common::source::path_of("common/own_hands.rs").display());
     assert_eq!(found.iter().filter(|f| **f == flow).count(), 1, "Flow is not named once, in common/own_hands.rs");
     found.retain(|f| *f != flow);

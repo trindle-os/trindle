@@ -1,9 +1,4 @@
-//! How big a wallpaper may be, in one place: a picture or a film larger
-//! than 4K, a still over 20 MB or a film over 200 MB is not used. Every
-//! way a wallpaper is chosen or found asks this one rule: Settings (a
-//! picture, a folder, a tile), the folder walk shared by Settings and the
-//! wallpaper program (`wallpaper::looked_in`), the wallpaper program's
-//! own setting, Folders' "Set as wallpaper" and the Wallpaper portal.
+//! How big a wallpaper may be, in one place.
 
 use crate::toolkit::t;
 use std::collections::HashMap;
@@ -41,7 +36,6 @@ pub fn fits(width: u32, height: u32) -> bool {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Over {
     pub pixels: bool,
-
     pub film_bigger: bool,
     pub still_bytes: bool,
     pub moving_bytes: bool,
@@ -166,6 +160,10 @@ pub fn over_on(path: &Path, screen: Option<(u32, u32)>) -> Over {
 }
 
 pub fn memory_notes(path: &Path, screen: Option<(u32, u32)>) -> Vec<&'static str> {
+    memory_notes_with(path, screen, crate::common::graphics::drawn_by_processor())
+}
+
+fn memory_notes_with(path: &Path, screen: Option<(u32, u32)>, by_processor: bool) -> Vec<&'static str> {
     let mut out = Vec::new();
     let film = moving::is_moving(path);
     let size = if film { size_of_film(path) } else { size_of_still(path) };
@@ -175,7 +173,7 @@ pub fn memory_notes(path: &Path, screen: Option<(u32, u32)>) -> Vec<&'static str
         }
     }
     if film {
-        out.push(t!("session-wallpaper-moving-costs"));
+        out.push(if by_processor { t!("session-wallpaper-moving-still") } else { t!("session-wallpaper-moving-costs") });
     }
     out
 }
@@ -214,19 +212,16 @@ mod tests {
         let big = png(&dir, "big.png", 3841, 100);
         assert_eq!(over(&big), Over { pixels: true, ..Over::default() });
         assert_eq!(over_quickly(&big), over(&big));
-
         let heavy = dir.join("heavy.jpg");
         let file = std::fs::File::create(&heavy).unwrap();
         file.set_len(MOST_STILL_BYTES + 1).unwrap();
         assert_eq!(over(&heavy), Over { still_bytes: true, ..Over::default() });
         assert_eq!(over_quickly(&heavy), over(&heavy));
-
         let film = dir.join("heavy.webm");
         std::fs::File::create(&film).unwrap().set_len(MOST_STILL_BYTES + 1).unwrap();
         assert!(!over(&film).moving_bytes && !over(&film).still_bytes);
         std::fs::File::create(&film).unwrap().set_len(MOST_MOVING_BYTES + 1).unwrap();
         assert_eq!(over(&film), Over { moving_bytes: true, ..Over::default() });
-
         assert!(!over(&dir.join("gone.png")).any());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -238,16 +233,15 @@ mod tests {
         left.add(Over::default());
         assert_eq!(left.words(), None);
         left.add(Over { pixels: true, ..Over::default() });
-        assert_eq!(left.words().as_deref(), Some("Trindle left out 1 picture because it's larger than 4K."));
+        assert_eq!(left.words().as_deref(), Some("Trindle omitted 1 picture because it's larger than 4K."));
         left.add(Over { still_bytes: true, ..Over::default() });
-        assert_eq!(left.words().as_deref(), Some("Trindle left out 2 pictures because they're larger than 4K or over 20 MB."));
+        assert_eq!(left.words().as_deref(), Some("Trindle omitted 2 pictures because they're larger than 4K or over 20 MB."));
         left.add(Over { moving_bytes: true, ..Over::default() });
-        assert_eq!(left.words().as_deref(), Some("Trindle left out 3 pictures because they're larger than 4K or over 20 MB (200 MB animated)."));
-        assert_eq!(refusal(Over { moving_bytes: true, ..Over::default() }).as_deref(), Some("Trindle left out 1 picture because it's over 200 MB."));
+        assert_eq!(left.words().as_deref(), Some("Trindle omitted 3 pictures because they're larger than 4K or over 20 MB (200 MB animated)."));
+        assert_eq!(refusal(Over { moving_bytes: true, ..Over::default() }).as_deref(), Some("Trindle omitted 1 picture because it's over 200 MB."));
         assert_eq!(refusal(Over::default()), None);
-
-        assert_eq!(refusal(Over { film_bigger: true, ..Over::default() }).as_deref(), Some("Trindle left out 1 picture because it's larger than your screen."));
-        assert_eq!(refusal(Over { film_bigger: true, pixels: true, ..Over::default() }).as_deref(), Some("Trindle left out 1 picture because it's larger than 4K."));
+        assert_eq!(refusal(Over { film_bigger: true, ..Over::default() }).as_deref(), Some("Trindle omitted 1 picture because it's larger than the screen."));
+        assert_eq!(refusal(Over { film_bigger: true, pixels: true, ..Over::default() }).as_deref(), Some("Trindle omitted 1 picture because it's larger than 4K."));
     }
 
     #[test]
@@ -258,10 +252,17 @@ mod tests {
         assert!(fits_screen(3840, 2160, None));
         let dir = std::env::temp_dir().join(format!("limits-c-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-
         let still = png(&dir, "s.png", 3000, 100);
         assert!(!over_on(&still, screen).any());
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_film_with_no_3d_says_why_it_is_still() {
+        let film = std::path::Path::new("/nonexistent/a.webm");
+        assert_eq!(memory_notes_with(film, None, true), [t!("session-wallpaper-moving-still")]);
+        assert_eq!(memory_notes_with(film, None, false), [t!("session-wallpaper-moving-costs")]);
+        assert_eq!(t!("session-wallpaper-moving-still"), "No 3D graphics, so it does not move.");
     }
 
     #[test]
@@ -273,7 +274,7 @@ mod tests {
         assert!(memory_notes(&p, Some((3840, 2160))).is_empty());
         assert!(memory_notes(&p, None).is_empty());
         let words = [t!("session-wallpaper-bigger-than-screen"), t!("session-wallpaper-moving-costs")];
-        assert_eq!(words[0], "This picture is bigger than your screen and uses extra memory.");
+        assert_eq!(words[0], "The picture is bigger than the screen and uses extra memory.");
         assert_eq!(words[1], "Moving wallpapers use more memory and battery.");
         std::fs::remove_dir_all(&dir).unwrap();
     }

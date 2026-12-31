@@ -1,5 +1,4 @@
-//! The languages Trindle can be shown in, each by its own name, and how many
-//! of the English words each has. Read off the main thread.
+//! The languages Trindle can be shown in, each by its own name, and how many of the English words each has.
 
 use std::collections::BTreeSet;
 
@@ -8,7 +7,7 @@ use crate::toolkit::lang::{self, Bundle};
 pub const VARIANTS: [&str; 2] = ["en-GB-oxendict", "en-US"];
 
 const OWN_NAMES: &[(&str, &str, &str)] = &[
-    ("en", "English (UK)", ""), ("en-GB-oxendict", "English (Oxford)", ""), ("en-US", "English (US)", ""),
+    ("en", "English UK", ""), ("en-GB-oxendict", "English (Oxford)", ""), ("en-US", "English US", ""),
     ("ar", "العربية", "Arabic"), ("bg", "Български", "Bulgarian"), ("bn", "বাংলা", "Bengali"), ("ca", "Català", "Catalan"), ("cs", "Čeština", "Czech"), ("cy", "Cymraeg", "Welsh"), ("da", "Dansk", "Danish"),
     ("de", "Deutsch", "German"), ("el", "Ελληνικά", "Greek"), ("es", "Español", "Spanish"), ("et", "Eesti", "Estonian"), ("eu", "Euskara", "Basque"), ("fa", "فارسی", "Persian"),
     ("fi", "Suomi", "Finnish"), ("fr", "Français", "French"), ("ga", "Gaeilge", "Irish"), ("gd", "Gàidhlig", "Scottish Gaelic"), ("gl", "Galego", "Galician"), ("he", "עברית", "Hebrew"),
@@ -35,15 +34,12 @@ pub fn both_names(code: &str) -> String {
 pub struct Tongue {
     pub code: String,
     pub name: String,
-
     pub done: usize,
     pub all: usize,
-
     pub machine: bool,
 }
 
 impl Tongue {
-
     pub fn share(&self) -> f64 {
         if self.all == 0 { 1.0 } else { (self.done as f64 / self.all as f64).min(1.0) }
     }
@@ -127,15 +123,13 @@ mod tests {
         let de = get("de").unwrap();
         assert_eq!((de.name.as_str(), de.done, de.all), ("Deutsch (German)", 2, 4));
         assert_eq!(de.share(), 0.5);
-
         assert_eq!(get("xx").unwrap().name, "xx");
         assert!(get("empty").is_none() && get("not a language").is_none());
-
         for code in ["en", "en-GB-oxendict", "en-US"] {
             assert_eq!(get(code).unwrap().share(), 1.0, "{code}");
         }
-        assert_eq!(get("en-US").unwrap().name, "English (US)");
-        assert_eq!(get("en").unwrap().name, "English (UK)");
+        assert_eq!(get("en-US").unwrap().name, "English US");
+        assert_eq!(get("en").unwrap().name, "English UK");
         assert!(get("en-GB").is_none(), "British is plain English, not a second choice that looks the same");
     }
 }

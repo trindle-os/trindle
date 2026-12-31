@@ -1,4 +1,4 @@
-//! One notification circle as a toolkit `App`: what it shows, the keys and pointer it takes and how it moves.
+//! One notification, a circle or a card, as a toolkit `App`.
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -14,16 +14,9 @@ use super::icons::{FALLBACK_ICON, ICON_PX};
 
 pub(super) const FRAME: u64 = 16;
 
-pub(super) const WHEEL_LINES: i32 = 2;
-
-const POINTS_A_LINE: f32 = 16.0;
-
 pub(super) const COPIED_FOR: u64 = 2000;
 
-pub(super) const PAGE_LINES: i32 = 4;
-
 impl Content {
-
     pub(super) fn shown(&self) -> &str {
         if self.why.is_empty() { &self.body } else { &self.why }
     }
@@ -33,6 +26,10 @@ impl Content {
             Some(Act::Drive)
         } else if !self.allow.is_empty() {
             Some(Act::Allow)
+        } else if !self.settings.is_empty() {
+            Some(Act::Settings)
+        } else if self.clicker {
+            Some(Act::TurnOff)
         } else {
             None
         }
@@ -49,7 +46,6 @@ impl Content {
 }
 
 impl Card {
-
     fn later(&self, f: impl FnOnce(&Rc<Notes>, u32) + 'static) {
         self.later_after(Duration::ZERO, f);
     }
@@ -79,27 +75,18 @@ impl Card {
         self.press.set(self.press.get().wrapping_add(1));
     }
 
-    pub(super) fn sizes(&self) -> Sizes {
-        Sizes { across: self.look.across, ..Sizes::sheet() }
-    }
-
     fn part_at(&self, x: f32, y: f32) -> Option<Act> {
-        circles::pressed(self.look.face, self.look.buttons, self.sizes(), x, y).filter(|a| *a != Act::Open)
+        circles::pressed(self.look.face, self.look.buttons, Sizes::sheet(), self.look.shape, x, y).filter(|a| *a != Act::Open)
     }
 
-    fn on_circle(&self, x: f32, y: f32) -> bool {
-        let r = self.look.across / 2.0;
-        (x - r).hypot(y - r) <= r
-    }
-
-    fn in_square(&self, x: f32, y: f32) -> bool {
-        (0.0..=self.look.across).contains(&x) && (0.0..=self.look.across).contains(&y)
+    pub(super) fn on_card(&self, x: f32, y: f32) -> (f32, f32) {
+        (x - self.look.at.0, y - self.look.at.1)
     }
 
     fn moved_to(&self, x: f32, y: f32) -> Option<Msg> {
-        let inside = if self.inside.get() { self.in_square(x, y) } else { self.on_circle(x, y) };
+        let (x, y) = self.on_card(x, y);
+        let inside = self.look.shape.holds(x, y);
         let hot = if inside { self.part_at(x, y) } else { None };
-
         let (was_inside, was_on) = (self.inside.replace(inside), self.on.replace(hot));
         if inside == was_inside && hot == was_on {
             return None;
@@ -118,7 +105,6 @@ impl App for Card {
                 self.later(move |n, id| n.point(id, inside));
             }
             Msg::Act(act) => self.later(move |n, id| n.act(id, act)),
-            Msg::Scroll(lines) => self.later(move |n, id| n.scroll(id, lines)),
             Msg::Leave => self.later(|n, _| n.leave()),
             Msg::Drag { x, y } => self.later(move |n, id| n.drag(id, (x, y))),
             Msg::Drop => self.later(|n, id| n.drop_held(id)),
@@ -136,7 +122,6 @@ impl App for Card {
         if matches!(input, Input::Placed) {
             return Some(Msg::Placed);
         }
-
         if self.look.moving {
             return match input {
                 Input::PointerIn { x, y } | Input::PointerMove { x, y } => Some(Msg::Drag { x: *x, y: *y }),
@@ -167,56 +152,59 @@ impl App for Card {
                 self.on.set(None);
                 self.inside.replace(false).then_some(Msg::At { inside: false, hot: None })
             }
-
-            Input::Key { sym, mods, .. } => match *sym {
-                Keysym::Down | Keysym::KP_Down => Some(Msg::Scroll(1)),
-                Keysym::Up | Keysym::KP_Up => Some(Msg::Scroll(-1)),
-                Keysym::Page_Down | Keysym::KP_Page_Down => Some(Msg::Scroll(PAGE_LINES)),
-                Keysym::Page_Up | Keysym::KP_Page_Up => Some(Msg::Scroll(-PAGE_LINES)),
-                Keysym::c | Keysym::C if mods.ctrl && !mods.alt => Some(Msg::Act(Act::Copy)),
-                _ => None,
-            },
-            Input::Scroll { y, steps, .. } => {
-                let lines = if *steps { if *y == 0.0 { 0 } else { y.signum() as i32 * WHEEL_LINES * (y.abs().round() as i32).max(1) } } else { (y / POINTS_A_LINE).round() as i32 };
-                (lines != 0).then_some(Msg::Scroll(lines))
-            }
+            Input::Key { sym: Keysym::c | Keysym::C, mods, .. } if mods.ctrl && !mods.alt => Some(Msg::Act(Act::Copy)),
             _ => None,
         }
     }
 
     fn view(&self) -> Node<Msg> {
         let (c, l) = (self.content.clone(), self.look.clone());
-        let side = l.across;
+        let side = (l.shape.w, l.shape.h);
         let (said, whole) = (c.said(), c.whole());
-        let parts = circles::parts(l.face, l.buttons, self.sizes());
+        let parts = circles::parts(l.face, l.buttons, Sizes::sheet(), l.shape);
         let names: Vec<(Act, String)> = parts.iter().filter(|p| p.act != Act::Open)
             .map(|p| (p.act, p.act.name(l.pinned, l.copied))).collect();
         let painted = {
             let l = l.clone();
             move |canvas: &mut tiny_skia::PixmapMut, pen: &crate::toolkit::widget::Pen| {
                 let px = (ICON_PX as f32 * pen.scale).round() as u32;
-                let icon = c.icons.iter().map(String::as_str).find(|n| pen.icons.has(n, px, 1)).unwrap_or(FALLBACK_ICON);
-                circles::paint_circle(canvas, pen, (0.0, 0.0), &Spec {
-                    across: l.across, scroll: l.scroll, icon, title: &c.title, body: c.shown(), face: l.face, buttons: l.buttons,
-                    hover: l.hover, pinned: l.pinned, hot: l.hot, copied: l.copied, moving: l.moving,
-                });
+                let icon = c.icons.iter().map(String::as_str).find(|n| crate::common::apps::shows(pen.icons, n, px, 1)).unwrap_or(FALLBACK_ICON);
+                let spec = |face| Spec {
+                    shape: l.shape, icon, title: &c.title, body: c.shown(), face, buttons: l.buttons,
+                    pinned: l.pinned, hot: l.hot, copied: l.copied, moving: l.moving,
+                };
+                match l.fading {
+                    Some((was, k)) => {
+                        faded(canvas, 1.0 - k, |c| circles::paint_note(c, pen, (0.0, 0.0), &spec(was)));
+                        faded(canvas, k, |c| circles::paint_note(c, pen, (0.0, 0.0), &spec(l.face)));
+                    }
+                    None => circles::paint_note(canvas, pen, (0.0, 0.0), &spec(l.face)),
+                }
             }
         };
-
         let mut items = vec![
-            drawing((side, side), said, painted).width(Length::Fill).height(Length::Fill)
-                .pressable(Msg::Act(Act::Open)).on_keys(|_| None).named(true).copies(whole).key("circle-message"),
+            drawing(side, said, painted).width(Length::Fill).height(Length::Fill)
+                .pressable(Msg::Act(Act::Open)).on_keys(|_| None).named(true).hushed().copies(whole).key("circle-message"),
         ];
-
-        for (i, p) in parts.iter().filter(|p| p.act != Act::Open).enumerate() {
+        let lands = if l.face == circles::Face::Note { Some(Act::Close) } else { parts.iter().find(|p| p.act != Act::Open).map(|p| p.act) };
+        for p in parts.iter().filter(|p| p.act != Act::Open) {
             let name = names.iter().find(|(a, _)| *a == p.act).map(|(_, n)| n.clone()).unwrap_or_default();
             let mut part = drawing((p.at.w, p.at.h), name, |_, _| {}).pressable(Msg::Act(p.act)).on_keys(|_| None).key(format!("circle-{:?}", p.act));
-            if i == 0 && self.grab > 0 {
+            if Some(p.act) == lands && self.grab > 0 {
                 part = part.grab(self.grab);
             }
             let (x, y) = (p.at.x, p.at.y);
             items.push(placed(part, move |_, _| (x, y)));
         }
-        layers(items).on_escape(Msg::Leave)
+        let (x, y) = l.at;
+        let card = layers(items).width(Length::Fixed(side.0)).height(Length::Fixed(side.1));
+        layers(vec![placed(card, move |_, _| (x, y))]).on_escape(Msg::Leave)
     }
+}
+
+fn faded(canvas: &mut tiny_skia::PixmapMut, share: f32, paint: impl FnOnce(&mut tiny_skia::PixmapMut)) {
+    let Some(mut over) = tiny_skia::Pixmap::new(canvas.width(), canvas.height()) else { return };
+    paint(&mut over.as_mut());
+    let how = tiny_skia::PixmapPaint { opacity: share.clamp(0.0, 1.0), ..tiny_skia::PixmapPaint::default() };
+    canvas.draw_pixmap(0, 0, over.as_ref(), &how, tiny_skia::Transform::identity(), None);
 }

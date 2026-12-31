@@ -5,8 +5,13 @@ use crate::toolkit::t;
 use std::os::fd::{AsRawFd, OwnedFd};
 use std::os::unix::net::{UnixListener, UnixStream};
 use std::path::{Path, PathBuf};
-use std::process::Stdio;
+use std::process::{Command, Stdio};
+use std::sync::atomic::AtomicUsize;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use crate::common::places::spawn_within;
+use crate::common::system_programs::{PATH, PKEXEC, SSH, SSH_KEYGEN};
 
 use super::copied_guard::{recv_message, send_message};
 use super::fence::{host_ok, ssh_hosts};
@@ -22,6 +27,9 @@ pub type Approver = Arc<dyn Fn(&str, &str) -> Answer + Send + Sync>;
 
 const BODY_MAX: usize = 16_000;
 
+const MOST: usize = 64;
+const ASK_WITHIN: Duration = Duration::from_secs(5);
+
 static ASKING: Mutex<()> = Mutex::new(());
 
 pub fn start(run_dir: &Path, root: &Path, home: &Path, approver: Option<Approver>) -> Option<PathBuf> {
@@ -30,10 +38,11 @@ pub fn start(run_dir: &Path, root: &Path, home: &Path, approver: Option<Approver
     let listener = UnixListener::bind(&socket).ok()?;
     let (root, home) = (root.to_path_buf(), home.to_path_buf());
     let approver: Approver = approver.unwrap_or_else(|| Arc::new(window));
+    let open = Arc::new(AtomicUsize::new(0));
     std::thread::spawn(move || {
         for conn in listener.incoming().flatten() {
             let (root, home, approver) = (root.clone(), home.clone(), approver.clone());
-            std::thread::spawn(move || serve(conn, &root, &home, &approver));
+            spawn_within(open.clone(), MOST, move || serve(conn, &root, &home, &approver));
         }
     });
     Some(socket)
@@ -44,19 +53,52 @@ fn admin_program() -> std::ffi::OsString {
     if let Some(p) = tests::ADMIN.with(|a| a.borrow().clone()) {
         return p.into();
     }
-    "pkexec".into()
+    PKEXEC.into()
 }
 
-fn admin_command(argv: Vec<String>) -> std::process::Command {
-    let mut c = std::process::Command::new(admin_program());
-    c.args(argv).current_dir("/");
+fn admin_command(argv: Vec<String>) -> Command {
+    let mut c = Command::new(admin_program());
+    c.args(argv).env_clear().env("PATH", PATH).current_dir("/");
+    c.envs(["TERM", "LANG"].iter().filter_map(|k| Some((k, std::env::var_os(k)?))));
     c
+}
+
+fn roots_alone(p: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    p.is_absolute() && p.ancestors().all(|a| std::fs::symlink_metadata(a).is_ok_and(|m| {
+        let others = if m.gid() == 0 { 0o002 } else { 0o022 };
+        m.uid() == 0 && (m.file_type().is_symlink() || m.mode() & others == 0)
+    }))
+}
+
+fn system_command(name: &str) -> Option<String> {
+    use std::os::unix::fs::PermissionsExt;
+    let fits = |p: &Path| {
+        let mut at = p.to_path_buf();
+        for _ in 0..16 {
+            if !roots_alone(&at) {
+                return false;
+            }
+            let Ok(to) = std::fs::read_link(&at) else {
+                return std::fs::canonicalize(&at).is_ok_and(|real| roots_alone(&real))
+                    && std::fs::metadata(&at).is_ok_and(|m| m.is_file() && m.permissions().mode() & 0o111 != 0);
+            };
+            at = at.parent().unwrap_or(Path::new("/")).join(to);
+        }
+        false
+    };
+    let found = if name.contains('/') {
+        Some(PathBuf::from(name)).filter(|p| fits(p))
+    } else {
+        PATH.split(':').map(|d| Path::new(d).join(name)).find(|p| fits(p))
+    };
+    found.and_then(|p| p.into_os_string().into_string().ok())
 }
 
 fn window(kind: &str, text: &str) -> Answer {
     use std::os::unix::process::CommandExt;
     let Ok(exe) = std::env::current_exe() else { return Answer::No };
-    let code = std::process::Command::new(exe).arg0("trindle-boxed").args(["--ai-approve", kind, text]).status().ok().and_then(|s| s.code());
+    let code = Command::new(exe).arg0("trindle-boxed").args(["--ai-approve", kind, text]).status().ok().and_then(|s| s.code());
     match code {
         Some(0) | Some(11) => Answer::Always(false),
         Some(10) => Answer::Once(false),
@@ -67,6 +109,9 @@ fn window(kind: &str, text: &str) -> Answer {
 }
 
 fn serve(conn: UnixStream, root: &Path, home: &Path, approver: &Approver) {
+    if conn.set_read_timeout(Some(ASK_WITHIN)).is_err() {
+        return;
+    }
     let Ok(Some((body, fds))) = recv_message(conn.as_raw_fd(), BODY_MAX) else { return };
     let mut fds = fds.into_iter();
     let (Some(i), Some(o), Some(e)) = (fds.next(), fds.next(), fds.next()) else { return };
@@ -102,7 +147,12 @@ fn handle(kind: &str, args: &[String], root: &Path, home: &Path, approver: &Appr
             }
         },
         "sudo" | "pkexec" => match parse_sudo(kind, args) {
-            Ok(argv) => {
+            Ok(mut argv) => {
+                let Some(program) = system_command(&argv[0]) else {
+                    tell(&err, &t!("store-fence-stand-in-outside", name = &argv[0]));
+                    return 127;
+                };
+                argv[0] = program;
                 let text = approval_text(&argv);
                 if text.chars().count() > TEXT_MOST {
                     tell(&err, t!("store-fence-ask-too-long"));
@@ -200,7 +250,7 @@ fn ssh_option(raw: &str) -> Result<String, String> {
         "user" => plain_user(value),
         _ => false,
     };
-    if ok { Ok(format!("{name}={value}")) } else { Err(format!("ssh option {name} is not allowed inside the fence.")) }
+    if ok { Ok(format!("{name}={value}")) } else { Err(t!("store-fence-ssh-option", name = name).to_string()) }
 }
 
 pub fn parse_ssh(args: &[String], hosts: &[String]) -> Result<Vec<String>, String> {
@@ -230,7 +280,7 @@ pub fn parse_ssh(args: &[String], hosts: &[String]) -> Result<Vec<String>, Strin
                     let rest: String = chars[c..].iter().collect();
                     c = chars.len();
                     let value = if rest.is_empty() {
-                        let v = args.get(i).cloned().ok_or_else(|| format!("ssh -{f} needs a value."))?;
+                        let v = args.get(i).cloned().ok_or_else(|| t!("store-fence-ssh-needs-value", flag = f.to_string()).to_string())?;
                         i += 1;
                         v
                     } else {
@@ -240,10 +290,10 @@ pub fn parse_ssh(args: &[String], hosts: &[String]) -> Result<Vec<String>, Strin
                         'p' if digits(&value) => out.extend(["-p".into(), value]),
                         'l' if plain_user(&value) => out.extend(["-l".into(), value]),
                         'o' => out.extend(["-o".into(), ssh_option(&value)?]),
-                        _ => return Err(format!("ssh -{f} {value} is not allowed inside the fence.")),
+                        _ => return Err(t!("store-fence-ssh-flag-value", flag = f.to_string(), value = value).to_string()),
                     }
                 }
-                other => return Err(format!("ssh -{other} is not allowed inside the fence.")),
+                other => return Err(t!("store-fence-ssh-flag", flag = other.to_string()).to_string()),
             }
         }
     }
@@ -256,7 +306,7 @@ pub fn parse_ssh(args: &[String], hosts: &[String]) -> Result<Vec<String>, Strin
         return Err(t!("store-fence-ssh-bad").into());
     }
     if !hosts.iter().any(|h| h.eq_ignore_ascii_case(host)) {
-        return Err(format!("{host} is not on the list of computers AI programs may reach. Add it in Settings, AI programs."));
+        return Err(t!("store-fence-ssh-host-refused", host = host).to_string());
     }
     out.push("--".into());
     out.push(target);
@@ -264,13 +314,13 @@ pub fn parse_ssh(args: &[String], hosts: &[String]) -> Result<Vec<String>, Strin
     Ok(out)
 }
 
-fn ssh_command(root: &Path, argv: &[String]) -> Result<std::process::Command, String> {
+fn ssh_command(root: &Path, argv: &[String]) -> Result<Command, String> {
     let dir = root.join("ssh");
     let key = dir.join("id_ed25519");
     if !key.exists() {
         make_key(&dir).map_err(|e| t!("store-fence-key-failed", why = e.to_string()))?;
     }
-    let mut c = std::process::Command::new("ssh");
+    let mut c = Command::new(SSH);
     c.args(["-F", "/dev/null", "-i"]).arg(&key)
         .args(["-o", "IdentitiesOnly=yes", "-o", "IdentityAgent=none", "-o", "BatchMode=yes", "-o", "StrictHostKeyChecking=accept-new"])
         .arg("-o").arg(format!("UserKnownHostsFile={}", dir.join("known_hosts").display()))
@@ -284,7 +334,7 @@ fn ssh_command(root: &Path, argv: &[String]) -> Result<std::process::Command, St
 pub fn make_key(dir: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
     let key = dir.join("id_ed25519");
-    let st = std::process::Command::new("ssh-keygen").args(["-q", "-t", "ed25519", "-N", "", "-C", "trindle-ai-programs", "-f"]).arg(&key)
+    let st = Command::new(SSH_KEYGEN).args(["-q", "-t", "ed25519", "-N", "", "-C", "trindle-ai-programs", "-f"]).arg(&key)
         .stdin(Stdio::null()).status()?;
     if st.success() { Ok(()) } else { Err(std::io::Error::other("ssh-keygen failed")) }
 }
@@ -302,7 +352,7 @@ pub fn parse_sudo(kind: &str, args: &[String]) -> Result<Vec<String>, String> {
                 break;
             }
             "-n" | "-H" | "-E" | "-S" | "--non-interactive" | "--disable-internal-agent" => i += 1,
-            o if o.starts_with('-') => return Err(format!("{kind} {o} is not available inside the fence.")),
+            o if o.starts_with('-') => return Err(t!("store-fence-sudo-option", kind = kind, option = o).to_string()),
             _ => break,
         }
     }
@@ -363,4 +413,4 @@ pub fn ask(path: &Path, called: &str, args: &[String]) -> i32 {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

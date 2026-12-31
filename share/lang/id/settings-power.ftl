@@ -7,9 +7,6 @@ settings-power-title = Daya
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = battery suspend sleep shut down restart log out screen off idle dim lock password pin keypad caffeine keep awake charge charging limit 80 battery health baterai tidur matikan mulai ulang keluar layar kunci kata sandi daya pengisian
 
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Pilih mode daya, dan kapan layar meredup, terkunci, dan mati. Pada laptop, ini diatur terpisah untuk baterai dan untuk pengisi daya. Cangkir di ring menjaga layar tetap menyala. Anda juga dapat mengunci, memulai ulang, dan mematikan komputer dari sini.
-
 # Choice in a list of how long to wait.
 settings-power-time-never = Tidak pernah
 
@@ -74,10 +71,10 @@ settings-power-lid-nothing = Tidak ada
 settings-power-lid-shut-down = Matikan
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Redupkan layar setelah
+settings-power-timer-dim = Redupkan setelah
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Tampilkan jam bergerak setelah
+settings-power-timer-clock = Jam setelah
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Layar mati setelah
@@ -86,10 +83,10 @@ settings-power-timer-off = Layar mati setelah
 settings-power-timer-suspend = Tidur setelah
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle tidak dapat menjaga layar tetap menyala karena tidak dapat menyimpan pilihan Anda.
+settings-power-no-awake = Trindle tidak dapat menyimpan pilihan, jadi layar tidak dapat dijaga tetap menyala. Coba lagi.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle tidak dapat menyimpan pilihan Anda, jadi layar akan tetap menyala.
+settings-power-no-sleep = Trindle tidak dapat menyimpan pilihan, jadi layar tetap menyala. Coba lagi.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Hemat baterai
@@ -122,10 +119,10 @@ settings-power-hours-minutes = { $h } j { $m } mnt
 settings-power-minutes = { $m } mnt
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Tersambung ke listrik. Komputer ini tidak punya baterai.
+settings-power-top-no-battery = Tersambung ke listrik. Tidak ada baterai.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Tersambung ke listrik, dalam mode { $mode }. Komputer ini tidak punya baterai.
+settings-power-top-no-battery-mode = Tersambung ke listrik, dalam mode { $mode }. Tidak ada baterai.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Mengisi daya, { $percent }%.
@@ -149,19 +146,19 @@ settings-power-top-battery-left = Baterai { $percent }%, sekitar { $left } lagi.
 settings-power-top-looking = Memeriksa baterai…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Mode daya tidak dapat diubah.
+settings-power-mode-failed = Tidak dapat mengubah mode daya. Coba lagi.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Mode daya
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Tersimpan
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Peringatkan saat baterai tinggal
+settings-power-warn-name = Peringatkan pada
 
 # Heading of the line for the battery warning.
-settings-power-warn = Peringatkan saat tinggal
+settings-power-warn = Peringatkan pada
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = Tidak pernah
@@ -173,38 +170,28 @@ settings-power-limit = Berhenti mengisi pada 80%
 settings-power-card-battery = Baterai
 
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = Merawat baterai
-
-# Words behind the i of the battery card.
-settings-power-battery-about = Hemat baterai berjalan lebih dingin dan membuat baterai bertahan lebih lama. Performa berjalan lebih cepat. Seimbang ada di antara keduanya. Peringatan muncul sekali, di tengah layar, saat baterai menurun. Berhenti pada 80% lebih baik untuk laptop yang tersambung ke listrik hampir sepanjang waktu, dan membantu baterai awet bertahun-tahun lebih lama. Matikan sebelum seharian jauh dari stopkontak.
+settings-power-card-looking-after = Perawatan baterai
 
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = Menunggu kata sandi Anda…
+settings-power-limit-waiting = Menunggu kata sandi…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Berhenti pada 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Diisi sampai penuh
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Jaga layar tetap menyala
+settings-power-awake = Tetap menyala
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Layar
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = Selama Jaga layar tetap menyala aktif, tidak satu pun dari ini terjadi. Cangkir di ring juga menyalakan dan mematikannya. Hanya layar dengan kontrol kecerahan sendiri, seperti layar laptop, yang dapat meredup. Jam bergerak menggelapkan layar dan hanya menampilkan waktu yang bergerak perlahan. Menggerakkan mouse atau menekan tombol mengembalikan semuanya. Pada laptop, setiap waktu diatur dua kali: sekali untuk baterai dan sekali untuk pengisi daya.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Layar mati dan tidur
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Menekan tombol atau menggerakkan mouse menyalakan layar lagi. Tidur menjeda komputer sampai Anda membangunkannya. Pada laptop, setiap waktu diatur dua kali: sekali untuk baterai dan sekali untuk pengisi daya. Jika layar kedua tersambung, menutup penutup tidak melakukan apa-apa, sehingga Anda dapat melanjutkan dengan layar yang lebih besar.
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = Saat penutup ditutup
+settings-power-lid = Penutup ditutup
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = Memakai baterai
@@ -225,35 +212,25 @@ settings-power-lock = Kunci layar
 settings-power-lock-after-name = Kunci setelah
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-settings-power-lock-sleep = Kunci saat komputer tidur
+settings-power-lock-sleep = Kunci saat tidur
 
 # Heading of the line, and name of its button, that locks the screen now.
 settings-power-lock-now = Kunci sekarang
 
-# Small words under the lock now line.
-settings-power-lock-now-about = Atau tekan Super dan L.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle tidak dapat mengunci layar karena layar kunci tidak mau dimulai.
+settings-power-lock-now-failed = Trindle tidak dapat memulai layar kunci. Coba lagi.
 
 # Title of the locking card.
 settings-power-lock-title = Penguncian
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = Saat Anda pergi, layar terkunci. Tidak ada yang tampil di layar sampai Anda membukanya dengan kata sandi, atau dengan PIN empat angka jika Anda mengaturnya. Login selalu memerlukan kata sandi Anda. Kunci setelah adalah berapa lama komputer boleh dibiarkan sebelum terkunci, berapa pun waktu layar dan tidurnya. Sebelum itu, Anda tidak memerlukan PIN saat kembali. Mematikan penguncian juga menghapus PIN. Setelah waktu yang diatur di PIN berlaku selama, atau setelah lima kali salah, Anda memerlukan kata sandi.
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
 settings-power-pin-add = Buka kunci juga dengan PIN
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
 settings-power-pin-works-name = PIN berlaku selama
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = Berhenti memakai PIN
+settings-power-pin-stop = Lepas PIN
 
 # Heading of the line shown when a PIN is kept.
 # SAFETY: needs a human review before it ships
@@ -264,21 +241,19 @@ settings-power-pin-kept = PIN sudah diatur
 settings-power-pin-new = PIN baru
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = Simpan PIN ini
+settings-power-pin-keep = Simpan PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Kata sandi Anda
+settings-power-pin-password = Kata sandi
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = Ketik kata sandi Anda dulu, lalu simpan PIN.
+settings-power-pin-need-password = Ketik kata sandi dulu, lalu simpan PIN.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = Kata sandi itu tidak benar, jadi Trindle tidak menyimpan PIN.
+settings-power-pin-wrong-password = Kata sandi tidak benar, jadi PIN tidak disimpan. Coba lagi.
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle tidak dapat menghapus PIN, jadi PIN masih membuka kunci layar.
+settings-power-pin-not-removed = Tidak dapat menghapus PIN, jadi PIN masih membuka kunci layar. Coba lagi.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
@@ -293,15 +268,11 @@ settings-power-log-out = Keluar
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Sesi
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = Keluar menutup semua jendela dan membawa Anda kembali ke layar login. Tidur menjeda komputer sampai Anda membangunkannya. Setiap tombol perlu ditekan sekali lagi untuk konfirmasi, seperti pilihan daya di ring, sehingga salah pencet tidak berakibat apa-apa.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Tidak dapat menjangkau layanan sistem.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = Komputer tidak dapat melakukannya.
+settings-power-would-not = Tidak dapat menyelesaikan tindakan. Coba lagi.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = Memeriksa baterai.
@@ -342,3 +313,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Tampilkan menu boot
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Memori terkompresi

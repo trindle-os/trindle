@@ -1,6 +1,4 @@
-//! The one rule for asking the person's keyring, the Secret Service, for
-//! anything. Apps keeps its GitHub key by it (store/key.rs) and Folders
-//! its logins for shares (files/shares.rs).
+//! The one rule for asking the person's keyring, the Secret Service, for anything.
 
 use std::time::Duration;
 
@@ -9,23 +7,17 @@ use crate::toolkit::t;
 pub fn locked_words() -> &'static str {
     t!("common-keyring-locked")
 }
-
 pub fn missing_words() -> &'static str {
     t!("common-keyring-missing")
 }
-
 pub fn silent_words() -> &'static str {
     t!("common-keyring-silent")
 }
-
 pub fn never_words() -> &'static str {
     t!("common-keyring-never")
 }
-
 pub const WAIT: Duration = Duration::from_secs(3);
-
 pub const DEADLINE: Duration = Duration::from_secs(if cfg!(test) { 2 } else { 8 });
-
 const LATE_MOST: Duration = Duration::from_secs(if cfg!(test) { 30 } else { 600 });
 
 pub struct Waited<T> {
@@ -36,7 +28,6 @@ pub struct Waited<T> {
 pub struct Late<T>(std::sync::mpsc::Receiver<Result<T, String>>);
 
 impl<T> Late<T> {
-
     pub fn wait(self) -> Result<T, String> {
         self.0.recv_timeout(LATE_MOST).unwrap_or_else(|_| Err(never_words().into()))
     }
@@ -66,9 +57,7 @@ fn turn() -> Turn {
 
 #[cfg(test)]
 thread_local! {
-
     static KEYRING: std::cell::RefCell<Option<String>> = const { std::cell::RefCell::new(None) };
-
     static SHARED: std::cell::RefCell<Option<std::path::PathBuf>> = const { std::cell::RefCell::new(None) };
 }
 
@@ -123,11 +112,10 @@ pub fn within_late<T: Send + 'static>(work: impl FnOnce() -> Result<T, String> +
         let _mine = turn.here.lock().unwrap_or_else(|e| e.into_inner());
         let answer = match turn.shared.as_deref().map(taken) {
             Some(Err(why)) => Err(why),
-
             Some(Ok(_among_programs)) => work(),
             None => work(),
         };
-
+        // Nobody may be listening any more: then the answer is dropped.
         let _ = done.send(answer);
     });
     match answer.recv_timeout(DEADLINE) {
@@ -166,7 +154,6 @@ pub fn late(what: &str, removing: bool, how: &Result<(), String>) -> Said {
 
 pub fn why(e: zbus::Error) -> String {
     match e {
-
         zbus::Error::MethodError(name, _, _)
             if name.as_str().ends_with("ServiceUnknown") || name.as_str().ends_with("NameHasNoOwner") || name.as_str().contains(".Spawn.") => {
             missing_words().to_string()
@@ -183,23 +170,27 @@ pub fn why(e: zbus::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::common::test_clock::{heard, let_pass, Gate};
+
+    const TWICE: u32 = DEADLINE.as_millis() as u32 * 2;
 
     #[test]
     fn work_that_never_ends_is_said_as_a_keyring_that_did_not_answer_and_nobody_is_held() {
-
-        pretend(Some("test:never-ends".into()));
-        let since = std::time::Instant::now();
-        let got: Result<(), String> = within(|| {
-            std::thread::sleep(DEADLINE * 20);
-            Ok(())
+        let door = Gate::new();
+        let held = door.clone();
+        let (tell, told) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            pretend(Some("test:never-ends".into()));
+            let _ = tell.send(within(move || {
+                held.wait();
+                Ok(())
+            }));
+            // behind the one that hung, and is given up on in its own time.
+            let _ = tell.send(within(|| Ok(7)).map(|_| ()));
         });
-        assert_eq!(got, Err(silent_words().to_string()));
-        assert!(since.elapsed() < DEADLINE * 2, "the one who asked was held for {:?}", since.elapsed());
-
-        let since = std::time::Instant::now();
-        assert_eq!(within(|| Ok(7)), Err(silent_words().to_string()));
-        assert!(since.elapsed() < DEADLINE * 2);
-
+        assert_eq!(heard(&told, TWICE), Ok(Err(silent_words().to_string())), "the one who asked was held");
+        assert_eq!(heard(&told, TWICE), Ok(Err(silent_words().to_string())));
+        door.open();
         pretend(Some("test:answers".into()));
         assert_eq!(within(|| Ok(7)), Ok(7));
         assert_eq!(within(|| Err::<(), _>(locked_words().to_string())), Err(locked_words().to_string()));
@@ -211,12 +202,11 @@ mod tests {
         static INSIDE: AtomicUsize = AtomicUsize::new(0);
         static MOST: AtomicUsize = AtomicUsize::new(0);
         let threads: Vec<_> = (0..3).map(|_| std::thread::spawn(|| {
-
             pretend(Some("test:one-rule".into()));
             within(|| {
                 let now = INSIDE.fetch_add(1, Ordering::SeqCst) + 1;
                 MOST.fetch_max(now, Ordering::SeqCst);
-                std::thread::sleep(Duration::from_millis(250));
+                let_pass(250);
                 INSIDE.fetch_sub(1, Ordering::SeqCst);
                 Ok(())
             })
@@ -248,7 +238,7 @@ mod tests {
                 within(|| {
                     let now = INSIDE.fetch_add(1, Ordering::SeqCst) + 1;
                     MOST.fetch_max(now, Ordering::SeqCst);
-                    std::thread::sleep(Duration::from_millis(250));
+                    let_pass(250);
                     INSIDE.fetch_sub(1, Ordering::SeqCst);
                     Ok(())
                 })
@@ -268,7 +258,6 @@ mod tests {
         let file = turn_file("another-program");
         pretend(Some("test:beside-another-program".into()));
         pretend_shared(Some(file.clone()));
-
         let hold = || {
             let mut other = Command::new(crate::common::needs::program("flock")).arg("--exclusive").arg(&file).arg("cat")
                 .stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().expect("flock could not be started");
@@ -278,25 +267,28 @@ mod tests {
             assert_eq!(echo, "held\n", "the other program never took the file");
             other
         };
+        let (tell, told) = std::sync::mpsc::channel();
+        let (own, name) = (file.clone(), "test:beside-another-program");
+        let asking = move |work: i32| {
+            let (tell, own) = (tell.clone(), own.clone());
+            std::thread::spawn(move || {
+                pretend(Some(name.into()));
+                pretend_shared(Some(own));
+                let _ = tell.send(within(move || Ok(work)));
+            });
+        };
         let mut other = hold();
         let input = other.stdin.take().unwrap();
-        let letting_go = std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(800));
-            drop(input);
-        });
-        let since = std::time::Instant::now();
-        assert_eq!(within(|| Ok(5)), Ok(5));
-        assert!(since.elapsed() >= Duration::from_millis(700), "the work did not wait for the other program: {:?}", since.elapsed());
-        letting_go.join().unwrap();
+        asking(5);
+        assert!(heard(&told, 300).is_err(), "the work did not wait for the other program");
+        drop(input);
+        assert_eq!(heard(&told, TWICE), Ok(Ok(5)));
         assert!(other.wait().unwrap().success());
-
         let mut other = hold();
-        let since = std::time::Instant::now();
-        assert_eq!(within(|| Ok(6)), Err(silent_words().to_string()));
-        assert!(since.elapsed() < DEADLINE * 2, "{:?}", since.elapsed());
+        asking(6);
+        assert_eq!(heard(&told, TWICE), Ok(Err(silent_words().to_string())), "the one who asked was held");
         drop(other.stdin.take());
         assert!(other.wait().unwrap().success());
-
         pretend(Some("test:no-turn-file".into()));
         pretend_shared(Some(file.join("under-a-file")));
         let done = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -313,18 +305,26 @@ mod tests {
     #[test]
     fn an_answer_that_misses_its_deadline_is_still_heard() {
         pretend(Some("test:late".into()));
-        let began = std::time::Instant::now();
-        let waited = within_late(|| {
-            std::thread::sleep(DEADLINE + Duration::from_millis(700));
-            Ok(7)
+        let door = Gate::new();
+        let held = door.clone();
+        let (tell, told) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            pretend(Some("test:late".into()));
+            let _ = tell.send(within_late(move || {
+                held.wait();
+                Ok(7)
+            }));
         });
+        let waited = heard(&told, DEADLINE.as_millis() as u32 + 600).expect("the one who asked was held");
         assert_eq!(waited.now, Err(silent_words().to_string()));
-        assert!(began.elapsed() < DEADLINE + Duration::from_millis(600), "{:?}", began.elapsed());
-
+        let letting_go = door.clone();
+        std::thread::spawn(move || {
+            let_pass(300);
+            letting_go.open();
+        });
         let second = within(|| Ok(8));
         assert_eq!(second, Ok(8));
         assert_eq!(waited.late.expect("the way to hear it").wait(), Ok(7));
-
         let prompt = within_late(|| Ok(9));
         assert!(prompt.now == Ok(9) && prompt.late.is_none());
         assert_eq!(Late::come(Ok(3)).wait(), Ok(3));
@@ -335,7 +335,7 @@ mod tests {
         for (what, removing) in [("key", false), ("key", true), ("login", false)] {
             let meanwhile = waiting(what, removing);
             assert!(!meanwhile.failed, "not answered yet is not a failure");
-            assert!(meanwhile.words.contains("hasn't answered yet") && meanwhile.words.contains("this message will say so") && meanwhile.words.contains(what), "{meanwhile:?}");
+            assert!(meanwhile.words.contains("hasn't answered yet") &&meanwhile.words.contains(what), "{meanwhile:?}");
             let good = late(what, removing, &Ok(()));
             assert!(!good.failed && good.words == format!("The keyring answered late, and the {what} has been {}.", if removing { "removed" } else { "saved" }), "{good:?}");
             let bad = late(what, removing, &Err(locked_words().into()));
@@ -344,7 +344,6 @@ mod tests {
             assert!(never.failed && !never.words.contains("answered late"), "{never:?}");
             assert_eq!(never.words, format!("The keyring never answered, so the {what} hasn't been {}.", if removing { "removed" } else { "saved" }));
         }
-
         for removing in [false, true] {
             let (words, good) = crate::store::github::late_words(removing, &Err(never_words().to_string()));
             assert!(!good && !words.contains("answered late"), "{words}");

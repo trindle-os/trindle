@@ -15,7 +15,6 @@ impl<T> Default for Heard<T> {
 }
 
 impl<T: Clone> Heard<T> {
-
     pub fn ask(&mut self, key: &str) -> bool {
         if self.got.contains_key(key) {
             return false;

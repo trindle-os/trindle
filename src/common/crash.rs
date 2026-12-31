@@ -1,12 +1,4 @@
-//! Crash notes: when one of Trindle's programs panics or is killed by a fault,
-//! a short note is added to ~/.local/state/trindle/crash-notes.jsonl. The note
-//! holds only what the crash-report add-on may send: the kind of crash, the
-//! program, the version, and where in Trindle's own code it went wrong. Never
-//! the panic message, which could hold a file name or something typed.
-//! Trindle itself never sends a note anywhere; they stay on the computer
-//! unless the separate add-on is installed. Each note also goes into
-//! crashes.jsonl beside it, which the add-on leaves alone: the ring tells the
-//! person from it, and an assistant reads it to work out what went wrong.
+//! Crash notes.
 
 use std::ffi::CString;
 use std::fs::{self, OpenOptions};
@@ -17,9 +9,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::OnceLock;
 
 const MOST: u64 = 64 * 1024;
-
 const FRAMES: usize = 12;
-
 const SIGNALS: &[(libc::c_int, &str)] = &[
     (libc::SIGSEGV, "SIGSEGV"), (libc::SIGABRT, "SIGABRT"), (libc::SIGBUS, "SIGBUS"),
     (libc::SIGILL, "SIGILL"), (libc::SIGFPE, "SIGFPE"), (libc::SIGTRAP, "SIGTRAP"),
@@ -27,9 +17,7 @@ const SIGNALS: &[(libc::c_int, &str)] = &[
 ];
 
 static PROGRAM: OnceLock<String> = OnceLock::new();
-
 static READY: OnceLock<([CString; 2], Vec<Vec<u8>>)> = OnceLock::new();
-
 static PANICKED: AtomicBool = AtomicBool::new(false);
 
 fn notes() -> Option<PathBuf> {
@@ -42,8 +30,8 @@ pub fn history() -> Option<PathBuf> {
 }
 
 pub fn watch(program: &str) {
-    // SAFETY: getuid cannot fail.
-    if unsafe { libc::getuid() } == 0 {
+    // SAFETY: geteuid cannot fail.
+    if unsafe { libc::geteuid() } == 0 {
         return;
     }
     let Some(path) = notes() else { return };
@@ -56,7 +44,7 @@ pub fn watch(program: &str) {
     let _ = READY.set(([c_path, c_kept], lines));
     for (sig, _) in SIGNALS {
         // SAFETY: the action is zeroed, then given a handler that only calls
-
+        // functions safe inside a signal handler.
         unsafe {
             let mut act: libc::sigaction = std::mem::zeroed();
             act.sa_sigaction = on_signal as extern "C" fn(libc::c_int) as usize;
@@ -83,7 +71,8 @@ pub fn error(code: &'static str) {
 
 fn append_capped(path: &CString, line: &[u8]) {
     // SAFETY: open, fstat, write and close are safe inside a signal handler,
-
+    // and the path and line were made before any signal could arrive; the
+    // all-zero stat is a valid one for fstat to fill in.
     unsafe {
         let fd = libc::open(path.as_ptr(), libc::O_WRONLY | libc::O_APPEND | libc::O_CREAT | libc::O_CLOEXEC, 0o600);
         if fd < 0 {
@@ -105,7 +94,6 @@ extern "C" fn on_signal(sig: libc::c_int) {
             append_capped(path, &lines[i]);
         }
     }
-
     // SAFETY: raise only sends a signal to this process.
     unsafe { libc::raise(sig) };
 }
@@ -115,9 +103,7 @@ fn own_frames() -> Vec<String> {
     let mut frames = Vec::new();
     for l in trace.lines() {
         let Some((_, name)) = l.trim().split_once(": ") else { continue };
-        let name = name.strip_suffix(|c: char| c.is_ascii_hexdigit()).map_or(name, |_| trim_hash(name));
-        let Some(own) = ["trindle::", "trindle_compose::"].iter().find_map(|p| name.strip_prefix(p)) else { continue };
-
+        let Some(own) = own_name(name) else { continue };
         let here = own.strip_prefix("common::").unwrap_or(own).strip_prefix("crash::").unwrap_or("");
         let noting = ["own_frames", "error", "watch"].contains(&here) || here.starts_with("watch::");
         if noting || frames.last().is_some_and(|f: &String| f == own) {
@@ -129,6 +115,10 @@ fn own_frames() -> Vec<String> {
         }
     }
     frames
+}
+
+fn own_name(name: &str) -> Option<&str> {
+    ["trindle::", "trindle_shared::", "trindle_compose::", "trindle_unlock::"].iter().find_map(|p| trim_hash(name).strip_prefix(p))
 }
 
 fn trim_hash(name: &str) -> &str {
@@ -188,7 +178,6 @@ fn fault(status: i32) -> Option<&'static str> {
         libc::SIGFPE => "SIGFPE",
         libc::SIGTRAP => "SIGTRAP",
         libc::SIGSYS => "SIGSYS",
-
         _ => return None,
     })
 }
@@ -207,6 +196,12 @@ fn add(line: &[u8]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_step_with_root_s_powers_notes_nothing() {
+        let body = include_str!("crash.rs").split("pub fn watch(").nth(1).and_then(|b| b.split("\n}\n").next()).unwrap_or_default();
+        assert!(body.contains("libc::geteuid() } == 0") && !body.contains("libc::getuid()"), "crashes are noted by the real user, not the one acting");
+    }
 
     #[test]
     fn only_faults_are_crashes() {
@@ -270,6 +265,9 @@ mod tests {
         match std::env::var("TRINDLE_CRASH_CHILD").as_deref() {
             Ok("signal") => {
                 watch("trindle-test");
+                // SAFETY: prctl with PR_SET_DUMPABLE only sets a flag on this
+                // process. Without it every test run leaves a crash file.
+                unsafe { libc::prctl(libc::PR_SET_DUMPABLE, 0, 0, 0, 0) };
                 // SAFETY: the test child is meant to end here.
                 unsafe { libc::raise(libc::SIGSEGV) };
             }
@@ -295,6 +293,15 @@ mod tests {
         assert!(!v.to_string().contains("never be noted"));
     }
 
+    #[test]
+    fn a_frame_of_every_crate_of_trindles_is_its_own() {
+        for of in ["trindle", "trindle_shared", "trindle_compose", "trindle_unlock"] {
+            assert_eq!(own_name(&format!("{of}::ring::open::h0123456789abcdef")), Some("ring::open"), "{of}");
+        }
+        assert_eq!(own_name("std::panicking::begin_panic::h0123456789abcdef"), None);
+        assert_eq!(own_name("trindle_toolkit::paint"), None);
+    }
+
     #[inline(never)]
     fn a_named_place() -> Vec<String> {
         own_frames()
@@ -303,7 +310,6 @@ mod tests {
     #[test]
     fn frames_name_trindles_own_functions() {
         let frames = a_named_place();
-
         if cfg!(debug_assertions) {
             assert!(frames.iter().any(|f| f.contains("crash::tests::")), "{frames:?}");
         }

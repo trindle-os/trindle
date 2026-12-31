@@ -1,4 +1,5 @@
-//! Integration for using [`glow`] on top of smithays OpenGL ES 2 renderer
+//! Integration for using [`glow`] on top of smithays OpenGL ES 2 renderer.
+
 use tracing::warn;
 
 #[cfg(feature = "wayland_frontend")]
@@ -35,61 +36,27 @@ use std::{
 use super::{element::RenderElement, ContextId, Frame};
 
 #[derive(Debug)]
-/// A renderer utilizing OpenGL ES 2 and [`glow`] on top for easier custom rendering.
 pub struct GlowRenderer {
     gl: GlesRenderer,
     glow: Arc<Context>,
 }
 
 #[derive(Debug)]
-/// [`Frame`] implementation of a [`GlowRenderer`].
-///
-/// Leaking the frame will cause the same problems as leaking a [`GlesFrame`].
 pub struct GlowFrame<'frame, 'buffer> {
     frame: Option<GlesFrame<'frame, 'buffer>>,
     glow: Arc<Context>,
 }
 
 impl GlowRenderer {
-    /// Get the supported [`Capabilities`](Capability) of the renderer
-    ///
-    /// # Safety
-    ///
-    /// This operation will cause undefined behavior if the given EGLContext is active in another thread.
     pub unsafe fn supported_capabilities(context: &EGLContext) -> Result<Vec<Capability>, GlesError> {
         GlesRenderer::supported_capabilities(context)
     }
 
-    /// Creates a new OpenGL ES 2 + Glow renderer from a given [`EGLContext`]
-    /// with all [`supported capabilities`](Self::supported_capabilities).
-    ///
-    /// # Safety
-    ///
-    /// This operation will cause undefined behavior if the given EGLContext is active in another thread.
-    ///
-    /// See: [`with_capabilities`](Self::with_capabilities) for more information
     pub unsafe fn new(context: EGLContext) -> Result<GlowRenderer, GlesError> {
         let supported_capabilities = Self::supported_capabilities(&context)?;
         Self::with_capabilities(context, supported_capabilities)
     }
 
-    /// Creates a new OpenGL ES 2 + Glow renderer from a given [`EGLContext`]
-    /// with the specified [`Capabilities`](Capability). If a requested [`Capability`] is not supported an
-    /// error will be returned.
-    ///
-    /// # Safety
-    ///
-    /// This operation will cause undefined behavior if the given EGLContext is active in another thread.
-    ///
-    /// # Implementation details
-    ///
-    /// - Texture handles created by the resulting renderer are valid for every rendered created with an
-    ///   `EGLContext` shared with the given one (see `EGLContext::new_shared`) and can be used on
-    ///   any of these renderers.
-    /// - This renderer has no default framebuffer, use `Bind::bind` before rendering.
-    /// - Binding a new target, while another one is already bound, will replace the current target.
-    /// - Shm buffers can be released after a successful import, without the texture handle becoming invalid.
-    /// - Texture filtering starts with Linear-downscaling and Linear-upscaling
     pub unsafe fn with_capabilities(
         context: EGLContext,
         capabilities: impl IntoIterator<Item = Capability>,
@@ -106,25 +73,10 @@ impl GlowRenderer {
         })
     }
 
-    /// Get access to the underlying [`EGLContext`].
-    ///
-    /// *Note*: Modifying the context state, might result in rendering issues.
-    /// The context state is considerd an implementation detail
-    /// and no guarantee is made about what can or cannot be changed.
-    /// To make sure a certain modification does not interfere with
-    /// the renderer's behaviour, check the source.
     pub fn egl_context(&self) -> &EGLContext {
         self.gl.egl_context()
     }
 
-    /// Run custom code in the GL context owned by this renderer.
-    ///
-    /// The OpenGL state of the renderer is considered an implementation detail
-    /// and no guarantee is made about what can or cannot be changed,
-    /// as such you should reset everything you change back to its previous value
-    /// or check the source code of the version of Smithay you are using to ensure
-    /// your changes don't interfere with the renderer's behavior.
-    /// Doing otherwise can lead to rendering errors while using other functions of this renderer.
     pub fn with_context<F, R>(&mut self, func: F) -> Result<R, GlesError>
     where
         F: FnOnce(&Arc<Context>) -> R,
@@ -137,14 +89,6 @@ impl GlowRenderer {
 }
 
 impl GlowFrame<'_, '_> {
-    /// Run custom code in the GL context owned by this renderer.
-    ///
-    /// The OpenGL state of the renderer is considered an implementation detail
-    /// and no guarantee is made about what can or cannot be changed,
-    /// as such you should reset everything you change back to its previous value
-    /// or check the source code of the version of Smithay you are using to ensure
-    /// your changes don't interfere with the renderer's behavior.
-    /// Doing otherwise can lead to rendering errors while using other functions of this renderer.
     pub fn with_context<F, R>(&mut self, func: F) -> Result<R, GlesError>
     where
         F: FnOnce(&Arc<Context>) -> R,
@@ -153,9 +97,6 @@ impl GlowFrame<'_, '_> {
     }
 }
 
-// TODO: When GAT, use TryFrom and be generic over the Error,
-//  so `TryFrom<GlesRenderer, Error=Infaillable> for GlesRenderer` qualifies
-//  just as `TryFrom<GlesRenderer, Error=GlesError> for GlowRenderer`
 impl From<GlesRenderer> for GlowRenderer {
     #[inline]
     fn from(renderer: GlesRenderer) -> GlowRenderer {

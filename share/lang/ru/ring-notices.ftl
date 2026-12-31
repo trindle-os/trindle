@@ -53,7 +53,7 @@ ring-act-snooze = Отложить
 
 # Tip of the button on the stack of notification circles that clears them all.
 # SAFETY: needs a human review before it ships
-ring-act-clear-all = Очистить все
+ring-act-clear-all = Убрать все
 
 # Tip of the copy button for a moment after the message was copied.
 ring-act-copied = Скопировано
@@ -62,7 +62,7 @@ ring-act-copied = Скопировано
 ring-act-copy = Копировать сообщение
 
 # Line under the title of the notice that says one of Trindle's programs crashed.
-ring-crash-click = Нажмите, чтобы передать сведения вашему помощнику.
+ring-crash-click = Нажмите, чтобы скопировать сведения для помощника.
 
 # Name of Trindle's own main program in the crash notice.
 ring-crash-trindle = Trindle
@@ -110,10 +110,7 @@ ring-lid-nothing = Ничего
 ring-lid-shut-down = Выключить
 
 # Reason the system lists beside Trindle's hold on the lid switch (shown by tools that list what stops sleep).
-ring-lid-reason = Что происходит при закрытии крышки, можно выбрать в «Настройки», в разделе «Питание».
-
-# Notice at the foot of the screen for a few seconds when the magnifier starts.
-ring-magnify-hint = Удерживайте в любом месте, чтобы увеличить
+ring-lid-reason = Действие при закрытии крышки выбирается в «Настройках», в разделе «Питание».
 
 # Screen reader name of the magnifier's glass.
 ring-magnify-name = Лупа
@@ -121,14 +118,14 @@ ring-magnify-name = Лупа
 # Tip of the lit button that puts the magnifier away.
 ring-magnify-stop = Выключить лупу
 
-# Tip of the switch in the ring that turns the microphone off for every program.
-ring-mic-off-tip = Выключить микрофон для всех программ
+# Tip of the microphone button, in the ring and in the bar's menu, that turns the microphone off for every program.
+ring-mic-off-tip = Выключить звук
 
-# Tip of the switch in the ring that turns the microphone back on.
-ring-mic-on-tip = Включить микрофон
+# Tip of the same button while the microphone is off; pressing it turns the microphone back on.
+ring-mic-on-tip = Включить звук
 
 # Line in the ring when something other than the person pressed the microphone switch on.
-ring-mic-own-press = Включить микрофон снова можете только вы сами.
+ring-mic-own-press = Включите микрофон снова мышью или клавиатурой самого компьютера.
 
 # Line in the ring when the microphone switch could not be changed; the reason follows.
 ring-mic-not-changed = Не удалось переключить микрофон: { $why }
@@ -143,7 +140,7 @@ ring-goes-other-program = Отправлено другой программой
 ring-goes-not-started = Не удалось запустить
 
 # Notice after a click on a crash notification: its details were copied for an assistant.
-ring-notes-copied = Скопировано для вашего помощника
+ring-notes-copied = Скопировано для помощника
 
 # Screen reader name of a notification circle.
 ring-notes-name = Уведомление
@@ -155,10 +152,10 @@ ring-notes-moving = Перемещение уведомления. Отпуст�
 ring-notes-moved = Перемещено
 
 # Said when Escape put a held notification back.
-ring-notes-put-back = Возвращено
+ring-notes-put-back = Перемещение отменено
 
 # Shown in a notification that is not pinned when a key to move it is pressed.
-ring-notes-pin-to-move = Закрепите его, чтобы переместить
+ring-notes-pin-to-move = Закрепить для перемещения
 
 # Choice in Settings, Ring, for how long a notification circle stays.
 ring-notify-seconds =
@@ -170,7 +167,7 @@ ring-notify-seconds =
     }
 
 # Choice in Settings, Ring: the notification circle stays until it is closed.
-ring-notify-until-closed = Пока вы не закроете
+ring-notify-until-closed = До закрытия
 
 # Time under a notification from yesterday.
 ring-notify-yesterday = Вчера, { $clock }
@@ -188,30 +185,26 @@ ring-notify-top-left = Сверху слева
 ring-notify-top-right = Сверху справа
 
 # Title of the notice when a plugin that asks for permissions has been given none.
-# SAFETY: needs a human review before it ships
-ring-plugin-needs = Для { $name } нужно ваше разрешение
+ring-plugin-needs = Для { $name } нужно разрешение
 
 # Line under the notice that a plugin needs permission: none of the permissions it asks for are given.
-# SAFETY: needs a human review before it ships
 ring-plugin-cannot-work =
     { $asks ->
-        [1] Пока не может работать. Вы не разрешили единственное разрешение, которое он запрашивает.
-        [one] Пока не может работать. Вы ещё ничего не разрешили из того, что он запрашивает (всего разрешений: { $asks }).
-        [few] Пока не может работать. Вы ещё ничего не разрешили из того, что он запрашивает (всего разрешений: { $asks }).
-        [many] Пока не может работать. Вы ещё ничего не разрешили из того, что он запрашивает (всего разрешений: { $asks }).
-       *[other] Пока не может работать. Вы ещё ничего не разрешили из того, что он запрашивает (всего разрешений: { $asks }).
+        [1] Пока не может работать. Единственное разрешение не дано.
+        [one] Пока не может работать. Ни одно из { $asks } разрешения не дано.
+        [few] Пока не может работать. Ни одно из { $asks } разрешений не дано.
+        [many] Пока не может работать. Ни одно из { $asks } разрешений не дано.
+       *[other] Пока не может работать. Ни одно из { $asks } разрешений не дано.
     }
 
 # Said to a screen reader when a notification was copied; $said is what the circle said.
 ring-copied-said = Скопировано. { $said }
 
-
-
 # Title of the notice for ordinary programs that have just reached the network; the program names are under it, and Allow means this is fine.
 ring-outside-network = Вышла в сеть
 
 # Title of the notice for ordinary programs that have your files open; the program names are under it, and Allow means this is fine.
-ring-outside-files = Открыты ваши файлы
+ring-outside-files = Открыты файлы
 
 # Under the title of those two notices: up to three program names, then how many more.
 ring-outside-body =
@@ -225,3 +218,24 @@ ring-outside-body =
 
 # Said under the magnifier when the screen picture it took has the wrong size.
 ring-magnify-wrong-size = Снимок оказался не того размера.
+
+# Heading of the box that shows when updates installed by themselves need a restart to finish.
+ring-restart-needed = Нужна перезагрузка
+
+# Line under that heading.
+ring-restart-line = Обновления установлены автоматически. Перезагрузка завершит их установку.
+
+# Heading of the same box when one of them is a security fix to the kernel, the C library, systemd or OpenSSL.
+ring-restart-critical = Критическое обновление
+
+# Line under the critical heading.
+ring-restart-critical-line = Обновления установлены автоматически. Перезагрузите компьютер как можно скорее.
+
+# The box's one button: closes it. There is no restart button, as programs may be open.
+ring-restart-ok = ОК
+
+# Second line of the restart box after automatic updates: the next start asks for the disk password. On a disk still on the security chip's older way the update could not keep the next start for the chip's move; on a moved disk the update brought a new kernel or boot loader.
+ring-restart-password = При следующем запуске будет запрошен пароль диска.
+ring-clicker-on = Помощь при щелчках включена
+ring-act-switch-off = Выключить
+ring-act-keep = Оставить

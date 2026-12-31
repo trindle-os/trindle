@@ -1,4 +1,4 @@
-//! What the pointer and the keyboard do in the room: pointing at a bubble or note, picking one, and reading it out.
+//! What the pointer and the keyboard do in the room.
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 use std::rc::Rc;
@@ -16,7 +16,6 @@ use super::paint::BAR_FULL;
 const CARD_GAP: f64 = 14.0;
 
 impl Orbit {
-
     pub(super) fn under(&self, x: f64, y: f64) -> Option<Under> {
         if let Some((_, i)) = self.notes_at.borrow().iter().find(|(r, _)| r.contains(x as f32, y as f32)) {
             return Some(Under::Note(*i));
@@ -34,7 +33,6 @@ impl Orbit {
     pub fn pointer(&self, p: Pointer) -> Option<Option<String>> {
         match p {
             Pointer::Down(x, y) => {
-
                 if self.keyed.borrow_mut().take().is_some() {
                     self.redraw();
                 }
@@ -71,7 +69,6 @@ impl Orbit {
                 *self.hover.borrow_mut() = None;
                 *self.down.borrow_mut() = None;
                 *self.tip.borrow_mut() = None;
-
                 self.stamp.set(self.stamp.get() + 1);
                 self.redraw();
                 None
@@ -100,7 +97,6 @@ impl Orbit {
             Input::Focus(true) => {
                 let picked = self.picked().filter(|p| keys.contains(p));
                 let start = picked.and_then(|p| keys.iter().position(|x| *x == p)).or((!keys.is_empty()).then_some(0));
-
                 *self.keyed.borrow_mut() = start.and_then(|i| keys.get(i)).cloned();
                 self.redraw();
                 Some(false)
@@ -177,7 +173,6 @@ impl Orbit {
             }
             None => None,
         };
-
         *self.tip.borrow_mut() = None;
         let stamp = self.stamp.get() + 1;
         self.stamp.set(stamp);

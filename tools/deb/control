@@ -6,7 +6,8 @@ Installed-Size: @SIZE@
 Depends: @DEPENDS@
 Recommends: @RECOMMENDS@
 Suggests: alacritty
-Replaces: trindle-portal, trindle-snapshots
+Provides: xdg-terminal-exec, gsettings-backend
+Replaces: trindle-portal, trindle-snapshots, xdg-terminal-exec
 Section: x11
 Priority: optional
 Homepage: https://trindle.org

@@ -5,10 +5,7 @@
 settings-audio-title = الصوت
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = صوت مستوى الصوت مكبرات سماعات ميكروفون كتم اختبار sound volume speakers headphones microphone mic mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = اختر المكبرات أو السماعات التي تشغّل الصوت، والميكروفون الذي تريد استخدامه.
+settings-audio-keywords = صوت مستوى الصوت مكبرات سماعات ميكروفون كتم اختبار sound volume speakers headphones microphone mic mute test تلفاز تلفزيون خرج مخرج hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = لا يوجد صوت لأن PipeWire غير مثبّت.
@@ -53,7 +50,7 @@ settings-audio-in-plug = وصّل ميكروفونًا أو سماعة رأس.
 settings-audio-device = الجهاز
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = مكان تشغيل الصوت
+settings-audio-out-device-name = جهاز الإخراج
 
 # Name of the list of microphones.
 settings-audio-in-device-name = الميكروفون
@@ -82,14 +79,8 @@ settings-audio-test = اختبار
 # Name of the button that plays a test sound.
 settings-audio-test-button = تشغيل صوت اختبار
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = اختر المكبرات أو السماعات التي تشغّل الصوت. ويعمل مستوى الصوت والكتم هنا مثل مفاتيح لوحة المفاتيح ودائرة الصوت في الحلقة.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = المستوى
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = اختر الميكروفون الذي تريد استخدامه. ما دامت هذه الصفحة مفتوحة، يُظهر الشريط الصوت الذي يلتقطه. ولا يسجّل Trindle شيئًا ولا يحفظه.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = الصوت
@@ -98,7 +89,7 @@ settings-audio-failed-title = الصوت
 settings-audio-failed-heading = PipeWire لا يستجيب
 
 # Small words under that line.
-settings-audio-failed-about = ربما لم يبدأ الصوت عند تسجيل دخولك.
+settings-audio-failed-about = ربما لم يبدأ الصوت عند تسجيل الدخول.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = لم يتمكن Trindle من تغيير مستوى الصوت. ربما لم يبدأ الصوت. سجّل الخروج ثم الدخول وحاول مرة أخرى.
@@ -113,8 +104,7 @@ settings-audio-no-unmute = لم يتمكن Trindle من إعادة تشغيل ا
 settings-audio-not-chosen = تعذّر التبديل إلى ذلك الجهاز.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = لم يُشغَّل صوت الاختبار عبر هذا الجهاز.
-
+settings-audio-test-failed = لم يُشغَّل صوت الاختبار.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = قد لا يكون صوته مُعدًّا. ا�
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = تعذّر على Trindle العثور على أجهزة الصوت.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = الصوت عبر HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = تشغيل الصوت عبر HDMI

@@ -37,7 +37,6 @@ where
     ) {
         let shm = data_init.init(resource, ());
 
-        // send the formats
         for &f in &state.shm_state().formats {
             shm.format(f);
         }
@@ -90,10 +89,6 @@ where
     }
 }
 
-/*
- * wl_shm_pool
- */
-
 impl<D> Dispatch<WlShmPool, ShmPoolUserData, D> for ShmState
 where
     D: Dispatch<WlShmPool, ShmPoolUserData>
@@ -124,13 +119,11 @@ where
                 stride,
                 format,
             } => {
-                // Validate client parameters
                 let message = if offset < 0 {
                     Some("offset must not be negative".to_string())
                 } else if width <= 0 || height <= 0 {
                     Some(format!("invalid width or height ({}x{})", width, height))
                 } else if stride.checked_div(wl_bytes_per_pixel(format)).unwrap_or(0) < width {
-                    // stride is in bytes...
                     Some(format!(
                         "width must not be larger than stride (width {}, stride {})",
                         width,
@@ -228,7 +221,6 @@ where
     ) {
         match request {
             wl_buffer::Request::Destroy => {
-                // Handled in the destroyed callback.
             }
 
             _ => unreachable!(),
@@ -236,7 +228,6 @@ where
     }
 
     fn destroyed(data: &mut D, _client: ClientId, buffer: &wl_buffer::WlBuffer, udata: &ShmBufferUserData) {
-        // Clone to drop the mutex guard
         let destruction_hooks = udata.destruction_hooks.lock().unwrap().clone();
         for hook in destruction_hooks.iter() {
             (hook.cb)(data, buffer);

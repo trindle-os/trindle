@@ -1,120 +1,110 @@
-## What an app can be allowed to do, and what goes wrong without it. Each
-## permission has a name (said after "asks for", as in "Weather asks for
-## the internet and sound"), the line under its switch, and for some a warning.
+## What an app can be allowed to do. Each permission has a name (said after
+## "asks for", as in "Weather asks for the internet and sound"), a title, and
+## for some a warning.
 
 access-network-name = الإنترنت
-access-network-without = لن يستطيع الوصول إلى الإنترنت أو الحواسيب القريبة.
 access-sound-name = الصوت
-access-sound-without = لن يُصدر أي صوت.
 access-microphone-name = الميكروفون
-access-microphone-without = لن يستطيع سماعك.
+access-camera-name = الكاميرا
 access-sound-and-microphone-name = الصوت والميكروفون
-access-sound-and-microphone-without = لن يُصدر أي صوت ولن يستطيع سماعك.
 access-files-name = مجلدات المستندات والتنزيلات والصور والموسيقى والفيديو وسطح المكتب
-access-files-without = لن يستطيع فتح ملفاتك أو الحفظ في مجلداتك.
-access-home-name = كل ما في مجلدك الرئيسي، بما فيه ملفات الإعدادات المخفية
-access-home-without = لن يستطيع فتح ملفاتك أو الحفظ في مجلداتك.
-access-devices-name = الكاميرا وغيرها من الأجهزة الموصولة
-access-devices-without = لن يستطيع رؤيتك أو استخدام ما توصله.
-access-bluetooth-name = أجهزة Bluetooth مثل سماعات الرأس
-access-bluetooth-without = لن يستطيع الاتصال بأي شيء عبر Bluetooth.
-access-notifications-name = الإشعارات
-access-notifications-without = لن يستطيع إخبارك عندما يحدث شيء.
-access-background-name = البدء عند تسجيل دخولك
-access-background-without = لن يعمل إلا ما دمت تبقيه مفتوحًا.
-access-screen-name = صور لشاشتك، وما تنسخه، والكتابة نيابةً عنك كأنها لوحة مفاتيحك
-access-screen-without = لن يستطيع رؤية النوافذ الأخرى أو قراءة ما تنسخه متى شاء.
-access-x11-name = رسم نوافذه بالطريقة الأقدم، مما يتيح له مراقبة التطبيقات الأقدم الأخرى وما يُكتب فيها
-access-x11-without = لن تُفتح نوافذه.
-access-computer-name = العمل خارج صندوقه، مع كل ما تصل إليه أنت بنفسك
-access-computer-without = ما تكتبه فيه يبقى محبوسًا في صندوقه، ولن يعمل sudo ولا ملفاتك الخاصة هناك.
-access-control-name = التحكم في لوحة مفاتيحك وفأرتك والحافظة
-access-control-without = لن يستطيع تحريك المؤشر أو الكتابة أو مشاركة ما تنسخه.
-access-capture-name = مشاركة فأرتك ولوحة مفاتيحك مع حاسوب آخر
-access-capture-without = لن يستطيع المؤشر الانتقال إلى حاسوب آخر.
-access-copied-name = الملفات التي تنسخها
-access-copied-without = لن يستطيع قراءة الملفات التي تنسخها، فلا يمكنه نقلها إلى حاسوب آخر.
-access-summon-name = فتح الحلقة فوق نافذة ملء الشاشة، كأنك ضغطت المفتاح
-access-summon-without = ستفتح مفاتيحه ونقراته الحلقة على سطح المكتب فقط، ولا تفتحها أبدًا فوق نافذة ملء الشاشة.
-access-listen-name = وصول الحواسيب الأخرى على شبكتك المحلية إليه
-access-listen-without = لن تستطيع الحواسيب الأخرى على شبكتك المحلية العثور عليه ولا الاتصال به.
-access-home-network-name = الأجهزة على شبكتك المحلية فقط
-access-home-network-without = لن يستطيع العثور على الطابعات والماسحات والأجهزة الأخرى على الشبكة المحلية ولا التحدث معها.
-access-usb-devices-name = الماسحات وأجهزة USB
-access-usb-devices-without = لن يستطيع استخدام ماسح موصول بهذا الحاسوب.
-access-expand-name = توسيع الرموز المختصرة أثناء الكتابة
-access-expand-without = لن تُوسَّع رموزه المختصرة أثناء الكتابة.
-access-accessibility-name = قراءة كل نافذة بصوت عالٍ
-access-accessibility-without = لن يستطيع قراءة نوافذك بصوت عالٍ.
-access-unnamed-name = شيء لم يسمّه
 
-access-control-warning = يستطيع الكتابة والنقر وقراءة ما تنسخه كأنه أنت. اسمح بهذا لإضافة تثق بها فقط.
-access-capture-warning = ما دام المؤشر على الحاسوب الآخر، فكل ما تكتبه وتنقر عليه يذهب إلى هذه الإضافة. اسمح بهذا لإضافة تثق بها فقط.
-access-copied-warning = يستطيع قراءة الملفات التي تنسخها بالضبط ما دام مسموحًا له، ولا شيء غيرها. اسمح بهذا لإضافة تثق بها فقط.
-access-summon-warning = يستطيع وضع الحلقة، التي تستقبل كل ما تكتبه، فوق لعبة أو فيلم دون أن تلمس أي مفتاح. اسمح بهذا لإضافة تثق بها فقط.
-access-home-network-warning = يستطيع التحدث مع كل جهاز على شبكتك المحلية، بما فيه الراوتر، لكن ليس مع الإنترنت. اسمح بهذا لإضافة تثق بها فقط.
-access-usb-devices-warning = يستطيع استخدام الماسحات وأجهزة الصور الموصولة عند بدء تشغيله، ولا يستخدم أي جهاز USB آخر. اسمح بهذا لإضافة تثق بها فقط.
-access-expand-warning = يراقب Trindle ما تكتبه بحثًا عن رموزه ويكتب كلماته عنك. لا ترى الإضافة ما تكتبه أبدًا. اسمح بهذا لإضافة تثق بها فقط.
-access-accessibility-warning = يستطيع قراءة كل ما على شاشتك. وكأي قارئ شاشة، يستطيع أيضًا الضغط على الأزرار وكتابة النص في النوافذ الأخرى، مع أنه لا يملك لوحة مفاتيح ولا فأرة خاصة به. اسمح بهذا لإضافة تثق بها فقط.
+access-home-name = كل ما في المجلد الرئيسي، بما فيه ملفات الإعدادات المخفية
+access-devices-name = الكاميرا وغيرها من الأجهزة الموصولة
+access-bluetooth-name = أجهزة Bluetooth مثل سماعات الرأس
+access-notifications-name = الإشعارات
+access-background-name = البدء عند تسجيل الدخول
+access-screen-name = صور الشاشة، وما يُنسخ، والكتابة كأنها لوحة المفاتيح
+access-x11-name = رسم نوافذه بالطريقة الأقدم، مما يتيح له مراقبة التطبيقات الأقدم الأخرى وما يُكتب فيها
+access-computer-name = العمل خارج صندوقه، مع كل ما يصل إليه الحساب
+access-control-name = التحكم في لوحة المفاتيح والفأرة والحافظة
+access-capture-name = مشاركة الفأرة ولوحة المفاتيح مع حاسوب آخر
+access-copied-name = الملفات المنسوخة
+access-summon-name = فتح الحلقة فوق نافذة ملء الشاشة، كأن المفتاح ضُغط
+# Shown instead of access-summon-name when the desktop has the bar.
+access-summon-name-bar = فتح قائمة الشريط فوق نافذة ملء الشاشة، كأن المفتاح ضُغط
+access-listen-name = وصول الحواسيب الأخرى على الشبكة المحلية إليه
+access-home-network-name = الأجهزة على الشبكة المحلية فقط
+access-usb-devices-name = الماسحات وأجهزة USB
+access-expand-name = توسيع الرموز المختصرة أثناء الكتابة
+access-accessibility-name = قراءة كل نافذة بصوت عالٍ
+access-float-name = إبقاء زر على الشاشة فوق النوافذ
+access-type-name = كتابة كلماتها في النافذة المستخدمة ونسخها، بعد الضغط على زرها أو اختصارها
+access-selection-name = قراءة النص المظلَّل مرة واحدة، بعد الضغط على اختصارها أو زرها مباشرة
+access-unnamed-name = شيء بلا اسم
+access-flathub-everything-name = كل ما يمكن لـ Flatpak السماح به
+access-flathub-everything-warning = مع منحه كل ما يمكن لـ Flatpak السماح به، يمكنه قراءة كل ما في هذا الحساب وتغييره وحذفه، وتغيير ما يُسمح به للتطبيقات الأخرى. وهذا ليس مثل العمل بلا صندوق حماية.
+access-sandbox-off-name = الفتح مع إيقاف صندوق الحماية
+access-sandbox-off-warning = مع إيقاف صندوق الحماية، يمكنه قراءة كل ما في هذا الحساب وتغييره وحذفه، وتغيير ما يُسمح به للتطبيقات الأخرى. وعندئذ تُحفظ إعداداته في المجلد الرئيسي، لا في صندوق الحماية الخاص به.
+
+access-control-warning = كتابة ونقر وقراءة للمحتوى المنسوخ كأن الشخص أمام لوحة المفاتيح. اسمح بذلك لإضافة موثوقة فقط.
+# Said under control in the permission window for a plugin with a part that runs from login.
+# SAFETY: needs a human review before it ships
+access-control-background = يستطيع الجزء الذي يعمل منها في الخلفية تحريك الفأرة والكتابة في أي وقت.
+access-capture-warning = ما دام المؤشر على الحاسوب الآخر، يذهب كل ما يُكتب ويُنقر إلى الإضافة. اسمح بذلك لإضافة موثوقة فقط.
+access-copied-warning = قراءة الملفات المنسوخة أثناء السماح فقط، ولا شيء غيرها. اسمح بذلك لإضافة موثوقة فقط.
+access-summon-warning = وضع الحلقة، التي تستقبل كل ما يُكتب، فوق لعبة أو فيلم دون لمس أي مفتاح. اسمح بذلك لإضافة موثوقة فقط.
+# Shown instead of access-summon-warning when the desktop has the bar.
+access-summon-warning-bar = وضع قائمة الشريط، التي تستقبل كل ما يُكتب، فوق لعبة أو فيلم دون لمس أي مفتاح. اسمح بذلك لإضافة موثوقة فقط.
+access-home-network-warning = اتصال بكل جهاز على الشبكة المحلية، بما فيه الراوتر، دون الإنترنت. اسمح بذلك لإضافة موثوقة فقط.
+access-usb-devices-warning = استخدام الماسحات وأجهزة الصور الموصولة عند البدء، دون أي جهاز USB آخر. اسمح بذلك لإضافة موثوقة فقط.
+access-expand-warning = يراقب Trindle ما يُكتب بحثًا عن رموز الإضافة ويكتب كلماتها مكانها. لا ترى الإضافة ما يُكتب أبدًا. اسمح بذلك لإضافة موثوقة فقط.
+access-accessibility-warning = قراءة كل ما على الشاشة. كأي قارئ شاشة، يضغط أيضًا على الأزرار ويكتب نصًا في النوافذ الأخرى، مع أنه لا يملك لوحة مفاتيح ولا فأرة خاصة به. اسمح بذلك لإضافة موثوقة فقط.
+# SAFETY: needs a human review before it ships
+access-type-warning = كتابة في النافذة المستخدمة واستبدال المحتوى المنسوخ، لمدة عشر دقائق بعد الضغط على الزر أو الاختصار. لا يظهر له ما يُكتب أو يُنسخ. اسمح بذلك لإضافة موثوقة فقط.
+# SAFETY: needs a human review before it ships
+access-selection-warning = قراءة النص المظلَّل في أي نافذة، وقد يكون خاصًا، مرة واحدة عند كل ضغطة على الزر أو الاختصار، خلال خمس ثوانٍ. لا تغيير له. اسمح بذلك لإضافة موثوقة فقط.
 
 ## Titles (for a tooltip) and the line under a switch, which says what switching it off means.
 access-network-title = الإنترنت
-access-network-off = إذا كان متوقفًا، فلا يستطيع الوصول إلى الإنترنت أو الحواسيب القريبة.
 access-sound-title = تشغيل الصوت
-access-sound-off = إذا كان متوقفًا، فلا صوت.
 access-microphone-title = الميكروفون
-access-microphone-off = إذا كان متوقفًا، فلا يستطيع سماعك.
+access-camera-title = الكاميرا
 access-sound-and-microphone-title = تشغيل الصوت واستخدام الميكروفون
-access-sound-and-microphone-off = إذا كان متوقفًا، فلا يُصدر صوتًا ولا يستطيع سماعك.
 access-files-title = مجلدات المستندات والتنزيلات والصور والموسيقى والفيديو وسطح المكتب
-access-files-off = إذا كان متوقفًا، فلا يستطيع فتح ملفاتك أو الحفظ في مجلداتك.
-access-home-title = كل ما في مجلدك الرئيسي، بما فيه ملفات الإعدادات المخفية
-access-home-off = إذا كان متوقفًا، فلا يستطيع فتح ملفاتك أو الحفظ في مجلداتك.
-access-devices-title = الكاميرا وغيرها من الأجهزة الموصولة
-access-devices-off = إذا كان متوقفًا، فلا يستطيع استخدام الكاميرا أو أي شيء توصله.
-access-bluetooth-title = Bluetooth، لسماعات الرأس وغيرها من الأشياء القريبة
-access-bluetooth-off = إذا كان متوقفًا، فلا يستطيع الاتصال بأي شيء عبر Bluetooth.
+access-home-title = كل ما في المجلد الرئيسي، بما فيه ملفات الإعدادات المخفية
+access-devices-title = الكاميرا والأجهزة الأخرى
+access-bluetooth-title = أجهزة Bluetooth
 access-notifications-title = عرض الإشعارات
-access-notifications-off = إذا كان متوقفًا، فلا يستطيع إخبارك عندما يحدث شيء.
-access-background-title = البدء من تلقاء نفسه عند تسجيل دخولك
-access-background-off = إذا كان متوقفًا، فلا يعمل إلا ما دمت تبقيه مفتوحًا.
-access-screen-title = التقاط صور لشاشتك وقراءة ما تنسخه والكتابة كأنه لوحة مفاتيحك
-access-screen-off = إذا كان متوقفًا، فلا يستطيع رؤية النوافذ الأخرى أو قراءة ما تنسخه متى شاء.
+access-background-title = البدء عند تسجيل الدخول
+access-screen-title = التقاط صور الشاشة وقراءة ما يُنسخ والكتابة كأنه لوحة المفاتيح
 access-x11-title = رسم نوافذه بالطريقة الأقدم، مما يتيح له مراقبة التطبيقات الأقدم الأخرى وما يُكتب فيها
-access-x11-off = إذا كان متوقفًا، فلن تُفتح نوافذه.
-access-computer-title = العمل خارج صندوقه، مع كل ما تصل إليه أنت بنفسك
-access-computer-off = إذا كان متوقفًا، فما تكتبه فيه يبقى محبوسًا في صندوقه، ولن يعمل sudo ولا ملفاتك الخاصة هناك.
-access-control-title = التحكم في لوحة مفاتيحك وفأرتك والحافظة
-access-control-off = إذا كان متوقفًا، فلا يستطيع تحريك المؤشر أو الكتابة أو مشاركة ما تنسخه.
-access-capture-title = مشاركة فأرتك ولوحة مفاتيحك مع حاسوب آخر
-access-capture-off = إذا كان متوقفًا، فلا يستطيع المؤشر الانتقال إلى حاسوب آخر.
-access-copied-title = قراءة الملفات التي تنسخها
-access-copied-off = إذا كان متوقفًا، فلا يستطيع قراءة الملفات التي تنسخها ولا إرسالها إلى حاسوب آخر.
-access-summon-title = فتح الحلقة فوق نافذة ملء الشاشة، كأنك ضغطت المفتاح
-access-summon-off = إذا كان متوقفًا، فتفتح مفاتيحه ونقراته الحلقة على سطح المكتب فقط، ولا تفتحها أبدًا فوق نافذة ملء الشاشة.
-access-listen-title = السماح للحواسيب الأخرى على شبكتك المحلية بالوصول إليه
-access-listen-off = إذا كان متوقفًا، فلا تستطيع الحواسيب الأخرى على شبكتك المحلية العثور عليه ولا الاتصال به.
-access-home-network-title = الوصول إلى الأجهزة على شبكتك المحلية فقط
-access-home-network-off = إذا كان متوقفًا، فلا يستطيع العثور على الطابعات والماسحات والأجهزة الأخرى على الشبكة المحلية ولا الاتصال بها.
+access-computer-title = العمل خارج صندوقه، مع كل ما يصل إليه الحساب
+access-sandbox-off-title = الفتح مع إيقاف صندوق الحماية
+access-flathub-everything-title = كل ما يمكن لـ Flatpak السماح به
+access-control-title = التحكم في لوحة المفاتيح والفأرة والحافظة
+access-capture-title = مشاركة الفأرة ولوحة المفاتيح
+access-copied-title = قراءة الملفات المنسوخة
+access-summon-title = فتح الحلقة فوق نافذة ملء الشاشة، كأن المفتاح ضُغط
+# Shown instead of access-summon-title when the desktop has the bar.
+access-summon-title-bar = فتح قائمة الشريط فوق نافذة ملء الشاشة، كأن المفتاح ضُغط
+access-listen-title = قابل للوصول في الشبكة المحلية
+access-home-network-title = الوصول إلى الشبكة المحلية
 access-usb-devices-title = استخدام الماسحات وأجهزة USB
-access-usb-devices-off = إذا كان متوقفًا، فلا يستطيع استخدام ماسح موصول بهذا الحاسوب.
-access-expand-title = توسيع رموزك المختصرة أثناء الكتابة
-access-expand-off = إذا كان متوقفًا، فلن يوسّع Trindle رموزه المختصرة أثناء الكتابة.
-access-accessibility-title = قراءة ما تعرضه كل نافذة وقوله بصوت عالٍ
-access-accessibility-off = إذا كان متوقفًا، فلا يستطيع قراءة نوافذك بصوت عالٍ.
-access-unnamed-title = شيء لم يسمّه
+access-expand-title = توسيع الرموز المختصرة
+access-accessibility-title = قراءة النوافذ بصوت عالٍ
+# SAFETY: needs a human review before it ships
+access-float-title = إبقاء زر على الشاشة
+# SAFETY: needs a human review before it ships
+access-type-title = كتابة كلمات في النافذة المستخدمة ونسخها
+# SAFETY: needs a human review before it ships
+access-selection-title = قراءة النص المظلَّل
+access-unnamed-title = وصول بلا اسم
 
 ## The few words on a plugin's row of the Permissions page.
-access-note-acts-as-you = يستطيع التصرف كأنه أنت
-access-note-home-network = يستطيع الوصول إلى كل جهاز على شبكتك المحلية
-access-note-usb-devices = يستطيع استخدام الماسحات وأجهزة الصور
-access-note-expand = يستطيع الكتابة في نوافذك
-access-note-accessibility = يستطيع قراءة كل ما على شاشتك
+access-note-acts-as-you = تعمل كالشخص أمام لوحة المفاتيح
+access-note-home-network = تصل إلى كل جهاز على الشبكة المحلية
+access-note-usb-devices = تستخدم الماسحات وأجهزة الصور
+access-note-expand = تكتب في النوافذ
+access-note-sandbox-off = صندوق الحماية متوقف
+access-note-flathub-everything = كل ما يمكن لـ Flatpak السماح به
+access-note-selection = تقرأ النص المظلَّل
+access-note-accessibility = تقرأ كل ما على الشاشة
 
-access-listen-detail = { $ports }، من الحواسيب على شبكتك المحلية فقط. ويحتاج أيضًا إلى السماح بالإنترنت.
+access-listen-detail = { $ports }، من الحواسيب على الشبكة المحلية فقط. يتطلب أيضًا السماح بالإنترنت.
 
 ## A request that is unusual for the kind of app that makes it.
-access-unusual = هذا غير معتاد في { $kind }. اسمح به فقط إذا كنت تثق بمصدر هذا التطبيق.
+access-unusual = غير معتاد في { $kind }. اسمح به فقط إذا كان مصدر التطبيق موثوقًا.
 access-kind-terminal = برنامج طرفية
 access-kind-calculator = آلة حاسبة
 access-kind-photo = برنامج صور
@@ -126,4 +116,4 @@ access-kind-game = لعبة
 access-kind-sound-video = برنامج صوت وفيديو
 access-kind-programming = أداة برمجة
 access-kind-utility = أداة مساعدة
-access-kind-other = تطبيق مثل هذا
+access-kind-other = تطبيق من هذا النوع

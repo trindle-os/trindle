@@ -7,9 +7,6 @@ settings-power-title = Nishati
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = betri lala zima anzisha upya toka skrini imezimwa kimya hafifisha funga nenosiri pin kahawa zuia kulala chaji kikomo 80 afya ya betri battery suspend sleep shut down restart log out screen off idle dim lock password keypad caffeine keep awake charge charging limit battery health
 
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Chagua hali ya nishati, na wakati skrini inapofifia, kufungwa na kuzimwa. Kwenye kompyuta mpakato unaweka haya kando kwa betri na kwa chaja. Kikombe kwenye pete huweka skrini macho. Unaweza pia kufunga, kuanzisha upya na kuzima kutoka hapa.
-
 # Choice in a list of how long to wait.
 settings-power-time-never = Kamwe
 
@@ -75,10 +72,10 @@ settings-power-lid-nothing = Hakuna
 settings-power-lid-shut-down = Zima
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Hafifisha skrini baada ya
+settings-power-timer-dim = Hafifisha baada ya
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Onyesha saa inayosogea baada ya
+settings-power-timer-clock = Saa baada ya
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Skrini kuzimwa baada ya
@@ -87,10 +84,10 @@ settings-power-timer-off = Skrini kuzimwa baada ya
 settings-power-timer-suspend = Lalisha baada ya
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle haikuweza kuweka skrini macho kwa sababu haikuweza kuhifadhi chaguo lako.
+settings-power-no-awake = Trindle haikuweza kuhifadhi chaguo, kwa hiyo haikuweza kuweka skrini macho. Jaribu tena.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle haikuweza kuhifadhi chaguo lako, kwa hiyo skrini itabaki macho.
+settings-power-no-sleep = Trindle haikuweza kuhifadhi chaguo, kwa hiyo skrini inabaki macho. Jaribu tena.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Kiokoa betri
@@ -123,10 +120,10 @@ settings-power-hours-minutes = saa { $h } dak { $m }
 settings-power-minutes = dak { $m }
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Imechomekwa. Kompyuta hii haina betri.
+settings-power-top-no-battery = Imechomekwa. Hakuna betri.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Imechomekwa, katika hali ya { $mode }. Kompyuta hii haina betri.
+settings-power-top-no-battery-mode = Imechomekwa, katika hali ya { $mode }. Hakuna betri.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Inachaji, { $percent }%.
@@ -150,19 +147,19 @@ settings-power-top-battery-left = Betri iko { $percent }%, imebaki takriban { $l
 settings-power-top-looking = Inakagua betri…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Haikuweza kubadilisha hali ya nishati.
+settings-power-mode-failed = Haikuweza kubadilisha hali ya nishati. Jaribu tena.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Hali ya nishati
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Imehifadhiwa
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Onya betri ikishuka hadi
+settings-power-warn-name = Onya ikifika
 
 # Heading of the line for the battery warning.
-settings-power-warn = Onya ikishuka hadi
+settings-power-warn = Onya ikifika
 
 # Choice in the list of battery levels: never warn.
 settings-power-never = Kamwe
@@ -174,35 +171,25 @@ settings-power-limit = Acha kuchaji kwa 80%
 settings-power-card-battery = Betri
 
 # Title of the battery card when there is no battery picture and no power modes.
-settings-power-card-looking-after = Kutunza betri
-
-# Words behind the i of the battery card.
-settings-power-battery-about = Kiokoa betri huendesha kwa ubaridi zaidi na hufanya betri idumu kwa muda mrefu. Utendaji huendesha kwa kasi zaidi. Sawia iko katikati ya hizo mbili. Onyo hujitokeza mara moja, katikati ya skrini, betri inapopungua. Kuacha kwa 80% ni bora kwa kompyuta mpakato inayokaa imechomekwa mara nyingi, na husaidia betri idumu miaka mingi zaidi. Izime kabla ya siku ya kuwa mbali na soketi.
+settings-power-card-looking-after = Utunzaji wa betri
 
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = Inasubiri nenosiri lako…
+settings-power-limit-waiting = Inasubiri nenosiri…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Inaacha kwa 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Huchaji hadi kujaa
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Weka skrini macho
+settings-power-awake = Weka macho
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Skrini
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = Wakati Weka skrini macho imewashwa, hakuna kati ya haya linalotokea. Kikombe kwenye pete pia huiwasha na kuizima. Ni skrini zenye udhibiti wao wenyewe wa mwangaza tu, kama za kompyuta mpakato, zinazoweza kufifia. Saa inayosogea hufanya skrini kuwa giza na kuonyesha saa tu, ikisogea polepole. Kusogeza kipanya au kubonyeza kitufe hurudisha kila kitu. Kwenye kompyuta mpakato, unaweka kila muda mara mbili: mara moja kwa betri na mara moja kwa chaja.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Skrini kuzimwa na kulala
-
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Kubonyeza kitufe au kusogeza kipanya huwasha skrini tena. Kulalisha husimamisha kompyuta hadi uiamshe. Kwenye kompyuta mpakato, unaweka kila muda mara mbili: mara moja kwa betri na mara moja kwa chaja. Ikiwa skrini ya pili imechomekwa, kufunga kifuniko hakufanyi kitu, hivyo unaweza kuendelea na skrini kubwa.
 
 # Heading of the line for what closing the lid does.
 settings-power-lid = Kifuniko kikifungwa
@@ -220,44 +207,32 @@ settings-power-named-battery = { $title }: ikitumia betri
 settings-power-named-charger = { $title }: ikiwa imechomekwa
 
 # Heading of the lock the screen line, and name of its switch.
-# SAFETY: needs a human review before it ships
 settings-power-lock = Funga skrini
 
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = Funga baada ya
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-# SAFETY: needs a human review before it ships
-settings-power-lock-sleep = Funga kompyuta inapolala
+settings-power-lock-sleep = Funga ikilala
 
 # Heading of the line, and name of its button, that locks the screen now.
 # SAFETY: needs a human review before it ships
 settings-power-lock-now = Funga sasa
 
-# Small words under the lock now line.
-settings-power-lock-now-about = Au bonyeza Super na L.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle haikuweza kufunga skrini kwa sababu skrini ya kufunga haikuanza.
+settings-power-lock-now-failed = Trindle haikuweza kuanzisha skrini ya kufunga. Jaribu tena.
 
 # Title of the locking card.
 settings-power-lock-title = Kufunga
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = Ukiwa mbali, skrini hujifunga. Hakuna kinachoonekana juu yake hadi uifungue kwa nenosiri lako, au kwa PIN ya tarakimu nne ukiweka moja. Kuingia kunahitaji nenosiri lako kila wakati. Funga baada ya ni muda ambao kompyuta inaweza kuachwa kabla ya kujifunga, bila kujali nyakati za skrini na usingizi. Hadi wakati huo, hauhitaji PIN unaporudi. Kuzima kufunga pia huondoa PIN. Baada ya muda ulioweka kwenye PIN inafanya kazi kwa, au baada ya makosa matano, unahitaji nenosiri lako badala yake.
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
 settings-power-pin-add = Fungua kwa PIN pia
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
-# SAFETY: needs a human review before it ships
-settings-power-pin-works-name = PIN inafanya kazi kwa
+settings-power-pin-works-name = PIN hufanya kazi kwa
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = Acha kutumia PIN
+settings-power-pin-stop = Ondoa PIN
 
 # Heading of the line shown when a PIN is kept.
 settings-power-pin-kept = PIN imewekwa
@@ -266,20 +241,19 @@ settings-power-pin-kept = PIN imewekwa
 settings-power-pin-new = PIN mpya
 
 # Name of the button that keeps the PIN typed.
-settings-power-pin-keep = Hifadhi PIN hii
+settings-power-pin-keep = Hifadhi PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Nenosiri lako
+settings-power-pin-password = Nenosiri
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = Andika nenosiri lako kwanza, kisha hifadhi PIN.
+settings-power-pin-need-password = Andika nenosiri kwanza, kisha hifadhi PIN.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = Nenosiri hilo si sahihi, kwa hiyo Trindle haikuhifadhi PIN.
+settings-power-pin-wrong-password = Nenosiri si sahihi, kwa hiyo PIN haikuhifadhiwa. Jaribu tena.
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle haikuweza kuondoa PIN, kwa hiyo bado inafungua skrini.
+settings-power-pin-not-removed = Haikuweza kuondoa PIN, kwa hiyo bado inafungua skrini. Jaribu tena.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 settings-power-pin-digits =
@@ -295,15 +269,11 @@ settings-power-log-out = Toka
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Kipindi
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = Kutoka hufunga kila dirisha na kukurudisha kwenye skrini ya kuingia. Lalisha husimamisha kompyuta hadi uiamshe. Kila kitufe kinahitaji kubonyezwa mara ya pili ili kuthibitisha, kama chaguo za nishati kwenye pete, kwa hiyo kuteleza mara moja hakufanyi kitu.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Haiwezi kufikia huduma ya mfumo.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = Kompyuta haikuweza kufanya hivyo.
+settings-power-would-not = Haikuweza kukamilisha kitendo. Jaribu tena.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = Inakagua betri.
@@ -346,3 +316,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } na { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Onyesha menyu ya kuwasha
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Kumbukumbu iliyobanwa

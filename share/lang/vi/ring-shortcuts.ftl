@@ -4,6 +4,9 @@
 
 # Words for the keys that open the ring.
 ring-shortcuts-ring = Mở vòng tròn
+# Words for the keys that open the ring.
+# Shown instead of ring-shortcuts-ring when the desktop has the bar.
+ring-shortcuts-ring-bar = Mở menu của Thanh
 
 # Words for the keys that open the terminal.
 ring-shortcuts-terminal = Mở một cửa sổ dòng lệnh
@@ -25,6 +28,9 @@ ring-shortcuts-activity = Mở Hoạt động
 
 # Words for the key that moves the keyboard into the notification circles.
 ring-shortcuts-notes = Bàn phím chuyển đến thông báo
+
+# Words for the key that moves the keyboard onto a plugin's floating buttons, one after the other.
+ring-shortcuts-float = Bàn phím chuyển đến nút nổi
 
 # Words for the key that switches the screen reader on or off.
 ring-shortcuts-reader = Bật hoặc tắt trình đọc màn hình
@@ -50,6 +56,18 @@ ring-shortcuts-snap-left = Cửa sổ sang nửa bên trái
 # Words for the key that puts the window in front on the right half of the screen.
 ring-shortcuts-snap-right = Cửa sổ sang nửa bên phải
 
+# Words for the key that goes to the desktop before this one.
+ring-shortcuts-desktop-previous = Màn hình nền trước
+# Words for the key that goes to the desktop after this one.
+ring-shortcuts-desktop-next = Màn hình nền sau
+# Words for the key that takes the window in front to the desktop before this one.
+ring-shortcuts-window-desktop-previous = Chuyển cửa sổ sang màn hình nền trước
+# Words for the key that takes the window in front to the desktop after this one.
+ring-shortcuts-window-desktop-next = Chuyển cửa sổ sang màn hình nền sau
+ring-shortcuts-desktop-wheel = Màn hình nền trước hoặc sau
+ring-shortcuts-desktop-wheel-keys = Super+cuộn
+ring-shortcuts-window-desktop-wheel = Chuyển cửa sổ sang màn hình nền trước hoặc sau
+ring-shortcuts-window-desktop-wheel-keys = Super+Shift+cuộn
 # Words for the keys that start the screenshot.
 ring-shortcuts-screenshot = Chụp ảnh màn hình
 
@@ -76,6 +94,9 @@ ring-shortcuts-brightness-down = Giảm độ sáng màn hình
 
 # Words for the key that restarts the ring and the helper parts, leaving windows alone.
 ring-shortcuts-restart-parts = Khởi động lại vòng tròn và các phần phụ trợ
+# Words for the key that restarts the ring and the helper parts, leaving windows alone.
+# Shown instead of ring-shortcuts-restart-parts when the desktop has the bar.
+ring-shortcuts-restart-parts-bar = Khởi động lại Thanh và các phần phụ trợ
 
 # Words for the key that restarts everything, the compositor too.
 ring-shortcuts-restart-all = Khởi động lại mọi thứ
@@ -96,7 +117,7 @@ ring-shortcuts-reader-keys = Các phím cho trình đọc màn hình khi nó đa
 ring-shortcuts-reader-keys-keys = Caps Lock, Insert
 
 # Words for a shortcut of the person's own that has no action Trindle can name.
-ring-shortcuts-other = Phím tắt của riêng bạn
+ring-shortcuts-other = Phím tắt tùy chỉnh
 
 # Words for a shortcut of the person's own that starts a program; { $command } is what it runs.
 ring-shortcuts-runs = Chạy { $command }
@@ -132,9 +153,38 @@ ring-shortcuts-key-brightness-down = Phím giảm độ sáng
 ring-shortcuts-heading-plugins = Plugin
 
 # Heading over the shortcuts the person set up on the list.
-ring-shortcuts-heading-yours = Của bạn
+ring-shortcuts-heading-yours = Tùy chỉnh
 
 
 # Words for the key that opens the window to report a problem.
-ring-shortcuts-report = Báo cáo sự cố
+ring-shortcuts-report = Báo cáo sự cố hoặc gửi phản hồi
 
+# Words for the key that moves the keyboard onto the bar.
+ring-shortcuts-bar = Bàn phím xuống thanh
+
+# Words for the key that makes the keyboard's light brighter.
+ring-shortcuts-keyboard-light-up = Đèn bàn phím sáng hơn
+
+# Words for the key that makes the keyboard's light dimmer.
+ring-shortcuts-keyboard-light-down = Đèn bàn phím mờ hơn
+
+# Words for the key that switches the keyboard's light on or off.
+ring-shortcuts-keyboard-light-toggle = Bật hoặc tắt đèn bàn phím
+
+# Words for the key that goes round the ways of using two screens.
+ring-shortcuts-display-switch = Đổi màn hình
+
+# Words for the touchpad key that switches the touchpad off when it is on and on when it is off.
+ring-shortcuts-touchpad-toggle = Bật hoặc tắt bàn di chuột
+
+# Words for the touchpad key that switches the touchpad on.
+ring-shortcuts-touchpad-on = Bật bàn di chuột
+
+# Words for the touchpad key that switches the touchpad off.
+ring-shortcuts-touchpad-off = Tắt bàn di chuột
+
+ring-shortcuts-move = Di chuyển cửa sổ
+ring-shortcuts-resize = Đổi kích thước cửa sổ
+ring-shortcuts-key-drag = kéo
+ring-shortcuts-key-right-drag = kéo bằng nút phải
+ring-shortcuts-key-middle-drag = kéo bằng nút giữa

@@ -1,4 +1,4 @@
-//! A language of the person's own: a name they choose, made into a private `x-` tag, kept beside the words in a plain-text file and never part of a sheet.
+//! A language of the person's own.
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,6 @@ const NAME_FILE: &str = "name.txt";
 const NAME_FILE_MOST: u64 = 256;
 const NAME_MOST: usize = 30;
 const NAME_NOT: &[char] = &['<', '>', '&', '/', '\\', '`', '$', '{', '}', '~', '|', '"', ':', ';', '='];
-
 const STEM_MOST: usize = 8;
 
 pub fn is_own(tag: &str) -> bool {
@@ -81,7 +80,6 @@ pub fn start(base: &Path, name: &str, dirs: &[PathBuf]) -> Result<String, Why> {
     let tag = tag_for(&name, dirs).ok_or(Why::NotSaved)?;
     std::fs::create_dir_all(base).map_err(|_| Why::NotSaved)?;
     let dir = base.join(&tag);
-
     std::fs::create_dir(&dir).map_err(|_| Why::NotSaved)?;
     crate::common::files::write_whole_private(&dir.join(NAME_FILE), name.as_bytes()).map_err(|_| Why::NotSaved)?;
     Ok(tag)

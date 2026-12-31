@@ -7,13 +7,13 @@ settings-common-saved = Tersimpan
 settings-common-done = Selesai
 
 # Words that only say "that worked", in lower case and separated by bars. A line saying one of them under a control that has already moved is left out, as the glow says it. Translate each word, and keep the bars.
-settings-common-quiet-words = tersimpan|selesai|sedang dipakai|diubah|diatur|diambil|ditambahkan|dibebaskan|dihapus|disimpan|terpasang|diperbarui|bergabung|disalin|sekarang bawaan|diputar|terkirim|tersambung|menyambung|hidup|mati|dilupakan|berhenti di 80%|mengisi sampai penuh|mulai saat login|disimpan, tetapi tidak dijalankan|sudah terbaru
+settings-common-quiet-words = tersimpan|selesai|sedang dipakai|diubah|diatur|diambil|ditambahkan|dibebaskan|dihapus|disimpan|terpasang|diperbarui|bergabung|disalin|sekarang bawaan|diputar|terkirim|tersambung|menyambung|hidup|mati|berhenti di 80%|mengisi sampai penuh|mulai saat login|disimpan, tetapi tidak dijalankan|sudah terbaru
 
 # Said beside a button that failed, when nothing more is known.
 settings-common-not-done = Tidak berhasil
 
 # Tip of the information button at the top of every Settings page.
-settings-common-about-page = Tentang halaman ini
+settings-common-about-page = Tentang halaman
 
 # Tip of the information button on a card: { $name } is the card's heading as it is written.
 settings-common-about-card = Tentang { $name }
@@ -24,15 +24,14 @@ settings-common-already-there = { $name } sudah ada
 # Under the question when more of the same kind wait: how many more.
 settings-common-same-for-rest-more =
     { $n ->
-       *[other] Lakukan hal yang sama untuk sisanya ({ $n } lagi)
+       *[other] Terapkan ke sisanya ({ $n } lagi)
     }
 
 # Label of the switch that answers the same way for all that wait.
-settings-common-same-for-rest = Lakukan hal yang sama untuk sisanya
+settings-common-same-for-rest = Terapkan ke sisanya
 
 # Tip of the button that keeps the one already there.
-# SAFETY: needs a human review before it ships
-settings-common-skip = Lewati dan pertahankan yang sudah ada
+settings-common-skip = Pertahankan yang ada
 
 # Button that replaces the one already there.
 # SAFETY: needs a human review before it ships
@@ -89,7 +88,7 @@ settings-common-not-saved = Tidak dapat disimpan.
 settings-common-no-system-bus = Trindle tidak dapat melakukannya karena bagian sistem tidak merespons. Nyalakan ulang komputer, lalu coba lagi.
 
 # Red words when an action needs this login's message bus and there is none.
-settings-common-no-session-bus = Trindle tidak dapat melakukannya karena bagian login Anda tidak merespons. Keluar dan masuk lagi, lalu coba lagi.
+settings-common-no-session-bus = Tidak dapat melakukannya karena sebagian login tidak merespons. Keluar dan masuk lagi, lalu coba lagi.
 
 # Red words when the window for choosing a file or folder could not be opened.
 settings-common-no-chooser = Trindle tidak dapat membuka jendela untuk memilih file atau folder. Keluar dan masuk lagi, lalu coba lagi.
@@ -101,7 +100,7 @@ settings-common-why-full = Disk penuh.
 settings-common-why-read-only = Trindle tidak dapat menulis ke disk sekarang.
 
 # Cause given in red words after an action failed: the part of the system that does it is not running.
-settings-common-why-not-running = Bagian sistem yang mengerjakan ini tidak berjalan.
+settings-common-why-not-running = Layanan di baliknya tidak berjalan.
 
 # Cause given in red words after an action failed: no answer in time.
 settings-common-why-slow = Jawabannya terlalu lama. Coba lagi.
@@ -111,11 +110,10 @@ settings-common-why-slow = Jawabannya terlalu lama. Coba lagi.
 settings-common-why-password = Kata sandi tidak diberikan.
 
 # Cause given in red words after an action failed: the account is not allowed.
-# SAFETY: needs a human review before it ships
-settings-common-why-not-allowed = Akun ini tidak diizinkan melakukannya.
+settings-common-why-not-allowed = Akun tidak dapat melakukannya.
 
 # Cause given in red words after an action failed: something needed is missing.
-settings-common-why-missing = Ada yang dibutuhkan tetapi tidak ada di komputer ini.
+settings-common-why-missing = Ada yang dibutuhkan tetapi tidak ada di komputer.
 
 # Red words after an action failed: { $could_not } is what could not be done and { $cause } why.
 settings-common-why-then = { $could_not } { $cause }
@@ -123,11 +121,11 @@ settings-common-why-then = { $could_not } { $cause }
 # A list of names ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-and = { $rest } dan { $last }
 
-# What goes between names in a list, before the last two.
-settings-common-list-comma = { ", " }
-
 # Word drawn in the middle of that picture.
 settings-common-ring-name = Cincin
+# Word drawn in the middle of that picture.
+# Shown instead of settings-common-ring-name when the desktop has the bar.
+settings-common-ring-name-bar = Bilah
 
 # Red words under the charge limit switch when the laptop's firmware door could not be opened; { $error } is the system's reason.
 charge-no-firmware-door = Trindle tidak dapat menjangkau kontrol pengisian daya laptop: { $error }
@@ -136,19 +134,23 @@ charge-no-firmware-door = Trindle tidak dapat menjangkau kontrol pengisian daya 
 charge-firmware-refused = Laptop tidak menerima batas pengisian daya.
 
 # Red words under the charge limit switch on a computer that cannot stop charging early.
-charge-not-allowed = Komputer ini tidak mengizinkan Anda menghentikan pengisian lebih awal.
+charge-not-allowed = Komputer tidak mengizinkan penghentian pengisian lebih awal.
 
 # Red words under the charge limit switch when a battery setting file could not be written; { $path } is the file and { $error } the system's reason.
 charge-could-not-set = Tidak dapat mengatur { $path }: { $error }
 
 # Heading of the note, shown by the welcome window and the ring, to someone trying Trindle in a virtual machine.
-graphics-vm-title = Mencoba Trindle di mesin virtual
+graphics-vm-title = Mesin virtual
 
 # Note to someone in a virtual machine that has 3D graphics; { $machine } is the machine's name.
 graphics-vm-body-fast = Trindle berjalan di { $machine }. Berjalan baik di sana, tetapi mesin virtual tidak pernah secepat atau selancar komputer sungguhan. Nilailah kecepatannya di perangkat keras sungguhan.
 
 # Note to someone in a virtual machine without 3D graphics; { $machine } is the machine's name.
-graphics-vm-body-slow = Trindle berjalan di { $machine } tanpa grafis 3D. Prosesor harus menggambar semua yang biasanya digambar chip grafis. Jendela, video, dan halaman web akan terasa lebih lambat daripada di komputer sungguhan, jadi Trindle menghilangkan animasinya. Jika komputer yang menjalankannya mampu, nyalakan akselerasi 3D di pengaturan layar mesin virtual. Itu sangat membantu. Semua ini tidak berlaku jika Anda memasang Trindle di komputer sungguhan.
+graphics-vm-body-slow = Trindle berjalan di { $machine } tanpa grafis 3D. Prosesor menggambar semua yang biasanya digambar chip grafis, jadi jendela, video, dan halaman web terasa lebih lambat daripada di komputer sungguhan, dan Trindle menghilangkan animasinya. Jika komputer induk mampu, nyalakan akselerasi 3D di pengaturan layar mesin virtual. Itu sangat membantu. Komputer sungguhan tidak terpengaruh.
+# Short note for the notification card, which cuts long words; { $machine } is the machine's name.
+graphics-vm-notice-fast = Berjalan di { $machine }. Mesin virtual lebih lambat daripada komputer sungguhan. Nilailah kecepatan di perangkat keras sungguhan.
+graphics-vm-notice-slow = Berjalan di { $machine } tanpa grafis 3D, jadi lebih lambat. Nyalakan akselerasi 3D di pengaturan layar mesin virtual.
 
 # A list of choices ends with this: { $rest } is the names before the last, { $last } the last.
 settings-common-or = { $rest } atau { $last }
+settings-common-desktop-only = Buka dari desktop untuk mengubah

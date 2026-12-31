@@ -1,20 +1,19 @@
 # machine translated (Simplified Chinese), not yet reviewed by a person.
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = 报告问题
+report-title-note = 报告问题或提供反馈
 
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = 出了点问题。要发送报告吗？
+report-title-crash = 崩溃报告
 
 # Under the title: what a report holds, and what it never holds.
-# SAFETY: needs a human review before it ships
-report-summary = 这会发送你写的文字、电脑信息、本次开机的错误和 Trindle 的日志。Trindle 收集的内容中，姓名和地址（电子邮件、网络、Wi-Fi）已被去掉。日志行中仍可能有文件名和网址。不会发送你的文件或密码。
+report-summary = 发送输入的文字、电脑信息、本次开机的错误和 Trindle 的日志。Trindle 收集的内容中，姓名和地址（电子邮件、网络、Wi-Fi）已被去掉。日志行中仍可能出现文件名和网址。不会发送文件和密码。
 
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = 发生了什么？
+report-what-doing = 详情
 
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = 是哪个应用？
+report-app-box = 应用
 
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = 不确定
@@ -53,28 +52,28 @@ report-save = 保存
 report-not-taken = 目前还不能发送报告。
 
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = 正在检查。
+report-checking = 正在检查…
 
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = 同时收到的报告太多。
 
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = 正在等待网络连接。
+report-waiting = 正在等待网络连接
 
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = 正在等待网络连接。{ $why }
 
 # Under the typing box after the report was sent.
-report-sent = 已发送。谢谢。
+report-sent = 已发送
 
 # Under the typing box while the report is being posted.
-report-sending = 正在发送。
+report-sending = 正在发送…
 
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = 已保存为 Downloads/{ $name }。
+report-saved-as = 已保存为 Downloads/{ $name }
 
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = 请输入你的 Buildmorphic 用户名，而不是电子邮件地址。不要使用 @。
+report-no-at = 输入 Buildmorphic 用户名，而不是电子邮件地址（不含 @）。
 
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = 用户名长度必须为 2 到 31 个字符，可使用小写字母、数字或短横线。
@@ -116,16 +115,16 @@ report-answered = 服务器返回了 { $code }。
 report-say-more = 请再多写几句，说明发生了什么。
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = 正在读取日志。
+report-reading-log = 正在读取日志…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = 没有可随报告发送的日志，所以无法发送。请改为保存。
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = 图片可选。只有项目所有者能看到。
+report-picture-line = 可添加一张图片。只有项目所有者能看到。
 
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = 选择一张 PNG 图片
+report-picture-choose = 选择 PNG
 
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = 截图
@@ -134,15 +133,15 @@ report-picture-shot = 截图
 report-picture-remove = 移除图片
 
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = 你的图片，{ $width } 乘 { $height }
+report-picture-name = 图片，{ $width } 乘 { $height }
 
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = 选择一张 PNG 图片
+report-picture-choose-title = 选择 PNG
 
 report-picture-filter = PNG 图片
 
 # Under the picture while it is being read.
-report-picture-reading = 正在读取。
+report-picture-reading = 正在读取图片…
 
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = 无法截图。
@@ -158,12 +157,9 @@ report-picture-too-large = 图片太大了。最宽 { $side } 像素，最高 { 
 
 report-picture-damaged = 图片已损坏。
 
-report-picture-unreadable = 无法读取。
+report-picture-unreadable = Trindle 无法读取这张图片。
 
-report-sent-as-bug = 已发送。问题报告编号：{ $number }。谢谢。
-
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle 目前处于测试阶段。报告是匿名的，其中的姓名、电子邮件地址和主文件夹都已去掉。用户名可填可不填。
+report-sent-as-bug = 已作为问题报告 { $number } 发送
 
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic 用户名（可选）

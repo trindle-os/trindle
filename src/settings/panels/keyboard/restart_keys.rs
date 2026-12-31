@@ -1,4 +1,4 @@
-//! Settings, Keyboard: the keys kept in Settings (the two that restart the desktop, and the screenshot's, the shortcut list's and the problem report's), each in a box to type in, with a button beside it that does the same.
+//! Settings, Keyboard.
 
 use super::{Keyboard, KEYS_PAUSE};
 use crate::common::combos::{self, Combo};
@@ -61,7 +61,6 @@ struct Shortcut {
 }
 
 impl Keyboard {
-
     fn keys_row(&self, kit: &Kit, Shortcut { key, id, label, tip, icon }: Shortcut, press: Msg) -> Node<Msg> {
         let shown = self.restart_typed.iter().find(|(k, _)| *k == key).map_or_else(|| setting(key), |(_, t)| t.clone());
         line(label).key(id)
@@ -73,12 +72,12 @@ impl Keyboard {
     }
 
     pub(super) fn restart_card(&self, kit: &Kit) -> Node<Msg> {
-        group(t!("settings-keyboard-restart-title")).icon("system-reboot-symbolic").rows(vec![
-            self.keys_row(kit, Shortcut { key: PARTS_KEYS, id: PARTS_LINE, label: t!("settings-keyboard-restart-parts"),
-                                          tip: t!("settings-keyboard-restart-parts-tip"), icon: "view-refresh-symbolic" },
+        group(t!("settings-keyboard-restart-title")).icon(crate::common::icons::RESTART_ICON).rows(vec![
+            self.keys_row(kit, Shortcut { key: PARTS_KEYS, id: PARTS_LINE, label: crate::common::t_ring_or_bar!(t!("settings-keyboard-restart-parts"), t!("settings-keyboard-restart-parts-bar")),
+                                          tip: t!("settings-keyboard-restart-parts-tip"), icon: crate::common::icons::RESTART_ICON },
                 on::<Keyboard>(|me, k| me.restart_parts(k))),
             self.keys_row(kit, Shortcut { key: ALL_KEYS, id: ALL_LINE, label: t!("settings-keyboard-restart-all"),
-                                          tip: t!("settings-keyboard-restart-all-tip"), icon: "system-reboot-symbolic" },
+                                          tip: t!("settings-keyboard-restart-all-tip"), icon: crate::common::icons::RESTART_ICON },
                 runs(ALL_LINE, crate::common::restart::ASK_COMMAND, t!("settings-keyboard-restart-all"))),
         ]).node(kit)
     }
@@ -106,7 +105,7 @@ impl Keyboard {
                 return;
             }
             let text = me.restart_typed.iter().find(|(n, _)| *n == key).map(|(_, t)| t.clone()).unwrap_or_default();
-            k.done(id, choose(key, &text).err().as_deref(), t!("settings-keyboard-plugin-saved"));
+            k.done(id, choose(key, &text).err().as_deref(), "");
         });
     }
 
@@ -114,7 +113,7 @@ impl Keyboard {
         if !crate::toolkit::window::persons_own(crate::common::person_only::RESTART_PARTS) {
             return;
         }
-        crate::common::restart::parts(Vec::new());
+        crate::common::restart::parts(Vec::new(), "the button in Settings, Keyboard");
         kit.say(PARTS_LINE, t!("settings-keyboard-restart-parts-done"), true, false);
     }
 }
@@ -190,7 +189,7 @@ mod tests {
         let events = crate::toolkit::event::Loop::new();
         let asks = events.post(|_: crate::settings::ui::Do| {});
         let mut s = crate::settings::Settings { kit: Kit::new(events, asks, None, None), pages: vec![Box::new(Keyboard::default())],
-                                                current: 0, search: String::new(), tall: 0.0 };
+                                                current: 0, search: String::new(), wide: 1180.0, tall: 0.0 };
         (runs("test-line", "trindle-no-such-program-for-the-test", "Test").0)(&mut s);
         assert_eq!(s.kit.said("test-line").map(|(_, red)| red), Some(true));
     }

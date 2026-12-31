@@ -7,9 +7,6 @@ settings-power-title = Nguồn điện
 # Words a person might type into the Settings search to find the power page; separate them with spaces.
 settings-power-keywords = pin tạm ngừng ngủ tắt máy khởi động lại đăng xuất tắt màn hình nhàn rỗi mờ khóa mật khẩu pin mã bàn phím caffeine giữ thức sạc đang sạc giới hạn 80 sức khỏe pin
 
-# Introduction under the heading of the power page, and the words behind the page i.
-settings-power-help = Chọn chế độ nguồn, và lúc nào màn hình mờ đi, khóa và tắt. Trên máy tính xách tay, bạn đặt riêng các mục này cho pin và cho sạc. Chiếc cốc trong vòng tròn giữ màn hình luôn sáng. Bạn cũng có thể khóa, khởi động lại và tắt máy từ đây.
-
 # Choice in a list of how long to wait.
 settings-power-time-never = Không bao giờ
 
@@ -65,7 +62,6 @@ settings-power-lid-sleep = Ngủ
 settings-power-lid-hibernate = Ngủ đông
 
 # Choice in the list of what closing the lid does: the screen locks.
-# SAFETY: needs a human review before it ships
 settings-power-lid-lock = Khóa màn hình
 
 # Choice in the list of what closing the lid does: nothing.
@@ -76,10 +72,10 @@ settings-power-lid-nothing = Không làm gì
 settings-power-lid-shut-down = Tắt máy
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-dim = Làm mờ màn hình sau
+settings-power-timer-dim = Làm mờ sau
 
 # Heading of an idle timer line, and the name of its lists.
-settings-power-timer-clock = Hiện đồng hồ di chuyển sau
+settings-power-timer-clock = Hiện đồng hồ sau
 
 # Heading of an idle timer line, and the name of its lists.
 settings-power-timer-off = Tắt màn hình sau
@@ -88,10 +84,10 @@ settings-power-timer-off = Tắt màn hình sau
 settings-power-timer-suspend = Ngủ sau
 
 # Red words under the keep the screen awake switch when turning it on could not be saved.
-settings-power-no-awake = Trindle không giữ được màn hình luôn sáng vì không lưu được lựa chọn của bạn.
+settings-power-no-awake = Trindle không lưu được lựa chọn, nên không giữ được màn hình luôn sáng. Hãy thử lại.
 
 # Red words under the keep the screen awake switch when turning it off could not be saved.
-settings-power-no-sleep = Trindle không lưu được lựa chọn của bạn, nên màn hình sẽ vẫn luôn sáng.
+settings-power-no-sleep = Trindle không lưu được lựa chọn, nên màn hình vẫn luôn sáng. Hãy thử lại.
 
 # Name of the power mode that saves the battery.
 settings-power-profile-saver = Tiết kiệm pin
@@ -124,10 +120,10 @@ settings-power-hours-minutes = { $h } giờ { $m } phút
 settings-power-minutes = { $m } phút
 
 # Sentence at the top of the page on a computer with no battery.
-settings-power-top-no-battery = Đã cắm điện. Máy tính này không có pin.
+settings-power-top-no-battery = Đã cắm điện. Không có pin.
 
 # Sentence at the top of the page on a computer with no battery; { $mode } is the power mode.
-settings-power-top-no-battery-mode = Đã cắm điện, ở chế độ { $mode }. Máy tính này không có pin.
+settings-power-top-no-battery-mode = Đã cắm điện, ở chế độ { $mode }. Không có pin.
 
 # Sentence at the top of the page while charging; { $percent } is how full.
 settings-power-top-charging = Đang sạc, { $percent }%.
@@ -151,16 +147,16 @@ settings-power-top-battery-left = Pin còn { $percent }%, còn khoảng { $left 
 settings-power-top-looking = Đang kiểm tra pin…
 
 # Red words under the power mode line when the mode could not be changed.
-settings-power-mode-failed = Không thể đổi chế độ nguồn.
+settings-power-mode-failed = Không đổi được chế độ nguồn. Hãy thử lại.
 
 # Heading of the power mode line, and the name of its list.
 settings-power-mode = Chế độ nguồn
 
-# Said in green under a line after its choice was kept.
+# Said under a line after its choice was kept.
 settings-power-saved = Đã lưu
 
 # Name of the list of battery levels to warn at.
-settings-power-warn-name = Cảnh báo khi pin còn
+settings-power-warn-name = Cảnh báo khi còn
 
 # Heading of the line for the battery warning.
 settings-power-warn = Cảnh báo khi còn
@@ -177,36 +173,26 @@ settings-power-card-battery = Pin
 # Title of the battery card when there is no battery picture and no power modes.
 settings-power-card-looking-after = Chăm sóc pin
 
-# Words behind the i of the battery card.
-settings-power-battery-about = Tiết kiệm pin chạy mát hơn và giúp pin dùng lâu hơn. Hiệu năng chạy nhanh hơn. Cân bằng nằm giữa hai chế độ. Cảnh báo hiện một lần, ở giữa màn hình, khi pin đang cạn. Ngừng sạc ở 80% tốt hơn cho máy tính xách tay hay cắm điện, và giúp pin bền thêm nhiều năm. Hãy tắt nó trước khi đi cả ngày xa ổ điện.
-
 # Words under the charge limit line while the password window is open.
-# SAFETY: needs a human review before it ships
-settings-power-limit-waiting = Đang chờ mật khẩu của bạn…
+settings-power-limit-waiting = Đang chờ mật khẩu…
 
-# Green words under the charge limit line after charging was limited to 80%.
+# Words under the charge limit line after charging was limited to 80%.
 settings-power-limit-on = Dừng ở 80%
 
-# Green words under the charge limit line after the limit was removed.
+# Words under the charge limit line after the limit was removed.
 settings-power-limit-off = Sạc đến đầy
 
 # Heading of the keep the screen awake line, and name of its switch.
-settings-power-awake = Giữ màn hình luôn sáng
+settings-power-awake = Giữ sáng
 
 # Title of the card about dimming and the moving clock.
 settings-power-screen-title = Màn hình
 
-# Words behind the i of the Screen card.
-settings-power-screen-about = Khi Giữ màn hình luôn sáng đang bật, không điều nào dưới đây xảy ra. Chiếc cốc trong vòng tròn cũng bật tắt nó. Chỉ các màn hình có điều khiển độ sáng riêng, như màn hình máy tính xách tay, mới mờ đi được. Đồng hồ di chuyển làm tối màn hình và chỉ hiện giờ, từ từ trôi quanh màn hình. Di chuột hoặc bấm phím sẽ đưa mọi thứ trở lại. Trên máy tính xách tay, bạn đặt mỗi khoảng thời gian hai lần: một lần cho pin và một lần cho sạc.
-
 # Title of the card about turning the screen off and sleeping.
 settings-power-sleep-title = Tắt màn hình và ngủ
 
-# Words behind the i of the Screen off and sleep card.
-settings-power-sleep-about = Bấm phím hoặc di chuột sẽ bật màn hình lại. Ngủ đưa máy tính vào trạng thái nghỉ cho đến khi bạn đánh thức. Trên máy tính xách tay, bạn đặt mỗi khoảng thời gian hai lần: một lần cho pin và một lần cho sạc. Nếu cắm thêm màn hình thứ hai, đóng nắp không làm gì, để bạn tiếp tục dùng màn hình lớn hơn.
-
 # Heading of the line for what closing the lid does.
-settings-power-lid = Khi đóng nắp
+settings-power-lid = Đóng nắp
 
 # Caption above a list that applies while the laptop runs on its battery.
 settings-power-when-battery = Khi dùng pin
@@ -221,43 +207,32 @@ settings-power-named-battery = { $title }: khi dùng pin
 settings-power-named-charger = { $title }: khi cắm điện
 
 # Heading of the lock the screen line, and name of its switch.
-# SAFETY: needs a human review before it ships
 settings-power-lock = Khóa màn hình
 
 # Heading of the lock after line, and the name of its list.
 settings-power-lock-after-name = Khóa sau
 
 # Heading of the line, and name of its switch, for locking when the computer sleeps.
-# SAFETY: needs a human review before it ships
-settings-power-lock-sleep = Khóa khi máy ngủ
+settings-power-lock-sleep = Khóa khi ngủ
 
 # Heading of the line, and name of its button, that locks the screen now.
 # SAFETY: needs a human review before it ships
 settings-power-lock-now = Khóa ngay
 
-# Small words under the lock now line.
-settings-power-lock-now-about = Hoặc nhấn Super và L.
-
 # Red words under the lock now line when the lock screen would not start.
-settings-power-lock-now-failed = Trindle không khóa được màn hình vì màn hình khóa không khởi động được.
+settings-power-lock-now-failed = Trindle không khởi động được màn hình khóa. Hãy thử lại.
 
 # Title of the locking card.
 settings-power-lock-title = Khóa
 
-# Words behind the i of the locking card.
-# SAFETY: needs a human review before it ships
-settings-power-lock-card-about = Khi bạn đi vắng, màn hình sẽ khóa. Màn hình không hiện gì cho đến khi bạn mở khóa bằng mật khẩu, hoặc bằng mã PIN bốn chữ số nếu bạn đã đặt. Đăng nhập luôn cần mật khẩu của bạn. Khóa sau là khoảng thời gian máy có thể bị để yên trước khi khóa, bất kể thời gian màn hình và ngủ. Cho đến lúc đó, bạn không cần PIN khi quay lại. Tắt khóa cũng sẽ xóa mã PIN. Sau khoảng thời gian đặt trong PIN có hiệu lực trong, hoặc sau năm lần thử sai, bạn cần dùng mật khẩu.
-
 # Heading of the line for adding a PIN.
-# SAFETY: needs a human review before it ships
 settings-power-pin-add = Mở khóa thêm bằng mã PIN
 
 # Heading of the line, and name of its list, for how long a PIN works after the screen locks.
 settings-power-pin-works-name = PIN có hiệu lực trong
 
 # Name of the bin button that stops using a PIN.
-# SAFETY: needs a human review before it ships
-settings-power-pin-stop = Ngừng dùng mã PIN
+settings-power-pin-stop = Xóa mã PIN
 
 # Heading of the line shown when a PIN is kept.
 settings-power-pin-kept = Đã đặt mã PIN
@@ -267,21 +242,19 @@ settings-power-pin-kept = Đã đặt mã PIN
 settings-power-pin-new = PIN mới
 
 # Name of the button that keeps the PIN typed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-keep = Lưu mã PIN này
+settings-power-pin-keep = Lưu mã PIN
 
 # Placeholder of the box for typing your account password before a PIN is saved.
-settings-power-pin-password = Mật khẩu của bạn
+settings-power-pin-password = Mật khẩu
 
 # Red words under the PIN box when no password was typed.
-settings-power-pin-need-password = Hãy nhập mật khẩu của bạn trước, rồi lưu mã PIN.
+settings-power-pin-need-password = Nhập mật khẩu trước, rồi lưu mã PIN.
 
 # Red words under the PIN box when the password typed was wrong.
-settings-power-pin-wrong-password = Mật khẩu đó không đúng, nên Trindle không lưu mã PIN.
+settings-power-pin-wrong-password = Mật khẩu không đúng, nên mã PIN chưa được lưu. Hãy thử lại.
 
 # Red words under the PIN line when the PIN could not be removed.
-# SAFETY: needs a human review before it ships
-settings-power-pin-not-removed = Trindle không xóa được mã PIN, nên nó vẫn mở khóa được màn hình.
+settings-power-pin-not-removed = Không xóa được mã PIN, nên nó vẫn mở khóa được màn hình. Hãy thử lại.
 
 # Red words under the PIN box when it is not the right length; { $n } is how many digits a PIN has.
 # SAFETY: needs a human review before it ships
@@ -297,15 +270,11 @@ settings-power-log-out = Đăng xuất
 # Title of the card with log out, suspend, restart and shut down.
 settings-power-session-title = Phiên làm việc
 
-# Words behind the i of the session card.
-# SAFETY: needs a human review before it ships
-settings-power-session-about = Đăng xuất sẽ đóng mọi cửa sổ và đưa bạn về màn hình đăng nhập. Ngủ đưa máy tính vào trạng thái nghỉ cho đến khi bạn đánh thức. Mỗi nút cần bấm lần thứ hai để xác nhận, giống các lựa chọn nguồn trong vòng tròn, nên bấm nhầm một lần cũng không sao.
-
 # Red words under a session button when the system bus is not there.
 settings-power-no-bus = Không kết nối được với dịch vụ hệ thống.
 
 # Red words under a session button when the computer would not do it.
-settings-power-would-not = Máy tính không thực hiện được việc đó.
+settings-power-would-not = Không hoàn tất được thao tác. Hãy thử lại.
 
 # Spoken description of the battery picture while the battery is being read.
 settings-power-art-looking-tip = Đang kiểm tra pin.
@@ -346,3 +315,9 @@ settings-power-pin-hours =
 
 # A length of time in the list of how long a PIN works, in hours and minutes; { $hours } and { $minutes } are the two parts already written out, such as 1 hour and 15 minutes.
 settings-power-pin-hours-minutes = { $hours } { $minutes }
+
+# Heading of the line, and name of its switch, for showing the boot menu as the computer starts.
+settings-power-boot-menu = Hiện menu khởi động
+
+# Name of the switch for compressed memory, which lets a computer with little memory hold more before it slows.
+settings-power-zram = Bộ nhớ nén

@@ -8,10 +8,10 @@ store-fp-headline-from = Sakinisha { $name } kutoka { $host }?
 store-fp-headline = Sakinisha { $name }?
 
 # Name of the card that lists what the program will be able to reach.
-store-fp-card = Inachoweza kufikia
+store-fp-card = Ufikiaji
 
 # Tooltip of the round button that leaves without installing.
-store-fp-cancel = Usisakinishe
+store-fp-cancel = Ghairi
 
 # The main button.
 store-fp-install = Sakinisha
@@ -32,32 +32,32 @@ store-fp-have = { $name } tayari imesakinishwa.
 store-fp-none = Hakuna chochote nje ya sanduku lake lenyewe.
 
 # Each line below is one thing the program will be able to reach.
-store-fp-network = Intaneti na mtandao wako wa karibu
+store-fp-network = Intaneti na mtandao wa karibu
 
-store-fp-x11 = Madirisha ya programu nyingine, na unachoandika ndani yake
+store-fp-x11 = Madirisha ya programu nyingine, na kinachoandikwa ndani yake
 
-store-fp-sound = Sauti, na maikrofoni yako
+store-fp-sound = Sauti na maikrofoni
 
-store-fp-devices = Kamera yako na kila kifaa kingine kilichochomekwa
+store-fp-devices = Kamera na vifaa vyote vilivyochomekwa
 
 store-fp-input = Vidhibiti vya michezo na vifaa vingine vya kuingiza data
 
 store-fp-kvm = Mashine pepe za kasi
 
-store-fp-shm = Kumbukumbu inayoshirikiwa na programu nyingine
+store-fp-shm = Kumbukumbu inayoshirikiwa
 
 store-fp-usb = Vifaa vya USB
 
 store-fp-canbus = Vifaa vya CAN bus
 
-store-fp-cups = Printa zako
+store-fp-cups = Printa
 
 store-fp-multiarch = Kuendesha programu za biti 32
 
-store-fp-escape = Kuendesha programu yoyote kwenye kompyuta hii
+store-fp-escape = Kuendesha programu yoyote kwenye kompyuta
 
 # A reference that also adds a second place to get apps from, named by its address.
-store-fp-adds-source = Ongeza { $host } kwenye vyanzo vyako vya programu
+store-fp-adds-source = Ongeza { $host } kwenye vyanzo vya programu
 
 # Last line, when the program asks for more than the lines above say.
 store-fp-other = Pamoja na mipangilio mingine
@@ -66,15 +66,15 @@ store-fp-bluetooth = Vifaa vya Bluetooth
 
 store-fp-smartcard = Kadi mahiri
 
-store-fp-ssh = Funguo zako za SSH
+store-fp-ssh = Funguo za SSH
 
-store-fp-gpg = Funguo zako za GPG
+store-fp-gpg = Funguo za GPG
 
 store-fp-devel = Zana za kutafuta hitilafu, zinazoiruhusu kutazama na kudhibiti programu inazoanzisha
 
-store-fp-session-bus = Kila programu inayoendeshwa kwenye kipindi chako
+store-fp-session-bus = Kila programu inayoendeshwa kwenye kipindi
 
-store-fp-system-bus = Kila huduma kwenye kompyuta hii
+store-fp-system-bus = Kila huduma kwenye kompyuta
 
 # A place the program can open and change; the place is given, as below.
 store-fp-files = Fungua na ubadilishe { $what }
@@ -82,11 +82,11 @@ store-fp-files = Fungua na ubadilishe { $what }
 # The same for a place it can only look at.
 store-fp-files-read = Tazama { $what }
 
-store-fp-where-host = kila faili kwenye kompyuta hii
+store-fp-where-host = kila faili kwenye kompyuta
 
-store-fp-where-system = faili za mfumo za kompyuta hii
+store-fp-where-system = faili za mfumo za kompyuta
 
-store-fp-where-home = folda yako yote ya nyumbani, pamoja na faili zilizofichwa
+store-fp-where-home = folda yote ya nyumbani, pamoja na faili zilizofichwa
 
 store-fp-where-path = folda { $path }
 
@@ -104,4 +104,17 @@ store-fp-own-system = Endesha huduma ya mfumo { $name }
 store-fp-undo-failed = Huenda imesakinishwa kwa sehemu.
 
 # Said in red when a bundle could not be copied for a safe read.
-store-fp-copy-failed = Haikuweza kunakili faili ili kuisoma kwa usalama.
+store-fp-copy-failed = Trindle haikuweza kunakili faili ili kuisoma kwa usalama.
+
+# Headline over the page opened for a Flatpak file on a computer where Flatpak is not installed; name is the file's name.
+store-fp-off-headline = { $name } inahitaji Flatpak
+
+# Name of the card on that page.
+store-fp-off-card = Flatpak
+
+# The one line on that page: why nothing in the file was read or installed.
+store-fp-off-why = Flatpak haijasakinishwa, kwa hiyo hakuna kilichomo kwenye faili kinachoweza kusomwa wala kusakinishwa.
+
+# The main button on that page; it opens the Software sources page, where Flatpak is switched on.
+store-fp-off-go = Fungua swichi ya Flatpak
+

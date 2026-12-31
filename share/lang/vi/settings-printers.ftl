@@ -2,10 +2,10 @@
 # machine translated (Vietnamese), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = Chưa có máy in nào. Các máy in Trindle tìm thấy trên mạng của bạn được liệt kê bên dưới.
+settings-printers-sum-none = Chưa có máy in nào. Các máy in tìm thấy trên mạng được liệt kê bên dưới.
 
 # Sentence at the top of the page when the printer used first is paused.
-settings-printers-sum-paused = { $name } đang tạm dừng, nên tạm thời sẽ không in gì trên nó.
+settings-printers-sum-paused = { $name } đang tạm dừng, nên tạm thời không in gì trên đó.
 
 # Sentence at the top of the page when the printer used first is printing.
 settings-printers-sum-printing = { $name } đang in.
@@ -17,10 +17,10 @@ settings-printers-sum-ready = Sẵn sàng in trên { $name }.
 settings-printers-sum-state = { $name } đang ở trạng thái { $state }.
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } đã được thiết lập, nhưng bạn chưa chọn máy in mặc định.
+settings-printers-sum-one-unchosen = { $name } đã được thiết lập, nhưng chưa chọn máy in mặc định.
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = Đã thiết lập { $n } máy in, nhưng bạn chưa chọn máy in mặc định.
+settings-printers-sum-many-unchosen = Đã thiết lập { $n } máy in, nhưng chưa chọn máy in mặc định.
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = Lệnh in đó không còn nữa.
@@ -30,7 +30,7 @@ settings-printers-bad-job = Lệnh in đó không còn nữa.
 settings-printers-cancelled = Đã huỷ
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = Kiểm tra không thành công.
+settings-printers-lpstat-failed = Không kiểm tra được các máy in. Hãy thử lại.
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = Dịch vụ in không chạy hoặc không kết nối được.
@@ -70,15 +70,10 @@ settings-printers-job = Lệnh in { $number } trên { $printer }
 settings-printers-job-sub = { $user }, { $size }, { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = Huỷ lệnh in này
+settings-printers-cancel-job = Dừng in
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = Lệnh in
-
-# Help text (i button) of the Print jobs card.
-# SAFETY: needs a human review before it ships
-settings-printers-jobs-about = Mọi lệnh in đang chờ, trên bất kỳ máy in nào. Trindle cập nhật danh sách vài giây một lần khi trang này đang mở. Không thể huỷ những trang đã in xong.
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS không phản hồi
@@ -108,11 +103,10 @@ settings-printers-default-state = Mặc định, { $state }
 settings-printers-make-default = Đặt làm mặc định
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = In một trang thử
+settings-printers-test-page = Trang thử
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = Gỡ máy in này
+settings-printers-remove = Gỡ máy in
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = Việc tìm kiếm cần cups-filters
@@ -121,7 +115,7 @@ settings-printers-needs-filters = Việc tìm kiếm cần cups-filters
 settings-printers-install-filters = Để cài, hãy chạy lệnh: sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = Thêm máy in này
+settings-printers-add-found = Thêm máy in
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = Không tìm thấy gì mới
@@ -130,7 +124,7 @@ settings-printers-nothing-new = Không tìm thấy gì mới
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = Thêm
+settings-printers-add-it = Thêm máy in
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = Thêm theo địa chỉ
@@ -138,20 +132,14 @@ settings-printers-by-address = Thêm theo địa chỉ
 # Heading of the card for adding printers.
 settings-printers-add-card = Thêm máy in
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = Trước hết Trindle tìm các máy in tự thông báo, sau đó lần lượt kiểm tra từng thiết bị trên mạng. Máy in phải được bật và cùng mạng. Một số máy in không tự thông báo, và một số mạng không chuyển tiếp thông báo đó. Nếu vậy, hãy thêm máy in theo địa chỉ, như 192.168.1.50. Bạn sẽ thấy địa chỉ trên màn hình của chính máy in, trong phần cài đặt mạng.
-
 # Name of the page in the list of settings pages.
 settings-printers-title = Máy in
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = máy in in máy quét printer print scanner
 
-# Help text at the top of the page.
-settings-printers-help = Trindle tự tìm máy in trên mạng của bạn. Để dùng một máy, hãy bấm Thêm máy in này bên cạnh nó.
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = Máy tính này chưa cài tính năng in.
+settings-printers-top-not-installed = Chưa cài tính năng in.
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = Đang xem…
@@ -163,7 +151,7 @@ settings-printers-top-silent = Trindle không kết nối được với dịch 
 settings-printers-printing = In ấn
 
 # Help text (i button) of that card.
-settings-printers-printing-about = In ấn cần CUPS, mà máy tính này chưa có. Khi đã cài, Trindle sẽ tự tìm máy in trên mạng của bạn.
+settings-printers-printing-about = In ấn cần CUPS, mà CUPS chưa được cài. Khi đã cài, Trindle tự tìm máy in trên mạng.
 
 # Line in that card.
 settings-printers-unavailable = Chưa dùng được tính năng in
@@ -183,15 +171,11 @@ settings-printers-none = Chưa có máy in nào
 # Heading of the card that lists the printers.
 settings-printers-card = Máy in
 
-# Help text (i button) of the Printers card.
-# SAFETY: needs a human review before it ships
-settings-printers-card-about = Mọi máy in đã thiết lập trên máy tính này. Tài khoản của bạn cần thuộc nhóm lpadmin để thay đổi.
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = Ví dụ: 1-3, 5
+printers-bad-range = Dùng số trang, ví dụ 1-3, 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = 1 đến 99 bản.
+printers-bad-copies = Dùng từ 1 đến 99 bản
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = Một mặt
@@ -224,17 +208,16 @@ printers-orientation-portrait = Dọc
 printers-orientation-landscape = Ngang
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = Bạn không được phép làm việc này. Tài khoản của bạn cần thuộc nhóm lpadmin. Sau đó, hãy đăng xuất rồi đăng nhập lại.
+printers-not-allowed = Không được phép. Tài khoản cần thuộc nhóm lpadmin. Thêm vào nhóm, rồi đăng xuất và đăng nhập lại.
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = CUPS từ chối.
+printers-refused = CUPS không chấp nhận yêu cầu.
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = Tên máy in đó không được phép.
+printers-bad-name = Tên máy in đó không được phép. Hãy chọn tên khác.
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = Máy tính này chưa cài tính năng in.
+printers-not-installed = Chưa cài tính năng in.
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } không còn được thiết lập.
@@ -243,22 +226,28 @@ printers-gone = { $name } không còn được thiết lập.
 printers-paused = { $name } đang tạm dừng.
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = Gửi tài liệu mất quá nhiều thời gian.
+printers-too-slow = Gửi tài liệu mất quá nhiều thời gian. Hãy thử lại.
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = Trindle không hủy được lệnh in.
+settings-printers-not-cancelled = Không hủy được lệnh in. Hãy thử lại.
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = Trindle không đặt được làm máy in mặc định.
+settings-printers-not-default = Không đặt được làm máy in mặc định. Hãy thử lại.
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = Trindle không gửi được trang in thử.
+settings-printers-not-sent = Không gửi được trang in thử. Hãy kiểm tra máy in đã bật, rồi thử lại.
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = Trindle không gỡ được máy in.
+settings-printers-not-removed = Không gỡ được máy in. Hãy thử lại.
 
 # Red words when a printer could not be added.
-settings-printers-not-added = Trindle không thêm được máy in.
+settings-printers-not-added = Không thêm được máy in. Hãy kiểm tra máy in đã bật, rồi thử lại.
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = Trindle không đọc được danh sách máy in.
+settings-printers-not-read = Không đọc được danh sách máy in. Hãy thử lại.
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = Tài liệu không tên
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = MayIn
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = Không in được. { $why }

@@ -6,81 +6,65 @@ settings-ai-title = Programas de IA
 # Words people may search for to find the AI programs page, separated by spaces.
 settings-ai-keywords = ia programas claude codex cursor gemini aider agente cerca sandbox privado pastas compartilhar ssh chaves token sudo
 
-# Help line at the foot of the AI programs page.
-settings-ai-help = Os programas de IA para programação rodam dentro de uma cerca que esconde seus arquivos pessoais. Compartilhe só as pastas de que eles precisam.
-
 # Headline of the AI programs page.
-# SAFETY: needs a human review before it ships
-settings-ai-note = No uso diário, isto mantém os programas de IA longe dos seus arquivos pessoais. Por exemplo, impede que um programa enganado junte seus extratos bancários e os envie. A proteção tem limites e não é uma garantia. Algo ainda pode passar se um programa for determinado, se o software do computador tiver uma falha, ou se você aprovar um pedido ou compartilhar uma pasta.
-
-# Note under the headline of the AI programs page.
-settings-ai-inside = Tudo o que um programa de IA inicia, como programas instalados e scripts, fica dentro da cerca com ele.
+settings-ai-note = A cerca mantém os programas de IA longe dos arquivos pessoais. Por exemplo, impede que um programa enganado junte extratos bancários e os envie. A proteção tem limites e não é uma garantia. Algo ainda pode passar se um programa for determinado, se o software do computador tiver uma falha, ou se um pedido for aprovado ou uma pasta for compartilhada.
 
 # Red words when a change to the fence could not be made.
-settings-ai-not-changed = Não foi possível alterar.
+settings-ai-not-changed = Não foi possível alterar a configuração. Tente de novo.
 
 # Said beside a setting on the AI programs page once it is saved.
 settings-ai-saved = Salvo
 
 # Title of the window for choosing a folder to share with AI programs.
-# SAFETY: needs a human review before it ships
-settings-ai-choose-folder = Escolha uma pasta para compartilhar com os programas de IA
+settings-ai-choose-folder = Escolha uma pasta para compartilhar
 
 # Red words when the key for AI programs to reach computers by ssh could not be made.
-settings-ai-key-not-made = Não foi possível criar a chave.
+settings-ai-key-not-made = Não foi possível criar a chave. Tente de novo.
 
 # Label of the switch that limits the network of AI programs, and heading of its line.
-settings-ai-limit-net = Permitir só os sites abaixo
+settings-ai-limit-net = Só os sites listados
 
 # Tip of the button that removes a site from the list AI programs may reach.
-settings-ai-stop-site = Impedir que os programas de IA acessem este site
+settings-ai-stop-site = Remover site
 
 # Example in the box for typing a site AI programs may reach.
 settings-ai-eg-site = api.anthropic.com
 
 # Tip of the button that adds a site AI programs may reach.
-# SAFETY: needs a human review before it ships
-settings-ai-let-site = Permitir que os programas de IA acessem este site
+settings-ai-let-site = Adicionar site
 
 # Heading of the line for adding a site.
 settings-ai-add-site = Adicionar um site
-
-# Under the Add a site heading.
-settings-ai-add-site-sub = Digite o nome dele, ou *.example.com para todos os sites abaixo dele.
 
 # Heading of the card that limits the network of AI programs.
 settings-ai-network = Rede
 
 # Help text of the Network card (the information button).
-settings-ai-network-about = Quando está desligado, os programas de IA usam a rede do mesmo jeito que você. Quando está ligado, eles só alcançam os sites abaixo, por conexões seguras (https), e a cerca não tem rede própria. As ferramentas de um programa precisam usar as configurações de proxy que recebem. Adicione o site do serviço de IA e qualquer fonte de pacotes de que uma instalação precise.
+settings-ai-network-about = Quando desligado, os programas de IA usam a rede normalmente. Quando ligado, eles só alcançam os sites abaixo, por https, e a cerca não tem rede própria. As ferramentas de um programa precisam usar as configurações de proxy que recebem. Adicione o site do serviço de IA e qualquer fonte de pacotes de que uma instalação precise.
 
 # Label of the switch that keeps AI programs inside the fence, and heading of its line.
-settings-ai-keep-inside = Manter os programas de IA dentro da cerca
+settings-ai-keep-inside = Manter na cerca
 
 # Under the fence switch when it is off.
-# SAFETY: needs a human review before it ships
-settings-ai-fence-off = A cerca está desligada. Os programas de IA agora podem ver tudo o que você vê.
+settings-ai-fence-off = A cerca está desligada. Os programas de IA agora podem ver tudo o que o usuário vê.
 
 # Heading of the card with the fence switch.
 settings-ai-the-fence = A cerca
 
 # Help text of The fence card (the information button).
-settings-ai-fence-about = Os programas de IA ainda podem ver e usar o sistema. No lugar da sua pasta pessoal, eles recebem uma pasta privada, que começa vazia e é mantida entre as execuções. Só as pastas que você compartilha aparecem nela. Eles não veem seus outros programas, sua sessão, suas chaves nem suas senhas. Um programa que você inicia de outra forma, e não por um nome desta lista, não fica dentro da cerca.
+settings-ai-fence-about = Os programas de IA ainda podem usar o sistema. No lugar da pasta pessoal, eles recebem uma pasta privada vazia, mantida entre as execuções. Só as pastas compartilhadas aparecem nela. Eles não veem outros programas, a sessão, chaves nem senhas. Um programa iniciado de outra forma, e não por um nome da lista, não fica na cerca.
 
 # Label of the switch that fences one AI program: its name is { $name }.
 settings-ai-fence-name = Cercar { $name }
 
 # Tip of the button that takes one program off the list: its name is { $name }.
-settings-ai-take-off = Tirar { $name } da lista
+settings-ai-take-off = Remover { $name }
 
 # Label of the switch for using a program's existing settings folder: its name is { $name }.
-settings-ai-own-for = Usar minha pasta de configurações existente para { $name }
+settings-ai-own-for = Usar pasta existente para { $name }
 
 # Heading of the line with the switch for using a program's existing settings folder.
-settings-ai-own = Usar minha pasta de configurações existente
-
-# Under the existing settings folder heading.
-settings-ai-own-sub = Esta pasta tem as conversas anteriores do programa.
+settings-ai-own = Usar pasta existente
 
 # Example in the box for typing the name of an AI program.
 settings-ai-eg-program = claude
@@ -89,84 +73,123 @@ settings-ai-eg-program = claude
 settings-ai-add-program = Adicionar um programa
 
 # Help text of the AI programs card (the information button).
-settings-ai-programs-about = Estes programas iniciam dentro da cerca. Se Usar minha pasta de configurações existente estiver desligado, o programa começa com uma pasta privada nova. Cada programa faz login por conta própria, dentro da cerca. O seu próprio login não é compartilhado.
+settings-ai-programs-about = Os programas iniciam dentro da cerca. Se Usar pasta existente estiver desligado, o programa começa com uma pasta privada nova. Cada programa faz login por conta própria, dentro da cerca.
 
 # Heading of the line shown when no folder is shared with AI programs.
 settings-ai-nothing-shared = Nada é compartilhado
 
 # Label of the switch that lets AI programs only read a shared folder.
-settings-ai-only-read = Permitir só a leitura desta pasta
+settings-ai-only-read = Somente leitura
 
 # Tip of the button that stops sharing a folder with AI programs.
-settings-ai-make-private = Tornar esta pasta privada de novo
+settings-ai-make-private = Remover pasta
 
 # Under a shared folder's path, beside the switch that makes it read only.
-settings-ai-only-read-short = Permitir só a leitura
+settings-ai-only-read-short = Somente leitura
 
 # Tip of the button that shares a folder, and heading of its line.
 # SAFETY: needs a human review before it ships
-settings-ai-share-folder = Compartilhar uma pasta
-
-# Under the Share a folder heading.
-settings-ai-share-folder-sub = Aparece no mesmo lugar. Os programas de IA podem ler e gravar nela.
+settings-ai-share-folder = Adicionar pasta
 
 # Heading of the card listing folders shared with AI programs.
-settings-ai-shared = Compartilhado com os programas de IA
+settings-ai-shared = Pastas compartilhadas
 
 # Help text of the shared folders card (the information button).
-settings-ai-shared-about = Todas as outras pastas da sua pasta pessoal ficam privadas para os programas de IA. Você nunca pode compartilhar pastas ocultas, nem pastas que guardam chaves, senhas ou e-mail. Uma pasta compartilhada aqui fica disponível na próxima vez que o programa iniciar.
+settings-ai-shared-about = As outras pastas da pasta pessoal ficam privadas. Pastas ocultas, e pastas que guardam chaves, senhas ou e-mail, nunca podem ser compartilhadas. Uma pasta compartilhada fica disponível na próxima vez que o programa iniciar.
 
 # Tip of the button that removes a computer from the list AI programs may reach by ssh.
-settings-ai-stop-computer = Impedir que os programas de IA acessem este computador
+settings-ai-stop-computer = Remover computador
 
 # Example in the box for typing a computer AI programs may reach by ssh.
 settings-ai-eg-computer = nas.local
 
 # Tip of the button that adds a computer AI programs may reach by ssh.
-# SAFETY: needs a human review before it ships
-settings-ai-let-computer = Permitir que os programas de IA acessem este computador
+settings-ai-let-computer = Adicionar computador
 
 # Heading of the line for adding a computer.
 settings-ai-add-computer = Adicionar um computador
 
 # Note showing the public key to put on each computer: the key is { $key }.
-settings-ai-put-key = Coloque esta chave em cada computador: { $key }
+settings-ai-put-key = Coloque a chave em cada computador: { $key }
 
 # Tip of the button that makes a key for AI programs.
 settings-ai-make-key = Criar a chave
 
 # Heading of the line for making a key for AI programs.
-settings-ai-make-key-for = Criar uma chave para os programas de IA
-
-# Under the Make a key heading.
-settings-ai-make-key-sub = Uma chave separada, guardada fora das pastas que os programas de IA veem.
+settings-ai-make-key-for = Criar uma chave
 
 # Heading of the card listing computers AI programs may reach by ssh.
-settings-ai-ssh = Computadores que eles podem acessar por ssh
+settings-ai-ssh = Computadores (ssh)
 
 # Help text of the ssh card (the information button).
-settings-ai-ssh-about = Dentro da cerca, o ssh se conecta por meio do Trindle. O Trindle usa uma chave própria, e só para os computadores listados aqui. Os programas de IA nunca veem as suas próprias chaves.
+settings-ai-ssh-about = Dentro da cerca, o ssh se conecta por meio do Trindle, com uma chave própria e só para os computadores listados. Os programas de IA nunca veem as chaves pessoais.
 
 # Tip of the button that stops giving AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-stop-key = Parar de dar esta chave aos programas de IA
+settings-ai-stop-key = Remover chave
 
 # Example in the box for typing a key to give AI programs: a name, an equals sign and the value.
 settings-ai-eg-key = NOME=valor
 
 # Tip of the button that gives AI programs a key.
-# SAFETY: needs a human review before it ships
-settings-ai-give-key = Dar esta chave aos programas de IA
+settings-ai-give-key = Adicionar chave
 
 # Heading of the line for adding a key.
 settings-ai-add-key = Adicionar uma chave
 
 # Heading of the card listing keys given to AI programs.
-settings-ai-keys = Chaves dadas aos programas de IA
+settings-ai-keys = Chaves
 
 # Help text of the keys card (the information button).
-settings-ai-keys-about = Os programas de IA nunca recebem as chaves e tokens da sua sessão. Eles só recebem uma chave que você digitar aqui.
+settings-ai-keys-about = Os programas de IA nunca recebem as chaves e tokens da sessão, só as chaves adicionadas à lista.
 # Under the AI programs card, greyed, when none of the listed AI programs is on this computer.
-settings-ai-none-installed = Não há programas de IA neste computador.
+settings-ai-none-installed = Nenhum programa de IA instalado
 # Under the box, when the program typed in to add is not on this computer.
-settings-ai-not-installed = Esse programa não está neste computador.
+settings-ai-not-installed = O programa não está instalado. Verifique o nome.
+
+# Heading of the card that saves and puts back Claude's files.
+settings-ai-copy-title = Cópia do Claude
+
+# Help text of the Copy of Claude card (the information button).
+settings-ai-copy-about = Salva as pastas e configurações do Claude, e as pastas de projeto adicionadas, em um único arquivo datado na pasta de backups do Claude. Os dados de login ficam de fora. O Claude não pode estar em execução. Os arquivos que seriam substituídos são mantidos ao lado dos novos.
+
+# Tip of the button that saves a copy of Claude, and heading of its line.
+settings-ai-copy-save = Salvar uma cópia
+
+# Tip of the button that puts the newest copy of Claude back, and heading of its line.
+settings-ai-copy-back = Restaurar cópia mais recente
+
+# Tip of the button that adds a project folder to the copy, and heading of its line.
+settings-ai-copy-add = Adicionar pasta de projeto
+
+# Tip of the button that takes a project folder out of the copy.
+settings-ai-copy-forget = Remover
+
+# Title of the window for choosing a project folder for the copy.
+settings-ai-copy-choose = Escolher uma pasta de projeto
+
+# Said beside the button while the copy is saved or put back.
+settings-ai-copy-working = Trabalhando
+
+# Red words when the copy could not be saved or put back and no cause is known.
+settings-ai-copy-not-done = Não foi possível concluir. Tente de novo.
+
+# Under the button when some files were left out: { $count } is how many.
+settings-ai-copy-left-out = Pronto. { $count } arquivos não foram incluídos.
+
+# Red words when Claude is running.
+settings-ai-backup-running = O Claude está em execução. Feche-o e tente de novo.
+
+# Red words when another copy of Trindle is saving or putting back.
+settings-ai-backup-busy = Outra cópia está sendo salva ou restaurada. Tente de novo mais tarde.
+
+# Red words when there is nothing to save, or no saved copy to put back.
+settings-ai-backup-nothing = Nada para salvar ou restaurar
+
+# Red words when a saved copy can't be trusted and nothing was put back.
+settings-ai-backup-bad = Essa cópia não pode ser usada. Nada foi alterado.
+
+# Red words when there is too much to save.
+settings-ai-backup-too-much = Há coisa demais para salvar. Remova algumas pastas de projeto e tente de novo.
+
+# Red words when the folder chosen can't be used as a project folder.
+settings-ai-backup-folder = Não foi possível adicionar a pasta. Escolha outra.

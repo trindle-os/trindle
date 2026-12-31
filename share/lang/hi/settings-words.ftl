@@ -2,34 +2,26 @@
 # machine translated (Hindi), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = आपके अपने शब्द
-
-# Under the heading.
-settings-words-about = Trindle जो भी शब्द दिखाता है उसे किसी भी भाषा में बदलें, और अपने बदलाव साझा करें।
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = केवल आख़िरी कॉलम बदलें। अगर आप कुछ और बदलते हैं, या शीट Trindle की अपनी नहीं है, तो Trindle उसे स्वीकार नहीं करेगा।
+settings-words-heading = अपने शब्द
 
 # The line that picks which language the boxes are for.
 settings-words-language = भाषा
 
 # The name of the language list for the screen reader.
-settings-words-language-tip = सूची की भाषा
+settings-words-language-tip = शीट की भाषा
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = शीट सहेजें
-
-# Under the export line.
-settings-words-export-sub = बाईं ओर अंग्रेज़ी, उसके पास आपकी भाषा। दाईं ओर का हिस्सा बदलें।
+settings-words-export = शीट निर्यात करें
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = शब्द-सूची सहेजें
 
 # The line that imports a sheet, and its button's tip.
 settings-words-import = शीट खोलें
-
-# Under the import line.
-settings-words-import-sub = इसमें कुछ भी गलत हो तो कुछ भी इंस्टॉल नहीं होता।
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = शब्द-सूची खोलें
@@ -92,29 +84,22 @@ settings-words-placeholders = { $key } के प्लेसहोल्डर 
 settings-words-not-sheet = Trindle फ़ाइल पढ़ नहीं सका।
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = सेटिंग्स आपके शब्द अभी दिखाती है, बाकी प्रोग्राम अगली बार शुरू होने पर।
+settings-words-next-start = सेटिंग्स शब्द तुरंत दिखाती है। दूसरे प्रोग्राम अगली बार शुरू होने पर दिखाते हैं।
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = जाँच कोड मेल नहीं खाता।
 
-settings-words-reset = Trindle के शब्दों पर वापस
-
-settings-words-reset-sub = Trindle के शब्द वापस रख देता है। आपके शब्द बैकअप के रूप में रखे जाते हैं।
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = शब्द पुनर्स्थापित करें
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = अपनी शीट साझा करें
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = इसे खुद भेजने के लिए एक पेज खुलता है। Trindle इसे कभी नहीं भेजता।
+settings-words-offer = शीट भेजें
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = अपनी भाषा शुरू करें
-
-# Under the start line.
-settings-words-start-sub = उसे कोई भी नाम दें। वह अंग्रेज़ी की कॉपी के रूप में शुरू होती है।
+settings-words-start = नई भाषा
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = आपकी भाषा का नाम
+settings-words-name-tip = भाषा का नाम
 
 # Beside the start line when the language was made.
 settings-words-started = शुरू की गई
@@ -126,10 +111,7 @@ settings-words-name-length = 1 से 30 अक्षर इस्तेमा�
 settings-words-name-plain = केवल अक्षर इस्तेमाल करें, कोई फ़ॉर्मैटिंग, पाथ या छिपे अक्षर नहीं।
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = इस नाम की भाषा आपके पास पहले से है।
+settings-words-name-taken = उस नाम की भाषा पहले से मौजूद है।
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (आपकी अपनी)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = आपकी भाषा हटाता है और उसके शब्दों का बैकअप रखता है।
+settings-words-own-label = { $name } (अपनी)

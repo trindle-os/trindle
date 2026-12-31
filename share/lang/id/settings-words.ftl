@@ -1,13 +1,7 @@
 # machine translated (Indonesian), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Kata-kata Anda sendiri
-
-# Under the heading.
-settings-words-about = Ubah kata apa pun yang ditampilkan Trindle, dalam bahasa apa pun, dan bagikan perubahan Anda.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Ubah hanya kolom terakhir. Jika Anda mengubah hal lain, atau lembar itu bukan milik Trindle, Trindle tidak akan menerimanya.
+settings-words-heading = Kata sendiri
 
 # The line that picks which language the boxes are for.
 settings-words-language = Bahasa
@@ -15,20 +9,18 @@ settings-words-language = Bahasa
 # The name of the language list for the screen reader.
 settings-words-language-tip = Bahasa lembar
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Simpan lembar
-
-# Under the export line.
-settings-words-export-sub = Bahasa Inggris di kiri, bahasa Anda di sebelahnya. Ubah sisi kanan.
+settings-words-export = Ekspor lembar
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Simpan lembar kata
 
 # The line that imports a sheet, and its button's tip.
 settings-words-import = Buka lembar
-
-# Under the import line.
-settings-words-import-sub = Jika ada yang salah di dalamnya, tidak ada yang dipasang.
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Buka lembar kata
@@ -91,29 +83,22 @@ settings-words-placeholders = Penanda isi untuk { $key } tidak cocok dengan baha
 settings-words-not-sheet = Trindle tidak dapat membaca berkas itu.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Pengaturan menampilkan kata-katamu sekarang, program lain saat dimulai berikutnya.
+settings-words-next-start = Pengaturan langsung menampilkan kata-katanya. Program lain menampilkannya saat dimulai berikutnya.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Kode pemeriksaan tidak cocok.
 
-settings-words-reset = Kembali ke kata-kata Trindle
-
-settings-words-reset-sub = Mengembalikan kata-kata Trindle. Kata-kata Anda disimpan sebagai cadangan.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Pulihkan kata
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Bagikan lembar Anda
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Membuka halaman untuk mengirimkannya sendiri. Trindle tidak pernah mengirimkannya.
+settings-words-offer = Kirim lembar
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Mulai bahasa Anda sendiri
-
-# Under the start line.
-settings-words-start-sub = Beri nama apa pun. Bahasa ini dimulai sebagai salinan bahasa Inggris.
+settings-words-start = Bahasa baru
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Nama bahasa Anda
+settings-words-name-tip = Nama bahasa
 
 # Beside the start line when the language was made.
 settings-words-started = Dimulai
@@ -125,10 +110,7 @@ settings-words-name-length = Gunakan 1 sampai 30 huruf
 settings-words-name-plain = Gunakan hanya huruf, tanpa pemformatan, jalur, atau karakter tersembunyi.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Anda sudah punya bahasa dengan nama itu
+settings-words-name-taken = Bahasa dengan nama itu sudah ada.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (milik Anda)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Menghapus bahasa Anda dan menyimpan cadangan kata-katanya.
+settings-words-own-label = { $name } (sendiri)

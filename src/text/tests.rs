@@ -11,7 +11,6 @@ fn a_file_is_opened_and_text_put_in_and_a_file_is_never_taken_as_a_move() {
     assert_eq!(takes(&held(true, false, Ways::MOVE), true), None);
     assert_eq!(takes(&held(false, true, Ways::COPY), true), Some(Way::Copy));
     assert_eq!(takes(&held(false, true, Ways::MOVE), true), Some(Way::Move));
-
     assert_eq!(takes(&held(false, true, Ways::COPY), false), None);
     assert_eq!(takes(&held(true, true, Ways::COPY), false), Some(Way::Copy));
     assert_eq!(takes(&held(false, false, Ways::ALL), true), None);
@@ -20,9 +19,9 @@ fn a_file_is_opened_and_text_put_in_and_a_file_is_never_taken_as_a_move() {
 
 fn text_in(name: &str) -> (Loop, Text, PathBuf) {
     use std::os::unix::fs::DirBuilderExt;
-    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.subsec_nanos());
+    static MADE: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+    let nanos = MADE.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     let dir = std::env::temp_dir().join(format!("trindle-text-{name}-{}-{nanos}", std::process::id()));
-
     std::fs::DirBuilder::new().mode(0o700).create(&dir).unwrap();
     let events = Loop::new();
     let asks = events.post(|_: Do| {});
@@ -78,6 +77,51 @@ fn the_same_file_by_a_link_is_one_tab_and_a_huge_one_is_not_read() {
 }
 
 #[test]
+fn no_more_documents_are_opened_than_the_most_and_the_rest_are_said() {
+    let (_events, mut text, dir) = text_in("most-tabs");
+    let names: Vec<String> = (0..MOST_TABS + 5).map(|n| {
+        let at = dir.join(format!("{n}.txt"));
+        std::fs::write(&at, "words\n").unwrap();
+        at.display().to_string()
+    }).collect();
+    text.open_args(&names);
+    assert_eq!(text.tabs.len(), MOST_TABS, "more documents were opened than the most");
+    assert!(text.said.as_deref().is_some_and(|s| s.contains(&MOST_TABS.to_string())), "{:?}", text.said);
+    text.said = None;
+    text.open_path(&dir.join("more.txt"));
+    assert_eq!(text.tabs.len(), MOST_TABS, "one more was opened past the most");
+    assert!(text.said.is_some());
+    text.open_path(std::path::Path::new(&names[0]));
+    assert_eq!(text.tabs[text.active].path.as_deref(), Some(std::path::Path::new(&names[0])), "one already open is still shown");
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_named_from_a_terminal_is_handed_on_from_its_own_folder() {
+    let here = std::env::current_dir().unwrap();
+    let w = |a: &[&str]| a.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+    assert_eq!(carried(&w(&[PART, "not-here-yet.txt", "/home/john/notes.txt"])),
+               w(&[PART, &here.join("not-here-yet.txt").display().to_string(), "/home/john/notes.txt"]));
+}
+
+#[test]
+fn a_long_list_of_files_is_cut_to_what_is_carried_and_the_rest_said() {
+    let long = "x".repeat(90);
+    let mut given = vec![PART.to_string()];
+    given.extend((0..200).map(|n| format!("/home/john/{long}/{n}.txt")));
+    let words = carried(&given);
+    assert!(crate::common::desktop_word::handed_on(&words[1..]).is_some(), "the words could not be handed on");
+    assert!(crate::common::handed::startable(&words), "the ring would not start them");
+    let left = words.last().and_then(|w| not_opened(w)).expect("how many were left out");
+    assert_eq!(words.len() - 2 + left, 200, "files were lost without a word");
+    assert_eq!(carried(&words), words);
+    let (_events, mut text, dir) = text_in("cut-list");
+    text.open_args(&words[1..]);
+    assert!(text.said.as_deref().is_some_and(|s| s.contains(&left.to_string())), "{:?}", text.said);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn a_done_word_and_not_a_tick_follows_a_save() {
     let (_events, mut text, dir) = text_in("done-word");
     text.noted_to("status");
@@ -93,18 +137,19 @@ fn a_pipe_named_as_a_document_is_refused_and_text_does_not_wait() {
     let c = std::ffi::CString::new(pipe.to_str().unwrap()).unwrap();
     // SAFETY: a path that ends in a nought, for a pipe made in this test's own folder.
     assert_eq!(unsafe { libc::mkfifo(c.as_ptr(), 0o600) }, 0);
-
     let late = pipe.clone();
+    let came = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let coming = came.clone();
     let helper = std::thread::spawn(move || {
-        std::thread::sleep(Duration::from_secs(2));
+        crate::common::test_clock::let_pass(2000);
+        coming.store(true, std::sync::atomic::Ordering::SeqCst);
         let _ = std::fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(&late);
     });
-    let began = std::time::Instant::now();
     let tabs = text.tabs.len();
     text.open_path(&pipe);
-    let took = began.elapsed();
+    let waited = came.load(std::sync::atomic::Ordering::SeqCst);
     helper.join().unwrap();
-    assert!(took < Duration::from_secs(1), "the pipe was waited on for {took:?}");
+    assert!(!waited, "the pipe was waited on for its writer");
     assert!(text.said.as_deref().is_some_and(|s| s.contains("couldn't open")), "{:?}", text.said);
     assert!(text.tabs.len() == tabs && !text.tabs.iter().any(|t| t.path.as_deref() == Some(pipe.as_path())), "a pipe was opened as a document");
     assert!(store::read_document(&pipe).is_err() && store::read_document(&dir).is_err());
@@ -158,7 +203,6 @@ fn text_draws_only_pairs_the_table_holds() {
             shoot(&t, name);
             t.update(Msg::Show(view));
         }
-
         t.pane().borrow_mut().doc.put("Dear John Smith, ", doc::Kind::Type);
         shoot(&t, "not yet saved");
         t.update(Msg::Quit);
@@ -167,6 +211,41 @@ fn text_draws_only_pairs_the_table_holds() {
         t.update(Msg::Back);
         t.pane().borrow_mut().doc.undo();
     }));
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+pub(crate) fn corner_walk(walk: &mut crate::common::version_tests::Walk) {
+    let (_events, mut t, dir) = text_in("corner");
+    walk.lay("Text empty", SIZE, || t.view());
+    std::fs::write(dir.join("shopping.txt"), "milk\neggs\nmilk again, and bread\n").unwrap();
+    std::fs::write(dir.join("notes.md"), "# A heading\n\nSome *words* and a [link](https://example.com).\n").unwrap();
+    t.open_path(&dir.join("shopping.txt"));
+    t.open_path(&dir.join("notes.md"));
+    t.update(Msg::Tab(0));
+    walk.lay("Text editing", SIZE, || t.view());
+    for (bar, msg, name) in [(Bar::Find, Msg::FindText("milk".into()), "finding"), (Bar::Replace, Msg::WithText("oat milk".into()), "replacing"),
+                             (Bar::Goto, Msg::GotoText("2".into()), "going to a line")] {
+        t.update(Msg::Bar(bar));
+        t.update(msg);
+        walk.lay(&format!("Text {name}"), SIZE, || t.view());
+    }
+    t.update(Msg::Bar(Bar::Goto));
+    t.fail("shopping.txt could not be written: no room is left on the drive".into());
+    walk.lay("Text a failure", SIZE, || t.view());
+    t.said = None;
+    t.update(Msg::Tab(1));
+    t.update(Msg::Finished);
+    walk.lay("Text Markdown finished", SIZE, || t.view());
+    t.update(Msg::Finished);
+    for (view, name) in [(View::Recent, "recent files"), (View::Settings, "settings"), (View::Encodings, "encodings")] {
+        t.update(Msg::Show(view));
+        walk.lay(&format!("Text {name}"), SIZE, || t.view());
+        t.update(Msg::Show(view));
+    }
+    t.pane().borrow_mut().doc.put("Dear John Smith, ", doc::Kind::Type);
+    t.update(Msg::Quit);
+    walk.lay("Text asking before it closes", SIZE, || t.view());
+    drop(t);
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -187,7 +266,6 @@ fn text_started_again_after_a_save_cut_short_has_lost_nothing() {
     let torn = std::fs::read_to_string(&file).unwrap();
     assert!(torn != old && torn != words, "the save was not cut short part way: {torn:?}");
     drop(text);
-
     let kept: Vec<_> = std::fs::read_dir(&dir).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned())
         .filter(|n| n.starts_with("before-save-")).collect();
     assert_eq!(kept.len(), 3, "{kept:?}");
@@ -223,16 +301,13 @@ fn left_whole(events: &Loop, text: &Text) {
 
 #[test]
 fn closing_with_only_an_empty_document_leaves_text_whole() {
-
     let (events, mut text, dir) = text_in("quit-key");
     let quit = text.intercept(&ctrl(Keysym::q), true);
     assert!(matches!(quit, Some(Msg::Quit)));
     text.update(Msg::Quit);
     left_whole(&events, &text);
-
     assert!(store::read_list(&dir).0.is_empty());
     let _ = std::fs::remove_dir_all(&dir);
-
     let (events, mut text, dir) = text_in("quit-bar");
     text.handle(Do::CloseWindow);
     left_whole(&events, &text);
@@ -245,12 +320,9 @@ fn closing_without_saving_the_only_document_leaves_text_whole() {
     let (events, mut text, dir) = text_in("quit-discard");
     text.pane().borrow_mut().doc.put("Dear John Smith", doc::Kind::Type);
     text.update(Msg::Quit);
-
     assert!(text.view == View::Closing && !events.quitting());
-
     let buttons = text.view().worded();
     assert!(buttons.contains(&("Save".to_string(), Some("Save".to_string()))), "{buttons:?}");
-
     let icons: Vec<_> = text.view().iconed().into_iter().filter(|(tip, _)| tip.starts_with("Save")).collect();
     assert!(icons.is_empty(), "a Save button has an icon: {icons:?}");
     let saves: Vec<_> = buttons.iter().filter(|(tip, _)| tip.starts_with("Save")).collect();
@@ -421,7 +493,6 @@ fn a_keep_that_fails_leaves_the_older_kept_words() {
     text.pane().borrow_mut().doc.put("first words", doc::Kind::Type);
     text.keep();
     let id = text.tabs[text.active].id;
-
     let (locked, kept) = (dir.join("locked"), dir.join(format!("kept-{id}.txt")));
     std::fs::create_dir(&locked).unwrap();
     std::fs::rename(&kept, locked.join("kept.txt")).unwrap();
@@ -452,7 +523,6 @@ const REDO: &str = "Redo (Ctrl+Shift+Z)";
 #[test]
 fn undo_and_redo_are_in_the_top_bar_and_greyed_while_there_is_nothing_for_them() {
     let (_events, mut text, dir) = text_in("undo-bar");
-
     assert_eq!((greyed(&text, UNDO), greyed(&text, REDO)), (Some(true), Some(true)));
     text.pane().borrow_mut().doc.put("Dear John Smith", doc::Kind::Type);
     assert_eq!((greyed(&text, UNDO), greyed(&text, REDO)), (Some(false), Some(true)));
@@ -470,7 +540,6 @@ fn undo_and_redo_follow_the_document_in_front() {
     let (_events, mut text, dir) = text_in("undo-tabs");
     text.pane().borrow_mut().doc.put("Shopping", doc::Kind::Type);
     assert_eq!(greyed(&text, UNDO), Some(false));
-
     text.update(Msg::New);
     assert_eq!((greyed(&text, UNDO), greyed(&text, REDO)), (Some(true), Some(true)));
     text.update(Msg::Tab(0));
@@ -483,13 +552,10 @@ fn the_keys_for_undo_and_redo_are_the_editors_own() {
     let mut pane = Pane::new(Doc::new(String::new()), look(&store::Settings::default()));
     pane.doc.put("milk", doc::Kind::Type);
     let key = |sym, shift| Input::Key { sym, text: None, mods: Mods { ctrl: true, shift, ..Mods::default() }, repeat: false };
-
     assert!(pane.key(&key(Keysym::z, false)).is_some());
     assert_eq!(pane.doc.text(), "");
-
     assert!(pane.key(&key(Keysym::Z, true)).is_some());
     assert_eq!(pane.doc.text(), "milk");
-
     pane.key(&key(Keysym::z, false));
     assert!(pane.key(&key(Keysym::y, false)).is_some());
     assert_eq!(pane.doc.text(), "milk");
@@ -521,4 +587,17 @@ fn nothing_in_the_text_window_touches_its_neighbour() {
     }
     let _ = std::fs::remove_dir_all(dir);
     assert!(wrong.is_empty(), "{} things touch or are squeezed:\n{}", wrong.len(), wrong.join("\n"));
+}
+
+#[test]
+fn the_changed_elsewhere_line_keeps_its_room_when_it_is_empty() {
+    use crate::toolkit::{theme::Theme, ui::Ui};
+    let (_, mut text, dir) = text_in("changed-room");
+    let height = |text: &Text| Ui::new(text.tabs_row(), Theme::new(true, "#fbc711")).natural_height(900.0);
+    let quiet = height(&text);
+    let at = text.active;
+    text.tabs[at].changed = true;
+    let loud = height(&text);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!((quiet - loud).abs() < 0.5, "the tabs row is {quiet} high without the line and {loud} with it");
 }

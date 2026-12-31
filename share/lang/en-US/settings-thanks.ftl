@@ -10,7 +10,7 @@ settings-thanks-included-trindle-sans-where = The pound sign comes from Radio Ca
 
 settings-thanks-included-emoji-and-spelling-lists-where = The emoji font uses the SIL Open Font License. The spelling lists have their own licenses. Read them in /usr/share/doc/ under each package's name.
 
-settings-thanks-included-voice-control-where = Both are downloaded to this computer only when you switch on voice control. Their licenses are in the folder they are downloaded to.
+settings-thanks-included-voice-control-where = Both are downloaded only when voice control is switched on. Their licenses are in the download folder.
 
 settings-thanks-included-firmware-where = Each maker has its own license. Read it in /usr/share/doc/ under each firmware package's name, for example firmware-mediatek.
 

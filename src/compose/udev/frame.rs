@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What happens when a frame reaches the screen: presentation feedback, throttling, and asking for the next frame.
 
 use std::{ops::Not, sync::Once, time::Duration};
 
@@ -26,7 +27,6 @@ use super::{recovery::try_again, Compose, SurfaceData, UdevData, UdevOutputId};
 use crate::{render::frame_duration, shell::WindowElement};
 
 struct Vblank {
-
     tp: Option<Duration>,
     sequence: u32,
     clock: Time<Monotonic>,
@@ -71,7 +71,6 @@ impl Compose<UdevData> {
         }
 
         let Some(output) = output_for(&self.space, UdevOutputId { device_id: surface.device_id, crtc }) else {
-
             return;
         };
 
@@ -111,11 +110,9 @@ impl Compose<UdevData> {
         frame_duration: Duration,
         copies: bool,
     ) {
-
         let repaint_delay = Duration::from_secs_f64(frame_duration.as_secs_f64() * 0.6f64);
 
         let timer = if copies {
-
             trace!("scheduling repaint timer immediately on {:?}", crtc);
             Timer::immediate()
         } else {
@@ -210,7 +207,6 @@ fn submit_frame(surface: &mut SurfaceData, frame_duration: Duration, vblank: &Vb
     let schedule_render = match submit_result {
         Ok(user_data) => {
             if let Some(mut feedback) = user_data.flatten() {
-
                 let refresh = if surface.drm_output.with_compositor(|c| c.vrr_enabled()) {
                     Refresh::variable(frame_duration)
                 } else {
@@ -230,7 +226,6 @@ fn draw_again_after(err: SwapBuffersError) -> bool {
     warn!("Error during rendering: {:?}", err);
     match err {
         SwapBuffersError::AlreadySwapped => true,
-
         SwapBuffersError::TemporaryFailure(err)
             if matches!(err.downcast_ref::<DrmError>(), Some(&DrmError::DeviceInactive)) =>
         {
@@ -239,7 +234,6 @@ fn draw_again_after(err: SwapBuffersError) -> bool {
         SwapBuffersError::TemporaryFailure(err) => {
             err.downcast_ref::<DrmError>().is_some_and(try_again)
         }
-
         SwapBuffersError::ContextLost(err) => {
             warn!("Frame lost on its way to the screen: {}", err);
             true

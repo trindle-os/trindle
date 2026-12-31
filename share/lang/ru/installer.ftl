@@ -16,7 +16,7 @@ installer-stop-privacy = Конфиденциальность
 installer-stop-password = Пароль
 
 # Name of the fifth stop on that line, the page about the person.
-installer-stop-you = Вы
+installer-stop-you = Учётная запись
 
 # Name of the sixth stop on that line, the page that says what is about to happen.
 installer-stop-ready = Готово
@@ -59,7 +59,7 @@ installer-restart = Перезагрузить сейчас
 installer-try-keyboard = Проверьте клавиатуру
 
 # Name of the box on the first page where the person types to try the keyboard.
-installer-try-keyboard-box = Печатайте здесь, чтобы проверить клавиатуру
+installer-try-keyboard-box = Проверка клавиатуры
 
 # Note beside Install after one press, when the second press writes beside another system.
 # SAFETY: needs a human review before it ships
@@ -81,34 +81,34 @@ installer-missing-keyboard = Выберите клавиатуру
 installer-missing-time = Задайте часовой пояс
 
 # Note beside Next on the disk page while no disk is chosen.
-installer-missing-disk = Выберите, куда ставить Trindle
+installer-missing-disk = Выберите диск
 
 # Note beside Next on the disk page while the disks are read again, after one turned out not to be the disk shown.
-installer-disks-rereading = Читаем диски заново
+installer-disks-rereading = Заново читаем накопители
 
 # Note beside Next on the disk password page while no password has been typed twice.
-# SAFETY: needs a human review before it ships
-installer-missing-disk-password = Введите пароль диска дважды. Он должен совпадать оба раза
+installer-missing-disk-password = Введите пароль диска дважды
 
 # Note beside Next on the account page while the sign-in name is not good.
 installer-missing-username = Введите имя для входа
 
 # Note beside Next on the account page while the computer's name is not good.
-installer-missing-hostname = Дайте компьютеру имя
+installer-missing-hostname = Введите имя компьютера
 
 # Note beside Next on the account page while no password has been typed twice.
-# SAFETY: needs a human review before it ships
-installer-missing-password = Введите пароль дважды. Он должен совпадать оба раза
+installer-missing-password = Введите пароль дважды
+
+# Note beside Next on the account page while neither Ring nor Bar is chosen.
+installer-missing-ring-or-bar = Выберите кольцо или панель
+
+installer-flatpak-no-browser = Веб-браузер не будет установлен
 
 # Title of the first page.
 installer-welcome-title = Добро пожаловать в { $name }
 
-# Sentence under the title of the first page.
-installer-welcome-help = Выберите свой язык, и Trindle подберёт под него всё остальное.
-
 # Head of the card for choosing the computer's language (dates, spelling, other programs), and the name of its search box.
 installer-language = Язык
-# Label beside the box at the right of the first page's sentence, for choosing the language of Trindle's own words (only those Trindle has).
+# Head of the card for choosing the language of Trindle's own words (only those Trindle has), and the name of its search box.
 installer-trindle-language = Язык Trindle
 
 # Head of the card for choosing the keyboard, and the name of its search box.
@@ -121,22 +121,19 @@ installer-time = Время
 installer-select = Выбрать
 
 # Title of the disk page.
-installer-disks-title = Куда ставить { $name }
+installer-disks-title = Диск для { $name }
 
 # Sentence under the title of the disk page.
-# SAFETY: needs a human review before it ships
-installer-disks-help = Всё на выбранном диске будет заменено, если только вы не решите установить систему рядом с тем, что там уже есть.
+installer-disks-help = Всё на выбранном диске будет заменено, если не выбрана установка рядом с тем, что там уже есть.
 
-# Shown on the disk page when no disk is big enough.
+# Shown when the chosen disk is too small for the install.
 installer-disks-none = Trindle не нашёл достаточно большой диск. Нужно 20 ГБ.
 
 # Name and words of the choice to erase a whole disk.
-# SAFETY: needs a human review before it ships
-installer-disks-whole = Использовать весь диск, заменив всё, что на нём есть
+installer-disks-whole = Стереть весь диск
 
 # Name and words of the choice to keep a partition and share the disk; it says which one.
-# SAFETY: needs a human review before it ships
-installer-disks-share = Сохранить { $what } и разделить диск
+installer-disks-share = Разделить диск с { $what }
 
 # Under the slider that decides how much of a shared partition is kept: the size each side gets.
 installer-disks-split = { $kept } останется для того, что там сейчас, а { $mine } отводится под Trindle
@@ -166,54 +163,50 @@ installer-disk-empty = Пусто
 installer-disk-has-files = На нём есть файлы, но нет системы, которую знает Trindle
 
 # Head of the card with the choice about a swap file, with the size of this computer's memory.
-installer-swap-title = Файл подкачки { $gb } ГБ
+installer-swap-title = Файл подкачки, { $gb } ГБ
 
 # Name of the switch that makes a swap file.
 installer-swap-switch = Создать файл подкачки
 
-# Under the swap file's head when Secure Boot is on.
-installer-swap-secure-boot = Включена безопасная загрузка (Secure Boot), поэтому этот компьютер не может переходить в гибернацию, но файл подкачки всё равно помогает, когда не хватает памяти. Trindle создаёт его, только если на диске достаточно свободного места.
+# Name of the card on the account page that asks whether to put Flatpak on; Yes and No follow it. Nothing is chosen at first.
+installer-flatpak = Установить Flatpak
 
-# Under the swap file's head when the computer can hibernate.
-installer-swap-note = Файл подкачки позволяет компьютеру переходить в гибернацию: всё открытое сохраняется, пока питание выключено. Он также даёт компьютеру запас на случай нехватки памяти. Без него компьютер не сможет перейти в гибернацию. Trindle создаёт его, только если на диске достаточно свободного места.
+# The two answers to that card's question.
+installer-flatpak-yes = Да
+installer-flatpak-no = Нет
+
+# An answer's whole name for a screen reader, for either question on the account page: { $question } is the card's name, { $answer } is Yes or No.
+installer-answer-said = { $question }: { $answer }
+
+# Under the swap file's head when Secure Boot is on.
+installer-swap-secure-boot = Включена безопасная загрузка (Secure Boot), поэтому гибернация невозможна, но файл подкачки всё равно помогает при нехватке памяти. Он создаётся, только если на диске много места.
 
 # Title of the page about encrypting the disk.
 installer-privacy-title = Шифрование диска
 
-# Sentence under the title of that page.
-installer-privacy-help = Зашифрованный диск никто не сможет прочитать, вынув его из этого компьютера.
-
 # Head of the card with the three choices.
-installer-privacy-locked = Как заблокирован диск
+installer-privacy-locked = Блокировка диска
 
 # Name and words of the choice not to encrypt the disk.
-# SAFETY: needs a human review before it ships
-installer-privacy-none = Не шифровать диск
+installer-privacy-none = Не шифровать
 
 # Name and words of the choice to encrypt the disk with a password typed at start-up.
-# SAFETY: needs a human review before it ships
-installer-privacy-password = Зашифровать и запрашивать пароль при запуске компьютера
+installer-privacy-password = Шифровать, пароль при запуске
 
 # Name and words of the choice to encrypt the disk and let the computer's TPM chip unlock it.
-# SAFETY: needs a human review before it ships
-installer-privacy-chip-choice = Зашифровать и разрешить чипу TPM этого компьютера разблокировать диск
+installer-privacy-chip-choice = Шифровать, разблокировка чипом TPM
 
 # Head of the card about the TPM chip.
-installer-privacy-about = О чипе
+installer-privacy-about = Чип TPM
 
 # In the card about the chip, on a computer that has one.
-# SAFETY: needs a human review before it ships
-installer-privacy-chip = В этом компьютере есть чип TPM. При первом запуске после установки пароль запрашивается один раз, пока чип настраивается. После этого чип разблокирует диск, и вводить ничего не нужно. Сохраните пароль: он понадобится, если чип заменят или диск перенесут в другой компьютер.
+installer-privacy-chip = В компьютере есть чип TPM. При первом запуске после установки пароль запрашивается один раз, пока настраивается чип. Дальше диск разблокирует чип. Сохраните пароль: он понадобится, если чип заменят или диск перенесут в другой компьютер.
 
 # In the card about the chip, on a computer that has none Trindle can use.
-installer-privacy-no-chip = В этом компьютере нет чипа TPM, который мог бы использовать Trindle, поэтому пароль будет запрашиваться при каждом запуске. На компьютере с таким чипом он может сам разблокировать диск.
+installer-privacy-no-chip = В компьютере нет чипа TPM, который может использовать Trindle, поэтому пароль запрашивается при каждом запуске.
 
 # Title of the disk password page.
-# SAFETY: needs a human review before it ships
 installer-disk-title = Пароль диска
-
-# Sentence under the title of the disk password page.
-installer-disk-help = Его вводят первым делом при запуске компьютера.
 
 # Head of the card with the disk password boxes, and the name of the first box.
 # SAFETY: needs a human review before it ships
@@ -223,48 +216,47 @@ installer-disk-password = Пароль диска
 installer-disk-suggest = Предложить парольную фразу
 
 # Label and name of the second box of a password, where it is typed again.
-installer-same-again = Введите ещё раз
+installer-same-again = Повтор пароля
 
 # Red line under the password boxes when the two do not match.
 # SAFETY: needs a human review before it ships
 installer-mismatch = Пароли не совпадают.
 
 # Head of the card that tells the person to write the password down.
-# SAFETY: needs a human review before it ships
-installer-disk-write-down = Запишите его
+installer-disk-write-down = Бумажная копия
 
 # Words in that card.
-# SAFETY: needs a human review before it ships
-installer-disk-write-down-text = Запишите этот пароль на бумаге и храните в надёжном месте, вдали от компьютера. Без него никто не сможет открыть диск, даже вы. Пути назад нет. Парольную фразу из четырёх обычных слов легко набрать и трудно угадать.
+installer-disk-write-down-text = Запишите пароль на бумаге и храните в надёжном месте, вдали от компьютера. Без него никто и никогда не откроет диск. Пути назад нет. Парольную фразу из четырёх обычных слов легко набрать и трудно угадать.
 
 # Title of the account page.
-installer-you-title = О вас
-
-# Sentence under the title of the account page.
-installer-you-help = Это учётная запись, с которой вы входите.
+installer-you-title = Учётная запись пользователя
 
 # Head of the card with the name boxes.
-installer-account = Ваша учётная запись
+installer-account = Имена
 
 # Label and name of the box for the person's name.
-installer-your-name = Ваше имя
+installer-your-name = Полное имя
+
+# Grey example words in the empty Full name, Login name and Computer name boxes: a made-up person's name, then a login name in a-z.
+installer-your-name-example = Иван Иванов
+installer-user-name-example = ivan
+installer-host-name-example = laptop
 
 # Label and name of the box for the sign-in name.
 installer-user-name = Имя для входа
 
 # Label and name of the box for the computer's name.
-installer-host-name = Имя этого компьютера
+installer-host-name = Имя компьютера
 
 # Head of the card with the password boxes.
-# SAFETY: needs a human review before it ships
-installer-your-password = Ваш пароль
+installer-your-password = Пароль
 
 # Label and name of the first password box.
 # SAFETY: needs a human review before it ships
 installer-password = Пароль
 
 # Label of the strength meter and the name a screen reader gives it.
-installer-strength = Насколько трудно угадать
+installer-strength = Надёжность пароля
 
 # Red line under the account boxes: the sign-in name is empty.
 installer-user-needed = Введите имя для входа.
@@ -282,64 +274,62 @@ installer-user-letters = Только a-z, 0-9, - и _.
 installer-user-taken = Это имя уже занято системой.
 
 # Red line under the account boxes: the computer's name is empty.
-installer-host-needed = Дайте компьютеру имя.
+installer-host-needed = Задайте имя компьютера.
 
 # Red line under the account boxes: the computer's name uses letters it may not.
-installer-host-letters = Только буквы, цифры и -.
+installer-host-letters = Используйте только буквы, цифры и -.
 
 # Under the strength meter: how long a computer would take to guess the password, when it is at once.
-installer-guess-now = Компьютер угадает это сразу же.
+installer-guess-now = Угадывается сразу.
 
 # Under the strength meter: how long a computer would take to guess the password, in minutes.
 installer-guess-minutes =
     { $n ->
-        [one] Компьютер угадает это примерно за { $n } минуту.
-        [few] Компьютер угадает это примерно за { $n } минуты.
-        [many] Компьютер угадает это примерно за { $n } минут.
-       *[other] Компьютер угадает это примерно за { $n } минуты.
+        [one] Угадывается примерно за { $n } минуту.
+        [few] Угадывается примерно за { $n } минуты.
+        [many] Угадывается примерно за { $n } минут.
+       *[other] Угадывается примерно за { $n } минуты.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in hours.
 installer-guess-hours =
     { $n ->
-        [one] Компьютер угадает это примерно за { $n } час.
-        [few] Компьютер угадает это примерно за { $n } часа.
-        [many] Компьютер угадает это примерно за { $n } часов.
-       *[other] Компьютер угадает это примерно за { $n } часа.
+        [one] Угадывается примерно за { $n } час.
+        [few] Угадывается примерно за { $n } часа.
+        [many] Угадывается примерно за { $n } часов.
+       *[other] Угадывается примерно за { $n } часа.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in days.
 installer-guess-days =
     { $n ->
-        [one] Компьютер угадает это примерно за { $n } день.
-        [few] Компьютер угадает это примерно за { $n } дня.
-        [many] Компьютер угадает это примерно за { $n } дней.
-       *[other] Компьютер угадает это примерно за { $n } дня.
+        [one] Угадывается примерно за { $n } день.
+        [few] Угадывается примерно за { $n } дня.
+        [many] Угадывается примерно за { $n } дней.
+       *[other] Угадывается примерно за { $n } дня.
     }
 
 # Under the strength meter: how long a computer would take to guess the password, in years.
 installer-guess-years =
     { $n ->
-        [one] Компьютер угадает это примерно за { $n } год.
-        [few] Компьютер угадает это примерно за { $n } года.
-        [many] Компьютер угадает это примерно за { $n } лет.
-       *[other] Компьютер угадает это примерно за { $n } года.
+        [one] На угадывание уйдёт примерно { $n } год.
+        [few] На угадывание уйдёт примерно { $n } года.
+        [many] На угадывание уйдёт примерно { $n } лет.
+       *[other] На угадывание уйдёт примерно { $n } года.
     }
 
 # Under the strength meter: the password is too strong to guess in any time worth saying.
-installer-guess-never = Компьютеру понадобится больше времени, чем длится вся записанная история, чтобы угадать это.
+installer-guess-never = На угадывание уйдёт больше времени, чем длится вся записанная история.
 
 # Title of the Ready page.
 installer-ready-title = Готово к установке
-
-# Head of the card that lists what will happen.
-installer-ready-nothing-changed = Пока ничего не изменено
 
 # Head of the card about security updates.
 installer-ready-security = Обновления безопасности
 
 # In the card about security updates.
-installer-ready-security-text = { $name } сам устанавливает исправления безопасности Debian каждый день. Это можно отключить в «Настройках», в разделе «Об этом компьютере».
+installer-ready-security-text = { $name } каждый день устанавливает исправления безопасности Debian. Отключается в «Настройках», «О компьютере».
+installer-ready-notice = Свободное программное обеспечение с открытым кодом под GNU GPL версии 3, без гарантий.
 
 # Sentence under the title when a whole disk will be replaced.
 # SAFETY: needs a human review before it ships
@@ -349,7 +339,7 @@ installer-ready-replaced = Всё на { $disk } будет заменено.
 installer-ready-kept = Всё на { $part } сохранится, но сначала сделайте резервную копию. Если во время уменьшения отключится питание, файлы можно потерять.
 
 # Sentence under the title when no disk has been chosen.
-installer-ready-none = Диск ещё не выбран.
+installer-ready-none = Диск не выбран
 
 # Name of a row in the list: the whole disk will be used.
 # SAFETY: needs a human review before it ships
@@ -384,12 +374,10 @@ installer-ready-plain-text = Любой, кто вынет диск, сможе�
 installer-ready-locked = Зашифровано
 
 # Words of that row when a password is typed at each start.
-# SAFETY: needs a human review before it ships
-installer-ready-locked-password = Вы вводите пароль диска при каждом запуске компьютера.
+installer-ready-locked-password = Пароль вводится при каждом запуске.
 
 # Words of that row when the TPM chip unlocks the disk.
-# SAFETY: needs a human review before it ships
-installer-ready-locked-chip = Пароль вводится один раз, затем диск разблокирует чип TPM этого компьютера.
+installer-ready-locked-chip = Пароль вводится один раз, затем диск разблокирует чип TPM.
 
 # Added to the end of the disk's row on the last page when a swap file is to be made, with its size in GB.
 installer-ready-swap = Плюс файл подкачки на { $gb } ГБ.
@@ -398,10 +386,10 @@ installer-ready-swap = Плюс файл подкачки на { $gb } ГБ.
 installer-privacy-chip-off = Нужен чип TPM, который может использовать Trindle.
 
 # In the card about the chip when the disk is not being encrypted, on a computer that has a chip.
-installer-privacy-chip-none = В этом компьютере есть чип TPM, он может разблокировать зашифрованный диск.
+installer-privacy-chip-none = В компьютере есть чип TPM, он может разблокировать зашифрованный диск.
 
 # In the card about the chip when the disk is not being encrypted, on a computer with no chip Trindle can use.
-installer-privacy-no-chip-none = В этом компьютере нет чипа TPM, который мог бы использовать Trindle.
+installer-privacy-no-chip-none = В компьютере нет чипа TPM, который может использовать Trindle.
 
 # Words of the language row: Trindle's language (its own name), the keyboard and the time zone chosen.
 installer-ready-language = Trindle на языке «{ $trindle }», клавиатура: { $keyboard }, время: { $zone }.
@@ -415,32 +403,32 @@ installer-tour = Краткий обзор
 # Title of the last page.
 installer-done-title = { $name } установлен
 
-# Sentence under the title of the last page.
-installer-done-help = Извлеките USB-накопитель и перезагрузите компьютер.
-
 # Head of the card that repeats the warning about the disk password.
-# SAFETY: needs a human review before it ships
-installer-done-keep = Храните пароль диска в надёжном месте
+installer-done-keep = Пароль диска
 
 # In that card when the TPM chip unlocks the disk.
-# SAFETY: needs a human review before it ships
-installer-keep-chip = Диск зашифрован. При первом запуске компьютер один раз запросит пароль диска, пока настраивается чип. После этого диск открывается сам. Запишите этот пароль на бумаге и храните в надёжном месте вдали от этого компьютера. Без него никто не сможет открыть диск, даже вы.
+installer-keep-chip = Диск зашифрован. При первом запуске пароль диска запрашивается один раз, пока настраивается чип, затем диск открывается сам. Запишите пароль на бумаге и храните в надёжном месте, вдали от компьютера. Без него никто и никогда не откроет диск.
 
 # In that card when the password is typed at each start.
-# SAFETY: needs a human review before it ships
-installer-keep-password = Диск зашифрован. Если вы ещё этого не сделали, запишите пароль диска на бумаге сейчас и храните в надёжном месте вдали от этого компьютера. Без него никто не сможет открыть диск, даже вы.
+installer-keep-password = Диск зашифрован. Если это ещё не сделано, запишите пароль диска на бумаге и храните в надёжном месте, вдали от компьютера. Без него никто и никогда не откроет диск.
 
 # Title of the first slide.
 installer-slide-ring = Всё в одном круге
+# Title of the first slide.
+# Shown instead of installer-slide-ring when the desktop has the bar.
+installer-slide-ring-bar = Всё в одном меню
 
 # Words of the first slide.
-installer-slide-ring-text = Переместите указатель к краю экрана и дважды щёлкните, чтобы открыть кольцо. Ваши программы расположены по внешнему краю, а время и переключатели посередине.
+installer-slide-ring-text = Переместите указатель к краю экрана и щёлкните, чтобы открыть кольцо. Программы расположены по внешнему краю, а время и переключатели посередине.
+# Words of the first slide.
+# Shown instead of installer-slide-ring-text when the desktop has the bar.
+installer-slide-ring-text-bar = Нажмите кнопку на левом краю панели или клавишу Super, чтобы открыть меню. Программы находятся в меню, а рядом с ними ползунки звука и яркости и переключатели.
 
 # Title of the second slide.
 installer-slide-snapshots = Отмените неудачное обновление
 
 # Words of the second slide.
-installer-slide-snapshots-text = Trindle делает снимок системы до и после каждого изменения программ. В «Настройках» можно вернуть всю систему к любому из них. Если компьютер не запускается, это можно сделать из меню загрузки.
+installer-slide-snapshots-text = Trindle делает снимок системы до и после каждого изменения программ. Вернуть систему к любому из них можно в «Настройках» или из меню загрузки, если компьютер не запускается.
 
 # Title of the third slide.
 installer-slide-apps = Приложения, которые не мешают
@@ -449,10 +437,10 @@ installer-slide-apps = Приложения, которые не мешают
 installer-slide-apps-text = Приложения Flathub, приложения самого Debian, AppImage и источники программ в одном месте, с резервными копиями, которые можно перенести на другой компьютер.
 
 # Title of the fourth slide.
-installer-slide-yours = Настройте под себя
+installer-slide-yours = Личная настройка
 
 # Words of the fourth slide.
-installer-slide-yours-text = Выберите светлую или тёмную тему, задайте свои звуки и пользуйтесь буфером обмена, который помнит скопированное.
+installer-slide-yours-text = Выберите светлую или тёмную тему, звуки и буфер обмена, который помнит скопированное.
 
 # Title of the fifth slide.
 installer-slide-small = Небольшой и тихий
@@ -464,13 +452,13 @@ installer-slide-small-text = Рабочий стол почти не нагру�
 installer-tour-ring = Кольцо - это весь рабочий стол
 
 # Note on the ring picture, at the corner of the screen.
-installer-tour-ring-corner = Подведите указатель в этот угол, и кольцо откроется
+installer-tour-ring-corner = Щелчок у края экрана открывает кольцо
 
 # Note on the ring picture, at the time.
 installer-tour-ring-time = Время и дата посередине
 
 # Note on the ring picture, at the programs.
-installer-tour-ring-programs = Ваши программы расположены по внешнему краю
+installer-tour-ring-programs = Программы расположены по внешнему краю
 
 # Note on the ring picture, at the switches.
 installer-tour-ring-switches = Переключатели звука, экрана, всех приложений, режима «не засыпать» и выключения
@@ -478,23 +466,17 @@ installer-tour-ring-switches = Переключатели звука, экран
 # Title of the tour slide about Settings.
 installer-tour-settings = Настройки простыми словами
 
-# Note on the Settings picture, at the search box.
-installer-tour-settings-search = Введите здесь, чтобы найти настройку
-
 # Note on the Settings picture, at Network.
-installer-tour-settings-network = В разделе «Сеть» вы подключаетесь к сети Wi-Fi
+installer-tour-settings-network = Подключение к Wi-Fi в разделе «Сеть»
 
 # Note on the Settings picture, at the light or dark choice.
-installer-tour-settings-dark = Светлая или тёмная тема, когда захотите
+installer-tour-settings-dark = Светлая или тёмная тема в любой момент
 
 # Note on the Settings picture, at the colours.
-installer-tour-settings-colours = Двадцать цветов, или введите свой
+installer-tour-settings-colours = Двадцать цветов или свой
 
 # Title of the tour slide about Apps.
 installer-tour-apps = Приложения для всего остального
-
-# Note on the Apps picture, at the search box.
-installer-tour-apps-search = Ищите программу по названию или по тому, что она делает
 
 # Note on the Apps picture, at the list.
 installer-tour-apps-many = Тысячи бесплатных программ из Flathub и Debian
@@ -503,19 +485,25 @@ installer-tour-apps-many = Тысячи бесплатных программ и
 installer-tour-apps-updates = Обновления для всего, включая сам Trindle
 
 # Title of the tour slide about voice control.
-installer-tour-voice = Говорите с компьютером
+installer-tour-voice = Голосовое управление
 
 # Note on the voice picture, at where voice control lives.
 installer-tour-voice-where = Голосовое управление находится в «Настройках», в разделе «Кольцо»
+# Note on the voice picture, at where voice control lives.
+# Shown instead of installer-tour-voice-where when the desktop has the bar.
+installer-tour-voice-where-bar = Голосовое управление находится в «Настройках», в разделе «Панель»
 
 # Note on the voice picture, at the button that adds voice.
 installer-tour-voice-add = Один раз нажмите «Добавить голосовое управление». Загрузка занимает около 150 МБ и несколько минут
 
 # Note on the voice picture, about what to say.
 installer-tour-voice-say = Затем коснитесь середины кольца и назовите приложение или скажите «громче» либо «настройки Wi-Fi»
+# Note on the voice picture, about what to say.
+# Shown instead of installer-tour-voice-say when the desktop has the bar.
+installer-tour-voice-say-bar = Затем нажмите и удерживайте кнопку меню и назовите приложение или скажите «громче» либо «настройки Wi-Fi»
 
 # Note on the voice picture, about where speech is understood.
-installer-tour-voice-private = Trindle распознаёт вашу речь на этом компьютере и никуда её не отправляет
+installer-tour-voice-private = Речь распознаётся на компьютере и никуда не отправляется
 
 # Title of the tour slide about snapshots.
 installer-tour-snapshots = Вернитесь к состоянию до изменения
@@ -524,37 +512,28 @@ installer-tour-snapshots = Вернитесь к состоянию до изм�
 installer-tour-snapshots-before = Trindle делает снимок перед каждым обновлением
 
 # Note on the snapshots picture, about going back.
-installer-tour-snapshots-back = Если что-то сломается, вы можете вернуться к прежнему состоянию через меню загрузки
+installer-tour-snapshots-back = Если что-то сломается, вернитесь через меню загрузки
 
 # Name of the picture of the ring, and the head of its card.
 installer-live-caption = Кольцо, в котором есть всё
-
-# Sentence under the title of the welcome from a stick.
-installer-live-help = Вы работаете с USB-накопителя, поэтому на этом компьютере ничего не изменено.
+# Name of the picture of the bar with its menu open, and the head of its card, when the bar is chosen.
+installer-live-caption-bar = Панель с её меню
 
 # Head of the card with the three first things to do.
-installer-live-begin = Для начала
+installer-live-begin = Начало работы
 
 # Name of the first thing to do.
 installer-live-open = Откройте кольцо
-
-# Line under it.
-installer-live-open-line = Дважды щёлкните у края экрана или нажмите Super.
+# Name of the first thing to do when the bar is chosen: its menu.
+installer-live-open-bar = Откройте меню
 
 # Name of the second thing to do.
-installer-live-speak = Используйте голос
-
-# Line under it when voice control is there.
-installer-live-speak-line = Коснитесь середины кольца и скажите, что вам нужно.
-
-# Line under it when voice control has to be added.
-installer-live-speak-add = Когда Trindle будет установлена, добавьте голосовое управление в «Настройках», в разделе «Кольцо».
+installer-live-speak = Голосовое управление
 
 # Name of the third thing to do.
 installer-live-tab = Всё в кольце
-
-# Line under it.
-installer-live-tab-line = Здесь вы найдёте открытое, свои уведомления и буфер обмена.
+# Name of the third thing to do when the bar is chosen.
+installer-live-tab-bar = Всё в меню
 
 # The choice of the dark look.
 installer-live-dark = Тёмная
@@ -563,22 +542,22 @@ installer-live-dark = Тёмная
 installer-live-light = Светлая
 
 # Name the screen reader gives to the choice between dark and light.
-installer-live-look = Светлая или тёмная тема для всего рабочего стола
+installer-live-look = Светлая или тёмная
 
-# Name of the round button that closes this window and opens the ring.
+# Name of the round button that closes this window and, with the ring, opens it.
 installer-live-around = Сначала осмотреться
 
 # Name of the main button that opens the installer.
 installer-live-install = Установить { $name }
 
 # Foot of the install page while room is made on the disk.
-installer-step-room = Освобождение места
+installer-step-room = Разметка диска
 
 # Foot of the install page while the disk is prepared.
 installer-step-prepare = Подготовка диска
 
 # Foot of the install page while a place is made beside another system.
-installer-step-place = Освобождение места для Trindle
+installer-step-place = Создание разделов для Trindle
 
 # Foot of the install page while the disk is looked at.
 installer-step-check = Проверка того, что уже есть на диске
@@ -599,10 +578,13 @@ installer-step-copy = Копирование Trindle на диск
 installer-step-settings = Запись настроек
 
 # Foot of the install page while the person's account is made.
-installer-step-account = Создание вашей учётной записи
+installer-step-account = Создание учётной записи
 
 # Foot of the install page while the stick's own parts are taken out.
-installer-step-live-parts = Удаляем лишнее с флешки
+installer-step-live-parts = Удаляем файлы, нужные только на флешке
+
+# Foot of the install page while Flatpak is put in from the stick, when it was chosen.
+installer-step-flatpak = Добавление Flatpak
 
 # Foot of the install page while the start-up files are made.
 installer-step-startup = Создание файлов запуска
@@ -629,7 +611,7 @@ installer-write-failed = Не удалось записать { $path }: { $why 
 installer-not-a-disk = { $dev } - это не диск.
 
 # Red line at the foot: something given as a disk is not on this computer.
-installer-not-a-disk-here = { $dev } - это не диск этого компьютера.
+installer-not-a-disk-here = { $dev } не является диском.
 
 # Red line at the foot: no disk was chosen.
 installer-no-disk-chosen = Диск не выбран.
@@ -660,7 +642,7 @@ installer-bad-password = В пароле не может быть перевод
 installer-needs-root = Вторая часть установщика должна запускаться от имени root.
 
 # Red line at the foot: there is no boot partition to share.
-installer-no-boot-partition = На этом диске нет загрузочного раздела для совместного использования, поэтому Trindle нельзя установить рядом с тем, что уже есть.
+installer-no-boot-partition = На диске нет загрузочного раздела для совместного использования, поэтому Trindle нельзя установить рядом с тем, что на нём уже есть.
 
 # Red line at the foot: the partition just made cannot be found.
 installer-new-part-missing = Не удалось найти новый раздел.
@@ -675,8 +657,9 @@ installer-cannot-shrink = Trindle не умеет уменьшать разде�
 installer-cannot-shrink-unknown = Trindle не может уменьшить раздел неизвестного типа.
 
 # Red line at the foot: encrypting needs a password and there is none.
-# SAFETY: needs a human review before it ships
 installer-disk-password-needed = Для шифрования диска нужен пароль.
+# Red line under the disk password boxes, and at the foot: with the chip and PIN, a password of 4 to 12 digits would be taken for the PIN at start-up.
+installer-disk-password-like-pin = Пароль из одних цифр длиной от 4 до 12 будет принят за PIN-код.
 
 # Red line at the foot: the copy of the system could not start.
 installer-copy-no-start = Не удалось скопировать систему: { $why }
@@ -685,10 +668,10 @@ installer-copy-no-start = Не удалось скопировать систе�
 installer-copy-failed = Не удалось скопировать систему. { $why }
 
 # Red line at the foot: there is not enough room for a swap file.
-installer-swap-no-room = Нет места для файла подкачки.
+installer-swap-no-room = Недостаточно места для файла подкачки.
 
 # Under the swap file switch when the chosen disk or space is too small for one; the switch is then off and cannot be turned on.
-installer-swap-too-small = Это место слишком мало для файла подкачки.
+installer-swap-too-small = Места слишком мало для файла подкачки.
 
 # Red line at the foot: the swap file's place on the disk cannot be read.
 installer-swap-unreadable = Не удалось прочитать расположение файла подкачки на диске.
@@ -700,15 +683,13 @@ installer-fstab-unidentified = Не удалось опознать новые �
 installer-timezone-failed = Не удалось задать часовой пояс: { $why }
 
 # Red line at the foot: the boot menu could not be installed.
-installer-boot-failed = Не удалось установить меню загрузки на этот компьютер.
+installer-boot-failed = Trindle не удалось установить меню загрузки.
 
 # Name of that button after one press, when a second press goes ahead.
-installer-sure = Уверены?
-
-
+installer-sure = Подтвердить установку
 
 # Note on the ring picture, at the tab at the edge.
-installer-tour-ring-foot = Смотрите, что открыто, пользуйтесь буфером обмена и очищайте экран одной кнопкой
+installer-tour-ring-foot = Смотрите, что открыто, пользуйтесь буфером обмена и показывайте рабочий стол одной кнопкой
 
 # Red line at the foot: the chosen disk is the stick Trindle started from.
 installer-disk-is-stick = { $dev } это флешка, с которой запущена Trindle.
@@ -732,18 +713,15 @@ installer-halting = Остановка
 installer-halt-stuck = Не удалось освободить диск. Перезагрузите компьютер и попробуйте снова.
 
 # The copy is done and the person is still answering.
-installer-step-waiting = Скопировано. Ждём ваших ответов.
+installer-step-waiting = Скопировано. Ожидание ответов.
 
-
-
-installer-already-running = На этом компьютере уже запущена другая программа установки.
-
+installer-already-running = Другая программа установки уже запущена.
 
 # Shown beside the disabled Next button on the first page, and as the reason the install will not start, when the computer has under 1 GB of memory.
-installer-memory-short = Для Trindle нужно не менее 1 GB памяти, а на этом компьютере её меньше.
+installer-memory-short = Trindle нужно не менее 1 GB памяти, а в компьютере меньше.
 
 # Shown beside the disabled Next button on the privacy page, and as the reason the install will not start, when the disk is to be encrypted on a computer that did not start by UEFI.
-installer-lock-needs-uefi = Диск можно зашифровать только на компьютере, который запускается через UEFI, а этот так не запускается.
+installer-lock-needs-uefi = Для шифрования диска нужен запуск через UEFI, а компьютер его не использует.
 
 # Red words when the Windows partition chosen to share the disk was hibernated or left in Windows' fast start-up; { $part } is the partition.
 installer-windows-asleep = Windows на { $part } была переведена в гибернацию или выключена с быстрым запуском. Если уменьшить раздел сейчас, можно потерять её файлы. Запустите Windows, выберите «Перезагрузка» и повторите попытку.
@@ -763,11 +741,14 @@ installer-suggest-failed = Trindle не удалось придумать пар
 # Red words on the disk page: the disk was swapped for another after the list was read.
 installer-disk-changed = { $dev } не тот диск, который был показан. Выберите диск ещё раз.
 
+# Note under a disk, and the red line at the foot if it is tried anyway: the computer's firmware is 32-bit, which starts only one system by itself, so Trindle cannot share a disk there.
+installer-whole-disk-only = Прошивка 32-разрядная, поэтому Trindle нужен весь диск.
+
 # Red line at the foot: a disk with an old-style partition table cannot be shared with.
 installer-no-gpt = На { $dev } нет таблицы разделов GPT, поэтому Trindle нельзя установить рядом с тем, что там уже есть.
 
 # Red line at the foot: the boot partition on the disk is too small to share.
-installer-boot-partition-small = Загрузочный раздел на этом диске слишком мал, чтобы им делиться, поэтому Trindle нельзя установить рядом с тем, что там уже есть.
+installer-boot-partition-small = Загрузочный раздел на диске слишком мал для совместного использования, поэтому Trindle нельзя установить рядом с тем, что на нём уже есть.
 
 # Note on the last page: the swap file was not made, with why.
 installer-swap-failed = Trindle установлен, но файл подкачки создать не удалось: { $why }
@@ -782,10 +763,10 @@ installer-ready-replaced-known = Всё на { $disk } будет заменен
 installer-disk-named = { $what }, { $dev }
 
 # Red line at the foot: a program the installer runs stopped before it had all it was given.
-installer-run-stopped = Программа { $program } остановилась, не получив всего нужного: { $why }
+installer-run-stopped = { $program } остановилась, не закончив работу: { $why }
 
 # Red words on the last page: the TPM chip could not be set up to open the disk, so the disk password is asked for at every start.
-installer-chip-not-set-up = Чип TPM не удалось настроить, поэтому компьютер будет запрашивать пароль диска при каждом запуске.
+installer-chip-not-set-up = Чип TPM не удалось настроить, поэтому пароль диска запрашивается при каждом запуске компьютера.
 
 # Red words on the last page: the keyboard for the disk password screen could not be set, so it may be the American one.
 installer-start-keyboard-failed = Trindle установлен, но на экране пароля диска может быть американская раскладка клавиатуры.
@@ -793,11 +774,17 @@ installer-start-keyboard-failed = Trindle установлен, но на экр
 # Red words on the last page: the login screen could not be switched on; { $why } is the reason.
 installer-login-screen-failed = Trindle установлен, но не удалось включить экран входа: { $why }
 
+# Red words on the last page: Flatpak was chosen and could not be put in; { $why } is the reason. It can be switched on later in Apps.
+installer-flatpak-failed = Trindle установлена, но не удалось добавить Flatpak: { $why }
+
+# Red words on the last page: Flatpak is on, but its parts could not be marked to go with it when it is switched off; { $why } is the reason.
+installer-flatpak-parts-kept = Flatpak добавлен, но его части останутся после выключения: { $why }
+
 # Red words on the last page: Trindle could not be set to take its own updates; { $why } is the reason.
 installer-updates-held = Trindle установлен, но пока не будет получать собственные обновления: { $why }
 
-# Red words on the last page: earlier versions of people's files (home snapshots) could not be switched on.
-installer-home-snapshots-failed = Trindle установлен, но прежние версии ваших файлов выключены. Включить их можно в разделе «Настройки», «Снимки».
+# Red words on the last page: daily snapshots of the home folder could not be switched on.
+installer-home-snapshots-failed = Trindle установлен, но ежедневные снимки домашней папки выключены. Включите их в Настройках, в разделе «Снимки».
 
 # Red words on the last page: Trindle could not be added to the computer's own start-up list; { $why } is the reason.
 installer-firmware-entry-failed = Trindle установлен, но не удалось добавить его в список запуска компьютера: { $why }
@@ -806,7 +793,7 @@ installer-firmware-entry-failed = Trindle установлен, но не уда
 installer-live-account-left = Не удалось удалить из новой системы учётную запись флешки { $user }.
 
 # Under the swap file's switch when a size smaller than memory is chosen.
-installer-swap-no-hibernate = Меньше памяти этого компьютера, поэтому он не сможет перейти в режим гибернации.
+installer-swap-no-hibernate = Меньше памяти компьютера, поэтому гибернация невозможна.
 
 # In the swap size list: the size of the computer's memory, which hibernating needs.
 installer-swap-size-hibernate = { $gb } ГБ, достаточно для гибернации
@@ -819,3 +806,61 @@ installer-swap-size-tip = Размер файла подкачки
 
 # Why logind holds off sleep and shutting down while the installer changes the disk (shown by systemd-inhibit --list).
 installer-power-held = Идёт установка Trindle
+
+# Shown on the disk page when no disk can be used: none was found, or none is big enough.
+installer-disks-hidden = Trindle не нашёл подходящий диск. Нужно 20 ГБ. Некоторые ноутбуки скрывают диск: переключите режим накопителя в BIOS на AHCI. Если на нём Windows, сначала настройте Windows для AHCI, иначе она не запустится.
+
+# Red words on the last page: Flatpak's packages on the stick could not be read.
+installer-flatpak-list-bad = не удаётся прочитать пакеты Flatpak на флешке
+
+# Red words on the last page: the stick's copy of Flatpak's packages could not be taken off the new system; { $why } is the reason.
+installer-flatpak-copy-kept = Trindle установлена, но копия Flatpak с флешки осталась на диске: { $why }
+
+
+# Name of the choice to encrypt the disk and let the computer's TPM chip unlock it once a PIN is typed at start-up.
+installer-privacy-chip-pin-choice = Шифровать, разблокировка чипом TPM и PIN-кодом
+
+# In the card about the chip, on a computer that has one, when the chip and PIN is chosen.
+installer-privacy-chip-pin = В компьютере есть чип TPM. При первом запуске после установки пароль запрашивается один раз, пока настраивается чип. Дальше чип разблокирует диск, когда вводится PIN-код, и сам блокируется после нескольких неверных PIN-кодов. Сохраните пароль. Он понадобится, если PIN-код забудут, чип заменят или диск перенесут в другой компьютер.
+
+# Label and name of the box for the PIN the chip asks for at start-up.
+installer-pin = PIN-код
+
+# Label and name of the second box, where the PIN is typed again.
+installer-pin-again = Повторите PIN-код
+
+# Red line under the PIN boxes when the PIN is not 6 to 12 digits.
+installer-pin-digits = PIN-код должен содержать от 6 до 12 цифр.
+
+# Red line under the PIN boxes when the two do not match.
+installer-pin-mismatch = PIN-коды не совпадают.
+
+# Note beside Next on the disk password page while no PIN has been typed twice.
+installer-missing-pin = Введите один и тот же PIN-код дважды
+
+# Red line at the foot: the chip and PIN was chosen and there is no PIN of 6 to 12 digits.
+installer-pin-needed = Для чипа нужен PIN-код от 6 до 12 цифр.
+
+# Words of the encryption row on the last page when the TPM chip unlocks the disk once the PIN is typed.
+installer-ready-locked-chip-pin = Пароль вводится один раз, затем чип TPM разблокирует диск по PIN-коду.
+
+# In the card on the last page when the TPM chip unlocks the disk with a PIN.
+installer-keep-chip-pin = Диск зашифрован. При первом запуске пароль диска запрашивается один раз, пока настраивается чип, затем чип разблокирует диск по PIN-коду. Запишите пароль на бумаге и храните в надёжном месте, вдали от компьютера. Без него никто и никогда не откроет диск.
+
+# Words of the desktop row on the last page (its name is Ring or Bar) when Flatpak is to be added.
+installer-ready-flatpak = С Flatpak.
+
+# Words of the desktop row on the last page when Flatpak is not to be added.
+installer-ready-no-flatpak = Без Flatpak.
+
+## Beta note on the first page
+
+# Heading of the beta note on the first page, above the line asking for feedback.
+installer-beta-title = Trindle бета
+# Line under the beta heading.
+installer-beta-line = Мы будем очень рады вашим отзывам.
+# Button in the beta note that opens the report window.
+installer-beta-send = Сообщить о проблеме или оставить отзыв
+installer-privacy-chip-bios = Нужен запуск через UEFI.
+installer-privacy-chip-32 = Нужен запуск через 64-разрядный UEFI.
+installer-chip-needs-64 = Чипу TPM нужен запуск через 64-разрядный UEFI, а в компьютере его нет.

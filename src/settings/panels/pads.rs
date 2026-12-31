@@ -1,4 +1,4 @@
-//! Game controllers: a picture of the controller that lights as it is pressed, the list of its buttons with the one just pressed at the top, and what each becomes. Reading and keeping the changes is common/pads.rs; games are handed the changed controller by the compositor.
+//! Game controllers.
 
 use std::collections::HashMap;
 use std::time::Duration;
@@ -12,18 +12,14 @@ use crate::toolkit::t;
 use crate::toolkit::widget::{button, card, drawing, entry, label, remove, row as row_of, switch, Length, Node};
 
 const ESCAPE: u32 = 1;
-
 const MOUSE_LEFT: u32 = 0x110;
 const MOUSE_RIGHT: u32 = 0x111;
 const MOUSE_MIDDLE: u32 = 0x112;
-
 const LOOK: Duration = Duration::from_millis(40);
-
 const MOST_RECENT: usize = 8;
 const UNREAD_KEY: &str = "pad-unread";
 
 const KEY_WIDTH: f32 = 72.0;
-
 fn profile_buttons() -> f32 {
     2.0 * (crate::toolkit::theme::icon_button() + crate::settings::ui::CONTROL_GAP)
 }
@@ -54,24 +50,15 @@ pub struct Pads {
     pads: Vec<Pad>,
     chosen: usize,
     live: Option<Live>,
-
     round: u32,
-
     picked: Option<From>,
-
     recent: Vec<From>,
-
     typed: HashMap<usize, String>,
     typing: Rounds,
-
     game: Option<u32>,
-
     steam: Vec<(u32, String)>,
-
     pub(super) running: Vec<u32>,
-
     unread: Option<String>,
-
     naming: Option<String>,
     name_round: u32,
 }
@@ -88,7 +75,6 @@ impl Pads {
         self.load_profiles();
         let here = pads::plugged_in();
         let mut all = here.clone();
-
         for p in &self.profiles.pads {
             if !all.contains(&p.pad) {
                 all.push(p.pad.clone());
@@ -161,12 +147,19 @@ impl Pads {
     }
 
     fn step(&mut self) -> bool {
-        let profile = self.profile();
         let Some(live) = self.live.as_mut() else { return false };
-        let Some(pad) = self.pads.get(self.chosen) else { return false };
+        if self.pads.get(self.chosen).is_none() {
+            return false;
+        }
         let (pressed, moved) = live.poll();
-        for from in pressed {
+        self.learn(pressed);
+        moved
+    }
 
+    fn learn(&mut self, pressed: Vec<From>) {
+        let profile = self.profile();
+        let Some(pad) = self.pads.get(self.chosen) else { return };
+        for from in pressed {
             let Some(name) = profile.as_deref() else { continue };
             if self.profiles.changed_to(pad, name, from).is_some() {
                 continue;
@@ -176,7 +169,6 @@ impl Pads {
             self.recent.truncate(MOST_RECENT);
             self.picked = Some(from);
         }
-        moved
     }
 
     fn pick(&mut self, from: From) {
@@ -261,27 +253,14 @@ impl Pads {
         if let Some(l) = self.family().label(from) {
             return l.to_string();
         }
-        let way = |positive: bool, vertical: bool| match (vertical, positive) {
-            (false, false) => t!("settings-pads-left"),
-            (false, true) => t!("settings-pads-right"),
-            (true, false) => t!("settings-pads-up"),
-            (true, true) => t!("settings-pads-down"),
-        };
-        match from {
-            From::Button(b @ 0x220..=0x223) => t!("settings-pads-dpad", way = way(b == 0x223 || b == 0x221, b < 0x222)),
-            From::Direction(axis, positive) => {
-                let stick = if axis < 2 { t!("settings-pads-stick-left") } else { t!("settings-pads-stick-right") };
-                t!("settings-pads-stick-way", stick = stick, way = way(positive, axis % 3 == 1))
-            }
-            _ => from.name(),
-        }
+        from.shown()
     }
 
     fn becomes(&self, to: &To) -> String {
         match to {
-            To::Button(b) => self.family().label(From::Button(*b)).map_or_else(|| pads::button_name(*b), str::to_string),
-            To::Trigger(a) => self.family().label(From::Trigger(*a)).map_or_else(|| pads::axis_name(*a), str::to_string),
-            other => other.words().strip_prefix("Key ").map_or_else(|| other.words(), str::to_string),
+            To::Button(b) => self.family().label(From::Button(*b)).map_or_else(|| to.shown(), str::to_string),
+            To::Trigger(a) => self.family().label(From::Trigger(*a)).map_or_else(|| to.shown(), str::to_string),
+            other => other.shown(),
         }
     }
 
@@ -291,12 +270,12 @@ impl Pads {
         all
     }
 
-    pub(super) fn tell(&self) -> String {
+    pub(super) fn tell(&self) -> Option<String> {
         match self.picked {
-            None if self.profiles.off => t!("settings-pads-top-off").to_string(),
-            None if self.profile().is_none() => t!("settings-pads-top-standard").to_string(),
-            None => t!("settings-pads-top-idle").to_string(),
-            Some(from) => t!("settings-pads-top-picked", name = self.name_of(from)),
+            None if self.profiles.off => Some(t!("settings-pads-top-off").to_string()),
+            None if self.profile().is_none() => Some(t!("settings-pads-top-standard").to_string()),
+            None => None,
+            Some(from) => Some(t!("settings-pads-top-picked", name = self.name_of(from))),
         }
     }
 
@@ -316,7 +295,7 @@ impl Pads {
         };
         let shot = Shot { keys, ..shot };
         let title = self.pad_name();
-        let picture = drawing((pad_picture::WIDE, pad_picture::HIGH), t!("settings-pads-picture", title = &title), move |canvas, pen| pad_picture::paint(canvas, pen, &shot))
+        let picture = drawing((pad_picture::WIDE, pad_picture::HIGH), title.clone(), move |canvas, pen| pad_picture::paint(canvas, pen, &shot))
             .width(Length::Fill).height(Length::Fixed(400.0));
         let mut rows = Vec::new();
         if self.pads.len() > 1 {
@@ -339,7 +318,6 @@ impl Pads {
         let Some(pad) = self.current() else { return group(t!("settings-pads-buttons-title")).node(kit) };
         let profile = self.profile().unwrap_or_default();
         let why = self.why_not();
-
         let mut targets: Vec<String> = vec![
             t!("settings-pads-waiting").to_string(),
             t!("settings-pads-nothing").to_string(),
@@ -349,7 +327,7 @@ impl Pads {
             t!("settings-pads-on-mouse", what = t!("settings-pads-middle-click")),
         ];
         let names = pads::names();
-        targets.extend(names.iter().map(|n| t!("settings-pads-on-pad", what = self.family().label(button_of(&n.0)).map_or_else(|| n.0.clone(), str::to_string))));
+        targets.extend(names.iter().map(|n| t!("settings-pads-on-pad", what = { let from = button_of(&n.0); self.family().label(from).map_or_else(|| from.shown(), str::to_string) })));
         let mut rows = Vec::new();
         for from in self.order() {
             let name = self.name_of(from);
@@ -373,23 +351,22 @@ impl Pads {
                         }
                     })
                 }));
-                row = row.control(button("window-close-symbolic", t!("settings-pads-stop", name = &name)).on_press(on_pads(|me, _| me.picked = None)));
+                row = row.control(button(crate::common::icons::CLOSE_ICON, t!("settings-pads-stop")).on_press(on_pads(|me, _| me.picked = None)));
             } else {
                 let change = t!("settings-pads-change", name = &name);
                 match self.profiles.changed_to(pad, &profile, from) {
-
                     Some(to) => {
                         let said = self.becomes(to);
                         let shown = if matches!(to, To::Keys(_)) { card(label(said)).chip().width(Length::Shrink) } else { label(said) };
                         row = row.control(row_of(vec![shown.called(change).on_press(on_pads(move |me, _| me.pick(from)))]).width(Length::Fixed(KEY_WIDTH)));
-                        row = row.control(button("user-trash-symbolic", t!("settings-keyboard-take-away")).on_press(on_pads(move |me, k| me.take_away(k, from))));
+                        row = row.control(button(crate::common::icons::REMOVE_ICON, t!("settings-keyboard-take-away")).on_press(on_pads(move |me, k| me.take_away(k, from))));
                     }
                     None => row = row.control(button("input-keyboard-symbolic", change).off_because(why).on_press(on_pads(move |me, _| me.pick(from)))),
                 }
             }
             rows.push(row.node(kit));
         }
-        group(t!("settings-pads-buttons-title")).icon("input-gaming-symbolic").about(t!("settings-pads-buttons-about")).rows(rows).node(kit)
+        group(t!("settings-pads-buttons-title")).icon("input-gaming-symbolic").rows(rows).node(kit)
     }
 
     pub(super) fn quick_card(&self, kit: &Kit) -> Node<Msg> {
@@ -417,13 +394,13 @@ impl Pads {
             }
             let typed = self.typed.get(&i).cloned().unwrap_or_else(|| change.line());
             let box_ = entry(typed, t!("settings-keyboard-pad-does", title = self.pad_name()), move |text| on_pads(move |me, k| me.typed(k, i, text.clone())));
-            let gone = button("user-trash-symbolic", t!("settings-keyboard-take-away")).on_press(on_pads(move |me, k| me.take_other(k, i)));
+            let gone = button(crate::common::icons::REMOVE_ICON, t!("settings-keyboard-take-away")).on_press(on_pads(move |me, k| me.take_other(k, i)));
             rows.push(line(self.pad_name()).key(other_key(i)).control(box_).control(gone).node(kit));
         }
         if let Some((n, text, why)) = self.profiles.unread.first() {
             rows.push(line(text.clone()).sub(t!("settings-keyboard-line-unused", n = *n, why = *why)).node(kit));
         }
-        (!rows.is_empty()).then(|| group(t!("settings-pads-other-title")).icon("input-gaming-symbolic").about(t!("settings-pads-other-about")).rows(rows).node(kit))
+        (!rows.is_empty()).then(|| group(t!("settings-pads-other-title")).icon("input-gaming-symbolic").rows(rows).node(kit))
     }
 }
 
@@ -518,9 +495,9 @@ impl Pads {
         let mut which = line(t!("settings-pads-profile")).key(WHICH_KEY)
             .control(dropdown_beside(WHICH_KEY, words, Some(at), t!("settings-pads-profile"), profile_buttons(),
                 move |c| { let name = c.checked_sub(1).and_then(|i| names.get(i).cloned()); on_pads(move |me, k| me.choose(k, name.clone())) }))
-            .control(button("list-add-symbolic", t!("settings-pads-profile-add")).on_press(on_pads(|me, k| me.add(k))));
+            .control(button(crate::common::icons::ADD_ICON, t!("settings-pads-profile-add")).on_press(on_pads(|me, k| me.add(k))));
         if let Some(name) = &profile {
-            which = which.control(remove("user-trash-symbolic", t!("settings-pads-profile-remove", name = name.as_str())).on_press(on_pads(|me, k| me.remove(k))));
+            which = which.control(remove(crate::common::icons::REMOVE_ICON, t!("settings-pads-profile-remove", name = name.as_str())).on_press(on_pads(|me, k| me.remove(k))));
         }
         rows.push(which.node(kit));
         rows.extend(self.unread_row(kit));
@@ -530,7 +507,7 @@ impl Pads {
                 .control(entry(typed, t!("settings-pads-profile-name"), |text| on_pads(move |me, k| me.named(k, text.clone()))))
                 .node(kit));
         }
-        group(t!("settings-pads-profiles-title")).icon("input-gaming-symbolic").about(t!("settings-pads-profiles-about")).rows(rows).node(kit)
+        group(t!("settings-pads-profiles-title")).icon("input-gaming-symbolic").rows(rows).node(kit)
     }
 }
 
@@ -544,7 +521,6 @@ fn same_pads(listed: &[Pad], profiles: &Profiles, here: &[Pad]) -> bool {
 }
 
 impl Pads {
-
     pub(super) fn none_card(&self, kit: &Kit) -> Node<Msg> {
         group(t!("settings-pads-title")).icon("input-gaming-symbolic")
             .rows(std::iter::once(line(t!("settings-pads-none")).node(kit)).chain(self.unread_row(kit)).collect())
@@ -607,7 +583,6 @@ impl Pads {
 
 #[cfg(test)]
 impl Pads {
-
     pub(super) fn made_up() -> Pads {
         let pad = Pad { vendor: 0x11c0, product: 0x5500, name: "Test pad".into() };
         let mut profiles = Profiles::default();
@@ -653,6 +628,25 @@ mod tests {
         events.run();
         assert_eq!(seen.get(), 0, "a timer ran with nothing open");
         assert!(!pads.step(), "a controller that is not open had news");
+    }
+
+    #[test]
+    fn a_changed_button_is_never_picked_again_by_a_knock() {
+        let mut page = Pads::made_up();
+        let (changed, plain) = (From::Button(0x130), From::Button(0x131));
+        page.picked = None;
+        page.recent.clear();
+        page.learn(vec![changed]);
+        assert_eq!((page.picked, page.recent.clone()), (None, vec![]), "a knock on a changed button picked it to be changed again");
+        page.learn(vec![plain]);
+        assert_eq!((page.picked, page.recent.clone()), (Some(plain), vec![plain]), "a button with no change is picked by a knock");
+        page.learn(vec![changed]);
+        assert_eq!(page.picked, Some(plain), "and a knock on the changed one still leaves that pick alone");
+        let pad = page.current().cloned().unwrap();
+        let name = page.profile().unwrap();
+        page.profiles.take_into(&pad, &name, changed);
+        page.learn(vec![changed]);
+        assert_eq!(page.picked, Some(changed), "once its change is taken away it is picked like any other");
     }
 
     #[test]

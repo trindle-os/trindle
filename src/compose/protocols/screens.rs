@@ -1,6 +1,4 @@
-//! trindle_screens_v1 (screens.xml): which screens are plugged in, how each
-//! is set and what it can do, and a way for Display settings to change them
-//! all at once.
+//! trindle_screens_v1 (screens.xml).
 
 use std::sync::Mutex;
 
@@ -33,38 +31,30 @@ pub use server::trindle_screens_manager_v1::{self as manager, TrindleScreensMana
 const VERSION: u32 = 1;
 
 const RATE_SLACK: i32 = 1000;
-
 const SCALE_FLOOR: u32 = 30;
 const SCALE_CEILING: u32 = 1200;
-
 const POSITION_LIMIT: i32 = 1 << 20;
-
 const MOST_SCREENS: usize = 64;
-
 const NO_MODE: u32 = u32::MAX;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScreenMode {
     pub width: i32,
     pub height: i32,
-
     pub millihertz: i32,
     pub preferred: bool,
 }
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScreenFacts {
-
     pub name: String,
     pub description: String,
     pub make: String,
     pub model: String,
     pub serial: Option<String>,
-
     pub size_mm: Option<(i32, i32)>,
     pub modes: Vec<ScreenMode>,
     pub on: bool,
-
     pub mode: Option<usize>,
     pub position: (i32, i32),
     pub turn: Transform,
@@ -76,7 +66,6 @@ pub struct ScreenFacts {
 pub struct Wish {
     pub name: String,
     pub on: bool,
-
     pub width: i32,
     pub height: i32,
     pub millihertz: i32,
@@ -86,11 +75,26 @@ pub struct Wish {
     pub varies_rate: bool,
 }
 
+impl Wish {
+    pub fn keeping(f: &ScreenFacts) -> Wish {
+        Wish {
+            name: f.name.clone(),
+            on: true,
+            width: 0,
+            height: 0,
+            millihertz: 0,
+            position: f.position,
+            turn: turn_number(f.turn),
+            scale_120ths: (f.scale * 120.0).round() as u32,
+            varies_rate: f.varies_rate,
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct ScreenPlan {
     pub name: String,
     pub on: bool,
-
     pub mode: Option<usize>,
     pub position: (i32, i32),
     pub turn: Transform,
@@ -100,9 +104,7 @@ pub struct ScreenPlan {
 
 pub trait ScreensHandler {
     fn screens_state(&mut self) -> &mut ScreensState;
-
     fn screens_now(&mut self) -> Vec<ScreenFacts>;
-
     fn arrange(&mut self, plan: &[ScreenPlan], test_only: bool) -> Result<(), String>;
 }
 
@@ -239,14 +241,12 @@ struct Listener {
 #[derive(Debug)]
 pub struct ScreensState {
     display: DisplayHandle,
-
     serial: u32,
     now: Vec<ScreenFacts>,
     listeners: Vec<Listener>,
 }
 
 impl ScreensState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> ScreensState
     where
         D: GlobalDispatch<TrindleScreensManagerV1, Filtered>
@@ -361,7 +361,6 @@ where
         data_init: &mut DataInit<'_, D>,
     ) {
         let manager = data_init.init(resource, ());
-
         let facts = state.screens_now();
         let st = state.screens_state();
         if st.now != facts {
@@ -540,17 +539,7 @@ mod tests {
     }
 
     fn keep(f: &ScreenFacts) -> Wish {
-        Wish {
-            name: f.name.clone(),
-            on: true,
-            width: 0,
-            height: 0,
-            millihertz: 0,
-            position: f.position,
-            turn: turn_number(f.turn),
-            scale_120ths: (f.scale * 120.0).round() as u32,
-            varies_rate: f.varies_rate,
-        }
+        Wish::keeping(f)
     }
 
     fn off(f: &ScreenFacts) -> Wish {

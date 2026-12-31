@@ -1,13 +1,13 @@
-//! The "Which app?" choice in the report window: what a report can be about, and the project each goes to.
+//! The "Which app?" choice in the report window.
 
 use std::sync::OnceLock;
 
 use super::send;
 use crate::common::apps::same_name;
 use crate::toolkit::lang::{self, Bundle, Catalogue};
+use crate::toolkit::t;
 
 pub(super) const NOT_SURE: &str = "";
-
 pub(super) const OTHER: &str = "other";
 
 const OWN: [(&str, &str); 9] = [
@@ -23,11 +23,8 @@ const OWN: [(&str, &str); 9] = [
 ];
 
 pub(super) struct Pick {
-
     pub program: String,
-
     pub name: String,
-
     key: Option<&'static str>,
 }
 
@@ -49,9 +46,14 @@ impl Pick {
     }
 }
 
+fn ring_pick() -> Pick {
+    let (name, key) = if crate::common::ring_or_bar::bar_chosen() { (t!("settings-common-ring-name-bar"), "settings-common-ring-name-bar") } else { (t!("settings-common-ring-name"), "settings-common-ring-name") };
+    Pick::named("trindle-ring", name, key)
+}
+
 pub(super) fn picks(plugins: &[(String, String)], crashed: &str) -> Vec<Pick> {
     let mut all = vec![Pick::named(NOT_SURE, lang::t("report-app-unsure"), "report-app-unsure")];
-    all.extend(OWN.iter().map(|(program, key)| Pick::keyed(program, key)));
+    all.extend(OWN.iter().map(|(program, key)| if *program == "trindle-ring" { ring_pick() } else { Pick::keyed(program, key) }));
     all.push(Pick::named("trindle-session", lang::t("report-app-desktop"), "report-app-desktop"));
     for (id, name) in plugins {
         let program = format!("trindle-plugin {id}");

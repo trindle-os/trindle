@@ -4,10 +4,7 @@
 settings-audio-title = Звук
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = звук громкость колонки динамики наушники микрофон микрофон выключить проверка
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = Выберите, какие колонки или наушники воспроизводят звук и какой микрофон использовать.
+settings-audio-keywords = звук громкость колонки динамики наушники микрофон микрофон выключить проверка hdmi displayport тв телевизор телевидение выход вывод
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = Звука нет, потому что PipeWire не установлен.
@@ -52,7 +49,7 @@ settings-audio-in-plug = Подключите микрофон или гарни
 settings-audio-device = Устройство
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = Где воспроизводится звук
+settings-audio-out-device-name = Устройство вывода
 
 # Name of the list of microphones.
 settings-audio-in-device-name = Микрофон
@@ -81,14 +78,8 @@ settings-audio-test = Проверка
 # Name of the button that plays a test sound.
 settings-audio-test-button = Воспроизвести тестовый звук
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = Выберите, какие колонки или наушники воспроизводят звук. Громкость и отключение звука здесь работают так же, как клавиши на клавиатуре и значок звука в кольце.
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = Уровень
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = Выберите, какой микрофон использовать. Пока эта страница открыта, полоса показывает звук, который он улавливает. Trindle ничего не записывает и не сохраняет.
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = Звук
@@ -97,7 +88,7 @@ settings-audio-failed-title = Звук
 settings-audio-failed-heading = PipeWire не отвечает
 
 # Small words under that line.
-settings-audio-failed-about = Возможно, звук не запустился, когда вы вошли в систему.
+settings-audio-failed-about = Возможно, звук не запустился при входе.
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Не удалось изменить громкость. Возможно, звук не запустился. Выйдите из системы, войдите снова и повторите попытку.
@@ -112,9 +103,7 @@ settings-audio-no-unmute = Не удалось снова включить зв�
 settings-audio-not-chosen = Не удалось переключиться на это устройство.
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = Тестовый звук не прозвучал через это устройство.
-
-
+settings-audio-test-failed = Тестовый звук не прозвучал.
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +137,9 @@ settings-audio-bt-silent-about = Возможно, звук не настрое�
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle не нашёл звуковые устройства.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = Звук через HDMI
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = Воспроизводить звук через HDMI

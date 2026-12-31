@@ -8,18 +8,12 @@ greeter-window-title = ログイン
 greeter-welcome-back = おかえりなさい。
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = ようこそ。
-# Under the boxes, while there is nothing else to say.
-greeter-ready = パスワードを入力して、Enter を押してください。
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = パスワードを入力するか、Enter を押してスマートフォンを使ってください。
-# Under the boxes, before a name is in.
-greeter-ready-name = 名前とパスワードを入力して、Enter を押してください。
 # Red line under the boxes after the phone did not log the person in.
 greeter-phone-failed = スマートフォンではログインできませんでした。パスワードを入力してください。
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = スマートフォンでログイン
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = ログインできませんか? Ctrl+Alt+F2 を押すと、テキストでログインできます。
+greeter-trouble = ログインできない場合は、Ctrl+Alt+F2 を押してテキストでログインしてください。
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle はグラフィックスチップを見つけられなかったため、デスクトップを軽く動かせるよう、簡易グラフィックスを使っています。
 # The main button's name (a round button with an arrow) that logs in.
@@ -29,9 +23,9 @@ greeter-no-match = 名前とパスワードが一致しません。
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = 試行回数が多すぎます。1 分待ってから、もう一度お試しください。
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = このアカウントは期限切れです。
+greeter-pam-account-expired = アカウントは期限切れです。
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = このパスワードは期限切れです。テキストコンソール (Ctrl+Alt+F2) でログインして変更してください。
+greeter-pam-password-expired = パスワードは期限切れです。テキストコンソール (Ctrl+Alt+F2) でログインして変更してください。
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = ログインできませんでした。
 # Red line under the name box when Enter is pressed with no name.
@@ -77,10 +71,10 @@ greeter-service-no-talk = ログインサービスに接続できませんでし
 # Red line under the boxes when the login service was too slow.
 greeter-service-timeout = ログインサービスの応答に時間がかかりすぎました。
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd が接続を閉じました。
+greeter-service-closed = greetd への接続が閉じました。
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = ログインサービスの返答が大きすぎて読めませんでした。
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK が設定されていないため、greetd がこのログイン画面を起動しませんでした。
+greeter-service-not-started = GREETD_SOCK が設定されていないため、greetd はログイン画面を起動していません。
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = 接続なし

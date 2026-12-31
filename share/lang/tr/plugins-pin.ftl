@@ -20,7 +20,7 @@ plugins-pin-dots = PIN
 
 # Name and tip of the round button on the PIN card that takes the last digit away.
 # SAFETY: needs a human review before it ships
-plugins-pin-delete = Sil
+plugins-pin-delete = Backspace
 
 # Name and tip of the round button on the PIN card that closes it without sending.
 # SAFETY: needs a human review before it ships

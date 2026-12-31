@@ -1,6 +1,4 @@
-//! The DNS message format, only as far as trindle-dns needs it: the one
-//! question, the client's answer size, building the few answers it makes
-//! itself, and the time-to-live of each record for the cache.
+//! The DNS message format, only as far as trindle-dns needs it.
 
 pub const HEADER: usize = 12;
 const OPT: u16 = 41;
@@ -11,16 +9,13 @@ pub const REFUSED: u8 = 5;
 pub const A: u16 = 1;
 pub const AAAA: u16 = 28;
 const CNAME: u16 = 5;
-
 const UDP_MOST: usize = 4096;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct Question {
-
     pub name: String,
     pub kind: u16,
     pub class: u16,
-
     pub end: usize,
 }
 
@@ -44,12 +39,10 @@ pub fn question(m: &[u8]) -> Option<Question> {
         if len == 0 {
             break;
         }
-
         if len > 63 {
             return None;
         }
         let label = m.get(i..i + len)?;
-
         if !label.iter().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')) {
             return None;
         }
@@ -271,7 +264,6 @@ pub fn blocked(query: &[u8], q: &Question) -> Vec<u8> {
     };
     let mut r = reply(query, q, 0, false, if data.is_empty() { 0 } else { 1 });
     if !data.is_empty() {
-
         r.extend_from_slice(&[0xc0, 0x0c]);
         r.extend_from_slice(&q.kind.to_be_bytes());
         r.extend_from_slice(&q.class.to_be_bytes());
@@ -399,7 +391,6 @@ pub mod tests {
         assert_eq!(udp_size(&m, &q), 1232);
         assert_eq!(udp_size(&query("a.b", 1, None), &q_of("a.b")), 512);
         assert_eq!(question(&query("", 2, None)).unwrap().name, "");
-
         m[2] |= 0x80;
         assert_eq!(question(&m), None);
         let mut two = query("a.b", 1, None);
@@ -448,11 +439,9 @@ pub mod tests {
         age(&mut r, &q, 1000);
         assert_eq!(ttl(&r, &q), Some(0));
         assert_eq!(ttl(&answer(&m, &[]), &q), None);
-
         let mut other = answer(&m, &[60]);
         other[1] ^= 1;
         assert!(!answers(&other, &m, &q));
-
         let mut short = answer(&m, &[60]);
         short.pop();
         assert_eq!(ttl(&short, &q), None);
@@ -489,7 +478,6 @@ pub mod tests {
 
     #[test]
     fn dns64() {
-
         let m = ask("ipv4only.arpa", AAAA, [1, 1]);
         let q = question(&m).unwrap();
         let mut wk = [0u8; 16];
@@ -503,14 +491,12 @@ pub mod tests {
         assert_eq!(len56, 56);
         assert_eq!(embed(&prefix56, 56, [192, 0, 0, 171]), p56);
         assert_eq!(nat64_prefix(&with(&m, &[]), &q), None);
-
         let six = query("www.example.com", AAAA, None);
         let sq = question(&six).unwrap();
         let four = ask("www.example.com", A, [2, 2]);
         let fq = question(&four).unwrap();
         let cname = [&[3u8][..], b"cdn", &[7], b"example", &[3], b"net", &[0]].concat();
         let mut fr = with(&four, &[(CNAME, &cname)]);
-
         let target = (fq.end + 12) as u8;
         fr[7] = 2;
         fr.extend_from_slice(&[0xc0, target, 0, 1, 0, 1, 0, 0, 0, 60, 0, 4, 93, 184, 215, 14]);
@@ -534,7 +520,6 @@ pub mod tests {
         r[2] = 0x81;
         r[3] = 0x80;
         r[7] = 1;
-
         let target = r.len() + 12 + 9;
         r.extend_from_slice(&[0xc0, 0x0c, 0, 12, 0, 1, 0, 0, 0, 60]);
         let data = [&[6u8][..], b"laptop", &[0xc0, target as u8]].concat();

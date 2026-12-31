@@ -14,6 +14,7 @@ mod colours;
 mod whole;
 mod trial;
 mod hardware;
+pub(crate) use hardware::said_from_notes;
 
 fn settings_with_every_page() -> Settings {
     let events = Loop::new();
@@ -30,7 +31,7 @@ fn settings_with_every_page() -> Settings {
     pages.retain(|p| !IN_APPS.contains(&p.id()));
     let listed: usize = page_groups().iter().map(|(_, ids)| ids.len()).sum();
     assert_eq!(pages.len(), listed, "every page is in a group");
-    Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: 0.0 }
+    Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 0.0, tall: 0.0 }
 }
 
 const WIDE_BY_CHOICE: &[(&str, usize)] = &[("wallpaper", 1), ("permissions", 2), ("ai-programs", 1)];
@@ -38,7 +39,6 @@ const WIDE_BY_CHOICE: &[(&str, usize)] = &[("wallpaper", 1), ("permissions", 2),
 fn by_choice(id: &str, mut found: crate::toolkit::widget::shape::Shape, across: f32) -> crate::toolkit::widget::shape::Shape {
     if let Some(&(_, n)) = WIDE_BY_CHOICE.iter().find(|(page, _)| *page == id) {
         found.wide = found.wide.saturating_sub(n);
-
         let wide = |bar: &String| bar.rsplit(' ').next().and_then(|size| size.split('x').next()).and_then(|w| w.parse::<f32>().ok())
             .is_some_and(|w| w > across / 2.0);
         for _ in 0..n {
@@ -76,7 +76,6 @@ fn hues_in(pix: &tiny_skia::Pixmap, accent: crate::toolkit::colour::Colour, igno
         Some(((h * 60.0) / 30.0) as usize % 12)
     };
     let mut skip: Vec<usize> = ignore.iter().chain(std::iter::once(&accent)).filter_map(|c| slice(c.r, c.g, c.b)).collect();
-
     if let Some(a) = slice(accent.r, accent.g, accent.b) {
         skip.extend([(a + 1) % 12, (a + 11) % 12]);
     }
@@ -123,6 +122,18 @@ fn every_page() -> Vec<Box<dyn Page>> {
     pages
 }
 
+pub(crate) fn corner_walk(walk: &mut crate::common::version_tests::Walk) {
+    for pages in [every_page(), made_up_pages()] {
+        let events = Loop::new();
+        let asks = events.post(|_: Do| {});
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: SIZE.0 as f32, tall: SIZE.1 as f32 };
+        for i in 0..s.pages.len() {
+            s.current = i;
+            walk.lay(&format!("Settings {}", s.pages[i].id()), SIZE, || s.view());
+        }
+    }
+}
+
 const NARROWEST: u32 = super::LEAST.0;
 
 fn showing(page: Box<dyn Page>, tall: f32) -> Settings {
@@ -131,7 +142,7 @@ fn showing(page: Box<dyn Page>, tall: f32) -> Settings {
     let mut kit = Kit::new(events.clone(), asks, None, None);
     kit.current = page.id().to_string();
     kit.icon = page.icon();
-    Settings { kit, pages: vec![page], current: 0, search: String::new(), tall }
+    Settings { kit, pages: vec![page], current: 0, search: String::new(), wide: 1180.0, tall }
 }
 
 fn on_trial(id: &str) -> (Box<dyn Page>, Box<dyn Page>) {

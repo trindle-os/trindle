@@ -1,4 +1,4 @@
-//! Tests: layout.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -14,10 +14,10 @@ fn the_i_shuts_on_a_press_anywhere_outside_its_words() {
 #[test]
 fn room_is_judged_by_what_is_left_as_well() {
     let g = GB as u64;
-    assert!(headline(&[], Some((g, g * 4 / 10))).0.starts_with("This computer is nearly full"));
-    assert!(headline(&[], Some((3 * g, 2 * g))).0.starts_with("This computer is getting full"));
-    assert!(headline(&[], Some((100 * g, 400 * g))).0.starts_with("There's plenty of room"));
-    assert!(headline(&[], Some((960 * g, 40 * g))).0.starts_with("This computer is nearly full"));
+    assert!(headline(&[], Some((g, g * 4 / 10))).0.starts_with("The computer is nearly full"));
+    assert!(headline(&[], Some((3 * g, 2 * g))).0.starts_with("The computer is getting full"));
+    assert!(headline(&[], Some((100 * g, 400 * g))).0.starts_with("There's plenty of space"));
+    assert!(headline(&[], Some((960 * g, 40 * g))).0.starts_with("The computer is nearly full"));
 }
 
 #[test]
@@ -29,12 +29,11 @@ fn drives_follows_the_language_and_falls_back_word_by_word() {
     with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
         assert_eq!(t!("disks-your-drives"), "Vos disques");
         assert_eq!(t!("disks-formatted"), "Format\u{e9}");
-
         let h = Health { kelvin: 311.15, hours: 2140, ..Default::default() };
         assert_eq!(plan::health_line(&h), ("Healthy, 38 \u{b0}C, utilis\u{e9} pendant 2,140 heures".to_string(), true));
         assert_eq!(plan::kinds()[1].for_what, "Linux only");
     });
-    assert_eq!(t!("disks-your-drives"), "Your drives");
+    assert_eq!(t!("disks-your-drives"), "All drives");
 }
 
 #[test]
@@ -62,7 +61,6 @@ fn the_boxes_of_changes_never_leave_their_window() {
                 if !inside(sheet, win) {
                     wrong.push(format!("{at}: the box {sheet:?} is not inside the window"));
                 }
-
                 let scrollers: Vec<Rect> = places.iter().filter(|(k, _)| k == "sheet rows").map(|p| p.1).collect();
                 for (k, r) in places.iter().filter(|(k, _)| !k.starts_with("sheet")) {
                     if r.x < sheet.x - 0.5 || r.x + r.w > sheet.x + sheet.w + 0.5 {
@@ -74,7 +72,6 @@ fn the_boxes_of_changes_never_leave_their_window() {
                         wrong.push(format!("{at}: {k} {r:?} is outside the box {sheet:?}"));
                     }
                 }
-
                 if size.0 >= 800 && open != "/b/Photos" {
                     for (k, r) in places.iter().filter(|(k, _)| !k.starts_with("sheet")) {
                         if !inside(*r, sheet) {
@@ -160,7 +157,6 @@ fn the_buttons_that_make_a_change_are_greyed_out_while_one_is_made() {
         }
     }
     assert!(shut_somewhere > 0, "some button was shut");
-
     let mut d = sample();
     d.open = Some("/b/Data".into());
     let before = d.view().shut();
@@ -216,34 +212,28 @@ fn the_map_draws_every_part_as_wide_as_it_is_big() {
     let d = sample();
     let rows = d.map_rows();
     assert_eq!(rows.len(), 3);
-
     assert_eq!(rows[0].parts.len(), 5);
     assert!(rows[0].parts[4].gap);
     assert_eq!(rows[0].parts[2].words, "180.0 GB free");
     assert_eq!(rows[2].parts[0].words, "Not mounted");
     let segs = segments(&rows, 800.0);
     let first: Vec<_> = segs.iter().filter(|s| s.2 == 0).collect();
-
     for pair in first.windows(2) {
         assert!(pair[1].0 >= pair[0].0 + pair[0].1, "{pair:?}");
     }
     let end = first.last().map(|s| s.0 + s.1).unwrap_or(0.0);
     assert!((end - 800.0).abs() < 0.5, "{end}");
     assert!(first.iter().all(|s| s.1 >= SEG_LEAST));
-
     assert!(first[2].1 > 4.0 * first[0].1);
     assert!(rows[0].spoken().contains("Data, 40% full, 180.0 GB free"), "{}", rows[0].spoken());
-    assert_eq!(d.together(), "3 drives, 2.5 TB in all. 1 needs a look: see its card.");
+    assert_eq!(d.together(), "3 drives, 2.5 TB in all. 1 needs attention: see its card.");
 }
 
 #[test]
 fn a_lone_drive_fills_a_tall_card_and_many_drives_do_not_grow() {
-
     let need = 3.0 * MAP_ROW - MAP_GAP;
     assert_eq!(map_spacing(need, 3), (MAP_ROW, MAP_BAR, 0.0));
-
     assert_eq!(map_spacing(100.0, 3), (MAP_ROW, MAP_BAR, 0.0));
-
     let (pitch, bar, top) = map_spacing(400.0, 1);
     assert!(pitch > MAP_ROW && bar > MAP_BAR && top > 0.0);
     assert!(top + pitch - MAP_GAP + top <= 400.0 + 0.5, "{top} {pitch}");
@@ -275,7 +265,6 @@ fn the_i_and_the_box_of_changes_leave_the_page_where_it_was() {
     for m in [Msg::Help, Msg::Help, Msg::Toggle("/b/Data".into()), Msg::Toggle("/b/System".into()), Msg::Toggle("/b/System".into())] {
         let what = format!("{:?}", std::mem::discriminant(&m));
         d.update(m);
-
         let moved: Vec<String> = ui.moved_by(d.view()).into_iter().filter(|m| !m.starts_with("sheet rows") && !m.starts_with("help words")).collect();
         assert_eq!(moved, Vec::<String>::new(), "{what}");
     }
@@ -287,16 +276,13 @@ fn the_box_of_changes_floats_and_closes() {
     assert!(d.sheet().is_none());
     d.update(Msg::Toggle("/b/Data".into()));
     assert!(d.sheet().is_some());
-
     d.update(Msg::Toggle("/b/System".into()));
     assert_eq!(d.open.as_deref(), Some("/b/System"));
     d.update(Msg::Toggle("/b/System".into()));
     assert!(d.sheet().is_none());
-
     d.update(Msg::Toggle("/b/Data".into()));
     d.update(Msg::Help);
     assert!(d.help && d.open.is_none());
-
     let esc = Input::Key { sym: Keysym::Escape, text: None, mods: Default::default(), repeat: false };
     assert!(matches!(d.intercept(&esc, false), Some(Msg::Help)));
 }
@@ -318,4 +304,15 @@ fn no_row_of_drives_explains_its_own_name() {
     for key in ["disks-map-caption", "disks-faults-note", "disks-format-whole", "disks-format-part", "disks-delete-note", "disks-new-part-note"] {
         assert!(!words.lines().any(|l| l.starts_with(&format!("{key} ="))), "{key} is back");
     }
+}
+
+#[test]
+fn the_format_box_always_says_what_will_be_lost_above_its_button() {
+    let mut d = sample();
+    d.sheet_at = Rect { x: 900.0, y: 300.0, w: 30.0, h: 30.0 };
+    d.open = Some("/d/usb:wipe".into());
+    let said = d.sheet().expect("a box of changes is open").said();
+    let lost = said.iter().position(|s| s.starts_with("Erases everything on") && s.ends_with("It can't be undone.")).unwrap_or_else(|| panic!("{said:?}"));
+    let button = said.iter().position(|s| s.contains("Format")).unwrap_or_else(|| panic!("{said:?}"));
+    assert!(lost < button, "the warning comes first: {said:?}");
 }

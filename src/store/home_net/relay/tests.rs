@@ -1,5 +1,4 @@
-//! Tests of what the room's two helpers pass between them. The helpers
-//! themselves are tried in the made-up house of `home_net/tests.rs`.
+//! Tests of what the room's two helpers pass between them.
 
 use super::*;
 
@@ -25,11 +24,9 @@ fn a_question_is_passed_whole_or_not_at_all() {
     assert_eq!(decode_ask(&m), Some((1, 40000, &b"probe"[..])));
     let biggest = vec![7u8; PAYLOAD_MAX];
     assert_eq!(decode_ask(&encode_ask(0, 1, &biggest).unwrap()).map(|(g, p, d)| (g, p, d.len())), Some((0, 1, PAYLOAD_MAX)));
-
     assert!(encode_ask(2, 40000, b"x").is_none() && encode_ask(255, 40000, b"x").is_none());
     assert!(encode_ask(0, 0, b"x").is_none() && encode_ask(0, 40000, b"").is_none());
     assert!(encode_ask(0, 40000, &vec![0u8; PAYLOAD_MAX + 1]).is_none());
-
     for bad in [&b""[..], b"Q", b"Q\0\x9c", b"Q\x02\x9c\x40x", b"Q\0\0\0x", b"Q\0\x9c\x40", b"A\0\x9c\x40x", b"\0\0\x9c\x40x"] {
         assert!(decode_ask(bad).is_none(), "{bad:?}");
     }
@@ -63,8 +60,8 @@ fn an_answer_is_given_only_from_a_device_at_home() {
 
 #[test]
 fn no_more_than_fifty_questions_a_second() {
-    let mut pace = Pace::new();
-    let began = Instant::now();
+    let began = crate::common::test_clock::origin();
+    let mut pace = Pace { began, seen: 0 };
     let allowed = (0..200).filter(|_| pace.allows(began)).count();
     assert_eq!(allowed, ASKS_PER_SECOND as usize);
     assert!(pace.allows(began + Duration::from_millis(1001)), "a second on, it starts again");
@@ -82,7 +79,6 @@ fn a_packet_made_for_the_room_is_a_whole_ipv4_udp_packet() {
     assert_eq!(u16::from_be_bytes([p[22], p[23]]), 40000);
     assert_eq!(u16::from_be_bytes([p[24], p[25]]) as usize, 8 + 6);
     assert_eq!(&p[28..], b"answer");
-
     let mut sum: u32 = p[..20].chunks(2).map(|c| u32::from(u16::from_be_bytes([c[0], c[1]]))).sum();
     while sum > 0xffff {
         sum = (sum & 0xffff) + (sum >> 16);
@@ -92,7 +88,6 @@ fn a_packet_made_for_the_room_is_a_whole_ipv4_udp_packet() {
 
 #[test]
 fn a_question_goes_nowhere_but_the_two_groups_whatever_the_box_says() {
-
     let source = std::fs::read_to_string(crate::common::source::path_of("store/home_net/relay.rs")).unwrap();
     let code = source.split("#[cfg(test)]").next().unwrap();
     assert_eq!(code.matches(".send_to(").count(), 1, "one place puts a question to a group");

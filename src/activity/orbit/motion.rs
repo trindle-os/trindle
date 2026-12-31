@@ -1,4 +1,4 @@
-//! How the bubbles move: pushing each other apart, drifting to the middle, settling and the frame loop that runs while anything moves.
+//! How the bubbles move.
 
 use std::f64::consts::{FRAC_PI_2, TAU};
 use std::time::{Duration, Instant};
@@ -43,7 +43,6 @@ pub fn settle(items: &mut [(f64, f64, f64)]) -> f64 {
         *y -= *y * PULL;
     }
     let n = items.len();
-
     for _ in 0..2 {
         for (i, j) in (0..n).flat_map(|i| (i + 1..n).map(move |j| (i, j))) {
             let (xi, yi, ri) = items[i];
@@ -54,7 +53,6 @@ pub fn settle(items: &mut [(f64, f64, f64)]) -> f64 {
             if d >= need {
                 continue;
             }
-
             let (ux, uy) = if d > 1e-9 { (dx / d, dy / d) } else { ((i + j) as f64).sin_cos() };
             let over = need - d;
             let (ai, aj) = (ri * ri, rj * rj);
@@ -93,7 +91,6 @@ fn toward(now: f64, to: f64, ease: f64, least: f64) -> (f64, f64) {
 }
 
 impl Orbit {
-
     pub(super) fn settle_now(&self) {
         let least = self.smallest();
         let mut bubbles = self.bubbles.borrow_mut();
@@ -186,7 +183,6 @@ impl Orbit {
         let mut bubbles = self.bubbles.borrow_mut();
         for b in bubbles.iter_mut() {
             let to = if b.leaving { 0.0 } else { b.target.max(least) };
-
             let (step, r) = toward(b.r, to, ease, 0.003);
             b.r = r;
             moved += step;

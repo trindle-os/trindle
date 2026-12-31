@@ -1,6 +1,4 @@
-//! Trindle's plugins. A plugin is a folder with a plugin.ini at its top;
-//! installed, it is kept in its own folder and runs in the same walls as a
-//! deb in its own folder.
+//! Trindle's plugins.
 
 mod background;
 pub mod catalogue;
@@ -11,27 +9,28 @@ pub mod launcher;
 mod log;
 mod manifest;
 mod menu;
-mod notes;
+pub(crate) mod notes;
 pub mod pin;
 mod permissions;
 mod ports;
+pub mod press_asks;
 pub mod rows;
 pub mod shortcuts;
 
-pub use background::start_background;
-pub use fields::{Field, Kind, choices_of, field_shown, note_of};
+pub use background::{start_background, take_up};
+pub use fields::{Asking, Field, Kind, choices_of, field_shown, note_of, row_values, rows_of, shown_row, with_of};
 pub use install::{Background, Installed, remove};
-pub use manifest::{Plugin, folder, folders, home_of, pin_command};
+pub use manifest::{Float, Plugin, folder, folders, home_of, pin_command};
 pub(crate) use manifest::good_id;
-pub use menu::{MenuItem, menu_of};
+pub use menu::{ANSWER_MAX, MenuItem, float_menu_of, menu_of, plain_answer};
 pub use notes::{DynItem, NOTES, RingNote, ring_note, set_value, unread_notes, values};
-pub use permissions::{ACCESSIBILITY, ALLOW_ICON, HOME_NETWORK, PERMISSIONS, USB_DEVICES, allow, allow_word, allowed, ask_again, asked, find, installed, listen_refusal, mark_asked, needs_words, set_allowed, settled_words, standing};
+pub use permissions::{ACCESSIBILITY, ALLOW_ICON, FLOAT, HOME_NETWORK, NotGiven, PERMISSIONS, SELECTION, STEERING, TYPE, USB_DEVICES, allow_word, allowed, ask_again, asked, find, give, installed, listen_refusal, mark_asked, may_record, may_play, needs_words, settled_words, standing, unlisted, all_unlisted};
 pub use ports::ports_to_open;
 
 use background::{become_new_keeper, Ending, keep_running, lock_handed_on, only_copy, reach_the_screen, restart_background};
 use manifest::good_computer;
 use notes::good_args;
-use permissions::{admin, firewall_apply, firewall_said, open_ports};
+use permissions::admin;
 
 use crate::store::boxed;
 
@@ -48,20 +47,18 @@ fn run(id: &str, part: &str, item: &str, rest: &[String]) -> i32 {
         return run_pin(&p, &call);
     }
     permissions::preset_reader(&folders(), id);
-    let allowed = allowed(&p);
+    let allowed = permissions::allowed_to_run(&p);
+    let short = (part == "background").then(|| Some((p.name.clone(), unlisted(&p)?))).flatten();
     let mut lock: Option<i32> = None;
     let mut argv = match part_command(p, &call, &allowed, &mut lock) {
         Ok(argv) => argv,
         Err(code) => return code,
     };
-
-    if matches!(part, "ring" | "menu" | "shortcut" | "args") {
-        let _ = crate::common::grants::give(id);
-    }
     argv[0] = format!("/app/{}", argv[0]);
-
     let log = (part == "background").then(|| log::keep(&log::path(id))).flatten();
-
+    if part == "background" {
+        background::begins(id, short, !rest.is_empty());
+    }
     let ending = if part == "background" { keep_running(id, &allowed, &argv) } else { Ending::Code(boxed::run::run_boxed(&folder(id), id, &allowed, &argv)) };
     match (ending, lock) {
         (Ending::Renew(program), Some(lock)) => become_new_keeper(id, &program, lock, log),
@@ -71,7 +68,6 @@ fn run(id: &str, part: &str, item: &str, rest: &[String]) -> i32 {
             }
             code
         }
-
         (Ending::Renew(_), None) => 1,
     }
 }
@@ -94,16 +90,24 @@ fn run_pin(p: &Plugin, call: &Call) -> i32 {
     }
     argv.push(item.to_string());
     argv[0] = format!("/app/{}", argv[0]);
-
-    boxed::run::run_boxed(&folder(id), id, &allowed(p), &argv)
+    boxed::run::run_boxed(&folder(id), id, &permissions::allowed_to_run(p), &argv)
 }
 
 fn part_command(p: Plugin, call: &Call, allowed: &[String], lock: &mut Option<i32>) -> Result<Vec<String>, i32> {
     let Call { id, part, item, rest } = *call;
     let argv = match part {
         "ring" => p.ring.map(|r| r.2),
-        "menu" => menu_of(&folder(id).join("app")).into_iter().find(|i| i.id == item).map(|i| i.run),
-
+        "menu" => {
+            let at = folder(id).join("app");
+            let found = menu_of(&at).into_iter().chain(float_menu_of(&at)).find(|i| i.id == item);
+            match found.map(|i| menu::with_answers(&i, rest.get(1..).unwrap_or_default())) {
+                Some(None) => {
+                    eprintln!("trindle-plugin: {id}: that menu line was not given what it asks for");
+                    return Err(1);
+                }
+                other => other.flatten(),
+            }
+        }
         "args" => {
             if !good_args(rest) {
                 eprintln!("trindle-plugin: those are not arguments a menu item may give");
@@ -116,12 +120,15 @@ fn part_command(p: Plugin, call: &Call, allowed: &[String], lock: &mut Option<i3
             })
         }
         "shortcut" => shortcuts::run_of(&folder(id).join("app"), item),
+        "field" => fields::button_run(&folder(id).join("app"), item),
+        "add" => fields::add_run(&folder(id).join("app"), item, rest.get(1..).unwrap_or_default()),
+        "edit" => rest.get(1).and_then(|row| fields::edit_run(&folder(id).join("app"), &manifest::home_of(id), item, row, rest.get(2..).unwrap_or_default())),
+        "remove" => rest.get(1).and_then(|row| fields::remove_run(&folder(id).join("app"), &manifest::home_of(id), item, row)),
         "background" if allowed.iter().any(|a| a == "background") => {
             if let Err(why) = reach_the_screen() {
                 eprintln!("trindle-plugin: {id}: {why}");
                 return Err(1);
             }
-
             *lock = lock_handed_on(&folder(id), rest).or_else(|| only_copy(id));
             if lock.is_none() {
                 return Err(0);
@@ -153,8 +160,8 @@ pub fn main(args: Vec<String>) -> i32 {
         ("shortcuts", _) => list_shortcuts(),
         ("list", _) => list_plugins(),
         ("offers", _) => list_offers(),
+        ("run", id) if !id.is_empty() && arg(3) == "ring" && args.len() == 4 && crate::common::handed::reopened("trindle-plugin", &args) => 0,
         ("run", id) if !id.is_empty() => run(id, arg(3), arg(4), args.get(4..).unwrap_or_default()),
-
         #[cfg(any(test, feature = "publisher"))]
         ("catalogue", f) if !f.is_empty() => catalogue::publisher::main(Path::new(f)),
         #[cfg(any(test, feature = "publisher"))]
@@ -163,10 +170,9 @@ pub fn main(args: Vec<String>) -> i32 {
         ("sign", f) if !f.is_empty() && !arg(3).is_empty() && arg(4).is_empty() => catalogue::publisher::sign_main(Path::new(f), Path::new(arg(3))),
         #[cfg(any(test, feature = "publisher"))]
         ("verify", f) if !f.is_empty() && arg(4).is_empty() => catalogue::publisher::check_main(Path::new(f), Some(arg(3)).filter(|k| !k.is_empty())),
-
+        ("ask" | "restart", id) if !id.is_empty() && crate::common::handed::reopened("trindle-plugin", &args) => 0,
         ("ask", id) if !id.is_empty() => crate::store::asking::plugin_main(id, arg(3) == "again"),
         ("restart", id) if !id.is_empty() => restart_background(id),
-        ("firewall", id) if !id.is_empty() => fit_firewall(id),
         ("close", id) if good_id(id) => match admin(&["firewall-plugin-close", id]) {
             Ok(()) => 0,
             Err(e) => {
@@ -204,20 +210,6 @@ fn list_plugins() -> i32 {
         println!("{}\t{}\t{}", p.id, p.version, p.name);
     }
     0
-}
-
-fn fit_firewall(id: &str) -> i32 {
-
-    let opening = find(id).is_some_and(|p| !open_ports(&p, &allowed(&p)).is_empty());
-    match firewall_apply(id) {
-        Ok(()) => 0,
-        Err(e) => {
-
-            let put_off = if opening { allow(id, "listen", false).map_err(|e| e.to_string()) } else { Ok(()) };
-            eprintln!("trindle-plugin: {id}: {}", firewall_said(opening, &e, put_off));
-            1
-        }
-    }
 }
 
 #[cfg(test)]

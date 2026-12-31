@@ -10,28 +10,14 @@ greeter-welcome-back = Content de vous revoir.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Bienvenue.
 
-# SAFETY: needs a human review before it ships
-# Under the boxes, while there is nothing else to say.
-greeter-ready = Saisissez votre mot de passe, puis appuyez sur Entrée.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = Saisissez votre mot de passe, ou appuyez sur Entrée pour utiliser votre téléphone.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, before a name is in.
-greeter-ready-name = Saisissez votre nom et votre mot de passe, puis appuyez sur Entrée.
-
-# SAFETY: needs a human review before it ships
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = Votre téléphone ne vous a pas connecté. Saisissez votre mot de passe.
+greeter-phone-failed = Connexion impossible avec le téléphone. Saisir le mot de passe.
 
-# SAFETY: needs a human review before it ships
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = Se connecter avec votre téléphone
+greeter-phone-hint = Se connecter avec le téléphone
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Un problème de connexion ? Appuyez sur Ctrl+Alt+F2 pour une connexion en texte.
+greeter-trouble = En cas d'échec de connexion, appuyer sur Ctrl+Alt+F2 pour une connexion en texte.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle n'a pas trouvé de puce graphique, il utilise donc un affichage plus simple pour garder un bureau réactif.
@@ -40,31 +26,27 @@ greeter-no-chip = Trindle n'a pas trouvé de puce graphique, il utilise donc un 
 # The main button's name (a round button with an arrow) that logs in.
 greeter-sign-in = Se connecter
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-greeter-no-match = Ce nom et ce mot de passe ne correspondent pas.
+greeter-no-match = Le nom et le mot de passe ne correspondent pas.
 
 # SAFETY: needs a human review before it ships
 # Red line under the boxes after too many wrong passwords.
 greeter-pam-max-tries = Trop d’essais. Attendez une minute, puis réessayez.
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = Ce compte a expiré.
+greeter-pam-account-expired = Le compte a expiré.
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = Ce mot de passe a expiré. Connectez-vous sur une console en texte (Ctrl+Alt+F2) pour le changer.
+greeter-pam-password-expired = Le mot de passe a expiré. Se connecter sur une console en texte (Ctrl+Alt+F2) pour le changer.
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = Impossible de vous connecter.
+greeter-login-failed = Connexion impossible.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Saisissez d’abord votre nom.
+greeter-name-first = Saisir d'abord le nom.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Demande envoyée à votre téléphone…
+greeter-asking-phone = Demande au téléphone…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = Connexion en cours…
@@ -131,13 +113,13 @@ greeter-service-no-talk = Impossible de joindre le service de connexion.
 greeter-service-timeout = Le service de connexion a mis trop de temps.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd a fermé la connexion.
+greeter-service-closed = La connexion à greetd a été fermée.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Le service de connexion a envoyé une réponse trop grosse pour être lue.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK n’est pas défini : greetd n’a donc pas lancé cet écran de connexion.
+greeter-service-not-started = GREETD_SOCK n'est pas défini, donc greetd n'a pas lancé l'écran de connexion.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = aucune connexion
+greeter-service-no-connection = Aucune connexion

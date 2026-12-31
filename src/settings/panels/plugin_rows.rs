@@ -1,4 +1,4 @@
-//! Cards for the plugins that ship a rows file (plugins/rows.rs): drawn from the file, asked of the plugin's socket off the main thread.
+//! Cards for the plugins that ship a rows file (plugins/rows.rs).
 
 use serde_json::Value;
 use trindle_toolkit::lang;
@@ -12,12 +12,11 @@ use crate::toolkit::widget::{button, switch, Node};
 
 const LOOK_EVERY: u32 = 5;
 const ICON: &str = "application-x-addon-symbolic";
-const DO_ICON: &str = "go-next-symbolic";
+use crate::common::icons::OPEN_APP_ICON as DO_ICON;
 
 struct Card {
     rows: Rows,
     words: Words,
-
     status: Option<Status>,
     asked: bool,
 }
@@ -224,9 +223,7 @@ send = "unpair"
         for want in ["Thing", "Paired with John's phone.", "Use it", "Lock after", "Once it is away.", "Forget"] {
             assert!(on.iter().any(|w| w == want), "{want:?} is not on the card: {on:?}");
         }
-
         assert!(!on.iter().any(|w| w.contains("t-")), "{on:?}");
-
         let off = said(card(r#"{"on":false,"paired":false}"#));
         assert!(off.iter().any(|w| w == "Off.") && !off.iter().any(|w| w == "Lock after" || w == "Forget"), "{off:?}");
     }

@@ -24,8 +24,8 @@ chosen-inplace-not-renamed = تعذّر على Trindle إعادة تسمية { $
 # Red words under the name box, and at the foot of Folders, when a name is already used in that place; the kind is the word folder or file.
 chosen-inplace-taken =
     { $kind ->
-        [folder] يوجد هنا مجلد اسمه { $name } بالفعل.
-       *[other] يوجد هنا ملف اسمه { $name } بالفعل.
+        [folder] يوجد مجلد اسمه { $name } بالفعل.
+       *[other] يوجد ملف اسمه { $name } بالفعل.
     }
 
 # First part of the path bar in Folders when the folder is inside the home folder: the home folder.

@@ -21,13 +21,11 @@ pub(super) struct Said {
     pub(super) row: String,
     pub(super) words: String,
     pub(super) ok: bool,
-
     pub(super) page: &'static str,
     pub(super) at: Instant,
 }
 
 impl Said {
-
     pub(super) fn fresh(&self) -> bool {
         self.at.elapsed() < Duration::from_secs(if self.ok { 3 } else { 60 })
     }
@@ -48,13 +46,11 @@ type Sent = Box<dyn FnOnce(Result<Message, Failed>)>;
 pub(super) struct Step {
     pub(super) method: &'static str,
     pub(super) path: String,
-
     pub(super) what: String,
     pub(super) send: Box<dyn FnOnce(&Bus, &Loop, Sent)>,
 }
 
 impl Step {
-
     pub(super) fn called(mut self, what: &str) -> Step {
         self.what = what.to_string();
         self
@@ -92,7 +88,6 @@ pub(super) struct Noted {
 }
 
 impl Noted {
-
     pub(super) fn new(notes: &std::path::Path, drive: String, row: String, steps: Vec<plan::Did>) -> Noted {
         static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -163,7 +158,6 @@ pub(super) type Done = Box<dyn FnOnce(Ended)>;
 
 pub(super) const TAKE_BACK_TRIES: u32 = 3;
 const TAKE_BACK_GAP: Duration = Duration::from_millis(if cfg!(test) { 20 } else { 1500 });
-
 pub(super) const STANDING_GAP: Duration = Duration::from_millis(if cfg!(test) { 30 } else { 15_000 });
 pub(super) const STANDING_TRIES: u32 = 21;
 

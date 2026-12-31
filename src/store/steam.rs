@@ -62,11 +62,9 @@ fn renew(m: &impl Machine) -> i32 {
     while m.running() && m.game_running() {
         m.pause(LOOK_AGAIN);
     }
-
     if !m.running() {
         return 0;
     }
-
     m.ask_to_close();
     let mut waited = Duration::ZERO;
     while m.running() {

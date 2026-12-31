@@ -1,4 +1,4 @@
-//! A game controller drawn flat, for the Games page: each button lights as it is pressed, the sticks lean the way they are pushed, the triggers fill as they are pulled, the button being changed has a ring, and a button with a change has a small dot.
+//! A game controller drawn flat, for the Games page.
 
 use tiny_skia::{PathBuilder, PixmapMut, Stroke, Transform};
 
@@ -22,7 +22,6 @@ pub struct Shot {
     pub pulls: [f32; 2],
     pub picked: Option<From>,
     pub changed: Vec<From>,
-
     pub keys: Vec<(From, String)>,
 }
 
@@ -224,7 +223,6 @@ impl Ctx<'_, '_> {
         self.disc(kx, ky, 23.0, if on { t.accent } else { t.control });
         self.ring(kx, ky, 22.5, 1.5, if on { t.accent } else { t.control_edge });
         self.disc(kx, ky, 11.0, if on { t.on_accent } else { t.well });
-
         let (across, down) = if which == 0 { (0, 1) } else { (3, 4) };
         for (axis, positive, dx, dy) in [(across, false, -1.0, 0.0), (across, true, 1.0, 0.0), (down, false, 0.0, -1.0), (down, true, 0.0, 1.0)] {
             if let Some(key) = self.shot.printed(From::Direction(axis, positive)) {

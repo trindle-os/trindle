@@ -1,4 +1,4 @@
-//! Tests: listing.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -65,7 +65,6 @@ fn no_folder_is_listed_twice_down_the_left() {
         place("Downloads", "folder-download-symbolic", "/home/john/Downloads"),
         place("Music", "folder-music-symbolic", "/home/john/Music"),
         place("Videos", "folder-videos-symbolic", "/home/john/Videos"),
-
         place("Documents", "folder-symbolic", "/home/john/Documents"),
         place("Music", "folder-symbolic", "/home/john/Music/"),
         place("Work", "folder-symbolic", "/home/john/Work"),
@@ -83,7 +82,6 @@ fn no_folder_is_listed_twice_down_the_left() {
         ("Downloads", "folder-download-symbolic"), ("Music", "folder-music-symbolic"), ("Videos", "folder-videos-symbolic"),
         ("Work", "folder-symbolic"), ("Stick", "drive-removable-media-symbolic"), ("System disk", "drive-harddisk-symbolic")];
     assert_eq!(listed, want.map(|(l, i)| (l.to_string(), i)));
-
     let code = crate::common::source::code(include_str!("../looks.rs"));
     assert!(code.contains("self.places = once_each(all);"), "the chooser no longer lists each folder once");
 }
@@ -98,10 +96,8 @@ fn a_place_that_does_not_answer_is_said_so_and_never_shown_as_empty() {
     let mut c = Chooser::looked(ask, |_| {});
     let says = |c: &Chooser| c.view().said().iter().filter(|w| w.as_str() == not_answering()).count();
     assert_eq!(says(&c), 0);
-
     c.update(Msg::Late(Waited::Place(c.at.clone(), c.hidden)));
     assert_eq!(says(&c), 0, "a place that answered was said not to be answering");
-
     let share = Where::Folder(dir.join("Share"));
     c.at = share.clone();
     c.entries.clear();
@@ -109,16 +105,13 @@ fn a_place_that_does_not_answer_is_said_so_and_never_shown_as_empty() {
     c.looks.push((share.clone(), c.hidden));
     assert_eq!(says(&c), 0, "said at once, before the look had been out any time");
     assert!(!c.view().said().contains(&"Nothing here".to_string()), "a place still out being read was said to be empty");
-
     c.update(Msg::Late(Waited::Place(Where::Folder(dir.clone()), c.hidden)));
     assert_eq!(says(&c), 0);
     c.update(Msg::Late(Waited::Place(share.clone(), c.hidden)));
     assert_eq!(says(&c), 1, "a place that has not answered shows no words");
     assert!(!c.view().said().contains(&"Nothing here".to_string()));
-
     c.go(Where::Folder(dir.clone()));
     assert_eq!(says(&c), 0, "the words stayed after the person went elsewhere");
-
     c.at = share.clone();
     c.listed = false;
     c.update(Msg::Late(Waited::Place(share.clone(), c.hidden)));
@@ -126,7 +119,6 @@ fn a_place_that_does_not_answer_is_said_so_and_never_shown_as_empty() {
     c.update(Msg::Listed(Vec::new(), None, share.clone(), c.hidden));
     assert_eq!(says(&c), 0, "the words stayed after the place answered");
     assert!(c.view().said().contains(&"Nothing here".to_string()));
-
     let target = dir.join("Share/notes.txt");
     c.accepting.push(target.clone());
     c.update(Msg::Late(Waited::Save(dir.join("other.txt"))));
@@ -135,7 +127,6 @@ fn a_place_that_does_not_answer_is_said_so_and_never_shown_as_empty() {
     assert_eq!(says(&c), 1, "a save waiting on a place that does not answer says nothing");
     c.update(Msg::Target(Found { folder: false, parent: false, there: false }, target, false));
     assert_eq!(says(&c), 0);
-
     assert!(not_answering().ends_with('.'));
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -149,23 +140,19 @@ fn a_folder_that_does_not_answer_holds_back_only_itself() {
                     folder: Some(dir.join("Pictures")), name: String::new(), app_id: "org.example.Paint".into() };
     let mut c = Chooser::new(ask, |_| {});
     let says = |c: &Chooser| c.view().said().iter().filter(|w| w.as_str() == not_answering()).count();
-
     c.began = true;
     c.start_out = true;
     assert_eq!(says(&c), 0, "said before it was late");
     c.update(Msg::Late(Waited::Start));
     assert_eq!(says(&c), 1, "a start folder that never answered left the window silent");
-
     let place = |label: &str, folder: bool, at: &Path| Place { label: label.into(), icon: "folder-symbolic", folder, at: Where::Folder(at.to_path_buf()) };
     c.update(Msg::Candidates(vec![place("Pictures", true, &dir.join("Pictures")), place("Work", true, &dir), place("Stick", false, Path::new("/media/stick"))]));
     let names = |c: &Chooser| c.places.iter().map(|p| p.label.clone()).collect::<Vec<_>>();
     assert_eq!(names(&c), ["Recent", "Home", "Work", "Stick", "System disk"], "a folder that is not there was shown");
-
     c.update(Msg::Checked(0, place("Pictures", true, &dir.join("Pictures"))));
     assert_eq!(names(&c), ["Recent", "Home", "Pictures", "Work", "Stick", "System disk"]);
     c.update(Msg::Checked(usize::MAX, place("Gone", true, &dir.join("Gone"))));
     assert_eq!(names(&c), ["Recent", "Home", "Pictures", "Work", "Stick", "System disk"], "a folder that is not there was shown");
-
     c.update(Msg::Began(dir.clone()));
     assert_eq!(c.at, Where::Folder(dir.clone()));
     assert!(!c.start_out);

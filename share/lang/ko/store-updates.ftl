@@ -43,19 +43,19 @@ store-upd-firmware-restart = 다시 시작해서 펌웨어 업데이트를 마�
 # Headline while the check runs.
 store-upd-checking = 업데이트를 확인하는 중이에요.
 # Headline while one update goes in on its own; its name is given.
-store-upd-updating-one = { $name }을(를) 업데이트하는 중이에요. 설치하는 동안 다른 일을 해도 돼요.
+store-upd-updating-one = { $name }을(를) 업데이트하는 중이에요.
 # Headline while all the updates go in.
-store-upd-installing-all = 업데이트를 설치하는 중이에요. 설치하는 동안 다른 일을 해도 돼요.
+store-upd-installing-all = 업데이트를 설치하는 중이에요.
 # Headline when the updates are in and the computer must start again.
 store-upd-restart = 컴퓨터를 다시 시작해서 업데이트 설치를 마치세요.
 # Added to the headline when what went in needs a restart.
 store-upd-gone-in-restart = 다시 시작해서 설치를 마치세요.
 # Added to the headline with no internet.
-store-upd-no-more = 이 컴퓨터는 인터넷에 연결되어 있지 않아서 Trindle이 다른 업데이트를 찾을 수 없어요.
+store-upd-no-more = 오프라인이라 Trindle이 다른 업데이트를 찾을 수 없어요.
 # Headline when nothing is ready (updates held back are added after it).
 store-upd-none-ready = 준비된 업데이트가 없어요
 # Headline with nothing waiting and no internet to look with.
-store-upd-nothing-known = Trindle이 아는 대기 중인 업데이트가 없어요. 이 컴퓨터가 인터넷에 연결되어 있지 않아서 다른 업데이트를 찾을 수 없어요.
+store-upd-nothing-known = 알려진 대기 중인 업데이트가 없어요. 오프라인이라 Trindle이 더 찾을 수 없어요.
 # Name of the apps in the headline's list of what could not be checked.
 store-upd-name-apps = 앱
 # Name of Trindle and Debian in the headline's list of what could not be checked.
@@ -77,7 +77,7 @@ store-upd-not-checked = 인터넷 없이는 확인할 수 없어요
 # Red words under a card when a check took too long.
 store-upd-too-long = 확인에 너무 오래 걸렸어요.
 # Tip of the round button that checks again.
-store-upd-check-again = 다시 확인
+store-upd-check-again = 업데이트 확인
 # Main button while the check runs.
 store-upd-checking-main = 확인 중
 # Main button while the updates go in.
@@ -90,6 +90,12 @@ store-upd-install-n = { $n ->
 store-upd-restart-now = 지금 다시 시작
 # Beside Restart now: the box that puts the restart off, then the ring's Updates button reminds. Its answers are the choices below.
 store-upd-remind-later = 나중에 알림
+store-upd-remind-none = 없음
+# In place of the Remind me later box once a time is saved, for the moment before the window closes itself.
+store-upd-remind-set =
+    { $n ->
+       *[other] { $n }시간 후에 알림이 와요.
+    }
 # Red words under the headline when the Remind me later time could not be saved; the reason follows.
 store-upd-remind-not-saved = 알림을 저장하지 못했어요: { $why }.
 # One answer in the Remind me later box.
@@ -133,13 +139,8 @@ store-upd-from = 출처: { $from }
 store-upd-shared-part = 공유 부품, 출처: { $from }
 # Note under the Apps card.
 store-upd-steam-restarts = 실행 중인 게임이 없어지면 Steam이 다시 시작돼요.
-store-upd-yours-alone = 이 앱들은 나만 쓰는 앱이라 비밀번호 없이 업데이트돼요. 앱을 업데이트하면 필요한 공유 부품도 함께 설치돼요.
-# Note under the Apps card: what holding back does.
-store-upd-hold-why = 보류한 업데이트는 현재 버전에 머물러요. 업데이트를 다시 허용할 때까지 모든 업데이트 설치에서 빠져요. 여기와 링에서 모두 그래요.
 # Heading of the Apps card.
 store-upd-card-apps = 앱
-# Plugins card: every plugin is up to date.
-store-upd-plugins-current = 모든 플러그인이 최신 상태예요.
 # Plugins card: how many plugins have updates held back.
 store-upd-plugins-held = { $n ->
        *[other] 플러그인 { $n }개의 업데이트가 보류 중이에요.
@@ -151,11 +152,9 @@ store-upd-plugins-have = { $n ->
 # Heading of the Plugins card.
 store-upd-card-plugins = 플러그인
 # Held back card: nothing is held back.
-store-upd-nothing-held = 보류 중인 것이 없어요.
+store-upd-nothing-held = 보류된 것 없음
 # On a row of the Held back card for a thing released while the page is open.
 store-upd-released = 보류 안 함
-# Note under the Held back card: what releasing does.
-store-upd-release-why = 업데이트를 다시 허용하면 나머지와 함께 설치돼요. 여기와 링에서 모두 그래요.
 # Name on the Held back card of a device whose firmware is not named now.
 store-upd-device-firmware = 장치의 펌웨어
 # Tip name of the round button for a device's firmware that is not named now.
@@ -164,28 +163,22 @@ store-upd-device-called = 장치 { $id }의 펌웨어
 store-upd-card-held = 보류 중
 # On a row: Trindle's version now, and the one it goes to.
 store-upd-version-to = { $from }에서 { $to }(으)로
-# On a row: Debian's updates, how many, which go in by themselves or together.
-store-upd-debian-count = { $n ->
-       *[other] 업데이트 { $n }개, 함께 설치돼요
-    }
 # Under Debian's rows: how many of them show.
-store-upd-debian-showing = Debian 업데이트 { $total }개 중 { $shown }개를 보여 줘요.
+store-upd-debian-showing = Debian 업데이트 { $total }개 중 { $shown }개 표시
 # Note on the Trindle and Debian card: which version of Trindle the computer has.
-store-upd-has-trindle = 이 컴퓨터에는 Trindle { $version }이(가) 있어요.
+store-upd-has-trindle = Trindle { $version }
 # Heading of the card about the daily security updates.
 store-upd-card-security = 보안 업데이트
 # On the security card: its state.
 store-upd-security-on = 켜짐, 매일
-# On the security card: that holding back never stops these.
-store-upd-never-held = 업데이트를 보류해도 보안 업데이트는 멈추지 않아요.
+store-upd-card-auto = 자동 업데이트
+store-upd-auto-off = 끔
 # Firmware card: the computer has no updater.
-store-upd-fw-none = 이 컴퓨터에는 펌웨어 업데이터가 없어요.
+store-upd-fw-none = 펌웨어 업데이터 없음
 # Firmware card: restart to finish.
 store-upd-fw-restart = 다시 시작해서 마치기
 # On a firmware row with no version installed: the version it goes to.
 store-upd-fw-version = 버전 { $version }
-# Note on the firmware card when the updater is there.
-store-upd-fw-note = 새 펌웨어는 컴퓨터를 다시 시작할 때 설치돼요.
 # Note on the firmware card when the updater is missing.
 store-upd-fw-install = 펌웨어를 최신으로 유지하려면 fwupd를 설치하세요.
 # Heading of the Firmware card.
@@ -194,6 +187,7 @@ store-upd-card-firmware = 펌웨어
 store-upd-fw-no-list = fwupd가 최신 목록을 가져오지 못했어요.
 # Red words when Flathub could not be reached.
 store-upd-no-flathub = Flathub에 연결할 수 없었어요.
+store-upd-no-plugin-catalogue = 플러그인 목록에 연결할 수 없었어요.
 # Red words when Debian's lists could not be fetched.
 store-upd-no-lists = Trindle이 Debian 목록을 가져오지 못했어요.
 # Red words when Debian's lists could not be fetched; the reason follows.
@@ -203,9 +197,9 @@ store-upd-not-held-list = 보류한 업데이트 목록을 저장할 수 없어�
 # The same, for a release.
 store-upd-not-released-list = 보류한 업데이트 목록을 저장할 수 없어서 Trindle이 업데이트를 다시 허용하지 못했어요: { $why }.
 # Red words when Flatpak could not be told a thing is held back.
-store-upd-held-not-told = 앱에서는 보류됐지만 Trindle이 Flatpak에서 이를 바꾸지 못했어요. 앱을 업데이트하는 다른 프로그램이 설치할 수도 있어요.
+store-upd-held-not-told = 앱에서는 보류했지만 Trindle이 Flatpak을 그에 맞게 바꾸지 못했어요. 앱을 업데이트하는 다른 프로그램이 설치할 수도 있어요.
 # Red words when Flatpak could not be told a thing is released.
-store-upd-released-not-told = 앱에서는 업데이트가 다시 허용됐지만 Trindle이 Flatpak에서 이를 바꾸지 못해서 Flatpak이 계속 건너뛸 수 있어요. 보류했다가 업데이트를 다시 허용해 보세요.
+store-upd-released-not-told = 앱에서는 업데이트를 다시 허용했지만 Trindle이 Flatpak을 그에 맞게 바꾸지 못해서 Flatpak이 계속 건너뛸 수 있어요. 보류했다가 업데이트를 다시 허용하세요.
 # Red words: the above, then what Flatpak itself said.
 store-upd-flatpak-said = { $words } Flatpak의 메시지: { $why }
 # Name of Trindle itself on its row of updates.
@@ -215,4 +209,3 @@ store-upd-trindle = Trindle
 store-patch-not-fetched = Trindle이 { $package } { $version }을(를) 다운로드하지 못했어요.
 # Said when a security fix for a boxed app was downloaded but isn't there to use.
 store-patch-not-found = Trindle이 다운로드한 패키지를 찾지 못했어요.
-

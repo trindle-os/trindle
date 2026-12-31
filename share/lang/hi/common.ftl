@@ -5,7 +5,7 @@
 common-removal-trindle = यह Trindle का हिस्सा है, इसलिए यह रहेगा।
 
 # Said instead of an Uninstall button on an app that the computer cannot work without.
-common-removal-needed = कंप्यूटर को इसकी ज़रूरत है, इसलिए यह रहेगा।
+common-removal-needed = सिस्टम को ज़रूरी है। इसे हटाया नहीं जा सकता।
 
 # Said instead of an Uninstall button on an app whose removal would take a part of Trindle with it.
 common-removal-trindle-needs = Trindle के एक हिस्से को इसकी ज़रूरत है, इसलिए यह रहेगा।
@@ -26,19 +26,22 @@ common-updating-short-system = Debian अपडेट हो रहा है
 common-updating-short-unknown = कहीं और अपडेट हो रहा है
 
 # Headline of an updates page while the ring is installing updates.
-common-updating-sentence-ring = रिंग से अपडेट लगाए जा रहे हैं।
+common-updating-sentence-ring = रिंग से अपडेट इंस्टॉल हो रहे हैं।
+# Headline of an updates page while the ring is installing updates.
+# Shown instead of common-updating-sentence-ring when the desktop has the bar.
+common-updating-sentence-ring-bar = बार से अपडेट इंस्टॉल हो रहे हैं।
 
 # Headline of an updates page while Apps is installing updates.
-common-updating-sentence-apps = Apps से अपडेट लगाए जा रहे हैं।
+common-updating-sentence-apps = Apps से अपडेट इंस्टॉल हो रहे हैं।
 
 # Headline of an updates page while the daily security fixes are going into the apps' boxes.
-common-updating-sentence-boxes = आपके ऐप्स के लिए सुरक्षा सुधार इंस्टॉल किए जा रहे हैं।
+common-updating-sentence-boxes = ऐप्स के लिए सुरक्षा सुधार इंस्टॉल हो रहे हैं।
 
 # Headline of an updates page while Debian's installer is at work (the daily security updates, apt in a terminal, or another person).
 common-updating-sentence-system = Debian का इंस्टॉलर चल रहा है, जैसा वह सुरक्षा अपडेट के लिए हर दिन चलता है।
 
 # Headline of an updates page while something not named is installing updates.
-common-updating-sentence-unknown = अपडेट कहीं और लगाए जा रहे हैं।
+common-updating-sentence-unknown = अपडेट कहीं और इंस्टॉल हो रहे हैं।
 
 # Beside an app in a list of updates, when what waits is a newer build of the version already installed. { $version } is the version.
 common-updating-newer-build-of = संस्करण { $version } का नया बिल्ड
@@ -61,26 +64,6 @@ common-updating-version-waiting = संस्करण { $version } प्र�
 # Beside a thing whose own version is shown, when the new version is not known.
 common-updating-update-waiting = एक अपडेट प्रतीक्षा में है
 
-# Said in the password box when Debian's and Trindle's updates are put in together.
-# SAFETY: needs a human review before it ships
-common-updating-reason-all = Debian और Trindle के अपडेट इसे इस्तेमाल करने वाले हर व्यक्ति के लिए पूरे कंप्यूटर को बदलते हैं, इसलिए इनके लिए प्रशासक का पासवर्ड चाहिए। आपके अपने इंस्टॉल किए ऐप्स बिना पासवर्ड के अपडेट होते हैं।
-
-# Said in the password box when only Debian's updates are put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-debian = Debian के अपडेट इसे इस्तेमाल करने वाले हर व्यक्ति के लिए पूरे कंप्यूटर को बदलते हैं, इसलिए इनके लिए प्रशासक का पासवर्ड चाहिए।
-
-# Said in the password box when only Trindle's own update is put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-trindle = Trindle का अपडेट इसे इस्तेमाल करने वाले हर व्यक्ति के लिए पूरे कंप्यूटर को बदलता है, इसलिए इसके लिए प्रशासक का पासवर्ड चाहिए।
-
-# Said in the password box when new firmware is put in.
-# SAFETY: needs a human review before it ships
-common-updating-reason-firmware = नया फ़र्मवेयर कंप्यूटर को ही बदलता है, इसलिए इसके लिए प्रशासक का पासवर्ड चाहिए।
-
-# Said in the password box when the lists of the whole computer's updates are fetched away from the computer's own screen.
-# SAFETY: needs a human review before it ships
-common-updating-reason-refresh = पूरे कंप्यूटर के अपडेट देखने के लिए प्रशासक का पासवर्ड चाहिए, जब तक आप यह कंप्यूटर की अपनी स्क्रीन से न करें।
-
 # The end of a sentence saying why nothing was installed. { $why } is the reason, such as "no administrator's password was given".
 common-updating-because = क्योंकि { $why }।
 
@@ -100,13 +83,13 @@ common-refused-why-cancelled = प्रशासक का पासवर्�
 common-refused-why-wrong = प्रशासक का पासवर्ड स्वीकार नहीं किया गया
 
 # End of a sentence saying why a step was refused: this login may never do it. It follows "because".
-common-refused-why-not-allowed = आपके खाते को यह करने की अनुमति नहीं है, सही पासवर्ड देने पर भी
+common-refused-why-not-allowed = खाते को यह करने की अनुमति नहीं है, सही पासवर्ड होने पर भी
 
 # End of a sentence saying why a step was refused: nothing was there to ask for the password. It follows "because".
 common-refused-why-unasked = पासवर्ड का बॉक्स कभी नहीं दिखा
 
 # End of a sentence saying why a step was refused: it is not known which of the two reasons it was. It follows "because".
-common-refused-why-unclear = प्रशासक का पासवर्ड स्वीकार नहीं किया गया, या आपके खाते को यह करने की अनुमति नहीं है
+common-refused-why-unclear = प्रशासक का पासवर्ड स्वीकार नहीं हुआ, या खाते को यह करने की अनुमति नहीं है
 
 # Sentence of its own saying a step was refused: the password box was closed.
 common-refused-sentence-cancelled = प्रशासक का पासवर्ड नहीं दिया गया
@@ -115,13 +98,13 @@ common-refused-sentence-cancelled = प्रशासक का पासवर
 common-refused-sentence-wrong = प्रशासक का पासवर्ड स्वीकार नहीं किया गया
 
 # Sentence of its own saying a step was refused: this login may never do it.
-common-refused-sentence-not-allowed = आपके खाते को यह करने की अनुमति नहीं है, सही पासवर्ड देने पर भी
+common-refused-sentence-not-allowed = खाते को यह करने की अनुमति नहीं है, सही पासवर्ड होने पर भी
 
 # Sentence of its own saying a step was refused: nothing was there to ask for the password.
 common-refused-sentence-unasked = पासवर्ड का बॉक्स कभी नहीं दिखा
 
 # Sentence of its own saying a step was refused: it is not known which of the two reasons it was.
-common-refused-sentence-unclear = प्रशासक का पासवर्ड स्वीकार नहीं किया गया, या आपके खाते को यह करने की अनुमति नहीं है
+common-refused-sentence-unclear = प्रशासक का पासवर्ड स्वीकार नहीं हुआ, या खाते को यह करने की अनुमति नहीं है
 
 # Red words when a step was refused because the password box was closed.
 common-refused-not-done-cancelled = यह नहीं हुआ, क्योंकि प्रशासक का पासवर्ड नहीं दिया गया।
@@ -130,13 +113,13 @@ common-refused-not-done-cancelled = यह नहीं हुआ, क्यो�
 common-refused-not-done-wrong = यह नहीं हुआ, क्योंकि प्रशासक का पासवर्ड स्वीकार नहीं किया गया।
 
 # Red words when a step was refused because this login may never do it; the last sentence says what may help.
-common-refused-not-done-not-allowed = यह नहीं हुआ। आपके खाते को यह करने की अनुमति नहीं है, सही पासवर्ड देने पर भी। लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।
+common-refused-not-done-not-allowed = वह नहीं हुआ। खाते को यह करने की अनुमति नहीं है, सही पासवर्ड होने पर भी। लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।
 
 # Red words when a step was refused because nothing was there to ask for the password; the last sentence says what may help.
 common-refused-not-done-unasked = यह नहीं हुआ, क्योंकि पासवर्ड का बॉक्स कभी नहीं दिखा। लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।
 
 # Red words when a step was refused and it is not known why; the last sentence says what may help.
-common-refused-not-done-unclear = यह नहीं हुआ। या तो प्रशासक का पासवर्ड स्वीकार नहीं किया गया, या आपके खाते को यह करने की अनुमति नहीं है। अगर पासवर्ड का कोई बॉक्स नहीं दिखा, तो लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।
+common-refused-not-done-unclear = वह नहीं हुआ। या तो प्रशासक का पासवर्ड स्वीकार नहीं हुआ, या खाते को यह करने की अनुमति नहीं है। अगर पासवर्ड का बॉक्स नहीं दिखा, तो लॉग आउट करके फिर लॉग इन करें, फिर दोबारा कोशिश करें।
 
 # Red words when a step behind the administrator's password failed and said nothing of why.
 common-refused-no-reason = यह नहीं हुआ। कुछ गड़बड़ हुई, और कोई कारण नहीं बताया गया।
@@ -145,7 +128,7 @@ common-refused-no-reason = यह नहीं हुआ। कुछ गड़�
 common-keyring-locked = कीरिंग बंद है। लॉग आउट करके फिर लॉग इन करें, या उसे खोलें, फिर दोबारा कोशिश करें।
 
 # Red words when this computer has no keyring to keep a login or key in.
-common-keyring-missing = इस कंप्यूटर पर इसे सहेजने के लिए कोई कीरिंग नहीं है।
+common-keyring-missing = कंप्यूटर पर इसे सहेजने के लिए कोई कीरिंग नहीं है।
 
 # Red words when the keyring is there and gives no answer in time.
 common-keyring-silent = कीरिंग ने समय पर जवाब नहीं दिया।
@@ -159,8 +142,8 @@ common-keyring-turn-failed = Trindle कीरिंग तक नहीं प�
 # Line shown while the keyring has not answered whether it kept or removed a login or key. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
 common-keyring-waiting =
     { $action ->
-        [removing] कीरिंग ने अभी जवाब नहीं दिया, इसलिए { $what } अभी तक हटाया नहीं गया है। अगर कीरिंग बाद में उसे हटा देती है, तो यह संदेश बता देगा।
-       *[other] कीरिंग ने अभी जवाब नहीं दिया, इसलिए { $what } अभी तक सहेजा नहीं गया है। अगर कीरिंग बाद में उसे सहेज लेती है, तो यह संदेश बता देगा।
+        [removing] कीरिंग ने अभी जवाब नहीं दिया, इसलिए { $what } हटाया नहीं गया है।
+       *[other] कीरिंग ने अभी जवाब नहीं दिया, इसलिए { $what } सहेजा नहीं गया है।
     }
 
 # Line shown when the keyring answered late and did what was asked. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
@@ -186,6 +169,9 @@ common-keyring-late-refused =
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
 common-renewed-ring = रिंग
+# Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
+# Shown instead of common-renewed-ring when the desktop has the bar.
+common-renewed-ring-bar = बार
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the window that opens and saves files for other programs.
 common-renewed-portal = खोलने और सहेजने की विंडो
@@ -224,10 +210,10 @@ common-renewed-join = { $first }, { $next }
 common-renewed-join-last = { $most } और { $last }
 
 # Sentence on Settings and Apps after an update, when some parts stay the old program until the next log out. { $list } is the names of the parts.
-common-renewed-sentence = यह अपडेट पहले से उपयोग में है, सिर्फ़ { $list } को छोड़कर, जो आपके अगली बार लॉग आउट करने के बाद नए संस्करण पर आ जाएँगे।
+common-renewed-sentence = अपडेट पहले से उपयोग में है, सिर्फ़ { $list } को छोड़कर, जो अगले लॉग आउट के बाद नए संस्करण पर आता है।
 
 # Sentence on Settings and Apps after an update, when some parts may still be the old program and will change at the next safe moment or the next log out. { $list } is the names of the parts.
-common-renewed-sentence-latest = यह अपडेट पहले से उपयोग में है, सिर्फ़ { $list } को छोड़कर, जो ज़्यादा से ज़्यादा अगली बार लॉग आउट करने तक नए संस्करण पर आ जाएँगे।
+common-renewed-sentence-latest = अपडेट पहले से उपयोग में है, सिर्फ़ { $list } को छोड़कर, जो ज़्यादा से ज़्यादा अगले लॉग आउट तक नए संस्करण पर आ जाता है।
 
 # Title of the notice, and red words in Apps, when the older-programs display for a box would not start.
 common-x11-would-not-start = Xwayland शुरू नहीं हुआ
@@ -263,13 +249,13 @@ common-in-use-screen-by = स्क्रीन { $who } द्वारा र�
 common-in-use-input = माउस और कीबोर्ड व्यस्त
 
 # Line on pointing at the dots, and its screen reader name, when programs have taken the mouse and keyboard. { $who } is the programs' names.
-common-in-use-input-by = { $who } आपका कीबोर्ड और माउस इस्तेमाल कर रहा है
+common-in-use-input-by = { $who } कीबोर्ड और माउस इस्तेमाल कर रहा है
 
 # Screen reader name of the copied files dot and its row, and the line shown on pointing at the dots, when no program is named.
-common-in-use-files = आपकी कॉपी की गई फ़ाइलें पढ़ी जा रही हैं
+common-in-use-files = कॉपी की गई फ़ाइलें पढ़ी जा रही हैं
 
 # Line on pointing at the dots, and its screen reader name, when programs read the files the person just copied. { $who } is the programs' names.
-common-in-use-files-by = { $who } आपकी कॉपी की गई फ़ाइलें पढ़ रहा है
+common-in-use-files-by = { $who } कॉपी की गई फ़ाइलें पढ़ रहा है
 
 # The ring's who-is-using-what row while a plugin reaches devices on the local network.
 common-in-use-home-network = स्थानीय नेटवर्क उपयोग में
@@ -290,7 +276,10 @@ common-in-use-microphone-off = माइक्रोफ़ोन बंद ह�
 common-in-use-microphone-off-by = माइक्रोफ़ोन बंद है। { $who } ने इसे इस्तेमाल करने की कोशिश की।
 
 # Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
-common-in-use-microphone-off-note = आपने रिंग के माइक्रोफ़ोन बटन से इसे हर प्रोग्राम के लिए बंद किया है।
+common-in-use-microphone-off-note = रिंग के माइक्रोफ़ोन बटन से हर प्रोग्राम के लिए बंद।
+# Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
+# Shown instead of common-in-use-microphone-off-note when the desktop has the bar.
+common-in-use-microphone-off-note-bar = बार के मेनू के माइक्रोफ़ोन बटन से हर प्रोग्राम के लिए बंद।
 
 # Said where the person is working when a file of their own was damaged, was put aside beside itself and a new one begun. { $what } names what the file keeps, such as "Launch counts".
 common-damaged-reset = { $what } रीसेट कर दिया गया, क्योंकि उसकी फ़ाइल ख़राब थी। ख़राब फ़ाइल को उसके बगल में रख लिया गया है।
@@ -323,7 +312,7 @@ common-no-driver-known-driver = { $chip } के लिए यहाँ अभ�
 common-no-driver-known-firmware = { $chip } का फ़र्मवेयर गुम है, जो { $package } { $version } में आता है।
 
 # Said of a chip nothing is known about that has no driver. The class is Wi-Fi, Bluetooth, sound or graphics; the id is two hex numbers.
-common-no-driver-generic = इस { $class } चिप ({ $id }) के लिए कोई ड्राइवर नहीं है।
+common-no-driver-generic = { $class } चिप ({ $id }) के लिए कोई ड्राइवर नहीं है।
 
 # Said of a chip nothing is known about whose firmware file could not be loaded.
 common-no-driver-generic-firmware = { $class } फ़र्मवेयर गुम है: { $file }।
@@ -332,7 +321,7 @@ common-no-driver-generic-firmware = { $class } फ़र्मवेयर ग�
 common-no-driver-stick = फ़िलहाल USB Wi-Fi स्टिक काम करती है।
 
 # Tip of the small round i button that opens Help.
-common-no-driver-more = इसके बारे में और जानें
+common-no-driver-more = और जानें
 
 common-no-driver-class-wifi = Wi-Fi
 
@@ -349,7 +338,7 @@ common-no-driver-device-none = { $name } का कोई ड्राइवर 
 # about it. Its tip, and the name a screen reader says.
 common-more = और
 
-common-more-spoken = इसके बारे में और जानें, सहायता खोलता है
+common-more-spoken = और जानें, सहायता खोलता है
 
 # Red words when an app's saved data was not deleted because its id is not a plain name.
 common-removal-data-name = इसका डेटा नहीं मिटाया गया, क्योंकि ऐप के नाम में असामान्य अक्षर हैं।
@@ -359,7 +348,6 @@ common-removal-data-link = इसका डेटा नहीं मिटा�
 
 # Red words when an app's saved data could not be deleted.
 common-removal-data-failed = इसका डेटा नहीं मिटाया जा सका।
-
 
 # First choice of "Ask for the password again after": the phone stays good for as long as it likes.
 # SAFETY: needs a human review before it ships
@@ -387,41 +375,40 @@ common-pocketkey-weeks =
     }
 
 # On the lock and login screens, when the time chosen has passed and the phone is not accepted: { $time } is such as "1 hour".
-# SAFETY: needs a human review before it ships
-common-pocketkey-due = { $time } से ज़्यादा समय हो गया है, इसलिए आपको अपना पासवर्ड फिर से लिखना होगा।
+common-pocketkey-due = { $time } से ज़्यादा समय हो गया है। पासवर्ड फिर से लिखें।
 
-# Said under the greyed Earlier versions card.
-common-snap-no-snapper = पुराने संस्करणों के लिए snapper चाहिए, जो इस कंप्यूटर पर इंस्टॉल नहीं है।
+# Said under the greyed Home folder snapshots card.
+common-snap-no-snapper = होम फ़ोल्डर के स्नैपशॉट के लिए snapper चाहिए, जो इस कंप्यूटर पर इंस्टॉल नहीं है।
 
-# Said under the greyed Earlier versions card.
-common-snap-from-snapshot = कंप्यूटर के स्नैपशॉट से शुरू होने पर यह नहीं हो सकता।
+# Said under the greyed Home folder snapshots card.
+common-snap-from-snapshot = कंप्यूटर के स्नैपशॉट से चालू होने के दौरान होम फ़ोल्डर के स्नैपशॉट इस्तेमाल नहीं हो सकते।
 
-# Said under the greyed Earlier versions card.
-common-snap-part-of-system = इस कंप्यूटर पर होम फ़ोल्डर सिस्टम का हिस्सा है, डिस्क का अपना अलग हिस्सा नहीं, इसलिए पुराने संस्करण सिस्टम से अलग नहीं रखे जा सकते।
+# Said under the greyed Home folder snapshots card.
+common-snap-part-of-system = होम फ़ोल्डर सिस्टम का हिस्सा है, इसलिए Trindle सिस्टम से अलग उसके स्नैपशॉट नहीं ले सकता।
 
-# Said under the greyed Earlier versions card.
-common-snap-network = होम फ़ोल्डर किसी दूसरे कंप्यूटर पर रखा है, इसलिए पुराने संस्करण यहाँ नहीं रखे जा सकते।
+# Said under the greyed Home folder snapshots card.
+common-snap-network = होम फ़ोल्डर किसी दूसरे कंप्यूटर पर रखा है, इसलिए उसके स्नैपशॉट यहाँ नहीं लिए जा सकते।
 
-# Said under the greyed Earlier versions card: { $fs } is the kind of file system, such as ext4.
-common-snap-not-btrfs = पुराने संस्करणों के लिए होम फ़ोल्डर Btrfs पर होना चाहिए, और यहाँ वह { $fs } पर है।
+# Said under the greyed Home folder snapshots card: { $fs } is the kind of file system, such as ext4.
+common-snap-not-btrfs = होम फ़ोल्डर के स्नैपशॉट के लिए होम फ़ोल्डर Btrfs पर होना चाहिए, पर यहाँ वह { $fs } पर है।
 
-# Said under the greyed Earlier versions card.
-common-snap-not-whole = आपका होम फ़ोल्डर डिस्क के किसी दूसरे हिस्से के अंदर है, अपने अलग हिस्से पर नहीं, इसलिए Trindle उसके पुराने संस्करण नहीं रख सकता।
+# Said under the greyed Home folder snapshots card.
+common-snap-not-whole = होम फ़ोल्डर डिस्क के किसी दूसरे हिस्से के अंदर है, इसलिए Trindle उसके स्नैपशॉट नहीं ले सकता।
 
-# Said under the greyed Earlier versions card.
-common-snap-read-only = होम फ़ोल्डर में अभी कुछ लिखा नहीं जा सकता, इसलिए कुछ भी नहीं रखा जा सकता।
+# Said under the greyed Home folder snapshots card.
+common-snap-read-only = होम फ़ोल्डर में अभी लिखा नहीं जा सकता, इसलिए Trindle स्नैपशॉट नहीं ले सकता।
 
-# Said under the greyed Earlier versions card.
-common-snap-locked-files = यहाँ होम फ़ोल्डर एक बंद फ़ाइल के रूप में रखा है, और उसकी रोज़ की एक प्रति डिस्क भर देगी।
+# Said under the greyed Home folder snapshots card.
+common-snap-locked-files = होम फ़ोल्डर एक बंद फ़ाइल के रूप में रखा है, और हर दिन उसका स्नैपशॉट डिस्क भर देगा।
 
-# Said under the greyed Earlier versions card.
-common-snap-elsewhere = आपका होम फ़ोल्डर /home के अंदर नहीं है, जहाँ प्रतियाँ ली जाती हैं।
+# Said under the greyed Home folder snapshots card.
+common-snap-elsewhere = होम फ़ोल्डर /home के अंदर नहीं है, जहाँ स्नैपशॉट लिए जाते हैं।
 
-# Said under the greyed Earlier versions card.
-common-snap-apart = आपका होम फ़ोल्डर बंद है या दूसरों से अलग रखा है, इसलिए प्रतियों में वह शामिल नहीं हो सकता।
+# Said under the greyed Home folder snapshots card.
+common-snap-apart = होम फ़ोल्डर बंद है या दूसरों से अलग रखा है, इसलिए स्नैपशॉट में वह शामिल नहीं हो सकता।
 
-# Said under the greyed Earlier versions card.
-common-snap-own-part = आपका होम फ़ोल्डर डिस्क का अपना अलग हिस्सा है, जिसे /home की प्रतियों में शामिल नहीं किया जाता।
+# Said under the greyed Home folder snapshots card.
+common-snap-own-part = होम फ़ोल्डर डिस्क के अपने अलग हिस्से पर है, इसलिए /home के स्नैपशॉट में वह शामिल नहीं होता।
 
 # Why a plugin's port line in plugin.ini is refused. { $text } is what was written.
 common-firewall-not-protocol-port = "{ $text }" protocol:port की तरह नहीं लिखा है, जैसे tcp:24810।
@@ -464,25 +451,37 @@ common-firewall-too-low = { $port } { $lowest } से नीचे है। �
 common-firewall-reserved = पोर्ट { $port } Trindle या किसी आम सेवा के इस्तेमाल में है, इसलिए प्लगइन इसे नहीं माँग सकता।
 
 # Why a plugin's port can't be opened. { $port } is such as TCP 24810, { $plugin } is the other plugin's name.
-common-firewall-taken = { $port } को { $plugin } पहले से इस्तेमाल कर रहा है, इसलिए इसे इस प्लगइन के लिए भी नहीं खोला जा सकता।
+common-firewall-taken = { $port } को { $plugin } पहले से इस्तेमाल कर रहा है, इसलिए इसे प्लगइन के लिए भी नहीं खोला जा सकता।
 
 # Why a plugin cannot open another port: { $max } is how many may be open.
-common-firewall-full = प्लगइनों के लिए जितने पोर्ट खुल सकते हैं, यानी { $max }, वे पहले से खुले हैं।
+common-firewall-full = प्लगइनों के लिए जितने पोर्ट खुल सकते हैं ({ $max }), वे पहले से खुले हैं।
 
 # Told by a notice when the ring has been started again.
 common-ring-held-back = रिंग लगातार कई बार बंद हुई, इसलिए Trindle ने उसे कुछ देर के लिए रोक दिया। अब वह फिर से चल रही है।
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-held-back when the desktop has the bar.
+common-ring-held-back-bar = बार लगातार कई बार बंद हुआ, इसलिए Trindle ने उसे कुछ देर के लिए रोक दिया। अब वह फिर से चल रहा है।
 
 # Told by a notice when the ring has been started again.
-common-ring-not-started = रिंग कुछ देर शुरू नहीं हो सकी। अब वह फिर से चल रही है।
+common-ring-not-started = Trindle कुछ देर रिंग शुरू नहीं कर सका। अब वह फिर से चल रही है।
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-started when the desktop has the bar.
+common-ring-not-started-bar = Trindle कुछ देर बार शुरू नहीं कर सका। अब वह फिर से चल रहा है।
 
 # Told by a notice when the ring has been started again.
-common-ring-not-ended = रिंग ने जवाब देना बंद कर दिया और कुछ देर बंद नहीं हो सकी। अब वह फिर से चल रही है।
+common-ring-not-ended = रिंग ने जवाब देना बंद कर दिया, और Trindle कुछ देर उसे बंद नहीं कर सका। अब वह फिर से चल रही है।
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-ended when the desktop has the bar.
+common-ring-not-ended-bar = बार ने जवाब देना बंद कर दिया, और Trindle कुछ देर उसे बंद नहीं कर सका। अब वह फिर से चल रहा है।
 
 # Told by a notice.
 common-ring-not-done = कंप्यूटर से सस्पेंड, रीस्टार्ट या बंद होने को कहा गया, पर उसने ऐसा नहीं किया।
 
 # Told by a notice; the ring is what the round menu is called.
-common-ring-by-name = डेस्कटॉप इस रिंग को खुद शुरू नहीं कर सका, इसलिए वह पूरी स्क्रीन की विंडो के ऊपर नहीं खुल सकती और उसकी सूचनाएँ सबसे ऊपर नहीं रखी जातीं। लॉग आउट करके फिर लॉग इन करने से यह ठीक हो सकता है।
+common-ring-by-name = डेस्कटॉप ने रिंग को शुरू नहीं किया, इसलिए वह पूरी स्क्रीन वाली विंडो के ऊपर नहीं खुल सकता और उसकी सूचनाएँ सबसे ऊपर नहीं रह सकतीं। फिर से कोशिश करने के लिए लॉग आउट करके दोबारा लॉग इन करें।
+# Told by a notice; the ring is what the round menu is called.
+# Shown instead of common-ring-by-name when the desktop has the bar.
+common-ring-by-name-bar = डेस्कटॉप ने बार को शुरू नहीं किया, इसलिए उसका मेनू पूरी स्क्रीन वाली विंडो के ऊपर नहीं खुल सकता और उसकी सूचनाएँ सबसे ऊपर नहीं रह सकतीं। फिर से कोशिश करने के लिए लॉग आउट करके दोबारा लॉग इन करें।
 
 # A group of apps in the ring.
 common-category-internet = इंटरनेट
@@ -529,29 +528,26 @@ common-drive-arrived-disc = डिस्क डाली गई
 # The ring's notice when something is plugged in (as above).
 common-drive-arrived-other = ड्राइव जुड़ी
 
-# Said in the password box after what the password is for.
-common-drive-every-time = ड्राइव बदलने पर हर बार आपसे पूछा जाएगा। इस बॉक्स को बंद करने से कुछ नहीं बदलता।
-
 # Said in the password box: { $rest } is what is being done, such as "format this drive".
-common-drive-password-needed-to = { $rest } के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए
+common-drive-password-needed-to = { $rest } के लिए प्रशासक का पासवर्ड चाहिए
 
 # Said in the password box when the action is not named.
-common-drive-password-needed = इस ड्राइव को बदलने के लिए एडमिनिस्ट्रेटर का पासवर्ड चाहिए
+common-drive-password-needed = ड्राइव बदलने के लिए प्रशासक का पासवर्ड चाहिए
 
 # Why a folder cannot be shared.
-common-share-not-yours = सिर्फ़ वही फ़ोल्डर साझा किए जा सकते हैं जो आपके हैं।
+common-share-not-yours = सिर्फ़ लॉग इन किए उपयोगकर्ता के अपने फ़ोल्डर साझा किए जा सकते हैं।
 
 # Why a share cannot have the name asked for.
-common-share-name-is-login = यह नाम इस कंप्यूटर पर किसी का लॉगिन है, इसलिए साझा फ़ोल्डर का यह नाम नहीं हो सकता। कोई और नाम चुनें।
+common-share-name-is-login = वह नाम कंप्यूटर पर पहले से किसी का लॉगिन है। साझा फ़ोल्डर के लिए कोई और नाम चुनें।
 
 # Why a share cannot have the name asked for.
 common-share-bad-name = साझा फ़ोल्डर के नाम में % < > * ? | / \ + = ; : " या अल्पविराम नहीं हो सकता।
 
 # Why a folder cannot be shared.
-common-share-no-guests = इस कंप्यूटर की Samba सेटिंग बिना पासवर्ड के साझा करने की अनुमति नहीं देतीं।
+common-share-no-guests = कंप्यूटर की Samba सेटिंग बिना पासवर्ड के साझा करने की अनुमति नहीं देतीं।
 
 # Why a folder cannot be shared.
-common-share-most = यह कंप्यूटर पहले ही उतने फ़ोल्डर साझा कर रहा है जितने की अनुमति है।
+common-share-most = कंप्यूटर पहले ही उतने फ़ोल्डर साझा कर रहा है जितने की अनुमति है।
 
 # Why a folder cannot be shared.
 common-share-gone = वह फ़ोल्डर अब वहाँ नहीं है।
@@ -560,19 +556,19 @@ common-share-gone = वह फ़ोल्डर अब वहाँ नही�
 common-share-no-reason = Samba ने वजह नहीं बताई।
 
 # Why a folder cannot be shared: { $said } is what the sharing program said.
-common-share-said = Samba ने कहा: { $said }
+common-share-said = Samba का संदेश: { $said }
 
 # Why a screenshot could not be taken.
-common-shot-no-desktop = फ़ोटो लेने के लिए कोई डेस्कटॉप नहीं है।
+common-shot-no-desktop = Trindle स्क्रीनशॉट नहीं ले सका, क्योंकि कोई डेस्कटॉप नहीं है।
 
 # Why a screenshot could not be taken.
-common-shot-no-display = फ़ोटो लेने के लिए कोई डिस्प्ले नहीं है।
+common-shot-no-display = Trindle स्क्रीनशॉट नहीं ले सका, क्योंकि कोई स्क्रीन नहीं है।
 
 # Why a screenshot could not be taken.
 common-shot-no-display-there = डेस्कटॉप के उस हिस्से में कोई स्क्रीन नहीं है।
 
 # Why a screenshot could not be taken.
-common-shot-cannot = इस डेस्कटॉप की फ़ोटो नहीं ली जा सकती।
+common-shot-cannot = Trindle डेस्कटॉप पर स्क्रीनशॉट नहीं ले सकता।
 
 # Why a screenshot could not be taken.
 common-shot-too-big = स्क्रीनशॉट बहुत बड़ा है।
@@ -581,52 +577,52 @@ common-shot-too-big = स्क्रीनशॉट बहुत बड़ा �
 common-shot-no-size = एक स्क्रीन ने खाली तस्वीर दी, इसलिए Trindle स्क्रीनशॉट नहीं ले सका।
 
 # Why a screenshot could not be taken.
-common-shot-unreadable = डेस्कटॉप ने ऐसी तस्वीर नहीं दी जिसे यह पढ़ सके।
+common-shot-unreadable = Trindle स्क्रीनशॉट पढ़ नहीं सका।
 
 # Why a screenshot could not be taken.
-common-shot-no-memory = तस्वीर के लिए मेमोरी नहीं थी।
+common-shot-no-memory = स्क्रीनशॉट लेने के लिए काफ़ी मेमोरी नहीं थी।
 
 # Why a screenshot could not be taken.
-common-shot-stopped = डेस्कटॉप ने स्क्रीन की फ़ोटो लेना बंद कर दिया।
+common-shot-stopped = स्क्रीनशॉट पूरा होने से पहले ही रुक गया।
 
 # Why a screenshot could not be taken.
-common-shot-failed = डेस्कटॉप स्क्रीन की फ़ोटो नहीं ले सका।
+common-shot-failed = Trindle स्क्रीनशॉट नहीं ले सका।
 
 # Said where the person is working when no screen reader is installed.
-common-reader-none-yet = कोई स्क्रीन रीडर इंस्टॉल नहीं है।
+common-reader-none-yet = कोई स्क्रीन रीडर इंस्टॉल नहीं
 
 # Said wherever hiding a drive is offered or shown.
-common-drive-not-a-lock = छिपाने से ड्राइव बंद या सुरक्षित नहीं होती। उसकी जुड़वाँ ड्राइव, जो अपने बारे में ठीक वही बताती है, उसके साथ छिप जाती है।
+common-drive-not-a-lock = ड्राइव छिपाने से वह बंद या सुरक्षित नहीं होती। उसके जैसी दिखने वाली हर ड्राइव भी छिप जाती है।
 
 # Said when typed words are not a change to a key.
-common-remap-not-a-key = यह ऐसी कुंजी नहीं है जिसे Trindle जानता हो। Escape, Ctrl+C या Left Click आज़माएँ।
+common-remap-not-a-key = Trindle इस कुंजी को नहीं जानता। Escape, Ctrl+C या Left Click आज़माएँ।
 
 # Said when typed words are not a change to a key.
-common-remap-too-long = यह एक बदलाव में समाने से ज़्यादा कुंजियाँ हैं।
+common-remap-too-long = एक बदलाव के लिए ये बहुत ज़्यादा कुंजियाँ हैं।
 
 # Said when typed words are not a change to a key or a button.
-common-no-equals = बदलाव में चाहिए: क्या दबाया जाता है, एक बराबर का चिह्न, और वह क्या बन जाता है।
+common-no-equals = लिखें कि क्या दबाया जाता है, फिर बराबर का चिह्न, फिर वह क्या बन जाता है।
 
 # Said when typed words are not a change to a key.
 common-remap-tapped-held = बताएँ कि हल्का दबाने पर क्या हो और दबाए रखने पर क्या, जैसे Escape हल्का दबाने पर, Ctrl दबाए रखने पर।
 
 # Said when typed words are not a change to a controller button.
-common-pads-not-a-button = यह ऐसा बटन नहीं है जिसे Trindle जानता हो। South, Left Trigger या Escape आज़माएँ।
+common-pads-not-a-button = Trindle इस बटन को नहीं जानता। South, Left Trigger या Escape आज़माएँ।
 
 # Said when typed words are not a change to a controller.
-common-pads-not-a-zone = डेड ज़ोन 0% से 50% तक होता है।
+common-pads-not-a-zone = डेड ज़ोन 0% से 50% के बीच होना चाहिए।
 
 # Said of a line in the controllers file that is not understood.
-common-pads-not-a-heading = Trindle इस कंट्रोलर के शीर्षक को नहीं पहचानता।
+common-pads-not-a-heading = Trindle उस कंट्रोलर शीर्षक को नहीं पहचानता।
 
 # Said of a line in the controllers file that is not understood.
-common-pads-no-heading = यह किसी कंट्रोलर के शीर्षक के नीचे नहीं है।
+common-pads-no-heading = पंक्ति किसी कंट्रोलर शीर्षक के नीचे नहीं है।
 
 # What a theme's tile says when its file holds more than a theme may.
-common-theme-too-big = यह फ़ाइल थीम होने के लिए बहुत बड़ी है, इसलिए इस्तेमाल नहीं की गई। थीम ज़्यादा से ज़्यादा 64 KB की हो सकती है।
+common-theme-too-big = फ़ाइल थीम होने के लिए बहुत बड़ी है। थीम ज़्यादा से ज़्यादा 64 KB की हो सकती है।
 
 # What a theme's tile says when it is not an ordinary file.
-common-theme-not-a-sheet = यह शब्दों की सामान्य फ़ाइल नहीं है, इसलिए थीम नहीं हो सकती और इस्तेमाल नहीं की गई।
+common-theme-not-a-sheet = फ़ाइल टेक्स्ट फ़ाइल नहीं है, इसलिए Trindle इसे थीम के रूप में इस्तेमाल नहीं कर सकता।
 
 # What is said of a theme that was chosen and whose file has since gone.
 common-theme-gone = इसकी फ़ाइल अब वहाँ नहीं है।
@@ -638,22 +634,22 @@ common-theme-too-slow = इसकी फ़ाइल पढ़ने में �
 common-theme-list-slow = थीम के फ़ोल्डर पढ़ने में बहुत देर लगी, इसलिए सिर्फ़ Trindle का अपना रूप दिखाया गया है।
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-big = आपकी अपनी स्टाइल शीट, style.css, 256 KB से बड़ी है, इसलिए इस्तेमाल नहीं की गई।
+common-theme-own-too-big = स्टाइल शीट style.css 256 KB से बड़ी है, इसलिए इस्तेमाल नहीं की जाती।
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-not-a-sheet = आपकी अपनी स्टाइल शीट, style.css, शब्दों की सामान्य फ़ाइल नहीं है, इसलिए इस्तेमाल नहीं की गई।
+common-theme-own-not-a-sheet = स्टाइल शीट style.css टेक्स्ट फ़ाइल नहीं है, इसलिए Trindle उसे इस्तेमाल नहीं कर रहा।
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-slow = आपकी अपनी स्टाइल शीट, style.css, पढ़ने में बहुत देर लगी, इसलिए इस्तेमाल नहीं की गई।
+common-theme-own-too-slow = स्टाइल शीट style.css पढ़ने में बहुत देर लगी, इसलिए इस्तेमाल नहीं की जाती।
 
 # What is said when colours in the person's own style sheet fall short of what can be read.
 common-theme-own-hard-to-read = कुछ रंग पढ़ने में मुश्किल हैं।
 
 # What is said under the tiles when a folder holds more themes than are shown.
-common-theme-not-all = थीम के फ़ोल्डर में सूची से ज़्यादा थीम हो सकती हैं: एक फ़ोल्डर की सिर्फ़ पहली चालीस थीम दिखती हैं, और उसकी सिर्फ़ पहली 400 फ़ाइलें देखी जाती हैं।
+common-theme-not-all = एक फ़ोल्डर की सिर्फ़ पहली 40 थीम दिखाई जाती हैं, पहली 400 फ़ाइलों में से।
 
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-no-target = आपकी अपनी स्टाइल शीट, style.css, ऐसी फ़ाइल का लिंक है जो मौजूद नहीं है, इसलिए इस्तेमाल नहीं की गई।
+common-theme-own-no-target = स्टाइल शीट style.css ऐसी फ़ाइल का लिंक है जो मौजूद नहीं है, इसलिए इस्तेमाल नहीं की जाती।
 
 # The name of a file set aside when damaged, said in a sentence: Clipboard history.
 common-damaged-clipboard = क्लिपबोर्ड का इतिहास
@@ -665,7 +661,7 @@ common-damaged-last-used = हाल में इस्तेमाल हु�
 common-vm-qemu = एक QEMU वर्चुअल मशीन (GNOME Boxes, virt-manager वगैरह)
 
 # What kind of virtual machine this is, said in a sentence.
-common-vm-apple = एक Mac की वर्चुअल मशीन
+common-vm-apple = एक Apple वर्चुअल मशीन
 
 # What kind of virtual machine this is, said in a sentence: { $name } is the name systemd gives it.
 common-vm-other = एक वर्चुअल मशीन ({ $name })
@@ -674,13 +670,13 @@ common-vm-other = एक वर्चुअल मशीन ({ $name })
 common-source-claude = Anthropic का Claude ऐप: चैट, Cowork और Claude Code
 
 # What a program offered in Software sources is for, in a line.
-common-source-tailscale = आपके अपने उपकरणों के बीच एक निजी नेटवर्क
+common-source-tailscale = किसी व्यक्ति के उपकरणों के बीच एक निजी नेटवर्क
 
 # What a program offered in Software sources is for, in a line.
-common-source-syncthing = आपके कंप्यूटरों पर फ़ोल्डर एक जैसे रखता है, बिना क्लाउड के। Debian का अपना संस्करण पुराना है।
+common-source-syncthing = कई कंप्यूटरों पर फ़ोल्डर एक जैसे रखता है, बिना क्लाउड के। Debian का अपना संस्करण पुराना है।
 
 # What a program offered in Software sources is for, in a line.
-common-source-jellyfin = आपका अपना फ़िल्म, संगीत और फ़ोटो सर्वर, घर की किसी भी स्क्रीन के लिए
+common-source-jellyfin = घर की किसी भी स्क्रीन के लिए फ़िल्म, संगीत और फ़ोटो सर्वर
 
 # What a program offered in Software sources is for, in a line.
 common-source-nodejs = Node.js का मौजूदा लंबे समय का सपोर्ट वाला संस्करण, डेवलपर के लिए। Debian का अपना संस्करण 20 है।
@@ -697,20 +693,20 @@ common-volumes-passphrase-for = { $name } का पासफ़्रेज़
 # The title of the box that asks for a drive's passphrase.
 common-volumes-unlock-title = ड्राइव अनलॉक करें
 
-# What a snapshot is, in the Earlier versions list: made just before software was changed.
+# What a snapshot is, in the snapshots list: made just before software was changed.
 common-snap-before-change = सॉफ़्टवेयर बदलाव से पहले
 
-# What a snapshot is, in the Earlier versions list: made just after software was changed.
+# What a snapshot is, in the snapshots list: made just after software was changed.
 common-snap-after-change = सॉफ़्टवेयर बदलाव के बाद
 
-# What a snapshot is, in the Earlier versions list: made when the computer started.
-common-snap-boot = कंप्यूटर शुरू होने पर
+# What a snapshot is, in the snapshots list: made when the computer started.
+common-snap-boot = शुरू होने का समय
 
-# What a snapshot is, in the Earlier versions list: one taken on a schedule.
+# What a snapshot is, in the snapshots list: one taken on a schedule.
 common-snap-regular = नियमित प्रति
 
-# What a snapshot is, in the Earlier versions list, when it has no note.
-common-snap-plain = एक स्नैपशॉट
+# What a snapshot is, in the snapshots list, when it has no note.
+common-snap-plain = स्नैपशॉट
 
 # Said when a font file can't be added. { $name } is the file's name, { $error } the system's reason.
 common-pack-not-copied = Trindle { $name } को कॉपी नहीं कर सका: { $error }
@@ -719,13 +715,13 @@ common-pack-not-copied = Trindle { $name } को कॉपी नहीं क�
 common-pack-not-fonts = { $name } न फ़ॉन्ट है, न फ़ॉन्ट का आर्काइव।
 
 # Said when a drive can't be hidden because it has no name of its own to remember it by.
-common-hidden-no-name = Trindle इस ड्राइव को याद नहीं रख सकता, क्योंकि इसका अपना कोई नाम नहीं है।
+common-hidden-no-name = Trindle ड्राइव को याद नहीं रख सकता, क्योंकि उसका अपना कोई नाम नहीं है।
 
 # Said when the list of hidden drives can't be read. { $error } is the system's reason.
-common-hidden-left = छिपी ड्राइव की सूची जैसी थी वैसी ही छोड़ दी गई: { $error }
+common-hidden-left = Trindle छिपी ड्राइव की सूची बदल नहीं सका: { $error }
 
 # Said when a drive can't be released because your login session can't be found.
-common-leave-no-session = Trindle को आपका लॉगिन सत्र नहीं मिला, इसलिए कुछ नहीं बदला गया।
+common-leave-no-session = Trindle को लॉगिन सत्र नहीं मिला, इसलिए कुछ नहीं बदला गया।
 
 # Said under the sound choices when PipeWire gives no answer and says nothing about why.
 common-audio-no-answer = PipeWire ने जवाब नहीं दिया।
@@ -756,7 +752,7 @@ common-app-not-started = Trindle { $program } को शुरू नहीं �
 common-keyfile-too-big = वह फ़ाइल पढ़ने के लिए बहुत बड़ी है।
 
 # Said when a file Trindle was about to write at login isn't yours.
-common-login-file-not-yours = वहाँ की फ़ाइल आपकी नहीं है।
+common-login-file-not-yours = वहाँ की फ़ाइल किसी दूसरे उपयोगकर्ता की है।
 
 # Said when only an app's saved data is to go and the app is running.
 # SAFETY: needs a human review before it ships
@@ -766,7 +762,6 @@ common-removal-data-running = इसका डेटा नहीं मिट�
 # SAFETY: needs a human review before it ships
 common-removal-data-not-folder = इसका डेटा नहीं मिटाया गया, क्योंकि जहाँ इसका फ़ोल्डर होना चाहिए था, वहाँ Trindle को एक फ़ाइल मिली।
 
-
 # A choice of "Ask for the password again after", and the time in the screen's label: { $n } minutes.
 common-pocketkey-minutes =
     { $n ->
@@ -774,44 +769,65 @@ common-pocketkey-minutes =
        *[other] { $n } मिनट
     }
 
-common-steam-unreadable = Steam की सेटिंग्स पढ़ी नहीं जा सकीं, इसलिए कुछ नहीं बदला गया।
+# Said where the person is working when one of Steam's own settings files is there but cannot be read, so it is left as it is.
+common-steam-unreadable = Trindle Steam की सेटिंग्स पढ़ नहीं सका, इसलिए उसने कुछ नहीं बदला।
 
+# Said when a permission is asked to be changed for something that is not an app's name.
 common-flatpak-not-an-app = यह किसी ऐप का नाम नहीं है।
 
+# Said when a permission of a Flatpak app is asked to be changed on a computer where Flatpak is not installed.
+common-flatpak-not-installed = Flatpak इंस्टॉल नहीं है।
+
+# Said when a permission is asked for that Trindle doesn't know.
 common-flatpak-not-a-permission = यह ऐसी अनुमति नहीं है जिसे Trindle बदल सके।
 
-common-fonts-too-big = यह फ़ाइल फ़ॉन्ट के सेट के लिए बहुत बड़ी है, इसलिए कुछ भी खोला नहीं गया।
+# Said where fonts are being added when the file chosen holds far more than a set of fonts is, so none of it was unpacked.
+common-fonts-too-big = यह फ़ाइल फ़ॉन्ट के सेट के लिए बहुत बड़ी है, इसलिए Trindle ने इसे नहीं खोला।
 
-common-fonts-unpack-failed = यह फ़ाइल खोली नहीं जा सकी। हो सकता है वह ख़राब हो, या वैसी न हो जैसी वह बताती है।
+# Said where fonts are being added when the file chosen could not be unpacked.
+common-fonts-unpack-failed = Trindle यह फ़ाइल खोल नहीं सका। हो सकता है वह ख़राब हो, या वैसी न हो जैसा उसका नाम बताता है।
 
-common-fonts-unpack-error = यह फ़ाइल खोली नहीं जा सकी: { $error }
+# Said where fonts are being added when the program that unpacks files could not run. { $error } is the system's reason.
+common-fonts-unpack-error = Trindle यह फ़ाइल खोल नहीं सका: { $error }
 
-common-fonts-none = इस फ़ाइल में कोई फ़ॉन्ट नहीं है। मदद में फ़ॉन्ट जोड़ना देखें।
+# Said where fonts are being added when the file chosen holds no fonts. Help has a section on adding fonts.
+common-fonts-none = इस फ़ाइल में कोई फ़ॉन्ट नहीं है। ज़्यादा जानने के लिए मदद में "फ़ॉन्ट जोड़ना" देखें।
 
+# Said where displays are set when the desktop refused the change and gave no reason.
 common-displays-refused = डेस्कटॉप डिस्प्ले को इस तरह सेट नहीं कर सका।
 
+# Said where displays are set when the desktop refused the change. { $why } is the desktop's own reason.
 common-displays-refused-why = डेस्कटॉप डिस्प्ले को इस तरह सेट नहीं कर सका: { $why }।
 
+# Said where displays are set when the displays changed again and again while the change was being made.
 common-displays-kept-changing = डिस्प्ले बार-बार बदलते रहे, इसलिए कुछ नहीं बदला गया।
 
 # Said where displays are set when Settings is not running in a desktop.
 common-displays-no-desktop = Trindle को डेस्कटॉप नहीं मिला।
 
-common-displays-cannot-say = यह डेस्कटॉप नहीं बता सकता कि कौन-से डिस्प्ले हैं।
+# Said where displays are set when the desktop has no way to list its displays.
+common-displays-cannot-say = Trindle पता नहीं कर सकता कि डेस्कटॉप में कौन-से डिस्प्ले हैं।
 
-common-displays-did-not-say = डेस्कटॉप ने नहीं बताया कि कौन-से डिस्प्ले हैं।
+# Said where displays are set when the desktop gave no list of its displays.
+common-displays-did-not-say = Trindle पता नहीं कर सका कि कौन-से डिस्प्ले जुड़े हैं।
 
+# Said where displays are set when the change would switch every display off.
 common-displays-none-on = ऐसा करने पर कोई भी डिस्प्ले चालू नहीं रहेगा।
 
+# Said where displays are set when the desktop gave no answer within a few seconds, or went away.
 common-displays-stopped-answering = डेस्कटॉप ने जवाब देना बंद कर दिया।
 
-common-pin-digits = PIN { $n } अंकों का होता है।
+# Said where the lock screen PIN is set when what was typed is not the right length. { $n } is how many digits a PIN has.
+common-pin-digits = PIN { $n } अंकों का होना चाहिए।
 
-common-pin-not-hashed = PIN सहेजा नहीं जा सका।
+# Said where the lock screen PIN is set when it could not be turned into the secret form it is kept in.
+common-pin-not-hashed = Trindle PIN सहेज नहीं सका।
 
+# Said where a theme is chosen when no theme has the name asked for.
 common-themes-no-such = इस नाम की कोई थीम नहीं है।
 
-common-themes-not-kept = थीम रखी नहीं जा सकी: { $error }।
+# Said where a theme is saved when it could not be kept. { $error } is the system's reason.
+common-themes-not-kept = Trindle थीम सहेज नहीं सका: { $error }।
 
 # Said where a theme file is added, when its name doesn't end in .css. { $name } is the file's name.
 common-theme-add-not-css = { $name } कोई थीम नहीं है। थीम एक फ़ाइल होती है जिसका नाम .css पर खत्म होता है।
@@ -828,28 +844,17 @@ common-theme-add-not-a-sheet = { $name } स्टाइल शीट नही�
 # Said where a theme file is added, when reading it took too long. { $name } is the file's name.
 common-theme-add-too-slow = { $name } को पढ़ने में बहुत देर लगी।
 
-common-volumes-wrong-passphrase = उस पासफ़्रेज़ से यह नहीं खुला।
+# Said where a drive is unlocked when the passphrase did not open it.
+common-volumes-wrong-passphrase = पासफ़्रेज़ गलत है।
 
+# Said where a drive is opened when it is open already.
 common-volumes-already-open = यह पहले से खुला है।
 
+# Said where a drive is opened when it is locked and no passphrase has been given.
 common-volumes-needs-passphrase = इसे खोलने के लिए पासफ़्रेज़ चाहिए।
 
-common-volumes-window-failed = पासफ़्रेज़ वाली विंडो खुल नहीं सकी।
-
-# Under Trindle's own look on Settings, Appearance: a few words about it.
-common-theme-trindle-about = Trindle का अपना रूप: गहरी नीली रात, नरम किनारे।
-
-# Under the Bold theme on Settings, Appearance.
-common-theme-bold-about = काले और सफ़ेद में साफ़ किनारे, बड़े शब्द और दबाने के लिए बड़ी चीज़ें। कम दिखने वालों के लिए।
-
-# Under the Midnight theme on Settings, Appearance.
-common-theme-midnight-about = गहरा और सपाट, भूरे रंग की परतों में: काला और भूरा, बिना किनारे, छोटे कोने।
-
-# Under the Paper theme on Settings, Appearance.
-common-theme-paper-about = क्रीम रंग की मेज़ पर गर्म सफ़ेद काग़ज़, रोशनी वाले कमरों के लिए। हल्का रूप।
-
-# Under the Snug theme on Settings, Appearance.
-common-theme-snug-about = छोटा और पास-पास, चौकोर और ठंडा भूरा। छोटी स्क्रीन पर ज़्यादा समाता है।
+# Said where a drive is opened when the small window that asks for its passphrase could not be shown.
+common-volumes-window-failed = पासफ़्रेज़ वाली विंडो नहीं खुल सकी।
 
 # What the security updates switch says on a hover while it is on.
 common-auto-updates-on = अपने-आप अपडेट चालू
@@ -858,4 +863,34 @@ common-auto-updates-on = अपने-आप अपडेट चालू
 common-auto-updates-off = अपने-आप अपडेट बंद
 
 # Said when polkit's list of the passwords it is keeping for this login couldn't be read, so Trindle can't make sure a password given for a drive is forgotten.
-common-leave-list-unread = यह पढ़ा नहीं जा सका कि कौन-से पासवर्ड अब भी रखे हैं।
+common-leave-list-unread = Trindle जाँच नहीं सका कि कौन-से पासवर्ड अब भी सहेजे हुए हैं।
+# The separator between names in a row, such as Firefox, GIMP, Thunderbird.
+common-list-comma = { ", " }
+# Puts one whole sentence after another; { $before } is what comes first and { $next } the sentence added.
+common-sentences-next = { $before } { $next }
+# A percentage; { $n } is the number, so each language places the sign.
+common-percent = { $n }%
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and this computer has no copy of it. The chip is the device's name; the package is the driver's; it is fetched over a wired or phone connection.
+common-no-driver-wl = { $chip } को Broadcom के ड्राइवर { $package } की ज़रूरत है। केबल लगाएँ, या फ़ोन को USB से जोड़ें, फिर और खोलें।
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and a copy is already on this computer, so no connection is needed.
+common-no-driver-wl-ready = { $chip } को Broadcom का ड्राइवर चाहिए। वह कंप्यूटर पर है, इंस्टॉल के लिए तैयार।
+
+# Said when Broadcom's driver is installed but would not build for the kernel the computer now runs.
+common-no-driver-wl-failed = { $chip } के लिए Broadcom का ड्राइवर कर्नेल के लिए नहीं बन सका, इसलिए अपडेट से ठीक होने तक Wi-Fi बंद है। अपडेट फिर भी इंस्टॉल होते हैं।
+
+# Said when a known Wi-Fi chip has its driver but needs firmware that isn't on the image. The package is the firmware's name; it is fetched over a wired or phone connection.
+common-no-driver-known-addon-firmware = { $chip } को अतिरिक्त फ़र्मवेयर { $package } चाहिए। केबल लगाएँ, या फ़ोन को USB से जोड़ें, फिर और खोलें।
+
+# Said of a chip whose firmware only exists for a newer kernel than Trindle's. The class is Wi-Fi, Bluetooth, sound or graphics.
+common-no-driver-newer-kernel = { $class } चिप को Trindle के कर्नेल से नया कर्नेल चाहिए।
+# Said and heard when a key's plugin is not installed; { $name } is the plugin's name, such as the one below.
+common-on-demand-missing = { $name } इंस्टॉल नहीं है। ऐप्स खुल रहा है।
+# The screen reader's name, said when its key is pressed and it is not installed.
+common-on-demand-reader = स्क्रीन रीडर
+# SAFETY: needs a human review before it ships
+# Shown under the password box when Unlock is pressed with the box empty.
+common-password-first = पहले पासवर्ड लिखें
+
+common-wifi-wrong-password = पासवर्ड गलत है।

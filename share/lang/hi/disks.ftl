@@ -5,20 +5,22 @@
 disks-title = ड्राइव
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = इस पन्ने के बारे में
+disks-about-tip = Drives के बारे में
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = यह इस कंप्यूटर के अंदर या उससे जुड़ी हर ड्राइव को पार्टीशनों की एक पट्टी के रूप में दिखाता है। हर पार्टीशन की चौड़ाई उसका आकार बताती है और उसमें भरा रंग बताता है कि वह कितना भरा है, इसलिए भरा हुआ पार्टीशन आसानी से दिख जाता है।
+disks-help-1 = Drives कंप्यूटर के अंदर या उससे जुड़ी हर ड्राइव को उसके पार्टीशनों में बँटी एक पट्टी के रूप में दिखाता है। पार्टीशन की चौड़ाई उसका आकार दिखाती है और उसका रंग दिखाता है कि वह कितना भरा है।
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = चित्र के नीचे हर ड्राइव का एक कार्ड है। आप किसी पार्टीशन को खोल सकते हैं, माउंट या अनमाउंट कर सकते हैं, किसी ड्राइव को सुरक्षित रूप से निकाल सकते हैं, या उसे बंद कर सकते हैं। पार्टीशन पर बनी पेंसिल से आप उसका नाम बदल सकते हैं, उसका फ़ोल्डर चुन सकते हैं, उसे शुरू होते ही माउंट करवा सकते हैं, उसका आकार बदल सकते हैं, उसे जाँच या ठीक कर सकते हैं, फ़ॉर्मैट कर सकते हैं या मिटा सकते हैं। खाली जगह पर प्लस नया पार्टीशन बनाता है।
+disks-help-2 = चित्र के नीचे हर ड्राइव का एक कार्ड है। कार्ड से पार्टीशन खुलता है, माउंट या अनमाउंट होता है, ड्राइव सुरक्षित रूप से निकलती है या बंद होती है। पार्टीशन पर बनी पेंसिल उसका नाम बदलती है, उसका फ़ोल्डर चुनती है, उसे शुरू होते ही माउंट करती है, उसका आकार बदलती है, उसे जाँचती, ठीक करती, फ़ॉर्मैट करती या मिटाती है। खाली जगह पर प्लस नया पार्टीशन बनाता है।
 
 # Third paragraph of the longer words that open from the i beside the title.
-# SAFETY: needs a human review before it ships
-disks-help-3 = जिस ड्राइव से सिस्टम चलता है वह आपको दिखती है, पर उस पर आप ऐसा कोई बदलाव नहीं कर सकते जो चीज़ें मिटाए या हटाए। किसी भी ड्राइव में हर बदलाव के लिए हर बार प्रशासक का पासवर्ड माँगा जाता है। आँख किसी ड्राइव या पार्टीशन को Folders और रिंग से छिपा देती है। वह यहाँ धूसर दिखती रहती है और लॉक नहीं होती।
+disks-help-3 = जिस ड्राइव से सिस्टम चलता है, उसमें ऐसा कोई बदलाव नहीं हो सकता जो चीज़ें मिटाए या हटाए। किसी भी ड्राइव में हर बदलाव के लिए प्रशासक का पासवर्ड माँगा जाता है। आँख किसी ड्राइव या पार्टीशन को Folders और रिंग से छिपा देती है। वह सूची में धूसर दिखती रहती है और लॉक नहीं होती।
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = जिस ड्राइव से सिस्टम चलता है, उसमें ऐसा कोई बदलाव नहीं हो सकता जो चीज़ें मिटाए या हटाए। किसी भी ड्राइव में हर बदलाव के लिए प्रशासक का पासवर्ड माँगा जाता है। आँख किसी ड्राइव या पार्टीशन को Folders और बार से छिपा देती है। वह सूची में धूसर दिखती रहती है और लॉक नहीं होती।
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = आपकी ड्राइव
+disks-your-drives = सभी ड्राइव
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = अभी ड्राइव नहीं पढ़ी जा रहीं।
@@ -27,10 +29,10 @@ disks-cannot-read = अभी ड्राइव नहीं पढ़ी ज�
 disks-try-again = फिर कोशिश करें
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = फिर देखें
+disks-look-again = फिर कोशिश करें
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = कोई ड्राइव नहीं मिली। कोई लगाएँ तो वह यहाँ दिखेगी।
+disks-no-drives = कोई ड्राइव नहीं मिली
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = ड्राइव सेवा
@@ -45,54 +47,46 @@ disks-missing = { $what } उपलब्ध नहीं है। इसे �
 disks-headline-loading = ड्राइव देखी जा रही हैं…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } ख़राब हो रही है। जो फ़ाइलें रखना चाहते हैं उन्हें अभी किसी दूसरी ड्राइव में कॉपी कर लें।
+disks-headline-failing = { $name } ख़राब हो रही है। ज़रूरी फ़ाइलें अभी किसी दूसरी ड्राइव में कॉपी करें।
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } को देखने की ज़रूरत है: { $troubles }।
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] आपकी ड्राइव और उन पर जगह।
-        [one] आपकी ड्राइव और उन पर जगह, और एक ड्राइव लगी है।
-       *[other] आपकी ड्राइव और उन पर जगह, और { $plugged } ड्राइव लगी हैं।
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] यह कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
-        [one] यह कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। एक ड्राइव लगी है। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
-       *[other] यह कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। { $plugged } ड्राइव लगी हैं। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
+        [0] कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
+        [one] कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। एक ड्राइव लगी है। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
+       *[other] कंप्यूटर लगभग भर गया है, सिर्फ़ { $free } खाली है। { $plugged } ड्राइव लगी हैं। जल्दी ही कुछ फ़ाइलें मिटाएँ या हटाएँ।
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] यह कंप्यूटर भरने लगा है, { $free } खाली है।
-        [one] यह कंप्यूटर भरने लगा है, { $free } खाली है। एक ड्राइव लगी है।
-       *[other] यह कंप्यूटर भरने लगा है, { $free } खाली है। { $plugged } ड्राइव लगी हैं।
+        [0] कंप्यूटर भरने लगा है, { $free } खाली है।
+        [one] कंप्यूटर भरने लगा है, { $free } खाली है। एक ड्राइव लगी है।
+       *[other] कंप्यूटर भरने लगा है, { $free } खाली है। { $plugged } ड्राइव लगी हैं।
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] इस कंप्यूटर पर भरपूर जगह है, { $free } खाली है।
-        [one] इस कंप्यूटर पर भरपूर जगह है, { $free } खाली है। एक ड्राइव लगी है।
-       *[other] इस कंप्यूटर पर भरपूर जगह है, { $free } खाली है। { $plugged } ड्राइव लगी हैं।
+        [0] कंप्यूटर पर भरपूर जगह है, { $free } खाली है।
+        [one] कंप्यूटर पर भरपूर जगह है, { $free } खाली है। एक ड्राइव लगी है।
+       *[other] कंप्यूटर पर भरपूर जगह है, { $free } खाली है। { $plugged } ड्राइव लगी हैं।
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = यह कंप्यूटर
+disks-ring-system = कंप्यूटर
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = आपकी फ़ाइलें
+disks-ring-files = निजी फ़ाइलें
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] { $free } अब भी खाली है, उस डिस्क पर जिस पर सिस्टम है।
-       *[files] { $free } अब भी खाली है, आपकी अपनी फ़ाइलों के लिए।
+        [system] सिस्टम डिस्क पर { $free } अब भी खाली
+       *[files] निजी फ़ाइलों के लिए { $free } अब भी खाली
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -138,22 +132,22 @@ disks-map-not-mounted = माउंट नहीं है
 disks-free-space = खाली जगह
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = इसमें कोई डिस्क या कार्ड नहीं है
+disks-map-no-disc = कोई डिस्क या कार्ड नहीं
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = इस पर अभी कुछ नहीं है
+disks-map-empty = खाली
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB या निकालने योग्य
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, इस कंप्यूटर के अंदर
+disks-drive-internal = { $size }, कंप्यूटर के अंदर
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB या निकालने योग्य, छिपी हुई
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, इस कंप्यूटर के अंदर, छिपी हुई
+disks-drive-internal-hidden = { $size }, कंप्यूटर के अंदर, छिपी हुई
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, { $full } भरा, { $words }
@@ -250,7 +244,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = ख़राब हो रही है। जो रखना चाहते हैं उसे अभी इसमें से कॉपी कर लें
+disks-health-failing = ख़राब हो रही है। ज़रूरी फ़ाइलें अभी किसी दूसरी ड्राइव में कॉपी करें
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = ध्यान चाहिए: { $troubles }
@@ -265,7 +259,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = जवाब नहीं दे रही
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = ड्राइव का डिब्बा जुड़ा है, पर उसके अंदर की ड्राइव जवाब नहीं दे रही। उसे निकालें, दस सेकंड रुकें, फिर उसकी अपनी केबल से नीले या USB-C पोर्ट में लगाएँ। अगर वह ऐसी ही रहे, तो हो सकता है अंदर की ड्राइव ढीली हो गई हो या ख़राब हो गई हो।
+disks-no-answer-help = ड्राइव का डिब्बा जुड़ा है, पर अंदर की ड्राइव जवाब नहीं दे रही। उसे निकालें, दस सेकंड रुकें, फिर उसकी अपनी केबल से नीले या USB-C पोर्ट में लगाएँ। अगर वह वैसी ही रहे, तो हो सकता है अंदर की ड्राइव ढीली हो गई हो या ख़राब हो गई हो।
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 disks-remove-safely = सुरक्षित रूप से निकालें
@@ -274,32 +268,33 @@ disks-remove-safely = सुरक्षित रूप से निकाल�
 disks-power-off-tip = बंद करें
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = पूरी ड्राइव मिटाएँ
+disks-erase-whole = सब मिटाएँ
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] इस ड्राइव को दिखाएँ
-       *[partition] इस पार्टीशन को दिखाएँ
+        [drive] ड्राइव दिखाएँ
+       *[partition] पार्टीशन दिखाएँ
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] इस ड्राइव को छिपाएँ। { $lock }
-       *[partition] इस पार्टीशन को छिपाएँ। { $lock }
+        [drive] ड्राइव छिपाएँ। { $lock }
+       *[partition] पार्टीशन छिपाएँ। { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Folders और रिंग से छिपी हुई। { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Folders और बार से छिपी हुई। { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = सिस्टम इसी से चलता है, इसलिए यहाँ कुछ भी मिटाया नहीं जा सकता।
+disks-system-note = सिस्टम इसी से चलता है, इसलिए इसे मिटाया नहीं जा सकता।
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = इस ड्राइव पर कोई पार्टीशन तालिका नहीं है, इसलिए यह पूरी खाली है।
+disks-no-table = ड्राइव पर कोई पार्टीशन तालिका नहीं है, इसलिए वह पूरी खाली है।
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = माउंट नहीं है
@@ -334,32 +329,23 @@ disks-name-optional = नाम (वैकल्पिक)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = नाम बदलें
 
-# Note under the Name row of a part.
-disks-name-note = यहाँ और दूसरे कंप्यूटरों पर इसे इस नाम से पुकारा जाता है।
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = फ़ोल्डर का नाम
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = यह फ़ोल्डर इस्तेमाल करें
+disks-use-folder = फ़ोल्डर इस्तेमाल करें
 
 # Label of the row where a part's folder is chosen.
 disks-folder = फ़ोल्डर
 
-# Note under the Folder row of a part.
-disks-folder-note = इसकी फ़ाइलें कहाँ दिखती हैं। खाली छोड़ें तो कंप्यूटर चुन लेगा।
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = शुरू होते ही माउंट करें
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = कंप्यूटर चालू होते ही इसे माउंट करता है। अगर यह न मिले, तब भी कंप्यूटर चालू हो जाता है।
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = GB में आकार
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = { $least } से { $most } तक।
+disks-resize-range = { $least } से { $most } तक
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = { $least } से { $most } तक। कितना छोटा हो सकता है यह देखने के लिए इसे माउंट करें।
@@ -371,31 +357,27 @@ disks-resize-tip = आकार बदलें
 disks-size = आकार
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = इससे { $words } पर सब कुछ मिट जाएगा। इसे वापस नहीं लिया जा सकता।
+disks-format-erases = { $words } पर सब कुछ मिट जाता है। इसे वापस नहीं लिया जा सकता।
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = { $drive } पर { $name } को { $from } से { $to } करने के लिए फिर क्लिक करें
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = नए पार्टीशन के लिए जगह
+disks-room-label = विभाजन के लिए जगह
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = GB में जगह
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = जगह बनाएँ
+disks-room-tip = जगह खाली करें
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = { $drive } पर { $name } से { $size } लेने के लिए फिर क्लिक करें। Trindle पहले एक स्नैपशॉट लेता है।
 
-# Note under the row that makes room.
-disks-room-note = Trindle स्नैपशॉट लेता है, फिर इस्तेमाल के दौरान पार्टीशन को छोटा करता है। इससे जो जगह खाली होती है वह खाली छोड़ दी जाती है।
-
 # Tip of the button that checks a part for faults.
-disks-check-tip = ख़राबियों के लिए जाँचें
+disks-check-tip = ख़राबियाँ जाँचें
 
 # Tip of the button that repairs a part.
 disks-repair-tip = ठीक करें
@@ -433,7 +415,7 @@ disks-delete-name = { $drive } पर { $name }, { $size } को मिटा�
 disks-delete-label = पार्टीशन मिटाएँ
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = यहाँ नया पार्टीशन बनाएँ
+disks-new-part-tip = नया पार्टीशन
 
 # Label of the row where a new part is made.
 disks-new-part = नया पार्टीशन
@@ -491,7 +473,7 @@ disks-renaming = नाम बदला जा रहा है
 disks-renamed = नाम बदल गया
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = अब फ़ोल्डर आपके लिए अपने-आप चुना जाता है
+disks-folder-auto = फ़ोल्डर अपने-आप चुना गया
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = यह { $dir } में दिखता है
@@ -500,7 +482,7 @@ disks-folder-appears = यह { $dir } में दिखता है
 disks-startup-on = शुरू होते ही { $dir } में माउंट होता है
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = बूट पर माउंट नहीं
+disks-startup-off = शुरू होने पर माउंट नहीं
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = सहेजा जा रहा है
@@ -527,7 +509,7 @@ disks-snapshot-failed = { $why } कुछ भी आकार में नह�
 disks-snapshot-changed = Trindle जब स्नैपशॉट ले रहा था तब कुछ बदल गया, इसलिए कुछ भी आकार में नहीं बदला।
 
 # Words on a row while room is being made.
-disks-making-room = जगह बनाई जा रही है
+disks-making-room = जगह खाली हो रही है
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = स्वैप फ़ाइल बंद की जा रही है
@@ -536,7 +518,7 @@ disks-swap-off-doing = स्वैप फ़ाइल बंद की जा �
 disks-swap-on-doing = स्वैप फ़ाइल दोबारा चालू की जा रही है
 
 # Red words when the swap file couldn't be switched back on after making room. { $done } is how making room went, { $why } why the swap file is still off, both as sentences.
-disks-swap-still-off = { $done } आपके रीस्टार्ट करने तक स्वैप फ़ाइल बंद रहेगी। { $why }
+disks-swap-still-off = { $done } रीस्टार्ट तक स्वैप फ़ाइल बंद रहती है। { $why }
 
 # Words on a row when room has been made. { $size } is how much.
 disks-room-made = { $size } जगह बन गई
@@ -548,7 +530,7 @@ disks-repairing = ठीक किया जा रहा है
 disks-repaired = ठीक हो गया
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle कुछ ख़राबियाँ ठीक नहीं कर सका। जो फ़ाइलें रखना चाहते हैं उन्हें किसी दूसरी ड्राइव में कॉपी कर लें।
+disks-repair-failed = Trindle कुछ ख़राबियाँ ठीक नहीं कर सका। ज़रूरी फ़ाइलें किसी दूसरी ड्राइव में कॉपी करें।
 
 # Words on a row while a part is being checked.
 disks-checking = जाँचा जा रहा है
@@ -557,7 +539,7 @@ disks-checking = जाँचा जा रहा है
 disks-no-faults = कोई ख़राबी नहीं मिली
 
 # Red words when the check found faults.
-disks-faults-found = ख़राबियाँ मिलीं। ठीक करने के लिए रिंच दबाएँ।
+disks-faults-found = ख़राबियाँ मिलीं। उन्हें ठीक करने के लिए स्पैनर पर क्लिक करें।
 
 # Words on a row while a part or drive is being formatted.
 disks-formatting = फ़ॉर्मैट हो रहा है
@@ -592,7 +574,7 @@ disks-making-it = बनाया जा रहा है
 disks-made = बन गया
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = यह सहेजा नहीं जा सका: { $why }
+disks-hide-failed = बदलाव सहेजा नहीं जा सका: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -604,7 +586,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = पहले इसे कोई नाम दें।
+disks-name-empty = पहले कोई नाम डालें।
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -625,8 +607,8 @@ disks-name-taken = { $dir } पहले से इस्तेमाल मे�
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] इस पार्टीशन के लिए यह नाम बहुत लंबा है। इसे { $max } अक्षर तक रखें।
-       *[other] इस पार्टीशन के लिए यह नाम बहुत लंबा है। इसे { $max } अक्षर तक रखें।
+        [one] वह नाम पार्टीशन के लिए बहुत लंबा है। इसे { $max } अक्षर तक रखें।
+       *[other] वह नाम पार्टीशन के लिए बहुत लंबा है। इसे { $max } अक्षरों तक रखें।
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -635,48 +617,42 @@ disks-label-fat-marks = FAT नामों में * ? . , ; : / \ | + = < > 
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] पहले इसे माउंट करें। इस तरह के पार्टीशन को माउंट रहते हुए ही बड़ा किया जा सकता है।
-       *[smaller] पहले इसे माउंट करें। इस तरह के पार्टीशन को माउंट रहते हुए ही छोटा किया जा सकता है।
+        [larger] पहले इसे माउंट करें। उस तरह के पार्टीशन को माउंट रहते हुए ही बड़ा किया जा सकता है।
+       *[smaller] पहले इसे माउंट करें। उस तरह के पार्टीशन को माउंट रहते हुए ही छोटा किया जा सकता है।
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] इस प्रकार को बड़ा नहीं किया जा सकता।
-       *[smaller] इस प्रकार को छोटा नहीं किया जा सकता।
+        [larger] उस प्रकार को बड़ा नहीं किया जा सकता।
+       *[smaller] उस प्रकार को छोटा नहीं किया जा सकता।
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = आपने पासवर्ड नहीं डाला, इसलिए कुछ नहीं बदला।
+disks-no-password = कोई पासवर्ड नहीं डाला गया, इसलिए कुछ नहीं बदला।
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = आपने पासवर्ड नहीं डाला, इसलिए काम बीच में रुक गया।
+disks-no-password-part-way = कोई पासवर्ड नहीं डाला गया, इसलिए काम बीच में रुक गया।
 
-# Red words when another change is pressed while one is still being made.
 disks-one-at-a-time = एक और बदलाव अभी हो रहा है। उसके पूरा होने पर फिर कोशिश करें।
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle पक्का नहीं कर सका कि वह आपसे पासवर्ड माँगेगा, इसलिए कुछ नहीं बदला।
+disks-not-sure = Trindle पक्का नहीं कर सका कि वह पासवर्ड माँगेगा, इसलिए कुछ नहीं बदला।
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle अभी दिया गया आपका पासवर्ड रद्द नहीं कर सका। कुछ मिनट तक ड्राइव में एक और बदलाव के लिए हो सकता है पासवर्ड न माँगा जाए। Trindle फिर कोशिश कर रहा है।
+disks-standing = Trindle पासवर्ड रद्द नहीं कर सका। कुछ मिनट तक ड्राइव में अगला बदलाव शायद पासवर्ड न माँगे। Trindle फिर कोशिश कर रहा है।
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = आपका दिया पासवर्ड अब रद्द कर दिया गया है, इसलिए अगला बदलाव पासवर्ड माँगेगा।
+disks-taken-back = पासवर्ड रद्द कर दिया गया है, इसलिए अगला बदलाव पासवर्ड माँगता है।
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle ड्राइव सेवा तक नहीं पहुँच सका, इसलिए कुछ नहीं बदला।
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = यह बदलाव होते समय Drives बंद कर दिया गया।
+disks-closed = बदलाव के दौरान Drives बंद कर दिया गया।
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = जब तक यह पूरा नहीं होता, Drives खुला रहेगा, ताकि आप देख सकें कि यह कैसा रहा।
+disks-stays-open = बदलाव पूरा होने तक Drives खुला रहता है।
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }, इसलिए कुछ नहीं बदला।
@@ -706,19 +682,19 @@ disks-list-not-done = नहीं हुआ: { $steps }।
 disks-list-not-known = पता नहीं: { $steps }।
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = इसके लिए { $dev } को अनमाउंट किया गया था और अब वह माउंट नहीं है।
+disks-left-unmounted = { $dev } को बदलाव के लिए अनमाउंट किया गया था और वह अनमाउंट ही रहता है।
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = इसके लिए { $dev } को अनमाउंट किया गया था और वह अब भी अनमाउंट है। उसकी पंक्ति से माउंट करें।
+disks-still-unmounted = बदलाव के बाद भी { $dev } अनमाउंट है। उसकी पंक्ति से माउंट करें।
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = हो सकता है { $dev } अनमाउंट हो गया हो। उसकी पंक्ति देखें।
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = इसके लिए { $dev } को अनमाउंट किया गया था। उसे उसकी पंक्ति से फिर माउंट करें और पूछे जाने पर उसका पासवर्ड डालें।
+disks-put-back-password = { $dev } को बदलाव के लिए अनमाउंट किया गया था। उसकी पंक्ति से उसे फिर माउंट करें और पूछे जाने पर उसका पासवर्ड डालें।
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = इसके लिए { $dev } को अनमाउंट किया गया था और उसे फिर माउंट नहीं किया जा सका ({ $why })। उसकी पंक्ति से माउंट करें।
+disks-put-back-failed = { $dev } को बदलाव के लिए अनमाउंट किया गया था और उसे फिर माउंट नहीं किया जा सका ({ $why })। उसकी पंक्ति से माउंट करें।
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = फ़ॉर्मैट हो गया है, पर Trindle उसे उसका फ़ोल्डर { $dir } फिर नहीं दे सका। { $why } उसकी पंक्ति से फ़ोल्डर फिर चुनें।
@@ -772,22 +748,22 @@ disks-step-fstab = { $dev } के लिए फ़ोल्डर और शु
 disks-step-other = { $dev } पर चरण { $method }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = इस { $kind } पार्टीशन को सिर्फ़ तब छोटा किया जा सकता है जब वह इस्तेमाल में न हो, इसलिए Trindle यहाँ से जगह नहीं बना सकता।
+disks-room-ext-offline = { $kind } पार्टीशन को सिर्फ़ तब छोटा किया जा सकता है जब वह इस्तेमाल में न हो, इसलिए Trindle उससे जगह नहीं बना सकता।
 
 # Red words under the Make room row for an xfs part.
-disks-room-xfs-fixed = xfs पार्टीशन छोटे नहीं किए जा सकते।
+disks-room-xfs-fixed = XFS पार्टीशन छोटे नहीं किए जा सकते।
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = इस { $kind } पार्टीशन को इस्तेमाल के दौरान छोटा नहीं किया जा सकता।
+disks-room-other-kind = { $kind } पार्टीशन को इस्तेमाल के दौरान छोटा नहीं किया जा सकता।
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle स्नैपशॉट सिर्फ़ सिस्टम की अपनी डिस्क का ले सकता है, इसलिए वह यहाँ जगह नहीं बना सकता।
+disks-room-no-snapshot = Trindle सिर्फ़ सिस्टम की अपनी डिस्क का स्नैपशॉट ले सकता है, इसलिए वह जगह नहीं बना सकता।
 
 # Red words under the Make room row.
 disks-room-not-in-table = यह ड्राइव की पार्टीशन तालिका में कोई पार्टीशन नहीं है, इसलिए Trindle इससे जगह नहीं बना सकता।
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = ड्राइव सेवा यहाँ Btrfs को इस्तेमाल के दौरान छोटा नहीं कर सकती, इसलिए Trindle जगह नहीं बना सकता।
+disks-room-no-online-shrink = ड्राइव सेवा Btrfs को इस्तेमाल के दौरान छोटा नहीं कर सकती, इसलिए Trindle जगह नहीं बना सकता।
 
 # Red words under the Make room row.
 disks-room-holds-parts = इसके अंदर दूसरे पार्टीशन हैं, इसलिए Trindle इससे जगह नहीं बना सकता।
@@ -838,7 +814,7 @@ disks-room-too-little = इसमें { $used } है और इसे उस
 disks-room-sizes-unread = इसके आकार नहीं पढ़े जा सके।
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = आप { $least } से { $most } तक जगह बना सकते हैं।
+disks-room-range = { $least } से { $most } तक जगह बनाई जा सकती है।
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 disks-room-stopped = { $what }, इसलिए Trindle रुक गया।
@@ -886,11 +862,11 @@ disks-room-snapshot-note = { $dev } पर जगह बनाने से प�
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
-
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = ड्राइव
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = एक बदलाव किया जा रहा है।
-
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = { $drive } पर { $name } को { $from } से { $to } करने के लिए फिर क्लिक करें। पहले उसकी फ़ाइलों का बैकअप लें, क्योंकि छोटा होते समय बिजली जाने पर वे खो सकती हैं।

@@ -1,13 +1,7 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # The card's heading.
-settings-words-heading = Maneno yako mwenyewe
-
-# Under the heading.
-settings-words-about = Badilisha neno lolote ambalo Trindle linaonyesha, katika lugha yoyote, na ushiriki mabadiliko yako.
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = Badilisha safu ya mwisho tu. Ukibadilisha kingine chochote, au karatasi isiyo ya Trindle, Trindle haitaikubali.
+settings-words-heading = Maneno binafsi
 
 # The line that picks which language the boxes are for.
 settings-words-language = Lugha
@@ -15,20 +9,18 @@ settings-words-language = Lugha
 # The name of the language list for the screen reader.
 settings-words-language-tip = Lugha ya jedwali
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = Hifadhi karatasi
-
-# Under the export line.
-settings-words-export-sub = Kiingereza kushoto, lugha yako kando yake. Badilisha upande wa kulia.
+settings-words-export = Hamisha jedwali
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = Hifadhi jedwali la maneno
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = Fungua karatasi
-
-# Under the import line.
-settings-words-import-sub = Kukiwa na kosa lolote ndani yake, hakuna kinachosakinishwa.
+settings-words-import = Fungua jedwali
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = Fungua jedwali la maneno
@@ -91,29 +83,22 @@ settings-words-placeholders = Vishikilia nafasi vya { $key } havilingani na Kiin
 settings-words-not-sheet = Trindle haikuweza kusoma faili.
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = Mipangilio inaonyesha maneno yako mara moja, programu nyingine wakati zitakapoanza tena.
+settings-words-next-start = Mipangilio huonyesha maneno mara moja. Programu nyingine huyaonyesha zitakapoanza tena.
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = Msimbo wa ukaguzi haulingani.
 
-settings-words-reset = Rudi kwenye maneno ya Trindle
-
-settings-words-reset-sub = Hurudisha maneno ya Trindle. Maneno yako huhifadhiwa kama akiba.
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = Rejesha maneno
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = Shiriki karatasi yako
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = Hufungua ukurasa ili uitume mwenyewe. Trindle haiitumi kamwe.
+settings-words-offer = Tuma jedwali
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = Anzisha lugha yako mwenyewe
-
-# Under the start line.
-settings-words-start-sub = Ipe jina lolote. Huanza kama nakala ya Kiingereza.
+settings-words-start = Lugha mpya
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = Jina la lugha yako
+settings-words-name-tip = Jina la lugha
 
 # Beside the start line when the language was made.
 settings-words-started = Imeanzishwa
@@ -125,10 +110,7 @@ settings-words-name-length = Tumia herufi 1 hadi 30
 settings-words-name-plain = Tumia herufi tu, bila uumbizaji, njia wala vibambo vilivyofichwa.
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = Tayari unayo yenye jina hilo.
+settings-words-name-taken = Lugha yenye jina hilo tayari ipo.
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name } (yako mwenyewe)
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = Huondoa lugha yako na kuhifadhi akiba ya maneno yake.
+settings-words-own-label = { $name } (binafsi)

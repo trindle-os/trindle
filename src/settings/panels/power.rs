@@ -1,5 +1,4 @@
-//! Power: battery (UPower), profiles (power-profiles-daemon), idle timers
-//! (trindle-idle), locking, and session actions (logind).
+//! Power.
 
 use std::collections::HashMap;
 
@@ -7,15 +6,17 @@ use zbus::zvariant::{OwnedValue, Value};
 use zbus::Message;
 use zeroize::{Zeroize, Zeroizing};
 
+use crate::common::boot_menu;
 use crate::common::files::{set_setting, setting};
 use crate::common::pin;
+use crate::common::zram;
 use crate::common::run::spawn;
 use crate::session::idle;
-use crate::settings::ui::{admin_step, confirm, confirm_by_hand, dropdown, group, headline, kept, line, no_more, on, page, Kit, Msg, Page, not_saved, place_or_extra, SAVE_ICON};
+use crate::settings::ui::{admin_step, confirm, confirm_by_hand, dropdown, group, headline, kept, line, no_more, on, page, Kit, Msg, Page, not_saved, place_or_extra, CONTROL_GAP, SAVE_ICON};
 use crate::toolkit::bus::{get_bool, get_f64, get_i64, get_str, get_u32, Failed, Listen, Props};
-use crate::toolkit::theme::Palette;
+use crate::toolkit::theme::{icon_button, Palette};
 use crate::toolkit::tiles::sketch;
-use crate::toolkit::widget::{button, column, entry, note, switch, Length, Node, Secret, Tone};
+use crate::toolkit::widget::{button, column, note, row, secret_entry, switch, Length, Node, Secret, Tone};
 use crate::toolkit::t;
 
 const UPOWER: &str = "org.freedesktop.UPower";
@@ -60,8 +61,8 @@ fn lock_times() -> Vec<(&'static str, &'static str)> {
 fn session() -> [(&'static str, &'static str, &'static str); 3] {
     [
         (t!("settings-power-suspend"), "Suspend", "system-suspend-symbolic"),
-        (t!("settings-power-restart"), "Reboot", "system-reboot-symbolic"),
-        (t!("settings-power-shut-down"), "PowerOff", "system-shutdown-symbolic"),
+        (t!("settings-power-restart"), "Reboot", crate::common::icons::RESTART_ICON),
+        (t!("settings-power-shut-down"), "PowerOff", crate::common::icons::POWER_ICON),
     ]
 }
 
@@ -94,8 +95,11 @@ const KEYS: &[&str] = &[
 
 const MODE: &str = "power:mode";
 const LIMIT: &str = "power:limit";
+const BOOT_MENU: &str = "power:boot-menu";
+const ZRAM: &str = "power:zram";
 const LOCK: &str = "power:lock";
 const PIN: &str = "power:pin";
+const PIN_PASSWORD_WIDE: f32 = 170.0;
 const AWAKE: &str = "power:awake";
 const LOCK_NOW: &str = "power:lock-now";
 
@@ -106,7 +110,6 @@ enum When {
 }
 
 impl When {
-
     fn caption(self) -> &'static str {
         match self {
             When::Battery => t!("settings-power-when-battery"),
@@ -147,7 +150,6 @@ fn state_text(state: u32) -> &'static str {
 }
 
 fn duration(seconds: i64) -> String {
-
     if seconds <= 0 || seconds > 48 * 60 * 60 {
         return String::new();
     }
@@ -192,22 +194,19 @@ fn battery_tone(pct: f64, state: u32) -> Tone {
 #[derive(Default)]
 pub struct Power {
     charge: Option<Charge>,
-
     profiles: Vec<String>,
     active: String,
     mode_name: String,
-
     read: u8,
-
     awake: bool,
     limit_on: bool,
+    boot_menu: Option<bool>,
+    zram: Option<bool>,
     can_hibernate: bool,
     laptop: bool,
     limit_supported: bool,
     pin_set: bool,
-
-    pin: String,
-
+    pin: Zeroizing<String>,
     account: Zeroizing<String>,
     values: HashMap<String, String>,
     hearing: Option<Listen>,
@@ -226,9 +225,6 @@ impl Page for Power {
     fn keywords(&self) -> &'static str {
         t!("settings-power-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-power-help")
-    }
 
     fn view(&self, kit: &Kit) -> Node<Msg> {
         let words = if self.read == 3 {
@@ -236,21 +232,23 @@ impl Page for Power {
         } else {
             t!("settings-power-top-looking").into()
         };
-
-        page(kit, self.title(), self.help(), vec![
+        let mut cards = vec![
             headline(words),
             self.battery_card(kit),
             self.screen_card(kit),
             self.sleep_card(kit),
             self.locking_card(kit),
-            self.session_card(kit),
-        ])
+        ];
+        cards.push(self.session_card(kit));
+        page(kit, self.title(), self.help(), cards)
     }
 
     fn shown(&mut self, kit: &mut Kit) {
         self.laptop = crate::common::charge::laptop();
         self.limit_supported = crate::common::charge::supported();
         self.limit_on = crate::common::charge::on();
+        self.read_boot_menu();
+        self.read_zram();
         self.awake = idle::keep_awake();
         self.load_values();
         if let Some(bus) = kit.system.clone() {
@@ -301,7 +299,6 @@ impl Power {
     }
 
     fn save(&mut self, kit: &mut Kit, line: &str, key: &str, value: &str, restart: bool) -> bool {
-
         if kit.settle_quietly(line, set_setting(key, value), not_saved()).is_none() {
             return false;
         }
@@ -351,7 +348,6 @@ impl Power {
         self.profiles.clear();
         self.mode_name.clear();
         let Ok(props) = r else { return };
-
         self.profiles = props
             .get("Profiles")
             .and_then(|v| v.try_clone().ok())
@@ -370,7 +366,6 @@ impl Power {
     fn choose_profile(&mut self, kit: &mut Kit, id: String) {
         let Some(bus) = kit.system_for(MODE) else { return };
         let chosen = id.clone();
-
         let back = kit.settles::<Power, (), Failed>(MODE, t!("settings-power-mode-failed"), move |me, _, done| {
             if done.is_some() {
                 me.mode_name = profile_name(&chosen);
@@ -405,7 +400,6 @@ impl Power {
         let chosen = Some(place_or_extra(&mut names, options.iter().position(|(v, _)| *v == now), &minutes_in_words(&now)));
         let values: Vec<&'static str> = options.iter().map(|(v, _)| *v).collect();
         let dd_key = format!("power:dd:{key}");
-
         let named = caption.map_or_else(|| title.to_string(), |c| c.named(title));
         let pick = dropdown(&dd_key, names, chosen, &named, move |i| {
             let Some(&value) = values.get(i) else { return on::<Power>(|_, _| {}) };
@@ -434,12 +428,10 @@ impl Power {
     }
 
     fn screen_card(&self, kit: &Kit) -> Node<Msg> {
-
         let awake = line(t!("settings-power-awake"))
             .key(AWAKE)
             .control(switch(self.awake, t!("settings-power-awake"), |v| on::<Power>(move |me, k| {
                 idle::set_keep_awake(v);
-
                 me.awake = idle::keep_awake();
                 k.settle_quietly(AWAKE, kept(me.awake == v), if v { t!("settings-power-no-awake") } else { t!("settings-power-no-sleep") });
             })))
@@ -448,16 +440,13 @@ impl Power {
         for &(key, title) in &timers()[..2] {
             rows.push(self.timer_line(kit, key, title));
         }
-
         group(t!("settings-power-screen-title")).icon("video-display-symbolic")
-            .about(t!("settings-power-screen-about"))
             .rows(rows)
             .node(kit)
     }
 
     fn sleep_card(&self, kit: &Kit) -> Node<Msg> {
         let mut rows: Vec<Node<Msg>> = timers()[2..].iter().map(|&(key, title)| self.timer_line(kit, key, title)).collect();
-
         if self.laptop {
             let pair_of_lids = [("lid_close_battery", When::Battery), ("lid_close", When::Charger)]
                 .iter()
@@ -468,16 +457,16 @@ impl Power {
                 .below(pair(pair_of_lids))
                 .node(kit));
         }
+        rows.extend(self.zram_line(kit));
         group(t!("settings-power-sleep-title")).icon("system-suspend-symbolic")
-            .about(t!("settings-power-sleep-about"))
             .rows(rows)
             .node(kit)
     }
 
     fn battery_card(&self, kit: &Kit) -> Node<Msg> {
         let level = self.warn_level();
-        let mut names: Vec<String> = WARN_LEVELS.iter().map(|l| if *l == 0 { t!("settings-power-never").to_string() } else { format!("{l}%") }).collect();
-        let chosen = Some(place_or_extra(&mut names, WARN_LEVELS.iter().position(|l| *l == level), &format!("{level}%")));
+        let mut names: Vec<String> = WARN_LEVELS.iter().map(|l| if *l == 0 { t!("settings-power-never").to_string() } else { crate::common::words_list::percent(*l) }).collect();
+        let chosen = Some(place_or_extra(&mut names, WARN_LEVELS.iter().position(|l| *l == level), &crate::common::words_list::percent(level)));
         let warn = dropdown("power:dd:battery_warn", names, chosen, t!("settings-power-warn-name"), |i| {
             let Some(v) = WARN_LEVELS.get(i).map(|l| l.to_string()) else { return on::<Power>(|_, _| {}) };
             on::<Power>(move |me, k| {
@@ -491,14 +480,12 @@ impl Power {
             .key("battery_warn")
             .control(warn)
             .node(kit));
-
         if self.limit_supported {
             rows.push(line(t!("settings-power-limit"))
                 .key(LIMIT)
                 .control(switch(self.limit_on, t!("settings-power-limit"), |v| on::<Power>(move |me, k| me.charge_limit(k, v))))
                 .node(kit));
         }
-
         let drawn = self.charge.is_some() || (self.laptop && self.read != 3);
         let mut pictures = Vec::new();
         if drawn {
@@ -513,8 +500,7 @@ impl Power {
         if !pictures.is_empty() {
             card = card.vis(column(pictures).gap(12.0));
         }
-        card.about(t!("settings-power-battery-about"))
-            .rows(rows)
+        card.rows(rows)
             .node(kit)
     }
 
@@ -525,7 +511,6 @@ impl Power {
         let mut names: Vec<String> = choices.iter().map(|(_, l)| l.to_string()).collect();
         let in_words = lid_choices().iter().find(|(v, _)| *v == now).map_or_else(|| now.clone(), |(_, l)| l.to_string());
         let chosen = Some(place_or_extra(&mut names, choices.iter().position(|(v, _)| *v == now), &in_words));
-
         let pick = crate::toolkit::widget::dropdown(names, chosen, when.caption(), move |i| {
             let Some(&(value, _)) = choices.get(i) else { return on::<Power>(|_, _| {}) };
             on::<Power>(move |me, k| {
@@ -554,11 +539,9 @@ impl Power {
             .key(LOCK)
             .control(switch(lock_on, t!("settings-power-lock"), |now| on::<Power>(move |me, k| me.lock_switched(k, now))))
             .node(kit)];
-
         let off = !lock_on;
         rows.extend(self.lock_rows(kit, off));
         group(t!("settings-power-lock-title")).icon("system-lock-screen-symbolic")
-            .about(format!("{} {}", t!("settings-power-lock-card-about"), t!("settings-power-lock-now-about")))
             .rows(rows)
             .node(kit)
     }
@@ -600,7 +583,6 @@ impl Power {
                 k.started(LOCK_NOW, started, t!("settings-power-lock-now-failed"));
             })))
             .node(kit).off(off));
-
         rows.extend(self.pin_rows(kit).into_iter().map(|r| r.off(off)));
         rows
     }
@@ -610,7 +592,7 @@ impl Power {
         if !self.pin_set {
             rows.push(line(t!("settings-power-pin-add"))
                 .key(PIN)
-                .controls(self.pin_entry())
+                .control(self.pin_entry(None))
                 .node(kit));
         } else {
             let minutes = self.value("pin_minutes").parse().unwrap_or_else(|_| pin::minutes());
@@ -628,36 +610,35 @@ impl Power {
                 .key("pin_minutes")
                 .control(pick)
                 .node(kit));
-            let mut controls = self.pin_entry();
-            controls.push(confirm::<Power>(PIN, "user-trash-symbolic", t!("settings-power-pin-stop"), |me, k| me.forget_pin(k, PIN)));
+            let remove = confirm::<Power>(PIN, crate::common::icons::REMOVE_ICON, t!("settings-power-pin-stop"), |me, k| me.forget_pin(k, PIN));
             rows.push(line(t!("settings-power-pin-kept"))
                 .key(PIN)
-                .controls(controls)
+                .control(self.pin_entry(Some(remove)))
                 .node(kit));
         }
         rows
     }
 
-    fn pin_entry(&self) -> Vec<Node<Msg>> {
+    fn pin_entry(&self, beside: Option<Node<Msg>>) -> Node<Msg> {
         let keep = on::<Power>(|me, k| me.keep_pin(k));
-        vec![
-            entry(self.account.to_string(), t!("settings-power-pin-password"), |t| {
-                on::<Power>(move |me, _| me.account = Zeroizing::new(t.clone()))
-            })
+        let password = secret_entry(&self.account, t!("settings-power-pin-password"), |t| {
+            on::<Power>(move |me, _| me.account = Zeroizing::new(t.to_string()))
+        })
             .key("power:pin-password")
-            .secret()
             .on_submit(keep.clone())
-            .width(Length::Fixed(170.0)),
-            entry(self.pin.clone(), t!("settings-power-pin-new"), |t| {
-                let clean: String = t.chars().filter(|c| c.is_ascii_digit()).take(pin::LENGTH).collect();
-                on::<Power>(move |me, _| me.pin = clean.clone())
-            })
+            .width(Length::Fixed(PIN_PASSWORD_WIDE));
+        let new_pin = secret_entry(&self.pin, t!("settings-power-pin-new"), |t| {
+            let clean: Zeroizing<String> = Zeroizing::new(t.chars().filter(|c| c.is_ascii_digit()).take(pin::LENGTH).collect());
+            on::<Power>(move |me, _| me.pin = clean.clone())
+        })
             .key("power:pin")
             .secret_of(Secret::Pin)
             .on_submit(keep.clone())
-            .width(Length::Fixed(110.0)),
-            button(SAVE_ICON, t!("settings-power-pin-keep")).on_press(keep),
-        ]
+            .width(Length::Fixed(PIN_PASSWORD_WIDE - CONTROL_GAP - icon_button()));
+        let save = button(SAVE_ICON, t!("settings-power-pin-keep")).on_press(keep);
+        let line_of = |of: Vec<Node<Msg>>| row(of).gap(CONTROL_GAP).width(Length::Shrink);
+        let first = std::iter::once(password).chain(beside).collect();
+        column(vec![line_of(first), line_of(vec![new_pin, save])]).gap(CONTROL_GAP).width(Length::Shrink)
     }
 
     fn forget_pin(&mut self, kit: &mut Kit, line: &str) {
@@ -719,10 +700,46 @@ impl Power {
                 .control(confirm_by_hand::<Power>(&key, icon, title, crate::common::person_only::SETTINGS_POWER, move |me, k| me.way_out(k, Some(method))))
                 .node(kit)
         }));
-        group(t!("settings-power-session-title")).icon("system-shutdown-symbolic")
-            .about(t!("settings-power-session-about"))
+        rows.extend(self.boot_menu_line(kit));
+        group(t!("settings-power-session-title")).icon(crate::common::icons::POWER_ICON)
             .rows(rows)
             .node(kit)
+    }
+
+    fn read_boot_menu(&mut self) {
+        self.boot_menu = boot_menu::grub_here().then(boot_menu::shown);
+    }
+
+    fn boot_menu_line(&self, kit: &Kit) -> Option<Node<Msg>> {
+        Some(line(t!("settings-power-boot-menu")).key(BOOT_MENU)
+            .control(switch(self.boot_menu?, t!("settings-power-boot-menu"), |v| on::<Power>(move |me, k| me.boot_menu_switch(k, v))))
+            .node(kit))
+    }
+
+    fn boot_menu_switch(&mut self, kit: &mut Kit, shown: bool) {
+        self.boot_menu = Some(shown);
+        admin_step::<Power>(kit, BOOT_MENU, &["boot-menu", boot_menu::word(shown)], t!("settings-power-limit-waiting"), "", |me, k, worked| {
+            me.read_boot_menu();
+            use trindle_shared::chip_pin::after::{password_next, PASSWORD_NEXT};
+            if let Some(words) = menu_asks_next(worked, password_next(std::path::Path::new(PASSWORD_NEXT), 0)) {
+                k.say(BOOT_MENU, words, true, true);
+            }
+        });
+    }
+
+    fn read_zram(&mut self) {
+        self.zram = zram::here().then(zram::on);
+    }
+
+    fn zram_line(&self, kit: &Kit) -> Option<Node<Msg>> {
+        Some(line(t!("settings-power-zram")).key(ZRAM)
+            .control(switch(self.zram?, t!("settings-power-zram"), |v| on::<Power>(move |me, k| me.zram_switch(k, v))))
+            .node(kit))
+    }
+
+    fn zram_switch(&mut self, kit: &mut Kit, on: bool) {
+        self.zram = Some(on);
+        admin_step::<Power>(kit, ZRAM, &["zram", if on { "on" } else { "off" }], t!("settings-power-limit-waiting"), "", |me, _, _| me.read_zram());
     }
 
     fn way_out(&mut self, kit: &mut Kit, method: Option<&'static str>) {
@@ -741,12 +758,10 @@ impl Power {
             kit.say(&key, t!("settings-power-no-bus"), false, false);
             return;
         }
-
         if method == "Suspend" {
             send_logind(kit, method);
         } else {
-            let go = kit.then::<Power, ()>(move |_, k, ()| send_logind(k, method));
-            crate::common::sounds::play_then("logout", move || go(()));
+            crate::common::sounds::play_then("logout", || send_logind(kit, method));
         }
     }
 }
@@ -767,21 +782,18 @@ fn battery_art(charge: Option<Charge>, read: bool) -> Node<Msg> {
     sketch(tip, (420.0, 150.0), crate::toolkit::theme::bento().picture_least, move |s| {
         let (words, quiet, boxed, glass) = (s.words(), s.quiet(), s.boxed(), s.page());
         if !read {
-
             s.rect((8.0, 22.0, 196.0, 108.0), 18.0, boxed);
             s.rect((20.0, 34.0, 172.0, 84.0), 10.0, glass);
             s.rect((204.0, 54.0, 16.0, 44.0), 6.0, boxed);
             s.text(t!("settings-power-art-looking"), (326.0, 76.0), 15.0, quiet);
             return;
         }
-
         let Some(c) = &charge else { return };
         let share = (c.percent / 100.0).clamp(0.0, 1.0) as f32;
         let fill = match battery_tone(c.percent, c.state) {
             Tone::Warn => Palette::Orange.colour(),
             _ => s.highlight(),
         };
-
         s.rect((8.0, 22.0, 196.0, 108.0), 18.0, boxed);
         s.rect((20.0, 34.0, 172.0, 84.0), 10.0, glass);
         s.rect((204.0, 54.0, 16.0, 44.0), 6.0, boxed);
@@ -792,7 +804,7 @@ fn battery_art(charge: Option<Charge>, read: bool) -> Node<Msg> {
             let bolt = [(112.0, 38.0), (82.0, 80.0), (102.0, 80.0), (94.0, 114.0), (128.0, 68.0), (108.0, 68.0), (118.0, 38.0)];
             s.shape(&bolt, words);
         }
-        s.text(&format!("{}%", c.percent), (326.0, 46.0), 40.0, words);
+        s.text(&crate::common::words_list::percent(c.percent.round() as i64), (326.0, 46.0), 40.0, words);
         let what = state_text(c.state);
         s.text(if what.is_empty() { t!("settings-power-art-battery") } else { what }, (326.0, 92.0), 14.0, quiet);
         if !c.left.is_empty() {
@@ -823,9 +835,12 @@ fn pair(both: Vec<Node<Msg>>) -> Node<Msg> {
     crate::toolkit::widget::flow(both)
 }
 
+fn menu_asks_next(worked: bool, noted: bool) -> Option<&'static str> {
+    (worked && noted).then(|| t!("settings-hardware-chip-password-next"))
+}
+
 #[cfg(test)]
 impl Power {
-
     pub(crate) fn flipped() -> Vec<Power> {
         let mut unlocked = Power::made_up();
         unlocked.values.insert("lock".into(), "off".into());
@@ -837,6 +852,10 @@ impl Power {
         Power::made_up_with(true)
     }
 
+    pub(crate) fn keeping_a_pin() -> Power {
+        Power { pin_set: true, ..Power::made_up() }
+    }
+
     pub(crate) fn made_up_with(can_hibernate: bool) -> Power {
         let values = [
             ("dim_after", "5"), ("dim_after_battery", "2"), ("screensaver_after", "0"), ("screensaver_after_battery", "0"),
@@ -846,7 +865,7 @@ impl Power {
         ];
         Power { charge: Some(Charge { percent: 82.0, state: 2, left: "4 h 10 min".into() }),
                 profiles: vec!["power-saver".into(), "balanced".into(), "performance".into()], active: "balanced".into(),
-                mode_name: "Balanced".into(), read: 3, laptop: true, limit_supported: true, can_hibernate,
+                mode_name: "Balanced".into(), read: 3, laptop: true, limit_supported: true, can_hibernate, boot_menu: Some(false),
                 values: values.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect(), ..Power::default() }
     }
 }
@@ -917,6 +936,62 @@ mod tests {
         }
     }
 
+    fn switch_of(n: &Node<Msg>, name: &str) -> Option<bool> {
+        if let crate::toolkit::widget::What::Switch { on, tip, .. } = &n.what {
+            if tip == name {
+                return Some(*on);
+            }
+        }
+        n.items().iter().find_map(|i| switch_of(i, name))
+    }
+
+    fn boot_menu_switch_of(n: &Node<Msg>) -> Option<bool> {
+        switch_of(n, t!("settings-power-boot-menu"))
+    }
+
+    #[test]
+    fn the_boot_menu_row_shows_the_state_in_effect_and_only_where_there_is_a_menu() {
+        let kit = kit();
+        for shown in [true, false] {
+            let p = Power { boot_menu: Some(shown), ..Power::made_up() };
+            assert_eq!(boot_menu_switch_of(&p.session_card(&kit)), Some(shown));
+            assert_eq!(boot_menu_switch_of(&p.view(&kit)), Some(shown), "on the page");
+        }
+        let none = Power { boot_menu: None, ..Power::made_up() };
+        assert_eq!(boot_menu_switch_of(&none.view(&kit)), None);
+        assert!(!none.session_card(&kit).said().iter().any(|s| s.contains("boot menu")));
+    }
+
+    #[test]
+    fn the_compressed_memory_row_shows_the_state_in_effect_and_only_where_it_is_installed() {
+        let kit = kit();
+        let row = |p: &Power| p.sleep_card(&kit).said().iter().any(|s| s == t!("settings-power-zram"));
+        for on in [true, false] {
+            let p = Power { zram: Some(on), ..Power::made_up() };
+            assert!(row(&p));
+            assert_eq!(switch_of(&p.view(&kit), t!("settings-power-zram")), Some(on), "on the page");
+        }
+        assert!(!row(&Power { zram: None, ..Power::made_up() }));
+    }
+
+    #[test]
+    fn a_new_boot_menu_says_the_next_start_asks_for_the_disk_password() {
+        assert_eq!(menu_asks_next(true, true), Some(t!("settings-hardware-chip-password-next")));
+        assert_eq!(menu_asks_next(true, false), None, "no chip key, or the menu did not change");
+        assert_eq!(menu_asks_next(false, true), None, "the failure is said instead");
+    }
+
+    #[test]
+    fn a_boot_menu_failure_is_said_in_red_under_its_row() {
+        let mut kit = kit();
+        let row = |kit: &Kit| Power::made_up().boot_menu_line(kit).unwrap().said();
+        kit.done(BOOT_MENU, None, "");
+        assert!(!row(&kit).iter().any(|s| s.contains("couldn't")), "nothing is said when it worked");
+        kit.done(BOOT_MENU, Some("Trindle couldn't make the boot menu: no room"), "");
+        assert_eq!(kit.said(BOOT_MENU), Some(("Trindle couldn't make the boot menu: no room", true)));
+        assert!(row(&kit).iter().any(|s| s.contains("couldn't make the boot menu")), "{:?}", row(&kit));
+    }
+
     #[test]
     fn a_saved_value_not_in_a_list_is_shown_in_words() {
         let kit = kit();
@@ -938,7 +1013,6 @@ mod tests {
         assert_eq!(pictures(&p.screen_card(&kit)), 0, "Screen has no picture");
         assert_eq!(pictures(&p.sleep_card(&kit)), 0, "Screen off and sleep has no picture");
         assert_eq!(pictures(&p.battery_card(&kit)), 1, "the battery");
-
         let plain = Power { profiles: Vec::new(), ..Power::made_up() };
         assert_eq!(pictures(&plain.battery_card(&kit)), 2, "the battery and the charge bar");
         let said = p.view(&kit).said();
@@ -965,7 +1039,7 @@ mod tests {
         assert_eq!(sentence(Some(&low), ""), "Battery at 9%.");
         let charging = Charge { percent: 40.0, state: 1, left: "1 h 5 min".into() };
         assert_eq!(sentence(Some(&charging), ""), "Charging, 40%, full in 1 h 5 min.");
-        assert_eq!(sentence(None, "Balanced"), "Plugged in, in Balanced mode. This computer has no battery.");
+        assert_eq!(sentence(None, "Balanced"), "Plugged in, in Balanced mode. No battery.");
     }
 
     #[test]
@@ -988,7 +1062,7 @@ mod tests {
             return crate::common::scratch_home::rerun(module_path!(), "a_new_pin_is_kept_only_after_the_right_account_password");
         };
         let mut kit = kit();
-        let mut page = Power { pin: "1234".into(), ..Power::made_up() };
+        let mut page = Power { pin: Zeroizing::new("1234".into()), ..Power::made_up() };
         page.keep_pin(&mut kit);
         assert!(!pin::is_set(), "no password typed");
         page.account = Zeroizing::new("john-smith-17".into());
@@ -997,7 +1071,7 @@ mod tests {
         assert!(page.account.is_empty(), "the password typed is not kept for the check");
         page.pin_checked(&mut kit, false);
         assert!(!pin::is_set() && page.pin.is_empty(), "a wrong password keeps no PIN and no digits");
-        page.pin = "1234".into();
+        page.pin = Zeroizing::new("1234".into());
         page.pin_checked(&mut kit, true);
         assert!(pin::is_set() && pin::check("1234") && page.pin.is_empty());
     }
@@ -1028,20 +1102,16 @@ mod tests {
         let mut page = Power::made_up();
         for (_, method, _) in session() {
             let key = format!("power:{method}");
-
             with_named(true, Some(7), || with_press(Some(8), || page.way_out(&mut kit, Some(method))));
             with_named(true, None, || with_press(Some(7), || page.way_out(&mut kit, Some(method))));
             with_named(true, Some(7), || page.way_out(&mut kit, Some(method)));
             assert_eq!(kit.said(&key), None, "{method} was run for a press that was not the person's own");
-
             with_named(true, Some(7), || with_press(Some(7), || page.way_out(&mut kit, Some(method))));
             assert!(kit.said(&key).is_some(), "{method} was refused the person's own press");
         }
-
         let code = crate::common::source::code(include_str!("power.rs"));
         let code = code.split("\nmod tests {").next().unwrap();
         assert_eq!(code.matches("me.way_out(k, ").count(), 2, "Log out, and the three logind is asked for");
-
         assert_eq!(code.matches("confirm_by_hand::<Power>(").count(), 2, "a way out of the session can be armed by a made-up press");
         assert_eq!(code.matches("crate::common::person_only::SETTINGS_POWER").count(), 4, "the arming and the running are not one act");
         assert_eq!(code.matches("end_session").count(), 1, "logging out is run in one place");

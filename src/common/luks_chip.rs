@@ -1,17 +1,15 @@
-//! A disk's LUKS2 header as far as the TPM chip goes, and the note the
-//! start-up password screen leaves when the chip did not open the disk.
+//! A disk's LUKS2 header as far as the TPM chip goes, and the note the start-up password screen leaves when the chip did not open the disk.
 
 use std::io::Read;
 
 pub const REFUSED: &str = "/run/trindle-chip-refused";
-
 pub const POLICY: &str = r#"{"pcr_bank":"sha256","pcr_ids":"7"}"#;
+pub const WAITING_KEY: &str = "/swap/trindle-chip-key";
+pub const WAITING_PIN: &str = "/swap/trindle-chip-pin";
 pub const TPMS: &str = "/sys/class/tpm";
-
 const MOST_HEADER: u64 = 4 << 20;
-
 const BINARY: usize = 4096;
-
+const MOST_NOTE: u64 = 128;
 const SLOTS: u32 = 32;
 
 pub struct Header {
@@ -36,13 +34,28 @@ pub fn valid_uuid(text: &str) -> bool {
 }
 
 pub fn refused_disk(note: &std::path::Path, owner: u32) -> Option<String> {
+    let text = root_note(note, owner)?;
+    text.lines().next().map(str::trim).filter(|u| valid_uuid(u)).map(str::to_string)
+}
+
+pub fn root_note(note: &std::path::Path, owner: u32) -> Option<String> {
     use std::os::unix::fs::MetadataExt;
     let meta = std::fs::symlink_metadata(note).ok()?;
-    if !meta.file_type().is_file() || meta.uid() != owner || meta.len() > 64 {
+    if !meta.file_type().is_file() || meta.uid() != owner || meta.len() > MOST_NOTE {
         return None;
     }
-    let text = std::fs::read_to_string(note).ok()?;
-    Some(text.trim().to_string()).filter(|u| valid_uuid(u))
+    std::fs::read_to_string(note).ok()
+}
+
+pub fn leave(path: &std::path::Path, text: &str) {
+    use std::io::Write;
+    use std::os::unix::fs::OpenOptionsExt;
+    let _ = std::fs::remove_file(path);
+    if let Ok(mut f) = std::fs::OpenOptions::new().write(true).create_new(true).mode(0o644)
+        .custom_flags(libc::O_NOFOLLOW).open(path)
+    {
+        let _ = f.write_all(text.as_bytes());
+    }
 }
 
 pub fn read_header(mut disk: impl Read) -> Option<Header> {
@@ -91,6 +104,16 @@ pub fn free_slot(json: &str) -> Option<u32> {
     (0..SLOTS).find(|s| !used.contains_key(&s.to_string()))
 }
 
+pub fn password_slots(json: &str) -> Vec<u32> {
+    let Ok(header) = serde_json::from_str::<serde_json::Value>(json) else { return Vec::new() };
+    let named: Vec<u32> = header.get("tokens").and_then(|t| t.as_object()).into_iter().flat_map(|t| t.values())
+        .filter_map(|t| t.get("keyslots")?.as_array()).flatten().filter_map(|s| s.as_str()?.parse().ok()).collect();
+    let mut slots: Vec<u32> = header.get("keyslots").and_then(|k| k.as_object()).into_iter().flat_map(|k| k.keys())
+        .filter_map(|k| k.parse().ok()).filter(|s| *s < SLOTS && !named.contains(s)).collect();
+    slots.sort_unstable();
+    slots
+}
+
 fn base64url(text: &str) -> Option<Vec<u8>> {
     let mut out = Vec::with_capacity(text.len() * 3 / 4);
     let (mut bits, mut have) = (0u32, 0u32);
@@ -115,7 +138,7 @@ fn base64url(text: &str) -> Option<Vec<u8>> {
 }
 
 #[cfg(test)]
-mod made_up {
+pub(crate) mod made_up {
     pub const UUID: &str = "0b5f6a7e-1c2d-4e3f-8a9b-0c1d2e3f4a5b";
 
     fn encode(bytes: &[u8]) -> String {
@@ -197,6 +220,14 @@ mod tests {
     }
 
     #[test]
+    fn the_passwords_slots_are_those_no_token_names() {
+        let json = r#"{"keyslots":{"0":{},"1":{},"2":{},"3":{}},"tokens":{"0":{"type":"clevis","keyslots":["1"]},"1":{"type":"trindle-tpm2-key","keyslots":["2"]},"2":{"type":"trindle-tpm2-code","keyslots":[]}}}"#;
+        assert_eq!(password_slots(json), vec![0, 3]);
+        assert_eq!(password_slots("not json"), Vec::<u32>::new());
+        assert_eq!(password_slots(r#"{"keyslots":{"40":{},"x":{}}}"#), Vec::<u32>::new(), "only real slots");
+    }
+
+    #[test]
     fn only_a_plain_uuid_is_one() {
         assert!(valid_uuid(UUID));
         for bad in ["", "../../etc/passwd", &UUID.to_uppercase(), &UUID.replace('-', "_"), &format!("{UUID}0"), &UUID[1..]] {
@@ -215,12 +246,32 @@ mod tests {
         std::fs::write(&note, format!("{UUID}\n")).unwrap();
         assert_eq!(refused_disk(&note, me).as_deref(), Some(UUID));
         assert_eq!(refused_disk(&note, me + 1), None, "only the owner's note counts");
+        std::fs::write(&note, "x".repeat(MOST_NOTE as usize + 1)).unwrap();
+        assert_eq!(root_note(&note, me), None, "a long note is not read");
         std::fs::write(&note, "rubbish").unwrap();
         assert_eq!(refused_disk(&note, me), None);
         std::fs::remove_file(&note).unwrap();
         std::fs::write(dir.join("real"), format!("{UUID}\n")).unwrap();
         std::os::unix::fs::symlink(dir.join("real"), &note).unwrap();
         assert_eq!(refused_disk(&note, me), None, "a link is not followed");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn a_note_is_written_afresh_and_never_through_a_link() {
+        let dir = std::env::temp_dir().join(format!("trindle-chip-leave-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let (note, target) = (dir.join("note"), dir.join("target"));
+        std::fs::write(&target, "kept").unwrap();
+        std::os::unix::fs::symlink(&target, &note).unwrap();
+        leave(&note, "new\n");
+        assert_eq!(std::fs::read_to_string(&note).unwrap(), "new\n");
+        assert_eq!(std::fs::read_to_string(&target).unwrap(), "kept", "the link's target is left alone");
+        leave(&note, "newer\n");
+        assert_eq!(root_note(&note, me()).as_deref(), Some("newer\n"));
+        use std::os::unix::fs::PermissionsExt;
+        assert_eq!(std::fs::metadata(&note).unwrap().permissions().mode() & 0o777, 0o644, "Settings, which is not root, reads it");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

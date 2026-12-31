@@ -1,9 +1,7 @@
-
 use std::os::fd::OwnedFd;
 use std::path::{Path, PathBuf};
 use std::collections::BTreeMap;
 use std::process::Command;
-use std::time::{Duration, Instant};
 use super::background::is_background_of;
 use super::background::lock_free;
 use super::background::take_lock;
@@ -24,7 +22,6 @@ pub(super) fn install_at(root: &Path, from: &Path) -> Result<Plugin, String> {
 }
 
 pub(super) fn folder_with(name: &str, ini: &str) -> PathBuf {
-
     static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
     let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("trindle-plugin-{name}-{}-{n}", std::process::id()));
@@ -32,9 +29,7 @@ pub(super) fn folder_with(name: &str, ini: &str) -> PathBuf {
     std::fs::create_dir_all(dir.join("bin")).unwrap();
     std::fs::write(dir.join(MANIFEST), ini).unwrap();
     std::fs::write(dir.join("icon.svg"), "<svg/>").unwrap();
-    std::fs::write(dir.join("bin/go"), "#!/bin/sh\n").unwrap();
-    use std::os::unix::fs::PermissionsExt;
-    std::fs::set_permissions(dir.join("bin/go"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    crate::common::test_tmp::write_program(dir.join("bin/go"), "#!/bin/sh\n");
     dir
 }
 
@@ -47,6 +42,12 @@ pub(super) const MENU: &str = "[Plugin]\nInterface=1\nId=org.example.Weather\nNa
                     [Ring]\nIcon=icon.svg\nLabel=Weather\nRun=bin/go --show\nMenu=connect;disconnect\n\n\
                     [Menu connect]\nLabel=Connect\nRun=bin/go connect\n\n\
                     [Menu disconnect]\nLabel=Disconnect\nRun=bin/go disconnect\n";
+
+pub(super) const FLOATING: &str = "[Plugin]\nInterface=1\nId=org.example.Talk\nName=Talk\nVersion=1.0\nPermissions=background;float;type\n\n\
+                    [Background]\nRun=bin/go listen\n\n\
+                    [Float]\nIcon=icon.svg\nLabel=Talk\nMenu=teach;pause\n\n\
+                    [Menu teach]\nLabel=Teach a word\nRun=bin/go teach\n\n\
+                    [Menu pause]\nLabel=Pause\nRun=bin/go pause\n";
 
 pub(super) fn says(ini: &str, name: &str) -> String {
     let dir = folder_with(name, ini);
@@ -96,37 +97,23 @@ pub(super) fn made_up_keeper(dir: &Path, id: &str) -> std::process::Child {
     use std::os::unix::process::CommandExt;
     let child = Command::new("cat").arg0("trindle-plugin").args(["run", id, "background", "-"]).current_dir(dir)
         .stdin(std::process::Stdio::piped()).stderr(std::process::Stdio::null()).spawn().unwrap();
-    for _ in 0..250 {
-        if is_background_of(child.id() as i32, id) {
-            break;
-        }
-        std::thread::sleep(Duration::from_millis(20));
-    }
+    crate::common::test_clock::until(crate::common::test_clock::TURNS, || is_background_of(child.id() as i32, id));
     child
 }
 
-pub(super) const LET_GO_WAIT: Duration = Duration::from_secs(5);
+pub(super) const LET_GO_WAIT: u32 = 5000;
 
 pub(super) fn comes_free(dir: &Path) -> bool {
-    let began = Instant::now();
-    while !lock_free(dir) {
-        if began.elapsed() >= LET_GO_WAIT {
-            return false;
-        }
-        std::thread::sleep(Duration::from_millis(10));
-    }
-    true
+    crate::common::test_clock::until(LET_GO_WAIT, || lock_free(dir))
 }
 
 pub(super) fn lock_taken(dir: &Path) -> OwnedFd {
-    let began = Instant::now();
-    loop {
-        if let Some(fd) = take_lock(dir) {
-            return fd;
-        }
-        assert!(began.elapsed() < LET_GO_WAIT, "the lock never came free");
-        std::thread::sleep(Duration::from_millis(10));
-    }
+    let mut taken = None;
+    crate::common::test_clock::until(LET_GO_WAIT, || {
+        taken = take_lock(dir);
+        taken.is_some()
+    });
+    taken.expect("the lock never came free")
 }
 
 pub(super) const LISTENING: &str = "\n[Network]\nListen=tcp:24810;udp:24811\n";

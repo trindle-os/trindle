@@ -1,7 +1,4 @@
-//! XDG Output advertising capabilities
-//!
-//! This protocol is meant for describing outputs in a way
-//! which is more in line with the concept of an output on desktop oriented systems.
+//! XDG Output advertising capabilities.
 
 use std::sync::{atomic::Ordering, Arc, Mutex};
 
@@ -78,7 +75,6 @@ impl XdgOutput {
             xdg_output.description(inner.description.clone());
         }
 
-        // xdg_output.done() is deprecated since version 3
         if xdg_output.version() < 3 {
             xdg_output.done();
         }
@@ -138,12 +134,10 @@ impl XdgOutput {
                 instance.logical_position(logical_position.x, logical_position.y);
             }
 
-            // xdg_output.done() is deprecated since version 3
             if instance.version() < 3 {
                 instance.done();
             }
 
-            // No need for wl_output.done() here, it will be called by caller (super::Output::change_current_state)
         }
     }
 }

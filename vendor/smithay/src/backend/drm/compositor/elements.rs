@@ -101,10 +101,6 @@ impl OverlayPlaneElement {
         let opaque_regions = element.opaque_regions(scale);
         let geometry = element.geometry(scale);
 
-        // We use the opaque regions to create a bounding box around them to
-        // create a fake geometry that only includes the opaque regions.
-        // If the element is not fully opaque this can save the renderer
-        // from some damage when the element is moved.
         let mut opaque_geometry = opaque_regions
             .iter()
             .fold(Rectangle::default(), |acc, item| acc.merge(*item));
@@ -113,9 +109,6 @@ impl OverlayPlaneElement {
             return None;
         }
 
-        // Because we will move the geometry by the top-left corner of
-        // the opaque geometry we calculated we have to subtract
-        // that from the element local opaque regions.
         let opaque_regions = opaque_regions
             .into_iter()
             .map(|mut region| {
@@ -124,8 +117,6 @@ impl OverlayPlaneElement {
             })
             .collect();
 
-        // Move the opaque geometry relative to the original
-        // element location
         opaque_geometry.loc += geometry.loc;
 
         Some(OverlayPlaneElement {
@@ -178,7 +169,6 @@ where
         _damage: &[Rectangle<i32, Physical>],
         _opaque_regions: &[Rectangle<i32, Physical>],
     ) -> Result<(), R::Error> {
-        // We do not actually draw anything here
         Ok(())
     }
 }

@@ -1,4 +1,4 @@
-//! trindle-usb-retry: tries a USB port that failed to start once more.
+//! trindle-usb-retry.
 
 use crate::toolkit::t;
 use std::collections::HashSet;
@@ -11,28 +11,18 @@ pub mod quiet;
 
 pub const LOG: &str = "/run/trindle-usb-retry/log";
 const KMSG: &str = "/dev/kmsg";
-
 pub const MOST: usize = 6;
-
 const FAILED: &str = "unable to enumerate USB device";
-
 const SETTLE: Duration = Duration::from_secs(3);
-
 const OFF: Duration = Duration::from_secs(1);
-
 const WAIT: u32 = 8;
-
 const CONTROLLER_WAIT: u32 = 15;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
-
     Worked,
-
     WorkedAfterController,
-
     Nothing,
-
     NothingAfterController,
 }
 
@@ -51,12 +41,10 @@ impl Outcome {
 pub struct Entry {
     pub port: String,
     pub worked: bool,
-
     pub controller: bool,
 }
 
 impl Entry {
-
     pub fn words(&self) -> String {
         match (self.worked, self.controller) {
             (true, false) => t!("usbretry-worked", port = &self.port),
@@ -104,7 +92,6 @@ pub fn failed_port(record: &str) -> Option<String> {
     if !tail.trim().is_empty() {
         return None;
     }
-
     let token = head.trim_end().strip_prefix("usb ")?.strip_suffix(':')?;
     valid_port(token).then(|| token.to_string())
 }
@@ -137,10 +124,8 @@ type Nap = Box<dyn FnMut(Duration)>;
 pub struct Retrier {
     places: Places,
     tried: HashSet<String>,
-
     write: Write1,
     sleep: Nap,
-
     restarted: HashSet<String>,
 }
 
@@ -150,7 +135,6 @@ impl Retrier {
     }
 
     pub fn with_io(places: Places, write: Write1, sleep: Nap) -> Retrier {
-
         let tried = read_log(&places.log).into_iter().map(|e| e.port).collect();
         Retrier { places, tried, write, sleep, restarted: HashSet::new() }
     }
@@ -186,7 +170,6 @@ impl Retrier {
             return Err(Skip::TooMany);
         }
         let dir = self.port_dir(port).ok_or(Skip::NotFound)?;
-
         (self.sleep)(SETTLE);
         if self.occupied(port) {
             return Err(Skip::Busy);
@@ -202,11 +185,9 @@ impl Retrier {
         if !switch.is_file() {
             return Err(Skip::NoSwitch);
         }
-
         self.tried.insert(port.to_string());
         let off = (self.write)(&switch, "1");
         (self.sleep)(OFF);
-
         let on = (self.write)(&switch, "0");
         let mut outcome = Outcome::Nothing;
         if off.is_ok() && on.is_ok() {
@@ -238,7 +219,6 @@ impl Retrier {
         let driver = self.places.sys.join("bus/pci/drivers/xhci_hcd");
         let unbind = (self.write)(&driver.join("unbind"), &addr);
         (self.sleep)(OFF);
-
         let bind = (self.write)(&driver.join("bind"), &addr);
         if unbind.is_err() && bind.is_err() {
             return None;
@@ -304,7 +284,6 @@ fn controller_safe(pci: &Path) -> bool {
         let Ok(rd) = fs::read_dir(dir) else { return true };
         rd.flatten().any(|e| {
             let name = e.file_name().to_string_lossy().into_owned();
-
             let is_dir = e.file_type().is_ok_and(|t| t.is_dir());
             is_dir && (name == "block" || ((name.starts_with("usb") || name.contains(':') || name.contains('-') || name.starts_with("host") || name.starts_with("target")) && holds_disk(&e.path(), depth - 1)))
         })
@@ -327,7 +306,6 @@ fn watch(retrier: &mut Retrier, kmsg: &Path) -> io::Result<()> {
                     }
                 }
             }
-
             Err(e) if e.raw_os_error() == Some(libc::EPIPE) || e.kind() == io::ErrorKind::Interrupted => {}
             Err(e) => return Err(e),
         }

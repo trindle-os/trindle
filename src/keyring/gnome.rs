@@ -1,6 +1,4 @@
-//! Reading GNOME's keyring files straight off the disk, so a person's saved
-//! logins move to Trindle's keyring without GNOME's program running. Nothing
-//! here ever writes to GNOME's files.
+//! Reading GNOME's keyring files straight off the disk, so a person's saved logins move to Trindle's keyring without GNOME's program running.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -15,12 +13,10 @@ use super::store::Item;
 
 const SEALED: &[u8] = b"GnomeKeyring\n\r\0\n";
 const PLAIN: &str = "[keyring]";
-
 const CONTENT_TYPE: &str = "text/plain";
 const SCHEMA: &str = "xdg:schema";
 
 pub struct Keyring {
-
     pub name: String,
     pub label: String,
     pub items: Vec<Item>,
@@ -29,9 +25,7 @@ pub struct Keyring {
 #[derive(Default)]
 pub struct Found {
     pub opened: Vec<Keyring>,
-
     pub left: Vec<String>,
-
     pub default: Option<String>,
 }
 
@@ -132,7 +126,6 @@ impl Reader<'_> {
 
 fn sealed(name: &str, bytes: &[u8], password: &[u8]) -> Result<Keyring, Refused> {
     let mut r = Reader { bytes, at: SEALED.len() };
-
     if r.take(4)? != [0, 0, 0, 0] {
         return Err(Refused::Damaged);
     }
@@ -168,7 +161,6 @@ fn sealed(name: &str, bytes: &[u8], password: &[u8]) -> Result<Keyring, Refused>
         r.text()?;
         r.take(16)?;
         let mut attributes = r.attributes()?;
-
         for _ in 0..r.u32()? {
             r.u32()?;
             r.text()?;
@@ -185,7 +177,6 @@ fn sealed(name: &str, bytes: &[u8], password: &[u8]) -> Result<Keyring, Refused>
 const MOST_ROUNDS: u32 = 5_000_000;
 
 fn unseal(body: &mut [u8], password: &[u8], salt: &[u8], rounds: u32) -> Result<(), Refused> {
-
     if rounds > MOST_ROUNDS {
         return Err(Refused::Damaged);
     }
@@ -298,7 +289,6 @@ mod tests {
     use super::*;
 
     const LOGIN: &[u8] = include_bytes!("testdata/login.keyring");
-
     const OPEN: &[u8] = include_bytes!("testdata/Open.keyring");
 
     fn find<'a>(k: &'a Keyring, label: &str) -> &'a Item {
@@ -316,7 +306,6 @@ mod tests {
         assert!(mail.created > 0);
         assert_eq!(find(&k, "Chat login").secret, b"two\nlines");
         let wifi = find(&k, "Wifi");
-
         assert_eq!(wifi.secret, br"caf\xc3\xa9");
         assert_eq!(wifi.attributes["port"], "443");
         assert_eq!(wifi.attributes[SCHEMA], "org.gnome.keyring.NetworkPassword");
@@ -345,7 +334,6 @@ mod tests {
         assert_eq!((k.label.as_str(), k.items.len()), ("Open", 3));
         assert_eq!(find(&k, "Mail").secret, b"one");
         assert_eq!(find(&k, "Mail").attributes["user"], "john@example.com");
-
         assert_eq!(find(&k, "Chat login").secret, b"two");
         assert_eq!(find(&k, "Wifi").secret, "café".as_bytes());
         assert_eq!(find(&k, "Wifi").attributes[SCHEMA], "org.gnome.keyring.NetworkPassword");
@@ -375,7 +363,6 @@ mod tests {
         assert_eq!(found.default.as_deref(), Some("login"));
         let found = read_all(&dir, &[b"other"]);
         assert_eq!((found.opened.len(), found.left.as_slice(), found.default), (1, &["Login".to_string()][..], None));
-
         let found = read_all(&dir, &[b"other", b"pw"]);
         assert_eq!((found.opened.len(), found.left.len()), (2, 0));
         fs::remove_dir_all(&dir).unwrap();
@@ -400,9 +387,10 @@ mod tests {
 
     #[test]
     fn a_keyring_asking_for_endless_rounds_is_refused_at_once() {
-        let mut body = [0u8; 32];
-        let began = std::time::Instant::now();
-        assert_eq!(unseal(&mut body, b"pw", b"saltsalt", u32::MAX), Err(Refused::Damaged));
-        assert!(began.elapsed() < std::time::Duration::from_secs(30), "endless rounds were followed");
+        let refused = crate::common::test_clock::prompt(30_000, || {
+            let mut body = [0u8; 32];
+            unseal(&mut body, b"pw", b"saltsalt", u32::MAX)
+        });
+        assert_eq!(refused, Some(Err(Refused::Damaged)), "endless rounds were followed");
     }
 }

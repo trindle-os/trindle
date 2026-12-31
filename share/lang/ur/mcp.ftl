@@ -10,12 +10,10 @@ mcp-title-ask = اسسٹنٹ کی درخواست
 mcp-ask-heading = Trindle سے جڑا ہوا ایک معاون یہ کرنا چاہتا ہے:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = نہیں
+mcp-no = اجازت نہ دیں
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = جی ہاں، آگے بڑھیں
+mcp-yes = اجازت دیں
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 # SAFETY: needs a human review before it ships
@@ -45,7 +43,7 @@ mcp-ask-remove = { $id } کو ہٹانا اور اس کی فائلیں رکھن�
 # SAFETY: needs a human review before it ships
 mcp-ask-network = Wi-Fi نیٹ ورک { $name } سے جڑنا
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = Bluetooth آلے { $address } سے جوڑا بنانا
 
@@ -57,7 +55,7 @@ mcp-ask-undo = سیٹنگز اور ایپ کی اجازتیں پہلے جیسی 
 mcp-ask-undo-app = { $id } کی سیٹنگز، ایپ کی اجازتیں اور فائلیں پہلے جیسی کریں: { $note }۔ کھلی ہو تو { $id } پہلے بند ہوگی
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = { $id } بند کر کے دوبارہ شروع کریں۔ اس میں جو محفوظ نہیں وہ ضائع ہو جائے گا
+mcp-ask-restart = { $id } کو بند کر کے دوبارہ شروع کرنا۔ اس میں جو کچھ محفوظ نہیں وہ ضائع ہو جائے گا
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = { $id } کی { $file } میں { $key } کو { $from } سے { $to } کریں۔ کھلی ہو تو { $id } پہلے بند ہوگی
@@ -66,7 +64,7 @@ mcp-ask-app-setting = { $id } کی { $file } میں { $key } کو { $from } سے
 mcp-ask-app-setting-new = { $id } کی { $file } میں { $key } کو { $to } کے طور پر شامل کریں۔ کھلی ہو تو { $id } پہلے بند ہوگی
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = { $id } کا کیش صاف کریں۔ اگر { $id } کھلی ہو تو پہلے بند ہو گی، اور کیش کی ایک کاپی رکھی جائے گی تاکہ اسے واپس لایا جا سکے
+mcp-ask-cache = { $id } کا کیش خالی کریں۔ اگر { $id } کھلی ہو تو پہلے بند ہو گی، اور کیش کی ایک کاپی رکھی جائے گی تاکہ اسے واپس لایا جا سکے
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 mcp-ask-pair-named = Bluetooth آلے { $name } ({ $address }) سے جوڑا بنانا

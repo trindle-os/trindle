@@ -1,7 +1,4 @@
 //! Low-battery warning card, also shown briefly when the charger is plugged or unplugged.
-//! A floating box card, flat and grey: the battery is drawn as the standard
-//! ring (an amount of a limit) with its icon in the middle, and the words
-//! beside it.
 
 use std::cell::{Cell, RefCell};
 use std::rc::{Rc, Weak};
@@ -13,7 +10,7 @@ use crate::settings::ui::icon_in;
 use crate::toolkit::bus::{self, Bus, Listen};
 use crate::toolkit::colour::Colour;
 use crate::toolkit::event::{Flow, Loop};
-use crate::toolkit::motion::{tween, Ease, Tween};
+use crate::toolkit::motion::{self, Tween};
 use crate::toolkit::text::Style;
 use crate::toolkit::theme::{self, Theme};
 use crate::toolkit::ui::{App, Shown};
@@ -25,23 +22,15 @@ use crate::toolkit::t;
 const UPOWER: &str = "org.freedesktop.UPower";
 const DEVICE: &str = "/org/freedesktop/UPower/devices/DisplayDevice";
 const PROPS: &str = "org.freedesktop.DBus.Properties";
-
 const ICON_SIZE: f32 = 64.0;
-
 const MIDDLE_ICON: f32 = 24.0;
 const CARD_GAP: f32 = 24.0;
 const WORDS_GAP: f32 = 4.0;
 const TITLE_SIZE: f32 = 30.0;
 const BODY_SIZE: f32 = 18.0;
-
 const INSET: f32 = 8.0;
-
 const WORDS_WIDTH: f32 = 300.0;
-
-const MARGIN: f32 = 32.0;
-
 const LINE: f32 = 1.3;
-const FADE: Duration = Duration::from_millis(200);
 const CHARGER_SECONDS: u64 = 4;
 const POLL: Duration = Duration::from_secs(60);
 
@@ -55,7 +44,6 @@ struct Card {
     icon: String,
     title: String,
     sub: String,
-
     share: f32,
 }
 
@@ -91,9 +79,9 @@ impl App for Card {
                 placed(icon_in(self.icon.clone(), MIDDLE_ICON, |t| t.fg), |(w, h), (aw, ah)| ((aw - w) / 2.0, (ah - h) / 2.0)),
             ]).width(Length::Fixed(ICON_SIZE)).height(Length::Fixed(ICON_SIZE)),
             words,
-            button("window-close-symbolic", t!("ring-close")).on_press(Msg::Close),
+            button(crate::common::icons::CLOSE_ICON, t!("ring-close")).on_press(Msg::Close),
         ]).gap(CARD_GAP).padding(INSET).centred();
-        column(vec![card(inside).floats()]).padding(MARGIN).centred()
+        column(vec![card(inside).floats()]).padding(crate::common::over_screen::margin()).centred()
     }
 }
 
@@ -117,11 +105,8 @@ struct BatteryAlert {
     me: Weak<BatteryAlert>,
     shown: RefCell<Option<Shown<Card>>>,
     warned: Cell<bool>,
-
     warning: Cell<bool>,
-
     plugged: Cell<Option<bool>>,
-
     hide_timer: Cell<u32>,
     seen: Cell<f32>,
     fading: RefCell<Option<Tween>>,
@@ -136,7 +121,6 @@ pub fn start(ctx: &Rc<Ctx>) {
     });
     if let Some(bus) = &ctx.system {
         let mut listens = Vec::new();
-
         for path in [DEVICE, "/org/freedesktop/UPower"] {
             let w = Rc::downgrade(&me);
             if let Ok(l) = bus.listen(Some(UPOWER), PROPS, Some("PropertiesChanged"), Some(path), move |_| {
@@ -149,7 +133,6 @@ pub fn start(ctx: &Rc<Ctx>) {
         }
         *me._listens.borrow_mut() = listens;
     }
-
     let a = me.clone();
     ctx.lp.every(POLL, move || {
         a.check();
@@ -172,7 +155,6 @@ impl BatteryAlert {
                 return;
             }
             let pct = bus::get_f64(&p, "Percentage").round() as u32;
-
             let state = bus::get_u32(&p, "State");
             let on_charger = !crate::common::charge::on_battery();
             let running_down = matches!(state, 2 | 6) && !on_charger;
@@ -180,11 +162,9 @@ impl BatteryAlert {
             let plugged = (state != 0 || on_charger).then_some(on_charger);
             if let Some(now) = plugged {
                 let before = a.plugged.replace(Some(now));
-
                 if before.is_some_and(|b| b != now) {
                     crate::session::idle::restart();
                 }
-
                 if before.is_some_and(|b| b != now) && !warned {
                     a.charger(now, pct);
                 }
@@ -247,12 +227,11 @@ impl BatteryAlert {
             }
         } else {
             let kind = Kind::Panel(Panel {
-
                 layer: Layer::Overlay, edges: Edges::NONE, keep: -1, margins: [0; 4], keys: Keys::Never,
                 name: "trindle-battery".into(), screen: None,
             });
             let width = (ICON_SIZE + WORDS_WIDTH + theme::icon_button() + 2.0 * CARD_GAP
-                + 2.0 * (INSET + theme::sheet().card_padding + MARGIN)).ceil() as u32;
+                + 2.0 * (INSET + theme::sheet().card_padding + crate::common::over_screen::margin())).ceil() as u32;
             let Some(shown) = Shown::open(&self.ctx.lp, &self.ctx.display, kind, (width, 1), card) else { return };
             shown.see_through();
             shown.set_shown(0.0);
@@ -276,7 +255,7 @@ impl BatteryAlert {
         }
         let (from, step, done) = (self.seen.get(), self.me.clone(), self.me.clone());
         let to = if inwards { 1.0 } else { 0.0 };
-        let t = tween(&self.ctx.lp, FADE.as_millis() as u64, Ease::Out, move |k| {
+        let t = motion::fade(&self.ctx.lp, move |k| {
             let Some(a) = step.upgrade() else { return };
             let seen = from + (to - from) * k;
             a.seen.set(seen);
@@ -339,6 +318,18 @@ mod tests {
                 drawn::window(title, crate::toolkit::ui::App::view(&card), Theme::chosen(), (640, 220), true);
             }
         }));
+    }
+
+    #[test]
+    fn the_card_has_its_whole_width() {
+        use super::{theme, CARD_GAP, ICON_SIZE, INSET, WORDS_WIDTH};
+        use crate::common::over_screen::margin;
+        let wide = (ICON_SIZE + WORDS_WIDTH + theme::icon_button() + 2.0 * CARD_GAP + 2.0 * (INSET + theme::sheet().card_padding + margin())).ceil();
+        let card = super::Card {
+            lp: crate::toolkit::event::Loop::new(), alert: std::rc::Weak::new(), icon: "battery-caution-symbolic".into(),
+            title: "Charger unplugged".into(), sub: "Running on the battery, at 100%".into(), share: 0.1,
+        };
+        crate::common::cut_window::card_is_whole(|| crate::toolkit::ui::App::view(&card), wide, margin());
     }
 
     #[test]

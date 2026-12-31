@@ -1,8 +1,4 @@
-//! Apps from GitHub releases: AppImages and Flatpak bundles.
-//! Sources: GitHub search, and AppImageHub's list through `super::hub`.
-//! The key a person gives for GitHub is kept in their keyring (`key`) and
-//! handed to curl on its input, never on its command line and never in a
-//! file.
+//! Apps from GitHub releases.
 
 use crate::toolkit::t;
 use std::path::PathBuf;
@@ -20,43 +16,31 @@ pub fn unchecked() -> &'static str {
 
 #[cfg(not(test))]
 const API: &str = "https://api.github.com";
-
 pub(super) const SUMMARY_MOST: usize = 160;
 const DAY: u64 = 24 * 3600;
-
 const RELEASE_KEPT: u64 = 6 * 3600;
-
 const SEARCH_KEPT: u64 = 3600;
-
 pub(super) fn no_files() -> &'static str {
     t!("store-gh-no-files")
 }
-
 pub(super) fn no_releases() -> &'static str {
     t!("store-gh-no-releases")
 }
-
 fn limit_lead() -> String {
     super::refusal::lead_of(t!("store-gh-limit", which = "\u{0}", when = "")).unwrap_or_default()
 }
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Found {
-
     pub repo: String,
     pub name: String,
     pub summary: String,
     pub stars: Option<u64>,
-
     pub categories: Vec<String>,
-
     pub icon: String,
-
     pub site: String,
-
     pub pushed: Option<u64>,
     pub created: Option<u64>,
-
     pub listed: bool,
 }
 
@@ -75,7 +59,7 @@ pub fn repo_of_url(url: &str) -> Option<String> {
     let rest = url.trim().strip_prefix("https://github.com/")?;
     let mut parts = rest.trim_end_matches('/').split('/');
     let (owner, name) = (parts.next()?, parts.next()?.trim_end_matches(".git"));
-    let plain = |p: &str| !p.is_empty() && !p.starts_with('.') && p.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
+    let plain = |p: &str| !p.is_empty() && !p.starts_with(['.', '-']) && p.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'));
     (plain(owner) && plain(name)).then(|| format!("{owner}/{name}"))
 }
 
@@ -83,6 +67,20 @@ pub fn repo_of_url(url: &str) -> Option<String> {
 pub enum Kind {
     AppImage,
     Flatpak,
+    Deb,
+}
+
+impl Kind {
+    const ALL: [(Kind, &'static str, &'static str); 3] =
+        [(Kind::AppImage, "appimage", "AppImage"), (Kind::Flatpak, "flatpak", "Flatpak"), (Kind::Deb, "deb", ".deb")];
+
+    fn words(&self) -> (&'static str, &'static str) {
+        Kind::ALL.iter().find(|(k, _, _)| k == self).map_or(("", ""), |(_, end, shown)| (end, shown))
+    }
+
+    pub fn shown(&self) -> &'static str {
+        self.words().1
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -91,13 +89,13 @@ pub struct Download {
     pub url: String,
     pub size: u64,
     pub kind: Kind,
+    pub sha256: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Release {
     pub tag: String,
     pub files: Vec<Download>,
-
     pub published: Option<u64>,
 }
 
@@ -126,25 +124,17 @@ fn old_files() -> (PathBuf, Vec<PathBuf>) {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum KeyIs {
-
     #[default]
     Looking,
-
     Stored,
-
     None,
-
     Plain(String),
-
     Hidden(String),
-
     NoKeyring,
-
     Unsendable,
 }
 
 impl KeyIs {
-
     pub fn words(&self) -> String {
         match self {
             KeyIs::Looking => t!("store-gh-keyis-looking").into(),
@@ -176,7 +166,6 @@ fn stored_key(ring: &key::Ring) -> (Option<Zeroizing<String>>, KeyIs) {
     let moved = key::move_old(bus.as_ref(), &old, &copies);
     let kept = bus.as_ref().map_err(String::clone).and_then(key::read);
     let plain = std::fs::read_to_string(&old).ok().map(|text| Zeroizing::new(text.trim().to_string())).filter(|k| !k.is_empty());
-
     let (kept, plain) = match (kept, plain) {
         (Ok(Some(key)), _) if checked(&key).is_err() => return (None, KeyIs::Unsendable),
         (Ok(None) | Err(_), Some(key)) if checked(&key).is_err() => return (None, KeyIs::Unsendable),
@@ -184,7 +173,6 @@ fn stored_key(ring: &key::Ring) -> (Option<Zeroizing<String>>, KeyIs) {
     };
     match (kept, plain) {
         (Ok(Some(key)), None) => (Some(key), KeyIs::Stored),
-
         (Ok(Some(key)), Some(_)) => (Some(key), KeyIs::Plain(moved.err().unwrap_or_else(|| t!("store-gh-keyis-file-stays").into()))),
         (Ok(None), None) => (None, KeyIs::None),
         (Ok(None), Some(_)) => (None, KeyIs::Plain(moved.err().unwrap_or_else(|| t!("store-gh-keyis-not-taken").into()))),
@@ -244,11 +232,8 @@ fn set_within(from: Asking, new: Zeroizing<String>) -> Result<(), String> {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Set {
-
     Made,
-
     Not(String),
-
     Waiting,
 }
 
@@ -277,7 +262,6 @@ fn set_stored(ring: &key::Ring, new: &str) -> Result<(), String> {
     let new = checked(new)?;
     let (old, copies) = old_files();
     if new.is_empty() {
-
         for file in copies.iter().chain([&old]) {
             match std::fs::remove_file(file) {
                 Err(e) if e.kind() != std::io::ErrorKind::NotFound => return Err(t!("store-key-not-removed", path = file.display().to_string(), why = e.to_string())),
@@ -285,14 +269,12 @@ fn set_stored(ring: &key::Ring, new: &str) -> Result<(), String> {
             }
         }
         return match ring.bus().and_then(|bus| key::forget(&bus)) {
-
             Err(why) if why == key::missing_words() => Ok(()),
             other => other,
         };
     }
     let bus = ring.bus()?;
     key::keep(&bus, new)?;
-
     key::move_old(Ok(&bus), &old, &copies)
 }
 
@@ -368,12 +350,10 @@ fn answered(code: &str, rest: &str, body: &str, now: u64, key: bool) -> Result<V
         "200" => Ok(value),
         "401" if key => Err(t!("store-gh-key-refused").into()),
         "403" | "429" => {
-
             let limited = code == "429" || left == Some(0) || retry.is_some() || message.to_lowercase().contains("rate limit");
             if !limited && (left.is_some() || !message.is_empty()) {
                 return Err(refused_words(message));
             }
-
             let wait = if left == Some(0) { reset.map(|at| at.saturating_sub(now)) } else { retry };
             Err(limit_words(searching, wait, key))
         }
@@ -391,11 +371,8 @@ fn refused_words(message: &str) -> String {
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Failure {
-
     Limit,
-
     Nothing,
-
     Unread,
 }
 
@@ -420,7 +397,6 @@ fn now() -> u64 {
 }
 
 fn api(path: &str, done: impl FnOnce(Result<Value, String>) + 'static) {
-
     #[cfg(test)]
     ASKED.with(|a| a.borrow_mut().push(path.to_string()));
     #[cfg(test)]
@@ -428,7 +404,7 @@ fn api(path: &str, done: impl FnOnce(Result<Value, String>) + 'static) {
     #[cfg(not(test))]
     {
         let url = format!("{API}{path}");
-        with_key(move |key, _| ask(&["curl"], &url, key.as_deref().map(String::as_str)), done);
+        with_key(move |key, _| ask(&["/usr/bin/curl"], &url, key.as_deref().map(String::as_str)), done);
     }
 }
 
@@ -446,7 +422,6 @@ fn ask(curl: &[&str], url: &str, key: Option<&str>) -> Result<Value, String> {
     let sent = headers(key);
     let with_key = sent_with_key(&sent);
     let argv: Vec<&str> = curl.iter().copied().chain(question(url).into_iter().skip(1)).collect();
-
     let (ok, out, err) = run::captured_secret(&argv, Zeroizing::new(sent.trim_end_matches('\n').to_string()));
     if !ok {
         return Err(if err.trim().is_empty() { t!("store-gh-unreached").into() } else { err.trim().to_string() });
@@ -463,6 +438,8 @@ fn repo_name(repo: &str) -> String {
         _ => String::new(),
     }
 }
+
+const SEARCHED: &str = "found";
 
 struct Kept {
     dir: PathBuf,
@@ -482,7 +459,6 @@ impl Kept {
     fn read(&self, kind: &str, name: &str, kept_for: u64, now: u64) -> Option<Value> {
         let v: Value = serde_json::from_str(&std::fs::read_to_string(self.file(kind, name)?).ok()?).ok()?;
         let at = v["at"].as_u64()?;
-
         (at <= now && now - at < kept_for).then(|| v["answer"].clone())
     }
 
@@ -494,11 +470,15 @@ impl Kept {
 
     fn release(&self, repo: &str, now: u64) -> Option<Result<Release, String>> {
         let v = self.read("release", &repo_name(repo), RELEASE_KEPT, now)?;
+        if v["files"].as_array()?.iter().any(|f| f.get("sha256").is_none()) {
+            return None;
+        }
         let files: Vec<Download> = v["files"].as_array()?.iter().filter_map(|f| Some(Download {
             name: f["name"].as_str()?.to_string(),
             url: f["url"].as_str().filter(|u| https(u))?.to_string(),
             size: f["size"].as_u64().unwrap_or(0),
-            kind: if f["kind"] == "flatpak" { Kind::Flatpak } else { Kind::AppImage },
+            kind: Kind::ALL.into_iter().find(|(_, end, _)| f["kind"] == *end)?.0,
+            sha256: sha256_of(&f["sha256"]),
         })).collect();
         Some(if files.is_empty() { Err(no_files().into()) } else {
             Ok(Release { tag: v["tag"].as_str().unwrap_or("").to_string(), files, published: v["published"].as_u64() })
@@ -512,13 +492,14 @@ impl Kept {
             Err(_) => return,
         };
         let files: Vec<Value> = files.iter().map(|f| serde_json::json!({
-            "name": f.name, "url": f.url, "size": f.size, "kind": if f.kind == Kind::Flatpak { "flatpak" } else { "appimage" },
+            "name": f.name, "url": f.url, "size": f.size, "kind": f.kind.words().0,
+            "sha256": f.sha256,
         })).collect();
         self.write("release", &repo_name(repo), serde_json::json!({ "tag": tag, "files": files, "published": published }), now);
     }
 
     fn search(&self, q: &str, now: u64) -> Option<Vec<Found>> {
-        let v = self.read("search", q, SEARCH_KEPT, now)?;
+        let v = self.read(SEARCHED, q, SEARCH_KEPT, now)?;
         Some(v.as_array()?.iter().filter_map(|f| Some(Found {
             repo: f["repo"].as_str()?.to_string(),
             name: f["name"].as_str()?.to_string(),
@@ -540,7 +521,7 @@ impl Kept {
         let all: Vec<Value> = found.iter().map(|f| serde_json::json!({
             "repo": f.repo, "name": f.name, "summary": f.summary, "stars": f.stars, "pushed": f.pushed, "created": f.created,
         })).collect();
-        self.write("search", q, Value::Array(all), now);
+        self.write(SEARCHED, q, Value::Array(all), now);
     }
 
     fn tidy(&self, now: u64) {
@@ -554,8 +535,12 @@ impl Kept {
     }
 }
 
+const PER_PAGE: usize = 15;
+pub(crate) const PLAIN_LOOKS: usize = 4;
+pub(crate) const HINTED_LOOKS: usize = 3;
+
 fn repos(v: &Value) -> Vec<Found> {
-    v["items"].as_array().map(|items| items.iter().map(|i| Found {
+    v["items"].as_array().map(|items| items.iter().take(PER_PAGE).map(|i| Found {
         repo: i["full_name"].as_str().unwrap_or("").to_string(),
         name: i["name"].as_str().unwrap_or("").to_string(),
         summary: i["description"].as_str().unwrap_or("").chars().take(SUMMARY_MOST).collect(),
@@ -563,7 +548,7 @@ fn repos(v: &Value) -> Vec<Found> {
         pushed: when(&i["pushed_at"]),
         created: when(&i["created_at"]),
         ..Default::default()
-    }).filter(|f| !f.repo.is_empty()).collect()).unwrap_or_default()
+    }).filter(|f| repo_of_url(&format!("https://github.com/{}", f.repo)).as_deref() == Some(f.repo.as_str())).collect()).unwrap_or_default()
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -572,25 +557,39 @@ pub struct Searched {
     pub missed: Option<String>,
 }
 
-fn both(first: Vec<Found>, second: Result<Vec<Found>, String>) -> Searched {
-    let mut found = first;
-    let missed = match second {
-        Ok(more) => {
-            for f in more {
-                if !found.iter().any(|a| a.repo == f.repo) {
-                    found.push(f);
-                }
-            }
+pub fn by_stars(found: &mut [Found]) {
+    found.sort_by_key(|f| std::cmp::Reverse(f.stars));
+}
+
+fn both(plain: Vec<Found>, hinted: Result<Vec<Found>, String>) -> Searched {
+    let mut found = plain;
+    by_stars(&mut found);
+    found.truncate(PLAIN_LOOKS);
+    let missed = match hinted {
+        Ok(mut more) => {
+            by_stars(&mut more);
+            let more: Vec<Found> = more.into_iter().filter(|f| !found.iter().any(|a| a.repo == f.repo)).take(HINTED_LOOKS).collect();
+            found.extend(more);
             None
         }
         Err(why) => Some(why),
     };
-    found.sort_by_key(|k| std::cmp::Reverse(k.stars));
+    by_stars(&mut found);
     Searched { found, missed }
 }
 
 pub fn half_words(why: &str) -> String {
     t!("store-gh-half", why = why.trim())
+}
+
+fn escaped(q: &str) -> String {
+    q.bytes().map(|b| if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'+') { (b as char).to_string() } else { format!("%{b:02X}") }).collect()
+}
+
+fn search_paths(q: &str) -> [String; 2] {
+    let q = &escaped(q);
+    let ask = |more: &str| format!("/search/repositories?q={q}{more}+fork:false&sort=stars&per_page={PER_PAGE}");
+    [ask(""), ask("+appimage")]
 }
 
 pub fn search_github(words: &[String], done: impl FnOnce(Result<Searched, String>) + 'static) {
@@ -611,13 +610,13 @@ pub fn search_github(words: &[String], done: impl FnOnce(Result<Searched, String
         }
         done(res)
     };
-    let second = format!("/search/repositories?q={q}+flatpak+fork:false&sort=stars&per_page=15");
-    api(&format!("/search/repositories?q={q}+appimage+fork:false&sort=stars&per_page=15"), move |first| {
+    let [plain, hinted] = search_paths(&q);
+    api(&plain, move |first| {
         let first = match first {
             Ok(v) => repos(&v),
             Err(e) => return done(Err(e)),
         };
-        api(&second, move |r| done(Ok(both(first, r.map(|v| repos(&v))))));
+        api(&hinted, move |r| done(Ok(both(first, r.map(|v| repos(&v))))));
     });
 }
 
@@ -636,16 +635,31 @@ fn https(url: &str) -> bool {
     url.starts_with("https://") && !url.contains(char::is_whitespace)
 }
 
-pub fn pick_files(assets: &Value) -> Vec<Download> {
+fn sha256_of(digest: &Value) -> Option<String> {
+    let hex = digest.as_str()?.strip_prefix("sha256:").unwrap_or(digest.as_str()?);
+    (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit())).then(|| hex.to_ascii_lowercase())
+}
+
+fn pick_files(assets: &Value, kinds: &[Kind]) -> Vec<Download> {
     assets.as_array().map(|a| a.iter().filter_map(|x| {
         let name = x["name"].as_str()?.to_string();
         let lower = name.to_lowercase();
-        let kind = if lower.ends_with(".appimage") { Kind::AppImage } else if lower.ends_with(".flatpak") { Kind::Flatpak } else { return None };
+        let kind = kinds.iter().find(|k| lower.strip_suffix(k.words().0).is_some_and(|l| l.ends_with('.')))?.clone();
         if wrong_machine(&name) {
             return None;
         }
-        Some(Download { url: x["browser_download_url"].as_str().filter(|u| https(u))?.to_string(), size: x["size"].as_u64().unwrap_or(0), name, kind })
+        Some(Download { url: x["browser_download_url"].as_str().filter(|u| https(u))?.to_string(), size: x["size"].as_u64().unwrap_or(0),
+                        name, kind, sha256: sha256_of(&x["digest"]) })
     }).collect()).unwrap_or_default()
+}
+
+fn newest(releases: &Value) -> Result<Release, String> {
+    let with = |kinds: &[Kind]| releases.as_array().into_iter().flatten().filter(|r| r["draft"] != true)
+        .map(|r| Release { tag: r["tag_name"].as_str().unwrap_or("").to_string(), files: pick_files(&r["assets"], kinds),
+                           published: when(&r["published_at"]) })
+        .find(|r| !r.files.is_empty());
+    with(&[Kind::AppImage, Kind::Flatpak]).or_else(|| with(&[Kind::Deb]))
+        .ok_or_else(|| no_files().to_string())
 }
 
 pub fn release(repo: &str, done: impl FnOnce(Result<Release, String>) + 'static) {
@@ -655,14 +669,7 @@ pub fn release(repo: &str, done: impl FnOnce(Result<Release, String>) + 'static)
     }
     let asked = repo.to_string();
     api(&format!("/repos/{repo}/releases?per_page=5"), move |r| {
-        let answer = r.and_then(|v| {
-            let releases = v.as_array().cloned().unwrap_or_default();
-            releases.iter().filter(|r| r["draft"] != true)
-                .map(|r| Release { tag: r["tag_name"].as_str().unwrap_or("").to_string(), files: pick_files(&r["assets"]),
-                                   published: when(&r["published_at"]) })
-                .find(|r| !r.files.is_empty())
-                .ok_or_else(|| no_files().to_string())
-        });
+        let answer = r.and_then(|v| newest(&v));
         Kept::here().keep_release(&asked, &answer, now());
         done(answer)
     });
@@ -697,18 +704,17 @@ pub fn install(file: &Download, heard: impl Fn(&str) + 'static,
                done: impl FnOnce(Result<Option<PathBuf>, String>) + 'static) {
     use crate::common::filling::{step_line, within_line};
     let dir = match file.kind {
-        Kind::AppImage => downloads(),
+        Kind::AppImage | Kind::Deb => downloads(),
         Kind::Flatpak => cache(),
     };
     if !https(&file.url) {
-        return done(Err(t!("store-gh-download-failed", why = "not an https address")));
+        return done(Err(t!("store-gh-download-failed", why = t!("store-gh-not-https"))));
     }
     let _ = std::fs::create_dir_all(&dir);
-
     let base: String = file.name.chars().filter(|c| !matches!(c, '/' | '\0')).collect();
     let dest = dir.join(base.trim_start_matches('.'));
     let part = dest.with_extension("part");
-    let (p, d) = (part.display().to_string(), dest.clone());
+    let (p, d, sum) = (part.display().to_string(), dest.clone(), file.sha256.clone());
     let heard = std::rc::Rc::new(heard);
     heard(&step_line(1, 2, t!("store-gh-step-downloading")));
     let arriving = std::rc::Rc::new(std::cell::Cell::new(true));
@@ -724,7 +730,7 @@ pub fn install(file: &Download, heard: impl Fn(&str) + 'static,
             true
         });
     }
-    capture(&["curl", "-fsSL", "--proto", "=https", "--proto-redir", "=https", "--max-time", "1800",
+    capture(&["curl", "-fsSL", "--xattr", "--proto", "=https", "--proto-redir", "=https", "--max-time", "1800",
               "--max-filesize", run::MAX_DOWNLOAD, "-o", &p, "--", &file.url],
             None, move |ok, _, err| {
         arriving.set(false);
@@ -733,11 +739,19 @@ pub fn install(file: &Download, heard: impl Fn(&str) + 'static,
             let _ = std::fs::remove_file(&part);
             return done(Err(t!("store-gh-download-failed", why = err.trim())));
         }
-        if let Err(e) = std::fs::rename(&part, &d) {
-            return done(Err(e.to_string()));
-        }
-        done(Ok(Some(d)));
+        run::on_thread(move || matches_sum(&part, sum.as_deref()).and_then(|()| std::fs::rename(&part, &d).map_err(|e| e.to_string())),
+                       move |res| done(res.map(|()| Some(dest))));
     });
+}
+
+fn matches_sum(file: &std::path::Path, sha256: Option<&str>) -> Result<(), String> {
+    let Some(wanted) = sha256 else { return Ok(()) };
+    let got = crate::plugins::catalogue::sha256_of(file).map_err(|e| t!("store-gh-download-failed", why = e.to_string()));
+    if got.as_deref() == Ok(wanted) {
+        return Ok(());
+    }
+    let _ = std::fs::remove_file(file);
+    Err(got.err().unwrap_or_else(|| t!("store-gh-sum-wrong").into()))
 }
 
 pub fn size_text(bytes: u64) -> String {
@@ -747,3 +761,5 @@ pub fn size_text(bytes: u64) -> String {
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod search_tests;

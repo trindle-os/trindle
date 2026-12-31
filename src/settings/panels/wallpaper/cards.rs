@@ -1,4 +1,4 @@
-//! Wallpaper: the cards of the page and the pictures drawn in them.
+//! Wallpaper.
 
 use std::cell::RefCell;
 use std::path::Path;
@@ -20,7 +20,6 @@ impl Wallpaper {
     pub(super) fn preview(&self) -> Node<Msg> {
         let path = self.now.showing.clone();
         let px = self.frame(Slot::Preview, &path).or_else(|| self.thumb(&path, PREVIEW_STEP));
-
         drawing((360.0, 280.0), self.now.showing_words.clone(), move |canvas, pen| {
             paint_cover(canvas, pen, px.as_deref(), 1.0, false);
         })
@@ -41,7 +40,6 @@ impl Wallpaper {
         })
         .width(Length::Fill)
         .height(Length::Fill);
-
         let p = path.to_path_buf();
         pic = pic.on_pointer(move |at| {
             let p = p.clone();
@@ -69,7 +67,6 @@ impl Wallpaper {
 
     pub(super) fn picture_card(&self, shade: Option<Colour>) -> Node<Msg> {
         let now = &self.now;
-
         let art = if now.plain {
             drawing((360.0, 220.0), t!("settings-wallpaper-plain-name"), move |canvas, pen| {
                 let r = Rect { x: 0.0, y: 0.0, w: canvas.width() as f32, h: canvas.height() as f32 };
@@ -81,7 +78,6 @@ impl Wallpaper {
         } else {
             self.preview()
         };
-
         picture("preferences-desktop-wallpaper-symbolic", t!("settings-wallpaper-on-screen"), art).span(HALF, HALF, HALF_WORDS)
     }
 
@@ -98,13 +94,11 @@ impl Wallpaper {
         });
 
         let fit_at = fits().iter().position(|(v, _)| *v == now.fit);
-
         let colour_shows = now.plain || matches!(now.fit.as_str(), "fit" | "center");
         let mut top = vec![
             line(t!("settings-wallpaper-wallpaper")).key("switch")
                 .control(switch(!now.plain, t!("settings-wallpaper-wallpaper"), |v| on::<Wallpaper>(move |me, k| me.set_wallpaper(k, v))))
                 .node(kit),
-
             line(t!("settings-wallpaper-picture")).key("source")
                 .controls(vec![
                     button("image-x-generic-symbolic", t!("settings-wallpaper-choose-picture-button")).on_press(on::<Wallpaper>(|me, k| me.pick_file(k))),
@@ -129,12 +123,10 @@ impl Wallpaper {
                 ])
                 .node(kit).off(!colour_shows),
         ];
-
         if !now.plain {
             top.extend(now.memory.iter().map(|words| crate::toolkit::widget::note(words.to_string())));
         }
         group(t!("settings-wallpaper-card-title")).icon("preferences-desktop-wallpaper-symbolic")
-            .about(t!("settings-wallpaper-card-about"))
             .rows(vec![spread(top)])
             .node(kit)
             .span_grows(HALF, HALF, HALF_WORDS)
@@ -145,7 +137,6 @@ impl Wallpaper {
         let waits = now.plain.then_some(t!("settings-wallpaper-waits"));
         let every_at = every_choices().iter().position(|(v, _)| *v == now.every);
         let order_at = orders().iter().position(|(v, _)| *v == now.order);
-
         let often = vec![
             line(t!("settings-wallpaper-rotate"))
                 .control(switch(now.rotating, t!("settings-wallpaper-rotate"),
@@ -162,15 +153,14 @@ impl Wallpaper {
                                   |i| on::<Wallpaper>(move |me, k| me.set(k, "wallpaper_order", orders()[i].0, Some("order")))))
                 .node(kit).off(!now.rotating),
             line(t!("settings-wallpaper-next")).key("next")
-                .control(button("media-skip-forward-symbolic", t!("settings-wallpaper-next")).key(NEXT).on_press(on::<Wallpaper>(|_, k| {
+                .control(button(crate::common::icons::LATER_ICON, t!("settings-wallpaper-next")).key(NEXT).on_press(on::<Wallpaper>(|_, k| {
                     let told = tell_changer(true);
-                    k.done("next", (!told).then_some(no_changer()), t!("settings-wallpaper-changed"));
+                    k.done("next", (!told).then_some(no_changer()), "");
                 })))
                 .node(kit).off(!now.rotating),
         ];
         let side = |lines: Vec<Node<Msg>>| w::column(lines).gap(ROW_GAP);
         group(t!("settings-wallpaper-changing-title")).icon("media-playlist-shuffle-symbolic")
-            .about(t!("settings-wallpaper-changing-about"))
             .waits_for(waits)
             .rows(vec![w::even_grid(COLUMN_LEAST, vec![side(often), side(which)]).gap(COLUMN_GAP)])
             .span(WHOLE, WHOLE)
@@ -181,19 +171,12 @@ impl Wallpaper {
     pub(super) fn pictures_card(&self, kit: &Kit) -> Node<Msg> {
         let now = &self.now;
         let waits = now.plain.then_some(t!("settings-wallpaper-waits"));
-        let about = if now.rotating {
-            t!("settings-wallpaper-pictures-rotating")
-        } else {
-            t!("settings-wallpaper-pictures-one")
-        };
-        let pictures = group(t!("settings-wallpaper-pictures-title")).icon("folder-pictures-symbolic").about(about).span(WHOLE, WHOLE).waits_for(waits);
+        let pictures = group(t!("settings-wallpaper-pictures-title")).icon("folder-pictures-symbolic").span(WHOLE, WHOLE).waits_for(waits);
         let card = if now.choices.is_empty() {
-
             let frame = drawing((150.0, 85.0), t!("settings-wallpaper-no-pictures-name"), |canvas, pen| paint_cover(canvas, pen, None, 0.35, false))
                 .width(Length::Fill).height(Length::Fill);
             pictures.rows(vec![line(t!("settings-wallpaper-no-pictures")).node(kit), frame])
         } else {
-
             let failed = kit.said(PICTURES).filter(|(_, problem)| *problem)
                 .map(|(words, _)| crate::toolkit::widget::note(words.to_string()).tone(crate::toolkit::widget::Tone::Problem));
             pictures.vis(tiles(150.0, now.choices.iter().map(|p| self.tile(p)).collect())).rows(failed.into_iter().collect())
@@ -264,10 +247,8 @@ fn paint_animated(canvas: &mut PixmapMut, pen: &Pen) {
 
 pub(super) const HALF: u8 = 6;
 pub(super) const WHOLE: u8 = 12;
-
 pub(super) const HALF_WORDS: f32 = 300.0;
 pub(super) const COLUMN_LEAST: f32 = 320.0;
-
 pub(super) const COLUMN_GAP: f32 = 32.0;
 
 pub(super) fn spread(lines: Vec<Node<Msg>>) -> Node<Msg> {

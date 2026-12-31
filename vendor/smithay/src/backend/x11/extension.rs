@@ -2,31 +2,11 @@ use tracing::{error, info};
 
 use super::{MissingExtensionError, X11Error};
 
-/// The extension macro.
-///
-/// This macro generates a struct which checks for the presence of some X11 extensions and stores
-/// the version supplied by the X server.
-///
-/// ```ignore(cannot-test-this-because-non-exported-macro)
-/// extensions! {
-///     // The extension to check for. This should correspond to the name of the extension inside x11rb's `x11rb::protocol::xproto::<name>` module path.
-///     xfixes {
-///         // The function used to query the available version of the extension. This will be inside the module path as explained above
-///         xfixes_query_version,
-///         // The minimum version of the extension that will be accepted.
-///         minimum: (4, 0),
-///         // The version of the extension to request.
-///         request: (4, 0),
-///     },
-/// }
-///
-/// // The extensions may be checked then using the generated `Extensions` struct using the `check_extensions` function.
-/// ```
 macro_rules! extensions {
     (
         $(
-            $extension:ident { // Extension name for path lookup
-                $extension_fn:ident, // Function used to look up the version of the extension
+            $extension:ident {
+                $extension_fn:ident,
                 required: $required:expr,
                 minimum: ($min_major:expr, $min_minor:expr),
                 request: ($req_major:expr, $req_minor:expr),
@@ -53,7 +33,7 @@ macro_rules! extensions {
                             let major_version = u32::from(version.major_version);
                             let minor_version = u32::from(version.minor_version);
 
-                            #[allow(unused_comparisons)] // Macro comparisons
+                            #[allow(unused_comparisons)]
                             if major_version >= $req_major
                                 || (major_version == $req_major && minor_version >= $req_minor)
                             {

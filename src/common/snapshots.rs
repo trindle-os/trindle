@@ -1,5 +1,4 @@
 //! Btrfs system snapshots via snapper, and the GRUB submenu that boots them.
-//! Restore swaps the root subvolume for a writable copy; see admin/snapshots.rs.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +7,6 @@ use serde_json::Value;
 use crate::common::run::text;
 
 pub const CONFIG: &str = "root";
-
 pub const READ_ONLY_MARKER: &str = "/etc/trindle/read-only-system";
 
 #[derive(Clone, Debug)]
@@ -111,13 +109,11 @@ pub fn grub_main() -> i32 {
     if uuid.is_empty() {
         return 0;
     }
-
     let boot_separate = text(&["findmnt", "-no", "TARGET", "/boot"]) == "/boot";
     let boot_uuid = if boot_separate { text(&["findmnt", "-no", "UUID", "/boot"]) } else { uuid.clone() };
     let mut numbers: Vec<u32> = std::fs::read_dir("/.snapshots").map(|d| d.flatten()
         .filter_map(|e| e.file_name().to_string_lossy().parse().ok()).collect()).unwrap_or_default();
     numbers.sort_unstable_by(|a, b| b.cmp(a));
-
     let own = format!("{} {}", std::env::var("GRUB_CMDLINE_LINUX").unwrap_or_default(),
                       std::env::var("GRUB_CMDLINE_LINUX_DEFAULT").unwrap_or_else(|_| "quiet".into()));
     let extra = format!("{} systemd.mask=systemd-remount-fs.service systemd.mask=snapper-boot.service",
@@ -147,19 +143,76 @@ pub fn grub_main() -> i32 {
              \x20   }}\n",
             grub_quote(&title), snap_sub.trim_start_matches('/')));
     }
-    if entries.is_empty() {
-        return 0;
+    match menu(&entries, Path::new(LIST)) {
+        Ok(text) => print!("{text}"),
+        Err(e) => eprintln!("trindle: could not write {LIST}: {e}"),
     }
-    println!("submenu 'Trindle snapshots' {{");
-    for e in entries {
-        print!("{e}");
-    }
-    println!("}}");
     0
+}
+
+pub const LIST: &str = "/boot/grub/trindle-snapshots.cfg";
+
+fn menu(entries: &[String], list: &Path) -> std::io::Result<String> {
+    if entries.is_empty() {
+        return match std::fs::remove_file(list) {
+            Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(e),
+            _ => Ok(String::new()),
+        };
+    }
+    if let Err(e) = crate::common::files::write_whole(list, entries.concat().as_bytes()) {
+        if !list.exists() {
+            return Err(e);
+        }
+        eprintln!("trindle: could not write {}: {e}; the list before it stays", list.display());
+    }
+    let name = list.file_name().map(|n| n.to_string_lossy()).unwrap_or_default();
+    Ok(format!("submenu 'Trindle snapshots' {{\n    configfile ${{prefix}}/{name}\n}}\n"))
 }
 
 pub fn list_argv() -> [&'static str; 6] {
     ["snapper", "--utc", "--jsonout", "-c", CONFIG, "list"]
+}
+
+pub const KEEP_LEAST: u32 = 2;
+pub const SPACE_LIMIT: &str = "0.5";
+pub const FREE_LIMIT: &str = "0.2";
+pub const SYSTEM_MOST: u32 = 10;
+pub const SYSTEM_MOST_IMPORTANT: u32 = 5;
+
+pub fn limit_range(most: u32) -> String {
+    format!("{KEEP_LEAST}-{most}")
+}
+
+pub fn room_values() -> Vec<String> {
+    vec![format!("SPACE_LIMIT={SPACE_LIMIT}"), format!("FREE_LIMIT={FREE_LIMIT}")]
+}
+
+pub fn system_limits() -> Vec<String> {
+    let mut all = vec![format!("NUMBER_LIMIT={}", limit_range(SYSTEM_MOST)),
+                       format!("NUMBER_LIMIT_IMPORTANT={}", limit_range(SYSTEM_MOST_IMPORTANT))];
+    all.extend(room_values());
+    all
+}
+
+pub fn system_config_values() -> Vec<String> {
+    let mut all = vec!["TIMELINE_CREATE=no".to_string()];
+    all.extend(system_limits());
+    all.extend(["ALLOW_GROUPS=sudo".to_string(), "SYNC_ACL=yes".to_string()]);
+    all
+}
+
+pub fn system_limits_to_fix(config: &str) -> Option<Vec<String>> {
+    let value = |key: &str| config.lines().find_map(|l| {
+        let (k, v) = l.split_once('=')?;
+        (k.trim() == key).then(|| v.trim().trim_matches('"').to_string())
+    });
+    let ranged = |key: &str| value(key).is_some_and(|v| v.contains('-'));
+    if ranged("NUMBER_LIMIT") && ranged("NUMBER_LIMIT_IMPORTANT") {
+        return None;
+    }
+    let mut argv: Vec<String> = ["snapper", "--no-dbus", "-c", CONFIG, "set-config"].map(String::from).into();
+    argv.extend(system_limits());
+    Some(argv)
 }
 
 #[cfg(test)]
@@ -188,6 +241,34 @@ mod tests {
     }
 
     #[test]
+    fn the_boot_menu_stays_the_same_as_snapshots_come_and_go() {
+        let dir = crate::common::files::private_temp("grub-list").unwrap();
+        let list = dir.join("trindle-snapshots.cfg");
+        let one = vec!["    menuentry 'Snapshot 7' {\n    }\n".to_string()];
+        let two = vec![one[0].clone(), "    menuentry 'Snapshot 8' {\n    }\n".to_string()];
+        let first = menu(&one, &list).unwrap();
+        assert_eq!(menu(&two, &list).unwrap(), first);
+        assert!(!first.contains("Snapshot"), "{first}");
+        assert!(first.contains("configfile ${prefix}/trindle-snapshots.cfg"), "{first}");
+        assert_eq!(std::fs::read_to_string(&list).unwrap(), two.concat());
+        let names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(names, [std::ffi::OsString::from("trindle-snapshots.cfg")]);
+        let elsewhere = dir.join("elsewhere");
+        std::os::unix::fs::symlink(&elsewhere, dir.join("trindle-snapshots.new")).unwrap();
+        menu(&one, &list).unwrap();
+        assert!(!elsewhere.exists(), "written through a link");
+        std::fs::remove_file(dir.join("trindle-snapshots.new")).unwrap();
+        std::fs::set_permissions(&dir, std::os::unix::fs::PermissionsExt::from_mode(0o500)).unwrap();
+        let kept = menu(&two, &list);
+        std::fs::set_permissions(&dir, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+        assert_eq!(kept.unwrap(), first);
+        assert_eq!(std::fs::read_to_string(&list).unwrap(), one.concat());
+        assert_eq!(menu(&[], &list).unwrap(), "");
+        assert!(!list.exists(), "no snapshots, no list");
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn snapshots_are_named_by_the_clock_and_what_they_are() {
         use crate::common::snapshot_title::{local_label, what_it_is};
         assert!(local_label("2026-10-04 09:34:12").is_some());
@@ -203,7 +284,7 @@ mod tests {
         let list = parse_list(json);
         assert_eq!(list.len(), 2);
         assert_eq!(list[0].number, 8);
-        assert_eq!(list[1].what(), "Before a software change");
+        assert_eq!(list[1].what(), "Before software change");
         assert!(list[1].important);
     }
 
@@ -218,6 +299,8 @@ mod tests {
 
 #[cfg(test)]
 mod list_tests {
+    use super::{system_config_values, system_limits_to_fix};
+
     #[test]
     fn the_list_asks_for_dates_in_utc_everywhere() {
         let a = super::list_argv();
@@ -231,5 +314,25 @@ mod list_tests {
             let text = std::fs::read_to_string(root.join(f)).unwrap();
             assert!(!text.contains("\"snapper\", \"--jsonout\""), "{f} builds its own snapper list command");
         }
+    }
+
+    #[test]
+    fn the_system_config_limits_are_ranges_so_a_full_disk_is_cleaned() {
+        let set = system_config_values();
+        for want in ["NUMBER_LIMIT=2-10", "NUMBER_LIMIT_IMPORTANT=2-5", "SPACE_LIMIT=0.5", "FREE_LIMIT=0.2", "TIMELINE_CREATE=no", "ALLOW_GROUPS=sudo", "SYNC_ACL=yes"] {
+            assert!(set.iter().any(|v| v == want), "{want} in {set:?}");
+        }
+    }
+
+    #[test]
+    fn an_old_system_config_with_single_numbers_is_given_the_ranges_once() {
+        let old = "SUBVOLUME=\"/\"\nNUMBER_LIMIT=\"10\"\nNUMBER_LIMIT_IMPORTANT=\"5\"\nSPACE_LIMIT=\"0.5\"\n";
+        let fix = system_limits_to_fix(old).expect("a single number is mended");
+        assert_eq!(fix.join(" "), "snapper --no-dbus -c root set-config NUMBER_LIMIT=2-10 NUMBER_LIMIT_IMPORTANT=2-5 SPACE_LIMIT=0.5 FREE_LIMIT=0.2");
+        let new = "NUMBER_LIMIT=\"2-10\"\nNUMBER_LIMIT_IMPORTANT=\"2-5\"\n";
+        assert_eq!(system_limits_to_fix(new), None);
+        assert_eq!(system_limits_to_fix("NUMBER_LIMIT=\"5-30\"\nNUMBER_LIMIT_IMPORTANT=\"3-9\"\n"), None);
+        assert!(system_limits_to_fix("NUMBER_LIMIT=\"2-10\"\nNUMBER_LIMIT_IMPORTANT=\"5\"\n").is_some());
+        assert!(system_limits_to_fix("").is_some());
     }
 }

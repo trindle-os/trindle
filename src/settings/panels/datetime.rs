@@ -1,4 +1,4 @@
-//! Date and time: zone and NTP via systemd-timedated, and the ring clock's format.
+//! Date and time.
 
 use std::time::Duration;
 
@@ -15,9 +15,7 @@ use crate::toolkit::widget::{button, entry, row, Length, Node};
 const NAME: &str = "org.freedesktop.timedate1";
 const PATH: &str = "/org/freedesktop/timedate1";
 const IFACE: &str = "org.freedesktop.timedate1";
-
 const ASK: Duration = Duration::from_secs(60);
-
 fn clocks() -> [(&'static str, &'static str); 3] {
     [("%H:%M", t!("settings-datetime-24")), ("%I:%M %p", t!("settings-datetime-12")), ("%H:%M:%S", t!("settings-datetime-24s"))]
 }
@@ -29,10 +27,8 @@ fn parts() -> [(&'static str, i32, i32); 5] {
 
 struct Clock {
     automatic: bool,
-
     in_step: bool,
     zone: String,
-
     can_ntp: bool,
 }
 
@@ -85,26 +81,18 @@ fn to_unix(v: [i32; 5]) -> Option<i64> {
     tm.tm_isdst = -1;
     // SAFETY: tm is a live local, filled in above.
     let t = unsafe { libc::mktime(&mut tm) };
-
     (t != -1 && tm.tm_mday == v[0] && tm.tm_mon == v[1] - 1).then_some(t as i64)
 }
 
 #[derive(Default)]
 pub struct Datetime {
-
     state: Option<Result<Clock, String>>,
-
     ntp: bool,
     zones: Vec<String>,
-
     zone: String,
-
     offset: Option<i64>,
-
     unix: i64,
-
     format: String,
-
     hand: [String; 5],
 }
 
@@ -150,7 +138,6 @@ impl Datetime {
             self.zone = clock.zone.clone();
             self.ask_offset(kit);
         }
-
         if !clock.automatic {
             let now = Local::now();
             self.hand = [now.day(), now.month(), now.year(), now.hour(), now.minute()].map(|n| n.to_string());
@@ -191,7 +178,6 @@ impl Datetime {
         let Some(bus) = kit.system_for("ntp") else { return };
         self.ntp = v;
         let could_not = if v { t!("settings-datetime-ntp-on-failed") } else { t!("settings-datetime-ntp-off-failed") };
-
         let back = kit.settles::<Datetime, zbus::Message, Failed>("ntp", could_not, |me, k, _| me.refresh(k));
         bus.call(NAME, PATH, IFACE).method("SetNTP", &(v, true), true, Some(ASK), &kit.events, back);
     }
@@ -204,11 +190,9 @@ impl Datetime {
         self.zone = zone.clone();
         let back = kit.settles::<Datetime, zbus::Message, Failed>("zone", t!("settings-datetime-zone-failed"), |me, k, done| match done {
             Some(_) => {
-
                 crate::session::nightlight::restart();
                 me.moved_zone(k);
             }
-
             None => me.refresh(k),
         });
         bus.call(NAME, PATH, IFACE).method("SetTimezone", &(zone.as_str(), true), true, Some(ASK), &kit.events, back);
@@ -261,7 +245,6 @@ impl Datetime {
     }
 
     fn head(&self) -> Node<Msg> {
-
         let time = self.show(&self.format.replace(":%S", ""));
         let date = self.show(trindle_toolkit::lang::format::Pattern::DayMonth.text());
         let words: String = match self.state.as_ref() {
@@ -311,12 +294,11 @@ impl Datetime {
     }
 
     fn clock(&self, kit: &Kit) -> Node<Msg> {
-        let ring = t!("settings-datetime-ring-about");
         let card = group(t!("settings-datetime-the-clock")).icon("preferences-system-time-symbolic");
         let c = match self.state.as_ref() {
-            None => return card.about(ring).rows(vec![self.ring_line(kit)]).node(kit),
+            None => return card.rows(vec![self.ring_line(kit)]).node(kit),
             Some(Err(_)) => {
-                return card.about(ring).rows(vec![line(t!("settings-datetime-service-down-line")).key("timedate").node(kit),
+                return card.rows(vec![line(t!("settings-datetime-service-down-line")).key("timedate").node(kit),
                                                   self.ring_line(kit)]).node(kit);
             }
             Some(Ok(c)) => c,
@@ -326,7 +308,6 @@ impl Datetime {
             .control(crate::toolkit::widget::switch(self.ntp, t!("settings-datetime-set-auto"),
                                                     |v| on::<Datetime>(move |me, k| me.set_ntp(k, v))));
         let mut zone = line(t!("settings-datetime-time-zone")).key("zone");
-
         let (city, region) = zone_words(&c.zone);
         let offset = offset_words(self.offset());
         zone = zone.sub(if region.is_empty() { t!("settings-datetime-city-offset", city = &city, offset = &offset) } else { t!("settings-datetime-city-region-offset", city = &city, region = &region, offset = &offset) });
@@ -349,9 +330,8 @@ impl Datetime {
             rows.push(line(t!("settings-datetime-by-hand")).key("hand")
                 .below(row(parts).gap(8.0)).node(kit));
         }
-        let about = if c.can_ntp { t!("settings-datetime-about") } else { t!("settings-datetime-about-no-ntp") };
         rows.push(self.ring_line(kit));
-        card.about(about).rows(rows).node(kit)
+        card.rows(rows).node(kit)
     }
 
     fn ring_line(&self, kit: &Kit) -> Node<Msg> {
@@ -365,7 +345,7 @@ impl Datetime {
                 }
             })
         });
-        line(t!("settings-datetime-rings-clock")).key("clock_format").control(pick).node(kit)
+        line(crate::common::t_ring_or_bar!(t!("settings-datetime-rings-clock"), t!("settings-datetime-rings-clock-bar"))).key("clock_format").control(pick).node(kit)
     }
 }
 
@@ -382,9 +362,6 @@ impl Page for Datetime {
     fn keywords(&self) -> &'static str {
         t!("settings-datetime-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-datetime-help")
-    }
     fn shown(&mut self, kit: &mut Kit) {
         self.unix = Local::now().unix;
         self.format = setting("clock_format");
@@ -393,18 +370,15 @@ impl Page for Datetime {
     }
     fn second(&mut self, kit: &mut Kit) -> bool {
         self.unix = Local::now().unix;
-
         if self.unix % 60 == 0 {
             self.ask_offset(kit);
         }
-
         true
     }
     fn conf_changed(&mut self, _kit: &mut Kit) {
         self.format = setting("clock_format");
     }
     fn view(&self, kit: &Kit) -> Node<Msg> {
-
         page(kit, self.title(), self.help(), vec![
             self.head(),
             picture(self.icon(), t!("settings-datetime-time-now"), self.face()),
@@ -415,7 +389,6 @@ impl Page for Datetime {
 
 #[cfg(test)]
 impl Datetime {
-
     pub(crate) fn made_up() -> Datetime {
         Datetime { state: Some(Ok(Clock { automatic: true, in_step: true, zone: "Europe/London".into(), can_ntp: true })),
                    ntp: true, zones: vec!["Europe/London".into(), "Europe/Paris".into(), "America/New_York".into()],
@@ -457,14 +430,13 @@ mod tests {
         assert_eq!(s.red("zone").as_deref(), Some(no_system_bus()));
         assert_eq!(s.page::<Datetime, _>(|d, _| (d.ntp, d.zone.clone())), before, "neither looks changed");
         let automatic = Failed::new("org.freedesktop.timedate1.AutomaticTimeSyncEnabled", "Automatic time synchronization is enabled");
-        assert_eq!(time_refused(&automatic), "The clock sets itself automatically. Switch that off above, then set the time by hand.");
+        assert_eq!(time_refused(&automatic), "The clock is set automatically. Switch that off above, then set the time manually.");
         assert_eq!(time_refused(&Failed::new("org.freedesktop.DBus.Error.Failed", "EINVAL")), "Couldn't set the time.");
     }
 
     #[test]
     fn the_clock_and_date_follow_the_language() {
         use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
-
         let unix = 1_790_924_589;
         assert_eq!(written(unix, 3600, "%A %-d %B, %I:%M %p"), "Friday 2 October, 08:03 AM");
         assert_eq!(written(unix + 43_200, 3600, "%I:%M %p"), "08:03 PM");

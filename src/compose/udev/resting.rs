@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Screens at rest and the first frame: when nothing new is drawn, and when there is nothing to show yet.
 
 use std::{
     sync::atomic::Ordering,
@@ -15,7 +16,6 @@ use super::{Compose, UdevData};
 const HOLD_FIRST_FRAME: Duration = Duration::from_secs(4);
 
 impl Compose<UdevData> {
-
     pub(super) fn look_at_resting(&mut self) {
         let now = Instant::now();
         let mut due = Vec::new();

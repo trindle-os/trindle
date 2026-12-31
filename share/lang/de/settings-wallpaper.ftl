@@ -7,9 +7,6 @@ settings-wallpaper-title = Hintergrundbild
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = hintergrund bild diashow foto desktophintergrund
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = Verwende eine einfarbige Fläche, ein einzelnes Bild oder einen Ordner mit Bildern, die sich so oft wechseln, wie du es festlegst.
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 Sekunden
 
@@ -92,20 +89,25 @@ settings-wallpaper-plain-below = Eine einfarbige Fläche, unten eingestellt.
 settings-wallpaper-gone-below = Das Bild oder der Ordner ist nicht mehr da. Wähle etwas anderes aus.
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = Nur eine einfarbige Fläche.
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] Ein neues Bild nach jeweils { $every }, aus { $used } von { $all } Bild, das zu Trindle gehört.{ $extra }
-       *[other] Ein neues Bild nach jeweils { $every }, aus { $used } von { $all } Bildern, die zu Trindle gehören.{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] Ein neues Bild nach jeweils { $every }, aus { $used } von { $all } Bild in { $folder }.{ $extra }
-       *[other] Ein neues Bild nach jeweils { $every }, aus { $used } von { $all } Bildern in { $folder }.{ $extra }
+settings-wallpaper-plain = Einfarbig
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] Alle { $every } ein neues Bild, aus { $used } von { $all } Bild, das mit Trindle kommt.
+               *[other] Alle { $every } ein neues Bild, aus { $used } von { $all } Bildern, die mit Trindle kommen.
+            }
+       *[folder]
+            { $all ->
+                [one] Alle { $every } ein neues Bild, aus { $used } von { $all } Bild in { $folder }.
+               *[other] Alle { $every } ein neues Bild, aus { $used } von { $all } Bildern in { $folder }.
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -117,7 +119,7 @@ settings-wallpaper-more-than-looked-at = Der Ordner enthält mehr Bilder, als Tr
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, eines der Bilder, die zu Trindle gehören.
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } wird immer angezeigt.
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -126,23 +128,17 @@ settings-wallpaper-file-refused = Trindle verwendet dieses Bild nicht. { $why } 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = Das Bild ist nicht mehr da. Wähle ein Bild oder einen Ordner.
 
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = Gespeichert
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = Geändert
-
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = Animiert
 
 # Title of the window for choosing a picture.
-settings-wallpaper-chooser-title = Ein Bild wählen
+settings-wallpaper-chooser-title = Bild wählen
 
 # Name of the filter in that window that shows only pictures.
 settings-wallpaper-chooser-filter = Bilder
 
 # Title of the window for choosing a folder of pictures.
-settings-wallpaper-chooser-folder = Einen Ordner mit Bildern wählen
+settings-wallpaper-chooser-folder = Bilderordner wählen
 
 # Spoken description of the large picture when the wallpaper is a plain colour.
 settings-wallpaper-plain-name = Eine einfarbige Fläche
@@ -160,10 +156,10 @@ settings-wallpaper-wallpaper = Hintergrundbild
 settings-wallpaper-picture = Bild
 
 # Name of the round button that chooses one picture.
-settings-wallpaper-choose-picture-button = Ein Bild wählen
+settings-wallpaper-choose-picture-button = Bild wählen
 
 # Name of the round button that chooses a folder of pictures.
-settings-wallpaper-choose-folder = Einen Ordner wählen
+settings-wallpaper-choose-folder = Ordner wählen
 
 # Name of the round button that chooses Trindle's own pictures.
 settings-wallpaper-own-pictures = Trindles eigene Bilder
@@ -172,7 +168,7 @@ settings-wallpaper-own-pictures = Trindles eigene Bilder
 settings-wallpaper-fit = Anpassung
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = Wie es auf den Bildschirm passt
+settings-wallpaper-fit-name = Anpassung
 
 # Heading of the colour line.
 settings-wallpaper-colour = Farbe
@@ -183,14 +179,11 @@ settings-wallpaper-colour-hidden = Vom Bild verdeckt.
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = Ein Hex-Code, zum Beispiel #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = Verwende eine einfarbige Fläche, ein einzelnes Bild oder einen Ordner mit Bildern, die sich so oft wechseln, wie du es festlegst. Die Farbe ist allein zu sehen, wenn es kein Bild gibt, und rund um ein Bild, das den Bildschirm nicht bedeckt. Gib sie als Hex-Code ein, zum Beispiel #09090b.
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = Schalte das Hintergrundbild ein, um diese zu verwenden.
+settings-wallpaper-waits = Hintergrundbild einschalten, um diese zu verwenden.
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = Das Bild ab und zu wechseln
+settings-wallpaper-rotate = Bilder wechseln
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = Wechseln alle
@@ -204,20 +197,11 @@ settings-wallpaper-next = Nächstes Bild
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = Wechselnde Bilder
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = Zeigt nacheinander jedes Bild in einem Ordner und wechselt so oft, wie du hier wählst, zufällig oder nach Dateiname.
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle verwendet jedes Bild, das nicht abgedunkelt ist. Drücke auf ein Bild, um es zu überspringen, und noch einmal, um es zurückzuholen. Es wird nichts gelöscht. Das große Bild ist das, das gerade auf dem Bildschirm ist.
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = Drücke auf ein Bild, um es zu verwenden.
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = Bilder
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = Noch keine Bilder
+settings-wallpaper-no-pictures-name = Keine Bilder
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = Keine Bilder zur Auswahl

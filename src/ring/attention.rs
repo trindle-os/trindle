@@ -1,8 +1,8 @@
-//! Ring buttons whose state needs the person's eye are drawn filled: the highlight for no internet and keep awake, the sheet's green for an update waiting. The icon is dark or light, by WCAG contrast on the fill.
+//! Ring buttons whose state needs the person's eye are drawn filled.
 
 use crate::toolkit::colour::Colour;
 use crate::toolkit::theme::{self, Part, Theme};
-use crate::toolkit::widget::{Node, Pen, Rect};
+use crate::toolkit::widget::{self, layers, placed, Length, Node, Pen, Rect};
 
 use super::ctx::Msg;
 
@@ -35,6 +35,16 @@ pub fn filled(node: Node<Msg>, icon: &str, need: Option<Need>, size: f32) -> Nod
     let green = if need == Need::Update { [theme::named(GREEN, false), theme::named(GREEN, true)] } else { [Colour::rgb(0.0, 0.0, 0.0); 2] };
     let icon = icon.to_string();
     node.face(move |canvas, at, _, pen| paint(canvas, at, pen, &icon, need, green, size))
+}
+
+pub const SPINNER_SHARE: f32 = 0.5;
+
+pub fn spinner_mark<M>(across: f32) -> Node<M> {
+    placed(widget::spinner().size(across * SPINNER_SHARE), |(w, h), (aw, ah)| ((aw - w) / 2.0, (ah - h) / 2.0))
+}
+
+pub fn spinning<M>(button: Node<M>, across: f32) -> Node<M> {
+    layers(vec![button, spinner_mark(across)]).width(Length::Fixed(across)).height(Length::Fixed(across))
 }
 
 pub fn net_need(icon: &str) -> Option<Need> {

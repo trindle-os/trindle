@@ -34,6 +34,12 @@ settings-window-in-folders-name = Folders 自己的设置
 settings-window-in-folders-keywords =
     文件夹 文件 文件管理器 起始窗格 主文件夹 最近 驱动器 u盘 优盘 sd卡 插入 打开 弹出 列表 扩展名 名称 勾选框 复选框 选择 行 紧凑 正常 宽松
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub 应用 软件 来源 安装 移除 开关 开 关 steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = 没有匹配的页面。请试试更短的词，或到“帮助”中查找。
 

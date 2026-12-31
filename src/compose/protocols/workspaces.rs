@@ -1,5 +1,4 @@
-//! trindle_workspaces_v1 (workspaces.xml): the length of the row of
-//! workspaces and the one showing, and the request to go to another.
+//! trindle_workspaces_v1 (workspaces.xml).
 
 use super::Filtered;
 use smithay::reexports::wayland_server::backend::ClientId;
@@ -29,19 +28,16 @@ const VERSION: u32 = 1;
 
 pub trait WorkspacesHandler {
     fn workspaces_state(&mut self) -> &mut WorkspacesState;
-
     fn workspace_asked(&mut self, index: usize);
 }
 
 #[derive(Debug)]
 pub struct WorkspacesState {
     listeners: Vec<TrindleWorkspacesManagerV1>,
-
     row: Option<(u32, u32)>,
 }
 
 impl WorkspacesState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> WorkspacesState
     where
         D: GlobalDispatch<TrindleWorkspacesManagerV1, Filtered>

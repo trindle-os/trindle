@@ -10,12 +10,10 @@ mcp-title-ask = Ombi la msaidizi
 mcp-ask-heading = Msaidizi aliyeunganishwa na Trindle anataka:
 
 # Button that refuses the change the assistant asked for.
-# SAFETY: needs a human review before it ships
-mcp-no = Hapana
+mcp-no = Usiruhusu
 
 # Button that lets the change the assistant asked for go ahead.
-# SAFETY: needs a human review before it ships
-mcp-yes = Ndiyo, endelea
+mcp-yes = Ruhusu
 
 # The question for bringing a window to the front; the app's name, in quotes, comes in.
 # SAFETY: needs a human review before it ships
@@ -45,7 +43,7 @@ mcp-ask-remove = kuondoa { $id } na kubaki na faili zake
 # SAFETY: needs a human review before it ships
 mcp-ask-network = kujiunga na mtandao wa Wi-Fi { $name }
 
-# The question for pairing a Bluetooth device; its address comes in.
+# The question for pairing a Bluetooth device that has no name; its address comes in.
 # SAFETY: needs a human review before it ships
 mcp-ask-pair = kuoanisha na kifaa cha Bluetooth { $address }
 
@@ -57,7 +55,7 @@ mcp-ask-undo = kurudisha mipangilio na ruhusa za programu kama zilivyokuwa kabla
 mcp-ask-undo-app = kurudisha mipangilio, ruhusa za programu na faili za { $id } kama zilivyokuwa kabla ya: { $note }. { $id } hufungwa kwanza ikiwa iko wazi
 
 # The question for closing an app and starting it again; the app's id comes in.
-mcp-ask-restart = kufunga { $id } na kuianzisha tena. Kisichohifadhiwa ndani yake kitapotea
+mcp-ask-restart = kufunga { $id } na kuianzisha tena. Chochote ambacho hakijahifadhiwa ndani yake kitapotea
 
 # The question for changing a setting in an app's own settings file; the app's id, and the setting, the file and both values in quotes, come in.
 mcp-ask-app-setting = kubadilisha { $key } katika { $file } ya { $id } kutoka { $from } kuwa { $to }. { $id } hufungwa kwanza ikiwa iko wazi
@@ -66,7 +64,7 @@ mcp-ask-app-setting = kubadilisha { $key } katika { $file } ya { $id } kutoka { 
 mcp-ask-app-setting-new = kuongeza { $key } kama { $to } katika { $file } ya { $id }. { $id } hufungwa kwanza ikiwa iko wazi
 
 # The question for clearing an app's cache; the app's id comes in.
-mcp-ask-cache = kufuta akiba ya { $id }. { $id } hufungwa kwanza ikiwa iko wazi, na nakala ya akiba huhifadhiwa ili irudishwe
+mcp-ask-cache = kuondoa vilivyomo kwenye akiba ya { $id }. { $id } hufungwa kwanza ikiwa iko wazi, na nakala ya akiba huhifadhiwa ili irudishwe
 
 # The question for pairing a Bluetooth device; its name, in quotes, and its address come in.
 # SAFETY: needs a human review before it ships

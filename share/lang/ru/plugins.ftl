@@ -7,7 +7,7 @@ plugins-check-no-manifest = Trindle не может прочитать { $file }
 plugins-check-no-plugin-part = В { $file } нет раздела [Plugin].
 
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = Эта версия Trindle поддерживает Interface={ $known }, а не Interface={ $n }.
+plugins-check-interface-other = Trindle поддерживает Interface={ $known }, а не Interface={ $n }.
 
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = В [Plugin] нужно указать Interface={ $known }.
@@ -37,14 +37,24 @@ plugins-plain-line =
 # SAFETY: needs a human review before it ships
 plugins-check-permission-unknown = Разрешения «{ $name }» не существует. Существуют: { $list }.
 
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = В [Ring] нужен Icon: файл SVG или PNG в папке плагина.
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = В [{ $part }] нужен Icon: файл SVG или PNG в папке плагина.
 
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = Icon в [Ring] указывает на { $icon }, но этого файла нет в папке плагина.
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = Icon в [{ $part }] указывает на { $icon }, но этого файла нет в папке плагина.
 
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = В [Ring] нужен Label, он показывается, когда на значке задерживается указатель.
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = В [{ $part }] нужен Label, он показывается, когда на значке задерживается указатель.
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = Для [Float] нужно { $word } в [Plugin] Permissions.
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = Для { $word } в [Plugin] Permissions нужен раздел [Float].
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = Для { $word } нужно { $float } в [Plugin] Permissions, потому что ввод начинается с кнопки.
+plugins-selection-needs-float = Для { $word } нужно { $float } в [Plugin] Permissions, потому что чтение начинается с кнопки или сочетания клавиш.
 
 # Red words when the [Ring] part has no Run.
 
@@ -85,7 +95,7 @@ plugins-note-needs-textfrom = [{ $group }] - заметка, поэтому ей
 plugins-note-default = [{ $group }] - заметка, она не хранит настройку, поэтому Default для неё указать нельзя.
 
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] Kind равен { $kind }, а должен быть switch, text, choice или note.
+plugins-field-kind = [{ $group }] Kind равен { $kind }, а должен быть switch, text, choice, note, button или list.
 
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] - переключатель, поэтому его Default должен быть true или false.
@@ -109,23 +119,23 @@ plugins-run-outside = [{ $group }] Run должен указывать на пр
 # Red words when a Run line names a program that is not there or cannot run. { $group } is the part; { $program } is the program named.
 plugins-run-missing = [{ $group }] Run указывает на { $program }, но такой программы в плагине нет (она отсутствует или не исполняемая).
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-        [one] В Menu раздела [Ring] { $n } пункт. Допускается не более { $max }.
-        [few] В Menu раздела [Ring] { $n } пункта. Допускается не более { $max }.
-        [many] В Menu раздела [Ring] { $n } пунктов. Допускается не более { $max }.
-       *[other] В Menu раздела [Ring] { $n } пункта. Допускается не более { $max }.
+        [one] В Menu раздела [{ $part }] { $n } пункт. Допускается не более { $max }.
+        [few] В Menu раздела [{ $part }] { $n } пункта. Допускается не более { $max }.
+        [many] В Menu раздела [{ $part }] { $n } пунктов. Допускается не более { $max }.
+       *[other] В Menu раздела [{ $part }] { $n } пункта. Допускается не более { $max }.
     }
 
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = Id пункта меню «{ $id }» может содержать только буквы, цифры, дефисы и подчёркивания.
 
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = Menu раздела [Ring] называет «{ $id }» дважды.
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = Menu раздела [{ $part }] называет «{ $id }» дважды.
 
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = Menu раздела [Ring] называет «{ $id }», но у него нет раздела [{ $group }].
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = Menu раздела [{ $part }] называет «{ $id }», но у него нет раздела [{ $group }].
 
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
@@ -134,6 +144,27 @@ plugins-label-short-line =
         [few] [{ $group }] Label - одна короткая строка, не более { $max } символов.
         [many] [{ $group }] Label - одна короткая строка, не более { $max } символов.
        *[other] [{ $group }] Label - одна короткая строка, не более { $max } символа.
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] В Ask и AskLabels должно быть одинаковое число записей (в Ask: { $names }, в AskLabels: { $labels }).
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Число имён в Ask: { $n }. Допускается не более { $max }.
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Имя Ask { $name } может содержать только буквы, цифры, дефисы и знаки подчёркивания.
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask называет «{ $name }» дважды.
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+        [one] [{ $group }] Подпись «{ $label }» в AskLabels - одна короткая строка, не более { $max } символа.
+        [few] [{ $group }] Подпись «{ $label }» в AskLabels - одна короткая строка, не более { $max } символов.
+        [many] [{ $group }] Подпись «{ $label }» в AskLabels - одна короткая строка, не более { $max } символов.
+       *[other] [{ $group }] Подпись «{ $label }» в AskLabels - одна короткая строка, не более { $max } символа.
     }
 
 # Red words when a menu item has no Run. { $group } is the part.
@@ -174,7 +205,7 @@ plugins-showwhen-value =
 plugins-showwhen-own = [{ $group }] ShowWhen указывает на собственное поле. Нужно указать другое, более раннее поле.
 
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] ShowWhen указывает на поле { $other }, которого нет в Fields этого плагина.
+plugins-showwhen-unknown = [{ $group }] ShowWhen указывает на поле { $other }, которого нет в Fields плагина.
 
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] ShowWhen указывает на поле { $other }, которое в Fields идёт позже. Нужно указать более раннее поле.
@@ -190,6 +221,8 @@ plugins-showwhen-not-choice = [{ $group }] У ShowWhen значение { $value
 
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] ShowWhen ссылается на заметку { $other }, которая не хранит настройку. Используйте вместо неё переключатель, выбор или текстовое поле.
+plugins-showwhen-button = [{ $group }] ShowWhen ссылается на кнопку { $other }, которая не хранит настройку. Используйте вместо неё переключатель, выбор или текстовое поле.
+plugins-showwhen-list = [{ $group }] ShowWhen ссылается на список { $other }, который не хранит настройку. Используйте вместо него переключатель, выбор или текстовое поле.
 
 # Red words when the ports a plugin asks to listen on are not good. { $why } says what is wrong with them.
 # SAFETY: needs a human review before it ships
@@ -208,8 +241,7 @@ plugins-listen-needs-listen = Для [Network] Listen нужно разреше�
 plugins-listen-needs-ports = Для разрешения listen в [Network] нужен Listen: список портов, на которых плагин может принимать подключения.
 
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-# SAFETY: needs a human review before it ships
-plugins-ports-interface = В его plugin.ini указан интерфейс, который эта версия Trindle не поддерживает.
+plugins-ports-interface = В его plugin.ini указан интерфейс, который установленная версия Trindle не поддерживает.
 
 # Red words when the ports to open for a plugin are asked and it names none.
 # SAFETY: needs a human review before it ships
@@ -224,23 +256,20 @@ plugins-ports-unreadable = Не удалось прочитать его plugin.
 plugins-ports-not-allowed = Ему не разрешено принимать подключения.
 
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-# SAFETY: needs a human review before it ships
-plugins-ports-changed = Список портов изменился. Нужно снова разрешить подключения на них.
+plugins-ports-changed = Список портов изменился. Снова разрешите подключения на них.
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
-# SAFETY: needs a human review before it ships
 plugins-needs-none =
     { $n ->
-        [1] Для работы «{ $name }» нужно ваше разрешение. Вы не дали единственного разрешения, которое он запрашивает.
-        [one] Для работы «{ $name }» нужно ваше разрешение. Вы пока ничего не разрешили. Запрошено разрешений: { $n }.
-        [few] Для работы «{ $name }» нужно ваше разрешение. Вы пока ничего не разрешили. Запрошено разрешений: { $n }.
-        [many] Для работы «{ $name }» нужно ваше разрешение. Вы пока ничего не разрешили. Запрошено разрешений: { $n }.
-       *[other] Для работы «{ $name }» нужно ваше разрешение. Вы пока ничего не разрешили. Запрошено разрешений: { $n }.
+        [1] «{ $name }» нужно разрешение для работы. Единственное запрошенное разрешение пока не дано.
+        [one] «{ $name }» нужно разрешение для работы. Ни одно из { $n } запрошенного разрешения пока не дано.
+        [few] «{ $name }» нужно разрешение для работы. Ни одно из { $n } запрошенных разрешений пока не дано.
+        [many] «{ $name }» нужно разрешение для работы. Ни одно из { $n } запрошенных разрешений пока не дано.
+       *[other] «{ $name }» нужно разрешение для работы. Ни одно из { $n } запрошенных разрешений пока не дано.
     }
 
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-# SAFETY: needs a human review before it ships
-plugins-needs-some = Вы разрешили только часть того, что запрашивает «{ $name }»: { $a } из { $n }.
+plugins-needs-some = Дано только { $a } из { $n } разрешений, которые запрашивает «{ $name }».
 
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 # SAFETY: needs a human review before it ships
@@ -252,6 +281,14 @@ plugins-settled =
         [many] Разрешено всё, что он запрашивает ({ $n }).
        *[other] Разрешено всё, что он запрашивает ({ $n }).
     }
+
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = «{ $name }» не может управлять компьютером, пока не получен каталог плагинов. Нажмите «Проверить обновления» в программе «Приложения».
+
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Каталог плагинов Trindle не разрешает «{ $name }» управлять компьютером.
 
 # Button that opens the window where a plugin's permissions are allowed.
 # SAFETY: needs a human review before it ships
@@ -302,7 +339,7 @@ plugins-bg-which-session = не удаётся определить, к како
 plugins-folder-in-the-way = на месте файла находится папка
 
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = это недопустимый идентификатор
+plugins-not-an-id = недопустимый идентификатор
 
 # Red words when a plugin asks for more shortcuts than are allowed. { $n } is how many it asks for; { $max } is the most allowed.
 plugins-shortcut-too-many =
@@ -326,7 +363,7 @@ plugins-shortcut-no-part = Shortcuts раздела [Plugin] называет «
 plugins-shortcut-keys-trindle = [{ $group }] Keys { $keys } - уже одно из сочетаний клавиш Trindle. Выберите другие клавиши.
 
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } уже используются другим сочетанием этого плагина.
+plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } уже используются другим сочетанием плагина.
 
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = В [{ $group }] нужен Keys, например Ctrl+Alt+S. { $why }
@@ -334,13 +371,13 @@ plugins-shortcut-keys-needed = В [{ $group }] нужен Keys, например
 # Red words when a shortcut has no Run. { $group } is the part.
 
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = Это сочетание клавиш недопустимо. { $why }
+plugins-shortcut-typed-bad = Это сочетание клавиш нельзя использовать как быстрое. { $why }
 
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } - уже одно из сочетаний клавиш Trindle.
 
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } - уже одно из ваших собственных сочетаний.
+plugins-shortcut-yours = { $keys } уже занято личным сочетанием.
 
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } уже используется: { $holder }.
@@ -364,7 +401,16 @@ plugins-ports-not-closed = Его порты не удалось закрыть:
 plugins-ports-not-opened = Trindle не смог открыть порты, поэтому приём подключений снова выключен: { $why }.
 
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = Его порты не открылись ({ $why }), и приём подключений тоже не удалось выключить ({ $kept }). Ничего не открыто. Выключите его в «Настройках», в разделе «Разрешения».
+plugins-ports-not-opened-kept = Trindle не удалось открыть его порты: { $why }. Не удалось и выключить приём подключений: { $kept }. Ничего не открыто. Выключите его в «Настройках», в разделе «Разрешения».
+plugins-button-default = [{ $group }] У кнопки нет Default.
+plugins-list-needs-rowsfrom = [{ $group }] Списку нужен RowsFrom: простое имя файла, например history.txt.
+plugins-list-default = [{ $group }] У списка нет Default.
+plugins-list-ask-pairing = [{ $group }] Для Add и Edit нужны Ask и AskLabels, а для Ask и AskLabels нужен Add или Edit.
+plugins-button-forgood = [{ $group }] ForGood: true или false.
+plugins-list-window = [{ $group }] Window: true или false.
+plugins-list-with-window = [{ $group }] With требует Window=true.
+plugins-list-with-most = [{ $group }] Не больше { $most } полей в With.
+plugins-list-with-field = [{ $group }] With называет переключатели и кнопки этого плагина, каждый один раз: { $name } не из них.
 
 
 # Red words when a plugin other than Trindle's screen reader asks for the accessibility permission.

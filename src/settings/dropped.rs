@@ -1,7 +1,4 @@
-//! No Settings page drops an action's failure: every case is fixed, in one
-//! shared way, with a test over all. A press that fails says why in red
-//! words under its line, through `Kit::settle` and its kin in ui.rs, and
-//! the control goes back to what is really in effect.
+//! No Settings page drops an action's failure.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -13,9 +10,12 @@ const NO_BUS: &str = "silent without its bus";
 const RAW_WORDS: &str = "the error's own wording";
 
 const BEST_EFFORT: &[(&str, &str, &str, &str)] = &[
-
+    ("join.rs", "forget", NOT_LOOKED_AT, "throws away the settings of a failed Wi-Fi try, whose failure is already said to the person"),
     ("steam.rs", "fresh_start", NOT_LOOKED_AT, "says its own trouble and success through Kit::done; the tuple it gets back is read there"),
     ("fonts_icons.rs", "load_families", NOT_LOOKED_AT, "reads the list of fonts; an empty list shows the font still in use"),
+    ("fingers.rs", "look", NO_BUS, "looks for a fingerprint reader; without the bus there is no card to show"),
+    ("fingers.rs", "remove", NOT_LOOKED_AT, "letting the reader go after a removal, which is said itself; fprintd lets it go when Settings ends"),
+    ("fingers.rs", "stop", NOT_LOOKED_AT, "ending an adding already over, and letting the reader go; fprintd lets it go when Settings ends"),
     ("bluetooth.rs", "refresh", NO_BUS, "a refresh of the list; the page already says the bus is missing"),
     ("datetime.rs", "list_zones", NO_BUS, "reads the list of time zones"),
     ("datetime.rs", "moved_zone", NO_BUS, "reads the zone back after it was changed"),
@@ -30,18 +30,22 @@ const BEST_EFFORT: &[(&str, &str, &str, &str)] = &[
     ("power.rs", "shown", THROWN_AWAY, "listens for the battery changing; without it the battery is read as the page opens"),
     ("looking.rs", "play", THROWN_AWAY, "a film's thread that failed says it is over all the same, and the preview stops"),
     ("display.rs", "idle", NOT_LOOKED_AT, "the tests' stand-in for the desktop, which asks and keeps nothing"),
-
     ("audio.rs", "stop", THROWN_AWAY, "ends the microphone meter as the page closes"),
-    ("bluetooth.rs", "hidden", NOT_LOOKED_AT, "hands the pairing agent back as the page closes"),
-    ("bluetooth.rs", "ask_bluez", NOT_LOOKED_AT, "offers BlueZ this page's pairing agent; refused, pairing is asked in the ring instead"),
-    ("bluetooth.rs", "ask_bluez", NO_BUS, "the same offer, made as the page opens"),
+    ("import.rs", "import_file", THROWN_AWAY, "takes away the private copy nmcli has read, or the lasting one after a refusal; nmcli's own answer is what the card says, and a copy staged in the runtime folder is only made when that folder is set, so it goes at log out"),
+    ("import.rs", "own", THROWN_AWAY, "takes away a connection that could not be made private; that failure is what the card says"),
+    ("import.rs", "forget_files_as", THROWN_AWAY, "takes away the kept files of a VPN already removed; the removal is what the card says"),
+    ("import.rs", "stage", THROWN_AWAY, "takes away the half-made private copy after the write failed; that failure is what the card says"),
     ("users.rs", "pipe_face", THROWN_AWAY, "hands the picture to the helper; the helper's own answer says whether it arrived"),
-
+    ("claude_backup.rs", "claude_running", THROWN_AWAY, "a process that cannot be read is not the program: it is passed over, and the running one is what stops the copy"),
+    ("claude_backup.rs", "save", THROWN_AWAY, "takes away its own half-written file after a failure, which is what the page says"),
+    ("claude_backup.rs", "put_back", THROWN_AWAY, "takes away its own half-written file and sets the saved permissions; a failure is said by the put back itself"),
+    ("devices.rs", "clicker_kept", THROWN_AWAY, "drops the wait after a password not given, which is what the line says; a wait not dropped runs out by itself and switches nothing"),
     ("colours.rs", "set_look", STARTED_UNSEEN, "asks the ring to redraw in the new look"),
     ("reading.rs", "keep_labels", STARTED_UNSEEN, "asks the ring to redraw"),
     ("fonts_icons.rs", "icon_set", STARTED_UNSEEN, "asks the ring to redraw with the new icons"),
     ("ring.rs", "voice_change", STARTED_UNSEEN, "asks the ring to take up voice"),
     ("ring.rs", "save_and_restart", STARTED_UNSEEN, "asks the ring to take up the change"),
+    ("ring.rs", "save_and_restyle", STARTED_UNSEEN, "asks the ring to take up the choice of the ring or the bar"),
 ];
 
 fn pages() -> Vec<PathBuf> {
@@ -74,7 +78,6 @@ fn lost(line: &str) -> Vec<&'static str> {
     if code.starts_with("//") {
         return found;
     }
-
     let underscore = ["let ", "_ ="].concat();
     if code.contains(&underscore) || code.ends_with(&[".ok", "();"].concat()) {
         found.push(THROWN_AWAY);
@@ -109,7 +112,6 @@ fn findings() -> BTreeSet<(String, String, &'static str)> {
     for file in pages() {
         let name = file.file_name().unwrap().to_string_lossy().into_owned();
         let text = std::fs::read_to_string(&file).unwrap();
-
         let end = text.find("\nmod tests {").unwrap_or(text.len());
         let mut function = String::new();
         for line in text[..end].lines() {
@@ -135,7 +137,6 @@ fn each_way_of_losing_a_failure_is_seen() {
     assert_eq!(lost(&line(&["let Some(bus) = kit", ".system.clone()", " else { return };"])), [NO_BUS]);
     assert_eq!(lost(&line(&["k.say(SEARCH, &e", ".to_", "string(), ", "false,", " false);"])), [RAW_WORDS]);
     assert_eq!(lost(&line(&["Err(e) => k.say(key, &format!(\"", "Could not", " save: {", "e}\"), ", "false,", " false),"])), [RAW_WORDS]);
-
     assert!(lost(&line(&["let started = run::", "spawn", "(&[", "\"trindle-lock\"]);"])).is_empty());
     assert!(lost(&line(&["if ", "spawn", "(&[", "\"tailscale\", \"up\"]) {"])).is_empty());
     assert!(lost("let Some(bus) = kit.system_for(POWER) else { return };").is_empty());
@@ -155,7 +156,6 @@ fn no_settings_page_drops_an_actions_failure_without_saying_it() {
     assert!(dropped.is_empty(),
             "a Settings page loses a failure. Say it through Kit::settle, settles, started, system_for or session_for \
              (src/settings/ui.rs), or list it in BEST_EFFORT with its reason: {dropped:#?}");
-
     let stale: Vec<_> = allowed.difference(&found).collect();
     assert!(stale.is_empty(), "listed as best effort but no longer in the source: {stale:#?}");
     for (file, function, _, why) in BEST_EFFORT {

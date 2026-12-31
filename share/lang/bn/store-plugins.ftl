@@ -1,32 +1,30 @@
 # machine translated (Bengali), not yet reviewed by a person.
 
 # Tip of the round button that opens a plugin's settings.
-store-plugins-open-settings = এর সেটিংস খুলুন
+store-plugins-open-settings = সেটিংস খুলুন
 
 # Red words under the plugin catalogue when starting again did not work; the reason follows.
-store-plugins-not-done = ব্যর্থ: { $why }
+store-plugins-not-done = আবার চালু করা যায়নি: { $why }
 
 # Line of the built-in Pocketkey row.
 
 # Said on a plugin's row when its update asks for a new permission and so waits for the person.
-# SAFETY: needs a human review before it ships
-store-plugins-waits-for-you = এই আপডেট একটি নতুন অনুমতি চায়, তাই এটি আপনার অনুমতির অপেক্ষায় আছে।
+store-plugins-waits-for-you = আপডেটটির একটি নতুন অনুমতি লাগে, তাই অনুমতির অপেক্ষায় আছে।
 
 # On a plugin's row: the version it has and the one that is ready.
-store-plugins-waiting = { $new } তৈরি। আপনার কাছে { $mine } আছে।
+store-plugins-waiting = { $new } তৈরি। { $mine } ইনস্টল করা আছে।
 
 # On a plugin's row: the same, and what the new one asks for that the old one did not; the list and the note that it waits follow.
-# SAFETY: needs a human review before it ships
-store-plugins-waiting-more = আপনার কাছে সংস্করণ { $mine } আছে। সংস্করণ { $new }-এর আরও অনুমতি লাগে: { $more }। { $waits }
+store-plugins-waiting-more = সংস্করণ { $mine } ইনস্টল করা আছে। সংস্করণ { $new }-এর আরও অনুমতি লাগে: { $more }। { $waits }
 
 # Said after who is putting updates in, on the Updates and Plugins pages.
-store-plugins-come-back = শেষ হলে এখানের বোতামগুলো ফিরে আসবে।
+store-plugins-come-back = শেষ হলে বোতামগুলো ফিরে আসবে।
 
 # Line under the title of the Plugins page while the lists are read.
 store-plugins-looking = প্লাগইন খোঁজা হচ্ছে…
 
 # Line under the title of the Plugins page when there are no plugins at all.
-store-plugins-none = কোনো প্লাগইন ইনস্টল করা নেই, আর এখনও কোনোটি পাওয়াও যাচ্ছে না।
+store-plugins-none = এখনও কোনো প্লাগইন ইনস্টল করা বা পাওয়া যায় না
 
 # Line under the title of the Plugins page when none are installed and some are on offer.
 store-plugins-none-ready =
@@ -72,11 +70,10 @@ store-plugins-line-updates = { $installed }, এবং { $have }।
 store-plugins-line-updates-held = { $installed }, এবং { $have }। { $held }।
 
 # On a plugin's card when it asks for nothing.
-store-plugins-asks-nothing = এটি কিছুই চায় না।
+store-plugins-asks-nothing = কিছুই চায় না
 
 # On a plugin's card: what it asks for.
-# SAFETY: needs a human review before it ships
-store-plugins-asks = এটি যা চায়: { $list }।
+store-plugins-asks = যা চায়: { $list }
 
 # Title of the Plugins page.
 store-plugins-title = প্লাগইন
@@ -85,10 +82,10 @@ store-plugins-title = প্লাগইন
 store-plugins-version-ready = সংস্করণ { $mine } ইনস্টল করা আছে। সংস্করণ { $new } তৈরি।
 
 # On a plugin's card: its installed version.
-store-plugins-version-installed = সংস্করণ { $version } ইনস্টল করা।
+store-plugins-version-installed = সংস্করণ { $version } ইনস্টল করা
 
 # On a plugin's card: the version on offer.
-store-plugins-version-offered = সংস্করণ { $version }।
+store-plugins-version-offered = সংস্করণ { $version }
 
 # On a plugin's card: the version held back, with the end of the sentence.
 store-plugins-version-held = { $words }।
@@ -106,14 +103,27 @@ store-plugins-release = { $name }-এর আপডেটের অনুমত�
 store-plugins-update-to = { $version } সংস্করণে আপডেট করুন
 
 # Heading of the card that says where plugins come from.
-store-plugins-where = প্লাগইন কোথা থেকে আসে
-
-# Information on the card that says where plugins come from.
-# SAFETY: needs a human review before it ships
-store-plugins-come-from = প্লাগইন শুধু Trindle-এর নিজস্ব তালিকা থেকে আসে, যা Trindle এই পাতা খোলার প্রতিবার trindle.org থেকে পড়ে। আপনি তালিকায় একটি প্লাগইন জমা দিতে পারেন। চালু হওয়ার আগে প্রতিটি পরীক্ষা করা হয়।
+store-plugins-where = প্লাগইনের উৎস
 
 # Red words under a plugin that went in but whose background part is not running; the reason follows.
 store-plugins-not-running = এটি ইনস্টল হয়েছে, কিন্তু এর ব্যাকগ্রাউন্ড অংশ চলছে না: { $why }
 
 # Red words under a plugin that could not be removed; the reason follows.
 store-plugins-not-removed = এটি সরানো যায়নি: { $why }
+
+# Heading of the card on the Plugins page that lists the optional extras.
+store-extras-title = ঐচ্ছিক বাড়তি অংশ
+
+# Name of the optional extra that lets an AI assistant work Trindle.
+store-extras-mcp-name = সহকারীর সংযোগ
+
+# The line under the assistant connection's name.
+store-extras-mcp-about = কম্পিউটারের একটি এআই সহকারীকে সেটআপ পড়তে দেয়, আর অনুমতি পেলে তা বদলাতে দেয়।
+
+# Tip of the round button that installs an optional extra. { $name } is its name.
+store-extras-install = { $name } ইনস্টল করুন
+
+# Tip of the round button that removes an optional extra. { $name } is its name.
+store-extras-remove = { $name } আনইনস্টল করুন
+# Red words at the top of Apps when a plugin asked for by its id is not in the catalogue.
+store-plugins-not-found = প্লাগইন পাওয়া যায়নি

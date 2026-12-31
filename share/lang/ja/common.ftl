@@ -7,7 +7,7 @@
 # Said instead of an Uninstall button on an app that is part of Trindle itself.
 common-removal-trindle = Trindle の一部なので、残ります。
 # Said instead of an Uninstall button on an app that the computer cannot work without.
-common-removal-needed = コンピューターに必要なので、残ります。
+common-removal-needed = システムに必要です。削除できません。
 # Said instead of an Uninstall button on an app whose removal would take a part of Trindle with it.
 common-removal-trindle-needs = Trindle の一部が必要としているので、残ります。
 # Red words when an app's saved data was not deleted because its id is not a plain name.
@@ -35,6 +35,9 @@ common-updating-short-system = Debian が更新中
 common-updating-short-unknown = 別の場所で更新中
 # Headline of an updates page while the ring is installing updates.
 common-updating-sentence-ring = リングから更新をインストールしています。
+# Headline of an updates page while the ring is installing updates.
+# Shown instead of common-updating-sentence-ring when the desktop has the bar.
+common-updating-sentence-ring-bar = バーから更新をインストールしています。
 # Headline of an updates page while Apps is installing updates.
 common-updating-sentence-apps = アプリから更新をインストールしています。
 # Headline of an updates page while the daily security fixes are going into the apps' boxes.
@@ -63,17 +66,6 @@ common-updating-update-waiting = 更新があります
 
 ## Why the administrator's password is asked for (src/common/updating.rs)
 
-# Said in the password box when Debian's and Trindle's updates are put in together.
-common-updating-reason-all = Debian と Trindle の更新は、このコンピューターを使うすべての人に影響するため、管理者のパスワードが必要です。自分でインストールしたアプリは、パスワードなしで更新できます。
-# Said in the password box when only Debian's updates are put in.
-common-updating-reason-debian = Debian の更新は、このコンピューターを使うすべての人に影響するため、管理者のパスワードが必要です。
-# Said in the password box when only Trindle's own update is put in.
-common-updating-reason-trindle = Trindle の更新は、このコンピューターを使うすべての人に影響するため、管理者のパスワードが必要です。
-# Said in the password box when new firmware is put in.
-common-updating-reason-firmware = 新しいファームウェアはコンピューター本体を変更するため、管理者のパスワードが必要です。
-# Said in the password box when the lists of the whole computer's updates are fetched away from the computer's own screen.
-common-updating-reason-refresh = コンピューター全体の更新を確認するには、管理者のパスワードが必要です。コンピューター本体の画面から操作する場合は不要です。
-
 ## How an update ended (src/common/updating.rs)
 
 # The end of a sentence saying why nothing was installed. { $why } is the reason, such as "no administrator's password was given".
@@ -92,31 +84,31 @@ common-refused-why-cancelled = 管理者のパスワードが入力されなか�
 # End of a sentence saying why a step was refused: the password was asked for and not accepted. It follows "because".
 common-refused-why-wrong = 管理者のパスワードが受け付けられなかった
 # End of a sentence saying why a step was refused: this login may never do it. It follows "because".
-common-refused-why-not-allowed = 正しいパスワードでも、あなたのアカウントにはその操作が許可されていない
+common-refused-why-not-allowed = 正しいパスワードでも、アカウントにその操作が許可されていない
 # End of a sentence saying why a step was refused: nothing was there to ask for the password. It follows "because".
 common-refused-why-unasked = パスワードの入力欄が表示されなかった
 # End of a sentence saying why a step was refused: it is not known which of the two reasons it was. It follows "because".
-common-refused-why-unclear = 管理者のパスワードが受け付けられなかったか、あなたのアカウントにその操作が許可されていない
+common-refused-why-unclear = 管理者のパスワードが受け付けられなかったか、アカウントにその操作が許可されていない
 # Sentence of its own saying a step was refused: the password box was closed.
 common-refused-sentence-cancelled = 管理者のパスワードが入力されませんでした
 # Sentence of its own saying a step was refused: the password was not accepted.
 common-refused-sentence-wrong = 管理者のパスワードが受け付けられませんでした
 # Sentence of its own saying a step was refused: this login may never do it.
-common-refused-sentence-not-allowed = 正しいパスワードでも、あなたのアカウントにはその操作が許可されていません
+common-refused-sentence-not-allowed = 正しいパスワードでも、アカウントにその操作が許可されていません
 # Sentence of its own saying a step was refused: nothing was there to ask for the password.
 common-refused-sentence-unasked = パスワードの入力欄が表示されませんでした
 # Sentence of its own saying a step was refused: it is not known which of the two reasons it was.
-common-refused-sentence-unclear = 管理者のパスワードが受け付けられなかったか、あなたのアカウントにその操作が許可されていません
+common-refused-sentence-unclear = 管理者のパスワードが受け付けられなかったか、アカウントにその操作が許可されていません
 # Red words when a step was refused because the password box was closed.
 common-refused-not-done-cancelled = 操作は行われませんでした。管理者のパスワードが入力されなかったためです。
 # Red words when a step was refused because the password was not accepted.
 common-refused-not-done-wrong = 操作は行われませんでした。管理者のパスワードが受け付けられなかったためです。
 # Red words when a step was refused because this login may never do it; the last sentence says what may help.
-common-refused-not-done-not-allowed = 操作は行われませんでした。正しいパスワードでも、あなたのアカウントにはその操作が許可されていません。一度ログアウトして、ログインし直してから、もう一度お試しください。
+common-refused-not-done-not-allowed = 操作は行われませんでした。正しいパスワードでも、アカウントにその操作が許可されていません。ログアウトしてログインし直してから、もう一度試してください。
 # Red words when a step was refused because nothing was there to ask for the password; the last sentence says what may help.
 common-refused-not-done-unasked = 操作は行われませんでした。パスワードの入力欄が表示されなかったためです。一度ログアウトして、ログインし直してから、もう一度お試しください。
 # Red words when a step was refused and it is not known why; the last sentence says what may help.
-common-refused-not-done-unclear = 操作は行われませんでした。管理者のパスワードが受け付けられなかったか、あなたのアカウントにその操作が許可されていません。パスワードの入力欄が表示されなかった場合は、一度ログアウトして、ログインし直してから、もう一度お試しください。
+common-refused-not-done-unclear = 操作は行われませんでした。管理者のパスワードが受け付けられなかったか、アカウントにその操作が許可されていません。パスワードの入力欄が表示されなかった場合は、ログアウトしてログインし直してから、もう一度試してください。
 # Red words when a step behind the administrator's password failed and said nothing of why.
 common-refused-no-reason = 操作は行われませんでした。失敗しましたが、理由はわかりません。
 
@@ -125,7 +117,7 @@ common-refused-no-reason = 操作は行われませんでした。失敗しま�
 # Red words when the keyring will not open without the person's password.
 common-keyring-locked = キーリングがロックされています。ログアウトしてログインし直すか、ロックを解除してから、もう一度お試しください。
 # Red words when this computer has no keyring to keep a login or key in.
-common-keyring-missing = 保存先のキーリングがこのコンピューターにありません。
+common-keyring-missing = 保存先のキーリングがコンピューターにありません。
 # Red words when the keyring is there and gives no answer in time.
 common-keyring-silent = キーリングから時間内に応答がありませんでした。
 # Red words when work with the keyring never ended, long after its deadline.
@@ -135,8 +127,8 @@ common-keyring-turn-failed = Trindle がキーリングにアクセスできな�
 # Line shown while the keyring has not answered whether it kept or removed a login or key. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
 common-keyring-waiting =
     { $action ->
-        [removing] キーリングからまだ応答がないため、{ $what }は削除されていません。キーリングが後から削除した場合は、このメッセージでお知らせします。
-       *[other] キーリングからまだ応答がないため、{ $what }は保存されていません。キーリングが後から保存した場合は、このメッセージでお知らせします。
+        [removing] キーリングからまだ応答がないため、{ $what }は削除されていません。
+       *[other] キーリングからまだ応答がないため、{ $what }は保存されていません。
     }
 # Line shown when the keyring answered late and did what was asked. { $what } is what is kept, such as "login"; { $action } is "removing" or "keeping".
 common-keyring-late-done =
@@ -161,6 +153,9 @@ common-keyring-late-refused =
 
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
 common-renewed-ring = リング
+# Name of a part of Trindle, said in the sentence about what is not yet the new version: the ring.
+# Shown instead of common-renewed-ring when the desktop has the bar.
+common-renewed-ring-bar = バー
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the window that opens and saves files for other programs.
 common-renewed-portal = 開く・保存するウィンドウ
 # Name of a part of Trindle, said in the sentence about what is not yet the new version: the wallpaper.
@@ -186,9 +181,9 @@ common-renewed-join = { $first }、{ $next }
 # Joins the last name of a list of parts to the rest: "the ring, the keyring and night light". { $most } is the list so far.
 common-renewed-join-last = { $most }、{ $last }
 # Sentence on Settings and Apps after an update, when some parts stay the old program until the next log out. { $list } is the names of the parts.
-common-renewed-sentence = この更新はすでに使われています。ただし、{ $list }は、次にログアウトした後に新しいバージョンに切り替わります。
+common-renewed-sentence = 更新はすでに使われています。ただし、{ $list }は、次にログアウトした後に新しいバージョンに切り替わります。
 # Sentence on Settings and Apps after an update, when some parts may still be the old program and will change at the next safe moment or the next log out. { $list } is the names of the parts.
-common-renewed-sentence-latest = この更新はすでに使われています。ただし、{ $list }は、遅くとも次にログアウトしたときに新しいバージョンに切り替わります。
+common-renewed-sentence-latest = 更新はすでに使われています。ただし、{ $list }は、遅くとも次にログアウトしたときに新しいバージョンに切り替わります。
 
 ## Older programs in boxes (src/common/x11_rooms.rs)
 
@@ -241,7 +236,10 @@ common-in-use-microphone-off = マイクはオフです
 # Line on pointing at the dots when the microphone is switched off but programs want it. { $who } is the programs' names.
 common-in-use-microphone-off-by = マイクはオフです。{ $who } が使おうとしました。
 # Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
-common-in-use-microphone-off-note = リングのマイクボタンで、すべてのプログラムに対してオフにしました。
+common-in-use-microphone-off-note = リングのマイクボタンで、すべてのプログラムに対してオフになっています。
+# Line under a microphone's mute switch in Settings and the ring's sound page while the microphone is off for every program.
+# Shown instead of common-in-use-microphone-off-note when the desktop has the bar.
+common-in-use-microphone-off-note-bar = バーのメニューのマイクボタンで、すべてのプログラムに対してオフになっています。
 
 ## A settings file that is damaged or cannot be read (src/common/damaged.rs). Help section: settings-unreadable
 
@@ -250,9 +248,13 @@ common-damaged-reset = ファイルが壊れていたため、{ $what }をリセ
 # Said where the person is working when a file of their own is there but cannot be read, so nothing is saved into it and it is left as it is. { $what } names what the file keeps, such as "Launch counts".
 common-unreadable-kept = Trindle がファイルを読めなかったため、{ $what }は保存されませんでした。何も変更していません。
 # Said where the person is working when one of Steam's own settings files is there but cannot be read, so it is left as it is.
-common-steam-unreadable = Steam の設定を読めなかったため、何も変更していません。
+common-steam-unreadable = Trindle は Steam の設定を読めなかったため、何も変更していません。
 # Said when a permission is asked to be changed for something that is not an app's name.
 common-flatpak-not-an-app = アプリの名前ではありません。
+
+# Said when a permission of a Flatpak app is asked to be changed on a computer where Flatpak is not installed.
+common-flatpak-not-installed = Flatpak がインストールされていません。
+
 # Said when a permission is asked for that Trindle doesn't know.
 common-flatpak-not-a-permission = Trindle が変更できる権限ではありません。
 # Said where fonts are being added when the file chosen holds far more than a set of fonts is, so none of it was unpacked.
@@ -260,7 +262,7 @@ common-fonts-too-big = フォント一式としては大きすぎるファイル
 # Said where fonts are being added when the file chosen could not be unpacked.
 common-fonts-unpack-failed = ファイルを展開できませんでした。壊れているか、種類が違う可能性があります。
 # Said where fonts are being added when the program that unpacks files could not run. { $error } is the system's reason.
-common-fonts-unpack-error = ファイルを展開できませんでした: { $error }
+common-fonts-unpack-error = Trindle はファイルを展開できませんでした: { $error }
 # Said where fonts are being added when the file chosen holds no fonts. Help has a section on adding fonts.
 common-fonts-none = このファイルにフォントはありません。ヘルプの「フォントの追加」をご覧ください。
 ## Displays (src/common/outputs.rs)
@@ -274,9 +276,9 @@ common-displays-kept-changing = ディスプレイが何度も変わったため
 # Said where displays are set when Settings is not running in a desktop.
 common-displays-no-desktop = Trindle がデスクトップを見つけられませんでした。
 # Said where displays are set when the desktop has no way to list its displays.
-common-displays-cannot-say = このデスクトップでは、ディスプレイの一覧を取得できません。
+common-displays-cannot-say = Trindle は、デスクトップにどのディスプレイがあるか調べられません。
 # Said where displays are set when the desktop gave no list of its displays.
-common-displays-did-not-say = デスクトップからディスプレイの一覧が返ってきませんでした。
+common-displays-did-not-say = Trindle は、どのディスプレイがつながっているか調べられませんでした。
 # Said where displays are set when the change would switch every display off.
 common-displays-none-on = それではすべてのディスプレイがオフになってしまいます。
 # Said where displays are set when the desktop gave no answer within a few seconds, or went away.
@@ -284,7 +286,7 @@ common-displays-stopped-answering = デスクトップが応答しなくなり�
 # Said where the lock screen PIN is set when what was typed is not the right length. { $n } is how many digits a PIN has.
 common-pin-digits = PIN は { $n } 桁です。
 # Said where the lock screen PIN is set when it could not be turned into the secret form it is kept in.
-common-pin-not-hashed = PIN を保存できませんでした。
+common-pin-not-hashed = Trindle は PIN を保存できませんでした。
 # Said where a theme is chosen when no theme has the name asked for.
 common-themes-no-such = その名前のテーマはありません。
 # Said where a theme is saved when it could not be kept. { $error } is the system's reason.
@@ -300,20 +302,10 @@ common-theme-add-not-a-sheet = { $name } はスタイルシートではありま
 # Said where a theme file is added, when reading it took too long. { $name } is the file's name.
 common-theme-add-too-slow = { $name } の読み取りに時間がかかりすぎました。
 
-# Under Trindle's own look on Settings, Appearance: a few words about it.
-common-theme-trindle-about = Trindle 独自のデザイン。深い青の夜空に、やわらかな角。
-# Under the Bold theme on Settings, Appearance.
-common-theme-bold-about = 白と黒のくっきりした縁取りで、文字もボタンも大きめです。弱視の方向けです。
-# Under the Midnight theme on Settings, Appearance.
-common-theme-midnight-about = 暗くて平らな、グレーの段階だけのデザイン。黒とグレーで、縁取りはなく、角は小さめです。
-# Under the Paper theme on Settings, Appearance.
-common-theme-paper-about = クリーム色の机に置いた、あたたかい白の紙。明るい部屋向けの明るいデザインです。
-# Under the Snug theme on Settings, Appearance.
-common-theme-snug-about = 小さめで間隔はせまく、角ばった冷たいグレー。小さな画面にたくさん表示できます。
 ## Drives (src/common/volumes.rs)
 
 # Said where a drive is unlocked when the passphrase did not open it.
-common-volumes-wrong-passphrase = そのパスフレーズでは開けませんでした。
+common-volumes-wrong-passphrase = パスフレーズが正しくありません。
 # Said where a drive is opened when it is open already.
 common-volumes-already-open = すでに開いています。
 # Said where a drive is opened when it is locked and no passphrase has been given.
@@ -340,13 +332,13 @@ common-no-driver-known-driver = { $chip } のドライバーは、まだここ�
 # Said when a known chip is missing a firmware file. The package and version name where it comes from.
 common-no-driver-known-firmware = { $chip } のファームウェアがありません。{ $package } { $version } に含まれています。
 # Said of a chip nothing is known about that has no driver. The class is Wi-Fi, Bluetooth, sound or graphics; the id is two hex numbers.
-common-no-driver-generic = この { $class } チップ ({ $id }) のドライバーがありません。
+common-no-driver-generic = { $class } チップ ({ $id }) のドライバーがありません。
 # Said of a chip nothing is known about whose firmware file could not be loaded.
 common-no-driver-generic-firmware = { $class } のファームウェアがありません: { $file }。
 # Added after a Wi-Fi line.
 common-no-driver-stick = 今のところ、USB の Wi-Fi アダプターなら使えます。
 # Tip of the small round i button that opens Help.
-common-no-driver-more = 詳しく見る
+common-no-driver-more = 詳しく
 common-no-driver-class-wifi = Wi-Fi
 common-no-driver-class-bluetooth = Bluetooth
 common-no-driver-class-sound = サウンド
@@ -357,7 +349,7 @@ common-no-driver-device-none = { $name } のドライバーがありません。
 # The small round button beside a failure message that opens Help at the page
 # about it. Its tip, and the name a screen reader says.
 common-more = 詳細
-common-more-spoken = 詳しく見る。ヘルプが開きます
+common-more-spoken = 詳しく、ヘルプを開く
 
 ## Pocketkey's "ask for the password again after" (src/common/pocketkey.rs)
 
@@ -384,29 +376,29 @@ common-pocketkey-weeks =
        *[other] { $n }週間
     }
 # On the lock and login screens, when the time chosen has passed and the phone is not accepted: { $time } is such as "1 hour".
-common-pocketkey-due = { $time }以上たったため、もう一度パスワードを入力してください。
-# Said under the greyed Earlier versions card.
-common-snap-no-snapper = 以前のバージョンには snapper が必要ですが、このコンピューターにはインストールされていません。
-# Said under the greyed Earlier versions card.
-common-snap-from-snapshot = スナップショットからコンピューターを起動している間は使えません。
-# Said under the greyed Earlier versions card.
-common-snap-part-of-system = このコンピューターでは、ホームフォルダーは独立したディスク領域ではなくシステムの一部です。そのため、システムとは別に以前のバージョンを保存できません。
-# Said under the greyed Earlier versions card.
-common-snap-network = ホームフォルダーが別のコンピューターにあるため、ここには以前のバージョンを保存できません。
-# Said under the greyed Earlier versions card: { $fs } is the kind of file system, such as ext4.
-common-snap-not-btrfs = 以前のバージョンには Btrfs 上のホームフォルダーが必要ですが、ここでは { $fs } です。
-# Said under the greyed Earlier versions card.
-common-snap-not-whole = ホームフォルダーが独立したディスク領域ではなく別の領域の中にあるため、Trindle は以前のバージョンを保存できません。
-# Said under the greyed Earlier versions card.
-common-snap-read-only = 今はホームフォルダーに書き込めないため、何も保存できません。
-# Said under the greyed Earlier versions card.
-common-snap-locked-files = ここのホームフォルダーはロックされた1つのファイルとして保存されており、毎日コピーするとディスクがいっぱいになります。
-# Said under the greyed Earlier versions card.
-common-snap-elsewhere = ホームフォルダーが、コピーを取る /home の中にありません。
-# Said under the greyed Earlier versions card.
-common-snap-apart = ホームフォルダーがロックされているか他と分けて保存されているため、コピーに含められません。
-# Said under the greyed Earlier versions card.
-common-snap-own-part = ホームフォルダーは独立したディスク領域にあり、/home のコピーには含まれません。
+common-pocketkey-due = { $time }以上たちました。もう一度パスワードを入力してください。
+# Said under the greyed Home folder snapshots card.
+common-snap-no-snapper = ホームフォルダーのスナップショットには snapper が必要ですが、このコンピューターにはインストールされていません。
+# Said under the greyed Home folder snapshots card.
+common-snap-from-snapshot = コンピューターがスナップショットから起動している間は、ホームフォルダーのスナップショットは使えません。
+# Said under the greyed Home folder snapshots card.
+common-snap-part-of-system = ホームフォルダーがシステムの一部のため、Trindle はシステムと別にスナップショットを取れません。
+# Said under the greyed Home folder snapshots card.
+common-snap-network = ホームフォルダーが別のコンピューターにあるため、ここではスナップショットを取れません。
+# Said under the greyed Home folder snapshots card: { $fs } is the kind of file system, such as ext4.
+common-snap-not-btrfs = ホームフォルダーのスナップショットには Btrfs が必要ですが、ここでは { $fs } にあります。
+# Said under the greyed Home folder snapshots card.
+common-snap-not-whole = ホームフォルダーがディスクの別の部分の中にあるため、Trindle はスナップショットを取れません。
+# Said under the greyed Home folder snapshots card.
+common-snap-read-only = ホームフォルダーに今は書き込めないため、Trindle はスナップショットを取れません。
+# Said under the greyed Home folder snapshots card.
+common-snap-locked-files = ホームフォルダーはロックされた 1 つのファイルとして保存されているため、毎日スナップショットを取るとディスクがいっぱいになります。
+# Said under the greyed Home folder snapshots card.
+common-snap-elsewhere = ホームフォルダーが、スナップショットを取る /home の中にありません。
+# Said under the greyed Home folder snapshots card.
+common-snap-apart = ホームフォルダーがロックされているか他と分けて保存されているため、スナップショットに含められません。
+# Said under the greyed Home folder snapshots card.
+common-snap-own-part = ホームフォルダーはディスクの専用の部分にあるため、/home のスナップショットに含まれません。
 # Why a plugin's port line in plugin.ini is refused. { $text } is what was written.
 common-firewall-not-protocol-port = "{ $text }" は「プロトコル:ポート」の形式(例: tcp:24810)ではありません。
 # Why a plugin's port line in plugin.ini is refused. { $text } is what was written before the colon.
@@ -435,19 +427,31 @@ common-firewall-too-low = { $port } は { $lowest } より小さい番号です�
 # Why a plugin's port is refused. { $port } is the number.
 common-firewall-reserved = ポート { $port } は Trindle または一般的なサービスが使っているため、プラグインは指定できません。
 # Why a plugin's port can't be opened. { $port } is such as TCP 24810, { $plugin } is the other plugin's name.
-common-firewall-taken = { $port } は { $plugin } がすでに使っているため、このプラグイン用には開けません。
+common-firewall-taken = { $port } は { $plugin } がすでに使っているため、プラグイン用には開けません。
 # Why a plugin cannot open another port: { $max } is how many may be open.
 common-firewall-full = プラグイン用に開けるポートの上限 { $max } 個に達しています。
 # Told by a notice when the ring has been started again.
 common-ring-held-back = リングが続けて何度も止まったため、Trindle はしばらく停止しました。今は再び動いています。
 # Told by a notice when the ring has been started again.
-common-ring-not-started = リングをしばらく起動できませんでした。今は再び動いています。
+# Shown instead of common-ring-held-back when the desktop has the bar.
+common-ring-held-back-bar = バーが続けて何度も止まったため、Trindle はしばらく停止しました。今は再び動いています。
+# Told by a notice when the ring has been started again.
+common-ring-not-started = Trindle はリングをしばらく起動できませんでした。今は再び動いています。
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-started when the desktop has the bar.
+common-ring-not-started-bar = Trindle はバーをしばらく起動できませんでした。今は再び動いています。
 # Told by a notice when the ring has been started again.
 common-ring-not-ended = リングが応答しなくなり、しばらく終了できませんでした。今は再び動いています。
+# Told by a notice when the ring has been started again.
+# Shown instead of common-ring-not-ended when the desktop has the bar.
+common-ring-not-ended-bar = バーが応答しなくなり、しばらく終了できませんでした。今は再び動いています。
 # Told by a notice.
 common-ring-not-done = コンピューターにスリープ、再起動、シャットダウンを求めましたが、実行されませんでした。
 # Told by a notice; the ring is what the round menu is called.
-common-ring-by-name = デスクトップがこのリングを自分で起動できなかったため、全画面のウィンドウの上には開けず、通知も最前面に保てません。ログアウトして、もう一度ログインすると直る場合があります。
+common-ring-by-name = デスクトップがリングを起動しなかったため、全画面のウィンドウの上には開けず、通知も最前面に表示できません。再試行するには、ログアウトしてからログインし直してください。
+# Told by a notice; the ring is what the round menu is called.
+# Shown instead of common-ring-by-name when the desktop has the bar.
+common-ring-by-name-bar = デスクトップがバーを起動しなかったため、メニューは全画面のウィンドウの上には開けず、通知も最前面に表示できません。再試行するには、ログアウトしてからログインし直してください。
 # A group of apps in the ring.
 common-category-internet = インターネット
 # A group of apps in the ring (as above).
@@ -478,22 +482,20 @@ common-drive-arrived-card = メモリーカードが接続されました
 common-drive-arrived-disc = ディスクが挿入されました
 # The ring's notice when something is plugged in (as above).
 common-drive-arrived-other = ドライブが接続されました
-# Said in the password box after what the password is for.
-common-drive-every-time = ドライブを変更するたびにパスワードを求めます。このボックスを閉じると、何も変わりません。
 # Said in the password box: { $rest } is what is being done, such as "format this drive".
 common-drive-password-needed-to = { $rest }には管理者のパスワードが必要です
 # Said in the password box when the action is not named.
-common-drive-password-needed = このドライブを変更するには管理者のパスワードが必要です
+common-drive-password-needed = ドライブを変更するには管理者のパスワードが必要です
 # Why a folder cannot be shared.
-common-share-not-yours = 共有できるのは自分のフォルダーだけです。
+common-share-not-yours = 共有できるのは、ログイン中のユーザー本人のフォルダーだけです。
 # Why a share cannot have the name asked for.
-common-share-name-is-login = その名前はこのコンピューターのユーザーのログイン名なので、共有名にできません。別の名前を選んでください。
+common-share-name-is-login = その名前はすでにコンピューターのログイン名です。共有には別の名前を選んでください。
 # Why a share cannot have the name asked for.
 common-share-bad-name = 共有名には % < > * ? | / \ + = ; : " とカンマは使えません。
 # Why a folder cannot be shared.
-common-share-no-guests = このコンピューターの Samba 設定では、パスワードなしの共有は許可されていません。
+common-share-no-guests = コンピューターの Samba 設定では、パスワードなしの共有は許可されていません。
 # Why a folder cannot be shared.
-common-share-most = このコンピューターは、許可されている数のフォルダーをすでに共有しています。
+common-share-most = コンピューターは、許可されている数のフォルダーをすでに共有しています。
 # Why a folder cannot be shared.
 common-share-gone = そのフォルダーはもうありません。
 # Why a folder cannot be shared, when the program said nothing.
@@ -501,35 +503,35 @@ common-share-no-reason = Samba は理由を返しませんでした。
 # Why a folder cannot be shared: { $said } is what the sharing program said.
 common-share-said = Samba からのメッセージ: { $said }
 # Why a screenshot could not be taken.
-common-shot-no-desktop = 撮影できるデスクトップがありません。
+common-shot-no-desktop = デスクトップがないため、Trindle は撮影できませんでした。
 # Why a screenshot could not be taken.
-common-shot-no-display = 撮影できるディスプレイがありません。
+common-shot-no-display = 画面がないため、Trindle は撮影できませんでした。
 # Why a screenshot could not be taken.
 common-shot-no-display-there = デスクトップのその場所には画面がありません。
 # Why a screenshot could not be taken.
-common-shot-cannot = このデスクトップは撮影できません。
+common-shot-cannot = Trindle は、デスクトップでスクリーンショットを撮れません。
 # Why a screenshot could not be taken.
 common-shot-too-big = スクリーンショットが大きすぎます。
 # Why a screenshot could not be taken.
 common-shot-no-size = 画面が空の画像を返したため、Trindle はスクリーンショットを撮れませんでした。
 # Why a screenshot could not be taken.
-common-shot-unreadable = デスクトップから、読み取れる画像が提供されませんでした。
+common-shot-unreadable = Trindle は撮影した画像を読み取れませんでした。
 # Why a screenshot could not be taken.
-common-shot-no-memory = 画像用のメモリーがありませんでした。
+common-shot-no-memory = 撮影するためのメモリーが足りませんでした。
 # Why a screenshot could not be taken.
-common-shot-stopped = デスクトップが画面の撮影を止めました。
+common-shot-stopped = 撮影が終わる前に止まりました。
 # Why a screenshot could not be taken.
-common-shot-failed = デスクトップが画面を撮影できませんでした。
+common-shot-failed = Trindle は画面を撮影できませんでした。
 # Said where the person is working when no screen reader is installed.
-common-reader-none-yet = スクリーンリーダーがインストールされていません。
+common-reader-none-yet = スクリーンリーダー未インストール
 # Said wherever hiding a drive is offered or shown.
-common-drive-not-a-lock = 隠してもロックや保護にはなりません。まったく同じ情報を持つ双子のドライブも一緒に隠れます。
+common-drive-not-a-lock = ドライブを隠してもロックや保護にはなりません。まったく同じに見えるドライブも一緒に隠れます。
 # Said when typed words are not a change to a key.
 common-remap-not-a-key = Trindle が知らないキーです。Escape、Ctrl+C、Left Click などを試してください。
 # Said when typed words are not a change to a key.
 common-remap-too-long = 1つの変更に入れられるキーの数を超えています。
 # Said when typed words are not a change to a key or a button.
-common-no-equals = 変更には、押すもの、等号、変わった後のものが必要です。
+common-no-equals = 押すもの、等号、変わった後のものの順に書いてください。
 # Said when typed words are not a change to a key.
 common-remap-tapped-held = タップしたときと長押ししたときを書いてください。例: Escape tapped, Ctrl held
 # Said when typed words are not a change to a controller button.
@@ -537,13 +539,13 @@ common-pads-not-a-button = Trindle が知らないボタンです。South、Left
 # Said when typed words are not a change to a controller.
 common-pads-not-a-zone = デッドゾーンは 0% から 50% です。
 # Said of a line in the controllers file that is not understood.
-common-pads-not-a-heading = Trindle はこのコントローラーの見出しを認識できません。
+common-pads-not-a-heading = Trindle はそのコントローラーの見出しを認識できません。
 # Said of a line in the controllers file that is not understood.
-common-pads-no-heading = どのコントローラーの見出しの下にもありません。
+common-pads-no-heading = 行がコントローラーの見出しの下にありません。
 # What a theme's tile says when its file holds more than a theme may.
-common-theme-too-big = このファイルはテーマとしては大きすぎるため、使われません。テーマは最大 64 KB です。
+common-theme-too-big = ファイルが大きすぎるため、テーマとして使えません。テーマは最大 64 KB です。
 # What a theme's tile says when it is not an ordinary file.
-common-theme-not-a-sheet = これは通常のテキストファイルではないため、テーマにできず、使われません。
+common-theme-not-a-sheet = テキストファイルではないため、Trindle はテーマとして使えません。
 # What is said of a theme that was chosen and whose file has since gone.
 common-theme-gone = そのファイルはもうありません。
 # What is said of a theme on a disk that does not answer.
@@ -551,17 +553,17 @@ common-theme-too-slow = ファイルの読み込みに時間がかかりすぎ�
 # What is said when the folders of themes are on a disk that does not answer.
 common-theme-list-slow = テーマのフォルダーの読み込みに時間がかかりすぎたため、Trindle 標準の見た目だけを表示しています。
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-big = あなたのスタイルシート style.css は 256 KB を超えているため、使われません。
+common-theme-own-too-big = スタイルシート style.css は 256 KB を超えているため、使われません。
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-not-a-sheet = あなたのスタイルシート style.css は通常のテキストファイルではないため、使われません。
+common-theme-own-not-a-sheet = スタイルシート style.css はテキストファイルではないため、Trindle は使っていません。
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-too-slow = あなたのスタイルシート style.css の読み込みに時間がかかりすぎたため、使われません。
+common-theme-own-too-slow = スタイルシート style.css の読み込みに時間がかかりすぎたため、使われません。
 # What is said when colours in the person's own style sheet fall short of what can be read.
 common-theme-own-hard-to-read = 読みにくい色があります。
 # What is said under the tiles when a folder holds more themes than are shown.
-common-theme-not-all = フォルダーにはここに表示されている以外のテーマがあるかもしれません。表示するのは1つのフォルダーにつき最初の40個のテーマまでで、調べるのは最初の400個のファイルまでです。
+common-theme-not-all = フォルダー内のテーマは、最初の400個のファイルのうち最初の40個だけを表示します。
 # What is said of the person's own style sheet when it cannot be used.
-common-theme-own-no-target = あなたのスタイルシート style.css は、存在しないファイルへのリンクのため、使われません。
+common-theme-own-no-target = スタイルシート style.css は、存在しないファイルへのリンクのため、使われません。
 # The name of a file set aside when damaged, said in a sentence: Clipboard history.
 common-damaged-clipboard = クリップボードの履歴
 # The name of a file set aside when damaged, said in a sentence: Last-used apps.
@@ -575,11 +577,11 @@ common-vm-other = 仮想マシン({ $name })
 # What a program offered in Software sources is for, in a line.
 common-source-claude = Anthropic の Claude アプリ: チャット、Cowork、Claude Code
 # What a program offered in Software sources is for, in a line.
-common-source-tailscale = 自分のデバイス同士をつなぐプライベートネットワーク
+common-source-tailscale = 各自のデバイス同士をつなぐプライベートネットワーク
 # What a program offered in Software sources is for, in a line.
-common-source-syncthing = クラウドなしで、コンピューター間のフォルダーを同じ状態に保ちます。Debian 標準のバージョンは古めです。
+common-source-syncthing = クラウドなしで、複数のコンピューターのフォルダーを同じ状態に保ちます。Debian 標準のバージョンは古めです。
 # What a program offered in Software sources is for, in a line.
-common-source-jellyfin = 家のどの画面でも見られる、自分用の映画、音楽、写真のサーバー
+common-source-jellyfin = 家のどの画面でも見られる、映画、音楽、写真のサーバー
 # What a program offered in Software sources is for, in a line.
 common-source-nodejs = 開発者向けの Node.js の最新の長期サポート版。Debian 標準はバージョン 20 です。
 # What a program offered in Software sources is for, in a line.
@@ -591,24 +593,24 @@ common-volumes-passphrase-for = { $name } のパスフレーズ
 # The title of the box that asks for a drive's passphrase.
 common-volumes-unlock-title = ドライブのロックを解除
 
-# What a snapshot is, in the Earlier versions list: made just before software was changed.
+# What a snapshot is, in the snapshots list: made just before software was changed.
 common-snap-before-change = ソフトウェア変更の前
-# What a snapshot is, in the Earlier versions list: made just after software was changed.
+# What a snapshot is, in the snapshots list: made just after software was changed.
 common-snap-after-change = ソフトウェア変更の後
-# What a snapshot is, in the Earlier versions list: made when the computer started.
-common-snap-boot = コンピューターの起動時
-# What a snapshot is, in the Earlier versions list: one taken on a schedule.
+# What a snapshot is, in the snapshots list: made when the computer started.
+common-snap-boot = 起動時
+# What a snapshot is, in the snapshots list: one taken on a schedule.
 common-snap-regular = 定期コピー
-# What a snapshot is, in the Earlier versions list, when it has no note.
+# What a snapshot is, in the snapshots list, when it has no note.
 common-snap-plain = スナップショット
 # Said when a font file can't be added. { $name } is the file's name, { $error } the system's reason.
 common-pack-not-copied = Trindle は { $name } をコピーできませんでした: { $error }
 # Said when a file given as a font isn't one. { $name } is the file's name.
 common-pack-not-fonts = { $name } はフォントでも、フォントのアーカイブでもありません。
 # Said when a drive can't be hidden because it has no name of its own to remember it by.
-common-hidden-no-name = このドライブには覚えるための固有の名前がないため、Trindle は覚えられません。
+common-hidden-no-name = ドライブに固有の名前がないため、Trindle は覚えられません。
 # Said when the list of hidden drives can't be read. { $error } is the system's reason.
-common-hidden-left = 隠したドライブの一覧は変更されませんでした: { $error }
+common-hidden-left = Trindle は隠したドライブの一覧を変更できませんでした: { $error }
 # Said when a drive can't be released because your login session can't be found.
 common-leave-no-session = ログインセッションが見つからなかったため、Trindle は何も変更しませんでした。
 # Said under the sound choices when PipeWire gives no answer and says nothing about why.
@@ -633,10 +635,39 @@ common-app-not-started = Trindle は { $program } を起動できませんでし
 # Said when a settings file is too big to read.
 common-keyfile-too-big = そのファイルは大きすぎて読み込めません。
 # Said when a file Trindle was about to write at login isn't yours.
-common-login-file-not-yours = そこにあるファイルはあなたのものではありません。
+common-login-file-not-yours = そこにあるファイルは別のユーザーのものです。
 # What the security updates switch says on a hover while it is on.
 common-auto-updates-on = 自動更新: オン
 # What the security updates switch says on a hover while it is off.
 common-auto-updates-off = 自動更新: オフ
 # Said when polkit's list of the passwords it is keeping for this login couldn't be read, so Trindle can't make sure a password given for a drive is forgotten.
-common-leave-list-unread = 保持されているパスワードを読み取れませんでした。
+common-leave-list-unread = Trindle は、どのパスワードがまだ保存されているか確認できませんでした。
+# The separator between names in a row, such as Firefox, GIMP, Thunderbird.
+common-list-comma = { "、" }
+# Puts one whole sentence after another; { $before } is what comes first and { $next } the sentence added.
+common-sentences-next = { $before }{ $next }
+# A percentage; { $n } is the number, so each language places the sign.
+common-percent = { $n }%
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and this computer has no copy of it. The chip is the device's name; the package is the driver's; it is fetched over a wired or phone connection.
+common-no-driver-wl = { $chip } には Broadcom のドライバー { $package } が必要です。ケーブル、または USB で接続したスマートフォンをつなぎ、詳細を開いてください。
+
+# Said when a Broadcom Wi-Fi chip needs Broadcom's own driver and a copy is already on this computer, so no connection is needed.
+common-no-driver-wl-ready = { $chip } には Broadcom のドライバーが必要です。コンピューターにあり、インストールできます。
+
+# Said when Broadcom's driver is installed but would not build for the kernel the computer now runs.
+common-no-driver-wl-failed = { $chip } 用の Broadcom のドライバーをカーネル用にビルドできなかったため、アップデートで直るまで Wi-Fi はオフです。アップデートはインストールされます。
+
+# Said when a known Wi-Fi chip has its driver but needs firmware that isn't on the image. The package is the firmware's name; it is fetched over a wired or phone connection.
+common-no-driver-known-addon-firmware = { $chip } には追加のファームウェア { $package } が必要です。ケーブル、または USB で接続したスマートフォンをつなぎ、詳細を開いてください。
+
+# Said of a chip whose firmware only exists for a newer kernel than Trindle's. The class is Wi-Fi, Bluetooth, sound or graphics.
+common-no-driver-newer-kernel = { $class } チップには、Trindle のカーネルより新しいカーネルが必要です。
+# Said and heard when a key's plugin is not installed; { $name } is the plugin's name, such as the one below.
+common-on-demand-missing = { $name }は未インストールです。アプリを開きます。
+# The screen reader's name, said when its key is pressed and it is not installed.
+common-on-demand-reader = スクリーンリーダー
+# Shown under the password box when Unlock is pressed with the box empty.
+common-password-first = 先にパスワードを入力してください
+
+common-wifi-wrong-password = パスワードが違います。

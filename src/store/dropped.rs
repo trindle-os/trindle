@@ -1,7 +1,4 @@
-//! Files another program lets go on the Apps window, and which of them it
-//! takes: Debian packages, AppImages and Flatpak references. Everything
-//! that arrives is from a stranger, so each is looked at before anything
-//! is done with it.
+//! Files another program lets go on the Apps window, and which of them it takes.
 
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -13,11 +10,8 @@ use super::{came_from, pages, Store};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
-
     Deb,
-
     AppImage,
-
     FlatpakRef,
 }
 
@@ -45,12 +39,94 @@ pub fn kind_of(file: &Path) -> Option<Kind> {
         return Some(Kind::Deb);
     }
     if ending(file, "appimage") {
-        return head(file, 4).starts_with(b"\x7fELF").then_some(Kind::AppImage);
+        return (!is_link(file) && head(file, 4).starts_with(b"\x7fELF")).then_some(Kind::AppImage);
     }
     if ending(file, "flatpakref") {
         return (meta.len() <= REF_MOST && reference(file).is_some()).then_some(Kind::FlatpakRef);
     }
     None
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Machine {
+    Intel64,
+    Arm64,
+    Other,
+}
+
+pub fn here() -> Machine {
+    match std::env::consts::ARCH {
+        "x86_64" => Machine::Intel64,
+        "aarch64" => Machine::Arm64,
+        _ => Machine::Other,
+    }
+}
+
+const ELF_HEAD: usize = 20;
+const EM_386: u16 = 3;
+const EM_ARM: u16 = 40;
+const EM_X86_64: u16 = 62;
+const EM_AARCH64: u16 = 183;
+
+fn is_link(file: &Path) -> bool {
+    std::fs::symlink_metadata(file).is_ok_and(|m| m.file_type().is_symlink())
+}
+
+fn open_failure(e: &std::io::Error) -> &'static str {
+    match e.raw_os_error() {
+        Some(libc::ELOOP) => t!("store-add-link"),
+        Some(_) => t!("store-add-unreadable"),
+        None => t!("store-add-not-appimage"),
+    }
+}
+
+pub fn open_checked(file: &Path) -> Result<std::fs::File, &'static str> {
+    let mut opened = crate::common::copies::open_plain(file).map_err(|e| open_failure(&e))?;
+    let mut got = Vec::new();
+    if (&mut opened).take(ELF_HEAD as u64).read_to_end(&mut got).is_err() {
+        return Err(t!("store-add-unreadable"));
+    }
+    match refusal_in(&got, here()) {
+        Some(why) => Err(why),
+        None => Ok(opened),
+    }
+}
+
+pub fn refusal(file: &Path) -> Option<&'static str> {
+    open_checked(file).err()
+}
+
+pub fn refusal_in(head: &[u8], on: Machine) -> Option<&'static str> {
+    let not = Some(t!("store-add-not-appimage"));
+    if head.len() < ELF_HEAD || !head.starts_with(b"\x7fELF") || !matches!(head[4], 1 | 2) {
+        return not;
+    }
+    let pair = [head[18], head[19]];
+    let machine = match head[5] {
+        1 => u16::from_le_bytes(pair),
+        2 => u16::from_be_bytes(pair),
+        _ => return not,
+    };
+    let same = match machine {
+        EM_X86_64 => on == Machine::Intel64,
+        EM_AARCH64 => on == Machine::Arm64,
+        _ => false,
+    };
+    if same {
+        return None;
+    }
+    Some(match machine {
+        EM_X86_64 => t!("store-add-intel"),
+        EM_AARCH64 | EM_ARM => t!("store-add-arm"),
+        EM_386 => t!("store-add-32bit"),
+        _ => t!("store-add-other-machine"),
+    })
+}
+
+pub(super) fn refused(s: &mut Store, file: &Path) -> bool {
+    let Some(why) = refusal(file) else { return false };
+    s.top = Some((why.into(), Tone::Problem));
+    true
 }
 
 pub fn taken(files: &[PathBuf], most: usize) -> Vec<(Kind, PathBuf)> {
@@ -61,17 +137,13 @@ pub fn taken(files: &[PathBuf], most: usize) -> Vec<(Kind, PathBuf)> {
 pub struct Reference {
     pub name: String,
     pub host: String,
-
     pub url: String,
     pub branch: Option<String>,
-
     pub gpg_key: Option<String>,
-
     pub runtime_repo: Option<String>,
 }
 
 impl Reference {
-
     pub fn written(&self) -> String {
         let mut out = format!("[Flatpak Ref]\nName={}\nUrl={}\nIsRuntime=false\n", self.name, self.url);
         for (key, value) in [("Branch", &self.branch), ("GPGKey", &self.gpg_key), ("RuntimeRepo", &self.runtime_repo)] {
@@ -112,7 +184,7 @@ fn parse(text: &str) -> Option<Reference> {
             _ => {}
         }
     }
-    let name = name.filter(|n| plain(n) && n.starts_with(|c: char| c.is_ascii_alphanumeric()))?;
+    let name = name.filter(|n| plain(n) && n.starts_with(|c: char| c.is_ascii_alphanumeric()) && !crate::store::boxed::docs::is_ours(n))?;
     let branch = match branch {
         Some(b) if plain(&b) && b.len() <= 64 && b.starts_with(|c: char| c.is_ascii_alphanumeric()) => Some(b),
         Some(_) => return None,
@@ -157,28 +229,72 @@ pub fn install_argv(file: &Path) -> Vec<String> {
 const DROPPED_MOST: usize = 4;
 
 impl Store {
-
     pub(super) fn dropped(&mut self, given: Given) {
+        #[cfg(test)]
+        if let Given::Files(files) = &given {
+            GIVEN.with_borrow_mut(|g| g.extend(files.iter().cloned()));
+        }
         let files = match given {
             Given::Files(files) => files,
             Given::Text(_) | Given::Typed(..) => return,
             Given::Nothing(why) => return self.top = Some((why.words().into(), Tone::Problem)),
         };
+        let linked = files.iter().any(|f| ending(f, "appimage") && is_link(f));
         let files = taken(&files, DROPPED_MOST);
         if files.is_empty() {
-            self.top = Some((only().into(), Tone::Plain));
+            self.top = Some(if linked { (t!("store-add-link").into(), Tone::Problem) } else { (only().into(), Tone::Plain) });
             return;
         }
         self.top = None;
         for (kind, file) in files {
-            match kind {
-                Kind::Deb => pages::add_file::open_deb(self, file),
-                Kind::AppImage => pages::appimage_warning::before(self, move |s| pages::add_file::add_appimage_file(s, file, true, came_from::CameFrom::NotKnown)),
-                Kind::FlatpakRef => pages::flatpak_page::offer_ref(self, file),
+            if self.installs_full() {
+                break;
             }
+            arrived(self, kind, file);
         }
     }
 }
+
+fn arrived(s: &mut Store, kind: Kind, file: PathBuf) {
+    match kind {
+        Kind::Deb => pages::add_file::open_deb(s, file, crate::store::boxed::unboxed::Source::File),
+        Kind::AppImage if refused(s, &file) => {}
+        Kind::AppImage => pages::appimage_warning::before_arriving(s, move |s| pages::add_file::add_appimage_file(s, file, true, came_from::CameFrom::NotKnown)),
+        Kind::FlatpakRef => pages::flatpak_page::offer_ref(s, file),
+    }
+}
+
+pub(super) fn given_by_command(s: &mut Store, file: PathBuf) {
+    if let Some(kind) = kind_of(&file) {
+        arrived(s, kind, file);
+    } else if is_bundle(&file) {
+        pages::flatpak_page::offer_opened_bundle(s, file);
+    } else if !(ending(&file, "appimage") && refused(s, &file)) {
+        s.top = Some((only().into(), Tone::Plain));
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static GIVEN: std::cell::RefCell<Vec<PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
+}
+
+#[cfg(test)]
+pub(crate) fn elf_for(machine: u16) -> Vec<u8> {
+    let mut head = b"\x7fELF\x02\x01\x01".to_vec();
+    head.resize(18, 0);
+    head.extend(machine.to_le_bytes());
+    head.extend([1, 0, 0, 0]);
+    head
+}
+
+#[cfg(test)]
+pub(crate) fn elf_here() -> Vec<u8> {
+    elf_for(if here() == Machine::Arm64 { EM_AARCH64 } else { EM_X86_64 })
+}
+
+#[cfg(test)]
+mod window_tests;
 
 #[cfg(test)]
 mod tests {
@@ -206,6 +322,7 @@ mod tests {
         assert!(parse("[Flatpak Ref]\nName=org.example.App\nUrl=https://x.example.com/\nIsRuntime=true\n").is_none(), "a runtime");
         assert!(parse("[Flatpak Ref]\nName=a b\nUrl=https://x.example.com/\n").is_none(), "an odd name");
         assert!(parse("[Flatpak Ref]\nName=org.example.App\n").is_none(), "no address");
+        assert!(parse("[Flatpak Ref]\nName=org.trindle.box.probe_0a1b\nUrl=https://x.example.com/\n").is_none(), "a box's name at the portals");
         assert!(parse("[Flatpak Ref]\nName=org.example.App\nUrl=https://flathub.org@dl.example.com/x\n").is_none(), "a host that only reads as a familiar one");
         assert!(parse("[Desktop Entry]\nName=org.example.App\nUrl=https://x.example.com/\n").is_none(), "wrong group");
         assert!(parse("").is_none());
@@ -227,7 +344,7 @@ mod tests {
 
     #[test]
     fn a_name_alone_is_not_believed() {
-        let elf = scratch("a.AppImage", b"\x7fELF....");
+        let elf = scratch("a.AppImage", &elf_here());
         let text = scratch("b.AppImage", b"#!/bin/sh\nrm -rf x\n");
         let good = scratch("c.flatpakref", b"[Flatpak Ref]\nName=org.example.App\nUrl=https://x.example.com/\n");
         let bad = scratch("d.flatpakref", b"echo hi");
@@ -245,6 +362,94 @@ mod tests {
         let all = [elf.clone(), text, good.clone(), bad, deb.clone(), other];
         assert_eq!(taken(&all, 2), vec![(Kind::AppImage, elf), (Kind::FlatpakRef, good)]);
         assert_eq!(taken(&all, 9).last().map(|t| t.1.clone()), Some(deb));
+    }
+
+    #[test]
+    fn an_appimage_for_another_computer_is_refused_by_its_header() {
+        let (intel, arm, old, arm32) = (elf_for(62), elf_for(183), elf_for(3), elf_for(40));
+        assert_eq!(refusal_in(&intel, Machine::Intel64), None);
+        assert_eq!(refusal_in(&arm, Machine::Intel64), Some(t!("store-add-arm")));
+        assert_eq!(refusal_in(&arm32, Machine::Intel64), Some(t!("store-add-arm")));
+        assert_eq!(refusal_in(&old, Machine::Intel64), Some(t!("store-add-32bit")));
+        assert_eq!(refusal_in(&arm, Machine::Arm64), None);
+        assert_eq!(refusal_in(&intel, Machine::Arm64), Some(t!("store-add-intel")));
+        assert_eq!(refusal_in(&elf_for(8), Machine::Intel64), Some(t!("store-add-other-machine")));
+        let mut big = arm.clone();
+        big[5] = 2;
+        big[18..20].copy_from_slice(&183u16.to_be_bytes());
+        assert_eq!(refusal_in(&big, Machine::Intel64), Some(t!("store-add-arm")), "big-endian read as such");
+        for odd in [&b"#!/bin/sh\nrm -rf x\n"[..], b"\x7fELF", b"", &intel[..19]] {
+            assert_eq!(refusal_in(odd, Machine::Intel64), Some(t!("store-add-not-appimage")), "{odd:?}");
+        }
+        let mut bad_order = intel.clone();
+        bad_order[5] = 9;
+        assert_eq!(refusal_in(&bad_order, Machine::Intel64), Some(t!("store-add-not-appimage")));
+        let mut long = arm.clone();
+        long.extend(vec![0u8; 1 << 16]);
+        let file = scratch("photocraft-aarch64.AppImage", &long);
+        assert_eq!(refusal(&file).is_some(), here() != Machine::Arm64);
+        assert_eq!(refusal(file.parent().unwrap()), Some(t!("store-add-not-appimage")));
+        assert_eq!(refusal(Path::new("/nonexistent/x.AppImage")), Some(t!("store-add-unreadable")));
+    }
+
+    #[test]
+    fn a_file_that_cannot_be_read_says_so_and_is_not_called_no_appimage() {
+        use std::os::unix::fs::PermissionsExt;
+        let file = scratch("locked.AppImage", &elf_here());
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o0)).unwrap();
+        let denied = std::fs::File::open(&file).is_err();
+        assert_eq!(refusal(&file), if denied { Some(t!("store-add-unreadable")) } else { None });
+        std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
+        assert_eq!(refusal(&file), None);
+        for number in [libc::EACCES, libc::EPERM, libc::EIO, libc::ENOENT] {
+            assert_eq!(open_failure(&std::io::Error::from_raw_os_error(number)), t!("store-add-unreadable"));
+        }
+        assert_eq!(open_failure(&std::io::Error::from_raw_os_error(libc::ELOOP)), t!("store-add-link"));
+        assert_eq!(open_failure(&std::io::Error::other("it is not an ordinary file")), t!("store-add-not-appimage"));
+        assert_ne!(t!("store-add-unreadable"), t!("store-add-not-appimage"));
+        assert_eq!(t!("store-add-unreadable"), "Can't read the file.", "one neutral line for every read failure, with no advice");
+        assert_eq!(refusal(Path::new("/nonexistent/x.AppImage")), Some(t!("store-add-unreadable")));
+    }
+
+    #[test]
+    fn a_link_to_an_appimage_is_refused_whatever_it_reaches() {
+        let real = scratch("linked-target.AppImage", &elf_here());
+        let link = real.with_file_name("linked.AppImage");
+        let _ = std::fs::remove_file(&link);
+        std::os::unix::fs::symlink(&real, &link).unwrap();
+        assert_eq!(kind_of(&real), Some(Kind::AppImage), "the file itself is still taken");
+        assert_eq!(kind_of(&link), None, "a link is not taken from a drop");
+        assert_eq!(refusal(&link), Some(t!("store-add-link")), "a link is refused even when it reaches a good AppImage, with its own reason");
+        let events = crate::toolkit::event::Loop::new();
+        let mut s = Store::new(&events, events.post(|_: crate::store::Do| {}), None);
+        s.dropped(Given::Files(vec![link.clone()]));
+        assert_eq!(s.top, Some((t!("store-add-link").into(), Tone::Problem)), "one red line says why");
+        assert!(!pages::appimage_warning::showing(&s));
+        assert_eq!(refusal(&real), None);
+    }
+
+    #[test]
+    fn a_wrong_computer_appimage_gives_a_red_line_and_no_install_card() {
+        let events = crate::toolkit::event::Loop::new();
+        let mut s = Store::new(&events, events.post(|_: crate::store::Do| {}), None);
+        let wrong = if here() == Machine::Arm64 { elf_for(EM_X86_64) } else { elf_for(EM_AARCH64) };
+        let file = scratch("wrong-computer.AppImage", &wrong);
+        let why = refusal(&file).expect("refused");
+        s.dropped(Given::Files(vec![file.clone()]));
+        assert_eq!(s.top, Some((why.into(), Tone::Problem)));
+        assert!(!pages::appimage_warning::showing(&s), "no card, so nothing to press to install");
+        s.top = None;
+        s.apply(super::super::opts::Opts { appimage: Some(file.clone()), ..Default::default() });
+        assert_eq!(s.top, Some((why.into(), Tone::Problem)));
+        assert!(!pages::appimage_warning::showing(&s));
+        s.top = None;
+        s.owned.adding = None;
+        pages::add_file::add_appimage_file(&mut s, file, false, came_from::CameFrom::NotKnown);
+        assert_eq!(s.owned.adding, Some((why.into(), Tone::Problem)));
+        assert_eq!(s.working, 0, "nothing was started");
+        let good = scratch("this-computer.AppImage", &elf_here());
+        s.dropped(Given::Files(vec![good]));
+        assert!(pages::appimage_warning::showing(&s) && s.top.is_none(), "one for this computer asks as before");
     }
 
     #[test]

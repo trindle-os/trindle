@@ -1,4 +1,4 @@
-//! Loading the drives: asking UDisks, what each drive can do and how it is, and summing it up for the window.
+//! Loading the drives.
 
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
@@ -36,7 +36,6 @@ use super::model::headline;
 use super::steps::Said;
 
 impl Drives {
-
     fn model(&self) -> Vec<Drive> {
         let objects = &self.objects;
         let dev_of = |p: &str| objects.get(p).and_then(|o| o.get(BLOCK)).map(|b| basename(&text(b, "Device")));
@@ -116,7 +115,6 @@ impl Drives {
             return;
         };
         self.missing = None;
-
         let mut kinds: HashSet<String> = plan::kinds().iter().map(|k| k.id.to_string()).collect();
         for o in objects.values() {
             if let (Some(b), Some(_)) = (o.get(BLOCK), o.get(FILESYSTEM)) {
@@ -161,7 +159,6 @@ impl Drives {
             "CanCheck" => c.check = y,
             _ => c.repair = y,
         }
-
         self.draw();
     }
 

@@ -6,36 +6,30 @@ greeter-window-title = Log in
 greeter-welcome-back = Welcome back.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Welcome.
-# Under the boxes, while there is nothing else to say.
-greeter-ready = Type your password, then press Enter.
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = Type your password, or press Enter to use your phone.
-# Under the boxes, before a name is in.
-greeter-ready-name = Type your name and password, then press Enter.
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = Your phone didn't log you in. Type your password.
+greeter-phone-failed = Couldn't log in with the phone. Type the password.
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = Log in with your phone
+greeter-phone-hint = Log in with phone
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Trouble logging in? Press Ctrl+Alt+F2 for a text login.
+greeter-trouble = If login fails, press Ctrl+Alt+F2 for a text login.
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle couldn't find a graphics chip, so it's using simpler graphics to keep the desktop responsive.
 # The main button's name (a round button with an arrow) that logs in.
 greeter-sign-in = Log in
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-greeter-no-match = That name and password don't match.
+greeter-no-match = Incorrect name or password.
 # Red line under the boxes after too many wrong passwords.
-greeter-pam-max-tries = Too many tries. Wait a minute, then try again.
+greeter-pam-max-tries = Too many incorrect attempts. Try again in a minute.
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = This account has expired.
+greeter-pam-account-expired = The account has expired.
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = This password has expired. Log in on a text console (Ctrl+Alt+F2) to change it.
+greeter-pam-password-expired = The password has expired. Log in on a text console (Ctrl+Alt+F2) to change it.
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = Couldn't log you in.
+greeter-login-failed = Couldn't log in.
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = Type your name first.
+greeter-name-first = Type the name first.
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = Asking your phone…
+greeter-asking-phone = Asking the phone…
 # Sentence at the top while the system checks the password.
 greeter-logging-in = Logging in…
 # Typing box for the person's name, shown quietly while empty.
@@ -75,10 +69,10 @@ greeter-service-no-talk = Couldn't reach the login service.
 # Red line under the boxes when the login service was too slow.
 greeter-service-timeout = The login service took too long.
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd closed the connection.
+greeter-service-closed = The connection to greetd closed.
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = The login service sent a reply that was too big to read.
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK is not set, so greetd did not start this login screen.
+greeter-service-not-started = GREETD_SOCK is not set, so greetd did not start the login screen.
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = no connection
+greeter-service-no-connection = No connection

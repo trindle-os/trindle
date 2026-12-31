@@ -9,25 +9,23 @@ store-deb-title = パッケージをインストール
 # Words at the top of the window while the package is read.
 store-deb-reading = パッケージを読み込んでいます…
 # Red words when the file is not a Debian package and may not have finished downloading.
-store-deb-not-finished = このファイルはインストールできる Debian パッケージではありません。ダウンロードが終わっていないのかもしれません。
+store-deb-not-finished = ファイルはインストールできる Debian パッケージではありません。ダウンロードが終わっていない可能性があります。
 # Words at the top of the window for a package that can be installed.
 store-deb-ready = { $name } を専用のフォルダにインストールできます。
 # Red words at the top of the window for a package made for another kind of computer.
-store-deb-elsewhere = このパッケージは { $arch } のコンピューター用なので、このコンピューターにはインストールできません。
+store-deb-elsewhere = パッケージは { $arch } のコンピューター用なので、インストールできません。
 # Red words at the top of the window when the package is Trindle itself.
-store-deb-trindle = これは Trindle 本体です。ファイルからではなく、アプリの更新ページから更新してください。
-# Red words at the top of the window for a driver or a background service.
-store-deb-service = { $name } はドライバーまたはバックグラウンドサービスです。専用のフォルダでは動かないため、ここにはインストールできません。
+store-deb-trindle = パッケージは Trindle 本体です。ファイルからではなく、アプリの「更新」から更新してください。
 # Words on the caution card above every package.
 store-deb-caution = Debian と Trindle の外から来たパッケージは、専用のフォルダにインストールされます。そこでは制限されますが、完全に閉じ込められるわけではありません。信頼できる作者のパッケージだけをインストールしてください。
 # Words at the top of the window once the package is installed.
 store-deb-installed = { $name } は専用のフォルダにインストールされています。
 # In the card that says where the file came from, while it is checked.
-store-deb-checking-origin = 入手元を確認しています…
+store-deb-checking-origin = ダウンロードの入手元を確認しています…
 # Heading in the card that says where the file came from.
 store-deb-where = 入手元
 # Tip and spoken name of the round button that removes the package and what it saved.
-store-deb-remove = 削除して、データも消す
+store-deb-remove = データごとアンインストール
 # Word beside the ring while the package goes in.
 store-deb-installing = インストール中
 # Main button that installs the package.
@@ -37,34 +35,28 @@ store-deb-reinstall = 再インストール
 # Main button that brings the installed package up to this version.
 store-deb-update = 更新
 # Heading of the card for a package not installed yet.
-store-deb-goes-in = 専用の制限付きフォルダにインストールされます
-# Under that heading.
-store-deb-goes-in-note = パスワードは要りません。あなたが許可するまで、インターネットや音を使えず、ファイルも見られません。
+store-deb-goes-in = 専用の制限付きフォルダにインストール
 # Heading of the card for a package installed at this version.
-store-deb-same-version = バージョン { $version } が専用のフォルダにインストールされています
+store-deb-same-version = バージョン { $version } を専用のフォルダにインストール済み
 # Heading of the card for a package installed at another version.
-store-deb-other-version = バージョン { $version } が専用のフォルダにインストールされています
-# Under that heading: the version this brings.
-store-deb-other-version-note = バージョン { $version } に更新します。保存したものはそのまま残ります。
+store-deb-other-version = バージョン { $version } を専用のフォルダにインストール済み
 # Facts line: how big the package is once installed.
 store-deb-fact-size = インストール後のサイズ
 # Facts line: the computer kind it is made for.
 store-deb-fact-arch = 対応機種
 # Text of the About card when the package has no description.
-store-deb-no-description = このパッケージには説明がありません。
+store-deb-no-description = 説明なし
 # Words at the top of the window while the package goes in.
 store-deb-installing-note = 専用のフォルダにインストールしています。必要な部品のダウンロードに数分かかることがあります。
-# Words at the top of the window once the package is installed.
-store-deb-done = 専用のフォルダにインストールしました。リングにあります。
 # Red words at the top of the window when parts the package needs could not be found; the parts follow.
-store-deb-missing = 専用のフォルダにインストールしましたが、次の部品がないため、起動しないかもしれません：{ $parts }。
+store-deb-missing = 専用のフォルダにインストールされましたが、部品が足りないため、起動しない可能性があります：{ $parts }。
 # Words at the top of the window once the package is removed.
 store-deb-removed = 専用のフォルダから削除しました。保存したものもすべて消えました。
 
 ## Programs kept in a box (src/store/boxed/, parts.rs, loose.rs)
 
 # Red words when a file is not a Debian package.
-store-boxed-not-deb = このファイルはインストールできる Debian パッケージではありません。
+store-boxed-not-deb = ファイルはインストールできる Debian パッケージではありません。
 # Step shown while a package is unpacked.
 store-boxed-unpacking = { $name } を展開しています
 # Step shown while a part a package needs is added.
@@ -90,13 +82,13 @@ store-boxed-x-many = 古いプログラムが多すぎます
 # Body of that notice.
 store-boxed-x-many-close = 1つ閉じてからやり直してください
 # Title of the notice when the desktop could not be asked for a display for an older program.
-store-boxed-x-unasked = 古いプログラムを開けません
+store-boxed-x-unasked = 古いプログラムはウィンドウを開けません
 # Body of that notice: what to do.
 store-boxed-x-unasked-why = 一度ログアウトして、ログインし直してから、やり直してください
 # Body of the notice that a program could not open because its Xwayland would not start.
 store-boxed-x-could-not-open = { $app } を開けませんでした
 # Body of the notice the first time a terminal opens outside its box.
-store-boxed-terminal-told = ターミナルは、他のアプリより多くの部分に触れられます。内容がわかるコマンドだけを、信頼できる人からのものに限って入力してください。
+store-boxed-terminal-told = ターミナルは、他のアプリよりコンピューターの多くの部分に触れられます。信頼できる人からのコマンドだけを、内容を理解してから入力してください。
 # Title of the notice when a plugin allowed the local network has none.
 store-boxed-home-off = ローカルネットワークなし
 # Body of that notice: the plugin's name and why.
@@ -118,7 +110,7 @@ store-boxed-home-why-rules = ネットワークの規則を読み込めなかっ
 # The same: a program would not start, with its name and the reason.
 store-boxed-home-why-would-not-start = { $program } を起動できなかった：{ $why }
 # The same: pasta refused, with what it said.
-store-boxed-home-why-pasta-said = pasta の応答：{ $why }
+store-boxed-home-why-pasta-said = pasta の報告：{ $why }
 # The same: pasta could not join the room and said nothing.
 store-boxed-home-why-pasta-no-join = pasta をつなげられなかった
 
@@ -126,3 +118,12 @@ store-boxed-home-why-pasta-no-join = pasta をつなげられなかった
 store-parts-link = 最上位のフォルダ { $name } がリンクなので、このパッケージは使えません。
 # Said when an app can't be installed in a box because it is a driver or a background service. { $name } is the app.
 store-boxed-driver = { $name } はドライバーまたはバックグラウンドサービスです。専用のフォルダでは動かないため、インストールしませんでした。
+# Reason a program's own network room could not be set up: the firewall tool is missing.
+store-home-nft-missing = ファイアウォールツール nft がインストールされていません。
+# Reason a program's own network room could not be set up: nft's input could not be opened.
+store-home-nft-took-nothing = ファイアウォールツール nft がルールを受け取りませんでした。
+# Reason a program's own network room could not be set up: nft could not be started. { $why } is the system's reason.
+store-home-nft-no-start = ファイアウォールツール nft が起動しませんでした: { $why }
+# Reason a program's own network room could not be set up: nft gave no reason of its own.
+store-home-nft-refused = ファイアウォールツール nft がルールを拒否しました。
+store-deb-devices = コントローラーなどの機器は、中で使えない可能性があります。

@@ -1,9 +1,9 @@
-//! The page of one AppImage, laid out as an app's page is: its picture, name, one line and main pill, where it comes from, Facts and About, with what Browse's See details shows.
+//! The page of one AppImage, laid out as an app's page is.
 
 use std::cell::Cell;
 use std::rc::Rc;
 
-use crate::store::app_page::{action_places, fact_line, head_of, narrow, part, room, scrolled, Asked, FACTS_PLACE, MAIN_ACTION, WEBSITE};
+use crate::store::app_page::{action_places, fact_line, head_of, narrow, part, room, scrolled, state_line, Asked, FACTS_PLACE, MAIN_ACTION, WEBSITE};
 use crate::store::came_from::CameFrom;
 use crate::store::github::{self, Found, Project, Release};
 use crate::store::look::{self, Dot};
@@ -21,13 +21,10 @@ pub const MAIN_LINK: &str = "image-page-link";
 
 pub struct Shown {
     pub found: Found,
-
     pub back: String,
     pub standing: Standing,
-
     pub problem: Option<String>,
     pub problem_page: &'static str,
-
     pub release: Asked<Release>,
     pub project: Asked<Project>,
     pub icon: Option<Rc<image::DynamicImage>>,
@@ -54,7 +51,6 @@ fn ask_about(s: &mut Store, repo: &str) {
     with_release(s, repo, move |s, res| {
         s.github.fetching.remove(&r);
         let Err(e) = res else { return };
-
         if matches!(github::failure(&e), github::Failure::Nothing) {
             s.github.unreleased.insert(r);
         } else {
@@ -132,7 +128,7 @@ fn file_of(v: &Shown) -> Option<&github::Download> {
 fn head(v: &Shown, narrow: bool) -> Node<Msg> {
     let f = &v.found;
     let (dot, words) = state_words(v);
-    let state = row(vec![look::dot_marking(&v.pulsing, dot), note(words).cut()]).gap(8.0);
+    let state = state_line(look::dot_marking(&v.pulsing, dot), words, narrow, v.across);
     let line = if f.summary.trim().is_empty() { t!("store-appimage-line-bare").to_string() } else { t!("store-appimage-line", summary = &f.summary) };
     let from = note(CameFrom::of(f).words(stars(v))).cut();
     let names = vec![page_title(f.name.clone()).cut(), headline(line).cut(), state, from];
@@ -161,7 +157,7 @@ fn actions(v: &Shown, first: bool) -> Node<Msg> {
         Standing::Going(_, false) => (link(WEBSITE), row(vec![spinner(), label(t!("store-app-busy-installing")).cut()]).gap(look::busy_gap())),
         Standing::Here(path) => {
             let path = path.clone();
-            (link(WEBSITE), pill("media-playback-start-symbolic", t!("store-app-open")).on_press(go(move |_| open_file(&path))))
+            (link(WEBSITE), pill(crate::common::icons::OPEN_APP_ICON, t!("store-app-open")).on_press(go(move |_| open_file(&path))))
         }
         Standing::Absent if !f.repo.is_empty() => {
             let repo = f.clone();
@@ -212,12 +208,12 @@ fn about(v: &Shown) -> Node<Msg> {
 fn files(v: &Shown) -> Node<Msg> {
     let body: Vec<Node<Msg>> = match &v.release {
         Asked::Here(r) => r.files.iter().map(|d| {
-            let kind = match d.kind { github::Kind::AppImage => "AppImage", github::Kind::Flatpak => "Flatpak" };
+            let kind = d.kind.shown();
             fact_line(&d.name, t!("store-gh-file-line", kind = kind, size = github::size_text(d.size), tag = &r.tag))
         }).collect(),
         Asked::Waiting => vec![note(t!("store-image-files-looking"))],
         Asked::Nothing if v.found.repo.is_empty() => vec![note(t!("store-image-files-site"))],
         Asked::Nothing => vec![note(t!("store-image-files-none"))],
     };
-    part("system-software-install-symbolic", t!("store-image-files"), body)
+    part(crate::common::icons::INSTALL_ICON, t!("store-image-files"), body)
 }

@@ -1,5 +1,4 @@
-//! Optional local voice control via whisper.cpp. Audio is recorded to
-//! XDG_RUNTIME_DIR only while listening and deleted after transcription.
+//! Optional local voice control via whisper.cpp.
 
 pub mod commands;
 pub mod setup;
@@ -17,15 +16,10 @@ use crate::toolkit::event::{Flow, Loop};
 
 pub const WHISPER: &str = "/usr/local/lib/trindle-whisper/whisper-cli";
 pub const MODEL: &str = "/usr/local/share/trindle/whisper/ggml-base.en.bin";
-
 pub const MAX_SECONDS: u64 = 15;
-
 const LOOK_MS: u64 = 150;
-
 const QUIET_AFTER_MS: u64 = 1200;
-
 const NOTHING_MS: u64 = 6000;
-
 const WINDOW: usize = 4800;
 
 pub fn installed() -> bool {
@@ -50,7 +44,6 @@ struct Recording {
 struct Inner {
     lp: Loop,
     recording: Option<Recording>,
-
     turn: u64,
 }
 
@@ -59,7 +52,6 @@ fn level_now(path: &std::path::Path) -> Option<f64> {
     let mut f = std::fs::File::open(path).ok()?;
     let len = f.metadata().ok()?.len();
     let want = (WINDOW * 2) as u64;
-
     if len < 44 + want {
         return None;
     }
@@ -82,19 +74,17 @@ fn wav_path() -> PathBuf {
 }
 
 impl Listener {
-
     pub fn new(lp: &Loop) -> Listener {
         Listener(Rc::new(RefCell::new(Inner { lp: lp.clone(), recording: None, turn: 0 })))
     }
 
     pub fn start(&self) -> Result<(), String> {
         if !installed() {
-            return Err(t!("voice-optional").into());
+            return Err(crate::common::t_ring_or_bar!(t!("voice-optional"), t!("voice-optional-bar")).into());
         }
         if !enabled() {
-            return Err(t!("voice-switched-off").into());
+            return Err(crate::common::t_ring_or_bar!(t!("voice-switched-off"), t!("voice-switched-off-bar")).into());
         }
-
         if std::env::var_os("XDG_RUNTIME_DIR").is_none() {
             return Err(t!("voice-mic-failed", why = t!("voice-no-private-folder")));
         }
@@ -121,7 +111,6 @@ impl Listener {
             let inner = self.0.borrow();
             (inner.lp.clone(), inner.turn)
         };
-
         let me = self.clone();
         lp.after(Duration::from_secs(MAX_SECONDS), move || {
             let inner = me.0.borrow();
@@ -138,7 +127,6 @@ impl Listener {
     pub fn when_finished(&self, finished: impl Fn() + 'static) {
         let path = wav_path();
         let started = Instant::now();
-
         let floor = Cell::new(f64::MAX);
         let spoke = Cell::new(false);
         let quiet_since = Cell::new(None::<Instant>);
@@ -197,7 +185,7 @@ impl Listener {
             let big_enough = std::fs::metadata(&path).map(|m| m.len() >= 16000).unwrap_or(false);
             if !big_enough {
                 let _ = std::fs::remove_file(&path);
-                done(Err(t!("voice-nothing-heard-after").into()));
+                done(Err(crate::common::t_ring_or_bar!(t!("voice-nothing-heard-after"), t!("voice-nothing-heard-after-bar")).into()));
                 return;
             }
             let threads = std::thread::available_parallelism().map(|n| n.get().min(4)).unwrap_or(2).to_string();
@@ -205,7 +193,6 @@ impl Listener {
             let p = path.to_string_lossy().to_string();
             let mut args = vec![WHISPER, "-m", MODEL, "-f", p.as_str(), "-nt", "-np", "-t", threads.as_str()];
             if !prompt.is_empty() {
-
                 args.push("--prompt");
                 args.push(prompt.as_str());
             }
@@ -218,7 +205,6 @@ impl Listener {
                 }
             });
         };
-
         r.proc.signal(libc::SIGINT);
         if r.ended.get() {
             transcribe();

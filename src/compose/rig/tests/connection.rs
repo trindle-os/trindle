@@ -1,4 +1,6 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! A program too busy to read what it is sent is not shut out.
+// The source guards read what comes before this attribute as the live code.
 
 #[cfg(test)]
 use crate::rig::*;
@@ -30,12 +32,10 @@ fn a_program_too_busy_to_read_is_not_shut_out() {
         let (server_end, mut program) = UnixStream::pair().unwrap();
         rig.state.display_handle.insert_client(server_end, Arc::new(ClientState::default())).unwrap();
         program.set_nonblocking(true).unwrap();
-
         ask(&mut program, 1, 2);
         rig.pump();
         let (one, shut) = read(&mut program);
         assert!(!shut && one.len() > 200, "the list of what is offered is {} bytes", one.len());
-
         let lists = (2 << 20) / one.len() as u32 + 1;
         assert!((lists as usize) * one.len() < crate::limits::SLOW_CLIENT_ROOM / 2);
         for n in 0..lists {
@@ -47,7 +47,6 @@ fn a_program_too_busy_to_read_is_not_shut_out() {
         for _ in 0..20 {
             rig.pump();
         }
-
         let (mut all, mut quiet) = (0usize, 0);
         while quiet < 20 {
             let (got, shut) = read(&mut program);
@@ -57,7 +56,6 @@ fn a_program_too_busy_to_read_is_not_shut_out() {
             rig.pump();
         }
         assert_eq!(all, lists as usize * one.len(), "not every answer arrived");
-
         let callback = 3 + lists;
         ask(&mut program, 0, callback);
         let mut answer = Vec::new();

@@ -1,4 +1,4 @@
-//! The sentences the Updates page says: headline, card status, held back, and why a check or an update did not go through.
+//! The sentences the Updates page says.
 
 use crate::toolkit::t;
 use crate::store::catalogue::REMOTE;
@@ -81,7 +81,6 @@ pub(super) fn size_words(bytes: Option<u64>) -> String {
 }
 
 pub(super) fn headline(s: &Store) -> (Dot, String) {
-
     if let Some(who) = s.other {
         return (Dot::Checking, t!("store-installed-other-busy", who = who.sentence(), back = plugin_page::come_back()));
     }
@@ -97,7 +96,6 @@ pub(super) fn headline(s: &Store) -> (Dot, String) {
             (Dot::Filling(share), words)
         }
         Phase::Restart => (Dot::Ready, t!("store-upd-restart").into()),
-
         Phase::Found if !s.online => (Dot::Waiting, then(found_sentence(n, waiting_bytes(s), false, kept), no_more())),
         Phase::Found => {
             let restart = s.firmware.iter().any(|f| !s.held.firmware(&f.id));
@@ -107,7 +105,6 @@ pub(super) fn headline(s: &Store) -> (Dot, String) {
             }
             (Dot::Waiting, words)
         }
-
         Phase::Done if kept > 0 && (!s.online || s.upd.failed.is_empty()) => {
             let none = t!("store-upd-sentence", text = with_held(t!("store-upd-none-ready").to_string(), kept));
             (Dot::Quiet, if s.online { none } else { then(none, no_more()) })
@@ -124,7 +121,6 @@ pub(super) fn headline(s: &Store) -> (Dot, String) {
             if let Some(time) = &s.upd.checked_at {
                 words = then(words, &t!("store-upd-last-checked", time = time));
             }
-
             if let Some(w) = &s.upd.waits {
                 words = then(words, w);
             }
@@ -158,7 +154,7 @@ pub(super) fn not_checked() -> &'static str {
 
 pub(super) const CHECK_LIMIT: std::time::Duration = std::time::Duration::from_secs(180);
 
-pub(super) fn too_long() -> &'static str {
+pub(in crate::store) fn too_long() -> &'static str {
     t!("store-upd-too-long")
 }
 
@@ -194,20 +190,14 @@ pub(super) fn status(s: &Store, key: &'static str, going: Option<f32>, waiting: 
         }
         (Dot::Waiting, text)
     } else if held > 0 {
-
         (Dot::Quiet, t!("store-upd-held-back-n", n = held))
     } else if !s.online {
-
         (Dot::Quiet, not_checked().into())
     } else if unchecked(s) {
         (Dot::Quiet, t!("store-upd-not-looked").into())
     } else {
         (Dot::UpToDate, t!("store-upd-up-to-date").into())
     }
-}
-
-pub(super) fn hold_why() -> &'static str {
-    t!("store-upd-hold-why")
 }
 
 pub(super) fn nothing_held() -> &'static str {
@@ -218,14 +208,6 @@ pub(super) fn released() -> &'static str {
     t!("store-upd-released")
 }
 
-pub(super) fn release_why() -> &'static str {
-    t!("store-upd-release-why")
-}
-
-pub(super) fn never_held() -> &'static str {
-    t!("store-upd-never-held")
-}
-
 pub(super) fn no_flathub() -> &'static str {
     t!("store-upd-no-flathub")
 }
@@ -234,7 +216,7 @@ pub(super) fn no_lists() -> &'static str {
     t!("store-upd-no-lists")
 }
 
-pub(super) fn not_fetched(why: &str) -> String {
+pub(in crate::store) fn not_fetched(why: &str) -> String {
     let why = why.trim().trim_start_matches(t!("store-plugins-not-done", why = "").as_str());
     if why.is_empty() {
         return no_lists().into();

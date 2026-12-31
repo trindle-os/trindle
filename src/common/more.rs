@@ -1,10 +1,4 @@
-//! The one way any Trindle program offers a "More" beside a failure
-//! message: a small round button that opens Help (the `trindle-help`
-//! program) at the page and section that explain that message. A message
-//! names its help by an address such as `folders#archive-password`; the
-//! address is checked here (so a message can never hand Help an option), and
-//! every program lists the messages that use one in a table, which the test
-//! below reads: a message whose address has no section in the pages fails it.
+//! The one way any Trindle program offers a "More" beside a failure message.
 
 use crate::toolkit::t;
 use crate::toolkit::widget::{button as round, Node};
@@ -48,7 +42,6 @@ fn help_argv(address: &str, error: &str) -> Option<Vec<String>> {
     if !valid(address) {
         return None;
     }
-
     let error = clean_error(error);
     let error = error.trim_start_matches(|c: char| c == '-' || c.is_whitespace());
     let mut argv = vec![PROGRAM.to_string(), address.to_string()];
@@ -144,7 +137,6 @@ mod tests {
     fn an_error_text_is_cleaned_and_cut_before_help_is_given_it() {
         assert_eq!(clean_error("a\u{7}b\nc\u{1b}[0m "), "a b\nc [0m");
         assert_eq!(clean_error("  \n "), "");
-
         assert_eq!(clean_error("rm\u{202e}fi\u{200b}le"), "rm fi le");
         assert_eq!(help_argv("folders", "bad\u{202e}\u{7}words").unwrap(), [PROGRAM, "folders", "bad  words"]);
         assert_eq!(help_argv("folders", " \u{200b} ").unwrap(), [PROGRAM, "folders"]);

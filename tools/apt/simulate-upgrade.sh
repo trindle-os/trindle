@@ -1,5 +1,6 @@
 #!/bin/bash
 # Simulates apt-get dist-upgrade in a private apt root (no root, no chroot) with Trindle's shipped backports source and pin file; needs network.
+#   simulate-upgrade.sh [pref-file]   (default: the shipped system/apt/trindle-backports.pref)
 set -euo pipefail
 export LC_ALL=C
 here=$(cd "$(dirname "$0")" && pwd)
@@ -19,6 +20,7 @@ apt_opts=(-o Dir="$root" -o Dir::Etc="$root/etc/apt" -o Dir::State="$root/var/li
    -o Dir::Cache="$root/var/cache/apt" -o Dir::Log="$root/log" -o APT::Architecture=amd64 -o Debug::NoLocking=1
    -o Acquire::Languages=none -o APT::Get::List-Cleanup=0 -o Dir::Bin::dpkg=/bin/true)
 
+# First a stand-in for an installed Debian stable system: the stable kernel and firmware metas.
 apt-get "${apt_opts[@]}" -qq update
 want=(linux-image-amd64 linux-base firmware-linux firmware-linux-free firmware-linux-nonfree firmware-misc-nonfree firmware-amd-graphics)
 apt-get "${apt_opts[@]}" -s install "${want[@]}" | sed -n 's/^Inst \([^ ]*\) (\([^ ]*\) .*/\1 \2/p' > "$root/inst.txt"
@@ -28,6 +30,7 @@ while read -r package version; do
 done < "$root/inst.txt" > "$root/var/lib/dpkg/status"
 echo "installed stand-in: $(wc -l < "$root/inst.txt") packages"
 
+# Then the shipped backports source and pin file, and the upgrade simulated.
 cp "$src" "$root/etc/apt/sources.list.d/trindle-backports.sources"
 cp "$pref" "$root/etc/apt/preferences.d/trindle-backports.pref"
 apt-get "${apt_opts[@]}" -qq update

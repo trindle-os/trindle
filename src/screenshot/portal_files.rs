@@ -1,8 +1,4 @@
-//! The FileChooser interface of trindle-portal: a program asking which file
-//! to open, or where to save, gets Folders' chooser (`trindle-folders
-//! --choose`), or Trindle's own chooser window (see
-//! file_chooser) when Folders is not there or cannot answer, on top of its
-//! own window when it says which that is.
+//! The FileChooser interface of trindle-portal.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -14,7 +10,8 @@ use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 
 use super::file_chooser::{Ask, Chooser, Filter, Mode, Outcome, Pick, SIZE};
 use super::portal::{answer, Stay, CANCELLED, DONE, FAILED};
-use super::portal_ask::{screen, Screen};
+use super::portal_ask::{screen, serve_request, Screen};
+use super::portal_hand::Hand;
 use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
 use crate::toolkit::event::Loop;
 use crate::toolkit::t;
@@ -53,12 +50,7 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.FileChooser">
     </method>
     <property name="version" type="u" access="read"/>
   </interface>"#;
-const REQUEST: &str = "org.freedesktop.impl.portal.Request";
-
 const FOLDERS: &str = if cfg!(test) { "trindle-folders-not-in-tests" } else { "trindle-folders" };
-const REQUEST_XML: &str = r#"<interface name="org.freedesktop.impl.portal.Request">
-    <method name="Close"/>
-  </interface>"#;
 
 type Options = HashMap<String, OwnedValue>;
 type Rules = Vec<(u32, String)>;
@@ -113,7 +105,7 @@ pub fn ask_from(member: &str, app_id: &str, title: &str, options: &Options) -> A
         .map(|(id, label, options, value)| Pick { id, label, options, value }).collect();
     Ask {
         title: title.to_string(),
-        accept: get::<String>(options, "accept_label"),
+        accept: get::<String>(options, "accept_label").map(|w| super::portal_ask::plain_label(&w)),
         mode, filters, filter, choices, folder, name,
         app_id: app_id.to_string(),
     }
@@ -137,6 +129,8 @@ fn results(outcome: Outcome) -> (u32, HashMap<&'static str, Value<'static>>) {
 
 struct Request {
     asked: Option<Asked>,
+    hand: Option<Hand>,
+    handing: bool,
     shown: Option<Rc<Shown<Chooser>>>,
     close: Option<Served>,
 }
@@ -149,7 +143,6 @@ fn choose_in_folders(program: &str, ask: &Ask, pid: &std::sync::atomic::AtomicI3
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
     pid.store(child.id() as i32, std::sync::atomic::Ordering::SeqCst);
     let written = child.stdin.take().is_some_and(|mut i| i.write_all(&request).is_ok());
-
     let line = child.stdout.take().and_then(|out| {
         std::io::BufRead::lines(std::io::BufReader::new(out)).map_while(Result::ok).find(|l| !l.trim().is_empty())
     });
@@ -159,12 +152,42 @@ fn choose_in_folders(program: &str, ask: &Ask, pid: &std::sync::atomic::AtomicI3
 }
 
 fn finish(request: &Rc<RefCell<Request>>, events: &Loop, stay: &Rc<Stay>, outcome: Outcome) {
+    let hand = request.borrow_mut().hand.take();
+    let chosen = matches!(outcome, Outcome::Chosen { .. });
+    let (handing, asked) = (request.borrow().handing, request.borrow().asked.is_some());
+    match (next(hand.is_some(), handing, chosen, asked), hand, outcome) {
+        (Next::Wait, ..) => {}
+        (Next::HandIn, Some(hand), Outcome::Chosen { uris, choices, filter }) => {
+            request.borrow_mut().handing = true;
+            let (request, events, stay) = (request.clone(), events.clone(), stay.clone());
+            crate::common::run::on_thread(move || super::portal_hand::hand_in(uris, &hand),
+                                          move |uris| answer_now(&request, &events, &stay, Outcome::Chosen { uris, choices, filter }));
+        }
+        (_, _, outcome) => answer_now(request, events, stay, outcome),
+    }
+}
+
+#[derive(Debug, PartialEq)]
+enum Next {
+    HandIn,
+    Wait,
+    Answer,
+}
+
+fn next(hand: bool, handing: bool, chosen: bool, asked: bool) -> Next {
+    match (chosen, hand, handing) {
+        (true, true, _) if asked => Next::HandIn,
+        (true, false, true) => Next::Wait,
+        _ => Next::Answer,
+    }
+}
+
+fn answer_now(request: &Rc<RefCell<Request>>, events: &Loop, stay: &Rc<Stay>, outcome: Outcome) {
     let Some(asked) = request.borrow_mut().asked.take() else { return };
     asked.reply(&results(outcome));
     stay.busy.set(stay.busy.get().saturating_sub(1));
     stay.last.set(Instant::now());
     let request = request.clone();
-
     events.after(Duration::ZERO, move || {
         let mut r = request.borrow_mut();
         r.shown = None;
@@ -179,35 +202,30 @@ fn open(asked: Asked, bus: &Bus, events: &Loop, stay: &Rc<Stay>, held: &Screen) 
         return asked.reply(&answer(FAILED, HashMap::new()));
     };
     let ask = ask_from(&asked.member(), &app_id, &title, &options);
+    let hand = Hand::of(&app_id, &ask.mode, get::<bool>(&options, "writable") == Some(false));
     if crate::common::run::have(FOLDERS) {
-        return through_folders(asked, handle, parent, ask, bus, events, stay, held);
+        return through_folders(asked, handle, parent, ask, hand, bus, events, stay, held);
     }
-    show_own(asked, handle, parent, ask, bus, events, stay, held);
+    show_own(asked, handle, parent, ask, hand, bus, events, stay, held);
 }
 
 #[allow(clippy::too_many_arguments)]
-fn through_folders(asked: Asked, handle: OwnedObjectPath, parent: String, ask: Ask, bus: &Bus, events: &Loop, stay: &Rc<Stay>, held: &Screen) {
+fn through_folders(asked: Asked, handle: OwnedObjectPath, parent: String, ask: Ask, hand: Option<Hand>, bus: &Bus, events: &Loop, stay: &Rc<Stay>, held: &Screen) {
     use std::sync::atomic::{AtomicI32, Ordering};
     stay.busy.set(stay.busy.get() + 1);
-    let request = Rc::new(RefCell::new(Request { asked: Some(asked), shown: None, close: None }));
+    let asker = asked.sender();
+    let request = Rc::new(RefCell::new(Request { asked: Some(asked), hand, handing: false, shown: None, close: None }));
     let pid = std::sync::Arc::new(AtomicI32::new(0));
     let close = {
         let (request, events, stay, pid) = (request.clone(), events.clone(), stay.clone(), pid.clone());
-        bus.serve(handle.as_str(), Offer {
-            name: REQUEST.into(),
-            xml: REQUEST_XML.into(),
-            call: Box::new(move |asked: Asked| {
-                asked.reply(&());
-                let child = pid.load(Ordering::SeqCst);
-                if child > 0 {
-                    // SAFETY: a plain signal to the chooser this portal started.
-                    unsafe { libc::kill(child, libc::SIGTERM) };
-                }
-                finish(&request, &events, &stay, Outcome::Cancelled);
-            }),
-            props: Box::new(Props::new),
-            set: None,
-        }).ok()
+        serve_request(bus, handle.as_str(), asker, move || {
+            let child = pid.load(Ordering::SeqCst);
+            if child > 0 {
+                // SAFETY: a plain signal to the chooser this portal started.
+                unsafe { libc::kill(child, libc::SIGTERM) };
+            }
+            finish(&request, &events, &stay, Outcome::Cancelled);
+        })
     };
     request.borrow_mut().close = close;
     let (bus, events, stay, held) = (bus.clone(), events.clone(), stay.clone(), held.clone());
@@ -218,20 +236,22 @@ fn through_folders(asked: Asked, handle: OwnedObjectPath, parent: String, ask: A
             let mut r = request.borrow_mut();
             r.close = None;
             let Some(asked) = r.asked.take() else { return };
+            let hand = r.hand.take();
             drop(r);
             stay.busy.set(stay.busy.get().saturating_sub(1));
-            show_own(asked, handle, parent, ask, &bus, &events, &stay, &held);
+            show_own(asked, handle, parent, ask, hand, &bus, &events, &stay, &held);
         }
     });
 }
 
 #[allow(clippy::too_many_arguments)]
-fn show_own(asked: Asked, handle: OwnedObjectPath, parent: String, ask: Ask, bus: &Bus, events: &Loop, stay: &Rc<Stay>, held: &Screen) {
+fn show_own(asked: Asked, handle: OwnedObjectPath, parent: String, ask: Ask, hand: Option<Hand>, bus: &Bus, events: &Loop, stay: &Rc<Stay>, held: &Screen) {
     let Some(display) = screen(events, held) else {
         return asked.reply(&answer(FAILED, HashMap::new()));
     };
     stay.busy.set(stay.busy.get() + 1);
-    let request = Rc::new(RefCell::new(Request { asked: Some(asked), shown: None, close: None }));
+    let asker = asked.sender();
+    let request = Rc::new(RefCell::new(Request { asked: Some(asked), hand, handing: false, shown: None, close: None }));
     let done = {
         let (request, events, stay) = (request.clone(), events.clone(), stay.clone());
         move |outcome: Outcome| finish(&request, &events, &stay, outcome)
@@ -260,16 +280,7 @@ fn show_own(asked: Asked, handle: OwnedObjectPath, parent: String, ask: Ask, bus
     super::file_chooser::wire(events, &shown);
     let close = {
         let (request, events2, stay) = (request.clone(), events.clone(), stay.clone());
-        bus.serve(handle.as_str(), Offer {
-            name: REQUEST.into(),
-            xml: REQUEST_XML.into(),
-            call: Box::new(move |asked: Asked| {
-                asked.reply(&());
-                finish(&request, &events2, &stay, Outcome::Cancelled);
-            }),
-            props: Box::new(Props::new),
-            set: None,
-        }).ok()
+        serve_request(bus, handle.as_str(), asker, move || finish(&request, &events2, &stay, Outcome::Cancelled))
     };
     let mut r = request.borrow_mut();
     if r.asked.is_some() {
@@ -305,6 +316,16 @@ mod tests {
     }
 
     #[test]
+    fn only_a_boxed_apps_pick_is_handed_in_and_a_second_pick_waits() {
+        assert_eq!(next(true, false, true, true), Next::HandIn);
+        assert_eq!(next(false, true, true, true), Next::Wait);
+        assert_eq!(next(false, false, true, true), Next::Answer, "an app that is not a box");
+        assert_eq!(next(true, false, false, true), Next::Answer, "closed without a pick");
+        assert_eq!(next(false, true, false, true), Next::Answer, "closed while handing in");
+        assert_eq!(next(true, false, true, false), Next::Answer, "already answered");
+    }
+
+    #[test]
     fn folders_reads_the_request_and_its_answer_is_read() {
         let ask = Ask { title: "Open".into(), accept: None, mode: Mode::Open { many: true, folder: false },
                         filters: vec![Filter { name: "Pictures".into(), rules: vec![(0, "*.png".into()), (1, "image/png".into())] }],
@@ -330,8 +351,7 @@ mod tests {
         std::fs::create_dir_all(&dir).unwrap();
         let script = |name: &str, body: &str| {
             let file = dir.join(name);
-            std::fs::write(&file, format!("#!/bin/sh\n{body}\n")).unwrap();
-            std::fs::set_permissions(&file, std::os::unix::fs::PermissionsExt::from_mode(0o700)).unwrap();
+            crate::common::test_tmp::write_program(&file, format!("#!/bin/sh\n{body}\n"));
             file.to_string_lossy().into_owned()
         };
         let ask = ask_from("SaveFile", "org.example.App", "Save", &HashMap::new());
@@ -343,10 +363,9 @@ mod tests {
         assert_eq!((sent["mode"].as_str(), sent["app_id"].as_str()), (Some("Save"), Some("org.example.App")));
         assert_eq!(pid.load(Ordering::SeqCst), 0, "the finished chooser's number was kept");
         assert_eq!(choose_in_folders(&script("cancels", "cat >/dev/null; echo '\"Cancelled\"'"), &ask, &pid), Some(Outcome::Cancelled));
-
-        let since = std::time::Instant::now();
-        assert_eq!(choose_in_folders(&script("lingers", "cat >/dev/null; echo '\"Cancelled\"'; exec sleep 60"), &ask, &pid), Some(Outcome::Cancelled));
-        assert!(since.elapsed() < std::time::Duration::from_secs(30), "the program waited for the chooser to end");
+        let (lingers, again) = (script("lingers", "cat >/dev/null; echo '\"Cancelled\"'; exec sleep 60"), ask.clone());
+        let answer = crate::common::test_clock::prompt(30_000, move || choose_in_folders(&lingers, &again, &AtomicI32::new(0)));
+        assert_eq!(answer, Some(Some(Outcome::Cancelled)), "the program waited for the chooser to end");
         assert_eq!(choose_in_folders(&script("unreadable", "cat >/dev/null; exit 2"), &ask, &pid), None);
         assert_eq!(choose_in_folders(&script("garbled", "cat >/dev/null; echo nonsense"), &ask, &pid), None);
         assert_eq!(choose_in_folders(&dir.join("absent").to_string_lossy(), &ask, &pid), None);
@@ -362,18 +381,19 @@ mod tests {
             ("filters".to_string(), owned(vec![("Pictures".to_string(), rules.clone())])),
             ("current_filter".to_string(), owned(("Text".to_string(), vec![(0u32, "*.txt".to_string())]))),
             ("choices".to_string(), owned(vec![
-                ("enc".to_string(), "Encoding".to_string(), vec![("u8".to_string(), "UTF-8".to_string())], "nope".to_string()),
+                ("enc".to_string(), "_Encoding".to_string(), vec![("u8".to_string(), "UTF-_8".to_string())], "nope".to_string()),
                 ("ro".to_string(), "Read only".to_string(), Vec::<(String, String)>::new(), "true".to_string()),
             ])),
             ("current_folder".to_string(), owned(b"/home/john\0".to_vec())),
         ]);
         let ask = ask_from("OpenFile", "org.example.App", "Pick", &options);
         assert_eq!(ask.mode, Mode::Open { many: true, folder: false });
-        assert_eq!(ask.accept.as_deref(), Some("_Open"));
+        assert_eq!(ask.accept.as_deref(), Some("Open"), "GTK's shortcut mark taken out");
         assert_eq!(ask.filters.len(), 2);
         assert_eq!(ask.filters[0], Filter { name: "Pictures".into(), rules });
         assert_eq!(ask.filter, Some(1));
         assert_eq!(ask.choices[0].value, "u8");
+        assert_eq!((ask.choices[0].label.as_str(), ask.choices[0].options[0].1.as_str()), ("Encoding", "UTF-8"), "the choices' marks taken out too");
         assert_eq!(ask.choices[1].value, "true");
         assert_eq!(ask.folder, Some(PathBuf::from("/home/john")));
 
@@ -407,11 +427,10 @@ mod tests {
         use std::cell::Cell;
 
         let d = own_daemon();
-
         super::super::portal_ask::NO_SCREEN.set(true);
         let lp = Loop::new();
         let (a, b) = (Bus::at(&lp, &d.1).expect("bus a"), Bus::at(&lp, &d.1).expect("bus b"));
-        let stay = Rc::new(Stay { last: Cell::new(Instant::now()), busy: Cell::new(0), settled: Cell::new(false) });
+        let stay = Rc::new(Stay { last: Cell::new(crate::common::test_clock::origin()), busy: Cell::new(0), settled: Cell::new(false) });
         let _files = a.serve(super::super::portal::PATH, offer(&a, &lp, &stay)).expect("files");
         let who = a.unique_name();
         let ask = |iface: &'static str| b.call(&who, super::super::portal::PATH, iface);

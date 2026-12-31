@@ -1,48 +1,22 @@
 //! A box's own way in to the desktop, through a security-context socket.
 
 use std::os::fd::{AsFd, OwnedFd};
-use std::os::unix::net::UnixListener;
 use std::path::{Path, PathBuf};
 
-use wayland_client::globals::{registry_queue_init, GlobalListContents};
-use wayland_client::protocol::wl_registry;
-use wayland_client::{delegate_noop, Connection, Dispatch, QueueHandle};
-use wayland_protocols::wp::security_context::v1::client::{
-    wp_security_context_manager_v1::WpSecurityContextManagerV1, wp_security_context_v1::WpSecurityContextV1,
-};
+use wayland_client::Connection;
 
 #[cfg(test)]
 use crate::common::sandbox::{BOXED, CAPTURE, CONTROL};
 
-struct State;
-
-impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
-    fn event(_: &mut Self, _: &wl_registry::WlRegistry, _: wl_registry::Event, _: &GlobalListContents,
-             _: &Connection, _: &QueueHandle<Self>) {}
-}
-delegate_noop!(State: ignore WpSecurityContextManagerV1);
-delegate_noop!(State: ignore WpSecurityContextV1);
-
 pub fn listen(socket: &Path, app_id: &str, engine: &str, close: impl AsFd) -> Result<(), String> {
+    use trindle_shared::box_name::listen_on;
+    if let Some(conn) = crate::common::handed::connection() {
+        if listen_on(&conn, socket, app_id, engine, close.as_fd()).is_ok() {
+            return Ok(());
+        }
+    }
     let conn = Connection::connect_to_env().map_err(|e| format!("no desktop to ask: {e}"))?;
-    let (globals, mut queue) = registry_queue_init::<State>(&conn).map_err(|e| e.to_string())?;
-    let qh = queue.handle();
-    let manager: WpSecurityContextManagerV1 = globals.bind(&qh, 1..=1, ())
-        .map_err(|_| "the desktop has no security context".to_string())?;
-    let _ = std::fs::remove_file(socket);
-    let listener = UnixListener::bind(socket).map_err(|e| format!("{}: {e}", socket.display()))?;
-    let context = manager.create_listener(listener.as_fd(), close.as_fd(), &qh, ());
-    context.set_sandbox_engine(engine.into());
-    context.set_app_id(app_id.into());
-    context.set_instance_id(std::process::id().to_string());
-    context.commit();
-    queue.roundtrip(&mut State).map_err(|e| e.to_string())?;
-    context.destroy();
-    manager.destroy();
-    queue.roundtrip(&mut State).map_err(|e| e.to_string())?;
-
-    drop(listener);
-    Ok(())
+    listen_on(&conn, socket, app_id, engine, close.as_fd())
 }
 
 pub fn close_pipe() -> Option<(OwnedFd, OwnedFd)> {
@@ -70,6 +44,13 @@ pub fn keep_across_exec(fd: &impl AsFd) {
 
 #[cfg(test)]
 pub fn globals_at(socket: &Path) -> Result<Vec<String>, String> {
+    use wayland_client::globals::{registry_queue_init, GlobalListContents};
+    use wayland_client::{protocol::wl_registry, Dispatch, QueueHandle};
+    struct State;
+    impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
+        fn event(_: &mut Self, _: &wl_registry::WlRegistry, _: wl_registry::Event, _: &GlobalListContents,
+                 _: &Connection, _: &QueueHandle<Self>) {}
+    }
     let stream = std::os::unix::net::UnixStream::connect(socket).map_err(|e| e.to_string())?;
     let conn = Connection::from_socket(stream).map_err(|e| e.to_string())?;
     let (globals, _queue) = registry_queue_init::<State>(&conn).map_err(|e| e.to_string())?;
@@ -83,6 +64,15 @@ pub fn socket_in(run: &Path) -> PathBuf {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_box_is_asked_for_over_the_connection_the_desktop_handed() {
+        let code = crate::common::source::code(include_str!("secctx.rs"));
+        let listen = &code[code.find("pub fn listen(").unwrap()..];
+        let listen = &listen[..listen.find("\n}\n").unwrap()];
+        let handed = listen.find("handed::connection()").expect("a box is never asked for over the desktop's connection");
+        assert!(listen.find("connect_to_env").is_none_or(|own| own > handed), "a box is asked for over a connection of its own first");
+    }
 
     #[test]
     #[ignore = "needs a real compositor, named by TRINDLE_SECCTX_TEST: run by the script that sets it up"]
@@ -133,7 +123,6 @@ mod tests {
         println!("a box is offered {} kinds, a box allowed control {}: {extra:?}", boxed.len(), control.len());
         assert_eq!(extra, ["zwlr_data_control_manager_v1", "zwlr_virtual_pointer_manager_v1", "zwp_virtual_keyboard_manager_v1"]);
         assert!(boxed.iter().all(|g| control.contains(g)));
-
         let capture = names(CAPTURE, "secctx-capture");
         let extra: Vec<&String> = capture.iter().filter(|g| !boxed.contains(g)).collect();
         assert_eq!(extra, ["trindle_input_capture_manager_v1"]);

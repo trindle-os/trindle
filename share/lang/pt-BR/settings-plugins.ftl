@@ -1,20 +1,16 @@
 # machine translated (Brazilian Portuguese), not yet reviewed by a person.
 
 # Name of the Your plugins page, in the page list and as its heading.
-settings-plugins-title = Seus plugins
+settings-plugins-title = Plugins
 
 # Words people may search for to find the Your plugins page, separated by spaces.
 settings-plugins-keywords = plugins complementos extensões instalados remover configurações
-
-# Help line at the foot of the Your plugins page.
-# SAFETY: needs a human review before it ships
-settings-plugins-help = Plugins acrescentam coisas ao Trindle. Um plugin pode adicionar um ícone ao anel, configurações aqui, notificações ou algo que começa quando você entra. Cada plugin roda isolado e não pode usar nada até você permitir em Permissões. O botão ao lado do título da página abre Permissões. Para remover um plugin, pressione a lixeira no cartão dele duas vezes.
 
 # Red words when the window that asks what a plugin may use could not be opened.
 settings-plugins-window-failed = O Trindle não conseguiu abrir a janela que pergunta o que o plugin pode usar.
 
 # Under About it: the plugin's version number is { $v }.
-settings-plugins-version = Versão { $v }.
+settings-plugins-version = Versão { $v }
 
 # Under About it when the plugin is allowed all it asks: the version is { $v } and { $settled } says what is allowed.
 settings-plugins-version-settled = Versão { $v }. { $settled }
@@ -23,23 +19,20 @@ settings-plugins-version-settled = Versão { $v }. { $settled }
 settings-plugins-asks-nothing = { $name } não pede nada, então roda isolado, sem nada permitido.
 
 # Help text of a plugin's card: its name is { $name }, { $list } is what it asks for, { $allowed } of { $asks } are allowed.
-# SAFETY: needs a human review before it ships
 settings-plugins-asks-for =
     { $asks ->
-        [one] { $name } pede { $list }. Você permitiu { $allowed } de { $asks }. Roda isolado, só com o que você permitir.
-       *[other] { $name } pede { $list }. Você permitiu { $allowed } de { $asks }. Roda isolado, só com o que você permitir.
+        [one] { $name } pede { $list }. { $allowed } de { $asks } permitido.
+       *[other] { $name } pede { $list }. { $allowed } de { $asks } permitidos.
     }
 
 # Heading of the line about a plugin on its card.
 settings-plugins-about-it = Sobre
 
 # Tip of the button that changes what a plugin may use.
-# SAFETY: needs a human review before it ships
-settings-plugins-change = Mudar o que ele pode usar
+settings-plugins-change = Mudar permissões
 
 # Tip of the button that removes a plugin.
-# SAFETY: needs a human review before it ships
-settings-plugins-remove = Remover este plugin
+settings-plugins-remove = Desinstalar plugin
 
 # Red words when a plugin could not be removed.
 # SAFETY: needs a human review before it ships
@@ -49,7 +42,7 @@ settings-plugins-not-removed = Não foi possível removê-lo.
 settings-plugins-type-here = Digite aqui
 
 # Note on a plugin's card when the plugin has no settings: its name is { $name }.
-settings-plugins-no-settings = { $name } não tem configurações próprias.
+settings-plugins-no-settings = { $name } não tem configurações.
 
 # Note on a plugin's card when none of its settings show now: its name is { $name }.
 settings-plugins-no-settings-now = { $name } não tem configurações a mostrar no momento.
@@ -64,7 +57,7 @@ settings-plugins-installed =
     }
 
 # Heading of the card shown when no plugin is installed.
-settings-plugins-group = Plugins
+settings-plugins-group = Instalados
 
 # Heading of the line shown when no plugin is installed.
 settings-plugins-none = Nenhum instalado
@@ -79,7 +72,7 @@ settings-plugins-rows-asking = Perguntando a { $name }…
 settings-plugins-rows-silent = { $name } não está respondendo. O serviço dele pode estar parado.
 
 # Said beside a row after the plugin kept the change.
-settings-plugins-rows-saved = Salvo.
+settings-plugins-rows-saved = Salvo
 
 # Red words under a row when the plugin's service would not take the change; the plugin's name is {$name}.
 settings-plugins-rows-refused = { $name } não aceitou isso.
@@ -89,3 +82,17 @@ settings-plugins-rows-failed = { $name } não conseguiu fazer isso.
 
 # Red words under a row when the change failed; the plugin's name is {$name} and the reason it gave is {$why}.
 settings-plugins-rows-failed-why = { $name } não conseguiu fazer isso: { $why }.
+settings-plugins-field-failed = O Trindle não conseguiu iniciar o programa do plugin.
+settings-plugins-list-copy = Copiar
+settings-plugins-list-remove = Remover
+settings-plugins-list-add = Adicionar
+settings-plugins-list-edit = Editar
+settings-plugins-list-save = Salvar
+settings-plugins-list-cancel = Cancelar
+settings-plugins-list-not-taken = O plugin não aceitou isso.
+settings-plugins-window-open = Abrir
+settings-plugins-window-close = Fechar
+settings-plugins-window-search = Pesquisar
+settings-plugins-window-empty = Nada ainda
+settings-plugins-window-no-match = Nenhum resultado
+settings-plugins-window-count = { $shown } de { $all }

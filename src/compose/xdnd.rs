@@ -1,4 +1,27 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Drag and drop between older (X11) programs and the rest.
+//!
+//! Smithay has no bridge between X11's drag and drop (XDND) and Wayland's.
+//! The X11 side is spoken by the window manager of each Xwayland (the
+//! vendored Smithay's `xwm/dnd.rs`); this file is the compositor's half: it
+//! decides when a drag is a drag, joins the two sides, and keeps the rules
+//! that make it safe.
+//!
+//! - **An older program drags** (`FromX`). Taking the drag selection is only a
+//!   sign; nothing starts unless a pointer button is held on one of that
+//!   Xwayland's windows (`arm`). Then the compositor shows that Xwayland a
+//!   window of its own wherever the pointer is not over one of its windows,
+//!   hears what the program says to it, and runs an ordinary drag of its own
+//!   for the Wayland programs, with the pointer still going to the older
+//!   program so that it sees the button come up.
+//! - **A Wayland program drags to an older program** (`OverX`). Over a window
+//!   of an older program the compositor takes the dragging program's place
+//!   as XDND says: it offers the kinds, tells where the pointer is, and on
+//!   the let go gives the data, to the program let go on only.
+//! - Between two Xwaylands the same two halves meet.
+//!
+//! Nothing is given out early: what a drag holds is read only after the let
+//! go, and an older program is told only the names of the kinds before that.
 
 use std::os::fd::{AsFd, OwnedFd};
 use std::time::{Duration, Instant};
@@ -20,17 +43,13 @@ use crate::focus::PointerFocusTarget;
 use crate::state::{Compose, Backend};
 
 pub const XDND_FINISH_SECS: u64 = 30;
-
 const DROP_WAIT: Duration = Duration::from_millis(1500);
-
 const TICK: Duration = Duration::from_millis(16);
-
 const MOST_WAITING: usize = 8;
 
 #[derive(Debug, Clone)]
 pub enum Source {
     Wayland(WlDataSource),
-
     Old,
 }
 
@@ -41,11 +60,8 @@ struct Armed {
 
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 enum Stage {
-
     Held,
-
     Released(Instant),
-
     Dropped(Instant),
 }
 
@@ -54,21 +70,15 @@ struct FromX {
     xwm: XwmId,
     kinds: Vec<String>,
     stage: Stage,
-
     in_proxy: bool,
-
     mime_ok: bool,
     action: DndAction,
     said_over: Option<smithay::reexports::wayland_server::backend::ObjectId>,
-
     foreign: Option<(bool, DndAction)>,
-
     waiting: Vec<(String, OwnedFd)>,
     reads_started: usize,
     reads_done: usize,
-
     cancelled: bool,
-
     told: Option<(bool, DndAction)>,
 }
 
@@ -80,9 +90,7 @@ struct OverX {
     accepted: bool,
     action: DndAction,
     dropped: Option<Instant>,
-
     awaiting: Option<Instant>,
-
     latest: Option<Point<f64, Logical>>,
 }
 
@@ -91,7 +99,6 @@ pub struct Xdnd {
     armed: Option<Armed>,
     from_x: Option<FromX>,
     over_x: Option<OverX>,
-
     wl_source: Option<WlDataSource>,
     ticking: bool,
 }
@@ -117,11 +124,14 @@ fn offerable(kinds: &[String]) -> Vec<String> {
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
 
-    pub fn xdnd_element_under(&self, pos: Point<f64, Logical>) -> Option<(&crate::shell::WindowElement, Point<i32, Logical>)> {
-        let Some(xwm) = self.xdnd.from_x.as_ref().map(|f| f.xwm) else { return self.space.element_under(pos) };
+    pub fn window_under(&self, pos: Point<f64, Logical>) -> Option<(&crate::shell::WindowElement, Point<i32, Logical>)> {
+        let carrier = self.xdnd.from_x.as_ref().map(|f| f.xwm);
         self.space.elements().rev().find_map(|e| {
             let x = e.0.x11_surface();
-            if x.is_some_and(|x| x.is_override_redirect() && x.xwm_id() == Some(xwm)) {
+            if carrier.is_some() && x.is_some_and(|x| x.is_override_redirect() && x.xwm_id() == carrier) {
+                return None;
+            }
+            if crate::shell::screen_filled_by(&self.space, e).is_some() {
                 return None;
             }
             if !self.space.element_bbox(e)?.to_f64().contains(pos) {
@@ -215,18 +225,15 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     fn xdnd_tick(&mut self) -> bool {
         let held = self.pointer.is_grabbed();
         if self.xdnd.armed.is_some() && self.xdnd.from_x.is_none() && !held {
-
             self.xdnd_stop_armed();
         }
         if self.xdnd.armed.is_some() && self.xdnd.from_x.is_none() {
             self.xdnd_look();
         }
         let now = Instant::now();
-
         if self.xdnd.from_x.as_ref().is_some_and(|f| f.cancelled && !matches!(f.stage, Stage::Dropped(_))) {
             self.xdnd_clear_from_x(false);
         }
-
         if let Some(f) = &self.xdnd.from_x {
             match f.stage {
                 Stage::Held => self.xdnd_look(),
@@ -244,13 +251,11 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             }
             self.xdnd_answers_still_hold();
         }
-
         if let Some(o) = &self.xdnd.over_x {
             if o.dropped.is_some_and(|by| now > by) {
                 info!("an older program did not finish a drop in time: the drag came to nothing");
                 self.xdnd_over_x_done(false);
             } else if o.awaiting.is_some_and(|at| now > at + Duration::from_millis(400)) {
-
                 self.xdnd_send_position(None);
             }
         }
@@ -309,7 +314,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                 if self.xdnd.armed.as_ref().is_some_and(|a| a.xwm == xwm) && self.xdnd.from_x.is_none() {
                     self.xdnd_stop_armed();
                 }
-
                 let gave_up = self.xdnd.from_x.as_ref().is_some_and(|f| f.xwm == xwm && !matches!(f.stage, Stage::Dropped(_)));
                 if gave_up {
                     self.xdnd_end_grab(false);
@@ -319,7 +323,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             XdndEvent::Position { .. } => {
                 if let Some(f) = &mut self.xdnd.from_x {
                     if f.xwm == xwm {
-
                         f.told = None;
                     }
                 }
@@ -335,7 +338,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                     f.told = None;
                     matches!(f.stage, Stage::Released(_))
                 };
-
                 if released {
                     self.xdnd_end_grab(false);
                 }
@@ -359,7 +361,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 
     fn xdnd_entered(&mut self, xwm: XwmId, kinds: Vec<String>, actions: DndAction) {
         if let Some(f) = &mut self.xdnd.from_x {
-
             if f.xwm == xwm && matches!(f.stage, Stage::Held | Stage::Released(_)) {
                 f.in_proxy = true;
                 f.told = None;
@@ -409,7 +410,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     fn xdnd_dropped(&mut self, xwm: XwmId) {
         let Some(f) = &mut self.xdnd.from_x else { return };
         if f.xwm != xwm || !matches!(f.stage, Stage::Released(_)) {
-
             if f.xwm == xwm && f.stage == Stage::Held {
                 debug!("an older program dropped while the button was still down: left alone");
             }
@@ -421,11 +421,9 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         pointer.unset_grab(self, SERIAL_COUNTER.next_serial(), self.clock.now().as_millis());
         let Some(f) = &mut self.xdnd.from_x else { return };
         if f.cancelled {
-
             self.xdnd_clear_from_x(true);
             return;
         }
-
         let waiting = std::mem::take(&mut f.waiting);
         for (kind, fd) in waiting {
             self.xdnd_read(kind, fd);
@@ -464,7 +462,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 
     fn xdnd_finish_from_x(&mut self, accepted: bool) {
         let Some(f) = self.xdnd.from_x.as_ref() else { return };
-
         let mut action = f.action;
         let whole = f.reads_started > 0 && f.reads_done == f.reads_started;
         if let Some((_, a)) = f.foreign {
@@ -525,7 +522,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         debug!(mime, stage = ?self.xdnd.from_x.as_ref().map(|f| f.stage), "a Wayland program asks for an older program's drag");
         let Some(f) = &mut self.xdnd.from_x else { return };
         if !matches!(f.stage, Stage::Dropped(_)) {
-
             if f.waiting.len() < MOST_WAITING {
                 f.waiting.push((mime, fd));
             }
@@ -566,7 +562,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     pub fn xdnd_foreign_target(&mut self, surface: &WlSurface) -> bool {
         let Some(window) = self.old_window_of(surface) else { return false };
         let from = self.xdnd.from_x.as_ref().map(|f| f.xwm);
-
         window.xwm_id().is_some() && window.xwm_id() != from
     }
 
@@ -616,7 +611,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             return;
         }
         if o.awaiting.is_some() {
-
             o.latest = Some(location);
             return;
         }
@@ -651,7 +645,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Some(wm) = self.rooms.wm(xwm) {
             let _ = wm.dnd_offer_leave();
         }
-
         if let Some(f) = &mut self.xdnd.from_x {
             f.foreign = None;
         }
@@ -662,7 +655,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         let Some(o) = &mut self.xdnd.over_x else { return false };
         let xwm = o.xwm;
         if !o.accepted || o.action.is_empty() {
-
             self.xdnd.over_x = None;
             if let Some(wm) = self.rooms.wm(xwm) {
                 let _ = wm.dnd_offer_leave();
@@ -682,12 +674,10 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 
     fn xdnd_target_answered(&mut self, xwm: XwmId, accepted: bool, action: DndAction) {
         let Some(o) = self.xdnd.over_x.as_mut().filter(|o| o.xwm == xwm) else { return };
-
         o.accepted = accepted && action == DndAction::Copy;
         o.action = if o.accepted { DndAction::Copy } else { DndAction::empty() };
         o.awaiting = None;
         let answer = (o.accepted, o.action);
-
         if let Source::Wayland(src) = &o.source {
             if src.alive() {
                 if src.version() >= wl_data_source::EVT_ACTION_SINCE {
@@ -697,7 +687,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
                 src.target(if o.accepted { kind } else { None });
             }
         }
-
         if let Some(f) = &mut self.xdnd.from_x {
             f.foreign = Some(answer);
         }

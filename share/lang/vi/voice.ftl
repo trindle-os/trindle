@@ -23,7 +23,10 @@ voice-keep-awake-on = Đang giữ màn hình sáng
 voice-updates = Đang tìm bản cập nhật
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle không nghe thấy bạn. Hãy chạm vào giữa vòng tròn và nói.
+voice-nothing-heard = Trindle không nghe thấy gì. Chạm vào giữa vòng tròn và nói.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle không nghe thấy gì. Nhấn giữ nút menu và nói.
 
 # Said under the ring when the volume goes up.
 voice-louder = To hơn
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle không nhận ra lệnh “{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = Giọng nói là phần bổ sung tùy chọn. Hãy thêm nó trong Cài đặt, ở trang Vòng tròn.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = Giọng nói là phần bổ sung tùy chọn. Hãy thêm nó trong Cài đặt, ở trang Thanh.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = Giọng nói đang tắt. Hãy bật nó trong Cài đặt, ở trang Vòng tròn.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = Giọng nói đang tắt. Hãy bật nó trong Cài đặt, ở trang Thanh.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle không truy cập được micrô: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle không truy cập được micrô: { $why }
 voice-mic-not-started = Trindle không truy cập được micrô vì chương trình ghi âm không khởi động
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = Chưa ghi âm được gì.
+voice-nothing-recorded = Chưa ghi âm được gì
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle không nghe thấy bạn. Hãy chạm vào giữa vòng tròn và nói.
+voice-nothing-heard-after = Trindle không nghe thấy gì. Chạm vào giữa vòng tròn và nói.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle không nghe thấy gì. Nhấn giữ nút menu và nói.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper bị lỗi
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper bị lỗi
 voice-installing-tools = Đang cài tạm thời các công cụ biên dịch: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = Đang biên dịch whisper.cpp { $version } cho điều khiển bằng giọng nói. Việc này mất một hai phút.
+voice-building = Đang biên dịch whisper.cpp { $version } cho điều khiển bằng giọng nói. Mất một hai phút.
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = Đang tải mô hình giọng nói (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = Đang gỡ các công cụ biên dịch
 
 # Said once voice is added and ready to use.
 voice-ready = Điều khiển bằng giọng nói đã sẵn sàng. Hãy mở vòng tròn, chạm vào giữa và nói.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = Điều khiển bằng giọng nói đã sẵn sàng. Hãy nhấn giữ nút menu và nói.
 
 # Said once voice is removed.
-voice-removed = Đã gỡ điều khiển bằng giọng nói.
+voice-removed = Đã gỡ điều khiển bằng giọng nói
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Nhấn Enter để đóng.
@@ -134,7 +149,7 @@ voice-press-enter = Nhấn Enter để đóng.
 voice-usage = cách dùng: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } không chạy được.
+voice-step-failed = { $program } đã thất bại.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = Bản tải whisper.cpp không phải bản Trindle mong đợi, nên chưa được dựng.

@@ -8,7 +8,7 @@ plugins-check-no-manifest = Trindle không đọc được tệp { $file } ở n
 plugins-check-no-plugin-part = { $file } không có phần [Plugin].
 
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = Phiên bản Trindle này hỗ trợ Interface={ $known }, không phải Interface={ $n }.
+plugins-check-interface-other = Trindle hỗ trợ Interface={ $known }, không phải Interface={ $n }.
 
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin] cần có Interface={ $known }.
@@ -23,7 +23,7 @@ plugins-check-needs-name = [Plugin] cần có Name.
 plugins-check-needs-version = [Plugin] cần có Version.
 
 # Red words when plugin.ini has a Summary that runs over more than one line.
-plugins-check-summary-one-line = Summary trong [Plugin] chỉ gồm một dòng.
+plugins-check-summary-one-line = Summary trong [Plugin] phải chỉ gồm một dòng.
 
 # Red words when a value of plugin.ini must be plain words on one line. { $group } is the part, { $key } the key and { $max } the most letters allowed.
 plugins-plain-line =
@@ -34,14 +34,24 @@ plugins-plain-line =
 # Red words when plugin.ini asks for a permission that does not exist. { $name } is what it asked for; { $list } is the permissions there are, with commas between.
 plugins-check-permission-unknown = Quyền { $name } không tồn tại. Các quyền hiện có là { $list }.
 
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring] cần có Icon: một tệp SVG hoặc PNG trong thư mục của plugin.
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }] cần có Icon: một tệp SVG hoặc PNG trong thư mục của plugin.
 
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = Icon trong [Ring] nêu { $icon }, nhưng tệp này không có trong thư mục của plugin.
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = Icon trong [{ $part }] nêu { $icon }, nhưng tệp này không có trong thư mục của plugin.
 
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring] cần có Label, hiện ra khi con trỏ dừng trên nó.
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }] cần có Label, hiện ra khi con trỏ dừng trên nó.
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float] cần { $word } trong [Plugin] Permissions.
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = { $word } trong [Plugin] Permissions cần có phần [Float].
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = { $word } cần có { $float } trong [Plugin] Permissions, vì việc gõ bắt đầu từ nút.
+plugins-selection-needs-float = { $word } cần { $float } trong [Plugin] Permissions, vì việc đọc bắt đầu từ nút hoặc phím tắt.
 
 # Red words when the [Ring] part has no Run.
 
@@ -79,7 +89,7 @@ plugins-note-needs-textfrom = [{ $group }] là một ghi chú, nên cần TextFr
 plugins-note-default = [{ $group }] là một ghi chú, nên không lưu thiết lập nào và không thể có Default.
 
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] Kind là { $kind }, nhưng phải là switch, text, choice hoặc note.
+plugins-field-kind = [{ $group }] Kind là { $kind }, nhưng phải là switch, text, choice, note, button hoặc list.
 
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] là một công tắc, nên Default của nó phải là true hoặc false.
@@ -102,25 +112,43 @@ plugins-run-outside = [{ $group }] Run phải nêu một chương trình nằm t
 # Red words when a Run line names a program that is not there or cannot run. { $group } is the part; { $program } is the program named.
 plugins-run-missing = [{ $group }] Run nêu { $program }, nhưng plugin không chứa chương trình đó (thiếu, hoặc không chạy được).
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-       *[other] Menu trong [Ring] có { $n } mục. Chỉ được tối đa { $max }.
+       *[other] Menu trong [{ $part }] có { $n } mục. Chỉ được tối đa { $max }.
     }
 
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = ID của mục menu { $id } chỉ được chứa chữ cái, chữ số, dấu gạch nối và dấu gạch dưới.
 
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = Menu trong [Ring] nêu { $id } hai lần.
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = Menu trong [{ $part }] nêu { $id } hai lần.
 
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = Menu trong [Ring] nêu { $id }, nhưng mục này không có phần [{ $group }].
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = Menu trong [{ $part }] nêu { $id }, nhưng mục này không có phần [{ $group }].
 
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
        *[other] [{ $group }] Label phải là một dòng ngắn, tối đa { $max } ký tự.
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask và AskLabels phải có cùng số mục (Ask có { $names }, AskLabels có { $labels }).
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask có { $n } tên. Chỉ được tối đa { $max }.
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Tên Ask { $name } chỉ được chứa chữ cái, chữ số, dấu gạch nối và dấu gạch dưới.
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask nêu { $name } hai lần.
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+       *[other] [{ $group }] Nhãn AskLabels { $label } phải là một dòng ngắn, tối đa { $max } ký tự.
     }
 
 # Red words when a menu item has no Run. { $group } is the part.
@@ -153,7 +181,7 @@ plugins-showwhen-value =
 plugins-showwhen-own = [{ $group }] ShowWhen nêu chính trường của nó. Nó phải nêu một trường khác, đứng trước.
 
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] ShowWhen nêu trường { $other }, nhưng trường này không có trong Fields của plugin.
+plugins-showwhen-unknown = [{ $group }] ShowWhen nêu trường { $other }, nhưng trường đó không có trong Fields của plugin.
 
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] ShowWhen nêu trường { $other }, đứng sau nó trong Fields. Phải là một trường đứng trước.
@@ -169,6 +197,8 @@ plugins-showwhen-not-choice = [{ $group }] ShowWhen có giá trị { $value }, k
 
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] ShowWhen nhắc tới ghi chú { $other }, vốn không lưu thiết lập nào. Hãy dùng công tắc, lựa chọn hoặc ô văn bản.
+plugins-showwhen-button = [{ $group }] ShowWhen nhắc đến nút { $other }, mà nút không lưu cài đặt. Hãy dùng công tắc, lựa chọn hoặc ô chữ.
+plugins-showwhen-list = [{ $group }] ShowWhen nhắc đến danh sách { $other }, mà danh sách không lưu cài đặt. Hãy dùng công tắc, lựa chọn hoặc ô chữ.
 
 # Red words when the ports a plugin asks to listen on are not good. { $why } says what is wrong with them.
 plugins-listen-fault = [Network] Listen: { $why }
@@ -183,7 +213,7 @@ plugins-listen-needs-listen = [Network] Listen cần quyền listen trong Permis
 plugins-listen-needs-ports = Quyền listen cần có [Network] Listen để liệt kê các cổng mà plugin có thể nhận kết nối.
 
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = plugin.ini của nó dùng một interface mà phiên bản Trindle này không hỗ trợ.
+plugins-ports-interface = plugin.ini của nó dùng một interface mà phiên bản Trindle đã cài không hỗ trợ.
 
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = Nó không liệt kê cổng nào để lắng nghe.
@@ -196,19 +226,16 @@ plugins-ports-unreadable = Không đọc được plugin.ini của nó.
 plugins-ports-not-allowed = Nó chưa được cho phép lắng nghe.
 
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-# SAFETY: needs a human review before it ships
-plugins-ports-changed = Các cổng được liệt kê đã thay đổi. Bạn cần cho phép kết nối qua các cổng đó lại.
+plugins-ports-changed = Các cổng được liệt kê đã thay đổi. Cho phép kết nối qua các cổng đó lại.
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
-# SAFETY: needs a human review before it ships
 plugins-needs-none =
     { $n ->
-       *[other] { $name } cần sự cho phép của bạn trước khi hoạt động được. Bạn chưa cho phép quyền nào trong { $n } quyền nó xin.
+       *[other] { $name } cần được cấp quyền trước khi hoạt động được. Chưa quyền nào trong { $n } quyền nó xin được cho phép.
     }
 
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-# SAFETY: needs a human review before it ships
-plugins-needs-some = Bạn mới cho phép { $a } trong { $n } quyền mà { $name } xin.
+plugins-needs-some = Chỉ { $a } trong { $n } quyền mà { $name } xin được cho phép.
 
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 # SAFETY: needs a human review before it ships
@@ -217,6 +244,14 @@ plugins-settled =
         [0] Nó không xin gì cả.
        *[other] Cả { $n } quyền nó xin đều đã được cho phép.
     }
+
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = { $name } không thể điều khiển máy tính cho đến khi tải được danh mục plugin. Nhấn “Kiểm tra bản cập nhật” trong Ứng dụng.
+
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Danh mục plugin của Trindle không cho phép { $name } điều khiển máy tính.
 
 # Button that opens the window where a plugin's permissions are allowed.
 # SAFETY: needs a human review before it ships
@@ -263,7 +298,7 @@ plugins-bg-which-session = không rõ nên tham gia phiên desktop nào ({ $sess
 plugins-folder-in-the-way = có một thư mục ở chỗ lẽ ra là tệp
 
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = không phải ID hợp lệ
+plugins-not-an-id = không phải ID dùng được
 
 # Red words when a plugin asks for more shortcuts than are allowed. { $n } is how many it asks for; { $max } is the most allowed.
 plugins-shortcut-too-many =
@@ -284,7 +319,7 @@ plugins-shortcut-no-part = Shortcuts trong [Plugin] nêu { $id }, nhưng phím t
 plugins-shortcut-keys-trindle = [{ $group }] Keys { $keys } đã là một phím tắt của Trindle. Hãy chọn phím khác.
 
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } đã được một phím tắt khác trong plugin này dùng.
+plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } đã được một phím tắt khác trong plugin dùng.
 
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }] cần có Keys, ví dụ Ctrl+Alt+S. { $why }
@@ -292,13 +327,13 @@ plugins-shortcut-keys-needed = [{ $group }] cần có Keys, ví dụ Ctrl+Alt+S.
 # Red words when a shortcut has no Run. { $group } is the part.
 
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = Tổ hợp phím đó không phải phím tắt hợp lệ. { $why }
+plugins-shortcut-typed-bad = Tổ hợp phím đó không dùng được làm phím tắt. { $why }
 
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } đã là phím tắt của Trindle.
 
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } đã là một phím tắt của riêng bạn.
+plugins-shortcut-yours = { $keys } đã là một phím tắt cá nhân.
 
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } đã được { $holder } dùng.
@@ -322,7 +357,16 @@ plugins-ports-not-closed = Không đóng được các cổng của nó: { $why 
 plugins-ports-not-opened = Trindle không mở được các cổng của nó, nên tính năng lắng nghe đã tắt lại: { $why }.
 
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = Các cổng của nó không được mở ({ $why }), và cũng không tắt lại được tính năng lắng nghe ({ $kept }). Không có gì đang mở. Hãy tắt nó trong Cài đặt, Quyền.
+plugins-ports-not-opened-kept = Trindle không mở được các cổng của nó: { $why }. Nó cũng không tắt được tính năng lắng nghe: { $kept }. Không có gì đang mở. Hãy tắt nó trong Cài đặt, mục Quyền.
+plugins-button-default = [{ $group }] Nút không có Default.
+plugins-list-needs-rowsfrom = [{ $group }] Danh sách cần RowsFrom, một tên tệp đơn giản như history.txt.
+plugins-list-default = [{ $group }] Danh sách không có Default.
+plugins-list-ask-pairing = [{ $group }] Add và Edit đều cần Ask và AskLabels, còn Ask và AskLabels cần Add hoặc Edit.
+plugins-button-forgood = [{ $group }] ForGood là true hoặc false.
+plugins-list-window = [{ $group }] Window là true hoặc false.
+plugins-list-with-window = [{ $group }] With cần Window=true.
+plugins-list-with-most = [{ $group }] Tối đa { $most } trường trong With.
+plugins-list-with-field = [{ $group }] With nêu các công tắc và nút của plugin này, mỗi cái một lần: { $name } không phải là một trong số đó.
 
 
 # Red words when a plugin other than Trindle's screen reader asks for the accessibility permission.

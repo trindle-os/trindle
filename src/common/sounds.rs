@@ -5,7 +5,6 @@ use std::path::PathBuf;
 
 use super::files::setting;
 use crate::toolkit::t;
-use super::run::{capture, on_thread};
 
 pub const SOUNDS: &[&str] = &["open", "close", "sunrise", "sunset", "rising", "falling", "alert", "bell", "glass", "pop"];
 
@@ -104,7 +103,10 @@ pub fn playable(name: &str) -> bool {
 }
 
 pub fn chosen(moment: &str) -> Option<String> {
-    let saved = setting(&format!("sound_{moment}"));
+    chosen_from(moment, &setting(&format!("sound_{moment}")))
+}
+
+fn chosen_from(moment: &str, saved: &str) -> Option<String> {
     if saved == OFF {
         return None;
     }
@@ -113,15 +115,23 @@ pub fn chosen(moment: &str) -> Option<String> {
         return Some(default.to_string());
     }
     if let Some(name) = saved.strip_prefix("own:") {
-        return own_dir().join(name).is_file().then(|| saved.clone()).or(Some(default.to_string()));
+        return own_dir().join(name).is_file().then(|| saved.to_string()).or(Some(default.to_string()));
     }
     Some(SOUNDS.iter().copied().find(|s| *s == saved).unwrap_or(default).to_string())
 }
 
-pub fn play(moment: &str) {
-    let Some(path) = chosen(moment).and_then(|id| file(&id)) else { return };
+fn chime(moment: &str) -> Option<Vec<String>> {
+    let path = chosen(moment).and_then(|id| file(&id))?;
+    Some(command(&path, volume_of(moment)))
+}
 
-    let args = command(&path, volume_of(moment));
+pub fn play(moment: &str) {
+    if let Some(args) = chime(moment) {
+        start(&args);
+    }
+}
+
+fn start(args: &[String]) {
     if let Ok(mut child) = std::process::Command::new(&args[0]).args(&args[1..])
         .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn()
     {
@@ -129,36 +139,15 @@ pub fn play(moment: &str) {
     }
 }
 
-pub fn play_then(moment: &str, then: impl FnOnce() + 'static) {
-    match chosen(moment) {
-        Some(sound) => play_sound(&sound, volume_of(moment), then),
-        None => then(),
-    }
+pub fn play_then(moment: &str, then: impl FnOnce()) {
+    carry_on(chime(moment), then);
 }
 
-const LONGEST_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
-
-pub fn play_sound(id: &str, percent: u32, then: impl FnOnce() + 'static) {
-    let Some(path) = file(id) else {
-        then();
-        return;
-    };
-
-    let once: std::rc::Rc<std::cell::RefCell<Option<Box<dyn FnOnce()>>>> =
-        std::rc::Rc::new(std::cell::RefCell::new(Some(Box::new(then))));
-    let late = once.clone();
-    on_thread(|| std::thread::sleep(LONGEST_WAIT), move |()| {
-        if let Some(go) = late.borrow_mut().take() {
-            go();
-        }
-    });
-    let args = command(&path, percent);
-    let args: Vec<&str> = args.iter().map(String::as_str).collect();
-    capture(&args, None, move |_, _, _| {
-        if let Some(go) = once.borrow_mut().take() {
-            go();
-        }
-    });
+fn carry_on(args: Option<Vec<String>>, then: impl FnOnce()) {
+    if let Some(args) = args {
+        start(&args);
+    }
+    then();
 }
 
 pub fn file(id: &str) -> Option<PathBuf> {
@@ -166,7 +155,6 @@ pub fn file(id: &str) -> Option<PathBuf> {
         let path = own_dir().join(name);
         return path.is_file().then_some(path);
     }
-
     let sounds = super::files::share("sounds");
     for ext in ["flac", "wav"] {
         let recorded = sounds.join(format!("{id}.{ext}"));
@@ -211,7 +199,6 @@ const GLASS: &[(f64, f64)] = &[(1.0, 1.0), (2.76, 0.32), (5.4, 0.12)];
 
 fn make(id: &str) -> Option<Vec<f64>> {
     let (seconds, notes): (f64, Vec<(f64, f64, f64, f64, &[(f64, f64)])>) = match id {
-
         "sunrise" => (2.2, vec![(523.25, 0.0, 0.5, 2.4, BELL), (659.25, 0.14, 0.45, 2.4, BELL),
                                 (783.99, 0.28, 0.42, 2.2, BELL), (1046.5, 0.42, 0.4, 2.0, BELL)]),
         "sunset" => (2.2, vec![(1046.5, 0.0, 0.36, 2.6, BELL), (783.99, 0.16, 0.42, 2.4, BELL),
@@ -229,7 +216,6 @@ fn make(id: &str) -> Option<Vec<f64>> {
     for (freq, at, amp, decay, partials) in notes {
         strike(&mut out, freq, at, amp, decay, partials);
     }
-
     let dry = out.clone();
     for (delay, gain) in [(0.037, 0.22), (0.061, 0.14)] {
         let d = (delay * RATE as f64) as usize;
@@ -237,7 +223,6 @@ fn make(id: &str) -> Option<Vec<f64>> {
             out[i] += gain * dry[i - d];
         }
     }
-
     let peak = out.iter().fold(0.0f64, |m, v| m.max(v.abs())).max(1e-9);
     let fade = (0.03 * RATE as f64) as usize;
     let n = out.len();
@@ -274,6 +259,28 @@ fn wav(samples: &[f64]) -> Vec<u8> {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn the_chime_never_holds_the_leaving_back() {
+        let went = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let told = went.clone();
+        let done = crate::common::test_clock::prompt(1000, move || {
+            super::carry_on(Some(vec!["sleep".into(), "3".into()]), move || told.store(true, std::sync::atomic::Ordering::SeqCst))
+        });
+        assert!(done.is_some() && went.load(std::sync::atomic::Ordering::SeqCst), "the leaving waited for the chime");
+        let mut went = false;
+        super::carry_on(None, || went = true);
+        assert!(went);
+        super::carry_on(Some(vec!["/no/such/player".into()]), || went = true);
+    }
+
+    #[test]
+    fn a_sound_set_to_off_is_not_played() {
+        assert_eq!(super::chosen_from("logout", "off"), None);
+        assert_eq!(super::chosen_from("logout", "").as_deref(), Some("close"));
+        assert_eq!(super::chosen_from("logout", "bell").as_deref(), Some("bell"));
+        assert_eq!(super::chosen_from("logout", "nonsense").as_deref(), Some("close"));
+    }
+
+    #[test]
     fn volume_is_whole_tens_from_0_to_100_and_full_by_default() {
         for (given, want) in [(-5, 0), (0, 0), (4, 0), (5, 10), (44, 40), (95, 100), (100, 100), (250, 100)] {
             assert_eq!(super::clamp_volume(given), want, "{given}");
@@ -281,7 +288,6 @@ mod tests {
         for (group, _) in super::VOLUMES {
             assert!(super::volume_key(group).starts_with("sound_volume_"));
         }
-
         for (m, _) in super::MOMENTS {
             assert_eq!(super::VOLUMES.iter().filter(|(_, ms)| ms.contains(m)).count(), 1, "{m}");
         }
@@ -294,7 +300,6 @@ mod tests {
         for id in super::SOUNDS {
             match super::make(id) {
                 Some(s) => assert!(s.iter().all(|v| v.abs() <= 0.56), "{id} too loud"),
-
                 None => assert!(super::file(id).is_some() || ["open", "close"].contains(id),
                                 "{id} is neither made nor recorded"),
             }

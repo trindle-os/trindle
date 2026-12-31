@@ -1,4 +1,4 @@
-//! Buttons, headlines and links that pages share: the button pressed twice, jobs, dropdowns and the ways out to a browser.
+//! Buttons, headlines and links that pages share.
 
 use std::rc::Rc;
 
@@ -50,7 +50,6 @@ pub fn dropdown_beside(key: &str, options: Vec<String>, chosen: Option<usize>, t
 }
 
 pub const STRIP_MOST: f32 = 260.0;
-
 pub const LINE_MOST: f32 = 276.0;
 
 pub fn strip_width(options: &[String]) -> f32 {
@@ -70,7 +69,6 @@ pub fn missing(kit: &Kit, what: &str, package: &str) -> Node<Msg> {
 
 pub fn headline<M>(words: impl Into<String>) -> Node<M> {
     let all = vec![crate::toolkit::widget::headline(words), space()];
-
     column(vec![row(all).gap(12.0).width(Length::Fill), space().height(Length::Fixed(HEADLINE_ROOM))]).gap(0.0)
 }
 
@@ -134,7 +132,7 @@ pub fn in_words(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
-        [rest @ .., last] => t!("settings-common-and", rest = rest.join(t!("settings-common-list-comma")), last = last),
+        [rest @ .., last] => t!("settings-common-and", rest = crate::common::words_list::names(rest), last = last),
     }
 }
 
@@ -142,7 +140,7 @@ pub fn in_words_or(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
-        [rest @ .., last] => t!("settings-common-or", rest = rest.join(t!("settings-common-list-comma")), last = last),
+        [rest @ .., last] => t!("settings-common-or", rest = crate::common::words_list::names(rest), last = last),
     }
 }
 

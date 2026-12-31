@@ -1,13 +1,13 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Under the app's name: its one line, with the maker left out because the app has none to show.
-store-app-line-said = { $said }.
+store-app-line-said = { $said }
 
 # Under the app's name when only the maker is known.
-store-app-line-by = Автор: { $by }.
+store-app-line-by = Автор: { $by }
 
 # Under the app's name: its one line, then who made it.
-store-app-line-both = { $said }, автор: { $by }.
+store-app-line-both = { $said }, автор: { $by }
 
 # The state beside the dot while the app is being taken off.
 # SAFETY: needs a human review before it ships
@@ -59,7 +59,7 @@ store-app-stop = Остановить
 
 # Tip and spoken name of the round button that takes the app off.
 # SAFETY: needs a human review before it ships
-store-app-remove = Удалить
+store-app-remove = Деинсталлировать
 
 # Round button beside Update or Release that opens the app.
 store-app-open-round = Открыть
@@ -80,10 +80,10 @@ store-app-install = Установить
 store-app-website = Сайт
 
 # In the picture frame when the app has no pictures.
-store-app-no-pictures = У этого приложения нет изображений.
+store-app-no-pictures = Нет изображений
 
 # In the picture frame when the picture could not be fetched.
-store-app-picture-missed = Не удалось загрузить это изображение.
+store-app-picture-missed = Trindle не удалось получить изображение.
 
 # In the picture frame while the picture is being fetched.
 store-app-picture-fetching = Загрузка изображения…
@@ -136,25 +136,25 @@ store-app-rating-from = { $stars }  по { $n ->
     }
 
 # Under the stars when nobody has rated the app.
-store-app-rating-none = Оценок пока нет.
+store-app-rating-none = Оценок пока нет
 
 # Under the stars when ratings cannot be fetched.
-store-app-rating-none-offline = Нет оценок для показа.
+store-app-rating-none-offline = Нет оценок для показа
 
 # Under the stars while the ratings are being fetched.
 store-app-rating-looking = Поиск оценок…
 
 # Last line of the Rating card: where the ratings come from.
-store-app-rating-source = Из открытой службы отзывов GNOME.
+store-app-rating-source = Из открытой службы отзывов GNOME
 
 # Last line of the Rating card when there is no internet.
-store-app-rating-offline = Этот компьютер не подключён к интернету.
+store-app-rating-offline = Компьютер не подключён к интернету
 
 # Name of the Rating card.
 store-app-rating = Оценка
 
 # Text of the About card when the app says nothing of itself.
-store-app-no-description = У этого приложения нет описания.
+store-app-no-description = Нет описания
 
 # Name of the About card.
 store-app-about = О приложении
@@ -163,7 +163,7 @@ store-app-about = О приложении
 store-app-review-no-title = Без заголовка
 
 # Under What people say when nobody has written.
-store-app-people-none = Об этом приложении пока никто не писал.
+store-app-people-none = Отзывов пока нет
 
 # Under What people say when there is no internet.
 store-app-people-offline = Подключитесь к интернету, чтобы читать отзывы.
@@ -173,6 +173,10 @@ store-app-people-looking = Загрузка отзывов…
 
 # Name of the card of reviews.
 store-app-people = Отзывы
+# Name of a star row in the ratings bars, such as 5 ★. { $n } is the number of stars.
+store-app-stars = { $n } ★
+# Under a review: who wrote it and when. { $who } is the name, { $when } the date.
+store-review-by-when = { $who }, { $when }
 
 # Facts line: when the app's project was made.
 store-app-fact-created = Создано

@@ -2,25 +2,22 @@
 # machine translated (Indonesian), not yet reviewed by a person.
 
 # Heading of the card on the Region and language page where the person picks the language Trindle's own programs and Settings are written in.
-settings-language-heading = Bahasa Trindle
-
-# Words under the heading of that card.
-settings-language-about = Pilih bahasa untuk program Trindle sendiri. Apa pun yang belum diterjemahkan tampil dalam bahasa Inggris.
+settings-language-heading = Bahasa
 
 # Title of the line with the list of languages.
 settings-language-pick = Bahasa Trindle
 
 # Tip of the list of languages, and its screen reader name.
-settings-language-pick-tip = Pilih bahasa untuk program Trindle
+settings-language-pick-tip = Pilih bahasa Trindle
 
 # Added to the language card's i: when a new choice is taken up.
-settings-language-next-start = Pengaturan memakainya sekarang, program lain saat dimulai berikutnya.
+settings-language-next-start = Pengaturan memakainya sekarang. Program lain memakainya saat dimulai berikutnya.
 
 # Entry in the list of languages: use the language the computer is set to.
 settings-language-auto = Bahasa sistem
 
 # Title of the group of bars showing how much of each language is translated.
-settings-language-how-complete = Seberapa banyak yang sudah diterjemahkan
+settings-language-how-complete = Diterjemahkan
 
 # Tip and screen reader name of a bar under a language: how many of the English words it has (done and all are counts).
 settings-language-share =

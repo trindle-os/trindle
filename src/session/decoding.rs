@@ -72,7 +72,8 @@ fn vpx() -> Option<&'static Vpx> {
     static LIB: OnceLock<Option<Vpx>> = OnceLock::new();
     LIB.get_or_init(|| {
         // SAFETY: dlopen and dlsym with NUL-terminated names; each symbol is
-
+        // cast to the signature vpx_decoder.h gives it, for the ABI checked
+        // at init. The library is never closed, so the pointers stay good.
         unsafe {
             let lib = libc::dlopen(c"libvpx.so.9".as_ptr(), libc::RTLD_NOW | libc::RTLD_LOCAL);
             if lib.is_null() {
@@ -165,7 +166,6 @@ fn vp9_sizes(piece: &[u8]) -> Result<Option<(u32, u32)>, ()> {
     for length in lengths.chunks_exact(each) {
         let length = length.iter().rev().fold(0usize, |v, b| (v << 8) | usize::from(*b));
         let end = at.checked_add(length).filter(|end| *end <= piece.len() - list).ok_or(())?;
-
         if length > 0 {
             take(&piece[at..end])?;
         }
@@ -186,7 +186,6 @@ fn read_vp9_size(bits: &mut Bits) -> Option<Result<Option<(u32, u32)>, ()>> {
     if profile == 3 && bits.get(1)? != 0 {
         return Some(Err(()));
     }
-
     if bits.get(1)? == 1 {
         return Some(Ok(None));
     }
@@ -212,7 +211,6 @@ fn read_vp9_size(bits: &mut Bits) -> Option<Result<Option<(u32, u32)>, ()>> {
         bits.get(8)?;
         return Some(Ok(Some(vp9_picture(bits)?)));
     }
-
     bits.get(8 + 3 * 4)?;
     for _ in 0..3 {
         if bits.get(1)? == 1 {
@@ -254,7 +252,6 @@ struct Decoder {
     lib: &'static Vpx,
     ctx: Box<CodecCtx>,
     codec: Codec,
-
     one: Vec<u8>,
 }
 
@@ -270,10 +267,9 @@ impl Decoder {
             config: std::ptr::null(),
             private: std::ptr::null_mut(),
         });
-
         let cfg = DecCfg { threads: 1, w: 0, h: 0 };
         // SAFETY: the iface functions take nothing and return a static table;
-
+        // init fills `ctx`, which lives in a Box so it never moves after.
         let ok = unsafe {
             let iface = match codec { Codec::Vp8 => (lib.vp8)(), Codec::Vp9 => (lib.vp9)() };
             (lib.init)(&mut *ctx, iface, &cfg, 0, DECODER_ABI) == 0
@@ -285,7 +281,6 @@ impl Decoder {
         if !fits(self.codec, data, most) {
             return None;
         }
-
         let data = if self.codec == Codec::Vp9 && vp9_list(data).is_none() {
             self.one.clear();
             self.one.extend_from_slice(data);
@@ -295,7 +290,8 @@ impl Decoder {
             data
         };
         // SAFETY: `data` is valid for its length through the call; the image
-
+        // returned stays valid until the next decode, and is only read
+        // within `out`, before this borrow of self ends.
         unsafe {
             if (self.lib.decode)(&mut *self.ctx, data.as_ptr(), data.len() as c_uint, std::ptr::null_mut(), 0) != 0 {
                 return None;
@@ -337,7 +333,6 @@ struct Matrix {
 }
 
 fn matrix(img: &Image) -> Matrix {
-
     let hd = img.cs == 2 || (img.cs == 0 && img.d_h >= 720);
     match (hd, img.range == 1) {
         (true, false) => Matrix { y: 298, black: 16, rv: 459, gu: -55, gv: -136, bu: 541 },
@@ -355,13 +350,13 @@ fn to_xrgb(img: &Image, out: &mut [u8], stride: usize, step: usize) -> bool {
         return false;
     }
     let (xs, ys) = (img.x_chroma_shift, img.y_chroma_shift);
-
     let (mut rs, mut gs, mut bs) = (vec![0i32; w], vec![0i32; w], vec![0i32; w]);
     let mut ys_row = vec![0i32; w];
     for row in 0..h {
         let sy = row * step;
         // SAFETY: rows below d_h and columns below d_w lie inside each plane,
-
+        // whose strides libvpx gives; chroma rows and columns are shifted
+        // down to match the plane's smaller size.
         let (yr, ur, vr) = unsafe {
             (
                 std::slice::from_raw_parts(img.planes[0].offset(sy as isize * img.stride[0] as isize), img.d_w as usize),
@@ -372,7 +367,6 @@ fn to_xrgb(img: &Image, out: &mut [u8], stride: usize, step: usize) -> bool {
             )
         };
         let dst = &mut out[row * stride..row * stride + w * 4];
-
         if sy == 0 || (sy >> ys) != ((sy - step) >> ys) || step > 1 {
             for x in 0..w {
                 let c = (x * step) >> xs;
@@ -386,7 +380,8 @@ fn to_xrgb(img: &Image, out: &mut [u8], stride: usize, step: usize) -> bool {
             *y = *src as i32 - m.black;
         }
         // SAFETY: any bytes can be read as whole u32s; align_to_mut leaves
-
+        // out whatever does not line up, which is nothing for the buffers
+        // used here (page-aligned memory, four bytes a pixel).
         let (_, dst, _) = unsafe { dst.align_to_mut::<u32>() };
         #[cfg(target_arch = "x86_64")]
         if std::arch::is_x86_feature_detected!("avx2") {
@@ -407,9 +402,6 @@ fn pixels(dst: &mut [u32], ys: &[i32], k: i32, rs: &[i32], gs: &[i32], bs: &[i32
     }
 }
 
-/// # Safety
-/// The processor must have AVX2; the caller checks with
-/// `is_x86_feature_detected!("avx2")` first.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2")]
 unsafe fn pixels_avx2(dst: &mut [u32], ys: &[i32], k: i32, rs: &[i32], gs: &[i32], bs: &[i32]) {
@@ -450,7 +442,7 @@ pub fn main(_args: Vec<String>) -> i32 {
 fn shut_in() -> bool {
     let none = libc::rlimit { rlim_cur: 0, rlim_max: 0 };
     // SAFETY: a plain call that reads the limit handed to it and
-
+    // touches no memory of ours.
     shut_in_with(|resource| unsafe { libc::setrlimit(resource, &none) } == 0)
 }
 
@@ -465,7 +457,7 @@ fn limit(time: Duration) {
     let value = libc::timeval { tv_sec: time.as_secs() as libc::time_t, tv_usec: time.subsec_micros() as libc::suseconds_t };
     let timer = libc::itimerval { it_interval: none, it_value: value };
     // SAFETY: a plain call that reads the timer handed to it; nothing is
-
+    // asked back.
     unsafe { libc::setitimer(libc::ITIMER_PROF, &timer, std::ptr::null_mut()) };
 }
 
@@ -494,7 +486,6 @@ fn one_frame(decoder: &mut Decoder, clip: &Clip, index: usize, step: usize, buf:
     let (w, h) = (clip.info.width, clip.info.height);
     limit(FRAME_CPU);
     let made = clip.read(index, buf).then(|| decoder.decode(&buf[..], (w, h), |img| {
-
         let (fw, fh) = (img.d_w / step as u32, img.d_h / step as u32);
         if img.d_w > w || img.d_h > h || fw == 0 || fh == 0 {
             return None;
@@ -507,7 +498,9 @@ fn one_frame(decoder: &mut Decoder, clip: &Clip, index: usize, step: usize, buf:
 
 fn child(part: Part) -> i32 {
     // SAFETY: the three descriptors whoever started this process handed
-
+    // it (`moving::Player::begin`), each taken over here once and owned
+    // by nothing else. If one is not there, the first use of it fails
+    // and the process ends.
     let (film, mut talk, room) = unsafe { (File::from_raw_fd(FILM_FD), UnixStream::from_raw_fd(TALK_FD), OwnedFd::from_raw_fd(ROOM_FD)) };
     #[cfg(test)]
     if part == Part::NoLibrary {
@@ -551,7 +544,6 @@ fn said_width(part: Part, width: u32) -> u32 {
 }
 
 fn serve_frames(part: Part, talk: &mut UnixStream, (clip, fresh): (&Clip, &dyn Fn() -> Option<Decoder>), mut decoder: Decoder, mut room: Room) -> i32 {
-
     let mut at = 0usize;
     let mut buf = Vec::new();
     loop {
@@ -638,13 +630,10 @@ pub(super) mod tests {
     pub(super) fn instead(part: Part) -> Option<(u32, u32)> {
         match part {
             Part::Decode | Part::OtherFilm | Part::NoLibrary => None,
-
             Part::Abort => std::process::abort(),
-
             Part::Sleep => loop {
-                std::thread::sleep(Duration::from_secs(3600));
+                std::thread::park();
             },
-
             Part::Spin => {
                 limit(FRAME_CPU);
                 let mut round = 0u64;
@@ -652,7 +641,6 @@ pub(super) mod tests {
                     round = std::hint::black_box(round.wrapping_add(1));
                 }
             }
-
             Part::Greedy => {
                 let mut kept: Vec<Vec<u8>> = Vec::new();
                 for _ in 0..64 {
@@ -664,7 +652,6 @@ pub(super) mod tests {
                 }
                 Some((1, 1))
             }
-
             Part::Prisoner => {
                 let named = crate::common::files::open_file("/usr/bin/bwrap").is_ok() || std::fs::read_dir("/usr").is_ok();
                 let made = std::fs::File::create("/tmp/made-by-the-decoder").is_ok();
@@ -688,13 +675,11 @@ pub(super) mod tests {
         let mut whole = vec![9u8; 8 * 4 * 4];
         assert!(to_xrgb(&img, &mut whole, 8 * 4, 1));
         assert!(whole.chunks_exact(4).all(|px| px[3] == 0xFF), "every pixel is filled in");
-
         let mut short = vec![9u8; 8 * 4 * 4 - 1];
         assert!(!to_xrgb(&img, &mut short, 8 * 4, 1));
         assert!(!to_xrgb(&img, &mut short, 8 * 4 - 1, 1));
         assert!(!to_xrgb(&img, &mut [], 8 * 4, 1));
         assert!(short.iter().all(|b| *b == 9), "part of a picture was written");
-
         let mut small = vec![9u8; 4 * 2 * 4];
         assert!(to_xrgb(&img, &mut small, 4 * 4, 2) && small.chunks_exact(4).all(|px| px[3] == 0xFF));
     }
@@ -725,10 +710,8 @@ pub(super) mod tests {
 
     #[test]
     fn a_frame_larger_than_its_file_said_is_never_handed_to_the_decoder() {
-
         assert_eq!(said_size(Codec::Vp8, &vp8_key(64, 48)), Ok(Some((64, 48))));
         assert_eq!(said_size(Codec::Vp8, &vp8_key(16383, 16383)), Ok(Some((16383, 16383))));
-
         assert_eq!(said_size(Codec::Vp8, &vp8_key(0xC000 | 64, 48)), Ok(Some((64, 48))));
         assert_eq!(said_size(Codec::Vp8, &[0x11, 0, 0, 1, 2, 3]), Ok(None));
         assert!(said_size(Codec::Vp8, &[0x10, 0]).is_err() && said_size(Codec::Vp8, &[0x10, 2, 0, 1, 2, 3, 0, 0, 0, 0]).is_err());
@@ -736,33 +719,27 @@ pub(super) mod tests {
         for (w, h) in [(16383, 16383), (65, 48), (64, 49)] {
             assert!(!fits(Codec::Vp8, &vp8_key(w, h), (64, 48)), "a frame {w} by {h} would be decoded for a film 64 by 48");
         }
-
         assert!(!fits(Codec::Vp8, &[], (64, 48)) && !fits(Codec::Vp9, &[], (64, 48)) && !fits(Codec::Vp9, &[0xFF; 20], (64, 48)));
-
         assert_eq!(said_size(Codec::Vp9, &vp9_key(64, 48)), Ok(Some((64, 48))));
         assert!(fits(Codec::Vp9, &vp9_key(64, 48), (64, 48)) && !fits(Codec::Vp9, &vp9_key(65536, 65536), (8192, 8192)));
         assert_eq!(said_size(Codec::Vp9, &bits(&[(2, 2), (0, 2), (1, 1), (0, 3)])), Ok(None));
         let between = |found: u32, w: u32, h: u32| bits(&[(2, 2), (0, 2), (0, 1), (1, 1), (1, 1), (0, 1), (0, 2), (0, 8), (0, 12), (found, 3), (w - 1, 16), (h - 1, 16)]);
         assert_eq!(said_size(Codec::Vp9, &between(0b001, 9000, 9000)), Ok(None));
         assert_eq!(said_size(Codec::Vp9, &between(0, 9000, 9000)), Ok(Some((9000, 9000))));
-
         let alone = bits(&[(2, 2), (0, 2), (0, 1), (1, 1), (0, 1), (0, 1), (1, 1), (0, 2), (0x49_83_42, 24), (0, 8), (9000 - 1, 16), (7000 - 1, 16)]);
         assert_eq!(said_size(Codec::Vp9, &alone), Ok(Some((9000, 7000))));
-
         let (small, large) = (vp9_key(64, 48), vp9_key(60000, 60000));
         let mut piece = [small.clone(), large.clone()].concat();
         let mark = 0xc0 | 1;
         piece.extend([mark, small.len() as u8, large.len() as u8, mark]);
         assert_eq!(said_size(Codec::Vp9, &piece), Ok(Some((60000, 60000))));
         assert!(!fits(Codec::Vp9, &piece, (64, 48)));
-
         let hidden = [small.clone(), large.clone()].concat();
         assert_eq!(vp9_list(&hidden), None);
         assert_eq!(said_size(Codec::Vp9, &hidden), Ok(Some((64, 48))));
         let listed = [hidden.clone(), vp9_one(hidden.len()).to_vec()].concat();
         assert_eq!(vp9_list(&listed), Some((1, 4, 6)));
         assert_eq!(said_size(Codec::Vp9, &listed), Ok(Some((64, 48))));
-
         let mut short = small.clone();
         short.extend([mark, 200, 200, mark]);
         assert!(said_size(Codec::Vp9, &short).is_err());

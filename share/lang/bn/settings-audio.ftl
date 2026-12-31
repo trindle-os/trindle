@@ -5,10 +5,7 @@
 settings-audio-title = অডিও
 
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = শব্দ আওয়াজ ভলিউম স্পিকার হেডফোন মাইক্রোফোন মাইক মিউট পরীক্ষা sound volume speakers headphones microphone mic mute test
-
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = কোন স্পিকার বা হেডফোনে শব্দ বাজবে এবং কোন মাইক্রোফোন ব্যবহার হবে তা বেছে নিন।
+settings-audio-keywords = শব্দ আওয়াজ ভলিউম স্পিকার হেডফোন মাইক্রোফোন মাইক মিউট পরীক্ষা sound volume speakers headphones microphone mic mute test টিভি টেলিভিশন আউটপুট hdmi tv television displayport output
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
 settings-audio-top-missing = PipeWire ইনস্টল করা নেই, তাই কোনো শব্দ নেই।
@@ -53,7 +50,7 @@ settings-audio-in-plug = মাইক্রোফোন বা হেডসে�
 settings-audio-device = ডিভাইস
 
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = যেখানে শব্দ বাজে
+settings-audio-out-device-name = আউটপুট ডিভাইস
 
 # Name of the list of microphones.
 settings-audio-in-device-name = মাইক্রোফোন
@@ -71,10 +68,10 @@ settings-audio-in-volume-name = মাইক্রোফোনের ভলি�
 settings-audio-mute = মিউট
 
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = শব্দ মিউট করুন
+settings-audio-out-mute-name = শব্দ মিউট
 
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = মাইক্রোফোন মিউট করুন
+settings-audio-in-mute-name = মাইক্রোফোন মিউট
 
 # Heading of the line that plays a test sound.
 settings-audio-test = পরীক্ষা
@@ -82,14 +79,8 @@ settings-audio-test = পরীক্ষা
 # Name of the button that plays a test sound.
 settings-audio-test-button = পরীক্ষার শব্দ বাজান
 
-# Words behind the i of the speakers card.
-settings-audio-out-about = কোন স্পিকার বা হেডফোনে শব্দ বাজবে তা বেছে নিন। এখানকার ভলিউম ও মিউট আপনার কিবোর্ডের কী এবং রিংয়ের শব্দের বৃত্তের মতোই কাজ করে।
-
 # Heading of the line with the microphone level bar.
 settings-audio-level = মাত্রা
-
-# Words behind the i of the microphone card.
-settings-audio-in-about = কোন মাইক্রোফোন ব্যবহার হবে তা বেছে নিন। এই পাতা খোলা থাকলে বারটি দেখায় মাইক্রোফোন কতটা শব্দ ধরছে। Trindle কিছুই রেকর্ড বা সংরক্ষণ করে না।
 
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = শব্দ
@@ -98,7 +89,7 @@ settings-audio-failed-title = শব্দ
 settings-audio-failed-heading = PipeWire সাড়া দিচ্ছে না
 
 # Small words under that line.
-settings-audio-failed-about = আপনি লগ ইন করার সময় হয়তো শব্দ চালুই হয়নি।
+settings-audio-failed-about = লগ ইনের সময় হয়তো শব্দ চালু হয়নি।
 
 # Red words under the volume line when the volume could not be changed.
 settings-audio-no-volume = Trindle ভলিউম বদলাতে পারেনি। হয়তো শব্দ চালু হয়নি। লগ আউট করে আবার লগ ইন করুন, তারপর চেষ্টা করুন।
@@ -113,8 +104,7 @@ settings-audio-no-unmute = Trindle শব্দ আবার চালু কর
 settings-audio-not-chosen = ওই ডিভাইসে বদলানো যায়নি।
 
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = এই ডিভাইসে পরীক্ষার শব্দ বাজেনি।
-
+settings-audio-test-failed = পরীক্ষার শব্দ বাজেনি।
 
 # A device's name with what kind it is; { $name } is the device and { $kind } one of the kind words below.
 settings-audio-with-kind = { $name } ({ $kind })
@@ -148,3 +138,9 @@ settings-audio-bt-silent-about = এর শব্দ হয়তো ঠিক�
 
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle সাউন্ড ডিভাইস পায়নি।
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI দিয়ে শব্দ
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = HDMI দিয়ে শব্দ বাজান

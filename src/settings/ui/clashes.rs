@@ -1,4 +1,4 @@
-//! Things added under a name another has: the one list of clashes and the question it asks.
+//! Things added under a name another has.
 
 use super::{Kit, Msg, line};
 use crate::toolkit::t;
@@ -6,15 +6,12 @@ use crate::toolkit::widget::{button, Node};
 
 #[derive(Default)]
 pub struct Clashes {
-
     waiting: Vec<(u32, crate::common::copies::Taken)>,
     batch: u32,
-
     all: bool,
 }
 
 impl Clashes {
-
     pub fn add_batch(&mut self, taken: impl IntoIterator<Item = crate::common::copies::Taken>) {
         self.batch += 1;
         let batch = self.batch;
@@ -67,7 +64,7 @@ pub fn replace_rows(kit: &Kit, key: &str, clashes: &Clashes, bring: Vec<Node<Msg
     if more > 0 {
         head = head.control(crate::toolkit::widget::switch(clashes.same(), t!("settings-common-same-for-rest"), same));
     }
-    let skip = button("media-skip-forward-symbolic", t!("settings-common-skip")).on_press(skip);
+    let skip = button(crate::common::icons::SKIP_ICON, t!("settings-common-skip")).on_press(skip);
     let yes = crate::toolkit::widget::word_button(t!("settings-common-replace")).spoken(t!("settings-common-replace-spoken")).on_press(replace);
     vec![
         head.node(kit),

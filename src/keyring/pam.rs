@@ -14,11 +14,8 @@ use zeroize::Zeroizing;
 use super::store::{self, Key};
 
 pub const KEYS: &str = "/run/trindle-keyring";
-
 const SERVICES: &[&str] = &["greetd", "login"];
-
 const MOST: u64 = 4096;
-
 const MOVE_WAIT: Duration = Duration::from_secs(30);
 
 fn uid() -> u32 {
@@ -75,6 +72,26 @@ pub fn helper() -> i32 {
     0
 }
 
+pub fn session() -> i32 {
+    cache_subvolume();
+    0
+}
+
+fn cache_subvolume() {
+    let (Ok(service), Ok(kind), Ok(user)) = (std::env::var("PAM_SERVICE"), std::env::var("PAM_TYPE"), std::env::var("PAM_USER")) else { return };
+    if moves_cache_at(&service, &kind) {
+        if let Some((_, _, home)) = account(&user) {
+            crate::admin::home_cache::at_login(&home);
+        }
+    }
+}
+
+const CACHE_STEP: &str = "open_session";
+
+fn moves_cache_at(service: &str, kind: &str) -> bool {
+    SERVICES.contains(&service) && kind == CACHE_STEP
+}
+
 fn leave_key() -> Result<(), String> {
     let service = std::env::var("PAM_SERVICE").unwrap_or_default();
     let kind = std::env::var("PAM_TYPE").unwrap_or_default();
@@ -84,7 +101,6 @@ fn leave_key() -> Result<(), String> {
     let user = std::env::var("PAM_USER").map_err(|_| "no PAM_USER")?;
     let password = read_password()?;
     let (uid, gid, home) = account(&user).ok_or("no such user")?;
-
     if password.is_empty() {
         return match fs::remove_file(Path::new(KEYS).join(uid.to_string())) {
             Err(e) if e.kind() != std::io::ErrorKind::NotFound => Err(format!("an earlier login's key was left: {e}")),
@@ -94,17 +110,14 @@ fn leave_key() -> Result<(), String> {
     let moved = home.join(".local/share").join(super::migrate::DBUS_FILE);
     let path = home.join(".local/share/trindle/keyring");
     let made = salt_of(&path, uid).is_some() || salt_of(&store::backup(&path), uid).is_some();
-
     if !owned_by(&moved, uid) || !made {
         if let Err(e) = move_over(&user, uid, gid, &home, &password) {
             eprintln!("trindle-keyring: moving {user} over: {e}");
         }
     }
-
     if !owned_by(&moved, uid) {
         return Ok(());
     }
-
     let Some(salt) = salt_of(&path, uid).or_else(|| salt_of(&store::backup(&path), uid)) else { return Ok(()) };
     let key = store::derive(&password, &salt);
     write_key(uid, gid, &key)
@@ -117,7 +130,6 @@ fn move_over(user: &str, uid: u32, gid: u32, home: &Path, password: &[u8]) -> Re
         .current_dir("/").uid(uid).gid(gid)
         .stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::inherit())
         .spawn().map_err(|e| e.to_string())?;
-
     let sent = child.stdin.take().ok_or("no pipe")?.write_all(password);
     let until = Instant::now() + MOVE_WAIT;
     loop {
@@ -150,7 +162,8 @@ fn owned_by(path: &Path, uid: u32) -> bool {
 fn account(user: &str) -> Option<(u32, u32, PathBuf)> {
     let name = CString::new(user).ok()?;
     // SAFETY: name is a valid C string for the call. getpwnam returns null
-
+    // or a pointer to a static record, read at once before any other call
+    // could replace it.
     unsafe {
         let pw = libc::getpwnam(name.as_ptr());
         if pw.is_null() || (*pw).pw_dir.is_null() {
@@ -194,13 +207,33 @@ fn write_key(uid: u32, gid: u32, key: &Key) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
 
+    #[test]
+    fn a_cache_is_moved_only_once_a_login_has_succeeded_and_never_for_a_wrong_password() {
+        assert!(!moves_cache_at("greetd", "auth"), "a wrong password would move the cache");
+        assert!(moves_cache_at("greetd", "open_session"));
+        assert!(moves_cache_at("login", "open_session"));
+        for (service, kind) in [("sudo", "open_session"), ("greetd", "close_session"), ("greetd", "account"), ("greetd", "")] {
+            assert!(!moves_cache_at(service, kind), "{service} {kind}");
+        }
+    }
+
+    #[test]
+    fn the_shipped_line_runs_in_the_session_step_before_the_session_is_registered() {
+        let file = include_str!("../../system/pam-configs/trindle-home-cache");
+        assert!(file.contains("Session-Type: Additional") && file.contains("Session:\n\toptional\tpam_exec.so quiet /usr/bin/trindle-keyring --pam-session"), "{file}");
+        assert!(!file.contains("Auth"), "an auth line runs for a wrong password too: {file}");
+        let priority: i32 = file.lines().find_map(|l| l.strip_prefix("Priority:")).and_then(|p| p.trim().parse().ok()).expect("a priority");
+        assert!(priority > 0, "Debian's systemd line has priority 0 and lower numbers come later: {priority}");
+        assert!(file.contains("Default: yes"));
+        assert!(file.contains("Session-Interactive-Only: yes"), "cron and other background sessions must never move a cache: {file}");
+    }
     #[test]
     fn a_key_that_cannot_be_emptied_is_removed() {
         let dir = crate::common::files::private_temp("kpam").unwrap();
         let path = dir.join("1000");
         std::fs::write(&path, [7u8; 32]).unwrap();
-
         let file = std::fs::File::open(&path).unwrap();
         super::used_up(&file, &path);
         assert!(!path.exists(), "the key was left behind");

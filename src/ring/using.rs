@@ -1,8 +1,4 @@
-//! Who is using the microphone, the camera, the screen or the mouse and
-//! keyboard, as the ring shows it: the hold that keeps a program listed for
-//! a moment after it lets go, and the uses on a window's tab. What is in use
-//! is read by `common::in_use`, the same list the compositor's dots are
-//! drawn from.
+//! Who is using the microphone, the camera, the screen or the mouse and keyboard, as the ring shows it.
 
 use std::time::{Duration, Instant};
 
@@ -28,7 +24,6 @@ pub struct Hold {
 }
 
 impl Hold {
-
     pub fn settle(&mut self, now: Instant, fresh: Vec<User>) -> Vec<User> {
         for u in &fresh {
             match self.seen.iter_mut().find(|(s, _)| s == u) {
@@ -49,7 +44,6 @@ pub struct Item {
 }
 
 impl Item {
-
     pub fn words(&self) -> String {
         let who: Vec<&str> = self.who.iter().map(String::as_str).collect();
         self.kind.spoken(&who)
@@ -104,7 +98,7 @@ mod tests {
     #[test]
     fn a_program_that_lets_go_stays_for_the_hold_and_then_goes() {
         let sample = user(Kind::Input, "Sample");
-        let t0 = Instant::now();
+        let t0 = crate::common::test_clock::origin();
         let mut hold = Hold::default();
         assert_eq!(hold.settle(t0, vec![sample.clone()]), std::slice::from_ref(&sample));
         let short = t0 + HOLD / 2;

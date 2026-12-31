@@ -1,10 +1,10 @@
 # machine translated (Arabic), not yet reviewed by a person.
 
 # Sentence at the top of the page when there are no printers.
-settings-printers-sum-none = لا توجد طابعات بعد. أي طابعات يجدها Trindle على شبكتك تظهر أدناه.
+settings-printers-sum-none = لا توجد طابعات بعد. تظهر أدناه الطابعات الموجودة على الشبكة.
 
 # Sentence at the top of the page when the printer used first is paused.
-settings-printers-sum-paused = { $name } متوقفة مؤقتًا، لذا لن يُطبع عليها شيء الآن.
+settings-printers-sum-paused = { $name } متوقفة مؤقتًا، لذا لا يُطبع عليها شيء حاليًا.
 
 # Sentence at the top of the page when the printer used first is printing.
 settings-printers-sum-printing = { $name } تطبع.
@@ -16,10 +16,10 @@ settings-printers-sum-ready = جاهزة للطباعة على { $name }.
 settings-printers-sum-state = { $name } الحالة: { $state }.
 
 # Sentence at the top of the page when one printer is set up and none is chosen to print on first.
-settings-printers-sum-one-unchosen = { $name } جاهزة للاستخدام، لكنك لم تختر طابعة افتراضية.
+settings-printers-sum-one-unchosen = { $name } مُعدّة، لكن لم تُختر طابعة افتراضية.
 
 # Sentence at the top of the page when several printers are set up and none is chosen to print on first.
-settings-printers-sum-many-unchosen = { $n } طابعات جاهزة للاستخدام، لكنك لم تختر طابعة افتراضية.
+settings-printers-sum-many-unchosen = عدد الطابعات المُعدّة { $n }، لكن لم تُختر طابعة افتراضية.
 
 # Red words under the Print jobs line when a job number is not one CUPS knows.
 settings-printers-bad-job = هذه المهمة لم تعد موجودة.
@@ -28,7 +28,7 @@ settings-printers-bad-job = هذه المهمة لم تعد موجودة.
 settings-printers-cancelled = أُلغيت
 
 # Red words when CUPS fails and says nothing more.
-settings-printers-lpstat-failed = فشل الفحص.
+settings-printers-lpstat-failed = تعذّر فحص الطابعات. حاول مرة أخرى.
 
 # Red words when Trindle cannot reach CUPS at all, after trying twice.
 printers-unreachable = خدمة الطباعة لا تعمل أو لا يمكن الوصول إليها.
@@ -67,15 +67,10 @@ settings-printers-job = المهمة { $number } على { $printer }
 settings-printers-job-sub = { $user }، { $size }، { $when }
 
 # Tip of the cross button that cancels a print job.
-# SAFETY: needs a human review before it ships
-settings-printers-cancel-job = ألغِ هذه المهمة
+settings-printers-cancel-job = إيقاف الطباعة
 
 # Heading of the card that lists waiting print jobs.
 settings-printers-jobs = مهام الطباعة
-
-# Help text (i button) of the Print jobs card.
-# SAFETY: needs a human review before it ships
-settings-printers-jobs-about = كل مهمة تنتظر الطباعة، على أي طابعة. يحدّث Trindle القائمة كل بضع ثوانٍ ما دامت هذه الصفحة مفتوحة. لا يمكن إلغاء الصفحات التي طُبعت بالفعل.
 
 # Line in the Print jobs card when CUPS does not answer.
 settings-printers-cups-silent = CUPS لا يستجيب
@@ -102,14 +97,13 @@ settings-printers-state-printing = تطبع
 settings-printers-default-state = الافتراضية، { $state }
 
 # Tip of the star button that makes a printer the one used first.
-settings-printers-make-default = اجعلها الافتراضية
+settings-printers-make-default = تعيين كافتراضية
 
 # Tip of the button that prints a test page.
-settings-printers-test-page = اطبع صفحة اختبار
+settings-printers-test-page = صفحة اختبار
 
 # Tip of the bin button that removes a printer.
-# SAFETY: needs a human review before it ships
-settings-printers-remove = أزل هذه الطابعة
+settings-printers-remove = إزالة الطابعة
 
 # Line in the Add a printer card when the search needs a program that is missing.
 settings-printers-needs-filters = يحتاج البحث إلى cups-filters
@@ -118,7 +112,7 @@ settings-printers-needs-filters = يحتاج البحث إلى cups-filters
 settings-printers-install-filters = لتثبيته، شغّل الأمر: sudo apt install cups-filters
 
 # Tip of the plus button that adds a printer that was found.
-settings-printers-add-found = أضف هذه الطابعة
+settings-printers-add-found = إضافة الطابعة
 
 # Line in the Add a printer card when the search found nothing new.
 settings-printers-nothing-new = لم يُعثر على شيء جديد
@@ -127,7 +121,7 @@ settings-printers-nothing-new = لم يُعثر على شيء جديد
 settings-printers-address-placeholder = 192.168.1.50
 
 # Tip of the button that adds the printer whose address was typed.
-settings-printers-add-it = أضفها
+settings-printers-add-it = إضافة الطابعة
 
 # Heading of the line where a printer's address is typed.
 settings-printers-by-address = أضف بالعنوان
@@ -135,20 +129,14 @@ settings-printers-by-address = أضف بالعنوان
 # Heading of the card for adding printers.
 settings-printers-add-card = أضف طابعة
 
-# Help text (i button) of the Add a printer card.
-settings-printers-add-about = يبحث Trindle أولًا عن الطابعات التي تعلن عن نفسها، ثم يفحص كل جهاز على الشبكة بالتتابع. يجب أن تكون الطابعة مشغَّلة وعلى الشبكة نفسها. بعض الطابعات لا تعلن عن نفسها، وبعض الشبكات لا تمرّر الإعلان. في هذه الحالة أضف الطابعة بعنوانها بدلًا من ذلك، مثل 192.168.1.50. ستجد العنوان على شاشة الطابعة نفسها، ضمن إعدادات الشبكة.
-
 # Name of the page in the list of settings pages.
 settings-printers-title = الطابعات
 
 # Words the settings search looks for on this page (not shown).
 settings-printers-keywords = printer print scanner طابعة طباعة ماسح ضوئي
 
-# Help text at the top of the page.
-settings-printers-help = يجد Trindle الطابعات على شبكتك من تلقاء نفسه. لاستخدام واحدة، اضغط أضف هذه الطابعة بجانبها.
-
 # Headline of the page when printing is not installed.
-settings-printers-top-not-installed = الطباعة غير مثبتة على هذا الحاسوب.
+settings-printers-top-not-installed = الطباعة غير مثبّتة.
 
 # Headline of the page when printing has not answered yet.
 settings-printers-top-looking = جارٍ النظر…
@@ -160,7 +148,7 @@ settings-printers-top-silent = لا يستطيع Trindle الوصول إلى خ�
 settings-printers-printing = الطباعة
 
 # Help text (i button) of that card.
-settings-printers-printing-about = تحتاج الطباعة إلى CUPS، وهو غير موجود على هذا الحاسوب. بمجرد تثبيته، يجد Trindle الطابعات في شبكتك من تلقاء نفسه.
+settings-printers-printing-about = تحتاج الطباعة إلى CUPS، وهو غير مثبّت. بعد تثبيته، يجد Trindle الطابعات على الشبكة من تلقاء نفسه.
 
 # Line in that card.
 settings-printers-unavailable = الطباعة غير متاحة
@@ -180,15 +168,11 @@ settings-printers-none = لا توجد طابعات بعد
 # Heading of the card that lists the printers.
 settings-printers-card = الطابعات
 
-# Help text (i button) of the Printers card.
-# SAFETY: needs a human review before it ships
-settings-printers-card-about = كل طابعة مُعدّة على هذا الحاسوب. يجب أن يكون حسابك في مجموعة lpadmin لإجراء التغييرات.
-
 # Red words under a page range box that cannot be used.
-printers-bad-range = على سبيل المثال: 1-3، 5
+printers-bad-range = استخدم أرقام الصفحات، مثل 1-3، 5
 
 # Red words under a copies box that cannot be used.
-printers-bad-copies = من 1 إلى 99 نسخة.
+printers-bad-copies = استخدم من 1 إلى 99 نسخة
 
 # Name of the choice to print on one side of the paper.
 printers-sides-one = وجه واحد
@@ -221,17 +205,16 @@ printers-orientation-portrait = عمودي
 printers-orientation-landscape = أفقي
 
 # Red words when a printing error is a refusal because the account is not in the lpadmin group.
-# SAFETY: needs a human review before it ships
-printers-not-allowed = لا يُسمح لك بذلك. يجب أن يكون حسابك في مجموعة lpadmin. بعد ذلك سجّل الخروج ثم الدخول.
+printers-not-allowed = غير مسموح. يجب أن يكون الحساب في مجموعة lpadmin. أضفه إليها، ثم سجّل الخروج والدخول مجددًا.
 
 # Red words when CUPS refuses and gives no reason.
-printers-refused = رفض CUPS.
+printers-refused = لم يقبل CUPS الطلب.
 
 # Red words when the printer name chosen is not one CUPS accepts.
-printers-bad-name = اسم الطابعة هذا غير مسموح به.
+printers-bad-name = اسم الطابعة غير مسموح به. اختر اسمًا آخر.
 
 # Red words when printing is not installed on the computer.
-printers-not-installed = الطباعة غير مثبتة على هذا الحاسوب.
+printers-not-installed = الطباعة غير مثبّتة.
 
 # Red words when the printer chosen has been removed since.
 printers-gone = { $name } لم تعد مُعدّة.
@@ -240,22 +223,28 @@ printers-gone = { $name } لم تعد مُعدّة.
 printers-paused = { $name } متوقفة مؤقتًا.
 
 # Red words when sending the document to CUPS took too long.
-printers-too-slow = استغرق إرسال المستند وقتًا طويلًا.
+printers-too-slow = استغرق إرسال المستند وقتًا طويلًا. حاول مرة أخرى.
 
 # Red words when a print job could not be cancelled.
-settings-printers-not-cancelled = تعذّر على Trindle إلغاء المهمة.
+settings-printers-not-cancelled = تعذّر إلغاء المهمة. حاول مرة أخرى.
 
 # Red words when a printer could not be made the default.
-settings-printers-not-default = تعذّر على Trindle جعلها الطابعة الافتراضية.
+settings-printers-not-default = تعذّر جعلها الطابعة الافتراضية. حاول مرة أخرى.
 
 # Red words when the test page could not be sent.
-settings-printers-not-sent = تعذّر على Trindle إرسال صفحة الاختبار.
+settings-printers-not-sent = تعذّر إرسال صفحة الاختبار. تحقق من أن الطابعة قيد التشغيل، ثم حاول مرة أخرى.
 
 # Red words when a printer could not be removed.
-settings-printers-not-removed = تعذّر على Trindle إزالة الطابعة.
+settings-printers-not-removed = تعذّرت إزالة الطابعة. حاول مرة أخرى.
 
 # Red words when a printer could not be added.
-settings-printers-not-added = تعذّر على Trindle إضافة الطابعة.
+settings-printers-not-added = تعذّرت إضافة الطابعة. تحقق من أنها قيد التشغيل، ثم حاول مرة أخرى.
 
 # Red words when the list of printers could not be read.
-settings-printers-not-read = تعذّر على Trindle قراءة قائمة الطابعات.
+settings-printers-not-read = تعذّرت قراءة قائمة الطابعات. حاول مرة أخرى.
+# Name of a print job with no title, listed on the Printers page.
+printers-job-untitled = مستند بلا عنوان
+# Name given to a print queue when none can be made from the printer's address. Plain letters and digits only.
+printers-queue-unnamed = Printer
+# Red words when a document could not be printed. { $why } is what CUPS said.
+printers-failed-with-reason = تعذّرت الطباعة. { $why }

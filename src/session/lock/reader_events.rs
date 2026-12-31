@@ -1,4 +1,4 @@
-//! Plain event lines for the screen reader, if one is listening; lengths and times only, never what is typed.
+//! Plain event lines for the screen reader, if one is listening.
 
 use std::os::fd::{AsRawFd, FromRawFd, OwnedFd};
 use std::path::{Path, PathBuf};
@@ -6,17 +6,15 @@ use std::path::{Path, PathBuf};
 #[derive(Default)]
 pub(super) struct Reader {
     sock: Option<OwnedFd>,
-
     to: Option<(PathBuf, PathBuf)>,
     entry: usize,
 }
 
 impl Reader {
-
     pub(super) fn new() -> Self {
         use crate::common::screen_reader;
         let path = std::env::var_os("XDG_RUNTIME_DIR").map(|d| PathBuf::from(d).join("trindle-screen-reader/events.sock"));
-        Reader::at(path.filter(|_| screen_reader::on()).map(|p| (p, PathBuf::from(screen_reader::EXE))))
+        Reader::at(path.filter(|_| screen_reader::on()).map(|p| (p, screen_reader::exe().unwrap_or_else(|| PathBuf::from(screen_reader::EXE)))))
     }
 
     fn at(to: Option<(PathBuf, PathBuf)>) -> Self {

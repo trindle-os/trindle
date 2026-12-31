@@ -1,11 +1,8 @@
-//! Trindle's earlier name is gone from the whole project, and a scan of every
-//! text file and file name here keeps it so. A file with a zero byte in it is
-//! a picture, a key or a program, and is not read.
+//! Trindle's earlier name is gone from the whole project, and a scan of every text file and file name here keeps it so.
 
 use std::path::Path;
 
 fn old_name() -> Vec<u8> {
-
     ["round", "el"].concat().into_bytes()
 }
 
@@ -22,7 +19,6 @@ fn scan(dir: &Path, word: &[u8], found: &mut Vec<String>) {
     for entry in list.flatten() {
         let path = entry.path();
         let name = entry.file_name().to_string_lossy().into_owned();
-
         if name == "target" || (name.starts_with('.') && name != ".gitignore") {
             continue;
         }

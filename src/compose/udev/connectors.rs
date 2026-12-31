@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Screens coming and going: setting up a connector that has been plugged in, tearing one down, and choosing its mode.
 
 use smithay::{
     backend::{
@@ -221,7 +222,6 @@ impl Compose<UdevData> {
             if let Some(timer) = surface.vblank_throttle_timer {
                 self.handle.remove(timer);
             }
-
             self.output_power_state.output_removed(&surface.output);
             self.night_state.output_removed(&surface.output);
             self.image_capture_state.remove_output(&surface.output);
@@ -237,7 +237,6 @@ impl Compose<UdevData> {
             WindowRenderElement<UdevRenderer<'_>>,
         >>(
             &mut renderer,
-
             &DrmOutputRenderElements::default(),
         ) {
             debug!(?err, "the faster buffer layouts were not restored");
@@ -313,6 +312,7 @@ fn add_output(
     output.change_current_state(Some(wl_mode), turn, login_scale.map(OutputScale::Fractional), Some(position));
     space.map_output(&output, position);
 
+    output.user_data().insert_if_missing(|| crate::shell::Serial(spec.names.serial.clone().unwrap_or_default()));
     output.user_data().insert_if_missing(|| UdevOutputId {
         crtc: spec.crtc,
         device_id: spec.node,
@@ -396,10 +396,13 @@ fn start_output(
 }
 
 fn scanout_flags(driver: &Driver) -> FrameFlags {
-    if std::env::var("TRINDLE_DISABLE_DIRECT_SCANOUT").is_ok() {
-        FrameFlags::empty()
-    } else if driver.name().to_string_lossy().contains("evdi") {
+    frame_flags_for(&driver.name().to_string_lossy(), std::env::var("TRINDLE_DISABLE_DIRECT_SCANOUT").is_ok())
+}
 
+fn frame_flags_for(driver_name: &str, no_direct_scanout: bool) -> FrameFlags {
+    if no_direct_scanout {
+        FrameFlags::empty()
+    } else if driver_name.contains("evdi") {
         FrameFlags::DEFAULT - FrameFlags::ALLOW_CURSOR_PLANE_SCANOUT
     } else {
         FrameFlags::DEFAULT
@@ -433,6 +436,7 @@ impl SurfaceData {
             failed_frames: 0,
             lit: false,
             recovery: Default::default(),
+            step_down: Default::default(),
             still_since: None,
             resting: None,
             rest_timer: false,
@@ -450,6 +454,11 @@ fn mode_info(mode: DrmMode) -> ScreenMode {
         millihertz: wl.refresh,
         preferred: mode.mode_type().contains(ModeTypeFlags::PREFERRED),
     }
+}
+
+pub(super) fn next_smaller<T: Copy>(modes: &[T], current: T, rank: impl Fn(&T) -> (u32, u32)) -> Option<T> {
+    let below = rank(&current).0;
+    modes.iter().copied().filter(|m| rank(m).0 < below).max_by_key(|m| rank(m))
 }
 
 const MODE_TRIES: usize = 4;
@@ -494,6 +503,15 @@ mod tests {
     use super::*;
 
     #[test]
+    fn an_evdi_screen_never_gets_the_hardware_pointer_layer() {
+        let cursor = FrameFlags::ALLOW_CURSOR_PLANE_SCANOUT;
+        assert!(!frame_flags_for("evdi", false).contains(cursor));
+        assert!(!frame_flags_for("xx-evdi-xx", false).contains(cursor));
+        assert!(frame_flags_for("amdgpu", false).contains(cursor));
+        assert!(!frame_flags_for("evdi", true).contains(cursor));
+    }
+
+    #[test]
     fn a_refused_screen_tries_smaller_modes() {
         let rank = |m: &(u32, u32, u32)| (m.0 * m.1, m.2);
         let best = (2560, 1440, 144);
@@ -501,6 +519,16 @@ mod tests {
         let tries = fallback_order(&modes, best, rank);
         assert_eq!(tries, [best, (2560, 1440, 60), (1920, 1080, 60), (1280, 720, 60)]);
         assert_eq!(fallback_order(&[best], best, rank), [best]);
+    }
+
+    #[test]
+    fn the_next_smaller_mode_is_the_largest_one_below_the_current() {
+        let rank = |m: &(u32, u32, u32)| (m.0 * m.1, m.2);
+        let modes = [(1280, 720, 60), (1920, 1080, 75), (1920, 1080, 60), (1024, 768, 60), (800, 600, 60), (3840, 2160, 30)];
+        assert_eq!(next_smaller(&modes, (1920, 1080, 75), rank), Some((1280, 720, 60)));
+        assert_eq!(next_smaller(&modes, (1280, 720, 60), rank), Some((1024, 768, 60)));
+        assert_eq!(next_smaller(&modes, (800, 600, 60), rank), None);
+        assert_eq!(next_smaller(&modes, (3840, 2160, 30), rank), Some((1920, 1080, 75)));
     }
 
     #[test]

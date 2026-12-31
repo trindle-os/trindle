@@ -8,19 +8,22 @@
 disks-title = ドライブ
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = このページについて
+disks-about-tip = ドライブについて
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = このコンピューターの中や、つないだドライブをすべて表示します。各ドライブはパーティションごとに分けた棒で表します。棒の幅はパーティションの大きさ、色の濃さは使用量を示すので、いっぱいのものがすぐ分かります。
+disks-help-1 = ドライブは、コンピューターの中やつないだドライブをすべて、パーティションごとに分けた棒で表示します。パーティションの幅は大きさを、濃さは使用量を示します。
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = 図の下に、ドライブごとのカードがあります。パーティションを開く、マウントやアンマウントをする、ドライブを安全に取り外す、電源を切る、などができます。パーティションの鉛筆では、名前の変更、フォルダーの選択、起動時のマウント、サイズ変更、チェック、修復、フォーマット、削除ができます。空き領域の＋ボタンで新しいパーティションを作れます。
+disks-help-2 = 図の下に、ドライブごとのカードがあります。カードでは、パーティションを開く、マウントやアンマウントをする、ドライブを安全に取り外す、電源を切る、ができます。パーティションの鉛筆では、名前の変更、フォルダーの選択、起動時のマウント、サイズ変更、チェック、修復、フォーマット、削除ができます。空き領域の＋で新しいパーティションを作れます。
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = システムが動いているドライブは見られますが、データが消えたり動いたりする変更はできません。どのドライブも、変更のたびに管理者のパスワードが必要です。目のボタンを押すと、ドライブやパーティションを Folders とリングから隠せます。隠しても、ここには薄く表示され、ロックはかかりません。
+disks-help-3 = システムが動いているドライブは、データが消えたり動いたりする変更はできません。どのドライブも、変更のたびに管理者のパスワードが必要です。目のボタンで、ドライブやパーティションを Folders とリングから隠せます。隠しても一覧には薄く表示され、ロックはかかりません。
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = システムが動いているドライブは、データが消えたり動いたりする変更はできません。どのドライブも、変更のたびに管理者のパスワードが必要です。目のボタンで、ドライブやパーティションを Folders とバーから隠せます。隠しても一覧には薄く表示され、ロックはかかりません。
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = お使いのドライブ
+disks-your-drives = すべてのドライブ
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = 今はドライブを読み取れません。
@@ -29,10 +32,10 @@ disks-cannot-read = 今はドライブを読み取れません。
 disks-try-again = もう一度試す
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = もう一度調べる
+disks-look-again = もう一度試す
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = ドライブが見つかりません。ドライブをつなぐと、ここに表示されます。
+disks-no-drives = ドライブなし
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = ドライブサービス
@@ -49,52 +52,45 @@ disks-missing = { $what } を使えません。インストールするには、
 disks-headline-loading = ドライブを調べています…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-disks-headline-failing = { $name } が故障しかけています。残したいファイルを今すぐ別のドライブにコピーしてください。
+disks-headline-failing = { $name } が故障しかけています。必要なファイルを今すぐ別のドライブにコピーしてください。
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } を確認してください: { $troubles }。
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] ドライブとその空き容量です。
-       *[other] ドライブとその空き容量です。つないだドライブは { $plugged } 台です。
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] このコンピューターはほぼいっぱいで、空きは { $free } だけです。早めにファイルを削除するか移動してください。
-       *[other] このコンピューターはほぼいっぱいで、空きは { $free } だけです。つないだドライブは { $plugged } 台です。早めにファイルを削除するか移動してください。
+        [0] コンピューターはほぼいっぱいで、空きは { $free } だけです。早めにファイルを削除するか移動してください。
+       *[other] コンピューターはほぼいっぱいで、空きは { $free } だけです。つないだドライブは { $plugged } 台です。早めにファイルを削除するか移動してください。
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] このコンピューターは残り少なくなってきました。空きは { $free } です。
-       *[other] このコンピューターは残り少なくなってきました。空きは { $free } です。つないだドライブは { $plugged } 台です。
+        [0] コンピューターの空きが少なくなってきました。空きは { $free } です。
+       *[other] コンピューターの空きが少なくなってきました。空きは { $free } です。つないだドライブは { $plugged } 台です。
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] このコンピューターには十分な空きがあります。空きは { $free } です。
-       *[other] このコンピューターには十分な空きがあります。空きは { $free } です。つないだドライブは { $plugged } 台です。
+        [0] コンピューターには十分な空きがあります。空きは { $free } です。
+       *[other] コンピューターには十分な空きがあります。空きは { $free } です。つないだドライブは { $plugged } 台です。
     }
 
 ## How full the places are (src/disks/mod.rs)
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = このコンピューター
+disks-ring-system = コンピューター
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = あなたのファイル
+disks-ring-files = 個人のファイル
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] システムのディスクの空きは { $free } です。
-       *[files] あなたのファイル用の空きは { $free } です。
+        [system] システムのディスクの空き { $free }
+       *[files] 個人のファイル用の空き { $free }
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -109,7 +105,7 @@ disks-ring-of = / { $whole }
 disks-health-none = ドライブからの健康状態の読み取りはまだありません
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = ドライブ自身のチェックで正常です
+disks-health-one = ドライブ自身のチェックでは正常です
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -141,10 +137,10 @@ disks-map-not-mounted = マウントされていません
 disks-free-space = 空き領域
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = ディスクやカードがありません
+disks-map-no-disc = ディスクやカードなし
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = まだ何もありません
+disks-map-empty = 空
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }、USB または取り外し可能
@@ -255,7 +251,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-disks-health-failing = 故障しかけています。残したいものを今すぐコピーしてください
+disks-health-failing = 故障しかけています。必要なファイルを今すぐ別のドライブにコピーしてください
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = 要注意: { $troubles }
@@ -281,30 +277,33 @@ disks-remove-safely = 安全に取り外す
 disks-power-off-tip = 電源を切る
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-disks-erase-whole = ドライブ全体を消去
+disks-erase-whole = すべて削除
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] このドライブを表示
-       *[partition] このパーティションを表示
+        [drive] ドライブを再表示
+       *[partition] パーティションを再表示
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] このドライブを隠す。{ $lock }
-       *[partition] このパーティションを隠す。{ $lock }
+        [drive] ドライブを隠す。{ $lock }
+       *[partition] パーティションを隠す。{ $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Folders とリングから隠しています。{ $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Folders とバーから隠しています。{ $lock }
 
 # Note on the card of the drive the system runs from.
-disks-system-note = システムが動いているので、ここでは何も消去できません。
+disks-system-note = システムが動いているため、消去できません。
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = このドライブにはパーティションテーブルがないので、全体が空きです。
+disks-no-table = ドライブにパーティションテーブルがないので、全体が空きです。
 
 ## The rows of parts (src/disks/mod.rs)
 
@@ -330,7 +329,7 @@ disks-mount = マウント
 disks-unmount = アンマウント
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = 変更する
+disks-change-it = 編集
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = 名前
@@ -341,32 +340,23 @@ disks-name-optional = 名前 (省略可)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = 名前を変更
 
-# Note under the Name row of a part.
-disks-name-note = ここや他のコンピューターで表示される名前です。
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = フォルダー名
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = このフォルダーを使う
+disks-use-folder = フォルダーを使う
 
 # Label of the row where a part's folder is chosen.
 disks-folder = フォルダー
 
-# Note under the Folder row of a part.
-disks-folder-note = ファイルが表示される場所です。空にするとコンピューターが選びます。
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = 起動時にマウント
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = コンピューターを起動するたびにマウントします。見つからなくても、コンピューターは起動します。
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = サイズ (GB)
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-disks-resize-range = { $least } から { $most } まで。
+disks-resize-range = { $least } から { $most } まで
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 disks-resize-range-mount = { $least } から { $most } まで。どこまで小さくできるかは、マウントすると分かります。
@@ -390,19 +380,16 @@ disks-resize-warning-shrink = もう一度押すと、{ $drive } の { $name } �
 disks-windows-asleep = { $name } の Windows は休止状態か高速スタートアップのままなので、小さくするとファイルを失うおそれがあります。Windows を起動して「再起動」を選び、もう一度試してください。
 
 # Label of the row where room is made for a new part under a part that is in use.
-disks-room-label = 新しいパーティション用の空き
+disks-room-label = パーティション用の領域
 
 # Spoken name of the slider that chooses how much room to make.
 disks-room-gb = 空きにするサイズ (GB)
 
 # Tip of the button that makes room under a part that is in use.
-disks-room-tip = 空きを作る
+disks-room-tip = 空き領域を作成
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 disks-room-warning = もう一度押すと、{ $drive } の { $name } から { $size } を空けます。先に Trindle がスナップショットを取ります。
-
-# Note under the row that makes room.
-disks-room-note = Trindle がスナップショットを取ってから、使用中のパーティションを小さくします。空いた領域は未使用のまま残ります。
 
 # Tip of the button that checks a part for faults.
 disks-check-tip = エラーをチェック
@@ -438,7 +425,7 @@ disks-delete-name = { $drive } の { $name }、{ $size } を削除
 disks-delete-label = パーティションを削除
 
 # Tip of the round button on free space that opens the box for making a new part.
-disks-new-part-tip = ここに新しいパーティションを作る
+disks-new-part-tip = 新しいパーティション
 
 # Label of the row where a new part is made.
 disks-new-part = 新しいパーティション
@@ -499,7 +486,7 @@ disks-renaming = 名前を変更中
 disks-renamed = 名前を変更しました
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = フォルダーは自動で選ばれます
+disks-folder-auto = フォルダーは自動で選択
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = { $dir } に表示されます
@@ -508,7 +495,7 @@ disks-folder-appears = { $dir } に表示されます
 disks-startup-on = 起動時に { $dir } にマウントします
 
 # Words on a row when a part is set not to mount at start-up.
-disks-startup-off = 起動時にマウントしません
+disks-startup-off = 起動時にマウントしない
 
 # Words on a row while a folder or start-up choice is being saved.
 disks-saving = 保存中
@@ -535,7 +522,7 @@ disks-snapshot-failed = { $why } サイズは変更していません。
 disks-snapshot-changed = Trindle がスナップショットを取っている間に変化があったため、サイズは変更していません。
 
 # Words on a row while room is being made.
-disks-making-room = 空きを作っています
+disks-making-room = 空き領域を作成しています
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = スワップファイルをオフにしています
@@ -556,7 +543,7 @@ disks-repairing = 修復中
 disks-repaired = 修復しました
 
 # Red words when some faults could not be put right.
-disks-repair-failed = Trindle はエラーの一部を修復できませんでした。残したいファイルを別のドライブにコピーしてください。
+disks-repair-failed = Trindle はエラーの一部を修復できませんでした。必要なファイルを別のドライブにコピーしてください。
 
 # Words on a row while a part is being checked.
 disks-checking = チェック中
@@ -565,7 +552,7 @@ disks-checking = チェック中
 disks-no-faults = エラーは見つかりませんでした
 
 # Red words when the check found faults.
-disks-faults-found = エラーが見つかりました。レンチのボタンを押すと修復します。
+disks-faults-found = エラーが見つかりました。修復するにはレンチをクリックしてください。
 
 # Words on a row while a part or drive is being formatted.
 disks-formatting = フォーマット中
@@ -595,10 +582,10 @@ disks-deleted = 削除しました
 disks-making-it = 作成中
 
 # Words on a row when a new part has been made.
-disks-made = 作成しました
+disks-made = 作成済み
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-disks-hide-failed = 保存できませんでした: { $why }
+disks-hide-failed = 変更を保存できませんでした: { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -612,7 +599,7 @@ disks-not-sure-why = { $words } ({ $why })
 ## Decisions about names and sizes (src/disks/plan.rs)
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = 先に名前を付けてください。
+disks-name-empty = 先に名前を入力してください。
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -632,7 +619,7 @@ disks-name-taken = { $dir } はすでに使われています。
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-       *[other] このパーティションの名前としては長すぎます。{ $max } 文字までにしてください。
+       *[other] パーティションの名前としては長すぎます。{ $max } 文字までにしてください。
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
@@ -641,15 +628,15 @@ disks-label-fat-marks = FAT の名前には * ? . , ; : / \ | + = < > [ ] " は�
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
 disks-resize-mount-first =
     { $way ->
-        [larger] 先にマウントしてください。この種類のパーティションは、マウント中だけ大きくできます。
-       *[smaller] 先にマウントしてください。この種類のパーティションは、マウント中だけ小さくできます。
+        [larger] 先にマウントしてください。その種類のパーティションは、マウント中だけ大きくできます。
+       *[smaller] 先にマウントしてください。その種類のパーティションは、マウント中だけ小さくできます。
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
 disks-resize-cannot =
     { $way ->
-        [larger] この種類は大きくできません。
-       *[smaller] この種類は小さくできません。
+        [larger] その種類は大きくできません。
+       *[smaller] その種類は小さくできません。
     }
 
 ## What a change says and what became of it (src/disks/plan.rs)
@@ -668,19 +655,19 @@ disks-one-at-a-time = 別の変更を実行中です。終わってからもう�
 disks-not-sure = パスワードが求められることを Trindle が確認できなかったため、何も変更しませんでした。
 
 # Red words after how a change ended, when the password just given could not be taken back.
-disks-standing = Trindle は今入力されたパスワードを取り消せませんでした。数分間、ドライブの別の変更でパスワードが求められない可能性があります。Trindle は再試行しています。
+disks-standing = Trindle はパスワードを取り消せませんでした。数分間、ドライブの別の変更でパスワードが求められない可能性があります。Trindle は再試行しています。
 
 # Words after how a change ended, when the password just given has been taken back after all.
-disks-taken-back = 入力されたパスワードは取り消されたので、次の変更ではパスワードが求められます。
+disks-taken-back = パスワードは取り消されたので、次の変更ではパスワードが求められます。
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle がドライブサービスに接続できなかったため、何も変更しませんでした。
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = この変更の実行中にドライブが閉じられました。
+disks-closed = 変更の途中でドライブが閉じられました。
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = 結果を確認できるよう、これが終わるまでドライブは開いたままになります。
+disks-stays-open = 変更が終わるまでドライブは開いたままです。
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 disks-nothing-changed = { $reason }ため、何も変更しませんでした。
@@ -710,19 +697,19 @@ disks-list-not-done = 未実行: { $steps }。
 disks-list-not-known = 不明: { $steps }。
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-disks-left-unmounted = { $dev } はこの変更のためにマウント解除され、今はマウントされていません。
+disks-left-unmounted = { $dev } は変更のためにマウント解除され、マウント解除のままです。
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-disks-still-unmounted = { $dev } はこの変更のためにマウント解除され、まだマウント解除のままです。その行からマウントしてください。
+disks-still-unmounted = { $dev } は変更後もマウント解除のままです。その行からマウントしてください。
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 disks-may-be-unmounted = { $dev } はマウント解除された可能性があります。その行を確認してください。
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-disks-put-back-password = { $dev } はこの変更のためにマウント解除されました。その行からもう一度マウントし、求められたらパスワードを入力してください。
+disks-put-back-password = { $dev } は変更のためにマウント解除されました。その行からもう一度マウントし、求められたらパスワードを入力してください。
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-disks-put-back-failed = { $dev } はこの変更のためにマウント解除され、再マウントできませんでした({ $why })。その行からマウントしてください。
+disks-put-back-failed = { $dev } は変更のためにマウント解除され、再マウントできませんでした({ $why })。その行からマウントしてください。
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = フォーマットは完了しましたが、Trindle はフォルダー { $dir } を再び割り当てられませんでした。{ $why } その行からフォルダーをもう一度選んでください。
@@ -780,22 +767,22 @@ disks-step-other = { $dev } での { $method } のステップ
 ## Making room under a part that is in use (src/disks/room.rs)
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-disks-room-ext-offline = この { $kind } パーティションは使用中でないときだけ小さくできるため、Trindle はここから空きを作れません。
+disks-room-ext-offline = { $kind } パーティションは使用中でないときだけ小さくできるため、Trindle はそこから空きを作れません。
 
 # Red words under the Make room row for an xfs part.
 disks-room-xfs-fixed = xfs パーティションは小さくできません。
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-disks-room-other-kind = この { $kind } パーティションは、使用中は小さくできません。
+disks-room-other-kind = { $kind } パーティションは、使用中は小さくできません。
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-disks-room-no-snapshot = Trindle がスナップショットを取れるのはシステム自身のディスクだけなので、ここでは空きを作れません。
+disks-room-no-snapshot = Trindle がスナップショットを取れるのはシステム自身のディスクだけなので、空きを作れません。
 
 # Red words under the Make room row.
 disks-room-not-in-table = ドライブのパーティションテーブルにあるパーティションではないため、Trindle はここから空きを作れません。
 
 # Red words under the Make room row.
-disks-room-no-online-shrink = ドライブサービスは、ここで使用中の Btrfs を小さくできないため、Trindle は空きを作れません。
+disks-room-no-online-shrink = ドライブサービスは使用中の Btrfs を小さくできないため、Trindle は空きを作れません。
 
 # Red words under the Make room row.
 disks-room-holds-parts = 中に他のパーティションがあるため、Trindle はここから空きを作れません。
@@ -894,3 +881,5 @@ disks-room-snapshot-note = { $dev } の空きを作る前({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = ドライブ

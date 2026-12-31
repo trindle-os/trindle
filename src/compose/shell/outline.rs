@@ -1,9 +1,4 @@
-//! A thin line round every window that draws its own title bar (GTK,
-//! libadwaita, Firefox and the like), so a dark window stands apart from a
-//! dark window or wallpaper behind it. It runs just outside the window's
-//! own edge, over whatever shadow the program draws there, with rounded
-//! corners near enough to the program's own that a small difference does
-//! not show. Nothing is drawn round a window that fills the screen.
+//! A thin line round every window that draws its own title bar (GTK, libadwaita, Firefox and the like), so a dark window stands apart from a dark window or wallpaper behind it.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -20,9 +15,7 @@ use super::picture::{whole_scale, Picture, Placer};
 use super::{ssd, WindowElement};
 
 struct Outline {
-
     sides: [SolidColorBuffer; 4],
-
     corners: [Id; 4],
     commit: CommitCounter,
     drawn: Option<(u32, i32, [u32; 4])>,
@@ -32,7 +25,7 @@ fn wanted(window: &WindowElement) -> bool {
     if window.0.x11_surface().is_some_and(|x| x.is_override_redirect()) {
         return false;
     }
-    !window.decoration_state().is_ssd && !window.is_fullscreen() && !window.is_maximized()
+    !window.decoration_state().is_ssd && !window.is_fullscreen() && !window.is_maximized() && !window.half_to_come()
 }
 
 impl Default for Outline {
@@ -47,7 +40,6 @@ impl Default for Outline {
 }
 
 thread_local! {
-
     static RINGS: RefCell<HashMap<(ErasedContextId, i32, u32, [u32; 4]), Box<dyn Any>>> = RefCell::new(HashMap::new());
 }
 
@@ -85,7 +77,6 @@ where
     let texture = renderer.import_memory(&pixels, Fourcc::Argb8888, (side, side).into(), false).ok()?;
     RINGS.with(|r| {
         let mut rings = r.borrow_mut();
-
         rings.retain(|(context, _, _, c), _| *context != key.0 || *c == key.3);
         rings.insert(key, Box::new(texture.clone()));
     });
@@ -140,7 +131,6 @@ where
         return none;
     }
     let (theme, radius) = ssd::theme();
-
     let colour = ssd::premultiplied(theme.edge);
     let radius = radius.min(geo.size.w / 2).min(geo.size.h / 2).max(0);
     let s = whole_scale(scale);
@@ -154,7 +144,8 @@ where
         outline.commit.increment();
     }
 
-    let outer = (geo.loc.x - 1, geo.loc.y - 1, geo.size.w + 2, geo.size.h + 2);
+    let (at, size) = (geo.loc - Point::from((1, 1)), geo.size + Size::from((2, 2)));
+    let outer = (at.x, at.y, size.w, size.h);
     let place = Placer { location, scale };
     let corners = corner_pictures(&outline, &texture, &place, outer, radius + 1, s, alpha);
     let solid = side_pieces(&mut outline, &place, outer, radius + 1, colour, alpha);
@@ -174,10 +165,8 @@ mod tests {
         let bytes = paint_ring(10, 1, [1.0, 1.0, 1.0, 1.0]);
         let side = 22;
         assert_eq!(bytes.len(), side * side * 4);
-
         assert!(alpha_at(&bytes, side, 11, 0) > 200);
         assert!(alpha_at(&bytes, side, 0, 11) > 200);
-
         assert_eq!(alpha_at(&bytes, side, 0, 0), 0);
         assert_eq!(alpha_at(&bytes, side, 11, 11), 0);
         assert_eq!(alpha_at(&bytes, side, 11, 2), 0);

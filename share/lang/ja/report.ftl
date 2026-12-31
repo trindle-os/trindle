@@ -8,18 +8,18 @@
 # shown, sentence case, UK English, no em dashes, and never written inline in
 # the code. Keys start with the part of Trindle that shows them.
 
-## Report a problem (the window opened from the ring, and after a crash)
+## Report a problem or give feedback (the window opened from the ring, and after a crash)
 
 # Window title when the person opens it themselves from the ring.
-report-title-note = 問題を報告
+report-title-note = 問題の報告・フィードバック
 # Window title when Trindle's ring opens it after one of Trindle's programs crashed.
-report-title-crash = 問題が起きました。報告を送りますか？
+report-title-crash = クラッシュレポート
 # Under the title: what a report holds, and what it never holds.
-report-summary = あなたが書いた内容、コンピューターの情報、今回の起動中のエラー、Trindle のログを送ります。名前とアドレス（メール、ネットワーク、Wi-Fi）は、Trindle が集めた内容から取り除きます。ログの行には、ファイル名やウェブアドレスが残ることがあります。あなたのファイルやパスワードは送りません。
+report-summary = 入力した内容、コンピューターの情報、今回の起動中のエラー、Trindle のログを送ります。名前とアドレス（メール、ネットワーク、Wi-Fi）は、Trindle が集めた内容から取り除きます。ログの行には、ファイル名やウェブアドレスが残ることがあります。ファイルやパスワードは送りません。
 # Big typing box in the middle of the window, shown quietly while empty.
-report-what-doing = 何が起きましたか？
+report-what-doing = 詳細
 # Beside the dropdown at the top of the window that says which app the report is about; also its name for the screen reader.
-report-app-box = どのアプリですか？
+report-app-box = アプリ
 # Dropdown choice: the person doesn't know which app it was.
 report-app-unsure = わからない
 # Dropdown choice: the app is not one of Trindle's own.
@@ -43,9 +43,7 @@ report-save = 保存
 # Written where the Send button would be, when Buildmorphic says it is not taking reports or cannot be reached.
 report-not-taken = まだ報告を送れません。
 # Written where the Send button would be, while Buildmorphic is being asked whether it is taking reports.
-report-checking = 確認中。
-# Under the title, beta only: why a report matters and what it holds.
-report-beta = Trindle はベータ版です。報告は匿名です。名前、メールアドレス、ホームフォルダは取り除かれます。ユーザー名は任意です。
+report-checking = 確認中…
 # Typing box under the first one: the optional Buildmorphic username that credits the report.
 report-username-box = Buildmorphic のユーザー名（任意）
 # Red words when a report posted by hand could not get through. $why is the reason, such as "No connection."
@@ -53,18 +51,18 @@ report-try-again = Trindle は報告を送れませんでした。{ $why } 「�
 # Why a report is waiting: Buildmorphic had too many reports at once and the report is tried again later.
 report-too-many = 一度に届いた報告が多すぎます。
 # Written beside the buttons while a report that could not be sent waits for the computer to be online.
-report-waiting = 接続を待っています。
+report-waiting = 接続を待っています
 # Under the typing box when the report is waiting. $why is the reason it could not be posted, such as "No connection."
 report-waiting-why = 接続を待っています。{ $why }
 # Under the typing box after the report was sent.
-report-sent = 送信しました。ありがとうございます。
-report-sent-as-bug = 送信しました。不具合報告の番号は { $number } です。ありがとうございます。
+report-sent = 送信しました
+report-sent-as-bug = 不具合報告 { $number } として送信しました
 # Under the typing box while the report is being posted.
-report-sending = 送信中。
+report-sending = 送信中…
 # Under the typing box after Save. $name is the file's name.
-report-saved-as = Downloads/{ $name } として保存しました。
+report-saved-as = Downloads/{ $name } として保存しました
 # Red words when the Buildmorphic username holds an email address.
-report-no-at = メールアドレスではなく、Buildmorphic のユーザー名を入力してください。@ は使えません。
+report-no-at = メールアドレスではなく、Buildmorphic のユーザー名を入力してください（@ なし）。
 # Red words when the Buildmorphic username holds letters that are not allowed.
 report-name-chars = ユーザー名は2文字から31文字で、小文字、数字、ハイフンが使えます。
 # Red words in Settings, Crash reports, when the GitHub name holds letters that are not allowed.
@@ -94,26 +92,26 @@ report-answered = サーバーから { $code } が返りました。
 report-say-more = 何が起きたか、もう少し書いてください。
 
 # Beside the Send button, while Trindle's log is still being read.
-report-reading-log = ログを読み込んでいます。
+report-reading-log = ログを読み込んでいます…
 
 # Beside the Send button, when no log lines were found: a report with no log is not sent.
 report-no-log = 報告に付けるログがないため、送れません。代わりに保存してください。
 
 # Beside the picture buttons, and beside the picture once one is chosen: who can see it.
-report-picture-line = 画像は任意です。プロジェクトの持ち主だけが見られます。
+report-picture-line = 必要なら画像を追加します。見られるのはプロジェクトの持ち主だけです。
 # Tooltip of the round button that opens the file chooser for a picture.
-report-picture-choose = PNG 画像を選ぶ
+report-picture-choose = PNG を選ぶ
 # Tooltip of the round button that takes a picture of the screen now.
 report-picture-shot = スクリーンショットを撮る
 # Tooltip of the round button that takes the picture off the report.
 report-picture-remove = 画像を外す
 # Name of the small picture for a screen reader. $width and $height are in pixels.
-report-picture-name = あなたの画像、幅 { $width }、高さ { $height }
+report-picture-name = 画像、{ $width } × { $height }
 # Title of the file chooser, and the name of its one filter.
-report-picture-choose-title = PNG 画像を選ぶ
+report-picture-choose-title = PNG を選ぶ
 report-picture-filter = PNG 画像
 # Under the picture while it is being read.
-report-picture-reading = 読み込み中。
+report-picture-reading = 画像を読み込んでいます…
 # Red words under the picture when the screenshot could not be taken, or no file chooser answers.
 report-picture-no-shot = スクリーンショットを撮れませんでした。
 report-picture-no-chooser = Trindle はファイル選択を開けませんでした。
@@ -122,4 +120,4 @@ report-picture-not-png = PNG 画像ではありません。
 report-picture-too-big = { $megabytes } MB を超えています。
 report-picture-too-large = 画像が大きすぎます。幅も高さも { $side } ピクセルまでです。
 report-picture-damaged = 画像が壊れています。
-report-picture-unreadable = 読み取れませんでした。
+report-picture-unreadable = Trindle は画像を読み取れませんでした。

@@ -6,15 +6,12 @@ use crate::toolkit::t;
 pub fn not_saved() -> &'static str {
     t!("settings-common-not-saved")
 }
-
 pub fn no_system_bus() -> &'static str {
     t!("settings-common-no-system-bus")
 }
-
 pub fn no_session_bus() -> &'static str {
     t!("settings-common-no-session-bus")
 }
-
 pub fn no_chooser() -> &'static str {
     t!("settings-common-no-chooser")
 }

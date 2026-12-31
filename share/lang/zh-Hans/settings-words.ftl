@@ -4,32 +4,24 @@
 # The card's heading.
 settings-words-heading = 自定义用词
 
-# Under the heading.
-settings-words-about = 更改 Trindle 显示的任何词语，适用于任何语言，并可分享你的更改。
-
-# The first line of the card: what is locked, in plain words.
-settings-words-rule = 只能改最后一列。如果改了其他任何地方，或者这张表格不是 Trindle 自己的，Trindle 都不会接受。
-
 # The line that picks which language the boxes are for.
 settings-words-language = 语言
 
 # The name of the language list for the screen reader.
-settings-words-language-tip = 词表的语言
+settings-words-language-tip = 词表语言
 
+# The line with the search box.
+# Under the search line.
+# The name of the search box for the screen reader.
+# The name of a translation box for the screen reader.
 # The line that exports the sheet, and its button's tip.
-settings-words-export = 保存表格
-
-# Under the export line.
-settings-words-export-sub = 左边是英语，旁边是你的语言。请修改右边。
+settings-words-export = 导出词表
 
 # Title of the window that asks where to save the sheet.
 settings-words-export-title = 保存词表
 
 # The line that imports a sheet, and its button's tip.
-settings-words-import = 打开表格
-
-# Under the import line.
-settings-words-import-sub = 如果其中有任何错误，就不会安装。
+settings-words-import = 打开词表
 
 # Title of the window that asks which sheet to open.
 settings-words-import-title = 打开词表
@@ -92,29 +84,22 @@ settings-words-placeholders = { $key } 的占位符与英文不一致。
 settings-words-not-sheet = Trindle 无法读取该文件。
 
 # Added to the card's i: when changed words appear.
-settings-words-next-start = 设置会立即显示你的文字，其他程序下次启动时显示。
+settings-words-next-start = 设置会立即显示这些文字。其他程序下次启动时显示。
 
 # Under the import button: the check value does not match what Trindle wrote.
 settings-words-check-value = 校验码不匹配。
 
-settings-words-reset = 恢复 Trindle 的原词
-
-settings-words-reset-sub = 恢复为 Trindle 的用词。你的用词会保存为备份。
+# The line that puts the language back as it came, and its button's tip. Never taken from a sheet.
+settings-words-reset = 恢复原词
 
 # The button that opens the page where a finished sheet is offered for the next version.
-settings-words-offer = 分享你的表格
-
-# Under the offer button: who can send and why.
-settings-words-offer-sub = 打开一个页面，由你自己发送。Trindle 绝不会替你发送。
+settings-words-offer = 发送词表
 
 # The line that starts a language of your own, and its button's tip.
-settings-words-start = 创建你自己的语言
-
-# Under the start line.
-settings-words-start-sub = 给它起任意名称。它一开始是英语的副本。
+settings-words-start = 新语言
 
 # Inside the empty name box, and its name for the screen reader.
-settings-words-name-tip = 你的语言的名称
+settings-words-name-tip = 语言名称
 
 # Beside the start line when the language was made.
 settings-words-started = 已创建
@@ -126,10 +111,7 @@ settings-words-name-length = 请使用 1 到 30 个字母
 settings-words-name-plain = 只能使用字母，不能含格式、路径或隐藏字符。
 
 # Under the start line: another language of your own has this name.
-settings-words-name-taken = 你已经有同名的语言
+settings-words-name-taken = 已有同名的语言。
 
 # A language of your own in the language lists. { $name } is the name the person gave it.
-settings-words-own-label = { $name }（你自己的）
-
-# Under the reset line for a language of your own: the button asks twice. Never taken from a sheet.
-settings-words-reset-own-sub = 移除你自己的语言，并保留它用词的备份。
+settings-words-own-label = { $name }（自定义）

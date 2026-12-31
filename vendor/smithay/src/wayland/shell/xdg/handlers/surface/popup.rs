@@ -69,7 +69,6 @@ where
     fn destroyed(state: &mut D, _client_id: ClientId, xdg_popup: &XdgPopup, data: &XdgShellSurfaceUserData) {
         data.alive_tracker.destroy_notify();
 
-        // remove this surface from the known ones (as well as any leftover dead surface)
         if let Some(index) = state
             .xdg_shell_state()
             .known_popups
@@ -101,16 +100,12 @@ pub fn send_popup_configure(resource: &XdgPopup, configure: PopupConfigure) {
     let serial = configure.serial;
     let geometry = configure.state.geometry;
 
-    // Send repositioned if token is set
     if let Some(token) = configure.reposition_token {
         resource.repositioned(token);
     }
 
-    // Send the popup configure
     resource.configure(geometry.loc.x, geometry.loc.y, geometry.size.w, geometry.size.h);
 
-    // Send the base xdg_surface configure event to mark
-    // the configure as finished
     data.xdg_surface.configure(serial.into());
 }
 

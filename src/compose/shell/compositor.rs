@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The compositor protocol: new surfaces, what a commit changes, and the first configure.
 
 use super::{
     element, layers::configure_layer,
@@ -51,7 +52,6 @@ impl<BackendData: Backend> CompositorHandler for Compose<BackendData> {
     }
 
     fn new_surface(&mut self, surface: &WlSurface) {
-
         add_pre_commit_hook::<Self, _>(surface, |_state, _dh, surface| give_layer_a_size(surface));
         add_pre_commit_hook::<Self, _>(surface, move |state, _dh, surface| wait_for_dmabuf(state, surface));
     }
@@ -68,9 +68,7 @@ impl<BackendData: Backend> CompositorHandler for Compose<BackendData> {
 
         self.keyboard_to_new_layer(surface);
         ensure_initial_configure(surface, &self.space, &mut self.popups);
-
         if changes_the_layout(smithay::wayland::compositor::get_role(surface)) {
-
             self.panel_stale = true;
             self.refit_login_screen();
             self.fit_windows_to_room();
@@ -151,12 +149,10 @@ fn wait_for_dmabuf<BackendData: Backend>(state: &mut Compose<BackendData>, surfa
 }
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     fn ring_panel_committed(&mut self, surface: &WlSurface) {
         if crate::trusted::is_ours(surface) {
             let shows = smithay::backend::renderer::utils::with_renderer_surface_state(surface, |s| s.buffer().is_some()).unwrap_or(false);
             let changed = crate::trusted::ours_committed(surface, shows, self.ring.wished, std::time::Instant::now());
-
             if changed && self.panel_of(surface).is_some_and(|p| crate::trusted::is_ring_panel(&p)) {
                 self.ring.wished = None;
                 self.ring.expecting = None;
@@ -176,6 +172,7 @@ impl<BackendData: Backend> Compose<BackendData> {
             window.0.on_commit();
 
             if &root == surface && window.is_wayland() {
+                self.keep_far_edges(&window);
                 self.place_when_ready(&window);
                 if !crate::panel::is_listed(&window) {
                     self.hand_keyboard_on_from(&window);
@@ -266,7 +263,6 @@ pub(super) fn ensure_initial_configure(surface: &WlSurface, space: &Space<Window
     if let Some(popup) = popups.find_popup(surface) {
         let popup = match popup {
             PopupKind::Xdg(ref popup) => popup,
-
             PopupKind::InputMethod(ref _input_popup) => {
                 return;
             }
@@ -291,7 +287,6 @@ pub(super) fn ensure_initial_configure(surface: &WlSurface, space: &Space<Window
 }
 
 fn configure_window(surface: &WlSurface, window: &WindowElement) {
-
     if let Some(toplevel) = window.0.toplevel() {
         let initial_configure_sent = with_states(surface, |states| {
             states
@@ -303,12 +298,12 @@ fn configure_window(surface: &WlSurface, window: &WindowElement) {
                 .initial_configure_sent
         });
         if !initial_configure_sent {
-
+            let border = window.border_to_come();
             toplevel.with_pending_state(|state| {
                 let ssd = state.decoration_mode == Some(DecorationMode::ServerSide)
                     && !state.states.contains(xdg_toplevel::State::Fullscreen);
                 if let Some(room) = state.bounds {
-                    state.bounds = Some(room_inside(room, element::frame_extra(ssd)));
+                    state.bounds = Some(room_inside(room, element::frame_extra(ssd, border)));
                 }
             });
             toplevel.send_configure();

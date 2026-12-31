@@ -1,5 +1,4 @@
-//! Open windows, from the compositor's list (trindle_windows_v1).
-//! A second Wayland connection of its own, watched from the toolkit's loop.
+//! Open windows, from the compositor's list (trindle_windows_v1), the row of desktops (trindle_workspaces_v1) and the keyboard's layouts (trindle_layouts_v1).
 
 use std::cell::RefCell;
 use std::os::fd::AsRawFd;
@@ -8,18 +7,24 @@ use std::time::{Duration, Instant};
 
 use crate::toolkit::event::{Flow, Loop};
 use wayland_client::globals::{registry_queue_init, GlobalListContents};
-use wayland_client::protocol::wl_registry;
-use wayland_client::{event_created_child, Connection, Dispatch, EventQueue, QueueHandle};
+use wayland_client::protocol::{wl_output::{self, WlOutput}, wl_registry};
+use wayland_client::{event_created_child, Connection, Dispatch, EventQueue, Proxy, QueueHandle};
 use crate::common::wire::windows::{
     trindle_window_v1::{self, TrindleWindowV1},
     trindle_windows_manager_v1::{self, TrindleWindowsManagerV1},
 };
+use crate::common::wire::workspaces::trindle_workspaces_manager_v1::{self, TrindleWorkspacesManagerV1};
+use crate::common::wire::layouts::trindle_layouts_manager_v1::{self, TrindleLayoutsManagerV1};
+
+const DESKTOPS_SINCE: u32 = 2;
+const CHOOSES_SINCE: u32 = 3;
 
 pub type Handle = TrindleWindowV1;
 
 const ACTIVE: u32 = 1;
 const MINIMIZED: u32 = 2;
 const MAXIMIZED: u32 = 4;
+const ATTENTION: u32 = 16;
 
 #[derive(Clone)]
 pub struct Window {
@@ -29,18 +34,40 @@ pub struct Window {
     pub active: bool,
     pub minimized: bool,
     pub maximized: bool,
+    pub attention: bool,
+    pub desktop: usize,
+    pub screens: Vec<String>,
+    on: Vec<WlOutput>,
 }
 
 #[derive(Default)]
 struct State {
     windows: Vec<Window>,
+    row: Option<(usize, usize)>,
+    layouts: Option<(Vec<String>, usize)>,
     changed: bool,
-
     put_away: Vec<TrindleWindowV1>,
+    outputs: Vec<(u32, WlOutput, String)>,
 }
+
+const NAMED_SINCE: u32 = 4;
 
 pub const FORCE_AFTER: Duration = Duration::from_secs(4);
 pub const FORCE_UNTIL: Duration = Duration::from_secs(120);
+
+pub const SETTLED: Duration = Duration::from_millis(400);
+
+thread_local! {
+    static MOVED: std::cell::Cell<Option<Instant>> = const { std::cell::Cell::new(None) };
+}
+
+pub fn moved() {
+    MOVED.with(|m| m.set(Some(crate::ring::now())));
+}
+
+fn settled() -> bool {
+    MOVED.with(std::cell::Cell::get).is_none_or(|at| crate::ring::now().saturating_duration_since(at) >= SETTLED)
+}
 
 pub fn force_now(ago: Duration, own: bool) -> bool {
     own && ago >= FORCE_AFTER
@@ -51,7 +78,8 @@ pub struct Windows {
     queue: RefCell<EventQueue<State>>,
     state: RefCell<State>,
     listeners: RefCell<Vec<Box<dyn Fn()>>>,
-
+    desktops: Option<TrindleWorkspacesManagerV1>,
+    layouts: Option<TrindleLayoutsManagerV1>,
     closing: RefCell<Vec<(TrindleWindowV1, Instant)>>,
 }
 
@@ -77,7 +105,12 @@ impl Windows {
         let (globals, mut queue) = registry_queue_init::<State>(&conn).ok()?;
         let qh = queue.handle();
         let mut state = State::default();
-        let _manager: Option<TrindleWindowsManagerV1> = globals.bind(&qh, 1..=1, ()).ok();
+        globals.contents().with_list(|list| for g in list.iter().filter(|g| g.interface == "wl_output") {
+            bind_output(&mut state, globals.registry(), &qh, g.name, g.version);
+        });
+        let _manager: Option<TrindleWindowsManagerV1> = globals.bind(&qh, 1..=CHOOSES_SINCE, ()).ok();
+        let desktops: Option<TrindleWorkspacesManagerV1> = globals.bind(&qh, 1..=1, ()).ok();
+        let layouts: Option<TrindleLayoutsManagerV1> = globals.bind(&qh, 1..=1, ()).ok();
         queue.roundtrip(&mut state).ok()?;
         queue.roundtrip(&mut state).ok()?;
 
@@ -86,6 +119,8 @@ impl Windows {
             queue: RefCell::new(queue),
             state: RefCell::new(state),
             listeners: RefCell::new(Vec::new()),
+            desktops,
+            layouts,
             closing: RefCell::new(Vec::new()),
         });
         Some(me)
@@ -108,6 +143,7 @@ impl Windows {
         };
         let _ = self.conn.flush();
         if changed {
+            moved();
             for f in self.listeners.borrow().iter() {
                 f();
             }
@@ -119,10 +155,48 @@ impl Windows {
     }
 
     pub fn windows(&self) -> Vec<Window> {
-        self.state.borrow().windows.clone()
+        let st = self.state.borrow();
+        st.windows.iter().map(|w| Window { screens: screen_names(&w.on, &st.outputs), ..w.clone() }).collect()
+    }
+
+    pub fn desktops(&self) -> (usize, usize) {
+        self.state.borrow().row.unwrap_or((1, 0))
+    }
+
+    pub fn layouts(&self) -> Option<(Vec<String>, usize)> {
+        self.state.borrow().layouts.clone()
+    }
+
+    pub fn next_layout(&self) {
+        if let Some(l) = &self.layouts {
+            l.next();
+            let _ = self.conn.flush();
+        }
+    }
+
+    pub fn go_to_desktop(&self, index: usize) {
+        if let Some(d) = &self.desktops {
+            d.go(index as u32);
+            let _ = self.conn.flush();
+        }
+    }
+
+    pub fn move_to_desktop(&self, win: &Window, index: usize) {
+        if win.handle.version() >= DESKTOPS_SINCE {
+            win.handle.move_to_desktop(index as u32);
+            let _ = self.conn.flush();
+        }
     }
 
     pub fn activate(&self, win: &Window) {
+        match crate::toolkit::window::press_now() {
+            Some(serial) if win.handle.version() >= CHOOSES_SINCE && settled() => win.handle.choose(serial),
+            _ => win.handle.raise(),
+        }
+        let _ = self.conn.flush();
+    }
+
+    pub fn raise(&self, win: &Window) {
         win.handle.raise();
         let _ = self.conn.flush();
     }
@@ -156,7 +230,7 @@ impl Windows {
         let all = list.windows();
         let found = crate::common::apps::newest_of(&all, |w| w.app_id.as_str(), own);
         if let Some(w) = found {
-            list.activate(w);
+            list.raise(w);
         }
         found.is_some()
     }
@@ -166,7 +240,7 @@ impl Windows {
         list.settle();
         let found = list.windows().into_iter().rev().find(|w| crate::common::apps::owns(all, app, &w.app_id));
         if let Some(w) = &found {
-            list.activate(w);
+            list.raise(w);
         }
         found.is_some()
     }
@@ -203,7 +277,6 @@ impl Windows {
     pub fn close_asked(&self, win: &Window, own: bool) -> bool {
         let mut closing = self.closing.borrow_mut();
         if let Some(i) = closing.iter().position(|(h, _)| h == &win.handle) {
-
             if force_now(closing[i].1.elapsed(), own) {
                 closing.remove(i);
                 drop(closing);
@@ -231,9 +304,44 @@ impl Windows {
     }
 }
 
+fn screen_names(on: &[WlOutput], outputs: &[(u32, WlOutput, String)]) -> Vec<String> {
+    on.iter().filter_map(|o| outputs.iter().find(|(_, out, n)| out == o && !n.is_empty()).map(|(_, _, n)| n.clone())).collect()
+}
+
+fn bind_output(state: &mut State, registry: &wl_registry::WlRegistry, qh: &QueueHandle<State>, name: u32, version: u32) {
+    if version >= NAMED_SINCE {
+        let output: WlOutput = registry.bind(name, NAMED_SINCE, qh, ());
+        state.outputs.push((name, output, String::new()));
+    }
+}
+
 impl Dispatch<wl_registry::WlRegistry, GlobalListContents> for State {
-    fn event(_: &mut Self, _: &wl_registry::WlRegistry, _: wl_registry::Event, _: &GlobalListContents,
-             _: &Connection, _: &QueueHandle<Self>) {}
+    fn event(state: &mut Self, registry: &wl_registry::WlRegistry, event: wl_registry::Event, _: &GlobalListContents,
+             _: &Connection, qh: &QueueHandle<Self>) {
+        match event {
+            wl_registry::Event::Global { name, interface, version } if interface == "wl_output" => bind_output(state, registry, qh, name, version),
+            wl_registry::Event::GlobalRemove { name } => {
+                if let Some(i) = state.outputs.iter().position(|(n, _, _)| *n == name) {
+                    let (_, gone, _) = state.outputs.remove(i);
+                    state.windows.iter_mut().for_each(|w| w.on.retain(|o| o != &gone));
+                    gone.release();
+                    state.changed = true;
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+impl Dispatch<WlOutput, ()> for State {
+    fn event(state: &mut Self, output: &WlOutput, event: wl_output::Event, _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        if let wl_output::Event::Name { name } = event {
+            if let Some(o) = state.outputs.iter_mut().find(|(_, o, _)| o == output) {
+                o.2 = name;
+                state.changed = true;
+            }
+        }
+    }
 }
 
 impl Dispatch<TrindleWindowsManagerV1, ()> for State {
@@ -241,7 +349,8 @@ impl Dispatch<TrindleWindowsManagerV1, ()> for State {
              _: &(), _: &Connection, _: &QueueHandle<Self>) {
         let trindle_windows_manager_v1::Event::Window { window } = event;
         state.windows.push(Window { handle: window, title: String::new(), app_id: String::new(),
-                                    active: false, minimized: false, maximized: false });
+                                    active: false, minimized: false, maximized: false, attention: false, desktop: 0,
+                                    screens: Vec::new(), on: Vec::new() });
     }
 
     event_created_child!(State, TrindleWindowsManagerV1, [
@@ -261,7 +370,11 @@ impl Dispatch<TrindleWindowV1, ()> for State {
                 state.windows[i].maximized = flags & MAXIMIZED != 0;
                 state.windows[i].minimized = flags & MINIMIZED != 0;
                 state.windows[i].active = flags & ACTIVE != 0;
+                state.windows[i].attention = flags & ATTENTION != 0;
             }
+            E::Desktop { index } => state.windows[i].desktop = index as usize,
+            E::Enter { output } if !state.windows[i].on.contains(&output) => state.windows[i].on.push(output),
+            E::Leave { output } => state.windows[i].on.retain(|o| o != &output),
             E::Done => state.changed = true,
             E::Gone => {
                 state.windows.remove(i);
@@ -270,5 +383,62 @@ impl Dispatch<TrindleWindowV1, ()> for State {
             }
             _ => {}
         }
+    }
+}
+
+impl Dispatch<TrindleWorkspacesManagerV1, ()> for State {
+    fn event(state: &mut Self, _: &TrindleWorkspacesManagerV1, event: trindle_workspaces_manager_v1::Event,
+             _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        let trindle_workspaces_manager_v1::Event::Row { count, showing } = event;
+        state.row = Some(desktop_row(count, showing));
+        state.changed = true;
+    }
+}
+
+impl Dispatch<TrindleLayoutsManagerV1, ()> for State {
+    fn event(state: &mut Self, _: &TrindleLayoutsManagerV1, event: trindle_layouts_manager_v1::Event,
+             _: &(), _: &Connection, _: &QueueHandle<Self>) {
+        let trindle_layouts_manager_v1::Event::Layouts { names, typing } = event;
+        state.layouts = Some(layouts_told(&names, typing));
+        state.changed = true;
+    }
+}
+
+const MOST_LAYOUTS: usize = 8;
+
+pub fn layouts_told(names: &str, typing: u32) -> (Vec<String>, usize) {
+    let names: Vec<String> = names.lines().take(MOST_LAYOUTS).map(str::to_string).collect();
+    let typing = (typing as usize).min(names.len().saturating_sub(1));
+    (names, typing)
+}
+
+pub fn desktop_row(count: u32, showing: u32) -> (usize, usize) {
+    let count = (count as usize).clamp(1, crate::common::desktops::MOST);
+    (count, (showing as usize).min(count - 1))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_redraw_another_program_asked_for_counts_as_moving_the_bar() {
+        let code = crate::common::source::code(include_str!("mod.rs"));
+        let arm = &code[code.find("Do::Redraw =>").expect("the redraw arm")..];
+        assert!(arm[..arm.find('}').unwrap()].contains("windows::moved()"));
+    }
+
+    #[test]
+    fn a_row_from_the_compositor_is_held_to_what_the_ring_shows() {
+        assert_eq!(super::desktop_row(4, 2), (4, 2));
+        assert_eq!(super::desktop_row(0, 0), (1, 0));
+        assert_eq!(super::desktop_row(u32::MAX, u32::MAX), (9, 8));
+        assert_eq!(super::desktop_row(3, 7), (3, 2));
+    }
+
+    #[test]
+    fn layouts_from_the_compositor_are_held_to_what_the_ring_keeps() {
+        assert_eq!(super::layouts_told("English (UK)\nRussian", 1), (vec!["English (UK)".to_string(), "Russian".to_string()], 1));
+        assert_eq!(super::layouts_told("English (UK)", 5), (vec!["English (UK)".to_string()], 0));
+        assert_eq!(super::layouts_told("", 0), (Vec::new(), 0));
+        assert_eq!(super::layouts_told(&"x\n".repeat(50), u32::MAX).0.len(), super::MOST_LAYOUTS);
     }
 }

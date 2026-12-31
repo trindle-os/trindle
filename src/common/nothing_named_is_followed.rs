@@ -1,16 +1,10 @@
-//! Nothing a stranger's file names is followed. A picture, a document or
-//! an archive a person was sent can name other things: another picture,
-//! a file on this computer, a device, an address. Whatever reads it reads
-//! its own bytes and no more. One that followed what it was told would
-//! read whatever the stranger chose: a device with no end, a pipe with
-//! no writer, a private file drawn into a thumbnail.
+//! Nothing a stranger's file names is followed.
 
 use super::no_writing_in_place::{all_code, code};
 
 struct Reader {
     words: Vec<String>,
     only: &'static [&'static str],
-
     under: &'static str,
     rule: &'static str,
 }
@@ -78,7 +72,6 @@ fn a_reader_that_could_follow_a_name_is_seen_wherever_it_is_started() {
 fn an_svg_is_read_in_one_place_that_follows_nothing_it_names() {
     let found: Vec<String> = all_code().iter().flat_map(|(file, text)| readers().iter().flat_map(|r| breaks(file, text, r)).collect::<Vec<_>>()).collect();
     assert!(found.is_empty(), "a reader that could follow what a stranger's file names is started outside its one place:\n{}", found.join("\n"));
-
     let picture = all_code().into_iter().find(|(file, _)| file == "toolkit/picture.rs").expect("toolkit/picture.rs").1;
     let lines = code(&picture);
     assert!(lines.iter().any(|l| l.contains(&["resolve_string: Box::new(|_, _| ", "None)"].concat())), "the one reader of an SVG follows a name again");

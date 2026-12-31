@@ -5,14 +5,10 @@
 settings-snap-title = Anlık görüntüler
 
 # Words people may search for to find the Snapshots page, separated by spaces.
-settings-snap-keywords = anlık görüntü anlık görüntüler snapshot geri yükle geri al yedek güncelleme bozuldu btrfs snapper önyükleme menüsü grub önceki sürümler eski sürüm silinen dosya geri koy kurtar ev kopyalar
+settings-snap-keywords = anlık görüntü anlık görüntüler snapshot geri yükle geri al yedek güncelleme bozuldu btrfs snapper önyükleme menüsü grub önceki sürümler eski sürüm silinen dosya geri koy kurtar ev kopyalar klasörü günlük gizli dosyalar nokta dosyaları
 
-# Help line at the foot of the Snapshots page.
-# SAFETY: needs a human review before it ships
-settings-snap-help = Anlık görüntü, sistemin bir kopyasıdır: her yazılım değişikliğinden önce ve sonra, bir de siz her aldığınızda alınır. Bir anlık görüntüyü geri yüklemek, bir sonraki yeniden başlatmada tüm sistemi eski haline döndürür. Ev klasörünüzün diskte kendine ait bir bölümü varsa (Trindle'ın kurucusu böyle kurar) kendi dosyalarınız olduğu gibi kalır. Bilgisayar açılmazsa önyükleme menüsünden Trindle anlık görüntüleri'ni seçin. Önceki sürümler, sistemin anlık görüntülerinden ayrı olarak herkesin kendi dosyalarının günlük bir kopyasını saklar.
-
-# Red words under the Earlier versions switch when a daily copy was skipped because the disk is nearly full.
-settings-snap-nearly-full = Disk neredeyse dolu olduğu için Trindle kopya almadı.
+# Red words under the daily snapshot switch when a snapshot was skipped because the disk is nearly full.
+settings-snap-nearly-full = Disk neredeyse dolu olduğu için Trindle anlık görüntü almadı.
 
 # Time of a snapshot taken today: { $time } is the hour and minute.
 settings-snap-today = bugün saat { $time }
@@ -25,6 +21,9 @@ settings-snap-on = { $date } tarihinde
 
 # Red words when the computer would not restart on its own after a restore.
 settings-snap-not-restart = Bilgisayar yeniden başlatılamadı. Bunun yerine halkadan yeniden başlatın.
+# Red words when the computer would not restart on its own after a restore.
+# Shown instead of settings-snap-not-restart when the desktop has the bar.
+settings-snap-not-restart-bar = Bilgisayar yeniden başlatılamadı. Bunun yerine çubuktan yeniden başlatın.
 
 # Said beside the Take a snapshot line while it works.
 settings-snap-taking = Anlık görüntü alınıyor
@@ -40,8 +39,7 @@ settings-snap-freed = Boşaltıldı
 settings-snap-restoring = Geri yükleniyor
 
 # Said beside a snapshot once it is restored: { $n } is the snapshot's number.
-# SAFETY: needs a human review before it ships
-settings-snap-restored = Bir sonraki yeniden başlatmada sistem, { $n } numaralı anlık görüntüdeki haline dönecek. O zamandan beri değişen her şey bir kenara ayrılır, kaybolmaz.
+settings-snap-restored = Bir sonraki yeniden başlatmada sistem { $n } numaralı anlık görüntüye döner. O zamandan beri yapılan değişiklikler bir kenara ayrılır, kaybolmaz.
 
 # Said beside a snapshot while it is deleted.
 # SAFETY: needs a human review before it ships
@@ -52,65 +50,59 @@ settings-snap-deleting = Siliniyor
 settings-snap-deleted = Silindi
 
 # Said beside a setting while the administrator's password is awaited.
-# SAFETY: needs a human review before it ships
-settings-snap-waiting = Parolanız bekleniyor…
+settings-snap-waiting = Parola bekleniyor…
 
-# Said beside the Earlier versions switch once it is turned on.
-settings-snap-copy-daily = Her gün bir kopya alınır
+# Said beside the daily snapshot switch once it is turned on.
+settings-snap-copy-daily = Her gün bir anlık görüntü alınır
 
-# Said beside the Earlier versions switch once it is turned off.
-settings-snap-no-more = Artık kopya alınmaz
+# Said beside the daily snapshot switch once it is turned off.
+settings-snap-no-more = Artık anlık görüntü alınmaz
 
-# Said beside the list of how long copies are kept once the choice is saved.
+# Said beside the list of how long snapshots are kept once the choice is saved.
 settings-snap-kept = Saklanır
 
-# Said beside the earlier copies while they are cleared.
+# Said beside the home folder snapshots while they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-clearing = Temizleniyor
+settings-snap-clearing = Siliniyor
 
-# Said beside the earlier copies once they are cleared.
+# Said beside the home folder snapshots once they are cleared.
 # SAFETY: needs a human review before it ships
-settings-snap-cleared = Temizlendi
+settings-snap-cleared = Silindi
 
-# Heading of the line about the earlier copies: how many there are.
+# Heading of the line about the home folder snapshots: how many there are.
 settings-snap-copies =
     { $n ->
-        [0] Henüz kopya yok
-        [one] Bir kopya
-       *[other] { $n } kopya
+        [0] Henüz anlık görüntü yok
+        [one] Bir anlık görüntü
+       *[other] { $n } anlık görüntü
     }
 
-# Under the number of earlier copies when there are none.
+# Under the number of home folder snapshots when there are none.
 settings-snap-first-soon = İlki bir gün içinde alınır.
 
-# Under the number of earlier copies: { $size } is the room they take and { $when } when it was measured.
+# Under the number of home folder snapshots: { $size } is the room they take and { $when } when it was measured.
 settings-snap-they-take = { $size } yer kaplıyorlar, ölçüm zamanı: { $when }.
 
-# Under the number of earlier copies when their room has not been measured.
-settings-snap-measured-daily = Kapladıkları yer her gün ölçülür.
+# Tip of the button that clears all home folder snapshots, and its label while working.
+settings-snap-clear-all = Hepsini sil
 
-# Tip of the button that clears all earlier copies, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-clear-all = Hepsini şimdi temizle
+# Heading of the card about the daily snapshot of the home folder.
+settings-snap-earlier = Ev klasörü anlık görüntüleri
 
-# Heading of the card about earlier versions of files.
-settings-snap-earlier = Önceki sürümler
+# Help text of the Home folder snapshots card (the information button).
+settings-snap-earlier-about = Bilgisayardaki herkesin ev klasörünün tamamının, .config gibi gizli klasörler dahil, günde bir anlık görüntüsünü alır. Her anlık görüntü seçilen gün sayısı kadar saklanır, sonra kaldırılır. Folders herhangi bir dosyanın eski bir sürümünü ya da yanlışlıkla silinen bir dosyayı geri getirebilir: dosyaya sağ tıklayıp Eski sürümler'i seçin. Herkes yalnızca o gün görebildiğini görür, bu yüzden özel ev klasörleri özel kalır. Başkalarının açabildiği bir dosya, o anlık görüntü kaldırılana kadar onun içinde onlara açık kalır. Kendi diskinde duran bir ev klasörü dahil edilmez. Bu anlık görüntüler sistemin anlık görüntülerinden ayrıdır. Disk alanı kullanırlar: silinen ya da değiştirilen bir dosya, onu tutan son anlık görüntü kaldırılana kadar yer kaplar. Onları silmek yeri herkes için hemen boşaltır ve geri alınamaz. Disk neredeyse doluyken anlık görüntü alınmaz. Buradaki herhangi bir şeyi değiştirmek için yönetici parolası gerekir.
 
-# Help text of the Earlier versions card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-earlier-about = Trindle, herkesin dosyalarının günlük bir kopyasını saklayabilir. Böylece bir dosyanın eski bir sürümünü ya da yanlışlıkla sildiğiniz bir dosyayı Folders'tan açabilir ya da geri alabilirsiniz. Bir kopyada herkes yalnızca o gün görebildiklerini görür, yani özel ev klasörleri özel kalır. O gün başkalarına açık olan bir dosya da, kopya kaldırılana kadar o kopyada onlara açık kalır. Bu kopyalar sistemin anlık görüntülerinden ayrıdır ve biri ötekini değiştirmez. Disk alanı kullanırlar. Sildiğiniz ya da değiştirdiğiniz bir dosya, onu tutan son kopya kaldırılana kadar yer kaplamaya devam eder. Kopyaları temizlemek alanı hemen boşaltır, bu bilgisayardaki herkes için, ve geri alınamaz. Disk neredeyse doluyken kopya alınmaz. Bunlardan herhangi birini değiştirmek için bir yönetici parolası gerekir.
+# Label of the switch for the daily snapshot of the home folder, and heading of its line.
+settings-snap-keep-earlier = Ev klasörünün günlük anlık görüntüsü
 
-# Label of the switch for keeping earlier versions, and heading of its line.
-settings-snap-keep-earlier = Dosyalarınızın önceki sürümlerini sakla
+# Under the daily snapshot switch: { $time } is how long each snapshot is kept, such as a week.
+settings-snap-deleted-stay = Her ev klasörünün tamamı, gizli klasörler de, günde bir kez. { $time } saklanır.
 
-# Under the keep earlier versions switch: { $time } is how long deleted files stay, such as a week.
-settings-snap-deleted-stay = Silinen dosyalar { $time } saklanır, sonra yerleri boşaltılır.
+# Heading of the line with the list of how long each daily snapshot is kept.
+settings-snap-keep-each = Anlık görüntüleri saklama süresi
 
-# Heading of the line with the list of how long each day's copy is kept.
-settings-snap-keep-each = Her günün kopyasını şu kadar sakla
-
-# Name of the list of how long each day's copy is kept.
-settings-snap-how-long = Her günün kopyasının ne kadar saklanacağı
+# Name of the list of how long each daily snapshot is kept.
+settings-snap-how-long = Saklama süresi
 
 # Headline of the Snapshots page while the snapshots are read.
 settings-snap-looking = Anlık görüntüler denetleniyor…
@@ -119,13 +111,13 @@ settings-snap-looking = Anlık görüntüler denetleniyor…
 settings-snap-not-read = Anlık görüntüler okunamadı.
 
 # Headline of the Snapshots page when the computer started from a snapshot: { $n } is its number.
-settings-snap-started-from = { $n } numaralı anlık görüntüden başlattınız, bu yüzden şimdi yaptığınız hiçbir şey saklanmaz.
+settings-snap-started-from = { $n } numaralı anlık görüntüden başlatıldı, bu yüzden şimdi yapılan hiçbir şey saklanmaz.
 
 # Headline of the Snapshots page: how many snapshots there are and { $when } the time of the newest.
 settings-snap-go-back =
     { $n ->
-        [one] { $when } tarihli { $n } anlık görüntüye geri dönebilirsiniz.
-       *[other] { $n } anlık görüntüye geri dönebilirsiniz. En yenisi { $when } tarihli.
+        [one] { $n } anlık görüntü, { $when } alındı.
+       *[other] { $n } anlık görüntü. En yenisi { $when } alındı.
     }
 
 # Headline of the Snapshots page when there are none yet.
@@ -135,12 +127,10 @@ settings-snap-none-yet = Henüz anlık görüntü yok. Her yazılım değişikli
 settings-snap-kept-until-deleted = { $what }, silinene kadar saklanır
 
 # Tip of the button that restores the system to a snapshot, and its label while working.
-# SAFETY: needs a human review before it ships
-settings-snap-restore-this = Bu anlık görüntüyü geri yükle
+settings-snap-restore-this = Anlık görüntüyü geri yükle
 
 # Tip of the button that deletes a snapshot.
-# SAFETY: needs a human review before it ships
-settings-snap-delete-this = Bu anlık görüntüyü sil
+settings-snap-delete-this = Anlık görüntüyü sil
 
 # Tip of the button that restarts the computer after a restore.
 settings-snap-restart-now = Şimdi yeniden başlat
@@ -155,19 +145,19 @@ settings-snap-not-set-up-about = Anlık görüntüler kurulu değil. trindle pak
 settings-snap-another-kind = başka bir tür
 
 # Under the heading when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs = Anlık görüntüler için Btrfs gerekir. Bu bilgisayar { $fs } kullanıyor.
+settings-snap-need-btrfs = Anlık görüntüler için Btrfs gerekir. Sistem { $fs } kullanıyor.
 
 # Help text of the No snapshots card when the computer does not use Btrfs: { $fs } is the kind it uses.
-settings-snap-need-btrfs-about = Anlık görüntüler için sistemin Btrfs üzerinde olması gerekir ve bu bilgisayar { $fs } kullanıyor. Onlara sahip olmak için Debian'ı kurarken sistem için Btrfs'yi seçin.
+settings-snap-need-btrfs-about = Anlık görüntüler için Btrfs gerekir. Sistem { $fs } kullanıyor. Debian'ı kurarken sistem için Btrfs'yi seçin.
 
 # Headline of the Snapshots page when the computer has none.
-settings-snap-no-snapshots = Bu bilgisayarda anlık görüntü yok.
+settings-snap-no-snapshots = Anlık görüntü yok
 
 # Heading of the card shown when the computer has no snapshots.
 settings-snap-no-snapshots-title = Anlık görüntü yok
 
 # Heading of the line shown when the computer has no snapshots.
-settings-snap-no-snapshots-line = Bu bilgisayarda anlık görüntü yok
+settings-snap-no-snapshots-line = Anlık görüntü yok
 
 # Shown in place of the list while the snapshots are read.
 settings-snap-looking-short = Yükleniyor…
@@ -178,15 +168,11 @@ settings-snap-not-read-line = Anlık görüntüler okunamadı
 # Heading of the line shown when there are no snapshots yet.
 settings-snap-none-line = Henüz yok
 
-# Help text of the Snapshots card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-list-about = Her anlık görüntü, bir sonraki yeniden başlatmada tüm sistemi eski haline döndürebilir. Birini geri yüklemek ya da silmek için bir yönetici parolası gerekir.
-
 # Tip of the button that takes a snapshot now, and heading of its line.
 settings-snap-take-now = Şimdi anlık görüntü al
 
 # Under the Take a snapshot now heading when the computer started from a snapshot.
-settings-snap-not-while = Bunu yapmak için normal şekilde yeniden başlatın.
+settings-snap-not-while = Önce normal şekilde yeniden başlatın.
 
 # Heading of the line about systems set aside by restoring: how many there are.
 settings-snap-set-aside =
@@ -196,14 +182,10 @@ settings-snap-set-aside =
     }
 
 # Tip of the button that frees the space the set aside systems use.
-# SAFETY: needs a human review before it ships
-settings-snap-free-them = Kapladıkları yeri boşalt
+settings-snap-free-them = Sil
 
 # Heading of the card for taking a snapshot.
-settings-snap-take-one = Bir tane al
-
-# Help text of the Take one card (the information button).
-settings-snap-take-about = Geri almak isteyebileceğiniz bir şeyi denemeden önce anlık görüntü alın. Aldığınız anlık görüntüler siz silene kadar saklanır. Bir anlık görüntüden başlattıysanız önce normal şekilde yeniden başlatın, yoksa yeni anlık görüntünüz saklanmaz. Her geri yükleme, sistemin hemen öncesindeki halini kenara ayırır, bu yüzden hiçbir şey kaybolmaz. Sistem dosyaları kilitliyken onları yalnızca kurulumlar ve güncellemeler değiştirebilir ve her birinden önce ve sonra bir anlık görüntü alınır. Kilidi değiştirmek için bir yönetici parolası gerekir.
+settings-snap-take-one = Yeni anlık görüntü
 
 # Heading of a line on the Before restoring card: { $n } is the number of the snapshot started from.
 settings-snap-started-line = { $n } numaralı anlık görüntüden başlatıldı
@@ -212,25 +194,18 @@ settings-snap-started-line = { $n } numaralı anlık görüntüden başlatıldı
 settings-snap-nothing-kept = Değişiklikler saklanmaz.
 
 # Heading of a line on the Before restoring card.
-settings-snap-files-too = Dosyalarınız da anlık görüntülerde
-
-# Under the Your files are in the snapshots too heading.
-# SAFETY: needs a human review before it ships
-settings-snap-files-back = Geri yükleme dosyalarınızı da geri koyar.
+settings-snap-files-too = Anlık görüntülerdeki kişisel dosyalar
 
 # Heading of the card about what to know before restoring.
 settings-snap-before = Geri yüklemeden önce
 
 # Help text of the Before restoring card (the information button).
-# SAFETY: needs a human review before it ships
-settings-snap-before-about = Bir anlık görüntüden başlattığınız için şimdi yaptığınız hiçbir şey saklanmaz. Sistemin böyle kalmasını istiyorsanız listede yanındaki Bu anlık görüntüyü geri yükle düğmesine basın, sonra yeniden başlatın. Bu bilgisayarda ev klasörü sistemin bir parçası olabilir. Öyleyse bir anlık görüntüyü geri yüklemek kendi dosyalarınızı da o zamanki haline döndürür, bu yüzden önce yeni olan her şeyi güvenli bir yere kopyalayın.
-
+settings-snap-before-about = Bir anlık görüntüden başlatıldı, bu yüzden şimdi yapılan hiçbir şey saklanmaz. Sistemi olduğu gibi tutmak için listede yanındaki Anlık görüntüyü geri yükle düğmesine tıklayın, sonra yeniden başlatın. Ev klasörü sistemin bir parçası olabilir. Öyleyse geri yükleme kişisel dosyaları da eski haline döndürür, bu yüzden önce yeni olan her şeyi güvenli bir yere kopyalayın.
+# The title of a snapshot's row; { $n } is its number and { $when } its date.
+settings-snapshots-row = { $n }  { $when }
 
 # Name of the switch that keeps the system's own files read-only.
 settings-snap-locked = Sistem dosyaları kilitli
-
-# Under the System files locked switch.
-settings-snap-locked-sub = Yalnızca kurulumlar ve güncellemeler kilidi açar.
 
 # Said beside the System files locked switch once it is turned on.
 settings-snap-locked-now = Kilitli

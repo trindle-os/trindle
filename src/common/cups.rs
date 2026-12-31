@@ -1,6 +1,4 @@
-//! What Settings' Printers page and the Print portal's window share: reading
-//! the printers and the queue from CUPS, the choices a print window offers,
-//! how they become CUPS options, and sending a document as one job.
+//! What Settings' Printers page and the Print portal's window share.
 
 use std::io::Read;
 use std::os::fd::OwnedFd;
@@ -8,6 +6,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use crate::common::run::parsed;
+use crate::common::system_programs::{LP, LPSTAT};
 use crate::toolkit::t;
 
 #[derive(Debug, PartialEq)]
@@ -48,7 +47,6 @@ pub type Ran = (bool, String, String);
 #[derive(Debug, PartialEq)]
 pub enum Listing {
     Ready { printers: Vec<Printer>, default: Option<String> },
-
     Unreachable(String),
 }
 
@@ -70,16 +68,16 @@ fn why_unreachable(err: &str) -> String {
 }
 
 fn look(run: &mut impl FnMut(&[&str]) -> Ran) -> Listing {
-    let (ok, out, err) = run(&["lpstat", "-p"]);
+    let (ok, out, err) = run(&[LPSTAT, "-p"]);
     let printers = parse_printers(&out);
     let quiet = err.contains("No destinations");
     if !ok && !quiet && printers.is_empty() {
-        let scheduler = run(&["lpstat", "-r"]).1;
+        let scheduler = run(&[LPSTAT, "-r"]).1;
         if !scheduler.contains("scheduler is running") {
             return Listing::Unreachable(why_unreachable(&err));
         }
     }
-    let default = if printers.is_empty() { None } else { parse_default(&run(&["lpstat", "-d"]).1) };
+    let default = if printers.is_empty() { None } else { parse_default(&run(&[LPSTAT, "-d"]).1) };
     Listing::Ready { printers, default }
 }
 
@@ -105,12 +103,10 @@ pub fn parse_default(out: &str) -> Option<String> {
 
 #[derive(Debug, PartialEq)]
 pub struct Queued {
-
     pub id: String,
     pub printer: String,
     pub user: String,
     pub bytes: u64,
-
     pub when: String,
 }
 
@@ -144,7 +140,6 @@ pub fn is_queue_name(name: &str) -> bool {
 pub const WAKE: Duration = Duration::from_secs(3);
 
 pub const MOST_COPIES: u32 = 99;
-
 const MOST_PAGE: u32 = 9999;
 const MOST_PARTS: usize = 32;
 
@@ -354,7 +349,6 @@ impl Orientation {
 pub struct Choices {
     pub printer: String,
     pub copies: u32,
-
     pub pages: Option<Vec<(u32, u32)>>,
     pub sides: Sides,
     pub colour: bool,
@@ -371,7 +365,6 @@ fn ranges_for_program(ranges: &[(u32, u32)]) -> String {
 }
 
 impl Choices {
-
     pub fn lp_args(&self) -> Vec<String> {
         let mut a = vec!["-d".to_string(), self.printer.clone(), "-n".into(), self.copies.to_string()];
         if let Some(ranges) = &self.pages {
@@ -435,7 +428,6 @@ impl Choices {
             Some("all") => None,
             Some("ranges") => get("page-ranges").and_then(|r| {
                 let counted: Result<Vec<(u32, u32)>, _> = parse_ranges(&r.split(',').map(|p| {
-
                     let (a, b) = p.split_once('-').unwrap_or((p, p));
                     let up = |s: &str| s.trim().parse::<u32>().map(|n| (n + 1).to_string()).unwrap_or_default();
                     format!("{}-{}", up(a), up(b))
@@ -449,7 +441,7 @@ impl Choices {
 }
 
 fn lpstat() -> Command {
-    let mut command = Command::new("lpstat");
+    let mut command = Command::new(LPSTAT);
     parsed(command.args(["-p"]).stdin(Stdio::null()));
     command
 }
@@ -458,16 +450,27 @@ const SEND_LIMIT: Duration = Duration::from_secs(15 * 60);
 
 pub fn job_title(title: &str) -> String {
     let t: String = title.chars().filter(|c| !c.is_control()).take(100).collect();
-    if t.trim().is_empty() { "Document".to_string() } else { t }
+    if t.trim().is_empty() { t!("printers-job-untitled").to_string() } else { t }
 }
 
 pub fn explain(err: &str) -> String {
+    own_reason(err).unwrap_or_else(|| said(err).to_string())
+}
+
+fn said(err: &str) -> &str {
+    err.trim().trim_start_matches("lp:").trim()
+}
+
+fn own_reason(err: &str) -> Option<String> {
     let lower = err.to_lowercase();
     if err.contains("Forbidden") || lower.contains("not authorized") || lower.contains("permission") {
-        return t!("printers-not-allowed").to_string();
+        return Some(t!("printers-not-allowed").to_string());
     }
-    let e = err.trim().trim_start_matches("lp:").trim();
-    if e.is_empty() { t!("printers-refused").to_string() } else { e.to_string() }
+    said(err).is_empty().then(|| t!("printers-refused").to_string())
+}
+
+fn send_failure(err: &str) -> String {
+    own_reason(err).unwrap_or_else(|| t!("printers-failed-with-reason", why = said(err)))
 }
 
 pub fn send(choices: &Choices, title: &str, document: OwnedFd) -> Result<String, String> {
@@ -482,7 +485,7 @@ pub fn send(choices: &Choices, title: &str, document: OwnedFd) -> Result<String,
         Some(p) if p.disabled => return Err(t!("printers-paused", name = &choices.printer)),
         Some(_) => {}
     }
-    let mut child = parsed(Command::new("lp")
+    let mut child = parsed(Command::new(LP)
         .args(choices.lp_args())
         .args(["-t", &job_title(title)])
         .stdin(Stdio::from(document))
@@ -511,9 +514,8 @@ pub fn send(choices: &Choices, title: &str, document: OwnedFd) -> Result<String,
         let _ = e.take(4096).read_to_string(&mut err);
     }
     if !status.success() {
-        return Err(explain(&err));
+        return Err(send_failure(&err));
     }
-
     Ok(out.split_whitespace().skip_while(|w| *w != "is").nth(1).unwrap_or("").to_string())
 }
 
@@ -630,7 +632,7 @@ mod tests {
         let mut answers = answers.into_iter();
         move |argv| {
             let (want, got) = answers.next().expect("asked more than expected");
-            assert_eq!(argv.join(" "), want);
+            assert_eq!(argv.join(" "), format!("/usr/bin/{want}"));
             got
         }
     }
@@ -694,7 +696,14 @@ mod tests {
     fn queue_names_and_titles_are_made_safe() {
         assert!(is_queue_name("Office_1") && !is_queue_name("-x") && !is_queue_name("a b") && !is_queue_name("") && !is_queue_name("a/b"));
         assert_eq!(job_title("a\nb\u{7}c"), "abc");
-        assert_eq!(job_title("  "), "Document");
+        assert_eq!(job_title("  "), t!("printers-job-untitled"));
         assert_eq!(job_title(&"x".repeat(300)).len(), 100);
+    }
+
+    #[test]
+    fn a_failed_job_is_one_sentence_of_trindles_own() {
+        assert_eq!(send_failure("lp: Bad cat"), t!("printers-failed-with-reason", why = "Bad cat"));
+        assert_eq!(send_failure("  "), t!("printers-refused"));
+        assert_eq!(send_failure("lp: Forbidden"), t!("printers-not-allowed"));
     }
 }

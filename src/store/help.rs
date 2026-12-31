@@ -1,35 +1,19 @@
-//! Which page of Help explains which failure in Apps. Red words in Apps get
-//! a quiet More beside them (`common::more`); the messages are grouped by
-//! cause, so one page covers several of them. The pages are the sections of
-//! site/content/apps.md (in the trindle-help repository) named below, and the test in `common::more` fails
-//! for an address with no section there.
+//! Which page of Help explains which failure in Apps.
 
 use crate::toolkit::widget::{note, row, Length, Node, Tone};
 
 pub const OFFLINE: &str = "apps#apps-could-not-reach-the-internet";
-
 pub const INSTALL: &str = "apps#an-app-would-not-install-or-remove";
-
 pub const UPDATE: &str = "apps#an-update-did-not-finish";
-
 pub const HELD: &str = "apps#holding-an-update-back-did-not-work";
-
 pub const FIRMWARE: &str = "apps#firmware-did-not-update";
-
 pub const GITHUB: &str = "apps#github-would-not-answer";
-
 pub const GITHUB_KEY: &str = "apps#the-github-key-was-not-kept";
-
 pub const BACKUP_MAKE: &str = "apps#a-backup-was-not-made";
-
 pub const BACKUP_PUT: &str = "apps#a-backup-was-not-put-back";
-
 pub const BACKUP_HTTP: &str = super::link::HELP;
-
 pub const DEB: &str = "apps#a-deb-file-would-not-install";
-
 pub const PLUGIN: &str = "apps#a-plugin-is-not-working";
-
 pub const SOURCES: &str = "apps#a-software-source-was-refused";
 
 pub fn of_key(key: &str) -> &'static str {
@@ -109,27 +93,35 @@ pub const PAGES: &[&str] = &[OFFLINE, INSTALL, UPDATE, HELD, FIRMWARE, GITHUB, G
 
 #[cfg(test)]
 pub const MESSAGES: &[crate::common::more::Entry] = &[
-
     ("store-gh-offline-note", OFFLINE),
     ("store-app-picture-missed", OFFLINE),
     ("store-app-picture-offline", OFFLINE),
     ("store-app-rating-offline", OFFLINE),
     ("store-app-people-offline", OFFLINE),
-    ("store-wait-comes-from", OFFLINE),
     ("store-catalogue-unreadable", OFFLINE),
     ("store-catalogue-not-fetched", OFFLINE),
-
     ("store-flatpak-refused", INSTALL),
     ("store-installed-appimage-failed", INSTALL),
     ("store-add-no-bus", INSTALL),
     ("store-add-no-chooser", INSTALL),
     ("store-add-bad-ref", INSTALL),
+    ("store-add-intel", INSTALL),
+    ("store-add-arm", INSTALL),
+    ("store-add-32bit", INSTALL),
+    ("store-add-other-machine", INSTALL),
+    ("store-add-not-appimage", INSTALL),
     ("store-add-ref-refused", INSTALL),
     ("store-add-ref-failed", INSTALL),
     ("store-job-no-reason", INSTALL),
     ("store-not-in-catalogue", INSTALL),
     ("store-no-browser", INSTALL),
-
+    ("store-debian-not-listed", INSTALL),
+    ("store-debian-no-lists", INSTALL),
+    ("store-debian-not-fetched", INSTALL),
+    ("store-debian-cut-short", INSTALL),
+    ("store-debian-wrong-file", INSTALL),
+    ("store-debian-disk-full", INSTALL),
+    ("store-debian-offline", OFFLINE),
     ("store-upd-no-flathub", UPDATE),
     ("store-upd-no-lists", UPDATE),
     ("store-upd-no-lists-why", UPDATE),
@@ -141,15 +133,12 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("common-updating-failed", UPDATE),
     ("common-updating-not-installed", UPDATE),
     ("store-upd-too-long", UPDATE),
-
     ("store-upd-remind-not-saved", UPDATE),
     ("store-upd-not-held-list", HELD),
     ("store-upd-not-released-list", HELD),
     ("store-upd-held-not-told", HELD),
     ("store-upd-released-not-told", HELD),
-
     ("store-upd-fw-no-list", FIRMWARE),
-
     ("store-gh-unreached", GITHUB),
     ("store-gh-no-files", GITHUB),
     ("store-gh-no-releases", GITHUB),
@@ -163,7 +152,6 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("store-gh-unread-why", GITHUB),
     ("store-gh-half", GITHUB),
     ("store-gh-download-failed", GITHUB),
-
     ("store-gh-key-refused", GITHUB_KEY),
     ("store-gh-key-spaces", GITHUB_KEY),
     ("store-gh-key-not-removed", GITHUB_KEY),
@@ -177,9 +165,7 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("store-key-not-text", GITHUB_KEY),
     ("store-key-not-removed", GITHUB_KEY),
     ("store-key-not-read", GITHUB_KEY),
-
     ("store-backup-not-made", BACKUP_MAKE),
-
     ("store-bk-no-bus", BACKUP_PUT),
     ("store-bk-no-answer", BACKUP_PUT),
     ("store-refusal-nothing", BACKUP_PUT),
@@ -191,23 +177,18 @@ pub const MESSAGES: &[crate::common::more::Entry] = &[
     ("store-not-installed-failed", BACKUP_PUT),
     ("store-not-installed-refused", BACKUP_PUT),
     ("store-flat-summary-failed", BACKUP_PUT),
-
     ("store-bk-http-line", BACKUP_HTTP),
     ("store-bk-http-card", BACKUP_HTTP),
-
     ("store-deb-not-finished", DEB),
     ("store-deb-elsewhere", DEB),
     ("store-deb-trindle", DEB),
-    ("store-deb-service", DEB),
     ("store-deb-missing", DEB),
     ("store-boxed-not-deb", DEB),
     ("store-parts-not-deb", DEB),
     ("store-parts-not-unpacked", DEB),
     ("store-loose-not-boxed", DEB),
-
     ("store-plugins-not-removed", PLUGIN),
     ("plugins-not-saved", PLUGIN),
-
     ("store-src-bad-address", SOURCES),
     ("store-src-bad-words", SOURCES),
     ("store-src-bad-package", SOURCES),

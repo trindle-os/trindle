@@ -1,10 +1,5 @@
 #!/bin/sh
-# Some touch screens (the ELAN ones in ThinkPads among them) stay silent after
-# the computer wakes from sleep: the screen is there, but no touch reaches the
-# system until its driver is started again. So on waking, every touch screen
-# on the I2C bus, where nearly all laptop touch screens sit, has its driver
-# started afresh, whatever the make of laptop. One that was working anyway
-# only pauses for a moment. Touchpads are left alone.
+# Some touch screens (the ELAN ones in ThinkPads among them) stay silent after the computer wakes from sleep.
 [ "$1" = post ] || exit 0
 for driver in /sys/bus/i2c/drivers/i2c_hid_acpi /sys/bus/i2c/drivers/i2c_hid_of; do
     for dev in "$driver"/i2c-* "$driver"/[0-9]*-*; do

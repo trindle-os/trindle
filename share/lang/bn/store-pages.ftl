@@ -18,25 +18,17 @@ store-grid-updates-waiting =
 store-grid-home-line = Flathub-এ বেছে নেওয়ার জন্য { $apps }; { $more }।
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = আপনার সবকিছু হালনাগাদ আছে
+store-grid-home-uptodate = সবকিছু হালনাগাদ আছে
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }।
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = “{ $text }”-এর সাথে কোনো অ্যাপ মেলেনি।
+store-grid-none-found = “{ $text }”-এর সাথে কোনো অ্যাপ মেলেনি
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = এখানে এখনও কোনো অ্যাপ নেই।
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = ছোট শব্দ লিখে দেখুন, বা বাঁ দিকের কোনো বিভাগ বেছে নিন।
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = ওপরে নাম দিয়ে খুঁজুন, বা বাঁ দিকের অন্য কোনো বিভাগ বেছে নিন।
+store-grid-none-here = তালিকায় এখনও কোনো অ্যাপ নেই
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = { $apps }-এর মধ্যে { $shown }টি দেখানো হচ্ছে।
+store-grid-showing = { $apps }টির মধ্যে { $shown }টি দেখানো হচ্ছে
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = আরও { $next }টি দেখান
@@ -48,19 +40,7 @@ store-wait-fetching = Flathub থেকে অ্যাপের তালিক
 store-wait-no-reach = অ্যাপস Flathub-এ পৌঁছাতে পারেনি।
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = এই কম্পিউটার ইন্টারনেটে যুক্ত নেই। যুক্ত হলে অ্যাপস আবার চেষ্টা করবে।
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = বেছে নেওয়ার অ্যাপগুলো ইন্টারনেটে Flathub থেকে আসে।
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } এবং বাঁ দিকের অ্যাপের সেটিংস এটি ছাড়াই কাজ করে।
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } এবং বাঁ দিকের অ্যাপের সেটিংস Flathub ছাড়াই কাজ করে।
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } এবং বাঁ দিকের অ্যাপের সেটিংস ইন্টারনেট ছাড়াই কাজ করে।
+store-wait-offline = ইন্টারনেটে যুক্ত নেই। যুক্ত হলে তালিকা আবার আনা হবে।
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = আবার চেষ্টা করুন
@@ -73,9 +53,6 @@ store-no-browser = { $url } খোলার মতো কোনো ওয়ে�
 
 # Said in the card or under the title while the lists are being read.
 store-looking = খোঁজা হচ্ছে…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = এটি এখন "ইনস্টল করা"-তে এবং রিংয়ে আছে
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = সরানো হয়েছে
@@ -105,7 +82,7 @@ store-tab-deb-files = Deb ফাইল
 store-tab-plugins = প্লাগইন
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = এখনও কিছু ইনস্টল করা নেই। চেষ্টা করার মতো অ্যাপ "আবিষ্কার"-এ পাবেন।
+store-installed-nothing = এখনও কিছু ইনস্টল করা নেই। "আবিষ্কার"-এ অ্যাপ খুঁজুন।
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -222,16 +199,13 @@ store-installed-match-things = { $total }টি জিনিসের মধ্�
 store-installed-other-busy = { $who } { $back }
 
 # Button at the top of the Installed page that adds an AppImage.
-store-installed-add-appimage = একটি AppImage যোগ করুন
+store-installed-add-appimage = AppImage যোগ করুন
 
 # Placeholder of the typing box on the Installed page.
-store-installed-search = ইনস্টল করা জিনিস খুঁজুন
+store-installed-search = ইনস্টল করা খুঁজুন
 
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = AppImage যোগ করা যায়নি।
-
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = আপনি যা ইনস্টল করেন সবই এখানে দেখা যায়: "আবিষ্কার" বা GitHub থেকে অ্যাপ, AppImage, .deb ফাইলের প্রোগ্রাম এবং প্লাগইন।
 
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = “{ $find }”-এর সাথে ইনস্টল করা কিছুই মেলেনি।
@@ -262,7 +236,7 @@ store-installed-removing = সরানো হচ্ছে…
 store-add-no-bus = Trindle এখন ফাইল বাছাইকারী খুলতে পারছে না।
 
 # Title of the window that asks which AppImage to add.
-store-add-choose-title = একটি AppImage বেছে নিন
+store-add-choose-title = AppImage বেছে নিন
 
 # Name of the filter in the window that asks which AppImage to add.
 store-add-filter = AppImage
@@ -274,16 +248,16 @@ store-add-no-chooser = Trindle ফাইল বাছাইকারী খু�
 store-add-adding = যোগ করা হচ্ছে…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } আগেই ইনস্টল করা আছে। এটি "ইনস্টল করা"-তে পাবেন।
+store-add-already = { $name } আগেই ইনস্টল করা আছে। "ইনস্টল করা"-তে খুঁজুন।
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = যোগ করা হয়েছে। এটি এখন আপনার তালিকায় আছে।
+store-add-in-ring = তালিকায় যোগ করা হয়েছে।
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = এটি এই কম্পিউটারের ব্যবহারযোগ্য Flatpak রেফারেন্স নয়।
+store-add-bad-ref = এটি কম্পিউটারের ব্যবহারযোগ্য Flatpak রেফারেন্স নয়।
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } ইনস্টল করা হয়েছে।
+store-add-installed-ref = { $name } ইনস্টল করা হয়েছে
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak এটি ইনস্টল করতে পারেনি।
@@ -294,6 +268,18 @@ store-add-ref-failed = Trindle { $name } ইনস্টল করতে পা�
 # Words in the Installed card while an AppImage replaces another.
 # SAFETY: needs a human review before it ships
 store-add-replacing = বদলানো হচ্ছে…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Intel বা AMD কম্পিউটারের জন্য তৈরি, এই কম্পিউটারের জন্য নয়।
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = ARM কম্পিউটারের জন্য তৈরি, এই কম্পিউটারের জন্য নয়।
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = ৩২-বিট কম্পিউটারের জন্য তৈরি, এই কম্পিউটারের জন্য নয়।
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = অন্য ধরনের কম্পিউটারের জন্য তৈরি।
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = এটি AppImage নয়।
+store-add-link = লিংক খোলা হয় না। AppImage ফাইলটিই বেছে নিন।
+store-add-unreadable = ফাইলটি পড়া যায়নি।
 
 # Heading of the question when an AppImage has the name of one already there.
 # SAFETY: needs a human review before it ships
@@ -303,11 +289,10 @@ store-replace-head = { $name } আগেই আছে
 store-replace-new = নতুনটি
 
 # Small heading over the AppImage already there.
-store-replace-old = যেটি আগে থেকে আছে
+store-replace-old = আগেরটি
 
 # Tip of the round button that keeps the AppImage already there.
-# SAFETY: needs a human review before it ships
-store-replace-skip = বাদ দিন ও পুরোনোটি রাখুন
+store-replace-skip = পুরোনোটি রাখুন
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -315,7 +300,7 @@ store-replace-do = প্রতিস্থাপন করুন
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = { $name } সরাবেন?
+store-flatpak-ask-head = { $name } আনইনস্টল করবেন?
 
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = এর সংরক্ষিত তথ্য { $size } জায়গা নেয়।
@@ -332,15 +317,13 @@ store-flatpak-ask-undone = মুছে ফেলা তথ্য ফেরত �
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = সরান কিন্তু তথ্য রাখুন
+store-flatpak-keep = আনইনস্টল করুন কিন্তু ডেটা রাখুন
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = সরান ও এর তথ্য মুছুন
+store-flatpak-wipe = ডেটাসহ আনইনস্টল করুন
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = শুধু এর তথ্য মুছুন
+store-flatpak-data-only = শুধু ডেটা মুছুন
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = মোছার মতো কোনো সংরক্ষিত তথ্য নেই।
@@ -350,8 +333,7 @@ store-flatpak-data-only-none = মোছার মতো কোনো সংর�
 store-flatpak-cancel = বাতিল
 
 # Said under the card or the row once only the data has been deleted.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-gone = এর সংরক্ষিত তথ্য আর নেই।
+store-flatpak-data-gone = সংরক্ষিত ডেটা মুছে ফেলা হয়েছে
 
 # Words while only the data is being deleted.
 # SAFETY: needs a human review before it ships
@@ -361,32 +343,26 @@ store-flatpak-data-going = এর সংরক্ষিত তথ্য মু�
 store-job-no-reason = এটি শেষ হয়নি। কোনো কারণ জানানো হয়নি।
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = সমস্যা কোথায় দেখান
+store-show-behind = সমস্যা দেখান
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = অ্যাপ খুঁজুন (GitHub-এও খুঁজতে Enter চাপুন)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = ইন্টারনেট সংযোগ ছাড়া Trindle GitHub-এ খুঁজতে পারেনি।
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = AppImageHub-এ ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = এই কম্পিউটার ইন্টারনেটে যুক্ত নেই, তাই Trindle GitHub-এ খুঁজতে পারেনি।
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = GitHub দেখা হচ্ছে…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = GitHub-এ আর কিছু নেই।
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [one] ১টি প্রজেক্টে AppImage ও Flatpak ফাইল খোঁজা হচ্ছে…
        *[other] { $n }টি প্রজেক্টে AppImage ও Flatpak ফাইল খোঁজা হচ্ছে…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = GitHub-এর কোনো মিলে এই কম্পিউটারের জন্য AppImage বা Flatpak ফাইল নেই।
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = GitHub-এর কোনো মিলে কম্পিউটারের জন্য AppImage বা Flatpak ফাইল নেই।
 
 # Heading of the card of matches from GitHub.
 store-gh-on = GitHub-এ
@@ -394,18 +370,15 @@ store-gh-on = GitHub-এ
 # Heading of the card that holds the search box.
 store-gh-search-card = GitHub-এ খুঁজুন
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = GitHub-এর অ্যাপ, AppImage বা Flatpak ফাইল হিসেবে। এগুলো কেউ যাচাই করে না, তাই শুধু বিশ্বাসযোগ্য মানুষের কাছ থেকে ইনস্টল করুন।
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = এই কম্পিউটার ইন্টারনেটে যুক্ত না থাকলে GitHub-এ খোঁজা যায় না।
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = ইন্টারনেট সংযোগ ছাড়া GitHub-এ খোঁজা যায় না।
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak ও AppImage
 
 # Tip of the round button that shows or hides a project's files.
-store-gh-see-files = ফাইলগুলো দেখুন
+store-gh-see-files = ফাইল দেখুন
 
 # Button that installs a GitHub project or file.
 # SAFETY: needs a human review before it ships
@@ -426,12 +399,7 @@ store-gh-key = GitHub কী
 store-gh-key-stored = একটি GitHub কী জমা আছে
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = আপনার সম্ভবত এটি লাগবে না। কী ছাড়া GitHub এই কম্পিউটার থেকে ঘণ্টায় ৬০টি অনুরোধ নেয়। কী থাকলে নেয় ৫,০০০টি। কী শুধু এই সীমা বাড়ায়। এটি শুধু প্রকাশ্য ফাইল দেখতে ব্যবহার হয়, আর কিছুর জন্য নয়। এটি Trindle-কে আপনার অ্যাকাউন্টে ঢোকার কোনো পথ দেয় না, আর বানানোর সময় আপনি কোনো অনুমতি টিক দেন না। এটি এই কম্পিউটারে আপনার কীরিংয়ে জমা থাকে এবং শুধু GitHub-কে পাঠানো হয়।
-
-# In the GitHub key's box: how to make a key.
-# SAFETY: needs a human review before it ships
-store-gh-key-how = GitHub-এ একটি কী বানান, যেকোনো নাম দিন এবং সব অনুমতি যেমন আছে তেমন রাখুন। Generate token চাপুন, তারপর যা দেখায় তা এখানে পেস্ট করুন।
+store-gh-key-words = কী প্রায় নিশ্চিতভাবেই লাগবে না। কী ছাড়া GitHub কম্পিউটার থেকে ঘণ্টায় ৬০টি অনুরোধ নেয়। কী থাকলে নেয় ৫,০০০টি। কী শুধু প্রকাশ্য ফাইল দেখতে ব্যবহার হয়, আর কিছুর জন্য নয়, এবং Trindle-কে GitHub অ্যাকাউন্টে ঢোকার কোনো পথ দেয় না। এটি কীরিংয়ে জমা থাকে এবং শুধু GitHub-কে পাঠানো হয়।
 
 # Red words under the GitHub key's box when the key could not be removed.
 # SAFETY: needs a human review before it ships
@@ -446,29 +414,22 @@ store-gh-key-not-kept = এটি সংরক্ষণ করা হয়ন�
 store-gh-key-keep-empty = রাখতে খালি রাখুন
 
 # Placeholder of the GitHub key's box.
-# SAFETY: needs a human review before it ships
 store-gh-key-paste = কী পেস্ট করুন
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = কী সরান
 
 # Link in the GitHub key's box to the page where a key is made.
-# SAFETY: needs a human review before it ships
-store-gh-key-make = GitHub-এ একটি কী বানান
+store-gh-key-make = GitHub-এ কী বানান
 
 # Tip of the round button that keeps the GitHub key typed.
-# SAFETY: needs a human review before it ships
 store-gh-key-keep = কী সংরক্ষণ করুন
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = এর সবচেয়ে নতুন রিলিজের কিছুই এই কম্পিউটারে ইনস্টল করা যায় না।
+store-gh-nothing-installs = সবচেয়ে নতুন রিলিজের কিছুই কম্পিউটারে ইনস্টল করা যায় না।
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = যোগ করা হয়েছে
-
-# Line under the title of the Move your apps page.
-store-bk-line = আপনার অ্যাপ ও সেটিংস, যেকোনো জায়গায় নিয়ে যাওয়ার মতো একটি ফাইলে।
 
 # Heading of the card that makes a backup.
 store-bk-card = ব্যাকআপ নিন
@@ -480,7 +441,7 @@ store-bk-making-tip = ব্যাকআপ তৈরি হচ্ছে
 store-bk-make = ব্যাকআপ তৈরি করুন
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Folders-এ দেখান
+store-bk-show = ফোল্ডার খুলুন
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = অ্যাপ
@@ -488,8 +449,8 @@ store-bk-apps = অ্যাপ
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [one] আপনার ১টি Flatpak অ্যাপের তালিকা।
-       *[other] আপনার { $n }টি Flatpak অ্যাপের তালিকা।
+        [one] ১টি Flatpak অ্যাপের তালিকা।
+       *[other] { $n }টি Flatpak অ্যাপের তালিকা।
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -508,33 +469,31 @@ store-bk-settings = Trindle সেটিংস
 store-bk-now = { $sub } এখন { $size }।
 
 # Name of the row that says where the backup goes.
-store-bk-where = কোথায় যাবে
+store-bk-where = ব্যাকআপের জায়গা
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = আপনার হোম ফোল্ডারে, { $name } নামে
+store-bk-where-sub = হোম ফোল্ডার, { $name } নামে
 
 # Heading of the card that puts a backup back.
-# SAFETY: needs a human review before it ships
 store-bk-back-card = ব্যাকআপ ফিরিয়ে আনুন
 
 # Tip of the round button, and name of the row, that choose a backup file.
-store-bk-choose = একটি ব্যাকআপ ফাইল বেছে নিন
+store-bk-choose = ব্যাকআপ ফাইল বেছে নিন
 
 # Note in the card that puts a backup back.
-# SAFETY: needs a human review before it ships
-store-bk-back-note = ফিরিয়ে আনলে এর অ্যাপগুলো ইনস্টল হয় এবং এর তথ্য ও সেটিংস ফিরে আসে। আপনার নথি ও ছবি ব্যাকআপে নেই, তাই সেগুলো নিজে কপি করে নিন।
+store-bk-back-note = ফিরিয়ে আনলে অ্যাপগুলো ইনস্টল হয় এবং এদের ডেটা ও সেটিংস ফিরে আসে। নথি ও ছবি ব্যাকআপে নেই, তাই সেগুলো আলাদাভাবে কপি করুন।
 
 # Said while a backup is being made.
 store-bk-making = ব্যাকআপ নেওয়া হচ্ছে। কয়েক মিনিট লাগতে পারে।
 
 # Said when a backup is made: the file and its size.
-store-bk-made = ব্যাকআপটি { $path } ({ $size })। সাথে নিয়ে যেতে একটি USB স্টিকে বা ক্লাউড স্টোরেজে কপি করুন।
+store-bk-made = ব্যাকআপটি { $path } ({ $size })। অন্য কোথাও নিতে একটি USB স্টিকে বা ক্লাউড স্টোরেজে কপি করুন।
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = কোনো ব্যাকআপ বাছা হয়নি, কারণ Trindle ফাইল বাছাইকারীর সাথে যুক্ত হতে পারছে না।
 
 # Title of the window that asks which backup to use.
-store-bk-choose-title = একটি ব্যাকআপ বেছে নিন
+store-bk-choose-title = ব্যাকআপ বেছে নিন
 
 # Name of the filter in the window that asks which backup to use.
 store-bk-filter = Trindle ও Flat ব্যাকআপ
@@ -573,8 +532,7 @@ store-src-no-program = { $what }। উৎস যোগ করা হয়ে�
 store-src-other-way = { $what }। অন্যভাবে ইনস্টল করা।
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = এটি ও এর উৎস সরান
+store-src-remove-both = উৎসসহ সরান
 
 # Link to a maker's page, naming the program.
 store-src-open = { $name } খুলুন
@@ -609,23 +567,20 @@ store-src-program = ইনস্টল করার প্রোগ্রাম
 store-src-program-hint = ঐচ্ছিক
 
 # Tip of the round button that adds the source typed.
-# SAFETY: needs a human review before it ships
-store-src-add-this = এই উৎস যোগ করুন
+store-src-add-this = উৎস যোগ করুন
 
 # Heading of the card that adds another source.
 # SAFETY: needs a human review before it ships
 store-src-another = আরেকটি উৎস যোগ করুন
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = একটি উৎস পুরো কম্পিউটারের আপডেট ইনস্টল করতে পারে, তাই শুধু যাদের বিশ্বাস করেন সেই নির্মাতাদেরই যোগ করুন। প্রতিটির জন্য প্রশাসকের পাসওয়ার্ড লাগে।
+store-src-another-note = একটি উৎস পুরো কম্পিউটারের আপডেট ইনস্টল করতে পারে, তাই শুধু বিশ্বাসযোগ্য নির্মাতাদের যোগ করুন। প্রতিটির জন্য প্রশাসকের পাসওয়ার্ড লাগে।
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = এই উৎস সরান
+store-src-remove-this = উৎস সরান
 
 # Heading of the card of sources already on the computer.
-store-src-already = এই কম্পিউটারে আগেই আছে
+store-src-already = কম্পিউটারে আগেই আছে
 
 # Red words when the addresses of a new source are not secure.
 # SAFETY: needs a human review before it ships
@@ -643,13 +598,10 @@ store-src-starting = শুরু হচ্ছে
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Tailscale-এর লগ ইন পাতা খোলা হচ্ছে…
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = যে পাতা খুলেছে সেখানে লগ ইন করুন। আপনি করলে Trindle নিজে থেকেই এগিয়ে যাবে।
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = যুক্ত
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = অ্যাপের লিংকটি এনক্রিপ্ট করা নয়।
 
@@ -658,12 +610,10 @@ store-bk-http-line = অ্যাপের লিংকটি এনক্রি
 store-bk-http-title = এনক্রিপ্ট করা নয়
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = এই সংযোগ এনক্রিপ্ট করা নয়। পথে কেউ যা পাঠানো হচ্ছে তা দেখতে পারে, অথবা ব্যাকআপটি বদলে অন্য একটি দিয়ে দিতে পারে।
+store-bk-http-card = সংযোগটি এনক্রিপ্ট করা নয়। পথে কেউ যা পাঠানো হচ্ছে তা দেখতে পারে, অথবা ব্যাকআপটি বদলে অন্য একটি দিয়ে দিতে পারে।
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = আমি বুঝেছি এবং এই ঝুঁকি মেনে নিচ্ছি
+store-bk-http-tick = ঝুঁকি মেনে নিন
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -679,7 +629,8 @@ store-bk-http-cancel = বাতিল করুন
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = এর সংরক্ষিত তথ্যের মাপ নেওয়া যায়নি।
 
-store-hub-warning = AppImageHub শুধু প্রকল্পের তালিকা দেয়। কেউ সেগুলো পর্যালোচনা বা স্ক্যান করে না, আর সেগুলো স্বাক্ষরিত হতে হবে এমনও নয়। Trindle প্রতিটি AppImage একটি বাক্সে চালায়, যার নিজের ব্যক্তিগত হোম ফোল্ডার আছে। শুরুতে সেটি ইন্টারনেট ও শব্দ ব্যবহার করতে পারে, কিন্তু আপনার কোনো ফাইল দেখতে পায় না।
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = AppImageHub শুধু প্রজেক্টের তালিকা দেয়। কেউ সেগুলো পর্যালোচনা বা স্ক্যান করে না, আর সেগুলো স্বাক্ষরিত হতে হবে এমনও নয়। Trindle প্রতিটি AppImage একটি বাক্সে চালায়, যার নিজের ব্যক্তিগত হোম ফোল্ডার আছে। শুরুতে সেটি ইন্টারনেট, শব্দ এবং ডকুমেন্ট, ডাউনলোড, ছবি, গান, ভিডিও ও ডেস্কটপ ফোল্ডার ব্যবহার করতে পারে। এগুলোর যেকোনোটি অনুমতি পাতায় বন্ধ করা যায়।
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = একটি AppImage নিজে কোথা থেকে এসেছে বলে জানায়, তা শুধু একটি ইঙ্গিত। Trindle তা যাচাই করে না।
@@ -688,7 +639,11 @@ store-from-hint = একটি AppImage নিজে কোথা থেকে �
 store-from-github = GitHub-এ: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = GitHub-এ: { $repo }, { $stars }টি স্টার
+store-from-github-stars =
+    { $n ->
+        [one] GitHub-এ: { $repo }, { $stars }টি স্টার
+       *[other] GitHub-এ: { $repo }, { $stars }টি স্টার
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = GitHub-এ নয়। এটি { $site } থেকে আসে
@@ -697,7 +652,7 @@ store-from-site = GitHub-এ নয়। এটি { $site } থেকে আ�
 store-from-unknown = উৎস অজানা
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = এর ওয়েবসাইট খুলুন
+store-from-site-open = ওয়েবসাইট খুলুন
 
 # When an app was last updated.
 store-age-updated = সর্বশেষ আপডেট: { $date }
@@ -718,16 +673,10 @@ store-age-created-unknown = তৈরি: জানা নেই
 store-age-not-known = জানা নেই
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = একটি যোগ করার আগে
+store-browse-about = যোগ করার আগে
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [one] AppImageHub-এ { $count }টি AppImage তালিকাভুক্ত আছে।
-       *[other] AppImageHub-এ { $count }টি AppImage তালিকাভুক্ত আছে।
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = AppImageHub-এর তালিকা আনা হচ্ছে…
@@ -736,38 +685,31 @@ store-browse-fetching = AppImageHub-এর তালিকা আনা হচ�
 store-browse-failed = Trindle AppImageHub-এর তালিকা আনতে পারেনি।
 
 # The same with no internet and no copy kept.
-store-browse-offline = এই কম্পিউটার ইন্টারনেটে যুক্ত না থাকলে AppImageHub-এর তালিকা আনা যায় না।
+store-browse-offline = ইন্টারনেট সংযোগ ছাড়া AppImageHub-এর তালিকা আনা যায় না।
 
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub-এ এগুলোর কোনোটি নেই।
+store-browse-none = কোনো AppImage তালিকায় নেই
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = { $n }-এর মধ্যে { $shown }টি দেখানো হচ্ছে।
+store-browse-showing = { $n }টির মধ্যে { $shown }টি দেখানো হচ্ছে
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Trindle-এর অ্যাপে যোগ করুন
+store-browse-add = অ্যাপে যোগ করুন
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = বিবরণ ও ফাইল দেখুন
-
-
+store-browse-details = বিবরণ ও ফাইল
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = হালনাগাদ খোঁজা বন্ধ আছে
 
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = OpenAI তার ডাউনলোডে স্বাক্ষর করলেই ChatGPT আবার আসবে।
-
-
+store-chatgpt-returns = OpenAI তার ডাউনলোডে স্বাক্ষর করলেই ChatGPT ফিরে আসবে।
 
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = Flathub ও AppImageHub-এ বেছে নেওয়ার জন্য { $apps }; { $more }।
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = AppImageHub-এ বেছে নেওয়ার জন্য { $apps }।
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = দুটোই
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -785,13 +727,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = AppImage যাচাই করা হয় না। কেউ এগুলো পর্যালোচনা বা স্ক্যান করে না।
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle প্রতিটি AppImage একটি বাক্সে চালায়, যার নিজের ব্যক্তিগত হোম ফোল্ডার আছে। শুরুতে এটি ইন্টারনেট ও শব্দ ব্যবহার করতে পারে, কিন্তু আপনার কোনো ফাইল দেখতে পায় না।
+store-appimage-warn-box = Trindle প্রতিটি AppImage একটি বাক্সে চালায়, যার নিজের ব্যক্তিগত হোম ফোল্ডার আছে। শুরুতে সেটি ইন্টারনেট, শব্দ এবং ডকুমেন্ট, ডাউনলোড, ছবি, গান, ভিডিও ও ডেস্কটপ ফোল্ডার ব্যবহার করতে পারে। এগুলোর যেকোনোটি অনুমতি পাতায় বন্ধ করা যায়।
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = আর দেখাবেন না
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = ঠিক আছে
+store-appimage-warn-ok = চালিয়ে যান
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = বাতিল করুন
@@ -802,13 +744,85 @@ store-cli-backed-up = ব্যাকআপ নেওয়া হয়েছ�
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = Trindle-এর সেটিংস ফিরিয়ে আনা হয়েছে
 
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
+
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = Flatpak আনইনস্টল করুন
+
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = Flatpak, এর সাথে ইনস্টল করা সব অ্যাপ এবং সেই অ্যাপগুলোর ডেটা সব অ্যাকাউন্টের জন্য মুছে ফেলে। কিছুই ফিরিয়ে আনা যাবে না।
+
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = ইন্টারনেট সংযোগ নেই। Flatpak ইন্টারনেট থেকে ইনস্টল হয়।
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Flatpak অ্যাপ খোলা আছে। আগে সেগুলো বন্ধ করুন।
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = Flathub ও Debian-এ বেছে নেওয়ার জন্য { $apps }; { $more }।
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = AppImageHub ও Debian-এ বেছে নেওয়ার জন্য { $apps }; { $more }।
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = Flathub, AppImageHub ও Debian-এ বেছে নেওয়ার জন্য { $apps }; { $more }।
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = Debian-এ বেছে নেওয়ার জন্য { $apps }।
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Debian-এর অ্যাপের তালিকা এখনও কম্পিউটারে নেই। পরের বার আপডেট খোঁজার সময় এটি আসবে।
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = সব
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } সাড়া দেয়নি
+store-source-fetching = ফলাফল আনা হচ্ছে
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = { $name } ইনস্টল করুন
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = { $name } আনইনস্টল করুন
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = সবার জন্য { $name } আনইনস্টল করুন
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = ওই অ্যাপটি Debian-এর অ্যাপের তালিকায় নেই।
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Debian-এর অ্যাপের তালিকা এখনও এই কম্পিউটারে নেই। আপডেট আছে কি না দেখুন, তারপর আবার চেষ্টা করুন।
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Debian-এর সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন, তারপর আবার চেষ্টা করুন।
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Debian থেকে { $name } ডাউনলোড করা যায়নি। কয়েক মিনিট পরে আবার চেষ্টা করুন।
+store-debian-large = { $name } একটি বড় ডাউনলোড: { $size }। ডাউনলোড করতে আবার ইনস্টল চাপুন।
 
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpak)
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = { $name }-এর ডাউনলোড মাঝপথে থেমে গেছে। আবার চেষ্টা করুন।
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImage)
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = { $name }-এর জন্য আসা ফাইলটি সঠিক ছিল না, তাই কিছুই ইনস্টল করা হয়নি।
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = ডিস্কে { $name }-এর জন্য যথেষ্ট জায়গা নেই। কিছু জায়গা খালি করুন, তারপর আবার চেষ্টা করুন।
+store-too-many-installs = একবারে কেবল { $most }টি ফাইল ইনস্টলের অপেক্ষায় থাকতে পারে।

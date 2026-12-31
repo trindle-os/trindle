@@ -1,13 +1,4 @@
-//! Neither the ring's own loop, nor the thread that draws Settings, nor the
-//! file chooser's window waits on a share. A folder a person keeps things in, a drive, a folder of
-//! another computer, a path a person chose and a path another program
-//! named may each be on a share that has stopped answering, where one
-//! look, whether it is there, what is in it, when it changed, waits for as
-//! long as that lasts. Made on the loop that draws the ring, the look
-//! leaves the ring with no panel and the person's key doing nothing; made
-//! on the thread that draws Settings, it leaves the window standing still;
-//! made by the file chooser's window, which any program can open on any
-//! folder, it leaves that window standing still with its Cancel dead.
+//! Neither the ring's own loop, nor the thread that draws Settings, nor the file chooser's window waits on a share.
 
 use std::collections::BTreeMap;
 
@@ -29,12 +20,14 @@ const HANDS: [&str; 5] = ["on_thread(", "thread::spawn(", "self.aside(", "gently
 
 const ASIDE: &[(&str, &[&str])] = &[
     ("compose/cursor.rs", &["first_of", "file_of"]),
+    ("settings/panels/network/vpn/import.rs", &["open_plain", "read_plain", "private_folder", "stage", "gather", "import_file", "forget_files", "forget_files_as", "private_folder_as"]),
     ("session/backdrop.rs", &["load_here"]),
     ("session/wallpaper.rs", &["named_picture"]),
     ("ring/crashes.rs", &["write_mark", "start_work", "made"]),
     ("ring/sni/outside.rs", &["seen_outside", "own_folder", "file_seen", "subfolders"]),
     ("ring/view/pinned.rs", &["found_outside", "path_kind"]),
     ("screenshot/file_chooser/looks.rs", &["begun", "named_places", "place_looked_at", "last_folder", "entry_of", "read_place", "watch_added", "listed_look", "is_taken", "target_found", "unique_all", "unique", "exists"]),
+    ("settings/panels/permissions.rs", &["stand_now"]),
     ("settings/panels/report_card.rs", &["forget_with"]),
     ("settings/panels/sounds.rs", &["copied_in"]),
     ("settings/panels/thanks.rs", &["notices_path", "notices_counts", "open_notices"]),
@@ -44,14 +37,18 @@ const ASIDE: &[(&str, &[&str])] = &[
 ];
 
 const LEFT: &[(&str, usize, &str)] = &[
+    ("compose/cursor.rs", 1, "whether the pointer set asked for has a folder, asked only of folders on this computer's own disks (`files::here`), as the set is loaded"),
+    ("settings/panels/claude_backup.rs", 51, "the one-press copy of an AI program: save and restore are started only by on_thread from the AI programs page, and the project folders may be anywhere the person points"),
+    ("ring/float/closed.rs", 2, "which floating buttons were closed: one small file in Trindle's own state folder, read as a button is shown or its tray icon is chosen and written whole when one is closed or shown"),
+    ("ring/float/places.rs", 4, "where each floating button was left: one small file in Trindle's own state folder, read as a button is shown and written whole when one is let go"),
+    ("ring/float/socket.rs", 4, "the floating buttons' sockets, in the session's own runtime folder, which is in memory and never on a share"),
+    ("ring/chip_waits.rs", 2, "the disk whose notice the person closed, read once a few seconds after a log in and written once when the person closes the notice, in Trindle's own settings folder"),
     ("ring/notes/keeps.rs", 2, "the pinned and snoozed notification circles, read at start and written whole in Trindle's own settings folder"),
     ("settings/panels/games/steam.rs", 1, "whether the game's setup folder is there, asked as the person presses Fresh start; Steam's library is in the person's own data folder"),
     ("settings/panels/keyboard/restart_keys.rs", 1, "the shortcut files in Trindle's own settings folder and in the system's, read when a typed key is checked; none can be on a share"),
     ("settings/wordsheet.rs", 10, "the sheet file the person chose and the words folder in Trindle's own settings folder; the reading, backing up and installing run only through take() and the card's save, which the Settings page calls on a thread"),
     ("settings/wordsheet/own.rs", 13, "the person's own language folders in Trindle's own settings folder; the Region page reads them with the other languages on a thread, and the start and removal are run from the card on one"),
-    ("ring/drives.rs", 1, "the mark that the screen is locked, in the folder the session keeps while it runs"),
     ("ring/mod.rs", 2, "the note that the word about a virtual machine was given, in Trindle's own settings folder"),
-    ("ring/notify.rs", 1, "the name of the sender's process, in /proc"),
     ("ring/plugins.rs", 3, "the plugins' own folders and their notes, in the person's data folder"),
     ("settings/panels/bluetooth.rs", 1, "the kernel's own list of Bluetooth adapters, in /sys"),
     ("settings/panels/report_card.rs", 2, "the folder of waiting reports in Trindle's own state folder, listed and emptied when the person switches reports off"),
@@ -65,21 +62,22 @@ const LEFT: &[(&str, usize, &str)] = &[
     ("screenshot/file_chooser/kept.rs", 1, "the list of the folder each program last chose in, written whole in Trindle's own settings folder (it is read by `folders_read`, which sets a damaged list aside)"),
     ("settings/window.rs", 1, "Trindle's own settings folder, made so it can be watched"),
     ("settings/panels/about.rs", 2, "how full the computer's own disk is, asked of /, and the page's own note in Trindle's settings folder"),
-    ("settings/panels/appearance.rs", 3, "the look's settings in the person's settings folder"),
     ("settings/panels/appearance/fonts_icons.rs", 1, "an icon set's folder, in the icon folders, the computer's and the person's own"),
     ("settings/panels/appearance/looks.rs", 1, "a theme file handed to the page's own `off`, which reads it on a thread"),
     ("settings/panels/appearance/pointers.rs", 3, "the pointers and their sets in the icon folders, the computer's and the person's own"),
     ("settings/panels/audio.rs", 3, "the test sound, written to the person's cache folder"),
     ("settings/panels/help.rs", 3, "the pictures for Help, in Trindle's own share folder, or the one beside the program when it runs from where it was built"),
+    ("ring/view/layouts.rs", 1, "the computer's own list of keyboard layouts, in /usr, read once when a second layout is first shown"),
     ("settings/panels/keyboard/layout.rs", 1, "the computer's own list of keyboard layouts, in /usr"),
     ("settings/panels/network/refresh.rs", 3, "the kernel's own list of devices, in /sys"),
     ("settings/panels/permissions.rs", 4, "launcher files in the folders apps are installed to, the computer's and the person's data folder, and the folder of the plugins Trindle itself keeps in the person's data folder, with each plugin's own icon there, looked for once as the list is read"),
+    ("settings/panels/printers.rs", 1, "whether the printing system's lpstat is installed, in the computer's own /usr/bin"),
     ("settings/panels/region.rs", 2, "the computer's own lists of languages, in /usr"),
     ("settings/panels/snapshots.rs", 1, "the mark that the system files are locked, in /etc/trindle"),
     ("settings/panels/sounds.rs", 3, "the folder of the person's own sounds, in their data folder"),
     ("settings/panels/startup.rs", 2, "launcher files in the folders apps are installed to, the computer's and the person's data folder"),
     ("settings/panels/users.rs", 3, "the computer's own login settings in /etc, each person's picture in /var/lib, and the person's own picture written to their home, where their settings are too"),
-    ("toolkit/icon.rs", 8, "the chosen set's name in the person's settings folder; a folder of an icon set, its index and an icon in it, each looked at only once every step to it is known to be on this computer (`Icons::is_here`, and `own_place` for one that is a link), the name itself without following it; and an icon named by a whole path that is known the same way"),
+    ("toolkit/icon.rs", 9, "the chosen set's name in the person's settings folder, and whether Trindle's own made set is in their data folder; a folder of an icon set, its index and an icon in it, each looked at only once every step to it is known to be on this computer (`Icons::is_here`, and `own_place` for one that is a link), the name itself without following it; and an icon named by a whole path that is known the same way"),
 ];
 
 fn begins(line: &str) -> Option<&str> {
@@ -121,7 +119,6 @@ fn judge(file: &str, text: &str, aside: &[&str]) -> (usize, Vec<String>) {
                 }
             }
         }
-
         let handed = closure || HANDS.iter().any(|h| line.contains(h));
         if HANDS.iter().any(|h| line.contains(h)) && line.trim_end().ends_with("|| {") {
             closure = true;
@@ -148,9 +145,7 @@ fn a_look_is_counted_unless_it_is_run_on_a_thread() {
                 \x20   on_thread(move || std::fs::read(&p), done);\n}\n\nfn seen(p: &Path) -> bool {\n    p.exists() && p.is_file()\n}\n\n\
                 fn ask(&self) {\n    on_thread(move || seen(&p), done);\n}\n\n#[cfg(test)]\nmod tests {\n    fn t() { p.exists(); seen(p); }\n}\n";
     assert_eq!(judge("x.rs", text, &["seen"]), (2, Vec::new()));
-
     assert_eq!(judge("x.rs", text, &[]).0, 3);
-
     let called = "fn seen(p: &Path) -> bool {\n    p.exists()\n}\n\nfn view(&self) {\n    let there = seen(&p);\n    let unseen(p);\n}\n";
     let (loose, wrong) = judge("x.rs", called, &["seen"]);
     assert_eq!((loose, wrong.len()), (0, 1), "{wrong:?}");

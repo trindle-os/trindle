@@ -7,9 +7,6 @@ settings-default-apps-title = Ứng dụng mặc định
 # Words a person might type into the Settings search to find the default apps page; separate them with spaces.
 settings-default-apps-keywords = trình duyệt thư email tệp ảnh nhạc video pdf lịch mở bằng terminal
 
-# Introduction under the heading of the default apps page, and the words behind the page i.
-settings-default-apps-help = Chọn chương trình mở liên kết web, email, ảnh, lịch và những thứ khác. Bạn chọn terminal trong ~/.config/xdg-terminals.list. Nếu bạn chưa chọn, Trindle dùng terminal đầu tiên đã cài.
-
 # Name of a kind of thing to open, as the heading of a line and the name of its list on the default apps page.
 settings-default-apps-kind-web = Web
 
@@ -67,20 +64,11 @@ settings-default-apps-kind-calendar-in-sentence = lịch
 # Title of a card on the default apps page.
 settings-default-apps-card-internet = Internet
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-internet-about = Chọn chương trình mở liên kết web, địa chỉ email và lời mời lịch.
-
 # Title of a card on the default apps page.
 settings-default-apps-card-files = Tệp và tài liệu
 
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-files-about = Chọn chương trình mở thư mục, tệp văn bản thuần và tài liệu PDF.
-
 # Title of a card on the default apps page.
 settings-default-apps-card-media = Ảnh và âm thanh
-
-# Words behind the i of a card on the default apps page.
-settings-default-apps-card-media-about = Chọn chương trình mở ảnh, nhạc và video.
 
 # Sentence at the top of the page when every kind has a program; { $web } is the program that opens web links.
 settings-default-apps-all-set-web = Mọi thứ đều có chương trình để mở, và { $web } mở liên kết web.
@@ -95,10 +83,10 @@ settings-default-apps-one-missing = Hãy chọn một chương trình để mở
 settings-default-apps-many-missing = Chưa chọn chương trình nào để mở { $kinds }.
 
 # Small words under a kind that no installed program can open.
-settings-default-apps-none-installed = Chưa có chương trình nào đã cài có thể mở những thứ này.
+settings-default-apps-none-installed = Không có chương trình đã cài nào mở được
 
 # First choice in a list when no program is chosen for that kind yet.
 settings-default-apps-not-chosen = Chưa chọn
 
-# Said in green under a kind's list after the choice was kept.
+# Said under a kind's list after the choice was kept.
 settings-default-apps-saved = Đã lưu

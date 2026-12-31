@@ -1,4 +1,4 @@
-//! The ring of open windows round the middle: its buttons, the pointer on them, the live picture of the window pointed at and a window's menu.
+//! The ring of open windows round the middle.
 
 use std::rc::Rc;
 use std::time::Duration;
@@ -9,18 +9,14 @@ use crate::ring::ctx::{msg, Msg, Program};
 use crate::ring::layout::{CENTRE, MARGIN};
 use crate::ring::open_windows::{self, Look};
 use crate::ring::windows::{FORCE_AFTER, Handle, Window};
-use crate::screenshot::cast_capture::{Capture, Source};
+use crate::screenshot::cast_capture::Capture;
 use crate::toolkit::t;
 use crate::toolkit::input::{Input, Keysym};
-use crate::toolkit::widget::{button, card, column, drawing, Length, Node, note, placed, Pointer, row, space, title};
+use crate::toolkit::widget::{button, card, column, drawing, Length, Node, note, placed, Pointer, space, title};
 
-use super::{Face, FAVOURITES};
+use super::{live, Face, FAVOURITES};
 use super::app_tile::opens_menu;
 use super::menu::{MENU_TITLE_CHARS, startup_button};
-
-const WINDOW_PICTURE_EVERY: Duration = Duration::from_secs(1);
-
-const WINDOW_PICTURE_KEPT: Duration = Duration::from_millis(150);
 
 #[derive(Clone, Copy)]
 enum WinAct {
@@ -34,8 +30,35 @@ pub(super) fn pointing_shows_picture(pointing: bool, menu: bool, power: bool, qu
     pointing && !menu && !power && !quick
 }
 
-impl Face {
+fn cut_with_dots(text: &str, most: usize) -> String {
+    if text.chars().count() <= most {
+        return text.to_string();
+    }
+    let mut out: String = text.chars().take(most.saturating_sub(1)).collect::<String>().trim_end_matches(|c: char| c.is_whitespace() || "-|\u{b7}\u{2013}\u{2014}\u{2022}:,".contains(c)).to_string();
+    out.push('\u{2026}');
+    out
+}
 
+pub(super) fn window_menu_frame(program: &str, what: &str, tools: Vec<Node<Msg>>, close: Node<Msg>, desktops: Option<Node<Msg>>, notes: Vec<Node<Msg>>) -> Node<Msg> {
+    let gap = crate::ring::menu_look::group_gap();
+    let page = open_windows::without_program(what, program);
+    let mut items = vec![title(cut_with_dots(&open_windows::shown_title(program), MENU_TITLE_CHARS))];
+    if !page.is_empty() && page != program {
+        items.push(note(cut_with_dots(&page, MENU_TITLE_CHARS)));
+    }
+    items.push(crate::ring::menu_look::tool_row(tools, Some(close), gap));
+    if let Some(numbers) = desktops {
+        items.push(column(vec![rule(), numbers]).gap(gap));
+    }
+    items.extend(notes);
+    card(crate::ring::menu_look::groups(items)).snug().width(Length::Shrink).on_escape(msg(|f| f.win_menu = None))
+}
+
+fn rule() -> Node<Msg> {
+    drawing((1.0, 1.0), "", |pm, pen| pm.fill(pen.theme.section_line.to_skia())).width(Length::Fill).height(Length::Fixed(1.0))
+}
+
+impl Face {
     pub(super) fn open_ring(&self) -> Option<(open_windows::Ring, Vec<Window>)> {
         if self.level != FAVOURITES && !self.searching() {
             return None;
@@ -111,14 +134,12 @@ impl Face {
 
     fn window_button(ring: &open_windows::Ring, i: usize, look: &Look, handle: Handle, at: [f32; 4]) -> Node<Msg> {
         let (on_click, on_key, on_point) = (handle.clone(), handle.clone(), handle);
-
         open_windows::tab_node(ring, i, look)
             .pressable(msg(move |f| f.window_click(&on_click)))
             .on_hover()
             .on_keys(move |input| {
                 let h = on_key.clone();
                 match input {
-
                     Input::Focus(true) => Some(Face::hovering(Some(h))),
                     Input::Focus(false) => Some(Face::left_focus(h)),
                     Input::Key { sym: Keysym::Return | Keysym::space, .. } => Some(msg(move |f| f.window_click(&h))),
@@ -209,57 +230,35 @@ impl Face {
         self.win_hover = h.clone();
         match h {
             Some(h) => {
-                if self.watching.as_ref() != Some(&h) {
+                if self.live.first() != Some(&h) {
                     self.start_watching(h);
                 }
             }
             None => {
-                let (ctx, turn) = (self.ctx.clone(), self.pic_turn);
-                self.ctx.lp.after(WINDOW_PICTURE_KEPT, move || {
-                    ctx.face(move |f| if f.win_hover.is_none() && f.pic_turn == turn { f.stop_watching() })
+                let (ctx, turn) = (self.ctx.clone(), self.live.turn());
+                self.ctx.lp.after(live::KEPT, move || {
+                    ctx.face(move |f| if f.win_hover.is_none() && f.live.turn() == turn { f.stop_watching() })
                 });
             }
         }
     }
 
     fn start_watching(&mut self, h: Handle) {
-        self.pic_turn += 1;
-        self.watching = Some(h);
-        self.win_picture = None;
-        let turn = self.pic_turn;
+        let px = (crate::toolkit::theme::sheet().ring_windows_picture * 2.0).ceil() as u32;
+        let turn = self.live.watch(vec![h], px);
         self.snap(turn);
     }
 
     pub(super) fn stop_watching(&mut self) {
-        self.pic_turn += 1;
-        self.watching = None;
-        self.win_picture = None;
+        self.live.stop();
     }
 
-    fn snap(&mut self, turn: u64) {
-        let (Some(h), Some(ws)) = (self.watching.clone(), self.windows.clone()) else { return };
-        let wins = ws.windows();
-        let Some(at) = wins.iter().position(|w| w.handle == h) else { return self.stop_watching() };
-        let win = &wins[at];
-        let nth = wins[..at].iter().filter(|w| w.app_id == win.app_id && w.title == win.title).count();
+    pub(super) fn capture(&mut self) -> Option<Rc<Capture>> {
         if self.capture.is_none() && !self.capture_failed {
             self.capture = Capture::connect(&self.ctx.lp);
             self.capture_failed = self.capture.is_none();
         }
-        if let Some(cap) = self.capture.clone() {
-            if let Some(id) = open_windows::capture_id(&cap.windows(), &win.app_id, &win.title, nth) {
-                let px = (crate::toolkit::theme::sheet().ring_windows_picture * 2.0).ceil() as u32;
-                let ctx = self.ctx.clone();
-                cap.snapshot(&Source::Window(id), px, move |picture| {
-
-                    if let Some(p) = picture {
-                        ctx.face(move |f| if f.pic_turn == turn { f.win_picture = Some(Rc::new(p)) });
-                    }
-                });
-            }
-        }
-        let ctx = self.ctx.clone();
-        self.ctx.lp.after(WINDOW_PICTURE_EVERY, move || ctx.face(move |f| if f.pic_turn == turn { f.snap(turn) }));
+        self.capture.clone()
     }
 
     pub(super) fn middle_picture(&self, wins: Option<&[Window]>) -> Option<Node<Msg>> {
@@ -271,7 +270,7 @@ impl Face {
         let all = self.ctx.apps();
         let (program, title) = self.window_words(&all, win);
         let icons = apps::window_icons(self.ctx.app_for_window(&all, &win.app_id), &win.app_id);
-        let picture = if self.watching.as_ref() == Some(hover) { self.win_picture.clone() } else { None };
+        let picture = self.live.shot(hover);
         let shown = open_windows::without_program(&title, &program);
         let name = if title.is_empty() { program } else { format!("{program}, {title}") };
         Some(open_windows::middle(CENTRE as f32, open_windows::Middle { name, title: shown, show_title: self.win_title, icons, picture }))
@@ -283,11 +282,11 @@ impl Face {
         let first = if win.minimized { button("window-restore-symbolic", t!("ring-window-restore")) } else { button("window-minimize-symbolic", t!("ring-window-minimise")) };
         let second = if win.maximized { button("window-restore-symbolic", t!("ring-window-restore-size")) } else { button("window-maximize-symbolic", t!("ring-window-maximise")) };
         let third = if ws.force_offered(&win) {
-            button("process-stop-symbolic", t!("ring-window-force-close")).face(|canvas, r, _, pen| {
-                pen.icons.draw(canvas, "process-stop-symbolic", r.x as i32, r.y as i32, r.w as u32, 1, pen.theme.danger);
+            button(crate::common::icons::FORCE_CLOSE_ICON, t!("ring-window-force-close")).face(|canvas, r, _, pen| {
+                pen.icons.draw(canvas, crate::common::icons::FORCE_CLOSE_ICON, r.x as i32, r.y as i32, r.w as u32, 1, pen.theme.danger);
             })
         } else {
-            button("window-close-symbolic", t!("ring-close"))
+            button(crate::common::icons::CLOSE_ICON, t!("ring-close"))
         };
         let size = menu_button();
         let press = |b: Node<Msg>, which: WinAct| {
@@ -296,24 +295,20 @@ impl Face {
         };
         let all = self.ctx.apps();
         let (program, what) = self.window_words(&all, &win);
-        let name = if what.is_empty() { program } else { what };
-        let mut tools = vec![press(first, WinAct::Minimise), press(second, WinAct::Maximise), press(third, WinAct::Close)];
-        let mut items = vec![title(open_windows::shown_title(&name).chars().take(MENU_TITLE_CHARS).collect::<String>())];
+        let mut tools = vec![press(first, WinAct::Minimise), press(second, WinAct::Maximise)];
+        let close = press(third, WinAct::Close);
         let mut full = false;
         if let Some(fav) = Self::window_favourite(&all, &win.app_id, &self.favourites) {
             full = !fav && self.favourites.len() >= store::MAX_FAVOURITES;
             let words = if fav { t!("ring-star-remove") } else { t!("ring-star-add") };
-            let star = button(if fav { "starred-symbolic" } else { "non-starred-symbolic" }, words).on(fav).off(full);
+            let star = button(crate::common::icons::FAVOURITES_ICON, words).on(fav).off(full);
             tools.push(press(star, WinAct::Star));
         }
-        if let Some(app) = self.ctx.app_for_window(&all, &win.app_id) {
+        if let Some(app) = apps::find_for_window(&all, &win.app_id) {
             tools.push(startup_button(&app.path).size(size));
         }
-        items.push(row(tools).gap(8.0));
-        if full {
-            items.push(note(t!("ring-middle-full", n = store::MAX_FAVOURITES)));
-        }
-        card(column(items).gap(8.0).width(Length::Shrink)).width(Length::Shrink).on_escape(msg(|f| f.win_menu = None))
+        let notes = if full { vec![note(t!("ring-middle-full", n = store::MAX_FAVOURITES))] } else { Vec::new() };
+        window_menu_frame(&program, &what, tools, close, self.move_row(h), notes)
     }
 
     pub(super) fn window_favourite(all: &[Program], app_id: &str, favourites: &[String]) -> Option<bool> {
@@ -330,7 +325,7 @@ impl Face {
             WinAct::Maximise => ws.maximize(&w),
             WinAct::Star => {
                 let all = self.ctx.apps();
-                let Some(app) = self.ctx.app_for_window(&all, &w.app_id) else { return };
+                let Some(app) = apps::find_for_window(&all, &w.app_id) else { return };
                 let on = !self.favourites.contains(&app.id);
                 if on && self.favourites.len() >= store::MAX_FAVOURITES {
                     return;
@@ -341,7 +336,6 @@ impl Face {
             WinAct::Close => {
                 let own = kept::own_press();
                 if !own && ws.force_offered(&w) {
-
                     crate::toolkit::window::refuse();
                 }
                 if ws.close_asked(&w, own) {
@@ -359,5 +353,81 @@ impl Face {
             }
         }
         self.win_menu = None;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ring::ctx::Msg;
+
+    fn tools() -> Vec<Node<Msg>> {
+        ["window-minimize-symbolic", "window-maximize-symbolic", crate::common::icons::FAVOURITES_ICON, "system-run-symbolic"]
+            .into_iter().map(|i| button(i, i).size(menu_button())).collect()
+    }
+
+    fn close() -> Node<Msg> {
+        button(crate::common::icons::CLOSE_ICON, "Close")
+    }
+
+    fn numbers() -> Node<Msg> {
+        super::super::desktops::move_row_of(4, 0, |_| Msg::idle()).expect("four desktops")
+    }
+
+    #[test]
+    fn a_long_title_is_cut_with_an_ellipsis_and_a_short_one_kept_whole() {
+        assert_eq!(cut_with_dots("Brave", 28), "Brave");
+        let cut = cut_with_dots("Virtual Desktops Support \u{b7} Trindle issue 12", 28);
+        assert!(cut.chars().count() <= 28, "{cut}");
+        assert_eq!(cut, "Virtual Desktops Support\u{2026}", "no space or separator before the ellipsis");
+        assert!(cut.ends_with('\u{2026}'), "{cut}");
+    }
+
+    #[test]
+    fn the_window_menu_names_the_program_first_and_the_page_under_it() {
+        let card = window_menu_frame("Brave", "Virtual Desktops Support - Brave", tools(), close(), Some(numbers()), Vec::new());
+        let said = card.said();
+        assert_eq!(said[0], "Brave");
+        assert_eq!(said[1], "Virtual Desktops Support");
+        let alone = window_menu_frame("Brave", "Brave", tools(), close(), None, Vec::new()).said();
+        assert_eq!(alone.iter().filter(|s| s.as_str() == "Brave").count(), 1, "{alone:?}");
+    }
+
+    #[test]
+    fn no_line_of_a_windows_menu_breaks_or_is_cut_at_any_scale_or_in_any_language() {
+        for tag in crate::common::shipped_languages::tags() {
+            crate::common::shipped_languages::in_language(&tag, || {
+                for scale in crate::ring::menu_look::drawn::SCALES {
+                    let card = window_menu_frame("Brave", "Virtual Desktops Support \u{b7} trindle-os/trindle - Brave", tools(), close(), Some(numbers()), Vec::new());
+                    crate::ring::menu_look::drawn::whole(&format!("{tag}: a window's menu"), placed(card, |_, _| (16.0, 16.0)), 6, (500.0, 300.0), scale, false);
+                }
+            });
+        }
+    }
+
+    #[test]
+    #[ignore]
+    fn shoot_window_menu() {
+        for (light, look) in [(false, "dark"), (true, "light")] {
+            let card = window_menu_frame("Brave", "Virtual Desktops Support \u{b7} trindle-os/trindle - Brave", tools(), close(), Some(numbers()), Vec::new());
+            crate::ring::shots::save_in(&format!("window-menu-{look}"), placed(card, |_, _| (12.0, 12.0)), (300, 220), light);
+        }
+    }
+
+    #[test]
+    fn close_is_the_last_button_of_a_windows_menu() {
+        let said = |close: Node<Msg>| window_menu_frame("Brave", "Brave", tools(), close, None, Vec::new()).said();
+        let force = || button(crate::common::icons::FORCE_CLOSE_ICON, "Force close");
+        assert_eq!(said(close()).last().map(String::as_str), Some("button: Close"), "{:?}", said(close()));
+        assert_eq!(said(force()).last().map(String::as_str), Some("button: Force close"));
+    }
+
+    #[test]
+    fn close_stands_at_the_right_edge_of_a_windows_menu() {
+        for scale in [1.0, 1.5, 1.75] {
+            let card = window_menu_frame("Brave", "A page title that is much wider than the buttons - Brave", tools().into_iter().take(2).collect(), close(), None, vec![note("The middle has room for 12. Remove one to make room.")]);
+            let (left, right, ..) = crate::ring::menu_look::drawn::button_margins(placed(card, |_, _| (8.0, 8.0)), scale);
+            assert!(left.abs_diff(right) <= 2, "scale {scale}: {left} pixels before the first icon, {right} after the last");
+        }
     }
 }

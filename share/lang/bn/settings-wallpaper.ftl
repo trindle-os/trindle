@@ -6,9 +6,6 @@ settings-wallpaper-title = ওয়ালপেপার
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = পটভূমি ছবি স্লাইডশো ফটো background picture slideshow photo
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = একটি সাধারণ রং, একটি ছবি, বা ছবির একটি ফোল্ডার ব্যবহার করুন, যার ছবি আপনার ঠিক করা সময় অন্তর বদলায়।
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = ১০ সেকেন্ড
 
@@ -91,20 +88,25 @@ settings-wallpaper-plain-below = একটি সাধারণ রং, নি�
 settings-wallpaper-gone-below = ছবি বা ফোল্ডারটি আর নেই। অন্যটি বেছে নিন।
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = শুধু একটি সাধারণ রং।
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-        [one] প্রতি { $every } অন্তর নতুন ছবি, Trindle-এর সঙ্গে আসা { $all }টি ছবির মধ্যে { $used }টি থেকে।{ $extra }
-       *[other] প্রতি { $every } অন্তর নতুন ছবি, Trindle-এর সঙ্গে আসা { $all }টি ছবির মধ্যে { $used }টি থেকে।{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-        [one] প্রতি { $every } অন্তর নতুন ছবি, { $folder } এর { $all }টি ছবির মধ্যে { $used }টি থেকে।{ $extra }
-       *[other] প্রতি { $every } অন্তর নতুন ছবি, { $folder } এর { $all }টি ছবির মধ্যে { $used }টি থেকে।{ $extra }
+settings-wallpaper-plain = সাধারণ রং
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+                [one] প্রতি { $every } পরপর নতুন ছবি, Trindle-এর সাথে আসা { $all }টি ছবির { $used }টি থেকে।
+               *[other] প্রতি { $every } পরপর নতুন ছবি, Trindle-এর সাথে আসা { $all }টি ছবির { $used }টি থেকে।
+            }
+       *[folder]
+            { $all ->
+                [one] প্রতি { $every } পরপর নতুন ছবি, { $folder }-এর { $all }টি ছবির { $used }টি থেকে।
+               *[other] প্রতি { $every } পরপর নতুন ছবি, { $folder }-এর { $all }টি ছবির { $used }টি থেকে।
+            }
+    }{ $tail ->
+        [more] { " " }{ $more }
+        [left] { " " }{ $left }
+        [both] { " " }{ $more } { $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -116,7 +118,7 @@ settings-wallpaper-more-than-looked-at = ফোল্ডারে Trindle যত
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }, Trindle-এর সঙ্গে আসা ছবিগুলোর একটি।
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = { $name } সবসময় দেখানো হয়।
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -125,23 +127,17 @@ settings-wallpaper-file-refused = Trindle ওই ছবিটি ব্যবহ
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = ছবিটি আর নেই। একটি ছবি বা ফোল্ডার বেছে নিন।
 
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = সংরক্ষিত
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = বদলেছে
-
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = সচল
 
 # Title of the window for choosing a picture.
-settings-wallpaper-chooser-title = একটি ছবি বেছে নিন
+settings-wallpaper-chooser-title = ছবি বেছে নিন
 
 # Name of the filter in that window that shows only pictures.
 settings-wallpaper-chooser-filter = ছবি
 
 # Title of the window for choosing a folder of pictures.
-settings-wallpaper-chooser-folder = ছবির একটি ফোল্ডার বেছে নিন
+settings-wallpaper-chooser-folder = ছবির ফোল্ডার বেছে নিন
 
 # Spoken description of the large picture when the wallpaper is a plain colour.
 settings-wallpaper-plain-name = একটি সাধারণ রং
@@ -159,10 +155,10 @@ settings-wallpaper-wallpaper = ওয়ালপেপার
 settings-wallpaper-picture = ছবি
 
 # Name of the round button that chooses one picture.
-settings-wallpaper-choose-picture-button = একটি ছবি বেছে নিন
+settings-wallpaper-choose-picture-button = ছবি বেছে নিন
 
 # Name of the round button that chooses a folder of pictures.
-settings-wallpaper-choose-folder = একটি ফোল্ডার বেছে নিন
+settings-wallpaper-choose-folder = ফোল্ডার বেছে নিন
 
 # Name of the round button that chooses Trindle's own pictures.
 settings-wallpaper-own-pictures = Trindle-এর নিজস্ব ছবি
@@ -171,7 +167,7 @@ settings-wallpaper-own-pictures = Trindle-এর নিজস্ব ছবি
 settings-wallpaper-fit = খাপ
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = পর্দায় এটি কীভাবে বসে
+settings-wallpaper-fit-name = মাপ
 
 # Heading of the colour line.
 settings-wallpaper-colour = রং
@@ -182,14 +178,11 @@ settings-wallpaper-colour-hidden = ছবি দিয়ে ঢাকা।
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = একটি হেক্স কোড, যেমন #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = একটি সাধারণ রং, একটি ছবি, বা ছবির একটি ফোল্ডার ব্যবহার করুন, যার ছবি আপনার ঠিক করা সময় অন্তর বদলায়। কোনো ছবি না থাকলে রংটি একা দেখা যায়, আর যে ছবি পর্দা ঢাকে না তার চারপাশেও। এটি হেক্স কোড হিসেবে লিখুন, যেমন #09090b।
-
 # Small words on the cards that are greyed while the wallpaper is off.
 settings-wallpaper-waits = এগুলো ব্যবহার করতে ওয়ালপেপার চালু করুন।
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = মাঝে মাঝে ছবি বদলান
+settings-wallpaper-rotate = ছবি বদলানো
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = এত অন্তর বদলান
@@ -203,20 +196,11 @@ settings-wallpaper-next = পরের ছবি
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = বদলানো ছবি
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = একটি ফোল্ডারের প্রতিটি ছবি একের পর এক দেখায়, এখানে বাছাই করা সময় অন্তর, এলোমেলো বা ফাইলের নাম অনুযায়ী।
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle ম্লান না করা প্রতিটি ছবি ব্যবহার করে। কোনো ছবি বাদ দিতে সেটিতে চাপুন, আবার ফিরিয়ে আনতে আবার চাপুন। কিছুই মোছা হয় না। বড় ছবিটি এখন পর্দায় আছে।
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = ব্যবহার করতে একটি ছবিতে চাপুন।
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = ছবি
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = এখনও কোনো ছবি নেই
+settings-wallpaper-no-pictures-name = কোনো ছবি নেই
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = বেছে নেওয়ার মতো কোনো ছবি নেই

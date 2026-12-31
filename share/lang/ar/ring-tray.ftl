@@ -18,11 +18,11 @@ ring-updates-none = كل شيء محدَّث
 ring-updates-spoken-all =
     { $n ->
         [zero] لا شيء بالانتظار
-        [one] يوجد تحديث واحد بالانتظار. استخدم زر التحديثات بجانب التطبيقات لتثبيته.
-        [two] يوجد تحديثان بالانتظار. استخدم زر التحديثات بجانب التطبيقات لتثبيتهما.
-        [few] توجد { $n } تحديثات بالانتظار. استخدم زر التحديثات بجانب التطبيقات لتثبيتها.
-        [many] يوجد { $n } تحديثاً بالانتظار. استخدم زر التحديثات بجانب التطبيقات لتثبيتها.
-       *[other] يوجد { $n } تحديث بالانتظار. استخدم زر التحديثات بجانب التطبيقات لتثبيتها.
+        [one] يوجد تحديث واحد بالانتظار.
+        [two] يوجد تحديثان بالانتظار.
+        [few] توجد { $n } تحديثات بالانتظار.
+        [many] يوجد { $n } تحديثاً بالانتظار.
+       *[other] يوجد { $n } تحديث بالانتظار.
     }
 
 # Answer to a spoken question about updates when only plugin updates that need a look wait; the clause that follows says so.
@@ -37,7 +37,6 @@ ring-updates-spoken-look =
     }
 
 # Answer to a spoken question about updates when some install and some need a look; the last clause says which need a look.
-ring-updates-spoken-mixed = عدد التحديثات بالانتظار: { $n }. استخدم زر التحديثات بجانب التطبيقات لتثبيت { $put } منها. { $look }.
 
 # Name and tip of the updates button when only firmware updates wait: the button takes the person to them.
 ring-updates-see-firmware =
@@ -62,14 +61,14 @@ ring-updates-see-among =
     }
 
 # Name and tip of the updates button when updates wait that it will install.
-ring-updates-install =
+ring-updates-see =
     { $n ->
         [zero] لا توجد تحديثات للتثبيت
-        [one] ثبّت { $n } تحديثًا
-        [two] ثبّت { $n } تحديثين
-        [few] ثبّت { $n } تحديثات
-        [many] ثبّت { $n } تحديثًا
-       *[other] ثبّت { $n } تحديث
+        [one] اعرض { $n } تحديثًا
+        [two] اعرض { $n } تحديثين
+        [few] اعرض { $n } تحديثات
+        [many] اعرض { $n } تحديثًا
+       *[other] اعرض { $n } تحديث
     }
 
 # Name and tip of the updates button when only plugin updates that ask for more than before wait.
@@ -84,14 +83,14 @@ ring-updates-see-plugin =
     }
 
 # Name and tip of the updates button when some updates install and some plugin updates need a look; the clause after the semicolon says which.
-ring-updates-install-and-look =
-    { $put ->
+ring-updates-see-and-look =
+    { $n ->
         [zero] لا شيء للتثبيت؛ { $look }
-        [one] ثبّت { $put } تحديثًا؛ { $look }
-        [two] ثبّت { $put } تحديثين؛ { $look }
-        [few] ثبّت { $put } تحديثات؛ { $look }
-        [many] ثبّت { $put } تحديثًا؛ { $look }
-       *[other] ثبّت { $put } تحديث؛ { $look }
+        [one] اعرض { $n } تحديثًا؛ { $look }
+        [two] اعرض { $n } تحديثين؛ { $look }
+        [few] اعرض { $n } تحديثات؛ { $look }
+        [many] اعرض { $n } تحديثًا؛ { $look }
+       *[other] اعرض { $n } تحديث؛ { $look }
     }
 
 # Name of the updates button when nothing waits.
@@ -156,23 +155,21 @@ ring-tray-bt-on = Bluetooth يعمل
 ring-tray-icon = أيقونة الصينية
 
 # Tip of the round button at the end of the tray row that opens every tray icon.
-ring-tray-all = كل أيقونات الصينية
+ring-tray-all = المزيد
 
 # Words on the panel of every tray icon when there are none.
 ring-tray-none = لا توجد أيقونات صينية
 
-# Line of a tray icon's menu: put the icon in the ring's row.
-ring-tray-show = أظهر في الحلقة
 
-# Line of a tray icon's menu: take the icon out of the ring's row.
-ring-tray-take-out = أزل من الحلقة
 
 # Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
-ring-tray-full = في الحلقة أربع أيقونات بالفعل. أخرج واحدة أولاً.
-
-
+ring-tray-full = تم بلوغ الحد الأقصى: أربع أيقونات في صينية النظام.
+# Quiet words in a tray icon's menu in place of Show in the ring, when the row is full.
+# Shown instead of ring-tray-full when the desktop has the bar.
+ring-tray-full-bar = تم بلوغ الحد الأقصى لعدد أيقونات صينية النظام.
 
 # Name of the updates button when nothing is known to wait and Settings has looking for updates by itself switched off.
-ring-updates-off = الفحص متوقف
+ring-updates-off = فحص التحديثات متوقف
 # Name of the updates button when a restart to finish installing was put off with Remind me later and the time has come.
-ring-updates-restart = أعد التشغيل لإنهاء التثبيت
+ring-updates-restart = إعادة التشغيل للإنهاء
+

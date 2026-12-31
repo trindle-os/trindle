@@ -3,9 +3,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = স্ক্রিনশট
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = রাখার অংশের ওপর দিয়ে টানুন
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = পুরো পর্দা
 
@@ -110,7 +107,7 @@ screenshot-not-saved = স্ক্রিনশট সংরক্ষণ হয�
 screenshot-not-copied = স্ক্রিনশট কপি হয়নি
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle এটি কপি করতে পারেনি।
+screenshot-clipboard-refused = Trindle স্ক্রিনশট কপি করতে পারেনি।
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = স্ক্রিনশট নেওয়া যায়নি।
@@ -122,7 +119,7 @@ screenshot-no-bus = Trindle কোথায় রাখতে হবে তা 
 screenshot-no-chooser = ফাইল বাছাইকারী খোলা যায়নি।
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = কোনো ফাঁকা নাম নেই
+screenshot-no-free-name = কোনো ফাঁকা ফাইলের নাম পাওয়া যায়নি।
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -131,7 +128,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = আইড্রপার
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = আইড্রপার চাপুন, তারপর পর্দার যেকোনো জায়গায় ক্লিক করলে পয়েন্টারের নিচের রংটি তোলা হবে। বাতিল করতে Escape চাপুন। প্রতিটি রং সঙ্গে সঙ্গে হেক্স কোড হিসেবে কপি হয় এবং নিচের তালিকায় যোগ হয়, সবচেয়ে নতুনটি আগে, যাতে পরে আবার কপি করতে পারেন।
+screenshot-eye-help = আইড্রপার চাপুন, তারপর পয়েন্টারের নিচের রং তুলতে পর্দায় ক্লিক করুন। বাতিল করতে Escape চাপুন। প্রতিটি রং হেক্স কোড হিসেবে কপি হয় এবং নিচের তালিকায় যোগ হয়, সবচেয়ে নতুনটি আগে।
 
 # Name of the i button beside the title.
 screenshot-eye-about = আইড্রপার সম্পর্কে
@@ -139,30 +136,27 @@ screenshot-eye-about = আইড্রপার সম্পর্কে
 # Name of the main button that takes a colour.
 screenshot-eye-take = রং তুলুন
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = পর্দা থেকে একটি রং তুলুন।
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] একটি রং তোলা হয়েছে: { $newest }।
-       *[other] { $n }টি রং তোলা হয়েছে। সবচেয়ে নতুনটি { $newest }।
+        [one] একটি রং তোলা হয়েছে: { $newest }
+       *[other] { $n }টি রং তোলা হয়েছে, সবচেয়ে নতুন { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = এখনও কোনো রং তোলা হয়নি।
+screenshot-eye-latest-empty = এখনও কোনো রং তোলা হয়নি
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = সবশেষ রং
 
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = তালিকা মুছুন
+screenshot-eye-clear = সব সরান
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = আপনার রংগুলো
+screenshot-eye-list = রং
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = এখনও কোনো রং তোলা হয়নি।
+screenshot-eye-list-empty = এখনও কোনো রং তোলা হয়নি
 
 # Name of the round button that takes a colour out of the list.
 # SAFETY: needs a human review before it ships
@@ -172,16 +166,13 @@ screenshot-eye-remove = সরান
 screenshot-eye-damaged = আইড্রপারের রং
 
 # Title of the window that asks what an app may share.
-# SAFETY: needs a human review before it ships
-screenshot-pick-title = { $app }-এর সঙ্গে আপনার পর্দা শেয়ার করবেন?
+screenshot-pick-title = { $app }-এর সঙ্গে পর্দা শেয়ার করবেন?
 
 # Sentence under the title when several things can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-many = এক বা একাধিক বেছে নিন। অ্যাপটি শেয়ার করা বন্ধ করা বা বন্ধ হওয়া পর্যন্ত শুধু আপনার বাছাই করাটুকু শেয়ার হবে।
+screenshot-pick-many = এক বা একাধিক বেছে নিন। অ্যাপটি শেয়ার করা বন্ধ করা বা বন্ধ হওয়া পর্যন্ত শুধু বাছাই করা জিনিস শেয়ার হয়।
 
 # Sentence under the title when one thing can be picked.
-# SAFETY: needs a human review before it ships
-screenshot-pick-one = একটি বেছে নিন। অ্যাপটি শেয়ার করা বন্ধ করা বা বন্ধ হওয়া পর্যন্ত শুধু আপনার বাছাই করাটুকু শেয়ার হবে।
+screenshot-pick-one = একটি বেছে নিন। অ্যাপটি শেয়ার করা বন্ধ করা বা বন্ধ হওয়া পর্যন্ত শুধু বাছাই করা জিনিসটি শেয়ার হয়।
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = পর্দা
@@ -190,7 +181,7 @@ screenshot-pick-screens = পর্দা
 screenshot-pick-windows = উইন্ডো
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = শেয়ার করার মতো কিছু নেই।
+screenshot-pick-nothing = শেয়ার করার মতো কিছু নেই
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = পুরো ডেস্কটপ
@@ -206,7 +197,7 @@ screenshot-pick-chosen = { $name }, বাছাই করা
 
 # Name of the round button that refuses to share.
 # SAFETY: needs a human review before it ships
-screenshot-pick-refuse = শেয়ার করবেন না
+screenshot-pick-refuse = অনুমতি দেবেন না
 
 # Name of the main button that shares what is picked.
 # SAFETY: needs a human review before it ships
@@ -234,15 +225,13 @@ screenshot-portal-save = সংরক্ষণ
 screenshot-portal-name = নাম
 
 # Heading when an unknown program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks-unknown = একটি প্রোগ্রাম আপনার তথ্য চাইছে
+screenshot-account-asks-unknown = একটি প্রোগ্রাম অ্যাকাউন্টের তথ্য চাইছে
 
 # Heading when a program asks who the person is.
-# SAFETY: needs a human review before it ships
-screenshot-account-asks = { $who } আপনার তথ্য চাইছে
+screenshot-account-asks = { $who } অ্যাকাউন্টের তথ্য চাইছে
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = আপনার ছবি
+screenshot-account-picture = অ্যাকাউন্টের ছবি
 
 # Words under the person's name.
 screenshot-account-signed-in = { $id } হিসেবে লগ ইন করা আছে
@@ -254,13 +243,13 @@ screenshot-apps-search = অ্যাপ খুঁজুন
 screenshot-apps-none = কোনো অ্যাপ এটি খুলতে পারে না
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = এই ধরনের ফাইলের জন্য সবসময় এই অ্যাপ ব্যবহার করুন
+screenshot-apps-always = ফাইলের ধরনের জন্য সবসময় ব্যবহার করুন
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } যে অ্যাপে খুলবেন
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = একটি অ্যাপ বেছে নিন
+screenshot-apps-choose = অ্যাপ বেছে নিন
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Trindle পর্দা শেয়ার
@@ -278,21 +267,19 @@ screenshot-cast-window = পর্দা শেয়ার করুন
 screenshot-files-save-many = ফোল্ডারে সংরক্ষণ করুন
 
 # Title of the window that chooses a folder.
-screenshot-files-folder = একটি ফোল্ডার বেছে নিন
+screenshot-files-folder = ফোল্ডার বেছে নিন
 
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = একটি প্রোগ্রাম
 
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-ask = এটি আপনার অ্যাপে যোগ করবেন?
+screenshot-launcher-ask = অ্যাপ যোগ করবেন?
 
 # Heading when a named program wants to add an app to the person's apps.
-# SAFETY: needs a human review before it ships
-screenshot-launcher-asks = { $who } এটি আপনার অ্যাপে যোগ করতে চায়
+screenshot-launcher-asks = { $who } একটি অ্যাপ যোগ করতে চায়
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = এর আইকন
+screenshot-launcher-icon = অ্যাপের আইকন
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = { $target } খোলে
@@ -305,8 +292,7 @@ screenshot-launcher-title = অ্যাপ যোগ করুন
 screenshot-launcher-add = যোগ করুন
 
 # Heading when a program that cannot be named offers a wallpaper.
-# SAFETY: needs a human review before it ships
-screenshot-wallpaper-ask = এই ছবিটি আপনার ওয়ালপেপার করবেন?
+screenshot-wallpaper-ask = ওয়ালপেপার হিসেবে সেট করবেন?
 
 # Heading when a program offers a wallpaper.
 # SAFETY: needs a human review before it ships
@@ -325,7 +311,7 @@ screenshot-print-no-printer = কোনো প্রিন্টার সেট
 screenshot-print-not-answering = ছাপার ব্যবস্থা সাড়া দিচ্ছে না।
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = এই কম্পিউটারে ছাপার ব্যবস্থা ইনস্টল করা নেই।
+screenshot-print-not-installed = কম্পিউটারে ছাপার ব্যবস্থা ইনস্টল করা নেই।
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } থামানো আছে।
@@ -387,7 +373,7 @@ screenshot-chooser-paste = পেস্ট
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = নতুন ফোল্ডার
 
-# Line in the menu: move to the Trash.
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
 screenshot-chooser-trash = ট্র্যাশে সরান
 
@@ -423,7 +409,7 @@ screenshot-chooser-replace-ask = { $name } আগে থেকেই আছে�
 screenshot-chooser-recent-not-folder = সাম্প্রতিক কোনো ফোল্ডার নয়। আগে একটি খুলুন।
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = কিছু বাছাই করা হয়নি।
+screenshot-chooser-nothing-picked = কিছু বাছাই করা হয়নি
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } আগে থেকেই আছে।
@@ -462,13 +448,13 @@ screenshot-chooser-replace-spoken = বদলান। আগে থেকে �
 screenshot-chooser-merge = একত্র করুন
 
 # Words in the question when folders are being pasted.
-screenshot-chooser-rest-folders = আগে থেকে থাকা প্রতিটি ফোল্ডারের জন্য এটি করুন।
+screenshot-chooser-rest-folders = আগে থেকে থাকা প্রতিটি ফোল্ডারের জন্য একই করুন।
 
 # Words in the question when files are being pasted.
-screenshot-chooser-rest-files = আগে থেকে থাকা প্রতিটি ফাইলের জন্য এটি করুন।
+screenshot-chooser-rest-files = আগে থেকে থাকা প্রতিটি ফাইলের জন্য একই করুন।
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = বাকিগুলোর জন্যও একই করুন
+screenshot-chooser-same = বাকিগুলোতেও প্রয়োগ করুন
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = সরানোর জন্য তৈরি: { $what }
@@ -477,7 +463,7 @@ screenshot-chooser-was-cut = সরানোর জন্য তৈরি: { $wh
 screenshot-chooser-was-copied = কপির জন্য তৈরি: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = কিছু কাটা বা কপি করা নেই।
+screenshot-chooser-nothing-cut = কিছু কাটা বা কপি করা নেই
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle এখনও পেস্ট করছে।
@@ -496,7 +482,7 @@ screenshot-chooser-not-copied =
        *[other] Trindle { $n }টি আইটেম কপি করতে পারেনি: { $names }।
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
         [one] Trindle একটি আইটেম ট্র্যাশে সরাতে পারেনি: { $names }।
@@ -517,7 +503,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = ইমেইল তৈরি করা যায়নি
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = আপনি কোনো মেইল প্রোগ্রাম বেছে নেননি। সেটিংসে ডিফল্ট অ্যাপে একটি বেছে নিন।
+screenshot-mail-no-app = কোনো মেইল প্রোগ্রাম বাছা হয়নি। সেটিংসে ডিফল্ট অ্যাপে একটি বেছে নিন।
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = সংযুক্ত করার জন্য অনেক বেশি ফাইল।
@@ -529,13 +515,13 @@ screenshot-mail-too-big = সংযুক্ত করার জন্য ফা
 screenshot-mail-bad-file = একটি ফাইল সংযুক্ত করা যায়নি।
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = একটি ঠিকানা সঠিক নয়।
+screenshot-mail-bad-address = একটি ইমেইল ঠিকানা সঠিকভাবে লেখা নয়।
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = বিষয়টি সঠিক নয়।
+screenshot-mail-bad-subject = বিষয়টি খুব লম্বা বা এতে অস্বাভাবিক অক্ষর আছে।
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = লেখাটি সঠিক নয়।
+screenshot-mail-bad-words = লেখাটি খুব লম্বা বা এতে অস্বাভাবিক অক্ষর আছে।
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = ফাইলগুলো নিরাপদে রাখা যায়নি।

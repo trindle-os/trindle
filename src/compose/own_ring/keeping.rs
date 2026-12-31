@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Keeping the ring: starting it, starting it again, ending it when it stops answering.
 
 use std::os::fd::OwnedFd;
 use std::process::Child;
@@ -25,7 +26,6 @@ fn send(told: &Sender<Told>, what: Told) {
 }
 
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub fn keep_ring(&mut self) -> Option<Sender<Told>> {
         crate::session::launch().ring.as_ref()?;
         let (told, heard) = channel::<Told>();
@@ -43,7 +43,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     fn ring_told(&mut self, told: Told) {
         let running = self.ring.running.as_ref().map(|r| r.0);
         let now = Instant::now();
-
         if matches!(told, Told::Ended(n) if running == Some(n)) {
             self.collect_ended_ring();
         }
@@ -55,7 +54,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             Step::Nothing => {}
             Step::Start | Step::Fresh => self.start_when_told(now),
             Step::Look => self.look_again_soon(running),
-
             Step::End if running.is_some() && self.ring.given_up == running => {}
             Step::End => self.end_ring_that_let_go(),
             Step::Unended => self.say_ring_unended(),
@@ -67,7 +65,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Some((_, mut child)) = self.ring.running.take() {
             self.ring.given_up = None;
             let from = self.ring.from.take();
-
             match child.wait() {
                 Ok(status) if left_for_update(status, from, crate::session::launch().ring.as_deref().and_then(stamp)) => {
                     self.ring.starts.pop();
@@ -80,9 +77,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     }
 
     fn start_when_told(&mut self, now: Instant) {
-
         self.ring.lent = false;
-
         let words = self.ring.reopen.take();
         if words.is_some() {
             self.ring.wished = Some(now);
@@ -91,7 +86,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     }
 
     fn look_again_soon(&mut self, running: Option<u64>) {
-
         let (told, number) = (self.ring.told.clone(), running);
         crate::session::watch(&self.handle, Timer::from_duration(LINGER), move |_, _, _| {
             if let (Some(told), Some(number)) = (&told, number) {
@@ -105,7 +99,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if let Some((_, child)) = self.ring.running.as_ref().filter(|r| !ended(r.1.id())) {
             tracing::info!("the ring let go of the connection it was handed and is still running: ended, to be started afresh");
             // SAFETY: kill only sends a signal. The child has not
-
+            // been collected, so the number is still its own.
             unsafe { libc::kill(child.id() as libc::pid_t, libc::SIGTERM) };
         }
     }
@@ -138,7 +132,7 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         if Some(number) != running || self.ring.given_up == Some(number) {
             return true;
         }
-        if !judged || !self.ring.quiet(crate::ring_pulse::now()) {
+        if !judged || !self.ring.quiet(super::pulse::moment()) {
             return false;
         }
         self.give_up_on_ring(number);
@@ -155,11 +149,11 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
             let spared = false;
             if !spared {
                 // SAFETY: kill only sends a signal. The child has not been
-
+                // collected, so the number is still its own. A ring that has
+                // stopped answering would not hear a request to leave.
                 unsafe { libc::kill(child.id() as libc::pid_t, libc::SIGKILL) };
             }
         }
-
         let mut clients: Vec<ClientId> = self.ring.client.take().into_iter().collect();
         for layer in self.layer_shell_state.layer_surfaces() {
             let on = layer.wl_surface().client().filter(|_| start_of(layer.wl_surface()) == Some(number)).map(|c| c.id());
@@ -177,7 +171,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
     }
 
     pub(super) fn start_ring(&mut self, now: Instant, words: Option<&[String]>) {
-
         drop(self.start_ring_holding(now, words));
     }
 
@@ -188,16 +181,19 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         self.ring.last += 1;
         let number = self.ring.last;
         let background = [String::from("--background")];
-
         let pulse = pipe();
-
         let hand = pipe();
+        let word = pipe();
+        let more: Vec<_> = word.iter().map(|w| (crate::desktop_word::NAME, &w.0)).collect();
+        #[cfg(test)]
+        if let Some(read) = word.as_ref().and_then(|w| w.0.try_clone().ok()) {
+            *crate::rig::WORD_READ.lock().unwrap_or_else(|e| e.into_inner()) = Some(read);
+        }
         let state = ClientState { ours: true, left: Some((told.clone(), number)), ..ClientState::default() };
         let mut display = self.display_handle.clone();
         let mut handed = None;
-
         self.ring.from = stamp(&program);
-        let started = start_on(&program, NAME, UnixStream::pair(), pulse.as_ref().map(|p| &p.1), hand.as_ref().map(|h| &h.0), words.unwrap_or(&background), |ours| {
+        let started = start_on(&program, NAME, UnixStream::pair(), pulse.as_ref().map(|p| &p.1), hand.as_ref().map(|h| &h.0), &more, words.unwrap_or(&background), |ours| {
             handed = Some(display.insert_client(ours, Arc::new(state))?.id());
             Ok(())
         });
@@ -209,8 +205,12 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         self.ring.heard = None;
         self.ring.given_up = None;
         self.ring.hand = None;
+        self.ring.word = None;
         match started {
-            Ok(child) => self.ring_started(child, number, told, pulse, hand),
+            Ok(child) => {
+                self.ring.word = word.and_then(|(_, write)| nonblocking(write));
+                self.ring_started(child, number, told, pulse, hand)
+            }
             Err(e) => {
                 self.ring_not_started(&program, e, told);
                 (None, None)
@@ -218,14 +218,16 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         }
     }
 
-    fn ring_started(&mut self, child: Child, number: u64, told: Sender<Told>, pulse: Option<(OwnedFd, OwnedFd)>, hand: Option<(OwnedFd, OwnedFd)>) -> (Option<OwnedFd>, Option<OwnedFd>) {
+    pub fn ring_is(&self, pid: libc::pid_t) -> bool {
+        self.ring.running.as_ref().is_some_and(|(_, child)| libc::pid_t::try_from(child.id()) == Ok(pid))
+    }
 
+    fn ring_started(&mut self, child: Child, number: u64, told: Sender<Told>, pulse: Option<(OwnedFd, OwnedFd)>, hand: Option<(OwnedFd, OwnedFd)>) -> (Option<OwnedFd>, Option<OwnedFd>) {
         crate::stopped::clear(crate::stopped::Stopped::Ring);
         watch(child.id(), number, told);
         self.ring.running = Some((number, child));
         let (read, write) = pulse.unzip();
         self.ring.pulse = read.and_then(nonblocking);
-
         self.ring.hearing = self.ring.pulse.as_ref().and_then(|pipe| hear_on(&self.handle, pipe, |state| &mut state.ring));
         let (theirs, ours) = hand.unzip();
         self.ring.hand = ours.and_then(nonblocking);
@@ -236,7 +238,6 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
         tracing::error!(program = %program.display(), "could not start the ring: {e}");
         crate::ring_said::leave(crate::ring_said::Said::NotStarted);
         crate::stopped::say(crate::stopped::Stopped::Ring);
-
         self.ring.running = None;
         crate::session::watch(&self.handle, Timer::from_duration(RETRY), move |_, _, _| {
             send(&told, Told::Again);
@@ -247,10 +248,9 @@ impl<BackendData: Backend + 'static> Compose<BackendData> {
 
 #[cfg(test)]
 impl<BackendData: Backend + 'static> Compose<BackendData> {
-
     pub(crate) fn start_ring_for_rig(&mut self) -> Option<(u64, std::fs::File, std::fs::File)> {
         self.ring.asked = true;
-        let (write, hand) = self.start_ring_holding(Instant::now(), None);
+        let (write, hand) = self.start_ring_holding(crate::rig::origin(), None);
         Some((self.ring.last, std::fs::File::from(write?), std::fs::File::from(hand?)))
     }
 }

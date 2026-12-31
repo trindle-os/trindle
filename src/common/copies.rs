@@ -1,9 +1,4 @@
-//! Whole copies of one file, each made the one way: under a spare name
-//! beside where it is to be, private until it is whole, gently, and only
-//! then given its name. Three ways of naming it are kept here: a name
-//! that must be free (`copy_new`), the place of one of Trindle's own
-//! files (`copy_whole`), and a folder of the person's, where nothing is
-//! written over unasked (`copy_in`, and `replace` on a yes).
+//! Whole copies of one file, each made the one way.
 
 use std::fs;
 use std::os::unix::fs::{MetadataExt, OpenOptionsExt, PermissionsExt};
@@ -17,13 +12,12 @@ use super::files::FULL;
 use super::files::{open_file, rename_new, spare_name};
 use super::gentle;
 
-fn copy_spare(from: &Path, dir: &Path, name: &std::ffi::OsStr) -> std::io::Result<PathBuf> {
-    use std::io::{Error, ErrorKind};
+fn copy_spare_from(mut first: fs::File, dir: &Path, name: &std::ffi::OsStr) -> std::io::Result<PathBuf> {
+    use std::io::{Error, ErrorKind, Seek};
     use std::sync::atomic::{AtomicU64, Ordering};
     static COPIES: AtomicU64 = AtomicU64::new(0);
-
     const TRIES: usize = 16;
-    let mut first = open_file(from)?;
+    first.rewind()?;
     let mode = first.metadata()?.mode() & 0o777;
     for _ in 0..TRIES {
         let mut spare_as = std::ffi::OsString::from("copy-");
@@ -37,7 +31,6 @@ fn copy_spare(from: &Path, dir: &Path, name: &std::ffi::OsStr) -> std::io::Resul
         let done = (|| {
             #[cfg(test)]
             if FULL.get() {
-
                 (&made).write_all(&[0])?;
                 return Err(Error::from_raw_os_error(libc::ENOSPC));
             }
@@ -57,8 +50,15 @@ fn copy_spare(from: &Path, dir: &Path, name: &std::ffi::OsStr) -> std::io::Resul
 }
 
 fn same_bytes(a: &Path, b: &Path) -> bool {
-    use std::io::Read;
     let (Ok(x), Ok(y)) = (open_file(a), open_file(b)) else { return false };
+    same_files(x, y)
+}
+
+fn same_files(mut x: fs::File, mut y: fs::File) -> bool {
+    use std::io::{Read, Seek};
+    if x.rewind().is_err() || y.rewind().is_err() {
+        return false;
+    }
     if !matches!((x.metadata(), y.metadata()), (Ok(m), Ok(n)) if m.len() == n.len()) {
         return false;
     }
@@ -76,22 +76,30 @@ fn same_bytes(a: &Path, b: &Path) -> bool {
 }
 
 pub fn copy_new(from: &Path, to: &Path) -> std::io::Result<()> {
+    copy_new_from(open_file(from)?, to)
+}
+
+fn copy_new_from(from: fs::File, to: &Path) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     let (Some(dir), Some(name)) = (to.parent(), to.file_name()) else {
         return Err(Error::new(ErrorKind::InvalidInput, "it has no name to be kept under"));
     };
-    let spare = copy_spare(from, dir, name)?;
+    let spare = copy_spare_from(from, dir, name)?;
     rename_new(&spare, to).inspect_err(|_| {
         let _ = fs::remove_file(&spare);
     })
 }
 
 pub fn copy_whole(from: &Path, to: &Path) -> std::io::Result<()> {
+    copy_whole_from(open_file(from)?, to)
+}
+
+fn copy_whole_from(from: fs::File, to: &Path) -> std::io::Result<()> {
     use std::io::{Error, ErrorKind};
     let (Some(dir), Some(name)) = (to.parent(), to.file_name()) else {
         return Err(Error::new(ErrorKind::InvalidInput, "it has no name to be kept under"));
     };
-    let spare = copy_spare(from, dir, name)?;
+    let spare = copy_spare_from(from, dir, name)?;
     fs::rename(&spare, to).inspect_err(|_| {
         let _ = fs::remove_file(&spare);
     })
@@ -100,9 +108,7 @@ pub fn copy_whole(from: &Path, to: &Path) -> std::io::Result<()> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Taken {
     pub name: String,
-
     pub from: PathBuf,
-
     pub there: PathBuf,
     pub new_size: u64,
     pub old_size: u64,
@@ -110,16 +116,12 @@ pub struct Taken {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Put {
-
     Made(PathBuf),
-
     Already(PathBuf),
-
     Taken(Taken),
 }
 
 pub fn copy_in(from: &Path, dir: &Path, name: &std::ffi::OsStr) -> std::io::Result<Put> {
-
     const TRIES: usize = 3;
     let to = dir.join(name);
     for _ in 0..TRIES {
@@ -143,6 +145,40 @@ pub fn replace(taken: &Taken) -> std::io::Result<()> {
     copy_whole(&taken.from, &taken.there)
 }
 
+pub fn open_plain(path: &Path) -> std::io::Result<fs::File> {
+    let file = fs::OpenOptions::new().read(true)
+        .custom_flags(libc::O_NOFOLLOW | libc::O_NONBLOCK | libc::O_NOCTTY | libc::O_CLOEXEC).open(path)?;
+    if file.metadata()?.is_file() { Ok(file) } else { Err(std::io::Error::other("it is not an ordinary file")) }
+}
+
+pub fn copy_in_file(file: fs::File, from: &Path, dir: &Path, name: &std::ffi::OsStr) -> std::io::Result<Put> {
+    const TRIES: usize = 3;
+    let to = dir.join(name);
+    for _ in 0..TRIES {
+        if let Ok(old) = fs::symlink_metadata(&to) {
+            let same = match (file.try_clone(), open_file(&to)) {
+                (Ok(mine), Ok(there)) => same_files(mine, there),
+                _ => false,
+            };
+            if same {
+                return Ok(Put::Already(to));
+            }
+            let new_size = file.metadata()?.len();
+            return Ok(Put::Taken(Taken { name: name.to_string_lossy().into_owned(), from: from.to_path_buf(), there: to, new_size, old_size: old.len() }));
+        }
+        match copy_new_from(file.try_clone()?, &to) {
+            Ok(()) => return Ok(Put::Made(to)),
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e),
+        }
+    }
+    Err(std::io::Error::new(std::io::ErrorKind::AlreadyExists, "the name keeps being taken"))
+}
+
+pub fn replace_file(file: fs::File, taken: &Taken) -> std::io::Result<()> {
+    copy_whole_from(file, &taken.there)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -156,15 +192,12 @@ mod tests {
 
     fn a_taken_name_is_asked_about(own: &Path, downloads: &Path) {
         let name = std::ffi::OsStr::new("chime.ogg");
-
         let asked = copy_in(&downloads.join("chime.ogg"), own, name).unwrap();
         let taken = Taken { name: "chime.ogg".into(), from: downloads.join("chime.ogg"), there: own.join("chime.ogg"), new_size: 24, old_size: 22 };
         assert_eq!(asked, Put::Taken(taken.clone()));
         assert_eq!(fs::read(own.join("chime.ogg")).unwrap(), b"the person's own chime", "the person's own sound was written over");
         assert_eq!(names_in(own), ["chime.ogg"], "a second name was made");
-
         assert_eq!(copy_in(&own.join("chime.ogg"), own, name).unwrap(), Put::Already(own.join("chime.ogg")));
-
         replace(&taken).unwrap();
         assert_eq!(fs::read(own.join("chime.ogg")).unwrap(), b"another chime altogether");
         assert_eq!(fs::metadata(own.join("chime.ogg")).unwrap().mode() & 0o777, 0o640, "the copy keeps the first's mode");
@@ -173,13 +206,11 @@ mod tests {
     }
 
     fn a_link_under_the_name_is_not_written_through(dir: &Path, own: &Path, downloads: &Path) {
-
         std::os::unix::fs::symlink(dir.join("elsewhere.ogg"), own.join("bell.ogg")).unwrap();
         fs::write(downloads.join("bell.ogg"), b"a bell").unwrap();
         let linked = copy_in(&downloads.join("bell.ogg"), own, std::ffi::OsStr::new("bell.ogg")).unwrap();
         assert!(matches!(linked, Put::Taken(_)), "{linked:?}");
         assert!(!dir.join("elsewhere.ogg").exists(), "the copy was written through a link");
-
         if let Put::Taken(t) = linked {
             replace(&t).unwrap();
         }
@@ -189,10 +220,8 @@ mod tests {
     }
 
     fn a_full_drive_leaves_nothing(own: &Path, downloads: &Path) {
-
         fs::write(downloads.join("ping.ogg"), b"a ping").unwrap();
         assert_eq!(copy_in(&downloads.join("ping.ogg"), own, std::ffi::OsStr::new("ping.ogg")).unwrap(), Put::Made(own.join("ping.ogg")));
-
         fs::write(downloads.join("long.ogg"), vec![7u8; 4096]).unwrap();
         let before = names_in(own);
         FULL.set(true);
@@ -203,20 +232,17 @@ mod tests {
         assert_eq!(failed, (true, true, true));
         assert_eq!(names_in(own), before, "something half made was left");
         assert_eq!(fs::read(own.join("chime.ogg")).unwrap(), b"another chime altogether", "a copy that failed lost the old one");
-
         let taken = copy_new(&downloads.join("long.ogg"), &own.join("chime.ogg"));
         assert_eq!(taken.err().map(|e| e.kind()), Some(std::io::ErrorKind::AlreadyExists));
         assert_eq!(fs::read(own.join("chime.ogg")).unwrap(), b"another chime altogether");
         copy_new(&downloads.join("long.ogg"), &own.join("long.ogg")).unwrap();
         assert_eq!(fs::read(own.join("long.ogg")).unwrap().len(), 4096);
-
         copy_whole(&downloads.join("ping.ogg"), &own.join("long.ogg")).unwrap();
         assert_eq!(fs::read(own.join("long.ogg")).unwrap(), b"a ping");
         assert_eq!(names_in(own).len(), before.len() + 1, "no spare file is left");
     }
 
     fn a_pipe_is_not_waited_on(dir: &Path, own: &Path, downloads: &Path) {
-
         let pipe = downloads.join("pipe.ogg");
         let c = std::ffi::CString::new(pipe.as_os_str().as_bytes()).unwrap();
         // SAFETY: a path that ends in a nought, for a pipe made in this test's own folder.
@@ -224,7 +250,7 @@ mod tests {
         let (tell, told) = std::sync::mpsc::channel();
         let (asked, into) = (pipe.clone(), own.to_path_buf());
         std::thread::spawn(move || tell.send((copy_in(&asked, &into, std::ffi::OsStr::new("pipe.ogg")).is_err(), open_file(&asked).is_err())));
-        let got = told.recv_timeout(std::time::Duration::from_secs(5));
+        let got = crate::common::test_clock::heard(&told, 5000);
         let _ = fs::OpenOptions::new().write(true).custom_flags(libc::O_NONBLOCK).open(&pipe);
         assert_eq!(got, Ok((true, true)), "a pipe was waited on, or copied");
         assert!(open_file(dir).is_err(), "a folder is no file");
@@ -259,7 +285,6 @@ mod tests {
         copy_new(&from, &to).unwrap();
         assert!(fs::read(&to).unwrap() == long, "the copy is not the first, byte for byte");
         assert_eq!(fs::metadata(&to).unwrap().mode() & 0o777, 0o750);
-
         fs::write(&from, &long[..long.len() - 7]).unwrap();
         copy_whole(&from, &to).unwrap();
         assert_eq!(fs::metadata(&to).unwrap().len() as usize, long.len() - 7);
@@ -268,10 +293,29 @@ mod tests {
     }
 
     #[test]
+    fn a_checked_file_is_the_one_copied_and_a_link_is_never_opened() {
+        let dir = std::env::temp_dir().join(format!("trindle-copy-handle-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let (own, from, other) = (dir.join("own"), dir.join("Checked.AppImage"), dir.join("Other"));
+        fs::create_dir_all(&own).unwrap();
+        fs::write(&from, b"the file that was checked").unwrap();
+        fs::write(&other, b"a different file").unwrap();
+        let opened = open_plain(&from).unwrap();
+        fs::remove_file(&from).unwrap();
+        std::os::unix::fs::symlink(&other, &from).unwrap();
+        let put = copy_in_file(opened, &from, &own, std::ffi::OsStr::new("Checked.AppImage")).unwrap();
+        assert_eq!(put, Put::Made(own.join("Checked.AppImage")));
+        assert_eq!(fs::read(own.join("Checked.AppImage")).unwrap(), b"the file that was checked");
+        let err = open_plain(&from).unwrap_err();
+        assert_eq!(err.raw_os_error(), Some(libc::ELOOP), "a link is refused, not followed");
+        assert!(open_plain(&dir).is_err(), "a folder is no file");
+        fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
     fn every_shared_way_a_file_of_any_size_is_written_is_gentle() {
         use crate::common::no_writing_in_place::{all_code, code};
         let files = all_code();
-
         let plain = |text: &str| code(text).into_iter().map(|line| line.split("//").next().unwrap_or(line)).collect::<Vec<_>>().join("\n");
         let of = |name: &str| plain(&files.iter().find(|(file, _)| file == name).unwrap_or_else(|| panic!("{name} is gone")).1);
         let here = of("common/copies.rs");

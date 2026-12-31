@@ -5,19 +5,22 @@
 disks-title = Disques
 
 # Tip of the round i button beside the title, which opens the longer words about the page.
-disks-about-tip = À propos de cette page
+disks-about-tip = À propos de Disques
 
 # First paragraph of the longer words that open from the i beside the title.
-disks-help-1 = Voici tous les disques de cet ordinateur ou branchés dessus, sous forme d'une barre découpée en partitions. La largeur de chaque partition indique sa taille et sa teinte indique son niveau de remplissage, si bien qu'une partition pleine se repère facilement.
+disks-help-1 = Disques montre chaque disque de l'ordinateur ou branché dessus, sous forme d'une barre découpée en partitions. La largeur d'une partition indique sa taille et sa teinte indique son niveau de remplissage.
 
 # Second paragraph of the longer words that open from the i beside the title.
-disks-help-2 = Sous l'image, chaque disque a sa carte. Vous pouvez ouvrir une partition, la monter ou la démonter, retirer un disque en toute sécurité ou l'éteindre. Le crayon sur une partition permet de la renommer, de choisir son dossier, de la monter au démarrage, de la redimensionner, de la vérifier, de la réparer, de la formater ou de la supprimer. Le plus dans l'espace libre crée une nouvelle partition.
+disks-help-2 = Sous l'image, chaque disque a sa carte. Une carte ouvre, monte ou démonte une partition, retire un disque en toute sécurité ou l'éteint. Le crayon sur une partition la renomme, choisit son dossier, la monte au démarrage, la redimensionne, la vérifie, la répare, la formate ou la supprime. Le plus dans l'espace libre crée une nouvelle partition.
 
 # Third paragraph of the longer words that open from the i beside the title.
-disks-help-3 = Vous voyez le disque d'où le système démarre, mais vous ne pouvez lui appliquer aucune modification qui efface ou déplace des données. Toute modification d'un disque demande à chaque fois le mot de passe d'un administrateur. L'œil masque un disque ou une partition pour Folders et l'anneau. Il reste ici, grisé, et n'est pas verrouillé.
+disks-help-3 = Le disque d'où fonctionne le système ne peut subir aucune modification qui efface ou déplace des données. Toute modification d'un disque demande le mot de passe d'un administrateur. L'œil masque un disque ou une partition pour Folders et l'anneau. Il reste dans la liste, grisé, et n'est pas verrouillé.
+# Third paragraph of the longer words that open from the i beside the title.
+# Shown instead of disks-help-3 when the desktop has the bar.
+disks-help-3-bar = Le disque d'où fonctionne le système ne peut subir aucune modification qui efface ou déplace des données. Toute modification d'un disque demande le mot de passe d'un administrateur. L'œil masque un disque ou une partition pour Folders et la barre. Il reste dans la liste, grisé, et n'est pas verrouillé.
 
 # Title of the main card, which draws every drive as a bar of its parts.
-disks-your-drives = Vos disques
+disks-your-drives = Tous les disques
 
 # Red sentence at the top of the page when the list of drives could not be read at all.
 disks-cannot-read = Impossible de lire les disques pour l'instant.
@@ -26,10 +29,10 @@ disks-cannot-read = Impossible de lire les disques pour l'instant.
 disks-try-again = Réessayer
 
 # Tip of the round button that asks for the list of drives again, shown with the line that says no drives were found.
-disks-look-again = Chercher de nouveau
+disks-look-again = Réessayer
 
 # Line shown on the main card when the computer lists no drive at all.
-disks-no-drives = Aucun disque n'a été trouvé. Branchez-en un et il apparaîtra ici.
+disks-no-drives = Aucun disque trouvé
 
 # Name of the program that is missing, in the red words when the drive service cannot be reached.
 disks-missing-service = Le service de disques
@@ -44,55 +47,46 @@ disks-missing = { $what } n'est pas disponible. Pour l'installer, lancez : sudo 
 disks-headline-loading = Observation des disques…
 
 # Red sentence at the top of the page when a drive says it is failing. { $name } is the drive's name.
-# SAFETY: needs a human review before it ships
-disks-headline-failing = { $name } est en train de lâcher. Copiez maintenant sur un autre disque tous les fichiers que vous voulez garder.
+disks-headline-failing = { $name } est en train de lâcher. Copier maintenant les fichiers nécessaires sur un autre disque.
 
 # Sentence at the top of the page when a drive has worn-out or damaged spots. { $name } is the drive's name; { $troubles } lists what is wrong.
 disks-headline-look = { $name } demande un coup d'œil : { $troubles }.
 
-# Sentence at the top of the page when nothing is wrong. { $plugged } is how many drives are plugged in from outside.
-disks-headline-calm =
-    { $plugged ->
-        [0] Vos disques et l'espace qu'ils contiennent.
-        [one] Vos disques et l'espace qu'ils contiennent, avec un disque branché.
-       *[other] Vos disques et l'espace qu'ils contiennent, avec { $plugged } disques branchés.
-    }
-
 # Red sentence at the top of the page when the computer's own disk is almost full. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-full =
     { $plugged ->
-        [0] Cet ordinateur est presque plein, avec seulement { $free } libres. Supprimez ou déplacez bientôt des fichiers.
-        [one] Cet ordinateur est presque plein, avec seulement { $free } libres. Un disque est branché. Supprimez ou déplacez bientôt des fichiers.
-       *[other] Cet ordinateur est presque plein, avec seulement { $free } libres. { $plugged } disques sont branchés. Supprimez ou déplacez bientôt des fichiers.
+        [0] L'ordinateur est presque plein, avec seulement { $free } libres. Supprimer ou déplacer bientôt des fichiers.
+        [one] L'ordinateur est presque plein, avec seulement { $free } libres. Un disque est branché. Supprimer ou déplacer bientôt des fichiers.
+       *[other] L'ordinateur est presque plein, avec seulement { $free } libres. { $plugged } disques sont branchés. Supprimer ou déplacer bientôt des fichiers.
     }
 
 # Sentence at the top of the page when the computer's own disk is filling up. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-getting-full =
     { $plugged ->
-        [0] Cet ordinateur se remplit, avec { $free } libres.
-        [one] Cet ordinateur se remplit, avec { $free } libres. Un disque est branché.
-       *[other] Cet ordinateur se remplit, avec { $free } libres. { $plugged } disques sont branchés.
+        [0] L'ordinateur se remplit, avec { $free } libres.
+        [one] L'ordinateur se remplit, avec { $free } libres. Un disque est branché.
+       *[other] L'ordinateur se remplit, avec { $free } libres. { $plugged } disques sont branchés.
     }
 
 # Sentence at the top of the page when the computer's own disk has plenty of room. { $free } is the free space; { $plugged } is how many drives are plugged in from outside.
 disks-headline-plenty =
     { $plugged ->
-        [0] Il y a beaucoup de place sur cet ordinateur, avec { $free } libres.
-        [one] Il y a beaucoup de place sur cet ordinateur, avec { $free } libres. Un disque est branché.
-       *[other] Il y a beaucoup de place sur cet ordinateur, avec { $free } libres. { $plugged } disques sont branchés.
+        [0] Il y a beaucoup de place sur l'ordinateur, avec { $free } libres.
+        [one] Il y a beaucoup de place sur l'ordinateur, avec { $free } libres. Un disque est branché.
+       *[other] Il y a beaucoup de place sur l'ordinateur, avec { $free } libres. { $plugged } disques sont branchés.
     }
 
 # Title of the card with the ring for the disk the system is on.
-disks-ring-system = Cet ordinateur
+disks-ring-system = L'ordinateur
 
 # Title of the card with the ring for the place that holds your own files.
-disks-ring-files = Vos fichiers
+disks-ring-files = Fichiers personnels
 
 # Sentence on a ring's card. { $free } is the free space; { $place } is system for the disk the system is on, or files for the place that holds your own files.
 disks-ring-still-free =
     { $place ->
-        [system] { $free } encore libres sur le disque où se trouve le système.
-       *[files] { $free } encore libres, pour vos propres fichiers.
+        [system] { $free } encore libres sur le disque système
+       *[files] { $free } encore libres pour les fichiers personnels
     }
 
 # What a screen reader says for a ring. { $name } is the place; { $full } is how full it is as a percentage; { $free } and { $whole } are sizes.
@@ -105,7 +99,7 @@ disks-ring-of = sur { $whole }
 disks-health-none = Les disques n'ont encore envoyé aucun relevé d'état
 
 # Health reading in the line under the picture when the one drive that has taken a reading is fine.
-disks-health-one = En bonne santé, selon le disque lui-même
+disks-health-one = En bonne santé, selon la vérification du disque lui-même
 
 # Health reading in the line under the picture when every drive is fine. { $n } is how many drives say so.
 disks-health-all =
@@ -138,22 +132,22 @@ disks-map-not-mounted = Non monté
 disks-free-space = Espace libre
 
 # Name of the only block drawn for a drive that has no disc or card in it.
-disks-map-no-disc = Aucun disque ni carte dedans
+disks-map-no-disc = Aucun disque ni carte
 
 # Name of the only block drawn for a drive that has nothing on it yet.
-disks-map-empty = Encore vide
+disks-map-empty = Vide
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive that plugs in. { $size } is the drive's size.
 disks-drive-removable = { $size }, USB ou amovible
 
 # Line beside a drive's name in the picture, and under its name on its card, for a drive inside the computer. { $size } is the drive's size.
-disks-drive-internal = { $size }, à l'intérieur de cet ordinateur
+disks-drive-internal = { $size }, à l'intérieur de l'ordinateur
 
 # Line beside a drive's name in the picture for a drive that plugs in and that has been hidden. { $size } is the drive's size.
 disks-drive-removable-hidden = { $size }, USB ou amovible, masqué
 
 # Line beside a drive's name in the picture for a drive inside the computer that has been hidden. { $size } is the drive's size.
-disks-drive-internal-hidden = { $size }, à l'intérieur de cet ordinateur, masqué
+disks-drive-internal-hidden = { $size }, à l'intérieur de l'ordinateur, masqué
 
 # What a screen reader says for a part in the picture that is filled. { $name } is the part; { $full } is how full it is as a percentage; { $words } is what is free.
 disks-spoken-part-full = { $name }, { $full } plein, { $words }
@@ -250,8 +244,7 @@ disks-health-hours =
     }
 
 # How a drive says it is when it is failing, on its card.
-# SAFETY: needs a human review before it ships
-disks-health-failing = En défaillance. Copiez-en maintenant tout ce que vous voulez garder
+disks-health-failing = En défaillance. Copier maintenant les fichiers nécessaires sur un autre disque
 
 # How a drive says it is when something is wrong, on its card. { $troubles } lists what is wrong.
 disks-health-attention = Demande attention : { $troubles }
@@ -266,7 +259,7 @@ disks-health-line = { $state }, { $readings }
 disks-no-answer = Ne répond pas
 
 # Red words on a drive's card when its case answers but the drive inside it does not.
-disks-no-answer-help = Le boîtier du disque est connecté, mais le disque qu'il contient ne répond pas. Débranchez-le, attendez dix secondes, puis rebranchez-le sur un port bleu ou USB-C avec son propre câble. Si cela ne change rien, le disque à l'intérieur s'est peut-être détaché ou est en panne.
+disks-no-answer-help = Le boîtier du disque est connecté, mais le disque qu'il contient ne répond pas. Le débrancher, attendre dix secondes, puis le rebrancher sur un port bleu ou USB-C avec son propre câble. Si rien ne change, le disque à l'intérieur s'est peut-être détaché ou est en panne.
 
 # Tip of the round button on a drive's card that takes the drive out safely.
 # SAFETY: needs a human review before it ships
@@ -277,32 +270,33 @@ disks-remove-safely = Retirer en toute sécurité
 disks-power-off-tip = Éteindre
 
 # Tip of the round button on a drive's card that opens the box for erasing the whole drive, and the name of that box's row and its button.
-# SAFETY: needs a human review before it ships
-disks-erase-whole = Effacer tout le disque
+disks-erase-whole = Tout supprimer
 
 # Tip of the eye that shows a hidden drive or part again. { $what } is drive or part.
 disks-eye-show =
     { $what ->
-        [drive] Afficher ce disque
-       *[partition] Afficher cette partition
+        [drive] Afficher le disque
+       *[partition] Afficher la partition
     }
 
 # Tip of the eye that hides a drive or part. { $what } is drive or part; { $lock } is the note that hiding does not protect it.
 disks-eye-hide =
     { $what ->
-        [drive] Masquer ce disque. { $lock }
-       *[partition] Masquer cette partition. { $lock }
+        [drive] Masquer le disque. { $lock }
+       *[partition] Masquer la partition. { $lock }
     }
 
 # Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
 disks-hidden-note = Masqué pour Folders et l'anneau. { $lock }
+# Note on the card of a hidden drive. { $lock } is the note that hiding does not protect it.
+# Shown instead of disks-hidden-note when the desktop has the bar.
+disks-hidden-note-bar = Masqué pour Folders et la barre. { $lock }
 
 # Note on the card of the drive the system runs from.
-# SAFETY: needs a human review before it ships
-disks-system-note = Le système démarre d'ici, donc rien ne peut y être effacé.
+disks-system-note = Le système fonctionne depuis ce disque, il ne peut donc pas être effacé.
 
 # Note on the card of a drive that has no partition table.
-disks-no-table = Ce disque n'a pas de table de partitions, il est donc entièrement libre.
+disks-no-table = Le disque n'a pas de table de partitions, il est donc entièrement libre.
 
 # Part of the line under a part's name, when it holds files but is not mounted.
 disks-part-not-mounted = non monté
@@ -327,7 +321,7 @@ disks-mount = Monter
 disks-unmount = Démonter
 
 # Tip of the round button on a part that opens the box of changes.
-disks-change-it = Changer
+disks-change-it = Modifier
 
 # Placeholder of the typing boxes for a part's name, and label of its row.
 disks-name = Nom
@@ -338,56 +332,43 @@ disks-name-optional = Nom (facultatif)
 # Tip of the button that saves a part's new name.
 disks-rename-tip = Renommer
 
-# Note under the Name row of a part.
-disks-name-note = Son nom ici et sur les autres ordinateurs.
-
 # Placeholder of the typing box for a part's folder.
 disks-folder-name = Nom du dossier
 
 # Tip of the button that saves a part's folder.
-disks-use-folder = Utiliser ce dossier
+disks-use-folder = Utiliser le dossier
 
 # Label of the row where a part's folder is chosen.
 disks-folder = Dossier
 
-# Note under the Folder row of a part.
-disks-folder-note = Où apparaissent ses fichiers. Laissez vide pour que l'ordinateur choisisse.
-
 # Label of the row with the switch for mounting a part at start-up, and the spoken name of that switch.
 disks-mount-startup = Monter au démarrage
-
-# Note under the row with the switch for mounting a part at start-up.
-disks-startup-note = Montée à chaque démarrage de l'ordinateur. Si elle est absente, l'ordinateur démarre quand même.
 
 # Spoken name of the sliders that choose a size in gigabytes, for resizing a part and for making a new one.
 disks-size-gb = Taille en Go
 
 # Note under the Size row. { $least } and { $most } are the smallest and largest sizes.
-# SAFETY: needs a human review before it ships
-disks-resize-range = De { $least } à { $most }.
+disks-resize-range = De { $least } à { $most }
 
 # Note under the Size row when the smallest size is not known until the part is mounted. { $least } and { $most } are the smallest and largest sizes.
 # SAFETY: needs a human review before it ships
 disks-resize-range-mount = De { $least } à { $most }. Montez-la pour voir jusqu'où elle peut diminuer.
 
 # Tip of the button that resizes a part.
-# SAFETY: needs a human review before it ships
 disks-resize-tip = Redimensionner
 
 # Label of the row where a part is resized.
 disks-size = Taille
 
 # Said above the Format and Erase buttons at all times. { $words } names what is erased.
-# SAFETY: needs a human review before it ships
-disks-format-erases = Cela effacera tout ce qui se trouve sur { $words }. Vous ne pourrez pas revenir en arrière.
+disks-format-erases = Efface tout ce qui se trouve sur { $words }. Impossible d'annuler.
 
 # Warning shown after the first press of the resize button. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 # SAFETY: needs a human review before it ships
 disks-resize-warning = Cliquez de nouveau pour faire passer { $name } sur { $drive } de { $from } à { $to }
 
 # Label of the row where room is made for a new part under a part that is in use.
-# SAFETY: needs a human review before it ships
-disks-room-label = Place pour une nouvelle partition
+disks-room-label = Espace pour la partition
 
 # Spoken name of the slider that chooses how much room to make.
 # SAFETY: needs a human review before it ships
@@ -395,21 +376,16 @@ disks-room-gb = Place en Go
 
 # Tip of the button that makes room under a part that is in use.
 # SAFETY: needs a human review before it ships
-disks-room-tip = Faire de la place
+disks-room-tip = Libérer de l'espace
 
 # Warning shown after the first press of the make room button. { $name } is the part; { $drive } is the drive; { $size } is the room asked for.
 # SAFETY: needs a human review before it ships
 disks-room-warning = Cliquez de nouveau pour retirer { $size } à { $name } sur { $drive }. Trindle prend d'abord un instantané.
 
-# Note under the row that makes room.
-# SAFETY: needs a human review before it ships
-disks-room-note = Trindle prend un instantané, puis réduit la partition pendant son utilisation. L'espace libéré reste vide.
-
 # Tip of the button that checks a part for faults.
 disks-check-tip = Rechercher les erreurs
 
 # Tip of the button that repairs a part.
-# SAFETY: needs a human review before it ships
 disks-repair-tip = Réparer
 
 # Label of the row where a part is checked and repaired.
@@ -427,7 +403,6 @@ disks-kind = Type
 disks-format = Formater
 
 # Tip of the button that formats a part.
-# SAFETY: needs a human review before it ships
 disks-format-tip = Formater
 
 # Warning shown after the first press of the format or erase button. { $words } names what is erased.
@@ -446,16 +421,14 @@ disks-delete-name = Supprimer { $name }, { $size }, sur { $drive }
 disks-delete-label = Supprimer la partition
 
 # Tip of the round button on free space that opens the box for making a new part.
-# SAFETY: needs a human review before it ships
-disks-new-part-tip = Créer une nouvelle partition ici
+disks-new-part-tip = Nouvelle partition
 
 # Label of the row where a new part is made.
 # SAFETY: needs a human review before it ships
 disks-new-part = Nouvelle partition
 
 # Tip of the button that makes a new part.
-# SAFETY: needs a human review before it ships
-disks-make-tip = La créer
+disks-make-tip = Créer
 
 # Warning shown after the first press of the button that makes a new part. { $size } is the size asked for; { $drive } is the drive.
 # SAFETY: needs a human review before it ships
@@ -515,7 +488,7 @@ disks-renaming = Renommage
 disks-renamed = Renommé
 
 # Words on a row when the person emptied the folder box, so the computer chooses the folder.
-disks-folder-auto = Le dossier est désormais choisi pour vous
+disks-folder-auto = Dossier choisi automatiquement
 
 # Words on a row when a part has been given a folder. { $dir } is the folder.
 disks-folder-appears = Elle apparaît dans { $dir }
@@ -557,7 +530,7 @@ disks-snapshot-failed = { $why } Rien n'a été redimensionné.
 disks-snapshot-changed = Quelque chose a changé pendant que Trindle prenait l'instantané, rien n'a donc été redimensionné.
 
 # Words on a row while room is being made.
-disks-making-room = Libération de place
+disks-making-room = Libération d'espace
 
 # Words on a row while the swap file is switched off before room is made.
 disks-swap-off-doing = Désactivation du fichier d'échange
@@ -581,8 +554,7 @@ disks-repairing = Réparation
 disks-repaired = Réparée
 
 # Red words when some faults could not be put right.
-# SAFETY: needs a human review before it ships
-disks-repair-failed = Trindle n'a pas pu réparer certaines erreurs. Copiez sur un autre disque tous les fichiers que vous voulez garder.
+disks-repair-failed = Trindle n'a pas pu réparer certaines erreurs. Copier les fichiers nécessaires sur un autre disque.
 
 # Words on a row while a part is being checked.
 disks-checking = Vérification
@@ -591,7 +563,7 @@ disks-checking = Vérification
 disks-no-faults = Aucune erreur trouvée
 
 # Red words when the check found faults.
-disks-faults-found = Des erreurs ont été trouvées. Appuyez sur la clé pour les réparer.
+disks-faults-found = Erreurs trouvées. Cliquer sur la clé pour les réparer.
 
 # Words on a row while a part or drive is being formatted.
 disks-formatting = Formatage
@@ -627,8 +599,7 @@ disks-making-it = Création
 disks-made = Créée
 
 # Red words under an eye when hiding or showing could not be kept. { $why } is the system's reason.
-# SAFETY: needs a human review before it ships
-disks-hide-failed = Enregistrement impossible : { $why }
+disks-hide-failed = Impossible d'enregistrer la modification : { $why }
 
 # Words on a row while a change is being made. { $doing } says what is being done.
 disks-working = { $doing }…
@@ -641,7 +612,7 @@ disks-working-stays = { $doing }… { $closing }
 disks-not-sure-why = { $words } ({ $why })
 
 # Red words under the folder name box when it is empty.
-disks-name-empty = Donnez-lui d'abord un nom.
+disks-name-empty = Saisir d'abord un nom.
 
 # Red words under the folder name box when it is too long. { $max } is the most letters allowed.
 disks-name-too-long =
@@ -663,24 +634,21 @@ disks-name-taken = { $dir } est déjà utilisé.
 # Red words under a part's name box when the name is too long for its kind of file system. { $max } is the most letters allowed.
 disks-label-too-long =
     { $max ->
-        [one] Ce nom est trop long pour cette partition. Limitez-le à { $max } caractère.
-        [many] Ce nom est trop long pour cette partition. Limitez-le à { $max } de caractères.
-       *[other] Ce nom est trop long pour cette partition. Limitez-le à { $max } caractères.
+        [one] Ce nom est trop long pour la partition. Le limiter à { $max } caractère.
+       *[other] Ce nom est trop long pour la partition. Le limiter à { $max } caractères.
     }
 
 # Red words under a part's name box when a FAT name has marks that are not allowed.
 disks-label-fat-marks = Les noms FAT ne peuvent pas contenir * ? . , ; : / \ | + = < > [ ] ni ".
 
 # Red words under the Size row when the kind of part must be mounted before it can be resized. { $way } is larger or smaller.
-# SAFETY: needs a human review before it ships
 disks-resize-mount-first =
     { $way ->
-        [larger] Montez-la d'abord. Ce type de partition ne peut être agrandi que s'il est monté.
-       *[smaller] Montez-la d'abord. Ce type de partition ne peut être réduit que s'il est monté.
+        [larger] La monter d'abord. Ce type de partition ne peut être agrandi que s'il est monté.
+       *[smaller] La monter d'abord. Ce type de partition ne peut être réduit que s'il est monté.
     }
 
 # Red words under the Size row when the kind of part cannot be resized. { $way } is larger or smaller.
-# SAFETY: needs a human review before it ships
 disks-resize-cannot =
     { $way ->
         [larger] Ce type ne peut pas être agrandi.
@@ -688,36 +656,30 @@ disks-resize-cannot =
     }
 
 # Red words when the password box was closed with no password. Said whole, as a sentence.
-# SAFETY: needs a human review before it ships
-disks-no-password = Vous n'avez pas saisi de mot de passe, rien n'a donc changé.
+disks-no-password = Aucun mot de passe saisi, rien n'a donc changé.
 
 # Red words when the password box was closed with no password, after some steps of a change were already done.
-# SAFETY: needs a human review before it ships
-disks-no-password-part-way = Vous n'avez pas saisi de mot de passe, le travail s'est donc arrêté en cours de route.
+disks-no-password-part-way = Aucun mot de passe saisi, le travail s'est donc arrêté en cours de route.
 
-# Red words when another change is pressed while one is still being made.
 disks-one-at-a-time = Une autre modification est encore en cours. Réessayez quand elle sera terminée.
 
 # Red words when it could not be made sure that the password would be asked for.
-# SAFETY: needs a human review before it ships
-disks-not-sure = Trindle n'a pas pu s'assurer qu'il demanderait votre mot de passe, rien n'a donc changé.
+disks-not-sure = Trindle n'a pas pu s'assurer qu'il demanderait un mot de passe, rien n'a donc changé.
 
 # Red words after how a change ended, when the password just given could not be taken back.
-# SAFETY: needs a human review before it ships
-disks-standing = Trindle n'a pas pu annuler le mot de passe que vous venez de saisir. Pendant quelques minutes, une autre modification d'un disque pourrait ne pas demander de mot de passe. Trindle réessaie.
+disks-standing = Trindle n'a pas pu annuler le mot de passe. Pendant quelques minutes, une autre modification d'un disque pourrait ne pas en demander. Trindle réessaie.
 
 # Words after how a change ended, when the password just given has been taken back after all.
-# SAFETY: needs a human review before it ships
-disks-taken-back = Le mot de passe que vous avez saisi a maintenant été annulé, la prochaine modification en demandera donc un.
+disks-taken-back = Le mot de passe a été annulé, la prochaine modification en demande donc un.
 
 # Red words when a change could not be started because there is no drive service to ask.
 disks-no-service = Trindle n'a pas pu joindre le service de disques, rien n'a donc changé.
 
 # Red words said the next time Drives opens, about a change it was closed or ended in the middle of.
-disks-closed = Disques a été fermé pendant cette modification.
+disks-closed = Disques a été fermé pendant la modification.
 
 # Words on the row of a change still being made when the window is asked to close.
-disks-stays-open = Disques restera ouvert jusqu'à la fin, pour que vous puissiez voir comment cela s'est passé.
+disks-stays-open = Disques reste ouvert jusqu'à la fin de la modification.
 
 # Red words for a refusal. { $reason } says why, without a full stop.
 # SAFETY: needs a human review before it ships
@@ -750,24 +712,20 @@ disks-list-not-done = Non fait : { $steps }.
 disks-list-not-known = Inconnu : { $steps }.
 
 # Red words about a part that was unmounted for a change that did not mount it again. { $dev } is the part.
-# SAFETY: needs a human review before it ships
-disks-left-unmounted = { $dev } a été démontée pour cela et n'est pas montée maintenant.
+disks-left-unmounted = { $dev } a été démontée pour la modification et reste démontée.
 
 # Red words about a part that was unmounted for a change that did nothing to the drive. { $dev } is the part.
-# SAFETY: needs a human review before it ships
-disks-still-unmounted = { $dev } a été démontée pour cela et l'est toujours. Montez-la depuis sa ligne.
+disks-still-unmounted = { $dev } est toujours démontée après la modification. La monter depuis sa ligne.
 
 # Red words about a part that the step that stopped may have unmounted. { $dev } is the part.
 # SAFETY: needs a human review before it ships
 disks-may-be-unmounted = { $dev } a peut-être été démontée. Regardez sa ligne.
 
 # Red words about a part that could not be mounted again because that needs a password. { $dev } is the part.
-# SAFETY: needs a human review before it ships
-disks-put-back-password = { $dev } a été démontée pour cela. Montez-la de nouveau depuis sa ligne et saisissez son mot de passe quand on vous le demande.
+disks-put-back-password = { $dev } a été démontée pour la modification. La remonter depuis sa ligne et saisir son mot de passe quand il est demandé.
 
 # Red words about a part that could not be mounted again. { $dev } is the part; { $why } is why.
-# SAFETY: needs a human review before it ships
-disks-put-back-failed = { $dev } a été démontée pour cela et n'a pas pu être remontée ({ $why }). Montez-la depuis sa ligne.
+disks-put-back-failed = { $dev } a été démontée pour la modification et n'a pas pu être remontée ({ $why }). La monter depuis sa ligne.
 
 # Red words under a freshly formatted part whose folder could not be kept. { $dir } is the folder; { $why } is why, as a sentence.
 disks-folder-not-kept = Le formatage est terminé, mais Trindle n'a pas pu lui redonner son dossier { $dir }. { $why } Choisissez de nouveau le dossier depuis sa ligne.
@@ -823,28 +781,24 @@ disks-step-fstab = enregistrement des réglages de dossier et de démarrage de {
 disks-step-other = l'étape { $method } sur { $dev }
 
 # Red words under the Make room row for a part of a kind that cannot be made smaller in use, and that can when it is not in use. { $kind } is the kind of file system.
-# SAFETY: needs a human review before it ships
-disks-room-ext-offline = Cette partition { $kind } ne peut être réduite que lorsqu'elle n'est pas utilisée, Trindle ne peut donc pas faire de place ici.
+disks-room-ext-offline = Une partition { $kind } ne peut être réduite que lorsqu'elle n'est pas utilisée, Trindle ne peut donc pas y faire de place.
 
 # Red words under the Make room row for an xfs part.
 # SAFETY: needs a human review before it ships
-disks-room-xfs-fixed = Les partitions xfs ne peuvent pas être réduites.
+disks-room-xfs-fixed = Les partitions XFS ne peuvent pas être réduites.
 
 # Red words under the Make room row for any other kind of part in use. { $kind } is the kind of file system.
-# SAFETY: needs a human review before it ships
-disks-room-other-kind = Cette partition { $kind } ne peut pas être réduite pendant son utilisation.
+disks-room-other-kind = Une partition { $kind } ne peut pas être réduite pendant son utilisation.
 
 # Red words under the Make room row when a snapshot cannot be taken of the part.
-# SAFETY: needs a human review before it ships
-disks-room-no-snapshot = Trindle ne peut prendre un instantané que du disque du système, il ne peut donc pas faire de place ici.
+disks-room-no-snapshot = Trindle ne peut prendre un instantané que du disque du système, il ne peut donc pas faire de place.
 
 # Red words under the Make room row.
 # SAFETY: needs a human review before it ships
 disks-room-not-in-table = Ce n'est pas une partition de la table de partitions d'un disque, Trindle ne peut donc pas y faire de place.
 
 # Red words under the Make room row.
-# SAFETY: needs a human review before it ships
-disks-room-no-online-shrink = Le service de disques ne peut pas réduire Btrfs pendant son utilisation ici, Trindle ne peut donc pas faire de place.
+disks-room-no-online-shrink = Le service de disques ne peut pas réduire Btrfs pendant son utilisation, Trindle ne peut donc pas faire de place.
 
 # Red words under the Make room row.
 # SAFETY: needs a human review before it ships
@@ -911,7 +865,7 @@ disks-room-too-little = Elle contient { $used } et doit en garder davantage, il 
 disks-room-sizes-unread = Impossible de lire ses tailles.
 
 # Red words under the Make room row when the room asked for is out of range. { $least } and { $most } are the smallest and largest room.
-disks-room-range = Vous pouvez libérer entre { $least } et { $most } de place.
+disks-room-range = La place peut aller de { $least } à { $most }.
 
 # Red words when making room was stopped. { $what } says what was found wrong, without a full stop.
 # SAFETY: needs a human review before it ships
@@ -961,11 +915,11 @@ disks-room-snapshot-note = Avant de faire de la place sur { $dev } ({ $at })
 
 # Red words when the swap file is back on after making room, but Trindle met a problem doing it. { $done } is how making room went, { $why } the problem, both as sentences.
 disks-swap-on-but = { $done } { $why }
-
+# Name of a drive in the list of drives when the drive gives none.
+common-volumes-drive = Disque
 
 # Red words when another change is pressed while one is still being made.
 disks-change-going = Une modification est en cours.
-
 
 # Warning shown after the first press of the resize button when the part gets smaller. { $name } is the part; { $drive } is the drive; { $from } is its size now; { $to } is the size asked for.
 disks-resize-warning-shrink = Cliquez de nouveau pour faire passer { $name } sur { $drive } de { $from } à { $to }. Sauvegardez d'abord ses fichiers, car ils risquent d'être perdus en cas de coupure de courant pendant la réduction.

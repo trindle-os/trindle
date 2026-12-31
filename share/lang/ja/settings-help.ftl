@@ -19,11 +19,9 @@ settings-help-area-access = 見ること、聞くこと
 # Heading of the card of Help topics about networks, sound and connected devices.
 settings-help-area-devices = ネットワーク、サウンド、機器
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = 安全に使う
+settings-help-area-safe = 安全
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = このコンピューター
-# The sentence at the top of Help before anything is typed.
-settings-help-start = Trindle は初めてですか。まず「ようこそ」を見るか、探したい言葉を入力してください。
+settings-help-area-computer = コンピューター
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = 「{ $typed }」に合うものはありません。もっと短い言葉を試してください。
 # The sentence at the top of Help when a search finds topics; n is how many and typed is what was typed.
@@ -47,8 +45,10 @@ settings-help-search = ヘルプを検索
 settings-help-back = { $title } に戻る
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = ヘルプを別ウィンドウで開く
+settings-help-program = ヘルプウィンドウ
 # The hint on that row's button.
 settings-help-program-open = ヘルプを開く
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = ヘルプを開けませんでした。
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

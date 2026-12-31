@@ -6,11 +6,8 @@ settings-region-title = Wilayah dan bahasa
 # Words people may search for to find the Region and language page, separated by spaces.
 settings-region-keywords = bahasa lokal negara format tanggal mata uang wilayah
 
-# Help line at the foot of the Region and language page.
-settings-region-help = Bahasa dan format berlaku saat Anda login berikutnya.
-
 # Said beside the Language and Formats lists once a choice is saved.
-settings-region-later = Masuk lagi untuk melihatnya.
+settings-region-later = Masuk lagi untuk melihat perubahan.
 
 # Shown while the page reads the computer.
 settings-region-looking = Memeriksa…
@@ -53,12 +50,6 @@ settings-region-language = Bahasa
 # Name of the list of formats and heading of its line.
 settings-region-formats = Format
 
-# Help text of the Language card (the information button).
-settings-region-language-about = Bahasa dipakai untuk menu dan pesan. Format menentukan cara penulisan tanggal, waktu, angka, mata uang, dan satuan ukuran, serta ukuran kertas. Format dapat mengikuti gaya negara lain. Keduanya berlaku saat Anda login berikutnya.
-
-# Under the Language heading.
-settings-region-language-sub = Menu dan pesan berubah saat login berikutnya.
-
 # Heading of the line that shows a date and a number in the chosen formats.
 settings-region-date-number = Tanggal dan angka
 
@@ -71,9 +62,6 @@ settings-region-in-use = Sedang dipakai
 # Heading of the card for installing another language.
 settings-region-add = Tambah bahasa
 
-# Help text of the Add a language card (the information button).
-settings-region-add-about = Memasang bahasa lain, agar Anda dapat memilihnya untuk menu atau format. Pemasangan butuh waktu sebentar dan memerlukan kata sandi administrator.
-
 # Heading of the line shown when every language is already installed.
 settings-region-all-installed = Semua bahasa sudah terpasang
 
@@ -83,15 +71,14 @@ settings-region-installed = Terpasang
 # Under the Installed heading: how many languages are installed.
 settings-region-count =
     { $n ->
-       *[other] { $n } bahasa terpasang.
+       *[other] { $n } bahasa terpasang
     }
 
 # Name of the list of languages that can be installed, and heading of its line.
-settings-region-install-another = Pasang yang lain
+settings-region-install-another = Bahasa untuk dipasang
 
 # Tip of the button that installs the chosen language.
-# SAFETY: needs a human review before it ships
-settings-region-install-this = Pasang bahasa ini
+settings-region-install-this = Pasang bahasa
 
 # Heading of the line saying how many more languages can be made.
 settings-region-ready = Siap ditambahkan
@@ -99,17 +86,15 @@ settings-region-ready = Siap ditambahkan
 # Under the Ready to add heading: how many more languages can be made.
 settings-region-more =
     { $n ->
-       *[other] Anda dapat memasang { $n } bahasa lagi.
+       *[other] { $n } bahasa lagi dapat dipasang.
     }
 
 settings-region-removing = Menghapus
 
 settings-region-removed-done = Dihapus
 
-settings-region-remove-language = Hapus bahasa ini
+settings-region-remove-language = Lepas bahasa
 
-settings-region-kept = Bahasa di komputer ini
-
-settings-region-kept-about = Semua bahasa yang terpasang di komputer ini. Hapus yang tidak Anda pakai, kecuali bahasa yang sedang Anda pakai. Menghapus bahasa memerlukan kata sandi administrator.
+settings-region-kept = Bahasa di komputer
 
 settings-region-in-use-stays = Sedang dipakai.

@@ -6,9 +6,6 @@ settings-sounds-title = Sauti
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = sauti mlio kengele kuanza kuingia kutoka kuzima chaja imechomekwa imeondolewa betri tahadhari kimya yangu maalum ongeza faili wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = Chagua sauti kwa kila tukio, kama kuingia. Unaweza pia kuongeza sauti zako mwenyewe.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = Zima
 
@@ -79,32 +76,29 @@ settings-sounds-moment-logout-short = Kutoka
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = Arifa
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = Pia kuwasha upya na kuzima.
-
 # Heading and slider name for the volume of the logging in and out sounds.
-settings-sounds-volume-coming = Kiwango cha sauti ya kuingia na kutoka
+settings-sounds-volume-coming = Sauti ya kuingia na kutoka
 
 # Heading and slider name for the volume of notification sounds.
 settings-sounds-volume-notifications = Sauti ya arifa
 
 # Heading and slider name for the volume of the charger and battery sounds.
-settings-sounds-volume-power = Sauti ya nguvu
+settings-sounds-volume-power = Sauti ya nishati
 
 # Name of the round button that plays the sound chosen for a moment, or an added sound.
-settings-sounds-hear = Ichezeshe
+settings-sounds-hear = Cheza
 
 # Name of the button that opens a window to add sound files.
 settings-sounds-add = Ongeza faili za sauti
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = Fungua folda ya sauti zilizoongezwa
+settings-sounds-open-folder = Fungua folda ya sauti
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = Haikuweza kufungua folda.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Trindle haikuweza kutengeneza folda ya sauti zako.
+settings-sounds-folder-not-made = Haikuweza kutengeneza folda ya sauti zilizoongezwa.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
 settings-sounds-hear-new = Cheza sauti mpya
@@ -116,17 +110,16 @@ settings-sounds-hear-old = Cheza sauti iliyopo
 settings-sounds-add-heading = Ongeza sauti
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = Ondoa sauti hii
+settings-sounds-remove = Ondoa sauti
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = Hakuna iliyoongezwa bado
+settings-sounds-none-yet = Hakuna iliyoongezwa
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = Sauti hiyo haipo tena kwenye kompyuta hii. Chagua nyingine.
+settings-sounds-gone = Sauti hiyo haipo tena kwenye kompyuta. Chagua nyingine.
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = Sauti haikuchezwa. Angalia spika zako kwenye Sauti ya kompyuta (Audio).
+settings-sounds-would-not-play = Sauti haikuchezwa. Angalia spika kwenye ukurasa wa Sauti.
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = Chagua faili za sauti
@@ -140,24 +133,22 @@ settings-sounds-not-playable = Trindle haiwezi kucheza { $name } kwa sababu hait
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = Haikuweza kunakili { $name }.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-        [one] Sauti { $n } imeongezwa. Sasa unaweza kuichagua kwa tukio lolote hapo juu.
-       *[other] Sauti { $n } zimeongezwa. Sasa unaweza kuzichagua kwa tukio lolote hapo juu.
+        [one] Sauti { $n } imeongezwa
+       *[other] Sauti { $n } zimeongezwa
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 # SAFETY: needs a human review before it ships
 settings-sounds-not-replaced = Haikuweza kubadilisha { $name }.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-# SAFETY: needs a human review before it ships
-settings-sounds-replaced-one = { $name } imebadilishwa.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = { $name } imebadilishwa
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-# SAFETY: needs a human review before it ships
-settings-sounds-replaced-some = Sauti { $n } kati ya { $total } zimebadilishwa.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = { $n } kati ya { $total } zimebadilishwa
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = Haikuweza kuiondoa.
@@ -168,17 +159,8 @@ settings-sounds-not-set-back = Trindle imeondoa sauti hiyo, lakini haikuweza kur
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = Kuingia na kutoka
 
-# Words behind the i of that card.
-settings-sounds-coming-about = Kila kiwango cha sauti huenda kutoka 0 hadi 100 kwa hatua za kumi. Unasikia sauti mara moja ukiachia.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = Nguvu
 
-# Words behind the i of that card.
-settings-sounds-power-about = Sauti za kuchomeka na kuondoa chaja, na za betri kuwa chini. Kiwango cha sauti huenda kutoka 0 hadi 100 kwa hatua za kumi. Unasikia sauti mara moja ukiachia.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = Sauti zako mwenyewe
-
-# Words behind the i of that card.
-settings-sounds-own-about = WAV, OGG, Opus, FLAC au MP3. Trindle huzinakili kwenye folda yako mwenyewe, kwa hiyo unaweza kuhamisha au kufuta za asili. Kisha unaweza kuzichagua kwa tukio lolote, kama nyingine. Ukiondoa moja, tukio lolote lililoitumia hurudi kwenye sauti yake ya kawaida.
+settings-sounds-own-title = Sauti zilizoongezwa

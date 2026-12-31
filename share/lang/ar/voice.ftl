@@ -23,7 +23,10 @@ voice-keep-awake-on = تبقى الشاشة مضاءة
 voice-updates = جارٍ البحث عن تحديثات
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = لم يسمعك Trindle. اضغط وسط الحلقة وتكلّم.
+voice-nothing-heard = تعذّر على Trindle سماع أي شيء. اضغط وسط الحلقة وتكلّم.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = تعذّر على Trindle سماع أي شيء. اضغط مع الاستمرار على زر القائمة وتكلّم.
 
 # Said under the ring when the volume goes up.
 voice-louder = أعلى صوتًا
@@ -90,9 +93,15 @@ voice-heard-unknown = لم يتعرّف Trindle على الأمر «{ $heard }»
 
 # Said in the ring when voice has not been added yet.
 voice-optional = الأوامر الصوتية إضافة اختيارية. أضفها من الإعدادات، في صفحة الحلقة.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = الأوامر الصوتية إضافة اختيارية. أضفها من الإعدادات، في صفحة الشريط.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = الأوامر الصوتية متوقفة. شغّلها من الإعدادات، في صفحة الحلقة.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = الأوامر الصوتية متوقفة. شغّلها من الإعدادات، في صفحة الشريط.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = تعذّر على Trindle الوصول إلى الميكروفون: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = تعذّر على Trindle الوصول إلى الميكرو�
 voice-mic-not-started = تعذّر على Trindle الوصول إلى الميكروفون لأن برنامج التسجيل لم يبدأ
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = لم يُسجَّل شيء.
+voice-nothing-recorded = لم يُسجَّل شيء
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = لم يسمعك Trindle. اضغط وسط الحلقة وتكلّم.
+voice-nothing-heard-after = تعذّر على Trindle سماع أي شيء. اضغط وسط الحلقة وتكلّم.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = تعذّر على Trindle سماع أي شيء. اضغط مع الاستمرار على زر القائمة وتكلّم.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = فشل Whisper
@@ -113,7 +125,7 @@ voice-whisper-failed = فشل Whisper
 voice-installing-tools = جارٍ تثبيت أدوات البناء مؤقتًا: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = جارٍ بناء whisper.cpp ‏{ $version } للأوامر الصوتية. يستغرق هذا دقيقة أو دقيقتين.
+voice-building = جارٍ بناء whisper.cpp ‏{ $version } للتحكم الصوتي. يستغرق دقيقة أو دقيقتين.
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = جارٍ تنزيل نموذج الكلام (148 ميغابايت)
@@ -123,9 +135,12 @@ voice-removing-tools = جارٍ إزالة أدوات البناء الآن
 
 # Said once voice is added and ready to use.
 voice-ready = التحكم الصوتي جاهز. افتح الحلقة، واضغط في وسطها، وتكلّم.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = التحكم الصوتي جاهز. اضغط مع الاستمرار على زر القائمة، وتكلّم.
 
 # Said once voice is removed.
-voice-removed = أُزيل التحكم الصوتي.
+voice-removed = أُزيل التحكم الصوتي
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = اضغط Enter للإغلاق.
@@ -134,7 +149,7 @@ voice-press-enter = اضغط Enter للإغلاق.
 voice-usage = الاستخدام: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = لم يعمل { $program }.
+voice-step-failed = فشل { $program }.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = تنزيل whisper.cpp ليس الذي توقعه Trindle، لذلك لم يُبنَ.

@@ -1,4 +1,4 @@
-//! The pieces the lock screen is drawn from: card, buttons, eye, name and ring.
+//! The pieces the lock screen is drawn from.
 
 use std::time::SystemTime;
 
@@ -6,7 +6,7 @@ use tiny_skia::PathBuilder;
 
 use crate::toolkit::colour::Colour;
 
-use super::layout::{BUTTON_H, CARD_W, PAD};
+use super::layout::{gap, BUTTON_H, CARD_W};
 use super::pen::{GLYPH_LINE, circle, lines, rounded, Pen};
 use super::reveal::Eye;
 
@@ -18,11 +18,11 @@ pub(super) fn draw_card(pen: &mut Pen, cx: f64, top: f64, bottom: f64) {
 }
 
 pub(super) fn card_head(pen: &mut Pen, text: &str, cx: f64, y: f64) {
-    let left = cx - CARD_W / 2.0 + PAD;
     let r = BUTTON_H / 2.0;
+    let l = pen.layout(text, 16.0, true);
+    let left = cx - (BUTTON_H + gap() + pen.width(&l)) / 2.0;
     let (disc, ink) = (pen.t.bg, pen.t.fg);
     pen.fill(circle(left + r, y, r), disc);
-
     let (x, by) = (left + r, y + 2.0);
     pen.stroke(rounded(x - 5.5, by - 1.0, 11.0, 8.0, 2.0), ink, GLYPH_LINE, true);
     let mut p = PathBuilder::new();
@@ -31,8 +31,8 @@ pub(super) fn card_head(pen: &mut Pen, text: &str, cx: f64, y: f64) {
     p.cubic_to((x - 3.5) as f32, (by - 9.5) as f32, (x + 3.5) as f32, (by - 9.5) as f32, (x + 3.5) as f32, (by - 4.0) as f32);
     p.line_to((x + 3.5) as f32, (by - 1.0) as f32);
     pen.stroke(p.finish(), ink, GLYPH_LINE, true);
-    let l = pen.layout(text, 16.0, true);
-    pen.text_at(&l, left + BUTTON_H + 12.0, y + 5.5, ink);
+    let words = left + BUTTON_H + gap() + pen.width(&l) / 2.0;
+    pen.middled(&l, words, y, ink);
 }
 
 pub(super) fn draw_phone(pen: &mut Pen, (x, y, r): (f64, f64, f64), lit: bool) {
@@ -80,25 +80,55 @@ pub(super) fn draw_name(pen: &mut Pen, text: &str, x: f64, top: f64) {
     pen.text_at(&l, lx + 10.0, ly + lh / 2.0 + 4.0, words);
 }
 
-pub(super) fn draw_switch(pen: &mut Pen, (x, y, w, h): (f64, f64, f64, f64), text: &str) {
+#[derive(Clone, Copy)]
+pub(super) enum Glyph {
+    Key,
+    Keypad,
+}
+
+const KEYPAD_ICON: &str = "trindle-keypad-symbolic";
+const GLYPH_W: f64 = 16.0;
+const GLYPH_GAP: f64 = 8.0;
+
+pub(super) fn draw_switch(pen: &mut Pen, (x, y, w, h): (f64, f64, f64, f64), text: &str, glyph: Glyph) {
     let r = f64::from(crate::toolkit::theme::corner_px(crate::toolkit::theme::Part::Button, h as f32, 1.0));
     let fill = pen.t.bg;
     pen.fill(rounded(x, y, w, h, r), fill);
     let l = pen.layout(text, 14.0, true);
     let tw = pen.width(&l);
+    let left = x + (w - (GLYPH_W + GLYPH_GAP + tw)) / 2.0;
+    let (mid, ink) = (y + h / 2.0, pen.t.fg);
+    match glyph {
+        Glyph::Key => draw_key(pen, left, mid),
+        Glyph::Keypad => draw_keypad_icon(pen, left, mid),
+    }
+    pen.middled(&l, left + GLYPH_W + GLYPH_GAP + tw / 2.0, mid, ink);
+}
 
-    let left = x + (w - (17.0 + 8.0 + tw)) / 2.0;
-
-    let (kx, ky) = (left + 4.0, y + r);
+fn draw_key(pen: &mut Pen, left: f64, mid: f64) {
     let ink = pen.t.fg;
+    let (kx, ky) = (left + 4.0, mid);
     pen.stroke(circle(kx, ky, 4.0), ink, GLYPH_LINE, true);
     let shaft: &[&[(f64, f64)]] = &[
-        &[(kx + 4.0, ky), (kx + 13.0, ky)],
-        &[(kx + 10.0, ky), (kx + 10.0, ky + 3.5)],
-        &[(kx + 13.0, ky), (kx + 13.0, ky + 3.5)],
+        &[(kx + 4.0, ky), (kx + 12.0, ky)],
+        &[(kx + 9.0, ky), (kx + 9.0, ky + 3.5)],
+        &[(kx + 12.0, ky), (kx + 12.0, ky + 3.5)],
     ];
     pen.stroke(lines(shaft, false), ink, GLYPH_LINE, true);
-    pen.text_at(&l, left + 17.0 + 8.0, y + r + 5.0, ink);
+}
+
+fn draw_keypad_icon(pen: &mut Pen, left: f64, mid: f64) {
+    let ink = pen.t.fg;
+    let s = f64::from(pen.scale);
+    let (px, py, side) = ((left * s).round() as i32, ((mid - GLYPH_W / 2.0) * s).round() as i32, (GLYPH_W * s).round() as u32);
+    let drawn = pen.icons.and_then(|icons| icons.draw(&mut pen.px, KEYPAD_ICON, px, py, side, 1, ink));
+    if drawn.is_none() {
+        for row in 0..3 {
+            for col in 0..3 {
+                pen.fill(circle(left + 3.5 + 4.5 * f64::from(col), mid - 4.5 + 4.5 * f64::from(row), 1.3), ink);
+            }
+        }
+    }
 }
 
 pub(super) fn draw_ring(pen: &mut Pen, x: f64, y: f64, r: f64) {

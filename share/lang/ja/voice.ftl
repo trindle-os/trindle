@@ -26,6 +26,9 @@ voice-keep-awake-on = スリープしません
 voice-updates = アップデートを確認しています
 # Said under the ring when nothing was heard at all.
 voice-nothing-heard = Trindle に声が聞こえませんでした。リングの真ん中をタップして話してください。
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle に声が聞こえませんでした。メニューボタンを押し続けて話してください。
 # Said under the ring when the volume goes up.
 voice-louder = 音量を上げました
 # Said under the ring when the volume goes down.
@@ -71,8 +74,14 @@ voice-heard-unknown = Trindle は「{ $heard }」というコマンドが分か�
 
 # Said in the ring when voice has not been added yet.
 voice-optional = 音声は追加機能です。設定のリングのページで追加してください。
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = 音声は追加機能です。設定のバーのページで追加してください。
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = 音声はオフです。設定のリングのページでオンにしてください。
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = 音声はオフです。設定のバーのページでオンにしてください。
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle はマイクを使えませんでした: { $why }
 # The reason after "Trindle couldn't access the microphone:" when the session has no private folder to keep a recording in.
@@ -80,9 +89,12 @@ voice-no-private-folder = 録音を置く専用フォルダーがありません
 # Said in the ring when the microphone's recorder would not start.
 voice-mic-not-started = 録音プログラムが起動しなかったため、Trindle はマイクを使えませんでした
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = 何も録音されませんでした。
+voice-nothing-recorded = 録音なし
 # Said in the ring when the recording had no speech in it.
 voice-nothing-heard-after = Trindle に声が聞こえませんでした。リングの真ん中をタップして話してください。
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle に声が聞こえませんでした。メニューボタンを押し続けて話してください。
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper が失敗しました
 
@@ -98,15 +110,18 @@ voice-fetching-model = 音声モデルをダウンロードしています(148 M
 voice-removing-tools = ビルド用ツールを削除しています
 # Said once voice is added and ready to use.
 voice-ready = 音声操作の準備ができました。リングを開き、真ん中をタップして話してください。
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = 音声操作の準備ができました。メニューボタンを押し続けて話してください。
 # Said once voice is removed.
-voice-removed = 音声操作を削除しました。
+voice-removed = 音声操作を削除しました
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Enter キーを押すと閉じます。
 # Shown when the command is run with neither install nor remove.
 voice-usage = usage: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program }がうまくいきませんでした。
+voice-step-failed = { $program }が失敗しました。
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = ダウンロードした whisper.cpp が Trindle の想定したものと違うため、ビルドしませんでした。
 # Said when the speech model download isn't the one Trindle checks for, so it isn't installed.

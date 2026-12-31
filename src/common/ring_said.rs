@@ -1,23 +1,14 @@
-//! What went wrong with starting the ring, kept where the ring that does
-//! start can say it. The ring is also what shows notifications, so while it
-//! is away nothing can tell the person why; the compositor and the session's
-//! start-up leave one word here, and the next ring to open says it in red
-//! under itself.
+//! What went wrong with starting the ring, kept where the ring that does start can say it.
 
 use crate::toolkit::t;
 use std::path::PathBuf;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Said {
-
     HeldBack,
-
     NotStarted,
-
     ByName,
-
     NotEnded,
-
     NotDone,
 }
 
@@ -36,11 +27,11 @@ impl Said {
 
     pub fn words(self) -> &'static str {
         match self {
-            Said::HeldBack => t!("common-ring-held-back"),
-            Said::NotStarted => t!("common-ring-not-started"),
-            Said::NotEnded => t!("common-ring-not-ended"),
+            Said::HeldBack => crate::t_ring_or_bar!(t!("common-ring-held-back"), t!("common-ring-held-back-bar")),
+            Said::NotStarted => crate::t_ring_or_bar!(t!("common-ring-not-started"), t!("common-ring-not-started-bar")),
+            Said::NotEnded => crate::t_ring_or_bar!(t!("common-ring-not-ended"), t!("common-ring-not-ended-bar")),
             Said::NotDone => t!("common-ring-not-done"),
-            Said::ByName => t!("common-ring-by-name"),
+            Said::ByName => crate::t_ring_or_bar!(t!("common-ring-by-name"), t!("common-ring-by-name-bar")),
         }
     }
 

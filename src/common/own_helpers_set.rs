@@ -1,69 +1,78 @@
-//! Changing the marks `own_helpers` reads. Only Settings changes them, and the
-//! compositor's tests, so the compositor proper never carries this.
+//! Changing the marks `own_helpers` reads, which are root's record.
 
-use std::fmt::Write as _;
-use super::files;
-use super::own_helpers::{file, words, Helper, DEVICE, MOST};
+use std::io;
 
-pub fn switch(helper: Helper, on: bool, own: bool) -> std::io::Result<()> {
-    let Some(file) = file() else {
-        return Err(std::io::Error::new(std::io::ErrorKind::NotFound, "no file to keep it in"));
-    };
+use super::own_helpers::{allowed_devices, on as marked, Helper};
+use trindle_shared::hands_record::{made_id, DEVICE, ON_SCREEN_KEYBOARD, SCREEN_READER};
+
+pub fn switch(helper: Helper, on: bool, own: bool) -> io::Result<()> {
     let on = on && own;
-    let mut all = words(&file);
-    if all.iter().any(|w| w == helper.word()) == on {
+    if marked(helper) == on {
         return Ok(());
     }
-    all.retain(|w| w != helper.word());
-    if on {
-        all.push(helper.word().to_string());
-    }
-    write(&file, &all)
-}
-
-fn write(file: &std::path::Path, lines: &[String]) -> std::io::Result<()> {
-    if std::fs::symlink_metadata(file).is_ok_and(|m| !m.is_file()) {
-        return Err(std::io::Error::new(std::io::ErrorKind::InvalidInput, "not a file"));
-    }
-    let text: String = lines.iter().fold(String::new(), |mut s, w| { let _ = writeln!(s, "{w}"); s });
-    if text.len() as u64 > MOST {
-        return Err(std::io::Error::new(std::io::ErrorKind::StorageFull, "too many to keep"));
-    }
-    files::write_whole_private(file, text.as_bytes())
-}
-
-pub fn allow_device(name: &str, on: bool, own: bool) -> std::io::Result<()> {
-    if !own {
-        return Err(std::io::Error::new(std::io::ErrorKind::PermissionDenied, "not the person's own press"));
-    }
-    let Some(file) = file() else {
-        return Err(std::io::Error::new(std::io::ErrorKind::NotFound, "no file to keep it in"));
+    let word = match helper {
+        Helper::Reader => SCREEN_READER,
+        Helper::Keyboard => ON_SCREEN_KEYBOARD,
     };
-    let name: String = name.chars().filter(|c| !c.is_control()).collect();
-    let line = format!("{DEVICE}{}", name.trim());
-    let mut all = words(&file);
-    if all.contains(&line) == on {
+    if on { keep(word, None) } else { drop(word, None) }
+}
+
+pub fn allow_device(id: &str, on: bool, own: bool) -> io::Result<()> {
+    if !own {
+        return Err(io::Error::new(io::ErrorKind::PermissionDenied, "not the person's own press"));
+    }
+    let id = made_id(id).ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "no maker and model"))?;
+    if allowed_devices().contains(&id) == on {
         return Ok(());
     }
-    all.retain(|w| *w != line);
-    if on {
-        all.push(line);
-    }
-    write(&file, &all)
+    if on { keep(DEVICE, Some(&id)) } else { drop(DEVICE, Some(&id)) }
+}
+
+#[cfg(not(test))]
+fn keep(_: &str, _: Option<&str>) -> io::Result<()> {
+    Ok(())
+}
+
+#[cfg(not(test))]
+fn drop(what: &str, id: Option<&str>) -> io::Result<()> {
+    use super::run;
+    let mut argv = vec![super::system_programs::PKEXEC.to_string(), run::admin_helper(), "hands-drop".into(), what.into()];
+    argv.extend(id.map(String::from));
+    let (ok, _, err) = run::captured(&argv, None);
+    if ok { Ok(()) } else { Err(io::Error::other(run::admin_error(&err))) }
 }
 
 #[cfg(test)]
-mod tests {
-    #[test]
-    fn marks_past_the_most_that_is_read_back_are_not_written_by_either_way() {
-        let dir = std::env::temp_dir().join(format!("trindle-own-helpers-set-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let file = dir.join("marks");
-        let many: Vec<String> = (0..2000).map(|n| format!("word-{n}")).collect();
-        assert_eq!(super::write(&file, &many).unwrap_err().kind(), std::io::ErrorKind::StorageFull);
-        assert!(!file.exists());
-        super::write(&file, &many[..3]).unwrap();
-        assert_eq!(std::fs::read_to_string(&file).unwrap(), "word-0\nword-1\nword-2\n");
-        let _ = std::fs::remove_dir_all(&dir);
+fn keep(what: &str, id: Option<&str>) -> io::Result<()> {
+    kept(what, id, true)
+}
+
+#[cfg(test)]
+fn drop(what: &str, id: Option<&str>) -> io::Result<()> {
+    kept(what, id, false)
+}
+
+#[cfg(test)]
+pub fn kept(what: &str, id: Option<&str>, on: bool) -> io::Result<()> {
+    use trindle_shared::hands_record::{read_checked, MOST};
+    let Some((file, owner)) = super::own_helpers::kept() else {
+        return Err(io::Error::new(io::ErrorKind::NotFound, "no record to keep it in"));
+    };
+    if std::fs::symlink_metadata(&file).is_ok_and(|m| !m.is_file()) {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not a file"));
     }
+    let mut record = read_checked(&file, owner).map_err(io::Error::other)?;
+    if !record.set(what, id, on) {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "not something the record holds"));
+    }
+    let text = record.text();
+    if text.len() as u64 > MOST {
+        return Err(io::Error::new(io::ErrorKind::StorageFull, "too many to keep"));
+    }
+    if let Some(folder) = file.parent() {
+        std::fs::create_dir_all(folder)?;
+    }
+    super::files::write_whole_private(&file, text.as_bytes())?;
+    use std::os::unix::fs::PermissionsExt;
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(trindle_shared::hands_record::RECORD_MODE))
 }

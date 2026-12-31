@@ -1,8 +1,9 @@
-//! The HTTP side: requests read, replies made, and a computer's description fetched.
+//! The HTTP side.
 
 use std::io::{Read, Write};
 use std::net::{Ipv4Addr, SocketAddr, SocketAddrV4, TcpStream};
 
+use crate::common::within::Until;
 use super::{HTTP_MOST, HTTP_WAIT, REQUEST_MOST};
 
 pub(super) fn read_request(r: &mut impl Read) -> Option<(String, Vec<u8>)> {
@@ -65,7 +66,6 @@ pub(super) fn post(url: &str, body: &str) -> Option<Vec<u8>> {
         None => SocketAddrV4::new(hostport.parse().ok()?, 80).into(),
     };
     let mut s = TcpStream::connect_timeout(&addr, HTTP_WAIT).ok()?;
-    s.set_read_timeout(Some(HTTP_WAIT)).ok()?;
     s.set_write_timeout(Some(HTTP_WAIT)).ok()?;
     let head = format!(
         "POST {path} HTTP/1.1\r\nHost: {hostport}\r\nContent-Type: application/soap+xml\r\n\
@@ -75,8 +75,8 @@ pub(super) fn post(url: &str, body: &str) -> Option<Vec<u8>> {
     s.write_all(head.as_bytes()).ok()?;
     s.write_all(body.as_bytes()).ok()?;
     let mut all = Vec::new();
-
-    let _ = s.take(HTTP_MOST).read_to_end(&mut all);
+    // before still counts.
+    let _ = Until::new(&s, HTTP_WAIT).take(HTTP_MOST).read_to_end(&mut all);
     let split = all.windows(4).position(|w| w == b"\r\n\r\n")?;
     let head = String::from_utf8_lossy(&all[..split]).to_ascii_lowercase();
     let body = &all[split + 4..];

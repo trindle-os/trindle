@@ -1,4 +1,4 @@
-//! Wallpaper: one picture, or a folder of them that changes on a timer.
+//! Wallpaper.
 
 mod cards;
 mod looking;
@@ -13,8 +13,7 @@ use crate::common::run::spawn;
 use crate::session::wallpaper_limits::{self as limits};
 use crate::session::wallpaper::skipped;
 use crate::settings::ui::{headline, page, Cause, Kit, Msg, Page, not_saved, no_chooser};
-use crate::toolkit::bus::{Bus, Listen};
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::{self as chooser, Ask, Asking};
 use crate::toolkit::colour::Colour;
 use crate::toolkit::event::Loop;
 use crate::toolkit::widget::Node;
@@ -46,7 +45,6 @@ fn orders() -> [(&'static str, &'static str); 2] {
 }
 
 const PICTURES: &str = "wallpaper:pictures";
-
 pub(crate) const NEXT: &str = "wallpaper:next";
 
 fn no_changer() -> &'static str {
@@ -98,9 +96,9 @@ fn typed_colour(code: &str) -> Option<Colour> {
     if code.starts_with('#') && (code.len() == 7 || code.len() == 4) { Colour::parse(code) } else { None }
 }
 
-pub(crate) fn pick_folder(bus: &Bus, events: &Loop, title: &str, folder: &Path, done: impl FnOnce(Option<PathBuf>) + 'static) -> Option<Listen> {
+pub(crate) fn pick_folder(events: &Loop, title: &str, folder: &Path, done: impl FnOnce(Option<PathBuf>) + 'static) -> Option<Asking> {
     let ask = Ask { title: title.to_string(), folder: Some(folder.to_path_buf()), ..Ask::default() };
-    chooser::open_folder(bus, events, ask, done)
+    chooser::open_folder(events, ask, done)
 }
 
 fn pictures_folder() -> PathBuf {
@@ -112,17 +110,12 @@ struct Now {
     src: PathBuf,
     plain: bool,
     rotating: bool,
-
     showing: PathBuf,
-
     showing_there: bool,
-
     showing_words: String,
-
     choices: Vec<PathBuf>,
     skip: HashSet<String>,
     said: String,
-
     memory: Vec<&'static str>,
     every: u64,
     order: String,
@@ -144,9 +137,7 @@ enum Slot {
 struct Play {
     gen: u64,
     path: PathBuf,
-
     ask: std::sync::mpsc::Sender<()>,
-
     asked: std::time::Instant,
     left: usize,
     gap: Duration,
@@ -163,12 +154,10 @@ pub struct Wallpaper {
     away: bool,
     preview: Option<Play>,
     tile: Option<Play>,
-
     hovered: Option<PathBuf>,
     gen: u64,
-
     looks: u64,
-    asking: Option<Listen>,
+    asking: Option<Asking>,
 }
 
 impl Wallpaper {
@@ -178,9 +167,8 @@ impl Wallpaper {
             false => Err(no_changer().to_string()),
         });
         match (line, &result) {
-            (Some(k), Ok(())) => kit.say(k, t!("settings-wallpaper-saved"), true, false),
+            (Some(k), Ok(())) => kit.lit(k),
             (Some(k), Err(e)) => kit.say(k, e, false, false),
-
             (None, Ok(())) => {}
             (None, Err(e)) => kit.say("source", e, false, false),
         }
@@ -194,7 +182,6 @@ impl Wallpaper {
             let back = if before == NO_PICTURE { String::new() } else { before };
             self.set(kit, "wallpaper", &back, Some("switch"));
         } else if raw != NO_PICTURE {
-
             if kit.settle_quietly("switch", set_setting("wallpaper_before", &raw), not_saved()).is_none() {
                 self.refresh(kit);
                 return;
@@ -212,12 +199,10 @@ impl Wallpaper {
         }
         let mut list: Vec<String> = skip.into_iter().collect();
         list.sort();
-
         if kit.settle_quietly(PICTURES, set_setting("wallpaper_skip", &list.join("\t")), not_saved()).is_some() {
             let told = tell_changer(false);
             kit.started(PICTURES, told, no_changer());
         }
-
         self.look_again(kit, true);
     }
 
@@ -227,13 +212,14 @@ impl Wallpaper {
             let used = self.now.skip.contains(&name);
             self.use_picture(kit, &name, used);
         } else if path != self.now.src {
-
             self.choose(kit, path.to_path_buf());
         }
     }
 
     fn pick_file(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for("source") else { return };
+        if kit.session_for("source").is_none() {
+            return;
+        }
         let globs = ["*.jpg", "*.jpeg", "*.png", "*.webp", "*.gif", "*.bmp", "*.tif", "*.tiff", "*.avif", "*.heic",
                      "*.webm", "*.mp4", "*.mkv"];
         let ask = Ask {
@@ -243,20 +229,21 @@ impl Wallpaper {
             filters: vec![(t!("settings-wallpaper-chooser-filter").into(), globs.iter().map(|g| g.to_string()).collect())],
         };
         let back = kit.then::<Wallpaper, Option<PathBuf>>(|me, k, path| me.picked(k, path));
-        self.asking = chooser::open(&bus, &kit.events, ask, back);
+        self.asking = chooser::open(&kit.events, ask, back);
         kit.started("source", self.asking.is_some(), no_chooser());
     }
 
     fn pick_folder(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for("source") else { return };
+        if kit.session_for("source").is_none() {
+            return;
+        }
         let back = kit.then::<Wallpaper, Option<PathBuf>>(|me, k, path| me.picked(k, path));
-        self.asking = pick_folder(&bus, &kit.events, t!("settings-wallpaper-chooser-folder"), &pictures_folder(), back);
+        self.asking = pick_folder(&kit.events, t!("settings-wallpaper-chooser-folder"), &pictures_folder(), back);
         kit.started("source", self.asking.is_some(), no_chooser());
     }
 
     fn picked(&mut self, kit: &mut Kit, path: Option<PathBuf>) {
         self.asking = None;
-
         match path {
             Some(path) => self.choose(kit, path),
             None => kit.unanswered("source"),
@@ -285,9 +272,6 @@ impl Page for Wallpaper {
     fn keywords(&self) -> &'static str {
         t!("settings-wallpaper-keywords")
     }
-    fn help(&self) -> &'static str {
-        t!("settings-wallpaper-help")
-    }
 
     fn shown(&mut self, kit: &mut Kit) {
         self.away = false;
@@ -296,7 +280,6 @@ impl Page for Wallpaper {
     }
 
     fn hidden(&mut self, _kit: &mut Kit) {
-
         self.away = true;
         self.gen += 1;
         self.looks += 1;
@@ -328,7 +311,6 @@ impl Page for Wallpaper {
 
 #[cfg(test)]
 impl Wallpaper {
-
     pub(crate) fn flipped() -> Vec<Wallpaper> {
         let mut plain = Wallpaper::made_up();
         plain.now.plain = true;

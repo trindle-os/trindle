@@ -1,4 +1,4 @@
-//! trindle-portal: screen photographs and the rest of what programs ask the desktop for.
+//! trindle-portal.
 
 use std::cell::Cell;
 use std::collections::HashMap;
@@ -44,9 +44,7 @@ const XML: &str = r#"<interface name="org.freedesktop.impl.portal.Screenshot">
 pub(super) const DONE: u32 = 0;
 pub(super) const CANCELLED: u32 = 1;
 pub(super) const FAILED: u32 = 2;
-
 const IDLE: Duration = Duration::from_secs(60);
-
 const KEEP: usize = 5;
 
 fn folder() -> PathBuf {
@@ -71,7 +69,6 @@ fn tidy(dir: &std::path::Path) {
     let mut shots: Vec<PathBuf> = read.flatten().map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x == "png")).collect();
     shots.sort();
-
     let hour = Duration::from_secs(3600);
     let keep_from = shots.len().saturating_sub(KEEP);
     for (n, old) in shots.iter().enumerate() {
@@ -83,11 +80,8 @@ fn tidy(dir: &std::path::Path) {
 }
 
 pub(super) struct Stay {
-
     pub(super) last: Cell<Instant>,
-
     pub(super) busy: Cell<u32>,
-
     pub(super) settled: Cell<bool>,
 }
 
@@ -213,24 +207,26 @@ pub fn main(args: Vec<String>) -> i32 {
 
 fn serve_all(bus: &Bus, events: &Loop, stay: &Rc<Stay>, settings: &Rc<Settings>) -> Option<Vec<Served>> {
     let s = stay.clone();
+    let portal = crate::common::caller::Owner::of(bus, events, crate::common::caller::PORTAL);
+    let serve = |offer| bus.serve(PATH, portal.only(offer)).ok();
     let mut served = vec![
-        bus.serve(PATH, shots(events, stay)).ok()?,
-        bus.serve(PATH, settings.offer(move || s.settled.set(true))).ok()?,
-        bus.serve(PATH, super::portal_files::offer(bus, events, stay)).ok()?,
-        bus.serve(PATH, super::portal_lockdown::offer()).ok()?,
-        bus.serve(PATH, super::portal_inhibit::offer(bus, events, stay, super::portal_inhibit::awake(), true)).ok()?,
+        serve(shots(events, stay))?,
+        serve(settings.offer(move || s.settled.set(true)))?,
+        serve(super::portal_files::offer(bus, events, stay))?,
+        serve(super::portal_lockdown::offer())?,
+        serve(super::portal_inhibit::offer(bus, events, stay, super::portal_inhibit::awake(), true))?,
     ];
     let kit = super::portal_ask::Kit::new(bus, events, stay);
     served.extend([
-        bus.serve(PATH, super::portal_notify::offer(bus, events, stay)).ok()?,
-        bus.serve(PATH, super::portal_access::offer_access(&kit)).ok()?,
-        bus.serve(PATH, super::portal_access::offer_account(&kit)).ok()?,
-        bus.serve(PATH, super::portal_email::offer(&kit)).ok()?,
-        bus.serve(PATH, super::portal_wallpaper::offer(&kit)).ok()?,
-        bus.serve(PATH, super::portal_launcher::offer(&kit)).ok()?,
-        bus.serve(PATH, super::portal_apps::offer(&kit)).ok()?,
-        bus.serve(PATH, super::portal_cast::offer(&kit)).ok()?,
-        bus.serve(PATH, super::portal_print::offer(&kit)).ok()?,
+        serve(super::portal_notify::offer(bus, events, stay))?,
+        serve(super::portal_access::offer_access(&kit))?,
+        serve(super::portal_access::offer_account(&kit))?,
+        serve(super::portal_email::offer(&kit))?,
+        serve(super::portal_wallpaper::offer(&kit))?,
+        serve(super::portal_launcher::offer(&kit))?,
+        serve(super::portal_apps::offer(&kit))?,
+        serve(super::portal_cast::offer(&kit))?,
+        serve(super::portal_print::offer(&kit))?,
     ]);
     Some(served)
 }
@@ -256,10 +252,8 @@ mod tests {
     #[test]
     fn after_an_update_the_portal_goes_only_when_it_is_doing_nothing() {
         use crate::common::renewed::Renew;
-
         assert_eq!(super::renewal(1, false), None);
         assert_eq!(super::renewal(3, true), None);
-
         assert_eq!(super::renewal(0, false), Some(Renew::Leave));
         assert_eq!(super::renewal(0, true), Some(Renew::InPlaceAs(&[super::SETTLED])));
     }
@@ -309,17 +303,50 @@ mod tests {
     }
 
     #[test]
+    fn only_the_desktop_portal_may_call_what_is_offered_to_it() {
+        use crate::toolkit::bus::testing::until;
+        use std::cell::RefCell;
+        use std::rc::Rc;
+        let rig = super::super::portal_ask::testkit::Rig::new();
+        let settings = Rc::new(super::Settings::new());
+        let _served = super::serve_all(&rig.a, &rig.lp, &rig.stay, &settings).expect("every interface is served");
+        let ask = |iface: &str, member: &str| {
+            let got: Rc<RefCell<Option<Result<(), String>>>> = Rc::default();
+            let g = got.clone();
+            rig.b.call(&rig.a.unique_name(), super::PATH, iface).method(member, &(), false, None, &rig.lp,
+                move |r| *g.borrow_mut() = Some(r.map(|_| ()).map_err(|e| e.name)));
+            let g = got.clone();
+            assert!(until(&rig.lp, move || g.borrow().is_some()), "{iface}.{member} was not answered");
+            let said = got.borrow_mut().take().unwrap();
+            said
+        };
+        let refused = Err("org.freedesktop.DBus.Error.AccessDenied".to_string());
+        for (iface, member) in [("Settings", "ReadAll"), ("Access", "AccessDialog"), ("Account", "GetUserInformation"), ("Email", "ComposeEmail"),
+                                ("Wallpaper", "SetWallpaperURI"), ("DynamicLauncher", "PrepareInstall"), ("AppChooser", "ChooseApplication"),
+                                ("FileChooser", "OpenFile"), ("Inhibit", "Inhibit"), ("Notification", "AddNotification"), ("Print", "Print"),
+                                ("ScreenCast", "CreateSession"), ("ScreenCast", "Start"), ("Screenshot", "Screenshot"), ("Screenshot", "PickColor")] {
+            assert_eq!(ask(&format!("org.freedesktop.impl.portal.{iface}"), member), refused, "{iface}.{member}");
+        }
+        let owned = Rc::new(std::cell::Cell::new(false));
+        let o = owned.clone();
+        rig.b.own("org.freedesktop.portal.Desktop", false, &rig.lp, move |ok| o.set(ok));
+        assert!(until(&rig.lp, move || owned.get()));
+        for (iface, member) in [("Settings", "ReadAll"), ("Access", "AccessDialog"), ("FileChooser", "OpenFile")] {
+            assert_ne!(ask(&format!("org.freedesktop.impl.portal.{iface}"), member), refused, "{iface}.{member} for the desktop portal");
+        }
+    }
+
+    #[test]
     fn both_interfaces_answer_on_the_bus() {
         use crate::toolkit::bus::{get_u32, testing::{own_daemon, until}, Bus};
         use crate::toolkit::event::Loop;
         use std::cell::{Cell, RefCell};
         use std::rc::Rc;
-        use std::time::Instant;
 
         let d = own_daemon();
         let lp = Loop::new();
         let (a, b) = (Bus::at(&lp, &d.1).expect("bus a"), Bus::at(&lp, &d.1).expect("bus b"));
-        let stay = Rc::new(super::Stay { last: Cell::new(Instant::now()), busy: Cell::new(0), settled: Cell::new(false) });
+        let stay = Rc::new(super::Stay { last: Cell::new(crate::common::test_clock::origin()), busy: Cell::new(0), settled: Cell::new(false) });
         let settings = Rc::new(super::Settings::new());
         let s = stay.clone();
         let _shots = a.serve(super::PATH, super::shots(&lp, &stay)).expect("shots");

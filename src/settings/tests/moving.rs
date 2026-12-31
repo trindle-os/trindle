@@ -1,4 +1,4 @@
-//! Tests: moving.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -8,8 +8,8 @@ fn opening_a_dropdown_moves_nothing_on_any_page() {
     let events = Loop::new();
     let asks = events.post(|_: Do| {});
     let (w, h) = (1278u32, 692u32);
-    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages: pages_with_dropdowns(), current: 0, search: String::new(), tall: h as f32 };
-    let now = std::time::Instant::now();
+    let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages: pages_with_dropdowns(), current: 0, search: String::new(), wide: 1180.0, tall: h as f32 };
+    let now = crate::common::test_clock::origin();
     let (mut found, mut with) = (Dropdowns { wrong: Vec::new(), opened: 0 }, Vec::new());
     for i in 0..s.pages.len() {
         s.current = i;
@@ -24,7 +24,6 @@ fn opening_a_dropdown_moves_nothing_on_any_page() {
             if usable {
                 try_dropdown(&s, &mut ui, id, &dd, (now, w, h), &mut found);
             } else {
-
                 ui.keyboard_to(&dd);
                 ui.input(&dropdown_key(crate::toolkit::input::Keysym::space), now);
                 if ui.open_list().is_some() {
@@ -35,11 +34,40 @@ fn opening_a_dropdown_moves_nothing_on_any_page() {
     }
     let Dropdowns { wrong, opened } = found;
     assert!(wrong.is_empty(), "{} faults:\n{}", wrong.len(), wrong.join("\n"));
-
     for id in ["ring", "power", "datetime"] {
         assert!(with.contains(&id), "{id} has a dropdown to try; pages with one: {with:?}");
     }
     assert!(opened >= 6, "only {opened} dropdowns were found, on {with:?}");
+}
+
+#[test]
+fn a_short_dropdown_shows_every_answer_at_once_on_any_page() {
+    let (mut tried, mut wrong) = (0, Vec::new());
+    for pages in [every_page(), made_up_pages()] {
+        let events = Loop::new();
+        let asks = events.post(|_: Do| {});
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: 692.0 };
+        for i in 0..s.pages.len() {
+            s.current = i;
+            let id = s.pages[i].id();
+            for (w, h) in [(1278u32, 692u32), (900, 600), (760, 480)] {
+                let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
+                ui.lay_at(w, h);
+                for (dd, usable) in ui.dropdowns().into_iter().filter(|d| d.1) {
+                    ui.keyboard_to(&dd);
+                    ui.input(&dropdown_key(crate::toolkit::input::Keysym::space), crate::common::test_clock::origin());
+                    let Some(shape) = ui.open_shape() else { continue };
+                    tried += usize::from(usable);
+                    if shape.total <= shape.floor && (shape.search || shape.visible != shape.total) {
+                        wrong.push(format!("{id} {dd} at {w}x{h}: {} answers, search {}, {} in sight", shape.total, shape.search, shape.visible));
+                    }
+                    ui.input(&dropdown_key(crate::toolkit::input::Keysym::Escape), crate::common::test_clock::origin());
+                }
+            }
+        }
+    }
+    assert!(wrong.is_empty(), "{} faults:\n{}", wrong.len(), wrong.join("\n"));
+    assert!(tried >= 20, "only {tried} dropdowns were tried");
 }
 
 struct Dropdowns {
@@ -77,7 +105,6 @@ fn try_dropdown(s: &Settings, ui: &mut Ui<Msg>, id: &str, dd: &str, (now, w, h):
         return;
     };
     found.opened += 1;
-
     ui.set_view(s.view());
     ui.lay_at(w, h);
     if ui.boxes() != before {
@@ -87,10 +114,12 @@ fn try_dropdown(s: &Settings, ui: &mut Ui<Msg>, id: &str, dd: &str, (now, w, h):
         wrong.push(format!("{id} {dd}: its list leaves the window, {list:?}"));
     }
     let (under, over) = (list.y >= own.y + own.h, list.y + list.h <= own.y);
-    if !(under || over) || (list.y - (own.y + own.h)).abs().min((own.y - (list.y + list.h)).abs()) > 5.0 {
+    let neither = list.h > own.y.max(h as f32 - (own.y + own.h));
+    let covers = list.y <= own.y + own.h && list.y + list.h >= own.y;
+    let against = (under || over) && (list.y - (own.y + own.h)).abs().min((own.y - (list.y + list.h)).abs()) <= 5.0;
+    if !(against || (neither && covers)) {
         wrong.push(format!("{id} {dd}: its list is not against its box, {list:?} {own:?}"));
     }
-
     for sym in [Keysym::Down, Keysym::End, Keysym::Home] {
         ui.input(&dropdown_key(sym), now);
     }
@@ -107,21 +136,19 @@ fn try_dropdown(s: &Settings, ui: &mut Ui<Msg>, id: &str, dd: &str, (now, w, h):
 #[test]
 fn pressing_anything_on_any_page_moves_nothing() {
     let (w, h) = (1278u32, 692u32);
-    let now = std::time::Instant::now();
+    let now = crate::common::test_clock::origin();
     let mut found = Pressing { wrong: Vec::new(), pressed: 0, chosen: 0 };
     let mut scrolled = Vec::new();
-
     for (full, pages) in [(false, every_page()), (true, made_up_pages())] {
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
-        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), tall: h as f32 };
+        let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages, current: 0, search: String::new(), wide: 1180.0, tall: h as f32 };
         for i in 0..s.pages.len() {
             s.current = i;
             let id = s.pages[i].id();
             let name = format!("page:{}", s.pages[i].title());
             let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
             ui.lay_at(w, h);
-
             let Some(most) = ui.places().iter().find(|p| p.0 == name).map(|p| p.2) else {
                 found.wrong.push(format!("{id}: its page is not a scrolling area named {name}"));
                 continue;
@@ -155,7 +182,6 @@ struct Pressing {
 fn press_one(s: &Settings, ui: &mut Ui<Msg>, id: &str, (widget, kind): (&str, &str), (now, w, h): (std::time::Instant, u32, u32), found: &mut Pressing) {
     use crate::toolkit::input::Keysym;
     let wrong = &mut found.wrong;
-
     ui.keyboard_to(widget);
     let (boxes, places) = (ui.boxes(), ui.places());
     let keys: &[Keysym] = match kind {
@@ -178,7 +204,6 @@ fn press_one(s: &Settings, ui: &mut Ui<Msg>, id: &str, (widget, kind): (&str, &s
         found.chosen += told;
     }
     found.pressed += 1;
-
     ui.set_view(s.view());
     ui.lay_at(w, h);
     if ui.places() != places {
@@ -230,12 +255,11 @@ fn a_press_never_changes_the_cards_on_a_page() {
             let events = Loop::new();
             let asks = events.post(|_: Do| {});
             let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages: states, current: 0,
-                                   search: String::new(), tall: h as f32 };
+                                   search: String::new(), wide: 1180.0, tall: h as f32 };
             let id = s.pages[0].id();
             s.kit.current = id.to_string();
             let mut ui = Ui::new(s.view(), Theme::new(true, "#fbc711"));
             ui.lay_at(w, h);
-
             let cards = |ui: &Ui<Msg>| {
                 let all = ui.puzzle_cards_named();
                 let top = all.iter().map(|c| c.1.y).fold(f32::MAX, f32::min);
@@ -249,7 +273,6 @@ fn a_press_never_changes_the_cards_on_a_page() {
                 }
             }
             let mut was = first.clone();
-
             for at in (1..s.pages.len()).chain([0]) {
                 assert_eq!(s.pages[at].id(), id, "the states are all of one page");
                 s.current = at;
@@ -304,7 +327,7 @@ fn shoot_every_flipped_state() {
         let events = Loop::new();
         let asks = events.post(|_: Do| {});
         let mut s = Settings { kit: Kit::new(events.clone(), asks, None, None), pages: states, current: 0,
-                               search: String::new(), tall: h as f32 };
+                               search: String::new(), wide: 1180.0, tall: h as f32 };
         let id = s.pages[0].id();
         s.kit.current = id.to_string();
         s.kit.icon = s.pages[0].icon();

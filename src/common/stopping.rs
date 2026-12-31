@@ -1,12 +1,4 @@
-//! Stopping an update that is running. The program doing the work is kept
-//! here, at the head of a process group of its own (`run::start_group`),
-//! and one press of Stop ends it, whole group included: SIGTERM first, so
-//! it can put down what it holds, then SIGKILL after a few seconds if it
-//! is still there. A second press, or a press after it has ended, does
-//! nothing. What was fetched so far is left to the program that fetched
-//! it, as it would be after a Ctrl-C. Only jobs that run as the person can
-//! be stopped this way: a program started through pkexec runs as root, and
-//! the person's own account may not signal it.
+//! Stopping an update that is running.
 
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -83,10 +75,7 @@ mod tests {
     }
 
     fn gone_soon(pid: i32) -> bool {
-        (0..100).any(|_| {
-            std::thread::sleep(Duration::from_millis(50));
-            ended(pid)
-        })
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || ended(pid))
     }
 
     #[test]

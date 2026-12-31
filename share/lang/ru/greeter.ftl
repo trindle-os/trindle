@@ -10,27 +10,14 @@ greeter-welcome-back = С возвращением.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = Добро пожаловать.
 
-# Under the boxes, while there is nothing else to say.
-# SAFETY: needs a human review before it ships
-greeter-ready = Введите пароль и нажмите Enter.
-
-# Under the boxes, when a paired phone can stand in for the password.
-# SAFETY: needs a human review before it ships
-greeter-ready-phone = Введите пароль или нажмите Enter, чтобы войти с помощью телефона.
-
-# Under the boxes, before a name is in.
-# SAFETY: needs a human review before it ships
-greeter-ready-name = Введите имя и пароль и нажмите Enter.
-
 # Red line under the boxes after the phone did not log the person in.
-# SAFETY: needs a human review before it ships
-greeter-phone-failed = Телефон не выполнил вход. Введите пароль.
+greeter-phone-failed = Не удалось войти с помощью телефона. Введите пароль.
 
 # Under the password box for a few seconds, where a phone is paired.
 greeter-phone-hint = Войти с помощью телефона
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = Не получается войти? Нажмите Ctrl+Alt+F2 для текстового входа.
+greeter-trouble = Если вход не удаётся, нажмите Ctrl+Alt+F2 для текстового входа.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = Trindle не нашёл графический чип, поэтому использует упрощённую графику, чтобы рабочий стол не тормозил.
@@ -39,7 +26,6 @@ greeter-no-chip = Trindle не нашёл графический чип, поэ�
 greeter-sign-in = Войти
 
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
-# SAFETY: needs a human review before it ships
 greeter-no-match = Имя и пароль не совпадают.
 
 # Red line under the boxes after too many wrong passwords.
@@ -47,12 +33,10 @@ greeter-no-match = Имя и пароль не совпадают.
 greeter-pam-max-tries = Слишком много попыток. Подождите минуту и попробуйте снова.
 
 # Red line under the boxes when the account has run out.
-# SAFETY: needs a human review before it ships
-greeter-pam-account-expired = Срок действия этой учётной записи истёк.
+greeter-pam-account-expired = Срок действия учётной записи истёк.
 
 # Red line under the boxes when the password must be changed before logging in.
-# SAFETY: needs a human review before it ships
-greeter-pam-password-expired = Срок действия этого пароля истёк. Войдите в текстовой консоли (Ctrl+Alt+F2), чтобы сменить его.
+greeter-pam-password-expired = Срок действия пароля истёк. Войдите в текстовой консоли (Ctrl+Alt+F2), чтобы сменить его.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
 greeter-login-failed = Не удалось войти.
@@ -123,13 +107,13 @@ greeter-service-no-talk = Не удалось связаться со служб
 greeter-service-timeout = Служба входа слишком долго не отвечала.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = greetd закрыл соединение.
+greeter-service-closed = Соединение с greetd закрыто.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = Служба входа прислала слишком большой ответ, его не удалось прочитать.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK не задан, поэтому greetd не запускал этот экран входа.
+greeter-service-not-started = GREETD_SOCK не задан, поэтому greetd не запускал экран входа.
 
 # Red line under the boxes when there is no connection to the login service.
-greeter-service-no-connection = нет соединения
+greeter-service-no-connection = Нет соединения

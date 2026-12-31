@@ -6,21 +6,15 @@ pub const HELP: &str = "apps#a-backup-link-is-not-encrypted";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Link {
-
     Encrypted,
-
     Home,
-
     Internet,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Rule {
-
     Nothing,
-
     Line,
-
     Card,
 }
 

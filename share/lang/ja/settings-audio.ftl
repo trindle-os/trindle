@@ -7,10 +7,7 @@
 # Name of the Settings page about sound, in the list and as its heading.
 settings-audio-title = オーディオ
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = sound volume speakers headphones microphone mic mute test
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = 音を出すスピーカーまたはヘッドフォンと、使うマイクを選びます。
-
+settings-audio-keywords = sound volume speakers headphones microphone mic mute test テレビ 出力 hdmi tv television displayport output
 ## Top sentence
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
@@ -45,7 +42,7 @@ settings-audio-in-plug = マイクかヘッドセットをつないでくださ�
 # Heading of the line with the list of devices.
 settings-audio-device = デバイス
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = 音を出す場所
+settings-audio-out-device-name = 出力デバイス
 # Name of the list of microphones.
 settings-audio-in-device-name = マイク
 # Heading of the volume line.
@@ -57,19 +54,15 @@ settings-audio-in-volume-name = マイクの音量
 # Heading of the mute line.
 settings-audio-mute = ミュート
 # Name of the switch that mutes the sound.
-settings-audio-out-mute-name = 音をミュートする
+settings-audio-out-mute-name = 音をミュート
 # Name of the switch that mutes the microphone.
-settings-audio-in-mute-name = マイクをミュートする
+settings-audio-in-mute-name = マイクをミュート
 # Heading of the line that plays a test sound.
 settings-audio-test = テスト
 # Name of the button that plays a test sound.
-settings-audio-test-button = テスト音を鳴らす
-# Words behind the i of the speakers card.
-settings-audio-out-about = 音を出すスピーカーまたはヘッドフォンを選びます。ここでの音量とミュートは、キーボードのキーや、リングの音の円と同じように働きます。
+settings-audio-test-button = テスト音を再生
 # Heading of the line with the microphone level bar.
 settings-audio-level = レベル
-# Words behind the i of the microphone card.
-settings-audio-in-about = 使うマイクを選びます。このページを開いている間、バーが拾った音を表します。Trindle は何も録音せず、保存もしません。
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = 音
 # Heading of the line in that card.
@@ -88,7 +81,7 @@ settings-audio-no-unmute = Trindle は音を戻せませんでした。音が起
 # Red words under the device line when the device could not be chosen.
 settings-audio-not-chosen = そのデバイスに切り替えられませんでした。
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = このデバイスからテスト音が出ませんでした。
+settings-audio-test-failed = テスト音が再生されませんでした。
 
 ## Where sound goes
 
@@ -114,3 +107,9 @@ settings-audio-bt-silent = { $names }は接続されていますが、音を出�
 settings-audio-bt-silent-about = 音の設定ができていない可能性があります。いったん切断して、もう一度接続してください。
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle は音のデバイスを見つけられませんでした。
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI から音を出す
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = HDMI で音を再生

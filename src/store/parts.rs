@@ -11,15 +11,6 @@ pub const GRAPHICS: &[&str] = &[
     "libglx-mesa0", "libgl1-mesa-dri", "mesa-libgallium", "mesa-vulkan-drivers", "libvulkan1", "libdrm2",
 ];
 
-const SERVICE_PLACES: &[&str] = &[
-    "lib/modules/", "usr/lib/modules/", "lib/firmware/", "usr/lib/firmware/",
-    "lib/systemd/system/", "usr/lib/systemd/system/", "lib/systemd/user/", "usr/lib/systemd/user/", "etc/systemd/",
-    "lib/udev/", "usr/lib/udev/", "etc/udev/", "etc/init.d/",
-    "etc/modprobe.d/", "lib/modprobe.d/", "usr/lib/modprobe.d/", "etc/modules-load.d/", "usr/lib/modules-load.d/",
-    "usr/share/dbus-1/system-services/", "usr/share/dbus-1/system.d/", "etc/dbus-1/system.d/",
-    "usr/lib/cups/", "usr/share/ppd/", "usr/share/cups/model/", "etc/sane.d/",
-];
-
 const MERGED: &[&str] = &["bin", "sbin", "lib", "lib64", "lib32", "libx32"];
 
 pub fn groups(depends: &str) -> Vec<Vec<String>> {
@@ -54,6 +45,9 @@ fn qt_of(name: &str) -> Option<u8> {
     }
 }
 
+const GTK: [&str; 2] = ["libgtk-3-0", "libgtk-4-1"];
+const SVG_LOADER: &str = "librsvg2-common";
+
 pub fn recommended_extras(control: &str, have: &HashSet<String>) -> Vec<Vec<String>> {
     let mut out = groups(&field_of(control, "Recommends"));
     for (qt, add_on) in [(6u8, "qt6-wayland"), (5, "qtwayland5")] {
@@ -61,6 +55,10 @@ pub fn recommended_extras(control: &str, have: &HashSet<String>) -> Vec<Vec<Stri
         if have.iter().any(|n| qt_of(n) == Some(qt)) && !have.contains(add_on) && !listed {
             out.push(vec![add_on.to_string()]);
         }
+    }
+    let gtk = have.iter().any(|n| GTK.iter().any(|g| n.starts_with(g)));
+    if gtk && !have.contains(SVG_LOADER) && !out.iter().any(|g| g.iter().any(|n| n == SVG_LOADER)) {
+        out.push(vec![SVG_LOADER.to_string()]);
     }
     out
 }
@@ -105,14 +103,6 @@ pub fn base(status: &str) -> HashSet<String> {
 
 pub fn base_here() -> HashSet<String> {
     base(&std::fs::read_to_string("/var/lib/dpkg/status").unwrap_or_default())
-}
-
-pub fn cannot_box(paths: &[String]) -> bool {
-    paths.iter().map(|p| p.trim_start_matches("./")).any(|p| {
-        SERVICE_PLACES.iter().any(|s| p.starts_with(s))
-            || (p.starts_with("usr/src/") && p.ends_with("/dkms.conf"))
-            || (p.starts_with("usr/lib/") && p.contains("/sane/"))
-    })
 }
 
 pub fn walk(top: &Path) -> Vec<String> {
@@ -290,7 +280,6 @@ fn make_as(deb: &Path, own: bool) -> Result<String, String> {
     let fresh = store().join(format!("{key}.new{}-{}", std::process::id(), COUNT.fetch_add(1, Ordering::Relaxed)));
     let _ = std::fs::remove_dir_all(&fresh);
     std::fs::create_dir_all(fresh.join("tree")).map_err(|e| e.to_string())?;
-
     let ok = crate::common::gentle::program(&mut Command::new("dpkg-deb")).arg("-x").arg(deb).arg(fresh.join("tree")).stderr(Stdio::null()).status()
         .is_ok_and(|s| s.success());
     let written = ok && std::fs::write(fresh.join("control"), &control).is_ok();
@@ -303,7 +292,6 @@ fn make_as(deb: &Path, own: bool) -> Result<String, String> {
 }
 
 pub fn link_tree(from: &Path, into: &Path) -> std::io::Result<()> {
-
     let entries: Vec<std::fs::DirEntry> = std::fs::read_dir(from)?.collect::<std::io::Result<_>>()?;
     for e in &entries {
         let name = e.file_name();
@@ -315,7 +303,6 @@ pub fn link_tree(from: &Path, into: &Path) -> std::io::Result<()> {
     for e in entries {
         let name = e.file_name();
         let merged = MERGED.iter().any(|m| name == *m);
-
         if merged && e.file_type()?.is_symlink() {
             continue;
         }
@@ -411,21 +398,7 @@ mod tests {
         for n in ["libc6", "libgcc-s1", "coreutils", "libselinux1", "selinux-lib", "mawk", "awk", "libgl1", "libglx0"] {
             assert!(base.contains(n), "{n} should be in the base");
         }
-
         assert!(!base.contains("libwayland-client0") && !base.contains("old"));
-    }
-
-    #[test]
-    fn drivers_and_services_cannot_live_in_a_folder() {
-        let p = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
-        assert!(!cannot_box(&p(&["./usr/bin/alacritty", "./usr/share/applications/Alacritty.desktop", "./etc/cron.daily/google-chrome"])));
-        assert!(cannot_box(&p(&["usr/lib/systemd/system/thing.service"])));
-        assert!(cannot_box(&p(&["./lib/modules/6.12.0/extra/wifi.ko"])));
-        assert!(cannot_box(&p(&["./etc/udev/rules.d/60-dongle.rules"])));
-        assert!(cannot_box(&p(&["./etc/init.d/printerd"])));
-        assert!(cannot_box(&p(&["./usr/src/wifi-1.0/dkms.conf"])));
-        assert!(cannot_box(&p(&["./usr/lib/cups/filter/brother"])));
-        assert!(cannot_box(&p(&["./usr/lib/x86_64-linux-gnu/sane/libsane-epson.so"])));
     }
 
     fn tiny_elf(needs: &[&str]) -> Vec<u8> {
@@ -529,7 +502,6 @@ mod tests {
             assert!(link_tree(&part, &into).is_err(), "{top} as a link is refused");
             assert!(std::fs::symlink_metadata(into.join(top)).is_err(), "nothing of {top} is put in the box");
         }
-
         std::fs::remove_file(part.join("srv")).unwrap();
         std::fs::create_dir_all(part.join("usr/share")).unwrap();
         std::fs::write(part.join("usr/share/good"), "good").unwrap();
@@ -540,7 +512,6 @@ mod tests {
         assert_eq!(std::fs::read_dir(&empty).unwrap().count(), 0, "a refused part leaves nothing behind");
         std::fs::remove_file(part.join("opt")).unwrap();
         std::os::unix::fs::symlink(&outside, part.join("srv")).unwrap();
-
         std::fs::remove_file(part.join("srv")).unwrap();
         std::os::unix::fs::symlink("usr/bin", part.join("bin")).unwrap();
         std::fs::create_dir_all(part.join("usr/bin")).unwrap();

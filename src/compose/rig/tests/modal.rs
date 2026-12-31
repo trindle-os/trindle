@@ -1,4 +1,6 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! A panel that holds every click and key, and how it ends.
+// The source guards read what comes before this attribute as the live code.
 
 #[cfg(test)]
 use crate::rig::*;
@@ -26,7 +28,6 @@ fn a_modal_holds_every_click_and_key() {
         rig.click_by_hand();
         assert_eq!(rig.clicked(window), [BTN], "the window did not take a click before the modal");
         let root = rig.join(ClientState { from_root: true, ..ClientState::default() });
-
         let modal = rig.panel_sized(root, crate::trusted::MODAL, On::Overlay, 200, 40, KeyboardInteractivity::None);
         rig.click_by_hand();
         assert_eq!(rig.clicked(window), [BTN], "a click reached the window under a modal");
@@ -134,17 +135,14 @@ fn a_modal_asked_by_anyone_but_a_trusted_panel_is_refused() {
         rig.panel_sized(stranger, crate::trusted::MODAL, On::Overlay, 1280, 800, KeyboardInteractivity::Exclusive);
         assert_eq!(rig.closed(stranger), 1, "a request from a program that is not trusted was not closed");
         assert!(rig.state.the_modal().is_none(), "a request from a program that is not trusted held the screen");
-
         assert!(rig.programs[boxed].program.shell.is_none(), "a program in a box was offered panels");
         assert!(rig.state.the_modal().is_none());
-
         rig.panel_sized(root, crate::trusted::MODAL, On::Top, 200, 40, KeyboardInteractivity::None);
         assert_eq!(rig.closed(root), 1);
         assert!(rig.state.the_modal().is_none());
         rig.move_by_hand(0.5, 0.5);
         rig.click_by_hand();
         assert_eq!(rig.clicked(window), [BTN], "a refused request still kept a click from the window");
-
         rig.state.lock_for_rig();
         rig.panel_sized(root, crate::trusted::MODAL, On::Overlay, 200, 40, KeyboardInteractivity::None);
         assert_eq!(rig.closed(root), 2, "a request was accepted under the lock screen");
@@ -161,7 +159,6 @@ fn a_second_modal_is_refused() {
         assert_eq!(rig.closed(second), 1, "a second modal was not refused");
         assert_eq!(rig.closed(root), 0, "the first modal was closed by the second");
         assert!(rig.state.the_modal().is_some(), "the first modal no longer holds");
-
         rig.put_away(&modal);
         rig.crash(root);
         let third = rig.join(ClientState { from_root: true, ..ClientState::default() });

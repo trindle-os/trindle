@@ -4,6 +4,7 @@ use tiny_skia::{FillRule, LineCap, LineJoin, Path, PathBuilder, PixmapMut, Strok
 
 use crate::toolkit::ui;
 use crate::toolkit::colour::{paint, Colour};
+use crate::toolkit::icon::Icons;
 use crate::toolkit::text::{Fonts, Layout, Style};
 use crate::toolkit::theme::Theme;
 use crate::toolkit::widget::Rect;
@@ -18,6 +19,7 @@ pub(super) struct Pen<'a> {
     pub(super) px: PixmapMut<'a>,
     pub(super) scale: f32,
     pub(super) fonts: &'a Fonts,
+    pub(super) icons: Option<&'a Icons>,
     pub(super) t: &'a Theme,
 }
 
@@ -54,6 +56,13 @@ impl Pen<'_> {
 
     pub(super) fn width(&self, l: &Layout) -> f64 {
         f64::from(l.width / self.scale)
+    }
+
+    pub(super) fn middled(&mut self, l: &Layout, x: f64, y: f64, c: Colour) {
+        let Some(line) = l.lines.first() else { return };
+        let top = y as f32 * self.scale - line.height / 2.0 - line.top;
+        let left = (x - self.width(l) / 2.0) as f32 * self.scale;
+        self.fonts.draw(&mut self.px, l, left, top, c);
     }
 
     pub(super) fn centred(&mut self, text: &str, x: f64, y: f64, size: f64, bold: bool, c: Colour) {

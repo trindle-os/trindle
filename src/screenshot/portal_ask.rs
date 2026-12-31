@@ -1,7 +1,4 @@
-//! What the portal's smaller dialogs share: a request the asking program can
-//! close, a Trindle Toolkit window kept on top of the program's own, and an
-//! answer given once, however the dialog ends. Also the one dialog most of
-//! them are: a few lines, perhaps a picture or a choice, and two buttons.
+//! What the portal's smaller dialogs share.
 
 use std::any::Any;
 use std::cell::RefCell;
@@ -25,13 +22,25 @@ pub(super) const REQUEST_XML: &str = r#"<interface name="org.freedesktop.impl.po
     <method name="Close"/>
   </interface>"#;
 
+pub(super) fn serve_request(bus: &Bus, handle: &str, asker: String, take_back: impl Fn() + 'static) -> Option<Served> {
+    bus.serve(handle, crate::common::caller::only_from(asker, Offer {
+        name: REQUEST.into(),
+        xml: REQUEST_XML.into(),
+        call: Box::new(move |asked: Asked| {
+            asked.reply(&());
+            take_back();
+        }),
+        props: Box::new(Props::new),
+        set: None,
+    })).ok()
+}
+
 pub(super) const APP_ID: &str = "org.trindle.Portal";
-pub(super) const CANCEL_ICON: &str = "window-close-symbolic";
+pub(super) use crate::common::icons::CLOSE_ICON as CANCEL_ICON;
 pub(super) const ACCEPT_ICON: &str = crate::common::no_tick::CONFIRM_ICON;
 
 pub(super) type Options = HashMap<String, OwnedValue>;
 pub(super) type Answer = (u32, HashMap<&'static str, Value<'static>>);
-
 pub(super) type Done = Rc<dyn Fn(Answer)>;
 
 pub(super) fn get<T: TryFrom<OwnedValue>>(options: &Options, key: &str) -> Option<T> {
@@ -58,9 +67,7 @@ pub(super) fn app_name(app_id: &str) -> String {
         .unwrap_or_else(|| app_id.to_string())
 }
 
-pub(super) fn plain_label(words: &str) -> String {
-    words.replace("__", "\0").replace('_', "").replace("\0", "_")
-}
+pub(super) use crate::common::mnemonic::plain as plain_label;
 
 pub(super) type Choice = (String, String, Vec<(String, String)>, String);
 
@@ -72,7 +79,8 @@ pub(super) fn choices_of(options: &Options) -> Vec<Choice> {
             (false, _) if options.iter().any(|(o, _)| *o == value) => value,
             (false, _) => options.first().map(|(o, _)| o.clone()).unwrap_or_default(),
         };
-        (id, label, options, value)
+        let options = options.into_iter().map(|(o, words)| (o, plain_label(&words))).collect();
+        (id, plain_label(&label), options, value)
     }).collect()
 }
 
@@ -87,7 +95,6 @@ pub(super) type Screen = Rc<RefCell<Option<Rc<Display>>>>;
 
 #[cfg(test)]
 thread_local! {
-
     pub(super) static NO_SCREEN: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
@@ -108,7 +115,7 @@ pub(super) fn screen(events: &Loop, held: &Screen) -> Option<Rc<Display>> {
         return Some(d.clone());
     }
     let gone = held.clone();
-    let display = Display::connect(events, move || {
+    let display = crate::common::screen::connect(events, move || {
         gone.borrow_mut().take();
     })?;
     *held.borrow_mut() = Some(display.clone());
@@ -136,7 +143,6 @@ impl Kit {
 
 struct Request {
     asked: Option<Asked>,
-
     code_only: bool,
     shown: Option<Rc<dyn Any>>,
     close: Option<Served>,
@@ -154,7 +160,6 @@ fn finish(request: &Rc<RefCell<Request>>, kit: &Kit, outcome: Answer) {
     }
     kit.release();
     let request = request.clone();
-
     kit.events.after(Duration::ZERO, move || {
         let mut r = request.borrow_mut();
         r.shown = None;
@@ -185,6 +190,7 @@ fn show<A: App + 'static>(kit: &Kit, asked: Asked, code_only: bool, handle: &str
         return None;
     };
     kit.hold();
+    let asker = asked.sender();
     let request = Rc::new(RefCell::new(Request { asked: Some(asked), code_only, shown: None, close: None }));
     let done: Done = {
         let (request, kit) = (request.clone(), kit.clone());
@@ -206,16 +212,7 @@ fn show<A: App + 'static>(kit: &Kit, asked: Asked, code_only: bool, handle: &str
     }
     let close = {
         let done = done.clone();
-        kit.bus.serve(handle, Offer {
-            name: REQUEST.into(),
-            xml: REQUEST_XML.into(),
-            call: Box::new(move |asked: Asked| {
-                asked.reply(&());
-                done(cancelled());
-            }),
-            props: Box::new(Props::new),
-            set: None,
-        }).ok()
+        serve_request(&kit.bus, handle, asker, move || done(cancelled()))
     };
     let mut r = request.borrow_mut();
     r.asked.as_ref()?;
@@ -252,13 +249,9 @@ pub(super) enum Part {
     Heading(String),
     Words(String),
     Quiet(String),
-
     Icon(String),
-
     Picture { px: Rc<Pixmap>, size: (f32, f32), cover: bool, tip: String },
-
     Pick { id: String, label: String, options: Vec<(String, String)>, value: String },
-
     Name { text: String, editable: bool },
 }
 
@@ -273,7 +266,6 @@ pub(super) enum Msg {
 
 pub(super) struct Confirm {
     pub parts: Vec<Part>,
-
     pub deny: String,
     pub grant: String,
     done: Done,
@@ -354,7 +346,6 @@ impl App for Confirm {
         all.push(row(vec![
             space(),
             button(CANCEL_ICON, self.deny.clone()).on_press(Msg::Cancel),
-
             main_action(ACCEPT_ICON, self.grant.clone()).on_press(Msg::Accept).off(!self.ready()),
         ]).gap(8.0));
         column(all).gap(12.0).padding(16.0).on_escape(Msg::Cancel)
@@ -391,6 +382,14 @@ mod tests {
                 drawn::window(state, c.view(), Theme::chosen(), (SIZE.0, 560), false);
             }
         }));
+    }
+
+    #[test]
+    fn it_is_measured_with_the_fonts_it_is_drawn_with() {
+        crate::common::screen::tests::measured_as_drawn(module_path!(), "it_is_measured_with_the_fonts_it_is_drawn_with", SIZE.0, |_| {
+            let parts = vec![Part::Heading("Editor".into()), Part::Words("Allow Editor to change the wallpaper?".into()), Part::Name { text: "Notes".into(), editable: true }];
+            Confirm::new(parts, "Deny", "Allow", Rc::new(|_: Answer| {}), |_| cancelled())
+        });
     }
 
     #[test]
@@ -442,7 +441,6 @@ pub(super) mod testkit {
     use std::cell::{Cell, RefCell};
     use std::collections::HashMap;
     use std::rc::Rc;
-    use std::time::Instant;
 
     use serde::Serialize;
     use zbus::zvariant::{DynamicType, OwnedValue};
@@ -454,22 +452,19 @@ pub(super) mod testkit {
     pub struct Rig {
         pub _daemon: testing::Daemon,
         pub lp: Loop,
-
         pub a: Bus,
-
         pub b: Bus,
         pub stay: Rc<Stay>,
     }
 
     impl Rig {
-
         pub fn new() -> Rig {
             let daemon = testing::own_daemon();
             super::NO_SCREEN.set(true);
             let lp = Loop::new();
             let a = Bus::at(&lp, &daemon.1).expect("the portal's connection to the test's own bus");
             let b = Bus::at(&lp, &daemon.1).expect("the asking program's connection to the test's own bus");
-            let stay = Rc::new(Stay { last: Cell::new(Instant::now()), busy: Cell::new(0), settled: Cell::new(false) });
+            let stay = Rc::new(Stay { last: Cell::new(crate::common::test_clock::origin()), busy: Cell::new(0), settled: Cell::new(false) });
             Rig { _daemon: daemon, lp, a, b, stay }
         }
 

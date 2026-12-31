@@ -1,7 +1,6 @@
-//! The shortcut list: every key in force, in plain words, built from the places that bind them.
-//! One table of words, and the files and settings the compositor reads, are the only sources, so a shortcut cannot be bound and left off.
+//! The shortcut list.
 
-use super::combos::{self, binds, Bind, Combo};
+use super::combos::{self, binds, drags, Bind, Combo};
 use super::files;
 use crate::toolkit::t;
 
@@ -26,17 +25,22 @@ pub struct Entry {
     pub words: String,
 }
 
-const FIXED: &[(&str, &str)] = &[("console", "console-keys"), ("reader-keys", "reader-keys-keys")];
+const FIXED: &[(&str, &str)] = &[("console", "console-keys"), ("reader-keys", "reader-keys-keys"),
+    ("desktop-wheel", "desktop-wheel-keys"), ("window-desktop-wheel", "window-desktop-wheel-keys")];
+
+const BAR_KEY: &str = "bar";
 
 pub fn words_of(id: &str) -> Option<&'static str> {
     Some(match id {
-        "ring" => t!("ring-shortcuts-ring"),
+        "ring" => crate::common::t_ring_or_bar!(t!("ring-shortcuts-ring"), t!("ring-shortcuts-ring-bar")),
         "terminal" => t!("ring-shortcuts-terminal"),
         "settings" => t!("ring-shortcuts-settings"),
         "close" => t!("ring-shortcuts-close"),
         "lock" => t!("ring-shortcuts-lock"),
         "desktop" => t!("ring-shortcuts-desktop"),
         "notes" => t!("ring-shortcuts-notes"),
+        "float" => t!("ring-shortcuts-float"),
+        BAR_KEY => t!("ring-shortcuts-bar"),
         "activity" => t!("ring-shortcuts-activity"),
         "reader" => t!("ring-shortcuts-reader"),
         "maximise" => t!("ring-shortcuts-maximise"),
@@ -46,6 +50,12 @@ pub fn words_of(id: &str) -> Option<&'static str> {
         "previous-window" => t!("ring-shortcuts-previous-window"),
         "snap-left" => t!("ring-shortcuts-snap-left"),
         "snap-right" => t!("ring-shortcuts-snap-right"),
+        "desktop-previous" => t!("ring-shortcuts-desktop-previous"),
+        "desktop-next" => t!("ring-shortcuts-desktop-next"),
+        "window-desktop-previous" => t!("ring-shortcuts-window-desktop-previous"),
+        "window-desktop-next" => t!("ring-shortcuts-window-desktop-next"),
+        "desktop-wheel" => t!("ring-shortcuts-desktop-wheel"),
+        "window-desktop-wheel" => t!("ring-shortcuts-window-desktop-wheel"),
         "screenshot" => t!("ring-shortcuts-screenshot"),
         "report" => t!("ring-shortcuts-report"),
         "screenshot-whole" => t!("ring-shortcuts-screenshot-whole"),
@@ -55,11 +65,20 @@ pub fn words_of(id: &str) -> Option<&'static str> {
         "mic-mute" => t!("ring-shortcuts-mic-mute"),
         "brightness-up" => t!("ring-shortcuts-brightness-up"),
         "brightness-down" => t!("ring-shortcuts-brightness-down"),
-        "restart-parts" => t!("ring-shortcuts-restart-parts"),
+        "keyboard-light-up" => t!("ring-shortcuts-keyboard-light-up"),
+        "keyboard-light-down" => t!("ring-shortcuts-keyboard-light-down"),
+        "keyboard-light-toggle" => t!("ring-shortcuts-keyboard-light-toggle"),
+        "display-switch" => t!("ring-shortcuts-display-switch"),
+        "touchpad-toggle" => t!("ring-shortcuts-touchpad-toggle"),
+        "touchpad-on" => t!("ring-shortcuts-touchpad-on"),
+        "touchpad-off" => t!("ring-shortcuts-touchpad-off"),
+        "restart-parts" => crate::common::t_ring_or_bar!(t!("ring-shortcuts-restart-parts"), t!("ring-shortcuts-restart-parts-bar")),
         "restart-all" => t!("ring-shortcuts-restart-all"),
         "shortcuts" => t!("ring-shortcuts-list"),
         "console" => t!("ring-shortcuts-console"),
         "reader-keys" => t!("ring-shortcuts-reader-keys"),
+        "move" => t!("ring-shortcuts-move"),
+        "resize" => t!("ring-shortcuts-resize"),
         "other" => t!("ring-shortcuts-other"),
         _ => return None,
     })
@@ -101,6 +120,10 @@ fn described(b: &Bind) -> String {
         "PreviousWindow" => "previous-window",
         "SnapLeft" => "snap-left",
         "SnapRight" => "snap-right",
+        "PreviousDesktop" => "desktop-previous",
+        "NextDesktop" => "desktop-next",
+        "WindowToPreviousDesktop" => "window-desktop-previous",
+        "WindowToNextDesktop" => "window-desktop-next",
         _ => "other",
     };
     words_of(id).unwrap_or_default().to_string()
@@ -126,13 +149,9 @@ pub fn pressed(keys: &Combo, sym: crate::toolkit::input::Keysym, mods: crate::to
 }
 
 pub struct Sources<'a> {
-
     pub system_rc: &'a str,
-
     pub user_rc: &'a str,
-
     pub plugins: &'a [(String, Combo)],
-
     pub setting: &'a dyn Fn(&str) -> String,
 }
 
@@ -147,7 +166,8 @@ pub fn entries(src: &Sources) -> Vec<Entry> {
             put(keys, Group::Trindle, words_of(id).unwrap_or_default().to_string());
         }
     }
-    for b in binds(src.system_rc) {
+    let bar = crate::common::ring_or_bar::bar_chosen();
+    for b in binds(src.system_rc).into_iter().filter(|b| bar || b.list.as_deref() != Some(BAR_KEY)) {
         if let Some(keys) = Combo::from_rc(&b.key) {
             let words = b.list.as_deref().and_then(words_of).map_or_else(|| described(&b), str::to_string);
             put(keys, Group::Trindle, words);
@@ -183,14 +203,49 @@ pub fn rows_of(src: &Sources) -> Vec<Row> {
             rows.push(Row { group: Group::Trindle, words: words.to_string(), keys: keys.to_string() });
         }
     }
+    rows.extend(drag_rows(src));
     rows.sort_by_key(|r| r.group as u8);
     rows
+}
+
+fn drag_rows(src: &Sources) -> Vec<Row> {
+    let mut rows: Vec<(String, Row)> = Vec::new();
+    for (group, text) in [(Group::Trindle, src.system_rc), (Group::Yours, src.user_rc)] {
+        for b in drags(text) {
+            rows.retain(|(button, _)| *button != b.key);
+            let id = match (b.list.as_deref(), b.action.as_str()) {
+                (Some(id), _) if group == Group::Trindle => id,
+                (_, "Move") => "move",
+                (_, "Resize") => "resize",
+                _ => continue,
+            };
+            if let (Some(words), Some(keys)) = (words_of(id), drag_shown(&b.key)) {
+                rows.push((b.key, Row { group, words: words.to_string(), keys }));
+            }
+        }
+    }
+    rows.into_iter().map(|(_, r)| r).collect()
+}
+
+pub fn drag_shown(rc: &str) -> Option<String> {
+    let c = Combo::from_rc(rc)?;
+    let button = match c.key.as_str() {
+        "Left" => t!("ring-shortcuts-key-drag"),
+        "Right" => t!("ring-shortcuts-key-right-drag"),
+        "Middle" => t!("ring-shortcuts-key-middle-drag"),
+        _ => return None,
+    };
+    let mut words = c.held();
+    words.push(button.to_string());
+    Some(words.join("+"))
 }
 
 fn fixed_keys(id: &str) -> Option<&'static str> {
     Some(match id {
         "console-keys" => t!("ring-shortcuts-console-keys"),
         "reader-keys-keys" => t!("ring-shortcuts-reader-keys-keys"),
+        "desktop-wheel-keys" => t!("ring-shortcuts-desktop-wheel-keys"),
+        "window-desktop-wheel-keys" => t!("ring-shortcuts-window-desktop-wheel-keys"),
         _ => return None,
     })
 }
@@ -229,16 +284,35 @@ mod tests {
 
     #[test]
     fn every_keybind_trindle_ships_has_words_and_is_on_the_list() {
+        crate::common::ring_or_bar::with_bar(true, || {
+            let rows = list("", &[], &defaults);
+            let shipped = binds(&own());
+            assert!(shipped.len() > 15, "the shipped keybinds were not read");
+            for b in shipped {
+                let id = b.list.as_deref().unwrap_or_else(|| panic!("{} has no list name in shortcuts.xml", b.key));
+                let words = words_of(id).unwrap_or_else(|| panic!("{} names {id}, which has no words", b.key));
+                let keys = Combo::from_rc(&b.key).unwrap_or_else(|| panic!("{} is not a key", b.key));
+                assert!(listed(&rows, &keys, words), "{} is bound and not on the list", b.key);
+            }
+        });
+        assert!(own().contains("<default />"), "the standard keys are not asked for, so the list should not show them");
+    }
+
+    #[test]
+    fn every_window_drag_trindle_ships_has_words_and_is_on_the_list() {
         let rows = list("", &[], &defaults);
-        let shipped = binds(&own());
-        assert!(shipped.len() > 15, "the shipped keybinds were not read");
+        let shipped = drags(&own());
+        assert_eq!(shipped.len(), 2, "the shipped drags were not read");
         for b in shipped {
             let id = b.list.as_deref().unwrap_or_else(|| panic!("{} has no list name in shortcuts.xml", b.key));
             let words = words_of(id).unwrap_or_else(|| panic!("{} names {id}, which has no words", b.key));
-            let keys = Combo::from_rc(&b.key).unwrap_or_else(|| panic!("{} is not a key", b.key));
-            assert!(listed(&rows, &keys, words), "{} is bound and not on the list", b.key);
+            let keys = drag_shown(&b.key).unwrap_or_else(|| panic!("{} is not a button", b.key));
+            assert!(rows.iter().any(|r| r.words == words && r.keys == keys), "{} is bound and not on the list", b.key);
         }
-        assert!(own().contains("<default />"), "the standard keys are not asked for, so the list should not show them");
+        let theirs = r#"<trindle_desktop><mouse><context name="Frame"><mousebind button="W-Right" action="Drag"><action name="None" /></mousebind></context></mouse></trindle_desktop>"#;
+        let rows = list(theirs, &[], &defaults);
+        assert!(!rows.iter().any(|r| r.words == words_of("resize").unwrap()), "a drag taken away is still listed");
+        assert!(rows.iter().any(|r| r.words == words_of("move").unwrap()));
     }
 
     #[test]
@@ -264,7 +338,6 @@ mod tests {
         let rows = list("", &[], &defaults);
         assert!(listed(&rows, &Combo::typed(&defaults(combos::LIST_KEYS)).unwrap(), words_of("shortcuts").unwrap()));
         assert!(listed(&rows, &Combo::typed(&defaults(combos::SCREENSHOT_KEYS)).unwrap(), words_of("screenshot").unwrap()));
-
         let shot: Vec<&Row> = rows.iter().filter(|r| r.words == words_of("screenshot").unwrap()).collect();
         assert_eq!(shot.len(), 1);
         assert_eq!(shot[0].keys.split(", ").count(), 3, "{}", shot[0].keys);
@@ -280,7 +353,6 @@ mod tests {
         let row = rows.iter().find(|r| r.keys == "Ctrl+Alt+G").expect("the person's shortcut is not on the list");
         assert_eq!((row.group, row.words.as_str()), (Group::Yours, "Runs foot --title Notes"));
         assert!(rows.iter().any(|r| r.group == Group::Yours && r.keys == "Ctrl+Alt+M" && r.words == words_of("maximise").unwrap()));
-
         assert!(rows.iter().position(|r| r.group == Group::Yours) > rows.iter().rposition(|r| r.group == Group::Trindle));
     }
 
@@ -323,7 +395,6 @@ mod tests {
             }
             seen.push((c, who));
         };
-
         let file: Vec<Bind> = binds(&own());
         for b in &file {
             add(Combo::from_rc(&b.key).unwrap(), b.key.clone());
@@ -334,6 +405,16 @@ mod tests {
         for s in combos::SETTING_KEYS {
             add(Combo::typed(&defaults(s)).unwrap(), (*s).to_string());
         }
+    }
+
+    #[test]
+    fn the_bars_own_key_is_listed_only_with_the_bar() {
+        use crate::common::ring_or_bar::with_bar;
+        let said = |bar: bool| with_bar(bar, || list("", &[], &defaults)).into_iter().map(|r| r.words).collect::<Vec<_>>();
+        assert!(said(true).iter().any(|w| w == t!("ring-shortcuts-bar")));
+        let with_ring = said(false);
+        assert!(!with_ring.iter().any(|w| w == t!("ring-shortcuts-bar") || w.contains("--bar")), "{with_ring:?}");
+        assert_eq!(with_ring.len() + 1, said(true).len(), "only that one row goes");
     }
 
     #[test]

@@ -10,27 +10,14 @@ greeter-welcome-back = أهلًا بعودتك.
 # Sentence at the top of the panel, when the name has not been typed yet.
 greeter-welcome = أهلًا بك.
 
-# SAFETY: needs a human review before it ships
-# Under the boxes, while there is nothing else to say.
-greeter-ready = اكتب كلمة المرور ثم اضغط Enter.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, when a paired phone can stand in for the password.
-greeter-ready-phone = اكتب كلمة المرور، أو اضغط Enter لاستخدام هاتفك.
-
-# SAFETY: needs a human review before it ships
-# Under the boxes, before a name is in.
-greeter-ready-name = اكتب اسمك وكلمة المرور ثم اضغط Enter.
-
-# SAFETY: needs a human review before it ships
 # Red line under the boxes after the phone did not log the person in.
-greeter-phone-failed = لم يسجّل هاتفك دخولك. اكتب كلمة المرور.
+greeter-phone-failed = تعذّر تسجيل الدخول بالهاتف. اكتب كلمة المرور.
 
 # Under the password box for a few seconds, where a phone is paired.
-greeter-phone-hint = سجّل الدخول بهاتفك
+greeter-phone-hint = تسجيل الدخول بالهاتف
 
 # At the foot of the screen, for when nothing else works.
-greeter-trouble = مشكلة في تسجيل الدخول؟ اضغط Ctrl+Alt+F2 لتسجيل دخول نصي.
+greeter-trouble = إذا فشل تسجيل الدخول، اضغط Ctrl+Alt+F2 لتسجيل دخول نصي.
 
 # Beside the light drawing switch, on a computer with no graphics chip.
 greeter-no-chip = لم يعثر Trindle على شريحة رسومات، لذلك يستخدم رسومات أبسط ليبقى سطح المكتب سريع الاستجابة.
@@ -39,7 +26,6 @@ greeter-no-chip = لم يعثر Trindle على شريحة رسومات، لذل�
 # The main button's name (a round button with an arrow) that logs in.
 greeter-sign-in = تسجيل الدخول
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the name and password are wrong, or the account is unknown.
 greeter-no-match = الاسم وكلمة المرور غير متطابقين.
 
@@ -48,20 +34,19 @@ greeter-no-match = الاسم وكلمة المرور غير متطابقين.
 greeter-pam-max-tries = محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مرة أخرى.
 
 # Red line under the boxes when the account has run out.
-greeter-pam-account-expired = انتهت صلاحية هذا الحساب.
+greeter-pam-account-expired = انتهت صلاحية الحساب.
 
-# SAFETY: needs a human review before it ships
 # Red line under the boxes when the password must be changed before logging in.
-greeter-pam-password-expired = انتهت صلاحية كلمة المرور هذه. سجّل الدخول في طرفية نصية (Ctrl+Alt+F2) لتغييرها.
+greeter-pam-password-expired = انتهت صلاحية كلمة المرور. سجّل الدخول في طرفية نصية (Ctrl+Alt+F2) لتغييرها.
 
 # Red line under the boxes, or the sentence at the top, when the login failed and the system gave no reason.
-greeter-login-failed = تعذّر تسجيل دخولك.
+greeter-login-failed = تعذّر تسجيل الدخول.
 
 # Red line under the name box when Enter is pressed with no name.
-greeter-name-first = اكتب اسمك أولًا.
+greeter-name-first = اكتب الاسم أولًا.
 
 # Sentence at the top while waiting for the phone to answer.
-greeter-asking-phone = جارٍ سؤال هاتفك…
+greeter-asking-phone = جارٍ سؤال الهاتف…
 
 # Sentence at the top while the system checks the password.
 greeter-logging-in = جارٍ تسجيل الدخول…
@@ -126,13 +111,13 @@ greeter-service-no-talk = تعذّر الوصول إلى خدمة تسجيل ا�
 greeter-service-timeout = استغرقت خدمة تسجيل الدخول وقتًا طويلًا.
 
 # Red line under the boxes when the login service hung up.
-greeter-service-closed = أغلق greetd الاتصال.
+greeter-service-closed = أُغلق الاتصال بـ greetd.
 
 # Red line under the boxes when the login service's answer was far too large.
 greeter-service-too-big = أرسلت خدمة تسجيل الدخول ردًّا أكبر من أن يُقرأ.
 
 # Red line under the boxes when the login screen was started by hand and not by the login service.
-greeter-service-not-started = GREETD_SOCK غير مضبوط، لذلك لم يُشغِّل greetd شاشة تسجيل الدخول هذه.
+greeter-service-not-started = GREETD_SOCK غير مضبوط، لذلك لم يُشغِّل greetd شاشة تسجيل الدخول.
 
 # Red line under the boxes when there is no connection to the login service.
 greeter-service-no-connection = لا اتصال

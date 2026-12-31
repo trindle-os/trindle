@@ -11,7 +11,6 @@ fn a_turn_that_changes_no_window_looks_at_no_window() {
         rig.window(who, false);
         rig.state.refresh_panel();
         assert_eq!(rig.state.panel_told.len(), 1, "the first window was not listed");
-
         rig.state.panel_told.clear();
         rig.state.toplevel_list.clear();
         for _ in 0..3 {
@@ -120,5 +119,22 @@ fn a_window_that_goes_any_way_leaves_the_list() {
         rig.hang_up(other);
         drop(behind);
         assert_eq!(told(&mut rig), 1, "a program that ended left its window listed");
+    });
+}
+
+#[test]
+fn looking_at_a_window_does_not_end_its_asking_but_focusing_it_does() {
+    alone("rig::tests::panel_told::looking_at_a_window_does_not_end_its_asking_but_focusing_it_does", |dir| {
+        let mut rig = Rig::new(dir);
+        let who = rig.join(ClientState::default());
+        let (page, _) = rig.window_and_top(who, (600, 400));
+        let surface = rig.server_side(who, &page);
+        let window = rig.state.window_for_surface(&surface).expect("the window");
+        rig.state.ask_attention(&surface);
+        assert!(!crate::panel::describe(&window, true, false, Vec::new()).expect("described").attention);
+        assert!(crate::panel::asked_attention(&window), "listing the window while it was active ended its asking");
+        assert!(crate::panel::describe(&window, false, false, Vec::new()).expect("described").attention);
+        rig.state.focus_window(&window);
+        assert!(!crate::panel::asked_attention(&window), "focusing the window left it asking");
     });
 }

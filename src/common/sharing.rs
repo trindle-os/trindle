@@ -1,26 +1,15 @@
-//! Sharing the person's own folders with other computers on the home
-//! network, through Samba's shares for ordinary
-//! people ("usershares"). Nothing of Samba is on the computer until the first
-//! folder is shared: trindle-admin then installs Debian's samba package,
-//! sets up the usershares and puts the person in the sambashare group. After
-//! that each share is made and taken away with `net usershare`, run as the
-//! person, never as root.
+//! Sharing the person's own folders with other computers on the home network, through Samba's shares for ordinary people ("usershares").
 
 use crate::toolkit::t;
 use std::path::{Path, PathBuf};
 
 pub const USERSHARES: &str = "/var/lib/samba/usershares";
-
 pub const GROUP: &str = "sambashare";
 pub const SMB_CONF: &str = "/etc/samba/smb.conf";
-
 pub const SMBD: &str = "/usr/sbin/smbd";
 pub const SERVICE: &str = "smbd.service";
-
 pub const PACKAGES: &[&str] = &["samba"];
-
 pub const SET_UP: &str = "/etc/trindle/sharing-set-up";
-
 pub const OPEN: &str = "/run/trindle-sharing";
 
 const NEEDED: [(&str, &str); 5] = [
@@ -28,26 +17,20 @@ const NEEDED: [(&str, &str); 5] = [
     ("usershare max shares", "100"),
     ("usershare allow guests", "yes"),
     ("usershare owner only", "yes"),
-
     ("map to guest", "bad user"),
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shared {
-
     pub name: String,
     pub path: PathBuf,
-
     pub write: bool,
-
     pub guests: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Problem {
-
     NoSamba,
-
     NotSetUp,
     Other(String),
 }
@@ -74,7 +57,6 @@ pub fn parse_info(text: &str) -> Vec<Shared> {
         let (Some(s), Some((key, value))) = (out.last_mut(), line.split_once('=')) else { continue };
         match key.trim() {
             "path" => s.path = PathBuf::from(value),
-
             "usershare_acl" => s.write = value.split(',').any(|e| e.rsplit(':').next().is_some_and(|r| matches!(r.trim(), "F" | "C" | "f" | "c"))),
             "guest_ok" => s.guests = value.trim().eq_ignore_ascii_case("y"),
             _ => {}
@@ -138,7 +120,8 @@ fn group_entry(user: &str) -> Option<(u32, bool)> {
 fn group_named(group: &str, user: &str) -> Option<(u32, bool)> {
     let name = std::ffi::CString::new(group).ok()?;
     // SAFETY: the entry and the strings it points to are written into
-
+    // `entry` and `buf`, which outlive every read of them below. gr_mem is a
+    // list of strings ending in a null pointer, which stops the walk.
     unsafe {
         let mut entry: libc::group = std::mem::zeroed();
         let mut found: *mut libc::group = std::ptr::null_mut();
@@ -164,10 +147,16 @@ fn group_named(group: &str, user: &str) -> Option<(u32, bool)> {
     }
 }
 
+pub const ADMIN_GROUP: &std::ffi::CStr = c"sudo";
+
+pub fn administrator() -> bool {
+    group_named(ADMIN_GROUP.to_str().unwrap_or_default(), &crate::common::files::user()).is_some_and(|(_, listed)| listed)
+}
+
 #[cfg(not(test))]
 fn holds(gid: u32) -> bool {
     // SAFETY: asks for the count first with no list, then fills a list of
-
+    // that size; both calls only write into memory given to them.
     unsafe {
         if libc::getegid() == gid {
             return true;
@@ -344,7 +333,6 @@ mod tests {
         assert_eq!(super::group_named("root", "nobody-by-this-name"), Some((0, false)));
         assert_eq!(super::group_named("no-such-group-here", "root"), None);
         assert_eq!(super::group_named("with\0nul", "root"), None);
-
         let all: Vec<_> = (0..8).map(|_| std::thread::spawn(|| (0..200).all(|_| super::group_named("root", "x") == Some((0, false))))).collect();
         assert!(all.into_iter().all(|t| t.join().unwrap()));
     }
@@ -355,7 +343,6 @@ mod tests {
     fn usershare_command_lines() {
         assert_eq!(delete_argv("photos"), ["net", "usershare", "delete", "photos"]);
         assert_eq!(info_argv(), ["net", "usershare", "info"]);
-
         let sg = in_group(vec!["net".into(), "usershare".into(), "add".into(), "Mine".into(), "/home/john/It's mine".into(), String::new()], true);
         assert_eq!(sg[..3], ["sg", "sambashare", "-c"]);
         assert_eq!(sg[3], "'net' 'usershare' 'add' 'Mine' '/home/john/It'\\''s mine' ''");
@@ -376,11 +363,11 @@ mod tests {
         assert_eq!(problem_of("net usershare: cannot open usershare directory /var/lib/samba/usershares. Error Permission denied"), Problem::NotSetUp);
         assert_eq!(problem_of("net usershare: usershares are currently disabled"), Problem::NotSetUp);
         assert_eq!(words_of("net usershare add: cannot share path /etc as we are restricted to only sharing directories we own."),
-                   "Only folders that belong to you can be shared.");
+                   "Only the logged-in user's own folders can be shared.");
         assert!(words_of("net usershare add: share name john is already a valid system user name.").contains("login"));
         assert!(words_of("net usershare add: guest_ok=y requested but the \"usershare allow guests\" parameter is not enabled by this server.")
             .contains("without a password"));
-        assert_eq!(words_of("net usershare add: something new\n"), "Samba said: something new");
+        assert_eq!(words_of("net usershare add: something new\n"), "Message from Samba: something new");
         assert!(!words_of("x").contains('\u{2014}'));
     }
 
@@ -393,7 +380,6 @@ mod tests {
         assert!(got.contains("usershare path = /var/lib/samba/usershares"));
         assert!(got.contains("   usershare max shares = 100"));
         assert!(got.contains("map to guest = bad user"));
-
         assert!(got.find("usershare path").unwrap() < got.find("[printers]").unwrap());
         assert_eq!(conf_ready(&got), got, "nothing is added twice");
         let fresh = conf_ready("");

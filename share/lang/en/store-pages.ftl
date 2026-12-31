@@ -20,24 +20,28 @@ store-grid-home-line = { $apps } to choose from on Flathub; { $more }.
 store-grid-home-both = { $apps } to choose from on Flathub and AppImageHub; { $more }.
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = { $apps } to choose from on AppImageHub.
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = { $apps } to choose from on Flathub and in Debian; { $more }.
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = { $apps } to choose from on AppImageHub and in Debian; { $more }.
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = { $apps } to choose from on Flathub, AppImageHub and in Debian; { $more }.
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = { $apps } to choose from in Debian.
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = Debian's list of apps isn't on the computer yet. It arrives with the next check for updates.
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = checking for updates is off
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = everything of yours is up to date
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
+store-grid-home-uptodate = everything is up to date
 # Line under the title of a search that found nothing.
-store-grid-none-found = No apps match “{ $text }”.
+store-grid-none-found = No apps match “{ $text }”
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
-store-chatgpt-returns = ChatGPT will be back once OpenAI signs its download.
+store-chatgpt-returns = ChatGPT is unavailable until OpenAI signs its download.
 # Line under the title of an empty page of apps.
-store-grid-none-here = There are no apps here yet.
-# Advice in the empty page of a search.
-store-grid-try-shorter = Try a shorter word, or choose a category on the left.
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = Search by name above, or choose another category on the left.
+store-grid-none-here = No apps in the list yet
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = Showing { $shown } of { $apps }.
+store-grid-showing = Showing { $shown } of { $apps }
 # Link under a page of apps that shows more of them.
 store-grid-show-more = Show { $next } more
 # Under the title of the page that waits for Flathub's list of apps.
@@ -45,15 +49,7 @@ store-wait-fetching = Fetching the list of apps from Flathub. The first time tak
 # Under the title of the waiting page when Flathub could not be reached though the computer is online.
 store-wait-no-reach = Apps couldn't reach Flathub.
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = This computer isn't connected to the internet. Apps will try again when it is.
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = The apps to choose from come from Flathub, over the internet.
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } and the settings for apps, on the left, work without it.
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } and the settings for apps, on the left, work without Flathub.
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } and the settings for apps, on the left, work without the internet.
+store-wait-offline = Not connected to the internet. The list is fetched again once it is.
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = Try again
 # Name of the way back from an app's page that was opened from the results of a search.
@@ -65,8 +61,6 @@ store-no-browser = There's no web browser to open { $url }. Install one from App
 
 # Said in the card or under the title while the lists are being read.
 store-looking = Looking…
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = It's now in Installed and in the ring
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = Removed
 # The word on an app's dial when installing or removing did not work.
@@ -86,7 +80,7 @@ store-tab-deb-files = Deb files
 # Tab of the Installed page that shows plugins.
 store-tab-plugins = Plugins
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = Nothing is installed yet. You'll find apps to try in Discover.
+store-installed-nothing = Nothing installed yet. Find apps in Discover.
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
     { $n ->
@@ -100,7 +94,7 @@ store-installed-programs =
        *[other] { $n } programs are installed
     }
 # Start of the Installed page's line when plugins are installed with other things.
-store-installed-things = { $n } things are installed
+store-installed-things = { $n } items are installed
 # Installed line when every program is from Flathub.
 store-installed-all-flathub =
     { $n ->
@@ -176,17 +170,15 @@ store-installed-state-waiting =
 # Line under the Installed title when the list is narrowed by a search, for programs.
 store-installed-match-programs = { $shown } of { $total } programs match “{ $find }”.
 # The same when plugins are among the things.
-store-installed-match-things = { $shown } of { $total } things match “{ $find }”.
+store-installed-match-things = { $shown } of { $total } items match “{ $find }”.
 # Line under the Installed title while updates go in elsewhere: who is updating, then when the buttons come back.
 store-installed-other-busy = { $who } { $back }
 # Button at the top of the Installed page that adds an AppImage.
-store-installed-add-appimage = Add an AppImage
+store-installed-add-appimage = Add AppImage
 # Placeholder of the typing box on the Installed page.
-store-installed-search = Search what is installed
+store-installed-search = Search installed
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = The AppImage couldn't be added.
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = Everything you install appears here: apps from Discover or GitHub, AppImages, programs from .deb files, and plugins.
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = Nothing installed matches “{ $find }”.
 # On an installed thing's line: its version.
@@ -209,7 +201,7 @@ store-installed-removing = Removing…
 # Red words in the Installed card when the session bus cannot be asked for a file.
 store-add-no-bus = Trindle can't open the file chooser right now.
 # Title of the window that asks which AppImage to add.
-store-add-choose-title = Choose an AppImage
+store-add-choose-title = Choose AppImage
 # Name of the filter in the window that asks which AppImage to add.
 store-add-filter = AppImages
 # Red words in the Installed card when the file chooser could not be asked.
@@ -217,31 +209,45 @@ store-add-no-chooser = Trindle can't open the file chooser.
 # Words in the Installed card while an AppImage is being added.
 store-add-adding = Adding…
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } is already installed. You'll find it in Installed.
+store-add-already = { $name } is already installed. Find it in Installed.
 # Words once an AppImage is in the ring.
-store-add-in-ring = Added. It is in your list now.
+store-add-in-ring = Added to the list.
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = That isn't a Flatpak reference this computer can use.
+store-add-bad-ref = That isn't a Flatpak reference the computer can use.
+# Red words under the search box when more files to install were asked for than may wait at once. $most is how many may wait.
+store-too-many-installs = Only { $most } files can wait to be installed at once.
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = { $name } is installed.
+store-add-installed-ref = Installed { $name }
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = Flatpak couldn't install it.
 # Red words under the search box when a Flatpak reference could not be installed; the reason follows.
 store-add-ref-failed = Trindle couldn't install { $name }. { $why }
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = Replacing…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = Built for Intel or AMD computers, not this one.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = Built for ARM computers, not this one.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = Built for 32-bit computers, not this one.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = Built for a different kind of computer.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = Not an AppImage.
+store-add-link = Links are not opened. Choose the AppImage itself.
+store-add-unreadable = Can't read the file.
 # Heading of the question when an AppImage has the name of one already there.
 store-replace-head = { $name } is already there
 # Small heading over the AppImage being brought.
-store-replace-new = The new one
+store-replace-new = New one
 # Small heading over the AppImage already there.
-store-replace-old = The one already there
+store-replace-old = Existing one
 # Tip of the round button that keeps the AppImage already there.
-store-replace-skip = Skip and keep the old one
+store-replace-skip = Keep current version
 # Button that replaces the AppImage already there with the new one.
 store-replace-do = Replace
 # Heading of the card that asks what to do with a Flatpak being removed.
-store-flatpak-ask-head = Remove { $name }?
+store-flatpak-ask-head = Uninstall { $name }?
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = Its saved data uses { $size }.
 # Under that heading when the app has saved no data.
@@ -253,65 +259,53 @@ store-flatpak-ask-measuring = Measuring its saved data…
 # Under the choices: the two that delete data cannot be undone.
 store-flatpak-ask-undone = Deleted data can't be recovered.
 # Button: remove the app and leave the data it saved.
-store-flatpak-keep = Remove but keep data
+store-flatpak-keep = Uninstall but keep data
 # Button (red): remove the app and delete its saved data.
-store-flatpak-wipe = Remove and delete its data
+store-flatpak-wipe = Uninstall with data
 # Button (red): delete only the saved data and keep the app.
-store-flatpak-data-only = Delete its data only
+store-flatpak-data-only = Delete data only
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = It has no saved data to delete.
 # Tip of the round button that shuts the card with nothing done.
 store-flatpak-cancel = Cancel
 # Said under the card or the row once only the data has been deleted.
-store-flatpak-data-gone = Its saved data is gone.
+store-flatpak-data-gone = Saved data deleted
 # Words while only the data is being deleted.
 store-flatpak-data-going = Deleting its saved data…
 # Red words under a button when a job ended and gave no reason.
 store-job-no-reason = It didn't finish. No reason was given.
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = Show where the problem is
+store-show-behind = Show problem
 
-## The GitHub page (src/store/pages/)
+## GitHub's search results (src/store/pages/)
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = Search apps (press Enter to search GitHub too)
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (Flatpaks)
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (AppImages)
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = On AppImageHub ({ $n })
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = Trindle couldn't search GitHub, because this computer isn't connected to the internet.
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = Trindle couldn't search GitHub without an internet connection.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = Checking GitHub…
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = Nothing more on GitHub.
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [one] Looking for AppImage and Flatpak files in { $n } project…
        *[other] Looking for AppImage and Flatpak files in { $n } projects…
     }
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = None of the matches on GitHub has an AppImage or Flatpak file for this computer.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = None of the matches on GitHub has an AppImage or Flatpak file for the computer.
 # Heading of the card of matches from GitHub.
 store-gh-on = On GitHub
 # Heading of the card that holds the search box.
 store-gh-search-card = Search GitHub
-# Line under the title of the GitHub page.
-store-gh-line = Apps on GitHub, as AppImage or Flatpak files. Nobody checks these, so only install from people you trust.
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = GitHub can't be searched while this computer isn't connected to the internet.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = GitHub can't be searched without an internet connection.
 
 ## A project on GitHub and the GitHub key (src/store/pages/)
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak and AppImage
 # Tip of the round button that shows or hides a project's files.
-store-gh-see-files = See the files
+store-gh-see-files = See files
 # Button that installs a GitHub project or file.
 store-gh-install = Install
 # Link to a project's page on GitHub.
@@ -323,9 +317,7 @@ store-gh-key = GitHub key
 # Name of the GitHub key's button when a key is stored.
 store-gh-key-stored = A GitHub key is saved
 # In the GitHub key's box: what the key is for.
-store-gh-key-words = You almost certainly don't need one. Without a key, GitHub allows 60 requests an hour from this computer. With one, it allows 5,000. The key only raises that limit. It is used to look at public files and nothing else. It gives Trindle no way into your account, and you tick no permissions when you make it. It is stored on this computer, in your keyring, and sent only to GitHub.
-# In the GitHub key's box: how to make a key.
-store-gh-key-how = Make a key on GitHub, give it any name and leave every permission as it is. Press Generate token, then paste what it shows here.
+store-gh-key-words = A key is not normally needed. Without one, GitHub allows 60 requests an hour from the computer. With one, it allows 5,000. The key is used to look at public files and nothing else, and gives Trindle no access to the GitHub account. It is stored in the keyring and sent only to GitHub.
 # Red words under the GitHub key's box when the key could not be removed.
 store-gh-key-not-removed = It wasn't removed: { $why }
 # Red words under the GitHub key's box when the key could not be kept.
@@ -333,37 +325,35 @@ store-gh-key-not-kept = It wasn't saved: { $why }
 # Placeholder of the GitHub key's box when a key is stored already.
 store-gh-key-keep-empty = Leave empty to keep it
 # Placeholder of the GitHub key's box.
-store-gh-key-paste = Paste the key
+store-gh-key-paste = Paste key
 # Tip of the round button that removes the stored GitHub key.
-store-gh-key-remove = Remove the key
+store-gh-key-remove = Remove key
 # Link in the GitHub key's box to the page where a key is made.
-store-gh-key-make = Make a key on GitHub
+store-gh-key-make = Make key on GitHub
 # Tip of the round button that keeps the GitHub key typed.
-store-gh-key-keep = Save the key
+store-gh-key-keep = Save key
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = Nothing in its newest release can be installed on this computer.
+store-gh-nothing-installs = Nothing in its newest release can be installed on the computer.
 
 ## The Move your apps page (src/store/pages/)
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = Added
-# Line under the title of the Move your apps page.
-store-bk-line = Your apps and settings, in one file to take anywhere.
 # Heading of the card that makes a backup.
 store-bk-card = Back up
 # Tip of the round button while the backup is being made.
 store-bk-making-tip = Making the backup
 # Main button that makes the backup.
-store-bk-make = Make the backup
+store-bk-make = Make backup
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = Show it in Folders
+store-bk-show = Open folder
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = Apps
 # Under the Apps switch: how many Flatpak apps are listed.
 store-bk-apps-list =
     { $n ->
-        [one] The list of your 1 Flatpak app.
-       *[other] The list of your { $n } Flatpak apps.
+        [one] The list of 1 Flatpak app.
+       *[other] The list of { $n } Flatpak apps.
     }
 # Under the Apps switch: the list, then why the file stays small.
 store-bk-apps-sub = { $list }
@@ -376,27 +366,27 @@ store-bk-settings = Trindle settings
 # Under a switch: what it holds, then how big it is now.
 store-bk-now = { $sub } Now { $size }.
 # Name of the row that says where the backup goes.
-store-bk-where = Where it goes
+store-bk-where = Backup location
 # Under that row: the folder and the file's name.
-store-bk-where-sub = Your home folder, as { $name }
+store-bk-where-sub = The home folder, as { $name }
 # Heading of the card that puts a backup back.
-store-bk-back-card = Restore a backup
+store-bk-back-card = Restore backup
 # Tip of the round button, and name of the row, that choose a backup file.
-store-bk-choose = Choose a backup file
+store-bk-choose = Choose backup file
 # Note in the card that puts a backup back.
-store-bk-back-note = Restoring installs its apps and puts back its data and settings. Your documents and pictures aren't in the backup, so copy those over yourself.
+store-bk-back-note = Restoring installs the apps and restores their data and settings. Documents and pictures aren't in the backup, so copy those over separately.
 # Said while a backup is being made.
-store-bk-making = Backing up. This can take a few minutes.
+store-bk-making = Backing up. It may take a few minutes.
 # Said when a backup is made: the file and its size.
-store-bk-made = The backup is { $path } ({ $size }). Copy it to a USB stick or cloud storage to take it with you.
+store-bk-made = The backup is { $path } ({ $size }). Copy it to a USB stick or cloud storage to use it on another computer.
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = No backup was chosen, because Trindle can't connect to the file chooser.
 # Title of the window that asks which backup to use.
-store-bk-choose-title = Choose a backup
+store-bk-choose-title = Choose backup
 # Name of the filter in the window that asks which backup to use.
 store-bk-filter = Trindle and Flat backups
 # Red words when the file chooser gave no answer.
-store-bk-no-answer = No backup was chosen, because the file chooser didn't answer.
+store-bk-no-answer = No backup was chosen, because the file chooser didn't respond.
 # Said while a backup file is read.
 store-bk-reading = Reading the backup…
 # Said when a backup was put back, after what was done; the first part is given.
@@ -424,7 +414,7 @@ store-src-no-program = { $what }. The source is added, but the program is not in
 # Under a maker's source whose program is installed another way.
 store-src-other-way = { $what }. Installed another way.
 # Tip of the round button that removes a maker's source and its program.
-store-src-remove-both = Remove it and its source
+store-src-remove-both = Remove with source
 # Link to a maker's page, naming the program.
 store-src-open = Open { $name }
 # Tip of the round button that signs in to Tailscale.
@@ -444,17 +434,17 @@ store-src-key = Signing key
 # Name of the field for the program to install from a source.
 store-src-program = Program to install
 # Placeholder of the program field.
-store-src-program-hint = optional
+store-src-program-hint = Optional
 # Tip of the round button that adds the source typed.
-store-src-add-this = Add this source
+store-src-add-this = Add source
 # Heading of the card that adds another source.
 store-src-another = Add another source
 # Note in that card.
-store-src-another-note = A source can install updates for the whole computer, so only add makers you trust. Each one asks for an administrator's password.
+store-src-another-note = A source can install updates for the whole computer, so only add trusted makers. Each one asks for an administrator's password.
 # Tip of the round button that removes a source that is already on the computer.
-store-src-remove-this = Remove this source
+store-src-remove-this = Remove source
 # Heading of the card of sources already on the computer.
-store-src-already = Already on this computer
+store-src-already = Already on the computer
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = Both addresses must start with https://
 # Red words when the suite or components are not plain words.
@@ -465,8 +455,6 @@ store-src-bad-package = That isn't a package name.
 store-src-starting = Starting
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = Opening Tailscale's login page…
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = Log in on the page that has opened. Trindle carries on by itself once you have.
 # Said under Tailscale's row when it is connected.
 store-src-connected = Connected
 
@@ -475,27 +463,31 @@ store-bk-http-line = The link to the apps isn't encrypted.
 # Title of the card shown before a restore from an http address over the internet.
 store-bk-http-title = Not encrypted
 # Words of that card.
-store-bk-http-card = This connection isn't encrypted. Someone could see what is sent along the way, or swap the backup for a different one.
+store-bk-http-card = The connection isn't encrypted. Someone could see what is sent along the way, or swap the backup for a different one.
 # Label of the tick box on that card; the restore button works only once it is on.
-store-bk-http-tick = I understand and accept this risk
+store-bk-http-tick = Accept risk
 # Button on that card that restores the backup.
 store-bk-http-go = Restore
 # Button on that card that gives the restore up.
 store-bk-http-cancel = Cancel
 # Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
-store-hub-warning = AppImageHub only lists projects. Nobody reviews or scans them, and they don't have to be signed. Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet and sound, but it can't see any of your files.
+store-hub-warning = AppImageHub only lists projects. Nobody reviews or scans them, and they don't have to be signed. Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet, sound and the Documents, Downloads, Pictures, Music, Videos and Desktop folders. Any of them can be switched off in Permissions.
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = Where an AppImage says it comes from is only a guide. Trindle doesn't check it.
 # Where an AppImage comes from: a project on GitHub, by its owner and name.
 store-from-github = On GitHub: { $repo }
 # The same, with how many stars the project has.
-store-from-github-stars = On GitHub: { $repo }, { $stars } stars
+store-from-github-stars =
+    { $n ->
+        [one] On GitHub: { $repo }, { $stars } star
+       *[other] On GitHub: { $repo }, { $stars } stars
+    }
 # Where an AppImage comes from: a website, by its name.
 store-from-site = Not on GitHub. It comes from { $site }
 # Where an AppImage comes from, for one added by hand.
 store-from-unknown = Source not known
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = Open its website
+store-from-site-open = Open website
 # When an app was last updated.
 store-age-updated = Last updated { $date }
 # The same, said in red, when that is more than six months ago.
@@ -509,46 +501,73 @@ store-age-created-unknown = Created: not known
 # A date the source does not give, on a line of Facts.
 store-age-not-known = Not known
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = Before you add one
+store-browse-about = Before adding
 # Title of the card that lists the AppImages.
 store-browse-list = AppImages
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [one] { $count } AppImage is listed on AppImageHub.
-       *[other] { $count } AppImages are listed on AppImageHub.
-    }
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = Fetching AppImageHub's list…
 # The same when the list could not be fetched.
 store-browse-failed = Trindle couldn't get AppImageHub's list.
 # The same with no internet and no copy kept.
-store-browse-offline = AppImageHub's list can't be fetched while this computer isn't connected to the internet.
+store-browse-offline = AppImageHub's list can't be fetched without an internet connection.
 # In the list when the kind chosen has none.
-store-browse-none = AppImageHub has none of these.
+store-browse-none = No AppImages listed
 # Under the rows: how many are shown of how many.
-store-browse-showing = Showing { $shown } of { $n }.
+store-browse-showing = Showing { $shown } of { $n }
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = Add to Trindle's apps
+store-browse-add = Add to apps
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = See details and files
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = Both
+store-browse-details = Details and files
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = All
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpaks
 # The same: only AppImages.
 store-show-appimages = AppImages
+# The same: only Debian's own apps.
+store-show-debian = Debian
 # Line under the name of an AppImage on a tile, with what it does.
 store-appimage-line = AppImage: { $summary }
 # The same when the list says nothing of what it does.
 store-appimage-line-bare = AppImage
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } didn't respond
+# Said in place of "No apps match" while a list of a search of several places is still being fetched.
+store-source-fetching = Fetching results
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = Install { $name }
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+store-debian-remove = Uninstall { $name }
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+store-debian-remove-all = Uninstall { $name } for everyone
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = That app isn't in Debian's list of apps.
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = Debian's list of apps isn't on this computer yet. Check for updates, then try again.
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = Debian's servers couldn't be reached. Check the internet connection, then try again.
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = Couldn't download { $name } from Debian. Try again in a few minutes.
+# Under an app whose download is over 1 GB: pressing Install once more fetches it. { $name } is the app's name and { $size } how big the download is, such as 1.4 GB.
+store-debian-large = { $name } is a large download: { $size }. Install again to download it.
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = The download of { $name } stopped part of the way. Try again.
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = The downloaded file for { $name } didn't match the expected one, so nothing was installed.
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = There isn't enough disk space for { $name }. Free up some space, then try again.
 # Head of the card shown before any AppImage is installed.
 store-appimage-warn-head = AppImages are not checked. Nobody reviews or scans them.
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet and sound, but it can't see any of your files.
+store-appimage-warn-box = Trindle runs each AppImage in a box with its own private home folder. At first it can use the internet, sound and the Documents, Downloads, Pictures, Music, Videos and Desktop folders. Any of them can be switched off in Permissions.
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = Don't show again
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = OK
+store-appimage-warn-ok = Continue
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = Cancel
 
@@ -556,4 +575,18 @@ store-appimage-warn-cancel = Cancel
 store-cli-backed-up = backed up ({ $size })
 
 # Printed by the command line after Trindle's own settings were put back.
-store-cli-settings-back = Trindle's settings put back
+store-cli-settings-back = Trindle's settings were restored
+
+## The Flatpak switch on the Software sources page (src/store/pages/flatpak_switch.rs)
+
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+store-flatpak-remove = Uninstall Flatpak
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+store-flatpak-warning = Deletes Flatpak, every app installed with it, and the data of those apps, for every account. It cannot be undone.
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = No internet connection. Flatpak is installed from the internet.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = Flatpak apps are open. Close them first.

@@ -17,14 +17,10 @@ pub enum Ink {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Fill {
     Code,
-
     Bar,
     Rule,
-
     Edge,
-
     Head,
-
     Box,
     Ticked,
 }
@@ -34,7 +30,6 @@ pub enum Piece {
         layout: Layout,
         x: f32,
         y: f32,
-
         base: f32,
         ink: Ink,
         under: bool,
@@ -92,7 +87,6 @@ pub struct Palette {
 }
 
 impl Palette {
-
     pub fn from_theme(t: &theme::Theme) -> Palette {
         let (code, head) = (mix(t.field, t.fg, 0.07), alpha(t.fg, 0.05));
         let page = theme::over(t.field, theme::over(t.panel, t.bg));
@@ -154,14 +148,11 @@ enum Tok {
 
 pub struct Lay<'a> {
     fonts: &'a Fonts,
-
     size: f32,
     mono: Option<String>,
     rows: Vec<Row>,
     links: Vec<String>,
-
     quoted: usize,
-
     listed: usize,
 }
 

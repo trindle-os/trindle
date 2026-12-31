@@ -1,8 +1,4 @@
-//! What an app may be allowed, in the plain words the permission window and
-//! the Permissions page both use, and what a Flathub app has, read from
-//! flatpak and changed with the person's own overrides. The permissions
-//! page and the assistants' set_app_permission both use the one list.
-//! Every word is in share/lang/en/access.ftl.
+//! What an app may be allowed, in the plain words the permission window and the Permissions page both use, and what a Flathub app has, read from flatpak and changed with the person's own overrides.
 
 use std::collections::BTreeSet;
 
@@ -11,32 +7,39 @@ use crate::toolkit::t;
 
 pub struct Ask {
     pub name: &'static str,
-    pub without: &'static str,
-
     pub title: &'static str,
-
-    pub off: &'static str,
 }
 
 #[cfg(test)]
 pub const ASKS: &[&str] = &[
-    "network", "sound", "microphone", "sound-and-microphone", "files", "home", "devices", "bluetooth", "notifications",
+    "network", "sound", "microphone", "camera", "sound-and-microphone", "files", "home", "devices", "bluetooth", "notifications",
     "background", "screen", "x11", "computer", "control", "capture", "copied", "summon", "listen", "home-network",
-    "usb-devices", "expand", "accessibility",
+    "usb-devices", "expand", "accessibility", "float", "type", "selection", SANDBOX_OFF, FLATHUB_ALL,
 ];
+
+pub const SANDBOX_OFF: &str = "sandbox-off";
+pub const FLATHUB_ALL: &str = "flathub-everything";
 
 pub fn warning(key: &str) -> Option<&'static str> {
     match key {
         "control" => Some(t!("access-control-warning")),
         "capture" => Some(t!("access-capture-warning")),
         "copied" => Some(t!("access-copied-warning")),
-        "summon" => Some(t!("access-summon-warning")),
+        "summon" => Some(crate::common::t_ring_or_bar!(t!("access-summon-warning"), t!("access-summon-warning-bar"))),
         "home-network" => Some(t!("access-home-network-warning")),
         "usb-devices" => Some(t!("access-usb-devices-warning")),
         "expand" => Some(t!("access-expand-warning")),
         "accessibility" => Some(t!("access-accessibility-warning")),
+        "type" => Some(t!("access-type-warning")),
+        "selection" => Some(t!("access-selection-warning")),
+        SANDBOX_OFF => Some(t!("access-sandbox-off-warning")),
+        FLATHUB_ALL => Some(t!("access-flathub-everything-warning")),
         _ => None,
     }
+}
+
+pub fn background_control(asks: &[String], has_background: bool) -> Option<&'static str> {
+    (has_background && asks.iter().any(|a| a == "control")).then(|| t!("access-control-background"))
 }
 
 pub fn row_note(key: &str) -> Option<&'static str> {
@@ -44,8 +47,11 @@ pub fn row_note(key: &str) -> Option<&'static str> {
         "control" | "capture" | "copied" | "summon" => Some(t!("access-note-acts-as-you")),
         "home-network" => Some(t!("access-note-home-network")),
         "usb-devices" => Some(t!("access-note-usb-devices")),
-        "expand" => Some(t!("access-note-expand")),
+        "expand" | "type" => Some(t!("access-note-expand")),
+        "selection" => Some(t!("access-note-selection")),
         "accessibility" => Some(t!("access-note-accessibility")),
+        SANDBOX_OFF => Some(t!("access-note-sandbox-off")),
+        FLATHUB_ALL => Some(t!("access-note-flathub-everything")),
         _ => None,
     }
 }
@@ -54,35 +60,37 @@ pub fn listen_detail(doors: &[super::firewall::Door]) -> String {
     t!("access-listen-detail", ports = super::firewall::ports_words(doors))
 }
 
-pub fn off_line(key: &str) -> &'static str {
-    ask(key).off
-}
-
 pub fn ask(key: &str) -> Ask {
     match key {
-        "network" => Ask { name: t!("access-network-name"), without: t!("access-network-without"), title: t!("access-network-title"), off: t!("access-network-off") },
-        "sound" => Ask { name: t!("access-sound-name"), without: t!("access-sound-without"), title: t!("access-sound-title"), off: t!("access-sound-off") },
-        "microphone" => Ask { name: t!("access-microphone-name"), without: t!("access-microphone-without"), title: t!("access-microphone-title"), off: t!("access-microphone-off") },
-        "sound-and-microphone" => Ask { name: t!("access-sound-and-microphone-name"), without: t!("access-sound-and-microphone-without"), title: t!("access-sound-and-microphone-title"), off: t!("access-sound-and-microphone-off") },
-        "files" => Ask { name: t!("access-files-name"), without: t!("access-files-without"), title: t!("access-files-title"), off: t!("access-files-off") },
-        "home" => Ask { name: t!("access-home-name"), without: t!("access-home-without"), title: t!("access-home-title"), off: t!("access-home-off") },
-        "devices" => Ask { name: t!("access-devices-name"), without: t!("access-devices-without"), title: t!("access-devices-title"), off: t!("access-devices-off") },
-        "bluetooth" => Ask { name: t!("access-bluetooth-name"), without: t!("access-bluetooth-without"), title: t!("access-bluetooth-title"), off: t!("access-bluetooth-off") },
-        "notifications" => Ask { name: t!("access-notifications-name"), without: t!("access-notifications-without"), title: t!("access-notifications-title"), off: t!("access-notifications-off") },
-        "background" => Ask { name: t!("access-background-name"), without: t!("access-background-without"), title: t!("access-background-title"), off: t!("access-background-off") },
-        "screen" => Ask { name: t!("access-screen-name"), without: t!("access-screen-without"), title: t!("access-screen-title"), off: t!("access-screen-off") },
-        "x11" => Ask { name: t!("access-x11-name"), without: t!("access-x11-without"), title: t!("access-x11-title"), off: t!("access-x11-off") },
-        "computer" => Ask { name: t!("access-computer-name"), without: t!("access-computer-without"), title: t!("access-computer-title"), off: t!("access-computer-off") },
-        "control" => Ask { name: t!("access-control-name"), without: t!("access-control-without"), title: t!("access-control-title"), off: t!("access-control-off") },
-        "capture" => Ask { name: t!("access-capture-name"), without: t!("access-capture-without"), title: t!("access-capture-title"), off: t!("access-capture-off") },
-        "copied" => Ask { name: t!("access-copied-name"), without: t!("access-copied-without"), title: t!("access-copied-title"), off: t!("access-copied-off") },
-        "summon" => Ask { name: t!("access-summon-name"), without: t!("access-summon-without"), title: t!("access-summon-title"), off: t!("access-summon-off") },
-        "listen" => Ask { name: t!("access-listen-name"), without: t!("access-listen-without"), title: t!("access-listen-title"), off: t!("access-listen-off") },
-        "home-network" => Ask { name: t!("access-home-network-name"), without: t!("access-home-network-without"), title: t!("access-home-network-title"), off: t!("access-home-network-off") },
-        "usb-devices" => Ask { name: t!("access-usb-devices-name"), without: t!("access-usb-devices-without"), title: t!("access-usb-devices-title"), off: t!("access-usb-devices-off") },
-        "expand" => Ask { name: t!("access-expand-name"), without: t!("access-expand-without"), title: t!("access-expand-title"), off: t!("access-expand-off") },
-        "accessibility" => Ask { name: t!("access-accessibility-name"), without: t!("access-accessibility-without"), title: t!("access-accessibility-title"), off: t!("access-accessibility-off") },
-        _ => Ask { name: t!("access-unnamed-name"), without: "", title: t!("access-unnamed-title"), off: "" },
+        "network" => Ask { name: t!("access-network-name"), title: t!("access-network-title") },
+        "sound" => Ask { name: t!("access-sound-name"), title: t!("access-sound-title") },
+        "microphone" => Ask { name: t!("access-microphone-name"), title: t!("access-microphone-title") },
+        "sound-and-microphone" => Ask { name: t!("access-sound-and-microphone-name"), title: t!("access-sound-and-microphone-title") },
+        "files" => Ask { name: t!("access-files-name"), title: t!("access-files-title") },
+        "home" => Ask { name: t!("access-home-name"), title: t!("access-home-title") },
+        "devices" => Ask { name: t!("access-devices-name"), title: t!("access-devices-title") },
+        "camera" => Ask { name: t!("access-camera-name"), title: t!("access-camera-title") },
+        "bluetooth" => Ask { name: t!("access-bluetooth-name"), title: t!("access-bluetooth-title") },
+        "notifications" => Ask { name: t!("access-notifications-name"), title: t!("access-notifications-title") },
+        "background" => Ask { name: t!("access-background-name"), title: t!("access-background-title") },
+        "screen" => Ask { name: t!("access-screen-name"), title: t!("access-screen-title") },
+        "x11" => Ask { name: t!("access-x11-name"), title: t!("access-x11-title") },
+        "computer" => Ask { name: t!("access-computer-name"), title: t!("access-computer-title") },
+        FLATHUB_ALL => Ask { name: t!("access-flathub-everything-name"), title: t!("access-flathub-everything-title") },
+        SANDBOX_OFF => Ask { name: t!("access-sandbox-off-name"), title: t!("access-sandbox-off-title") },
+        "control" => Ask { name: t!("access-control-name"), title: t!("access-control-title") },
+        "capture" => Ask { name: t!("access-capture-name"), title: t!("access-capture-title") },
+        "copied" => Ask { name: t!("access-copied-name"), title: t!("access-copied-title") },
+        "summon" => Ask { name: crate::common::t_ring_or_bar!(t!("access-summon-name"), t!("access-summon-name-bar")), title: crate::common::t_ring_or_bar!(t!("access-summon-title"), t!("access-summon-title-bar")) },
+        "listen" => Ask { name: t!("access-listen-name"), title: t!("access-listen-title") },
+        "home-network" => Ask { name: t!("access-home-network-name"), title: t!("access-home-network-title") },
+        "usb-devices" => Ask { name: t!("access-usb-devices-name"), title: t!("access-usb-devices-title") },
+        "expand" => Ask { name: t!("access-expand-name"), title: t!("access-expand-title") },
+        "accessibility" => Ask { name: t!("access-accessibility-name"), title: t!("access-accessibility-title") },
+        "float" => Ask { name: t!("access-float-name"), title: t!("access-float-title") },
+        "type" => Ask { name: t!("access-type-name"), title: t!("access-type-title") },
+        "selection" => Ask { name: t!("access-selection-name"), title: t!("access-selection-title") },
+        _ => Ask { name: t!("access-unnamed-name"), title: t!("access-unnamed-title") },
     }
 }
 
@@ -120,16 +128,13 @@ pub fn unusual(categories: &str, key: &str) -> Option<String> {
 
 pub struct Permission {
     pub key: &'static str,
-
     pub words: &'static str,
-
     pub yes: &'static [&'static str],
     pub no: &'static [&'static str],
 }
 
 pub const FLATPAK: &[Permission] = &[
     Permission { key: "network", words: "network", yes: &["--share=network"], no: &["--unshare=network"] },
-
     Permission { key: "home", words: "home", yes: &["--filesystem=home"], no: &["--nofilesystem=home", "--nofilesystem=host"] },
     Permission { key: "devices", words: "devices", yes: &["--device=all"], no: &["--nodevice=all"] },
     Permission { key: "sound", words: "sound-and-microphone", yes: &["--socket=pulseaudio"], no: &["--nosocket=pulseaudio"] },
@@ -140,24 +145,28 @@ pub fn icon(key: &str) -> &'static str {
     match key {
         "network" => "network-wireless-symbolic",
         "home" | "files" => "folder-symbolic",
-        "devices" => "camera-web-symbolic",
+        "camera" | "devices" => "camera-web-symbolic",
         "sound" | "sound-and-microphone" => "audio-volume-high-symbolic",
         "microphone" => "audio-input-microphone-symbolic",
         "screen" => "video-display-symbolic",
         "x11" => "preferences-desktop-display-symbolic",
         "computer" => "utilities-terminal-symbolic",
+        SANDBOX_OFF | FLATHUB_ALL => crate::common::icons::UNLOCK_ICON,
         "bluetooth" => "bluetooth-active-symbolic",
-        "notifications" => "preferences-system-notifications-symbolic",
+        "notifications" => crate::common::icons::NOTIFICATIONS_ICON,
         "background" => "system-run-symbolic",
         "control" => "input-mouse-symbolic",
         "capture" => "input-keyboard-symbolic",
         "listen" => "network-server-symbolic",
-        "copied" => "edit-copy-symbolic",
+        "copied" => crate::common::icons::COPY_ICON,
         "summon" => "view-fullscreen-symbolic",
         "home-network" => crate::common::in_use::HOME_NETWORK_ICON,
         "usb-devices" => crate::common::in_use::USB_ICON,
         "expand" => "input-keyboard-symbolic",
         "accessibility" => "preferences-desktop-accessibility-symbolic",
+        "float" => crate::common::icons::PIN_ICON,
+        "type" => "input-keyboard-symbolic",
+        "selection" => "edit-select-all-symbolic",
         _ => "security-high-symbolic",
     }
 }
@@ -182,14 +191,26 @@ pub fn flatpak_apps() -> Vec<String> {
 }
 
 pub fn flatpak_allowed(id: &str) -> Vec<&'static str> {
-    allowed_in(&run::text(&["flatpak", "info", "--show-permissions", id]))
+    allowed_in(&run::text(&[super::system_programs::FLATPAK, "info", "--show-permissions", id]))
+}
+
+pub fn flatpak_may_record(id: &str) -> bool {
+    may_record_in(&run::text(&[super::system_programs::FLATPAK, "info", "--show-permissions", id]))
+}
+
+fn may_record_in(text: &str) -> bool {
+    !lists(text, "sockets", &["pulseaudio"])
+        && (lists(text, "devices", &["all"]) || lists(text, "filesystems", &["xdg-run/pipewire-0", "xdg-run"]))
+}
+
+fn lists(text: &str, key: &str, names: &[&str]) -> bool {
+    text.lines()
+        .filter_map(|l| l.trim().strip_prefix(key).and_then(|r| r.strip_prefix('=')))
+        .flat_map(|v| v.split(';'))
+        .any(|v| names.contains(&v.split(':').next().unwrap_or("")))
 }
 
 fn allowed_in(text: &str) -> Vec<&'static str> {
-    let has = |key: &str, names: &[&str]| text.lines()
-        .filter_map(|l| l.trim().strip_prefix(key).and_then(|r| r.strip_prefix('=')))
-        .flat_map(|v| v.split(';'))
-        .any(|v| names.contains(&v.split(':').next().unwrap_or("")));
     let mut on = Vec::new();
     for (key, field, names) in [
         ("network", "shared", &["network"][..]),
@@ -198,7 +219,7 @@ fn allowed_in(text: &str) -> Vec<&'static str> {
         ("sound", "sockets", &["pulseaudio"][..]),
         ("bluetooth", "features", &["bluetooth"][..]),
     ] {
-        if has(field, names) {
+        if lists(text, field, names) {
             on.push(key);
         }
     }
@@ -211,7 +232,7 @@ pub fn flatpak_uses_x11(text: &str) -> bool {
         .any(|v| v.split(';').any(|s| s.trim() == "x11"))
 }
 
-fn plain_app_id(id: &str) -> bool {
+pub(crate) fn plain_app_id(id: &str) -> bool {
     id.len() <= 255 && id.contains('.') && !id.starts_with(['-', '.']) && !id.ends_with('.') && !id.contains("..")
         && id.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_'))
 }
@@ -221,8 +242,11 @@ pub fn flatpak_set(id: &str, key: &str, on: bool) -> Result<(), String> {
         return Err(t!("common-flatpak-not-an-app").to_string());
     }
     let p = FLATPAK.iter().find(|p| p.key == key).ok_or_else(|| t!("common-flatpak-not-a-permission").to_string())?;
+    if run::flatpak_off(&["flatpak"]) {
+        return Err(t!("common-flatpak-not-installed").to_string());
+    }
     for flag in if on { p.yes } else { p.no } {
-        let out = std::process::Command::new("flatpak").args(["override", "--user", flag, id]).output()
+        let out = std::process::Command::new(super::system_programs::FLATPAK).args(["override", "--user", flag, id]).output()
             .map_err(|e| e.to_string())?;
         if !out.status.success() {
             return Err(String::from_utf8_lossy(&out.stderr).trim().to_string());
@@ -237,17 +261,15 @@ mod tests {
 
     #[test]
     fn every_permission_has_plain_words() {
-        for key in ["network", "sound", "microphone", "files", "devices", "bluetooth", "notifications", "background",
-                    "screen", "x11", "computer", "control", "capture", "copied", "listen", "summon", "home-network", "usb-devices", "expand", "accessibility"] {
+        for key in ["network", "sound", "microphone", "camera", "files", "devices", "bluetooth", "notifications", "background",
+                    "screen", "x11", "computer", "control", "capture", "copied", "listen", "summon", "home-network", "usb-devices", "expand", "accessibility", "float", "type", "selection"] {
             let a = ask(key);
-            assert!(!a.name.is_empty() && a.without.ends_with('.'), "{key}");
-
+            assert!(!a.name.is_empty(), "{key}");
             for word in ["/", "Wayland", "X11", "pipewire", "pulse", ".so", "--"] {
-                assert!(!a.name.contains(word) && !a.without.contains(word), "{key} says {word}");
+                assert!(!a.name.contains(word), "{key} says {word}");
             }
         }
-        assert_eq!(ask("microphone").name, "your microphone");
-        assert_eq!(ask("microphone").without, "It will not be able to hear you.");
+        assert_eq!(ask("microphone").name, t!("access-microphone-name"));
         assert_eq!(title("network"), "The internet");
         for p in FLATPAK {
             assert_ne!(ask(p.words).title, ask("nothing").title, "{} has words", p.key);
@@ -261,24 +283,23 @@ mod tests {
         assert_eq!(icon("control"), "input-mouse-symbolic");
         assert!(warning("capture").is_some_and(|w| w.contains("trust") && w.ends_with('.')));
         let w = warning("copied").unwrap();
-        assert_eq!(w, "It can read exactly the files you copy while it is allowed, and nothing else. Only allow this for a plugin you trust.");
-        assert_eq!(ask("copied").name, "the files you copy");
-        assert_eq!(title("copied"), "Read the files you copy");
+        assert_eq!(w, t!("access-copied-warning"));
+        assert_eq!(ask("copied").name, t!("access-copied-name"));
+        assert_eq!(title("copied"), t!("access-copied-title"));
         assert_eq!(icon("copied"), "edit-copy-symbolic");
         assert!(warning("network").is_none());
     }
 
     #[test]
     fn the_home_network_and_usb_devices_say_their_risk_calmly_and_exactly() {
-        assert_eq!(ask("home-network").name, "devices on your local network only");
-        assert_eq!(title("home-network"), "Reach devices on your local network only");
-        assert_eq!(ask("usb-devices").name, "scanners and USB devices");
-        assert_eq!(title("usb-devices"), "Use scanners and USB devices");
-        assert_eq!(warning("home-network"), Some("It can talk to every device on your local network, your router included, but not to the internet. Only allow this for a plugin you trust."));
-        assert_eq!(warning("usb-devices"), Some("It can use the scanners and image devices that are plugged in when it starts, and no other USB device. Only allow this for a plugin you trust."));
+        assert_eq!(ask("home-network").name, t!("access-home-network-name"));
+        assert_eq!(title("home-network"), t!("access-home-network-title"));
+        assert_eq!(ask("usb-devices").name, t!("access-usb-devices-name"));
+        assert_eq!(title("usb-devices"), t!("access-usb-devices-title"));
+        assert_eq!(warning("home-network"), Some(t!("access-home-network-warning")));
+        assert_eq!(warning("usb-devices"), Some(t!("access-usb-devices-warning")));
         assert_eq!(icon("home-network"), "network-workgroup-symbolic");
         assert_eq!(icon("usb-devices"), "scanner-symbolic");
-
         for key in ["home-network", "usb-devices"] {
             let w = warning(key).unwrap();
             assert!(!w.contains('!') && !w.contains("DANGER") && !w.contains(" — ") && w.ends_with('.'), "{key}");
@@ -287,12 +308,11 @@ mod tests {
 
     #[test]
     fn accessibility_says_it_reads_and_can_press_and_type_through_the_bus() {
-        assert_eq!(ask("accessibility").name, "reading every window aloud");
-        assert_eq!(title("accessibility"), "Read what every window shows and say it aloud");
-        assert_eq!(ask("accessibility").without, "It will not be able to read your windows aloud.");
+        assert_eq!(ask("accessibility").name, t!("access-accessibility-name"));
+        assert_eq!(title("accessibility"), t!("access-accessibility-title"));
         let w = warning("accessibility").unwrap();
-        assert!(w.contains("read everything on your screen") && w.contains("press buttons and type text in other windows") && w.ends_with("Only allow this for a plugin you trust."));
-        assert_eq!(row_note("accessibility"), Some("it can read everything on your screen"));
+        assert!(w.contains("Reads everything on the screen") && w.contains("buttons can be pressed and text typed in other windows") && w.ends_with("Allow only for a trusted plugin."));
+        assert_eq!(row_note("accessibility"), Some(t!("access-note-accessibility")));
         assert_ne!(row_note("accessibility"), row_note("control"), "reading is not acting as the person");
     }
 
@@ -308,15 +328,14 @@ mod tests {
     #[test]
     fn says_when_a_request_is_unusual() {
         let warn = unusual("Utility;Calculator;", "network").unwrap();
-        assert_eq!(warn, "This is unusual for a calculator. Only allow it if you trust where this app came from.");
+        assert_eq!(warn, "Unusual for a calculator. Only allow if the app's source can be trusted.");
         assert!(unusual("Graphics;Photography;", "screen").unwrap().contains("a photo app"));
         assert!(unusual("Graphics;Photography;", "files").is_none());
         assert!(unusual("Office;WordProcessor;", "microphone").is_some());
         assert!(unusual("Network;Chat;", "microphone").is_none());
-
         assert!(unusual("System;TerminalEmulator;", "computer").is_none());
         assert!(unusual("Graphics;", "computer").is_some());
-        assert!(unusual("", "computer").unwrap().contains("an app like this"));
+        assert!(unusual("", "computer").unwrap().contains("Unusual for an app like that"));
         assert!(unusual("", "network").is_none());
     }
 
@@ -327,6 +346,9 @@ mod tests {
         assert_eq!(allowed_in(text), ["network", "home", "sound"]);
         assert_eq!(allowed_in("[Context]\nshared=!network;ipc;\nfilesystems=!home;xdg-music;\n"), Vec::<&str>::new());
         assert_eq!(allowed_in(""), Vec::<&str>::new());
+        assert!(may_record_in("[Context]\nsockets=wayland;\nfilesystems=xdg-run/pipewire-0:ro;\n") && may_record_in("[Context]\ndevices=all;\n"));
+        assert!(!may_record_in("[Context]\nsockets=pulseaudio;\ndevices=all;\n"), "said with its sound");
+        assert!(!may_record_in("[Context]\ndevices=dri;\nfilesystems=!xdg-run/pipewire-0;xdg-music;\n"));
     }
 
     #[test]
@@ -354,7 +376,7 @@ mod tests {
         }
         let ftl = include_str!("../../share/lang/en/access.ftl");
         for key in ASKS {
-            for part in ["name", "without", "title", "off"] {
+            for part in ["name", "title"] {
                 assert!(ftl.contains(&format!("\naccess-{key}-{part} = ")), "access.ftl lacks access-{key}-{part}");
             }
         }

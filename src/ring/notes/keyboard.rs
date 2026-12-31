@@ -1,11 +1,10 @@
-//! When a notification circle holds the keyboard: taken by Super and N or while one is moved, and given back.
+//! When a notification circle holds the keyboard.
 
 use crate::toolkit::window::Keys;
 
 use super::{Notes, now_ms};
 
 impl Notes {
-
     pub fn take_keyboard(&self) {
         let ids = self.ids();
         let next = match self.focused.get().and_then(|f| ids.iter().position(|i| *i == f)) {

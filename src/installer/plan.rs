@@ -1,5 +1,4 @@
-//! What the installer knows before it writes anything: the disks it found,
-//! the lists it offers, and the plan the root half carries out.
+//! What the installer knows before it writes anything.
 
 use std::path::Path;
 
@@ -9,11 +8,8 @@ use crate::common::run::text;
 use crate::toolkit::t;
 
 pub const GIB: u64 = 1024 * 1024 * 1024;
-
 const KIB_PER_GIB: u64 = 1024 * 1024;
-
 pub const LEAST: u64 = 20 * GIB;
-
 pub const KEEP_FREE: u64 = 8 * GIB;
 
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -23,14 +19,11 @@ pub struct Part {
     pub used: u64,
     pub fstype: String,
     pub label: String,
-
     pub system: String,
-
     pub hint: String,
 }
 
 impl Part {
-
     pub fn floor(&self) -> u64 {
         self.used.saturating_add(KEEP_FREE).max(self.size / 8)
     }
@@ -65,7 +58,6 @@ pub struct Disk {
     pub dev: String,
     pub model: String,
     pub size: u64,
-
     pub id: String,
     pub live: bool,
     pub parts: Vec<Part>,
@@ -108,7 +100,7 @@ impl Disk {
         let list = match names.as_slice() {
             [] => String::new(),
             [one] => one.to_string(),
-            [rest @ .., last] => t!("installer-list-and", rest = rest.join(", "), last = *last),
+            [rest @ .., last] => t!("installer-list-and", rest = crate::common::words_list::names(rest), last = *last),
         };
         match (list.is_empty(), locked) {
             (false, false) => t!("installer-disk-has", list = &list),
@@ -134,27 +126,28 @@ pub fn size(bytes: u64) -> String {
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Where {
-
     Erase { disk: String },
-
     Beside { part: String, leave: u64 },
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub enum Lock {
-
     #[default]
     None,
-
     Password,
-
     Chip,
+    ChipPin,
+}
+
+impl Lock {
+    pub fn chip(self) -> bool {
+        matches!(self, Lock::Chip | Lock::ChipPin)
+    }
 }
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Plan {
     pub locale: String,
-
     #[serde(default)]
     pub trindle_language: String,
     pub layout: String,
@@ -166,29 +159,27 @@ pub struct Plan {
     pub password: String,
     pub lock: Lock,
     pub disk_password: String,
+    #[serde(default)]
+    pub disk_pin: String,
     pub target: Option<Where>,
-
     #[serde(default)]
     pub disk_id: String,
-
     #[serde(default)]
     pub swap: bool,
-
     #[serde(default)]
     pub swap_gib: u64,
-
     #[serde(default)]
-    pub terms: bool,
+    pub bar: bool,
+    #[serde(default)]
+    pub flatpak: bool,
 }
 
 pub fn secure_boot() -> bool {
-    std::fs::read("/sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c")
-        .ok().and_then(|b| b.last().copied()) == Some(1)
+    crate::common::key_enrolment::secure_boot()
 }
 
 const SWAP_SPARE: u64 = 30 * GIB;
-
-const LAYOUT: u64 = 2 * GIB;
+const LAYOUT: u64 = 3 * GIB;
 
 pub fn swap_fits(free: u64, gib: u64) -> bool {
     fits(free, gib)
@@ -228,7 +219,6 @@ pub fn uefi() -> bool {
 }
 
 impl Plan {
-
     pub fn words_in(&self) -> &str {
         if self.trindle_language.is_empty() { &self.locale } else { &self.trindle_language }
     }
@@ -236,6 +226,10 @@ impl Plan {
     pub fn language_setting(&self) -> Option<String> {
         let own = self.trindle_language.trim();
         (!own.is_empty() && own != nearest_tongue(&self.locale)).then(|| format!("language={own}"))
+    }
+
+    pub fn style_setting(&self) -> Option<String> {
+        self.bar.then(|| format!("{}={}", crate::common::ring_or_bar::STYLE, crate::common::ring_or_bar::BAR))
     }
 }
 
@@ -261,13 +255,16 @@ impl Drop for Plan {
         use zeroize::Zeroize;
         self.password.zeroize();
         self.disk_password.zeroize();
+        self.disk_pin.zeroize();
     }
 }
 
 impl Plan {
-
     pub fn swap_choices(&self, disks: &[Disk], memory: u64) -> Vec<u64> {
         let space = self.space(disks);
+        if self.target.is_some() && space.is_none() {
+            return Vec::new();
+        }
         swap_sizes(memory).into_iter().filter(|g| space.is_none_or(|s| swap_fits(s, *g))).collect()
     }
 
@@ -287,6 +284,16 @@ impl Plan {
 
     pub fn swap_hibernates(&self) -> bool {
         self.swap_size() >= memory_gib()
+    }
+
+    pub fn with_bar(mut self, bar: bool) -> Plan {
+        self.bar = bar;
+        self
+    }
+
+    pub fn with_flatpak(mut self, on: bool) -> Plan {
+        self.flatpak = on;
+        self
     }
 
     pub fn with_swap(mut self) -> Plan {
@@ -310,7 +317,6 @@ pub fn whole_disk(dev: &str) -> String {
             return base.to_string();
         }
     }
-
     let name = trimmed.rsplit('/').next().unwrap_or_default();
     if ["nvme", "mmcblk", "loop", "nbd", "md", "sr"].iter().any(|f| name.starts_with(f)) {
         return dev.to_string();
@@ -348,6 +354,9 @@ pub fn parse_os_prober(out: &str) -> Vec<(String, String)> {
 }
 
 pub fn disks() -> Vec<Disk> {
+    if cfg!(test) {
+        panic!("a test read this computer's disks");
+    }
     let json = text(&["lsblk", "-J", "-b", "-o", "PATH,TYPE,SIZE,MODEL,SERIAL,WWN,RM,FSTYPE,LABEL,FSUSED,MOUNTPOINT"]);
     let live = live_disk();
     let mut out = parse_disks(&json);
@@ -404,7 +413,6 @@ fn id_in(json: &str, dev: &str) -> String {
 
 pub fn parse_disks(json: &str) -> Vec<Disk> {
     let v: serde_json::Value = serde_json::from_str(json).unwrap_or(serde_json::Value::Null);
-
     let mut all = Vec::new();
     fn walk(v: &serde_json::Value, out: &mut Vec<serde_json::Value>) {
         for d in v.as_array().into_iter().flatten() {
@@ -447,6 +455,10 @@ pub fn mistyped(one: &str, two: &str) -> bool {
     !two.is_empty() && !one.starts_with(two)
 }
 
+pub fn like_a_pin(lock: Lock, password: &str) -> bool {
+    lock == Lock::ChipPin && trindle_shared::chip_pin::pin_shaped(password)
+}
+
 pub fn locales() -> Vec<(String, String)> {
     let supported = std::fs::read_to_string("/usr/share/i18n/SUPPORTED").unwrap_or_default();
     parse_locales(&supported)
@@ -478,7 +490,7 @@ fn name_from(stem: &str, file: &str) -> String {
     let country = country.split('@').next().unwrap_or(country);
     let own = |key: &str| file.lines()
         .find_map(|l| l.trim().strip_prefix(key).filter(|v| v.starts_with(char::is_whitespace)))
-        .map(|v| unescape(v.trim().trim_matches('"')))
+        .map(|v| unescape(v.trim().trim_start_matches('"').split('"').next().unwrap_or_default()))
         .filter(|v| !v.is_empty());
     let name = own("lang_name")
         .or_else(|| LANGUAGES.iter().find(|(c, _)| *c == lang).map(|(_, n)| n.to_string()))
@@ -487,8 +499,8 @@ fn name_from(stem: &str, file: &str) -> String {
     let name: String = chars.next().map(|c| char::to_uppercase(c).chain(chars).collect()).unwrap_or_default();
     match (own("country_name"), country.is_empty()) {
         (_, true) => name,
-        (Some(place), _) => format!("{name} ({place})"),
-        (None, _) => format!("{name} ({country})"),
+        (Some(place), _) => crate::common::live_language::language_in(&name, &place),
+        (None, _) => crate::common::live_language::language_in(&name, country),
     }
 }
 
@@ -528,14 +540,12 @@ const LANGUAGES: &[(&str, &str)] = &[
 pub fn layout_for(locale: &str) -> (String, String) {
     let country = str::to_uppercase(locale.split('.').next().unwrap_or("").split('_').nth(1).unwrap_or(""));
     let lang = locale.split(['_', '.']).next().unwrap_or("");
-
     if country == "CA" && lang != "fr" {
         return ("us".to_string(), String::new());
     }
     if let Some((_, layout, variant)) = KEYBOARD_BY_COUNTRY.iter().find(|(c, _, _)| *c == country) {
         return (layout.to_string(), variant.to_string());
     }
-
     let layout = match lang { "ar" => "ara", "zh" => "cn", other => other };
     (layout.to_string(), String::new())
 }
@@ -674,7 +684,6 @@ pub fn password_strength(pw: &str) -> (u8, String) {
     if digit { pool += 10 }
     if other { pool += 33 }
     let pool = pool.max(2);
-
     let distinct = {
         let mut seen: Vec<char> = pw.chars().collect();
         seen.sort_unstable();
@@ -683,7 +692,6 @@ pub fn password_strength(pw: &str) -> (u8, String) {
     };
     let effective = (pw.chars().count().min(64) as f64) * (distinct as f64 / pw.chars().count().max(1) as f64).max(0.35);
     let bits = effective * (pool as f64).log2();
-
     let seconds = 2f64.powf(bits - 1.0) / 1e10;
     let how_long = if seconds < 1.0 {
         t!("installer-guess-now").to_string()
@@ -756,12 +764,12 @@ mod tests {
 
     #[test]
     fn the_sizes_offered_are_the_memory_then_smaller_ones_that_fit() {
-        use super::{swap_sizes, Disk, Plan, Where, GIB};
+        use super::{swap_sizes, Disk, Plan, Where, GIB, LAYOUT};
         assert_eq!(swap_sizes(16), [16, 8, 4]);
         assert_eq!(swap_sizes(8), [8, 4]);
         assert_eq!(swap_sizes(4), [4]);
         assert_eq!(swap_sizes(2), [2]);
-        let disks = vec![Disk { dev: "/dev/sda".into(), size: 2 * GIB + 30 * GIB + 8 * GIB, ..Disk::default() }];
+        let disks = vec![Disk { dev: "/dev/sda".into(), size: LAYOUT + 30 * GIB + 8 * GIB, ..Disk::default() }];
         let mut plan = Plan::default();
         assert_eq!(plan.swap_choices(&disks, 16), [16, 8, 4], "every size until a space is chosen");
         plan.target = Some(Where::Erase { disk: "/dev/sda".into() });
@@ -788,6 +796,8 @@ mod tests {
         assert!(!on(Some(Where::Erase { disk: "/dev/sda".into() })));
         assert!(on(Some(Where::Erase { disk: "/dev/sdb".into() })));
         assert!(!on(Some(Where::Beside { part: "/dev/sdb1".into(), leave: 1000 * GIB })), "only what is left for Trindle counts");
+        assert!(!on(Some(Where::Erase { disk: "/dev/nope".into() })), "a chosen space that cannot be measured offers nothing");
+        assert!(!on(Some(Where::Beside { part: "/dev/nope1".into(), leave: 0 })));
     }
 
     #[test]
@@ -910,6 +920,9 @@ mod tests {
     fn languages_and_keyboards_are_listed() {
         let list = parse_locales("en_GB.UTF-8 UTF-8\nfr_FR.UTF-8 UTF-8\nen_US.UTF-8 UTF-8\nC.UTF-8 UTF-8\nen_GB ISO-8859-1\n");
         assert!(list.iter().any(|(c, n)| c == "fr_FR.UTF-8" && n.starts_with("Français (")));
+        assert_eq!(name_from("en_GB", "lang_name \"English\"\ncountry_name \"United Kingdom\"\n"), "English UK");
+        assert_eq!(name_from("en_US", "lang_name \"English\"\ncountry_name \"United States\"\n"), "English US");
+        assert_eq!(name_from("en_AU", "lang_name \"English\"\ncountry_name \"Australia\"\n"), "English (Australia)");
         assert!(list.iter().all(|(c, _)| c.ends_with(".UTF-8") && c != "C.UTF-8"));
         let keys = parse_keyboards("! layout\n  gb   English (UK)\n  fr   French\n! variant\n  dvorak  gb: English (UK, Dvorak)\n");
         assert!(keys.contains(&("gb".into(), "dvorak".into(), "English (UK, Dvorak)".into())));
@@ -930,6 +943,7 @@ mod tests {
         assert_eq!(name_from("aa_DJ", "lang_name     \"Qafar\"\ncountry_name  \"Yabuuti\"\n"), "Qafar (Yabuuti)");
         assert_eq!(name_from("syr", "lang_name   \"<U0723><U0718>\"\n"), "\u{723}\u{718}");
         assert_eq!(name_from("fr_CA", ""), "Français (CA)");
+        assert_eq!(name_from("uk_UA", "lang_name   \"Українська\" % ukrayins`ka [mova]\n"), "Українська (UA)", "a note after the name is no part of it");
         assert_eq!(name_from("sr_RS@latin", "country_name \"Srbija\"\n"), "Српски (Srbija)");
         assert_eq!(name_from("xx_YY", ""), "Xx (YY)");
     }

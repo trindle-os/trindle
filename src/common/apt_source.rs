@@ -46,7 +46,6 @@ pub fn candidates(policy: &str, archives: &HashMap<String, String>) -> HashMap<S
                 found.extend(label.map(|l| (n.to_string(), l)));
             }
         } else {
-
             let words: Vec<&str> = line.split_whitespace().filter(|w| *w != "***").collect();
             if let [version, priority] = words[..] {
                 inside = priority.parse::<i32>().is_ok() && want == Some(version);

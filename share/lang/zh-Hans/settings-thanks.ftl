@@ -74,7 +74,7 @@ settings-thanks-project-smithay = 构成 Trindle 窗口系统的 Rust 组件，�
 settings-thanks-project-alacritty = 终端，用 Rust 编写
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = 启动电脑、让你登录并使电脑进入睡眠
+settings-thanks-project-systemd = 启动电脑、让用户登录并使电脑进入睡眠
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = 驱动显卡芯片
@@ -146,14 +146,11 @@ settings-thanks-project-udisks = 驱动器和 U 盘
 settings-thanks-project-cups = 打印
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-# SAFETY: needs a human review before it ships
-settings-thanks-project-polkit = 在系统更改之前要求输入你的密码
+settings-thanks-project-polkit = 在系统更改之前要求输入密码
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = 运行较旧的 X11 程序
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = 触摸用的屏幕键盘
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = 快照
@@ -164,8 +161,6 @@ settings-thanks-project-btrfs = 使快照成为可能的磁盘格式
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = 固件更新
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = 让其他程序能使用网络共享和手机
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = 格式化和检查 Windows 与相机可读取的驱动器
@@ -180,7 +175,7 @@ settings-thanks-project-avahi = 在网络中查找打印机
 settings-thanks-project-hplip = HP 打印机和扫描仪
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = 这台电脑上的语音控制
+settings-thanks-project-whisper-cpp = 电脑上的语音控制
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = 绘制标题栏和启动画面上的文字，并绘制 Trindle 显示的每个字的形状
@@ -255,7 +250,7 @@ settings-thanks-included-voice-control-name = 语音控制
 settings-thanks-included-voice-control = whisper.cpp (MIT) 和 Whisper 模型。
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = 只有在你开启语音控制时，两者才会下载到这台电脑上。它们的许可证在下载文件夹中。
+settings-thanks-included-voice-control-where = 只有开启语音控制时，两者才会下载。它们的许可证在下载文件夹中。
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Papirus 图标
@@ -283,12 +278,12 @@ settings-thanks-keywords = 致谢 感谢 项目 开源 自由软件 捐赠 捐�
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    感谢每一位构建这些项目的人。如果其中某个项目对你很重要，点击心形即可查看在哪里可以捐赠。
+    感谢每一位构建列表中这些项目的人。
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-       *[other] Trindle 建立在 { $n } 个自由项目之上，其中大多数由志愿者完成。谢谢你们。
+       *[other] Trindle 建立在 { $n } 个自由项目之上，其中大多数由志愿者完成。
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -313,7 +308,7 @@ settings-thanks-where = { $name }：{ $where_read }
 settings-thanks-rust = Rust 库
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = 正在读取列表。
+settings-thanks-rust-reading = 正在读取列表
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -322,10 +317,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle 在这台电脑上找不到该列表。
+settings-thanks-rust-missing = 在电脑上找不到该列表。
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = 以文本形式打开完整列表
+settings-thanks-open-list = 以文本形式打开列表
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = 无法打开该列表。

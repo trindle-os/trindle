@@ -69,8 +69,6 @@ extern "system" fn egl_debug_log(
     });
 }
 
-/// Loads libEGL symbols, if not loaded already.
-/// This normally happens automatically during [`EGLDisplay`](super::EGLDisplay) initialization.
 pub fn make_sure_egl_is_loaded() -> Result<Vec<String>, Error> {
     use std::{
         ffi::{CStr, CString},
@@ -103,10 +101,8 @@ pub fn make_sure_egl_is_loaded() -> Result<Vec<String>, Error> {
 
     let extensions = unsafe {
         let p = super::wrap_egl_call_ptr(|| egl::QueryString(egl::NO_DISPLAY, egl::EXTENSIONS as i32))
-            .map_err(Error::InitFailed)?; //TODO EGL_EXT_client_extensions not supported
+            .map_err(Error::InitFailed)?;
 
-        // this possibility is available only with EGL 1.5 or EGL_EXT_platform_base, otherwise
-        // `eglQueryString` returns an error
         if p.is_null() {
             return Err(Error::EglExtensionNotSupported(&["EGL_EXT_platform_base"]));
         } else {
@@ -129,7 +125,6 @@ pub fn make_sure_egl_is_loaded() -> Result<Vec<String>, Error> {
                 egl::TRUE as isize,
                 egl::NONE as isize,
             ];
-            // we do not check for success, because there is not much we can do otherwise.
             egl::DebugMessageControlKHR(Some(egl_debug_log), debug_attribs.as_ptr());
         }
     });
@@ -137,7 +132,6 @@ pub fn make_sure_egl_is_loaded() -> Result<Vec<String>, Error> {
     Ok(extensions)
 }
 
-/// Module containing raw egl function bindings
 #[allow(clippy::all, missing_debug_implementations)]
 pub mod egl {
     use super::*;
@@ -185,10 +179,6 @@ pub mod egl {
             extern "system" fn(EGLDEBUGPROCKHR, *const types::EGLAttrib) -> types::EGLint,
         >(wayland_storage::DebugMessageControlKHR.f)(callback, attrib_list)
     }
-    /*
-     * `gl_generator` cannot generate bindings for the `EGL_WL_bind_wayland_display` extension.
-     *  Lets do it ourselves...
-     */
 
     #[allow(non_snake_case, unused_variables, dead_code)]
     #[inline]
@@ -343,16 +333,12 @@ pub mod egl {
         }
     }
 
-    // Accepted as <target> in eglCreateImageKHR
     pub const WAYLAND_BUFFER_WL: c_uint = 0x31D5;
-    // Accepted in the <attrib_list> parameter of eglCreateImageKHR:
     pub const WAYLAND_PLANE_WL: c_uint = 0x31D6;
-    // Possible values for EGL_TEXTURE_FORMAT:
     pub const TEXTURE_Y_U_V_WL: i32 = 0x31D7;
     pub const TEXTURE_Y_UV_WL: i32 = 0x31D8;
     pub const TEXTURE_Y_XUXV_WL: i32 = 0x31D9;
     pub const TEXTURE_EXTERNAL_WL: i32 = 0x31DA;
-    // Accepted in the <attribute> parameter of eglQueryWaylandBufferWL:
     pub const EGL_TEXTURE_FORMAT: i32 = 0x3080;
     pub const WAYLAND_Y_INVERTED_WL: i32 = 0x31DB;
 

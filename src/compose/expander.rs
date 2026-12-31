@@ -1,7 +1,4 @@
-//! Typing expansion: the person's own letters go
-//! into one short line held here only, and a plugin's trigger at its end is
-//! swapped for the plugin's words, typed by the compositor's own keyboard.
-//! The line is never written, logged or sent anywhere.
+//! Typing expansion.
 
 use std::path::Path;
 use std::sync::mpsc::{channel, Receiver, TryRecvError};
@@ -12,7 +9,6 @@ use smithay::input::keyboard::xkb;
 use crate::expand::{Expansion, LONGEST_TRIGGER, WORD};
 
 const LOOK_EVERY: Duration = Duration::from_secs(1);
-
 const FIRST_CODE: u32 = 9;
 const LAST_CODE: u32 = 255;
 
@@ -20,9 +16,7 @@ const LAST_CODE: u32 = 255;
 pub enum Typed {
     Letter(char),
     Back,
-
     Other,
-
     Nothing,
 }
 
@@ -51,7 +45,6 @@ pub struct Expander {
     list: Vec<Entry>,
     seen: Seen,
     looked: Option<Instant>,
-
     scanning: Option<Receiver<Scan>>,
 }
 
@@ -74,10 +67,10 @@ impl Expander {
                 Err(TryRecvError::Disconnected) => self.scanning = None,
             }
         }
-        if self.looked.is_some_and(|t| t.elapsed() < LOOK_EVERY) {
+        if self.looked.is_some_and(|t| crate::instant::now().saturating_duration_since(t) < LOOK_EVERY) {
             return;
         }
-        self.looked = Some(Instant::now());
+        self.looked = Some(crate::instant::now());
         let (folders, before) = (folders.to_path_buf(), self.seen.clone());
         let (tx, rx) = channel();
         if std::thread::Builder::new().name("expander-scan".into()).spawn(move || {
@@ -89,7 +82,7 @@ impl Expander {
 
     #[cfg(test)]
     pub fn with(list: Vec<Expansion>) -> Expander {
-        Expander { list: entries(list), looked: Some(Instant::now()), ..Expander::default() }
+        Expander { list: entries(list), looked: Some(crate::rig::origin() + Duration::from_secs(24 * 3600)), ..Expander::default() }
     }
 
     pub fn key(&mut self, typed: Typed) -> Option<Swap> {
@@ -105,7 +98,6 @@ impl Expander {
             }
             Typed::Letter(c) => {
                 self.line.push(c);
-
                 if self.line.len() > LONGEST_TRIGGER + 1 {
                     self.line.remove(0);
                 }
@@ -256,6 +248,18 @@ mod tests {
     }
 
     #[test]
+    fn the_line_typed_never_leaves_the_compositors_memory() {
+        let mut x = Expander::with(vec![e("tn#", "Trindle", false, false)]);
+        type_in(&mut x, "hunter2 Smith");
+        assert!(!format!("{x:?}").contains("hunter2"), "the line shows in what is said of the expander");
+        let code = crate::source::code(include_str!("expander.rs"));
+        let live = code.split("#[cfg(test)]").next().unwrap();
+        for out in ["info!", "warn!", "debug!", "trace!", "error!", "println!", "eprintln!", "dbg!", "std::fs::write", "File::create", "UnixStream", "TcpStream", "UdpSocket", ".send_to("] {
+            assert!(!live.contains(out), "the expander can send what is typed out through {out}");
+        }
+    }
+
+    #[test]
     fn a_trigger_at_the_end_of_the_line_is_swapped_and_the_line_emptied() {
         let mut x = Expander::with(vec![e("tn#", "Trindle", false, false)]);
         assert_eq!(type_in(&mut x, "hello tn#"), Some(Swap { remove: 2, words: "Trindle".into() }));
@@ -325,9 +329,11 @@ mod tests {
         let mut x = Expander::default();
         x.refresh(&dir);
         assert!(x.scanning.is_some() && x.list.is_empty(), "the look was made on the key's own thread");
-        let start = Instant::now();
-        while x.list.is_empty() && start.elapsed() < Duration::from_secs(5) {
-            std::thread::sleep(Duration::from_millis(20));
+        for _ in 0..250 {
+            if !x.list.is_empty() {
+                break;
+            }
+            crate::test_clock::let_pass(20);
             x.refresh(&dir);
         }
         assert_eq!(type_in(&mut x, "tn;").map(|s| s.words), Some("Trindle".to_string()));
@@ -345,7 +351,6 @@ mod tests {
         assert_eq!(&typed[..2], &[xkb::Keysym::BackSpace, xkb::Keysym::BackSpace]);
         let text: String = typed[2..].iter().filter_map(|s| s.key_char()).collect();
         assert_eq!(text, swap.words);
-
         let many: String = (0..600u32).filter_map(|i| char::from_u32(0x4E00 + i)).collect();
         let maps = keymaps(&Swap { remove: 0, words: many.clone() });
         assert!(maps.len() > 1);
@@ -355,7 +360,6 @@ mod tests {
         }).collect();
         assert_eq!(back, many);
     }
-
     #[test]
     fn a_short_code_typed_by_hand_becomes_the_words_in_the_window() {
         use crate::rig::{alone, Rig};
@@ -386,10 +390,9 @@ mod tests {
             tn(&mut rig);
             assert_eq!(rig.typed(app), "tn;", "a plugin not allowed expand had its code swapped");
             rig.allow(id, &["expand"]);
-            std::thread::sleep(Duration::from_millis(1100));
-
+            crate::instant::pass(Duration::from_millis(1100));
             rig.key_by_hand(SPACE);
-            std::thread::sleep(Duration::from_millis(300));
+            crate::test_clock::let_pass(300);
             tn(&mut rig);
             assert_eq!(rig.typed(app), "tn; Trindle \u{20ac} \u{fc}ber", "the code was not swapped for the words");
             rig.key_by_hand(A);
@@ -397,24 +400,21 @@ mod tests {
             rig.key_by_hand(A);
             rig.key_by_hand_only(SHIFT, false);
             assert_eq!(rig.typed(app), "tn; Trindle \u{20ac} \u{fc}beraA", "the person's own keymap and Shift were not given back");
-
             for k in [SPACE, Q, Q, SEMICOLON] {
                 rig.made_up_key(k);
             }
             assert!(rig.typed(app).ends_with(" qq;"), "a made-up key was watched: {}", rig.typed(app));
-
             rig.password_box(app);
             rig.key_by_hand(SPACE);
             tn(&mut rig);
             assert!(rig.typed(app).ends_with(" tn;"), "a password box was watched: {}", rig.typed(app));
-
             rig.allow(id, &[]);
-            std::thread::sleep(Duration::from_millis(1100));
+            crate::instant::pass(Duration::from_millis(1100));
             let app2 = rig.join(ClientState::default());
             rig.window(app2, false);
             rig.onto_the_window_in_front();
             rig.key_by_hand(SPACE);
-            std::thread::sleep(Duration::from_millis(300));
+            crate::test_clock::let_pass(300);
             tn(&mut rig);
             assert_eq!(rig.typed(app2), " tn;", "withdrawn, the code was still swapped");
         });
@@ -438,14 +438,12 @@ mod tests {
     }
 
     fn held_modifiers_and_the_lock_screen_stop_the_watching(rig: &mut crate::rig::Rig, app: usize) {
-
         for held in [ALT, SUPER] {
             rig.key_by_hand_only(held, true);
             tn(rig);
             rig.key_by_hand_only(held, false);
             assert!(!ends(rig, app, "Trindle"), "a code typed with {held} held was swapped: {}", rig.typed(app));
         }
-
         rig.key_by_hand(SPACE);
         rig.key_by_hand(T);
         rig.key_by_hand(N);
@@ -461,7 +459,6 @@ mod tests {
         use crate::state::ClientState;
         use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_shell_v1::Layer as On;
         use wayland_protocols_wlr::layer_shell::v1::client::zwlr_layer_surface_v1::KeyboardInteractivity;
-
         let root = rig.join(ClientState { from_root: true, ..ClientState::default() });
         let question = rig.panel_sized(root, "org.example.question", On::Overlay, 400, 200, KeyboardInteractivity::None);
         rig.key_by_hand(SPACE);
@@ -471,7 +468,6 @@ mod tests {
         rig.key_by_hand(SPACE);
         tn(rig);
         assert!(ends(rig, app, "Trindle"), "typing was not watched again once the question went: {}", rig.typed(app));
-
         let other = rig.join(ClientState::default());
         rig.key_by_hand(SPACE);
         rig.key_by_hand(T);
@@ -488,7 +484,6 @@ mod tests {
 
     fn a_change_of_window_a_click_and_a_scroll_forget_what_was_typed(rig: &mut crate::rig::Rig) {
         use crate::state::ClientState;
-
         rig.key_by_hand(SPACE);
         rig.key_by_hand(T);
         rig.key_by_hand(N);
@@ -530,9 +525,9 @@ mod tests {
             let app = rig.join(ClientState::default());
             rig.window(app, false);
             rig.onto_the_window_in_front();
-            std::thread::sleep(Duration::from_millis(1100));
+            crate::instant::pass(Duration::from_millis(1100));
             rig.key_by_hand(SPACE);
-            std::thread::sleep(Duration::from_millis(300));
+            crate::test_clock::let_pass(300);
             tn(&mut rig);
             assert!(ends(&rig, app, "Trindle"), "the code was not swapped: {}", rig.typed(app));
             held_modifiers_and_the_lock_screen_stop_the_watching(&mut rig, app);

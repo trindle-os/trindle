@@ -6,12 +6,8 @@ settings-datetime-title = Date et heure
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = fuseau horaire horloge heure date
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Changer le fuseau horaire ou l'heure automatique demande le mot de passe d'un administrateur.
-
 # Spoken name of the picture of the clock at the top of the page.
-settings-datetime-time-now = L'heure actuelle
+settings-datetime-time-now = Heure actuelle
 
 # Name of a way to write the ring's clock: hours 00 to 23.
 settings-datetime-24 = 24 heures
@@ -65,13 +61,13 @@ settings-datetime-not-real = Cette date n'existe pas.
 settings-datetime-it-is = Il est { $time } le { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Le service de l'heure ne répond pas, donc vous ne pouvez pas changer l'heure ici.
+settings-datetime-service-down = Le service de l'heure ne répond pas. L'heure ne peut pas être changée dans Réglages.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Il est { $time } le { $date }. L'horloge se règle toute seule.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Il est { $time } le { $date }. L'horloge se réglera dès que l'ordinateur sera connecté à internet.
+settings-datetime-it-is-checks = Il est { $time } le { $date }. L'horloge se règle dès que l'ordinateur est connecté à internet.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Il est { $time } le { $date }. L'horloge est réglée à la main.
@@ -85,11 +81,8 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Il est { $time } le { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = L'horloge au milieu de l'anneau peut afficher 24 ou 12 heures, avec ou sans secondes. Cela ne change que l'horloge de l'anneau. Les dates et heures dans les programmes suivent les formats choisis dans Région et langue.
-
 # Heading of the card with the clock settings.
-settings-datetime-the-clock = L'horloge
+settings-datetime-the-clock = Horloge
 
 # Heading of the line shown when the time service is not answering.
 settings-datetime-service-down-line = Le service de l'heure ne répond pas
@@ -98,7 +91,7 @@ settings-datetime-service-down-line = Le service de l'heure ne répond pas
 settings-datetime-needs-timesyncd = Installez d'abord systemd-timesyncd.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Régler l'heure automatiquement
+settings-datetime-set-auto = Heure automatique
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Fuseau horaire
@@ -107,21 +100,16 @@ settings-datetime-time-zone = Fuseau horaire
 settings-datetime-set-date-time = Régler la date et l'heure
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Régler l'heure à la main
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Quand l'heure automatique est activée, l'horloge se compare aux serveurs de temps sur internet chaque fois que l'ordinateur est connecté. Quand elle est désactivée, vous saisissez la date et l'heure à la main. Le fuseau horaire indique aussi à la lumière de nuit quand le soleil se couche. Les deux demandent le mot de passe d'un administrateur. L'horloge au milieu de l'anneau peut afficher 24 ou 12 heures, avec ou sans secondes. Cela ne change que l'horloge de l'anneau. Les dates et heures dans les programmes suivent les formats choisis dans Région et langue.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Quand l'heure automatique est activée, l'horloge se compare aux serveurs de temps sur internet chaque fois que l'ordinateur est connecté. Quand elle est désactivée, vous saisissez la date et l'heure à la main. Le fuseau horaire indique aussi à la lumière de nuit quand le soleil se couche. Les deux demandent le mot de passe d'un administrateur. Pour régler l'heure depuis internet, il faut systemd-timesyncd : sudo apt install systemd-timesyncd. L'horloge au milieu de l'anneau peut afficher 24 ou 12 heures, avec ou sans secondes. Cela ne change que l'horloge de l'anneau. Les dates et heures dans les programmes suivent les formats choisis dans Région et langue.
+settings-datetime-by-hand = Réglage manuel
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Afficher comme
+settings-datetime-show-as = Format de l'horloge
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = L'horloge de l'anneau
+settings-datetime-rings-clock = Horloge de l'anneau
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Horloge de la barre

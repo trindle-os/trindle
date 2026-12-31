@@ -27,25 +27,17 @@ store-grid-updates-waiting =
 store-grid-home-line = { $apps } للاختيار من Flathub؛ { $more }.
 
 # Part of the front page's line when nothing waits to be updated.
-store-grid-home-uptodate = كل ما لديك محدَّث
+store-grid-home-uptodate = كل شيء محدَّث
 
-# Line under the title of a page of apps; says how many there are.
-store-grid-line = { $apps }.
 
 # Line under the title of a search that found nothing.
-store-grid-none-found = لا توجد تطبيقات تطابق «{ $text }».
+store-grid-none-found = لا تطبيقات تطابق «{ $text }»
 
 # Line under the title of an empty page of apps.
-store-grid-none-here = لا توجد تطبيقات هنا بعد.
-
-# Advice in the empty page of a search.
-store-grid-try-shorter = جرّب كلمة أقصر، أو اختر فئة من القائمة على اليسار.
-
-# Advice in the empty page of a kind of apps.
-store-grid-search-or-look = ابحث بالاسم في الأعلى، أو اختر فئة أخرى من القائمة على اليسار.
+store-grid-none-here = لا تطبيقات في القائمة بعد
 
 # Under a page of apps: how many are shown of how many there are.
-store-grid-showing = يُعرض { $shown } من { $apps }.
+store-grid-showing = عرض { $shown } من { $apps }
 
 # Link under a page of apps that shows more of them.
 store-grid-show-more = اعرض { $next } أخرى
@@ -57,19 +49,7 @@ store-wait-fetching = جارٍ جلب قائمة التطبيقات من Flathub
 store-wait-no-reach = تعذّر على التطبيقات الوصول إلى Flathub.
 
 # Under the title of the waiting page when the computer is not connected.
-store-wait-offline = هذا الحاسوب غير متصل بالإنترنت. ستحاول التطبيقات من جديد عندما يتصل.
-
-# In the waiting page when the computer is not connected.
-store-wait-comes-from = التطبيقات المعروضة للاختيار تأتي من Flathub عبر الإنترنت.
-
-# In the waiting page: which pages work meanwhile; the pages are listed first.
-store-still-work-it = { $pages } وإعدادات التطبيقات، على اليسار، تعمل بدونه.
-
-# In the waiting page when Flathub did not answer: which pages work meanwhile.
-store-still-work-flathub = { $pages } وإعدادات التطبيقات، على اليسار، تعمل بدون Flathub.
-
-# In the waiting page when the computer is not connected: which pages work meanwhile.
-store-still-work-internet = { $pages } وإعدادات التطبيقات، على اليسار، تعمل بدون الإنترنت.
+store-wait-offline = غير متصل بالإنترنت. تُجلب القائمة من جديد عند الاتصال.
 
 # Main button of the waiting page that tries again to fetch Flathub's list.
 store-wait-try-again = حاول مرة أخرى
@@ -82,9 +62,6 @@ store-no-browser = لا يوجد متصفح ويب لفتح { $url }. ثبّت �
 
 # Said in the card or under the title while the lists are being read.
 store-looking = جارٍ البحث…
-
-# Said under an app's row on the Install page when the app was put in.
-store-done-installed-note = هو في المثبّتة الآن، وفي الحلقة
 
 # Said under an app's row when it was taken off, and the word on its dial.
 store-done-removed = أُزيل
@@ -114,7 +91,7 @@ store-tab-deb-files = ملفات Deb
 store-tab-plugins = الإضافات
 
 # Line under the title of the Installed page when nothing is installed.
-store-installed-nothing = لا شيء مثبّت بعد. ستجد تطبيقات للتجربة في الاستكشاف.
+store-installed-nothing = لا شيء مثبّت بعد. ابحث عن تطبيقات في الاستكشاف.
 
 # Line under the title of the Installed page when only plugins are installed.
 store-installed-only-plugins =
@@ -287,9 +264,6 @@ store-installed-search = ابحث في المثبّت
 # Line under the Installed title when an AppImage could not be added.
 store-installed-appimage-failed = تعذّرت إضافة AppImage.
 
-# In the card of the Installed page when nothing is installed.
-store-installed-empty = يظهر هنا كل ما تثبّته: تطبيقات من الاستكشاف أو GitHub، وملفات AppImage، وبرامج من ملفات .deb، والإضافات.
-
 # In the card of the Installed page when the search matches nothing.
 store-installed-no-match = لا شيء مثبّت يطابق «{ $find }».
 
@@ -331,16 +305,16 @@ store-add-no-chooser = لا يستطيع Trindle فتح منتقي الملفا�
 store-add-adding = جارٍ الإضافة…
 
 # Words under the search box when an AppImage let go on the window is already there.
-store-add-already = { $name } مثبّت بالفعل. ستجده في المثبّتة.
+store-add-already = { $name } مثبّت بالفعل. ابحث عنه في المثبّتة.
 
 # Words once an AppImage is in the ring.
-store-add-in-ring = تمت الإضافة. أصبح الآن في قائمتك.
+store-add-in-ring = أُضيف إلى القائمة.
 
 # Red words under the search box when a dropped file is not a Flatpak reference this computer can use.
-store-add-bad-ref = هذا ليس مرجع Flatpak يستطيع هذا الحاسوب استخدامه.
+store-add-bad-ref = الملف ليس مرجع Flatpak يستطيع الحاسوب استخدامه.
 
 # Words under the search box once a Flatpak reference is installed.
-store-add-installed-ref = تم تثبيت { $name }.
+store-add-installed-ref = تم تثبيت { $name }
 
 # Red words when Flatpak gave no reason it would not install a reference.
 store-add-ref-refused = تعذّر على Flatpak تثبيته.
@@ -350,6 +324,18 @@ store-add-ref-failed = تعذّر على Trindle تثبيت { $name }. { $why }
 
 # Words in the Installed card while an AppImage replaces another.
 store-add-replacing = جارٍ الاستبدال…
+# Red words under the search box when an AppImage is built for Intel or AMD and this computer is not.
+store-add-intel = مبني لحواسيب Intel أو AMD، وليس لهذا الحاسوب.
+# Red words under the search box when an AppImage is built for ARM and this computer is not.
+store-add-arm = مبني لحواسيب ARM، وليس لهذا الحاسوب.
+# Red words under the search box when an AppImage is built for 32-bit computers.
+store-add-32bit = مبني لحواسيب 32 بت، وليس لهذا الحاسوب.
+# Red words under the search box when an AppImage is built for some other kind of computer.
+store-add-other-machine = مبني لنوع آخر من الحواسيب.
+# Red words under the search box when a file is no AppImage program.
+store-add-not-appimage = ليس AppImage.
+store-add-link = لا تُفتح الروابط. اختر ملف AppImage نفسه.
+store-add-unreadable = تعذّرت قراءة الملف.
 
 # Heading of the question when an AppImage has the name of one already there.
 store-replace-head = { $name } موجود بالفعل
@@ -358,10 +344,10 @@ store-replace-head = { $name } موجود بالفعل
 store-replace-new = الجديد
 
 # Small heading over the AppImage already there.
-store-replace-old = الموجود بالفعل
+store-replace-old = الموجود
 
 # Tip of the round button that keeps the AppImage already there.
-store-replace-skip = تخطَّ وأبقِ القديم
+store-replace-skip = أبقِ القديم
 
 # Button that replaces the AppImage already there with the new one.
 # SAFETY: needs a human review before it ships
@@ -371,24 +357,18 @@ store-replace-do = استبدال
 store-job-no-reason = لم ينتهِ. لم يُذكر أي سبب.
 
 # Tip of the round i button beside a refusal that shows what is behind it.
-store-show-behind = اعرض موضع المشكلة
+store-show-behind = اعرض المشكلة
 
-# Placeholder of the box on the GitHub page.
-store-gh-search-placeholder = ابحث في التطبيقات (اضغط Enter للبحث في GitHub أيضًا)
+# Note in the Search GitHub card when the computer has no internet.
+store-gh-offline-note = تعذّر على Trindle البحث في GitHub دون اتصال بالإنترنت.
 
-# Heading of the card of matches from AppImageHub.
-store-gh-hub = على AppImageHub ({ $n })
-
-# Note on the GitHub page when the computer has no internet.
-store-gh-offline-note = لم يستطع Trindle البحث في GitHub، لأن هذا الحاسوب غير متصل بالإنترنت.
-
-# Note on the GitHub page while GitHub is being asked.
+# Note in the Search GitHub card while GitHub is being asked.
 store-gh-asking = جارٍ التحقق من GitHub…
 
-# Note on the GitHub page when GitHub knows nothing more.
+# Note in the Search GitHub card when GitHub knows nothing more.
 store-gh-nothing-more = لا شيء آخر على GitHub.
 
-# Note on the GitHub page while the projects found are looked through.
+# Note in the Search GitHub card while the projects found are looked through.
 store-gh-looking =
     { $n ->
         [zero] لا مشاريع للبحث فيها عن ملفات AppImage وFlatpak…
@@ -399,8 +379,8 @@ store-gh-looking =
        *[other] جارٍ البحث عن ملفات AppImage وFlatpak في { $n } مشروع…
     }
 
-# Note on the GitHub page when no match has a file for this computer.
-store-gh-none-fit = لا تحتوي أي من النتائج على GitHub على ملف AppImage أو Flatpak يناسب هذا الحاسوب.
+# Note in the Search GitHub card when no match has a file for this computer.
+store-gh-none-fit = لا تحتوي أي نتيجة على GitHub على ملف AppImage أو Flatpak يناسب الحاسوب.
 
 # Heading of the card of matches from GitHub.
 store-gh-on = على GitHub
@@ -408,12 +388,9 @@ store-gh-on = على GitHub
 # Heading of the card that holds the search box.
 store-gh-search-card = ابحث في GitHub
 
-# Line under the title of the GitHub page.
-# SAFETY: needs a human review before it ships
-store-gh-line = تطبيقات على GitHub، بصيغة ملفات AppImage أو Flatpak. لا أحد يفحصها، لذا ثبّت فقط من أشخاص تثق بهم.
 
-# Line under the title of the GitHub page when the computer has no internet.
-store-gh-offline = لا يمكن البحث في GitHub ما دام هذا الحاسوب غير متصل بالإنترنت.
+# Line under the title of GitHub's results when the computer has no internet.
+store-gh-offline = لا يمكن البحث في GitHub دون اتصال بالإنترنت.
 
 # On a GitHub project's line: it has a Flatpak file and an AppImage.
 store-gh-both-kinds = Flatpak وAppImage
@@ -439,11 +416,7 @@ store-gh-key = مفتاح GitHub
 store-gh-key-stored = مفتاح GitHub محفوظ
 
 # In the GitHub key's box: what the key is for.
-# SAFETY: needs a human review before it ships
-store-gh-key-words = من شبه المؤكد أنك لا تحتاج إلى واحد. بدون مفتاح، يسمح GitHub بـ 60 طلبًا في الساعة من هذا الحاسوب. ومعه، يسمح بـ 5,000. المفتاح يرفع هذا الحد فقط. ويُستخدم للاطلاع على الملفات العامة وليس لشيء غيره. فهو لا يعطي Trindle أي طريق إلى حسابك، ولا تحدد أي أذونات عند إنشائه. يُحفظ على هذا الحاسوب، في سلسلة مفاتيحك، ولا يُرسل إلا إلى GitHub.
-
-# In the GitHub key's box: how to make a key.
-store-gh-key-how = أنشئ مفتاحًا على GitHub، وأعطه أي اسم واترك كل الأذونات كما هي. اضغط إنشاء الرمز، ثم الصق هنا ما يعرضه.
+store-gh-key-words = من شبه المؤكد أنه لا حاجة إلى مفتاح. بدون مفتاح، يسمح GitHub بـ 60 طلبًا في الساعة من الحاسوب. ومعه، يسمح بـ 5,000. يُستخدم المفتاح للاطلاع على الملفات العامة فقط، ولا يعطي Trindle أي طريق إلى حساب GitHub. يُحفظ في سلسلة المفاتيح ولا يُرسل إلا إلى GitHub.
 
 # Red words under the GitHub key's box when the key could not be removed.
 store-gh-key-not-removed = لم تتم إزالته: { $why }
@@ -458,7 +431,6 @@ store-gh-key-keep-empty = اتركه فارغًا للإبقاء عليه
 store-gh-key-paste = الصق المفتاح
 
 # Tip of the round button that removes the stored GitHub key.
-# SAFETY: needs a human review before it ships
 store-gh-key-remove = أزِل المفتاح
 
 # Link in the GitHub key's box to the page where a key is made.
@@ -468,13 +440,10 @@ store-gh-key-make = أنشئ مفتاحًا على GitHub
 store-gh-key-keep = احفظ المفتاح
 
 # Red words when a project's newest release has nothing for this computer.
-store-gh-nothing-installs = لا شيء في أحدث إصدار منه يمكن تثبيته على هذا الحاسوب.
+store-gh-nothing-installs = لا شيء في أحدث إصدار منه يمكن تثبيته على الحاسوب.
 
 # Word on the file's dial and under a GitHub file when it was added.
 store-added = أُضيف
-
-# Line under the title of the Move your apps page.
-store-bk-line = تطبيقاتك وإعداداتك، في ملف واحد تحمله إلى أي مكان.
 
 # Heading of the card that makes a backup.
 store-bk-card = نسخ احتياطي
@@ -483,10 +452,10 @@ store-bk-card = نسخ احتياطي
 store-bk-making-tip = جارٍ إنشاء النسخة الاحتياطية
 
 # Main button that makes the backup.
-store-bk-make = أنشئ النسخة الاحتياطية
+store-bk-make = أنشئ نسخة احتياطية
 
 # Tip of the round button that shows the backup in Folders.
-store-bk-show = اعرضها في Folders
+store-bk-show = فتح المجلد
 
 # Name of the switch for the list of apps in a backup.
 store-bk-apps = التطبيقات
@@ -495,11 +464,11 @@ store-bk-apps = التطبيقات
 store-bk-apps-list =
     { $n ->
         [zero] قائمة بلا تطبيقات Flatpak.
-        [one] قائمة تطبيق Flatpak الواحد لديك.
-        [two] قائمة تطبيقَي Flatpak لديك.
-        [few] قائمة تطبيقات Flatpak الـ { $n } لديك.
-        [many] قائمة تطبيقات Flatpak الـ { $n } لديك.
-       *[other] قائمة تطبيقات Flatpak الـ { $n } لديك.
+        [one] قائمة تطبيق Flatpak واحد.
+        [two] قائمة تطبيقَي Flatpak.
+        [few] قائمة { $n } تطبيقات Flatpak.
+        [many] قائمة { $n } تطبيقًا من Flatpak.
+       *[other] قائمة { $n } تطبيق Flatpak.
     }
 
 # Under the Apps switch: the list, then why the file stays small.
@@ -518,25 +487,25 @@ store-bk-settings = إعدادات Trindle
 store-bk-now = { $sub } الحجم الآن { $size }.
 
 # Name of the row that says where the backup goes.
-store-bk-where = أين تذهب
+store-bk-where = موقع النسخة الاحتياطية
 
 # Under that row: the folder and the file's name.
-store-bk-where-sub = مجلدك الشخصي، باسم { $name }
+store-bk-where-sub = المجلد الشخصي، باسم { $name }
 
 # Heading of the card that puts a backup back.
-store-bk-back-card = استرجع نسخة احتياطية
+store-bk-back-card = استرجاع نسخة احتياطية
 
 # Tip of the round button, and name of the row, that choose a backup file.
 store-bk-choose = اختر ملف نسخة احتياطية
 
 # Note in the card that puts a backup back.
-store-bk-back-note = يثبّت الاسترجاع تطبيقات النسخة الاحتياطية ويعيد بياناتها وإعداداتها. مستنداتك وصورك ليست في النسخة الاحتياطية، لذا انسخها بنفسك.
+store-bk-back-note = يثبّت الاسترجاع التطبيقات ويعيد بياناتها وإعداداتها. المستندات والصور ليست في النسخة الاحتياطية، لذا انسخها على حدة.
 
 # Said while a backup is being made.
-store-bk-making = جارٍ النسخ الاحتياطي. قد يستغرق هذا بضع دقائق.
+store-bk-making = جارٍ النسخ الاحتياطي. قد يستغرق ذلك بضع دقائق.
 
 # Said when a backup is made: the file and its size.
-store-bk-made = النسخة الاحتياطية هي { $path } ({ $size }). انسخها إلى فلاشة USB أو تخزين سحابي لتأخذها معك.
+store-bk-made = النسخة الاحتياطية هي { $path } ({ $size }). انسخها إلى ذاكرة USB أو تخزين سحابي لنقلها إلى مكان آخر.
 
 # Red words when no connection to the file chooser exists.
 store-bk-no-bus = لم تُختر نسخة احتياطية، لأن Trindle لا يستطيع الاتصال بمنتقي الملفات.
@@ -589,8 +558,7 @@ store-src-no-program = { $what }. أُضيف المصدر، لكن البرنا�
 store-src-other-way = { $what } مثبّت بطريقة أخرى.
 
 # Tip of the round button that removes a maker's source and its program.
-# SAFETY: needs a human review before it ships
-store-src-remove-both = أزِله مع مصدره
+store-src-remove-both = أزِل مع المصدر
 
 # Link to a maker's page, naming the program.
 store-src-open = افتح { $name }
@@ -623,21 +591,19 @@ store-src-program = البرنامج المراد تثبيته
 store-src-program-hint = اختياري
 
 # Tip of the round button that adds the source typed.
-store-src-add-this = أضف هذا المصدر
+store-src-add-this = أضف المصدر
 
 # Heading of the card that adds another source.
 store-src-another = أضف مصدرًا آخر
 
 # Note in that card.
-# SAFETY: needs a human review before it ships
-store-src-another-note = يستطيع المصدر تثبيت تحديثات للحاسوب كله، لذلك أضف فقط مصنّعين تثق بهم. يطلب كل مصدر كلمة مرور المدير.
+store-src-another-note = يستطيع المصدر تثبيت تحديثات للحاسوب كله، لذا لا تضف إلا صانعين موثوقين. يطلب كل مصدر كلمة مرور المسؤول.
 
 # Tip of the round button that removes a source that is already on the computer.
-# SAFETY: needs a human review before it ships
-store-src-remove-this = أزِل هذا المصدر
+store-src-remove-this = أزِل المصدر
 
 # Heading of the card of sources already on the computer.
-store-src-already = موجودة بالفعل على هذا الحاسوب
+store-src-already = موجودة بالفعل على الحاسوب
 
 # Red words when the addresses of a new source are not secure.
 store-src-bad-address = يجب أن يبدأ العنوانان بـ https://
@@ -654,13 +620,10 @@ store-src-starting = جارٍ البدء
 # Said under Tailscale's row while its sign-in page is opened.
 store-src-opening = جارٍ فتح صفحة تسجيل الدخول إلى Tailscale...
 
-# Said under Tailscale's row once its sign-in page has opened.
-store-src-opened = سجّل الدخول في الصفحة التي فُتحت. سيتابع Trindle من تلقاء نفسه بعد ذلك.
-
 # Said under Tailscale's row when it is connected.
 store-src-connected = متصل
 
-# Said under the backup row when its apps come from an http address on the home network: the link is not encrypted, and the restore goes on.
+# Said under the backup row when its apps come from an http address on the local network: the link is not encrypted, and the restore goes on.
 # SAFETY: needs a human review before it ships
 store-bk-http-line = الرابط المؤدي إلى التطبيقات غير مشفّر.
 
@@ -669,12 +632,10 @@ store-bk-http-line = الرابط المؤدي إلى التطبيقات غير 
 store-bk-http-title = غير مشفّر
 
 # Words of that card.
-# SAFETY: needs a human review before it ships
-store-bk-http-card = هذا الاتصال غير مشفّر. يمكن لأي شخص أن يرى ما يُرسل في الطريق، أو أن يستبدل النسخة الاحتياطية بأخرى مختلفة.
+store-bk-http-card = الاتصال غير مشفّر. يمكن لأي شخص أن يرى ما يُرسل في الطريق، أو أن يستبدل النسخة الاحتياطية بأخرى مختلفة.
 
 # Label of the tick box on that card; the restore button works only once it is on.
-# SAFETY: needs a human review before it ships
-store-bk-http-tick = أفهم هذا الخطر وأقبله
+store-bk-http-tick = قبول الخطر
 
 # Button on that card that restores the backup.
 # SAFETY: needs a human review before it ships
@@ -686,7 +647,7 @@ store-bk-http-cancel = إلغاء
 
 # Heading of the card that asks what to do with a Flatpak being removed.
 # SAFETY: needs a human review before it ships
-store-flatpak-ask-head = هل تريد إزالة { $name }؟
+store-flatpak-ask-head = هل تريد إلغاء تثبيت { $name }؟
 
 # Under that heading: how much saved data the app has.
 store-flatpak-ask-size = تشغل بياناته المحفوظة { $size }.
@@ -703,15 +664,13 @@ store-flatpak-ask-undone = لا يمكن استعادة البيانات الم�
 
 # Button: remove the app and leave the data it saved.
 # SAFETY: needs a human review before it ships
-store-flatpak-keep = إزالة مع إبقاء البيانات
+store-flatpak-keep = إلغاء التثبيت مع إبقاء البيانات
 
 # Button (red): remove the app and delete its saved data.
-# SAFETY: needs a human review before it ships
-store-flatpak-wipe = إزالة وحذف بياناته
+store-flatpak-wipe = إلغاء التثبيت مع البيانات
 
 # Button (red): delete only the saved data and keep the app.
-# SAFETY: needs a human review before it ships
-store-flatpak-data-only = حذف بياناته فقط
+store-flatpak-data-only = احذف البيانات فقط
 
 # Why Delete its data only is greyed.
 store-flatpak-data-only-none = لا توجد له بيانات محفوظة لحذفها.
@@ -721,7 +680,7 @@ store-flatpak-data-only-none = لا توجد له بيانات محفوظة لح
 store-flatpak-cancel = إلغاء
 
 # Said under the card or the row once only the data has been deleted.
-store-flatpak-data-gone = لم تعد بياناته المحفوظة موجودة.
+store-flatpak-data-gone = حُذفت البيانات المحفوظة
 
 # Words while only the data is being deleted.
 store-flatpak-data-going = جارٍ حذف بياناته المحفوظة…
@@ -730,7 +689,8 @@ store-flatpak-data-going = جارٍ حذف بياناته المحفوظة…
 # SAFETY: needs a human review before it ships
 store-flatpak-ask-uncounted = تعذّر قياس بياناته المحفوظة.
 
-store-hub-warning = يكتفي AppImageHub بسرد المشاريع. لا أحد يراجعها أو يفحصها، ولا يلزم أن تكون موقّعة. يشغّل Trindle كل AppImage داخل صندوق له مجلد منزلي خاص به. في البداية يستطيع استخدام الإنترنت والصوت، لكنه لا يرى أيًّا من ملفاتك.
+# Said before every Add of an AppImage from AppImageHub, in plain ink: what is and is not checked, and how Trindle boxes it.
+store-hub-warning = يكتفي AppImageHub بسرد المشاريع. لا أحد يراجعها أو يفحصها، ولا يلزم أن تكون موقّعة. يشغّل Trindle كل AppImage داخل صندوق له مجلد منزلي خاص به. في البداية يستطيع استخدام الإنترنت والصوت ومجلدات المستندات والتنزيلات والصور والموسيقى والفيديو وسطح المكتب. ويمكن إيقاف أي منها في الأذونات.
 
 # Said once where AppImages are listed: the line saying where each comes from is not checked.
 store-from-hint = ما يذكره AppImage عن مصدره مجرد دليل. لا يفحصه Trindle.
@@ -739,7 +699,15 @@ store-from-hint = ما يذكره AppImage عن مصدره مجرد دليل. ل
 store-from-github = على GitHub: { $repo }
 
 # The same, with how many stars the project has.
-store-from-github-stars = على GitHub: { $repo }، { $stars } نجمة
+store-from-github-stars =
+    { $n ->
+        [zero] على GitHub: { $repo }، { $stars } نجمة
+        [one] على GitHub: { $repo }، { $stars } نجمة
+        [two] على GitHub: { $repo }، { $stars } نجمة
+        [few] على GitHub: { $repo }، { $stars } نجمة
+        [many] على GitHub: { $repo }، { $stars } نجمة
+       *[other] على GitHub: { $repo }، { $stars } نجمة
+    }
 
 # Where an AppImage comes from: a website, by its name.
 store-from-site = ليس على GitHub. مصدره { $site }
@@ -748,7 +716,7 @@ store-from-site = ليس على GitHub. مصدره { $site }
 store-from-unknown = المصدر غير معروف
 
 # Round button that opens the website an AppImage is fetched from.
-store-from-site-open = افتح موقعه
+store-from-site-open = افتح الموقع
 
 # When an app was last updated.
 store-age-updated = آخر تحديث: { $date }
@@ -769,20 +737,10 @@ store-age-created-unknown = تاريخ الإنشاء: غير معروف
 store-age-not-known = غير معروف
 
 # Title of the Browse AppImages page's first card, with the plain warning.
-store-browse-about = قبل أن تضيف واحداً
+store-browse-about = قبل الإضافة
 
 # Title of the card that lists the AppImages.
 store-browse-list = AppImage
-
-# One sentence under the Browse AppImages title.
-store-browse-line = { $n ->
-        [zero] لا يوجد أي AppImage في قائمة AppImageHub.
-        [one] يوجد AppImage واحد في قائمة AppImageHub.
-        [two] يوجد AppImage اثنان في قائمة AppImageHub.
-        [few] يوجد { $count } AppImage في قائمة AppImageHub.
-        [many] يوجد { $count } AppImage في قائمة AppImageHub.
-       *[other] يوجد { $count } AppImage في قائمة AppImageHub.
-    }
 
 # The same while AppImageHub's list is being fetched.
 store-browse-fetching = جارٍ جلب قائمة AppImageHub…
@@ -791,21 +749,19 @@ store-browse-fetching = جارٍ جلب قائمة AppImageHub…
 store-browse-failed = تعذّر على Trindle جلب قائمة AppImageHub.
 
 # The same with no internet and no copy kept.
-store-browse-offline = لا يمكن جلب قائمة AppImageHub ما دام هذا الحاسوب غير متصل بالإنترنت.
+store-browse-offline = لا يمكن جلب قائمة AppImageHub دون اتصال بالإنترنت.
 
 # In the list when the kind chosen has none.
-store-browse-none = ليس في AppImageHub أي من هذه.
+store-browse-none = لا ملفات AppImage مدرجة
 
 # Under the rows: how many are shown of how many.
-store-browse-showing = عرض { $shown } من { $n }.
+store-browse-showing = عرض { $shown } من { $n }
 
 # Round button that fetches an AppImage and adds it to Trindle's apps.
-store-browse-add = أضف إلى تطبيقات Trindle
+store-browse-add = أضف إلى التطبيقات
 
 # Round button that asks GitHub for a project's dates, stars and files.
-store-browse-details = اعرض التفاصيل والملفات
-
-
+store-browse-details = التفاصيل والملفات
 
 # Part of the front page's line when nothing is known to wait and looking for updates by itself is switched off in Settings.
 store-grid-home-unchecked = البحث عن التحديثات متوقف
@@ -813,16 +769,11 @@ store-grid-home-unchecked = البحث عن التحديثات متوقف
 # One line at the foot of Apps' results when the search asks for ChatGPT, OpenAI or Codex.
 store-chatgpt-returns = سيعود ChatGPT حالما توقّع OpenAI تنزيله.
 
-
-
 # Line under the front page's title when it lists Flathub's apps and AppImageHub's; says how many there are and what waits.
 store-grid-home-both = { $apps } للاختيار من Flathub وAppImageHub؛ { $more }.
 
 # Line under the front page's title when it lists only AppImageHub's apps.
 store-grid-home-images = { $apps } للاختيار من AppImageHub.
-
-# Selector by the title of Discover, a kind and results: Flatpaks and AppImages together.
-store-show-both = كلاهما
 
 # The same: only Flatpaks.
 store-show-flatpaks = Flatpak
@@ -840,13 +791,13 @@ store-appimage-line-bare = AppImage
 store-appimage-warn-head = ملفات AppImage لا يجري فحصها. لا أحد يراجعها أو يفحصها.
 
 # Under it: how Trindle boxes an AppImage.
-store-appimage-warn-box = يشغّل Trindle كل ملف AppImage داخل صندوق له مجلد منزلي خاص به. في البداية يستطيع استخدام الإنترنت والصوت، لكنه لا يرى أيًّا من ملفاتك.
+store-appimage-warn-box = يشغّل Trindle كل AppImage داخل صندوق له مجلد منزلي خاص به. في البداية يستطيع استخدام الإنترنت والصوت ومجلدات المستندات والتنزيلات والصور والموسيقى والفيديو وسطح المكتب. ويمكن إيقاف أي منها في الأذونات.
 
 # Label of the small tick in that card's corner; once it is set the card never comes again.
 store-appimage-warn-hide = لا تعرض هذا مرة أخرى
 
 # Button on that card that goes on with the install.
-store-appimage-warn-ok = حسنًا
+store-appimage-warn-ok = تابِع
 
 # Button on that card that gives the install up.
 store-appimage-warn-cancel = إلغاء
@@ -857,11 +808,85 @@ store-cli-backed-up = تم النسخ الاحتياطي ({ $size })
 # Printed by the command line after Trindle's own settings were put back.
 store-cli-settings-back = أُعيدت إعدادات Trindle
 
-# Tick box under the Search page's box: look on Flathub, for Flatpaks.
-store-gh-place-flathub = Flathub (حزم Flatpak)
+# The row's name, its switch's name, and the ring's tooltip while it works.
+store-flatpak-name = Flatpak
 
-# Tick box: look on AppImageHub, for AppImages.
-store-gh-place-hub = AppImageHub (ملفات AppImage)
+# Tooltip of the button, pressed twice, that removes Flatpak completely.
+# SAFETY: needs a human review before it ships
+store-flatpak-remove = إلغاء تثبيت Flatpak
 
-# Tick box: look on GitHub, which needs Enter.
-store-gh-place-github = GitHub
+# Red words under the row after the switch is pressed while Flatpak is on: what removing it deletes.
+# SAFETY: needs a human review before it ships
+store-flatpak-warning = يحذف Flatpak وكل التطبيقات المثبّتة به وبيانات هذه التطبيقات لجميع الحسابات. لا يمكن استرجاع أي شيء.
+
+# Red words under the row when the switch is pressed to turn Flatpak on with no internet connection.
+store-flatpak-offline = لا يوجد اتصال بالإنترنت. يُثبَّت Flatpak من الإنترنت.
+
+# Red words under the Flatpak row when the switch is pressed to turn it off while a Flatpak app is open.
+store-flatpak-apps-open = تطبيقات Flatpak مفتوحة. أغلقها أولاً.
+
+# Line under the front page's title when it lists Flathub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-flathub-debian = { $apps } للاختيار من Flathub ومن Debian؛ { $more }.
+
+# Line under the front page's title when it lists AppImageHub's apps and Debian's own; says how many there are and what waits.
+store-grid-home-images-debian = { $apps } للاختيار من AppImageHub ومن Debian؛ { $more }.
+
+# Line under the front page's title when it lists Flathub's, AppImageHub's and Debian's apps; says how many there are and what waits.
+store-grid-home-all = { $apps } للاختيار من Flathub وAppImageHub ومن Debian؛ { $more }.
+
+# Line under the front page's title when it lists only Debian's own apps.
+store-grid-home-debian = { $apps } للاختيار من Debian.
+
+# Line under the title when only Debian's apps are chosen and its list of them is not on this computer.
+store-debian-no-list = قائمة تطبيقات Debian ليست على الحاسوب بعد. تصل مع البحث التالي عن التحديثات.
+
+# Selector by the title of Discover, a kind and results: every kind of app together.
+store-show-all = الكل
+
+# The same: only Debian's own apps.
+store-show-debian = Debian
+
+# Line under the name of one of Debian's own apps on a tile, with what it does.
+store-debian-line = Debian: { $summary }
+
+# Line under the name of a Flatpak on a tile of results, with what it does.
+store-flatpak-line = Flatpak: { $summary }
+
+# Said under results when one place searched did not answer, so the others' results still show.
+store-source-failed = { $source } لم يستجب
+store-source-fetching = جارٍ جلب النتائج
+
+# Tip of the round button that installs one of Debian's apps in a box of its own, with no password.
+store-debian-install = ثبّت { $name }
+
+# Tip of the round button that takes one of Debian's apps out of its box, with everything it saved.
+# SAFETY: needs a human review before it ships
+store-debian-remove = إلغاء تثبيت { $name }
+
+# Tip of the round button that takes off the computer one of Debian's apps that an older Trindle installed for everyone, after the administrator's password.
+# SAFETY: needs a human review before it ships
+store-debian-remove-all = إلغاء تثبيت { $name } للجميع
+
+# Red words under the search box when the app asked for is not in Debian's list of apps on this computer.
+store-debian-not-listed = هذا التطبيق ليس في قائمة تطبيقات Debian.
+
+# Red words when Debian's lists have not been fetched to this computer, so no app can be installed from them.
+store-debian-no-lists = قائمة تطبيقات Debian ليست على هذا الحاسوب بعد. تحقق من وجود تحديثات، ثم أعد المحاولة.
+
+# Red words when the computer could not reach Debian's servers to download an app.
+store-debian-offline = تعذّر الوصول إلى خوادم Debian. تحقق من اتصال الإنترنت، ثم أعد المحاولة.
+
+# Red words when apt's download of an app did not give a file. { $name } is the app's name.
+store-debian-not-fetched = تعذّر تنزيل { $name } من Debian. أعد المحاولة بعد بضع دقائق.
+store-debian-large = { $name } تنزيل كبير: { $size }. يبدأ التنزيل بالتثبيت مرة أخرى.
+
+
+# Red words when the file that came for an app was not the size Debian's lists give. { $name } is the app's name.
+store-debian-cut-short = توقف تنزيل { $name } قبل أن يكتمل. أعد المحاولة.
+
+# Red words when the file that came for an app was not that app's package. { $name } is the app's name.
+store-debian-wrong-file = الملف الذي وصل من أجل { $name } ليس الملف الصحيح، لذلك لم يُثبَّت شيء.
+
+# Red words when the disk has no room for an app and what it needs. { $name } is the app's name.
+store-debian-disk-full = لا توجد مساحة كافية على القرص من أجل { $name }. أفرغ بعض المساحة، ثم أعد المحاولة.
+store-too-many-installs = الحد الأقصى للملفات المنتظرة للتثبيت في آن واحد: { $most }.

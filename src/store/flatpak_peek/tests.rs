@@ -121,6 +121,7 @@ fn a_bundle_of_another_kind_is_not_taken_for_a_program() {
     assert_eq!(app_id("app/org.example.Test/x86_64/stable").as_deref(), Some("org.example.Test"));
     assert!(app_id("runtime/org.example.Platform/x86_64/1").is_none());
     assert!(app_id("app/-x/x86_64/1").is_none());
+    assert!(app_id("app/org.trindle.box.probe_0a1b/x86_64/1").is_none(), "a box's name at the portals");
     assert!(app_id("app/a b/x86_64/1").is_none());
     assert!(app_id("").is_none());
 }
@@ -220,13 +221,11 @@ fn only_a_name_in_the_list_is_installed() {
 }
 
 fn fake(script: &str) -> PathBuf {
-    use std::os::unix::fs::PermissionsExt;
     static N: AtomicU32 = AtomicU32::new(0);
     let dir = std::env::temp_dir().join(format!("trindle-peek-fake-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("flatpak");
-    std::fs::write(&file, format!("#!/bin/sh\n{script}\n")).unwrap();
-    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o755)).unwrap();
+    crate::common::test_tmp::write_program(&file, format!("#!/bin/sh\n{script}\n"));
     TEST.with(|t| *t.borrow_mut() = (Some(dir.join("cache")), Some(dir.clone())));
     dir
 }
@@ -251,13 +250,13 @@ fn a_commit_that_is_not_64_lowercase_hex_is_refused_whole() {
 
 #[test]
 fn too_much_output_ends_flatpak_and_everything_it_started() {
-    let dir = fake("sleep 60 & echo $! > \"$0.child\"; head -c 100000 /dev/zero; wait");
-    let started = std::time::Instant::now();
-    assert!(flatpak(Some(&dir), "50", &["list"], 1000).is_none());
-    assert!(started.elapsed().as_secs() < 20, "it did not wait for the end");
+    let (ended, dir) = crate::common::test_clock::prompt(20_000, move || {
+        let dir = fake("sleep 60 & echo $! > \"$0.child\"; head -c 100000 /dev/zero; wait");
+        (flatpak(Some(&dir), "50", &["list"], 1000).is_none(), dir)
+    }).expect("it did not wait for the end");
+    assert!(ended, "it did not end flatpak");
     let child = std::fs::read_to_string(dir.join("flatpak.child")).unwrap().trim().to_string();
-    let gone = (0..60).any(|_| {
-        std::thread::sleep(std::time::Duration::from_millis(100));
+    let gone = crate::common::test_clock::until(crate::common::test_clock::TURNS, || {
         std::fs::read_to_string(format!("/proc/{child}/stat")).map_or(true, |s| s.contains(") Z"))
     });
     assert!(gone, "the program it started is still running");

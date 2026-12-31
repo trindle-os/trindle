@@ -1,5 +1,4 @@
-//! trindle_windows_v1 (windows.xml): the list of open windows, kept for the
-//! ring and the panel, and the few things they may do to a window.
+//! trindle_windows_v1 (windows.xml).
 
 use smithay::output::Output;
 use super::Filtered;
@@ -28,12 +27,15 @@ pub mod server {
 pub use server::trindle_window_v1::{self as window, TrindleWindowV1};
 pub use server::trindle_windows_manager_v1::{self as manager, TrindleWindowsManagerV1};
 
-const VERSION: u32 = 1;
+const VERSION: u32 = 3;
+
+const DESKTOPS_SINCE: u32 = 2;
 
 const ACTIVE: u32 = 1;
 const MINIMIZED: u32 = 2;
 const MAXIMIZED: u32 = 4;
 const FULLSCREEN: u32 = 8;
+const ATTENTION: u32 = 16;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Change {
@@ -51,13 +53,15 @@ pub struct WindowInfo {
     pub minimized: bool,
     pub maximized: bool,
     pub fullscreen: bool,
+    pub attention: bool,
     pub outputs: Vec<Output>,
     pub parent: Option<WlSurface>,
+    pub desktop: usize,
 }
 
 impl WindowInfo {
     fn flags(&self) -> u32 {
-        [(self.active, ACTIVE), (self.minimized, MINIMIZED), (self.maximized, MAXIMIZED), (self.fullscreen, FULLSCREEN)]
+        [(self.active, ACTIVE), (self.minimized, MINIMIZED), (self.maximized, MAXIMIZED), (self.fullscreen, FULLSCREEN), (self.attention, ATTENTION)]
             .iter()
             .filter(|(on, _)| *on)
             .fold(0, |bits, (_, bit)| bits | bit)
@@ -66,12 +70,11 @@ impl WindowInfo {
 
 pub trait WindowsHandler {
     fn windows_state(&mut self) -> &mut WindowsState;
-
     fn raise_window(&mut self, surface: WlSurface);
-
+    fn choose_window_at(&mut self, surface: WlSurface, serial: u32, by: &Client);
     fn close_or_force(&mut self, surface: WlSurface);
-
     fn change_window(&mut self, surface: WlSurface, change: Change, on: bool);
+    fn move_window_to_desktop(&mut self, surface: WlSurface, index: usize);
 }
 
 #[derive(Debug)]
@@ -81,6 +84,7 @@ struct Told {
     flags: u32,
     parent: Option<u64>,
     outputs: Vec<Output>,
+    desktop: usize,
 }
 
 #[derive(Debug)]
@@ -108,7 +112,6 @@ pub struct WindowsState {
 }
 
 impl WindowsState {
-
     pub fn new<D, F>(display: &DisplayHandle, filter: F) -> WindowsState
     where
         D: GlobalDispatch<TrindleWindowsManagerV1, Filtered>
@@ -152,7 +155,6 @@ impl WindowsState {
     {
         let Some(client) = manager.client() else { return };
         self.give_objects::<D>(manager, &client);
-
         let numbered: Vec<(u64, WlSurface, Option<TrindleWindowV1>)> = self
             .known
             .iter()
@@ -201,6 +203,7 @@ fn send_changes(copy: &mut Seen, info: &WindowInfo, parent: Option<(u64, Trindle
         flags: 0,
         parent: None,
         outputs: Vec::new(),
+        desktop: 0,
     });
     let mut changed = first;
     if first || before.title != info.title {
@@ -231,6 +234,10 @@ fn send_changes(copy: &mut Seen, info: &WindowInfo, parent: Option<(u64, Trindle
         }
         changed = true;
     }
+    if copy.window.version() >= DESKTOPS_SINCE && (first || before.desktop != info.desktop) {
+        copy.window.desktop(info.desktop as u32);
+        changed = true;
+    }
     if changed {
         copy.window.done();
     }
@@ -240,6 +247,7 @@ fn send_changes(copy: &mut Seen, info: &WindowInfo, parent: Option<(u64, Trindle
         flags,
         parent: parent_id,
         outputs: info.outputs.clone(),
+        desktop: info.desktop,
     });
 }
 
@@ -315,18 +323,19 @@ where
 {
     fn request(
         state: &mut D,
-        _: &Client,
+        client: &Client,
         _: &TrindleWindowV1,
         request: window::Request,
         key: &WindowKey,
         _: &DisplayHandle,
         _: &mut DataInit<'_, D>,
     ) {
-
         let Some(surface) = state.windows_state().surface_of(key) else { return };
         match request {
             window::Request::Destroy => {}
             window::Request::Raise => state.raise_window(surface),
+            window::Request::Choose { serial } => state.choose_window_at(surface, serial, client),
+            window::Request::MoveToDesktop { index } => state.move_window_to_desktop(surface, index as usize),
             window::Request::Close => state.close_or_force(surface),
             window::Request::Change { turn_on, turn_off } => {
                 for (bit, change) in [(MINIMIZED, Change::Minimized), (MAXIMIZED, Change::Maximized), (FULLSCREEN, Change::Fullscreen)] {

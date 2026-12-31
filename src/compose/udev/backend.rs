@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What the compositor asks of its screens and graphics cards: modes, power, colour ramps and the list of heads.
 
 use smithay::{
     backend::session::Session,
@@ -61,7 +62,6 @@ impl Backend for UdevData {
     fn reload_pointer(&mut self) {
         if self.pointer_image.stale() {
             self.pointer_image = crate::cursor::Cursor::load();
-
             self.pointer_images.clear();
         }
     }
@@ -95,7 +95,6 @@ impl Backend for UdevData {
                 });
             }
         }
-
         heads.sort_by(|a, b| a.name.cmp(&b.name));
         heads
     }
@@ -133,14 +132,12 @@ impl Backend for UdevData {
             return true;
         }
         if on {
-
             surface.powered = true;
             surface.drm_output.reset_buffers();
             state
                 .handle
                 .insert_idle(move |state| state.render_surface(node, crtc, state.clock.now()));
         } else {
-
             if active {
                 if let Err(err) = surface.drm_output.with_compositor(|c| c.clear()) {
                     warn!(?err, "could not switch {} off", output.name());
@@ -180,12 +177,10 @@ impl Backend for UdevData {
             return false;
         }
         if !active {
-
             surface.gamma = ramp;
             return true;
         }
         if ramp.is_some() && surface.original_gamma.is_none() {
-
             surface.original_gamma = Some(read_gamma(drm, crtc, size).unwrap_or_else(|_| linear_ramp(size)));
         }
         let Some(table) = ramp.as_ref().or(surface.original_gamma.as_ref()) else {

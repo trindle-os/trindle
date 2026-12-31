@@ -7,14 +7,12 @@ use super::{cast_capture, wait_for, Cast, Casting, Pointer};
 use super::super::cast_capture::{Capture, Heard};
 
 impl Casting {
-
     pub(super) fn pointer_heard(&self, cast: &Rc<Cast>, index: usize, heard: Heard) {
         let Some(capture) = self.capture() else { return };
         let (place, seen) = {
             let parts = cast.parts.borrow();
             parts.get(index).map(|p| (p.at, p.size)).unwrap_or(((0, 0, 0, 0), (0, 0)))
         };
-
         let turn = |x: i32, y: i32| -> (i32, i32) {
             if !cast.desktop || seen.0 == 0 || seen.1 == 0 {
                 return (x, y);
@@ -53,7 +51,6 @@ impl Casting {
 }
 
 impl Pointer {
-
     fn heard(&mut self, index: usize, heard: Heard, capture: &Capture, turn: &dyn Fn(i32, i32) -> (i32, i32)) -> bool {
         let Some(f) = self.follows.get_mut(index) else { return false };
         let mut again = false;
@@ -66,7 +63,6 @@ impl Pointer {
                 again = true;
             }
             Heard::Ready(_) => {
-
                 if f.over || !self.over {
                     if let Some(m) = &f.memory {
                         self.picture = m.bytes().to_vec();
@@ -91,7 +87,6 @@ impl Pointer {
                 self.pending = true;
             }
         }
-
         if again {
             if let (Some(id), Some(buffer)) = (f.id, f.buffer.as_ref()) {
                 capture.capture(id, buffer);

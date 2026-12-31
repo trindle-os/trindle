@@ -7,12 +7,8 @@ settings-datetime-title = Datum und Uhrzeit
 # Words people may search for to find the Date and time page, separated by spaces.
 settings-datetime-keywords = Zeitzone Uhr Uhrzeit Datum time zone clock date
 
-# Help line at the foot of the Date and time page.
-# SAFETY: needs a human review before it ships
-settings-datetime-help = Zum Ändern der Zeitzone oder der automatischen Zeit wird das Passwort eines Administrators gebraucht.
-
 # Spoken name of the picture of the clock at the top of the page.
-settings-datetime-time-now = Die Uhrzeit jetzt
+settings-datetime-time-now = Aktuelle Uhrzeit
 
 # Name of a way to write the ring's clock: hours 00 to 23.
 settings-datetime-24 = 24 Stunden
@@ -66,13 +62,13 @@ settings-datetime-not-real = Das ist kein gültiges Datum.
 settings-datetime-it-is = Es ist { $time } am { $date }.
 
 # Headline of the page when the time service is not answering.
-settings-datetime-service-down = Der Zeitdienst antwortet nicht, deshalb kannst du die Uhrzeit hier nicht ändern.
+settings-datetime-service-down = Der Zeitdienst antwortet nicht. Die Uhrzeit kann in den Einstellungen nicht geändert werden.
 
 # Headline of the page when the clock is automatic and in step: { $time } is the time and { $date } the date.
 settings-datetime-it-is-right = Es ist { $time } am { $date }. Die Uhr stellt sich automatisch ein.
 
 # Headline of the page when the clock is automatic but not yet in step: { $time } is the time and { $date } the date.
-settings-datetime-it-is-checks = Es ist { $time } am { $date }. Die Uhr stellt sich ein, sobald der Computer mit dem Internet verbunden ist.
+settings-datetime-it-is-checks = Es ist { $time } am { $date }. Die Uhr stellt sich, sobald der Computer online ist.
 
 # Headline of the page when the clock is set by hand: { $time } is the time and { $date } the date.
 settings-datetime-it-is-hand = Es ist { $time } am { $date }. Die Uhr ist von Hand gestellt.
@@ -86,11 +82,8 @@ settings-datetime-city-region-offset = { $city }, { $region }, { $offset }
 # Spoken name of the clock picture: the time, the date and the place.
 settings-datetime-tip = Es ist { $time } am { $date }, { $zone }.
 
-# Help text of the clock card when the time service is not answering or not yet read.
-settings-datetime-ring-about = Die Uhr in der Mitte des Rings kann 24 oder 12 Stunden anzeigen, mit oder ohne Sekunden. Das ändert nur die Uhr des Rings. Datum und Uhrzeit in Programmen folgen den Formaten, die du unter „Region und Sprache“ wählst.
-
 # Heading of the card with the clock settings.
-settings-datetime-the-clock = Die Uhr
+settings-datetime-the-clock = Uhr
 
 # Heading of the line shown when the time service is not answering.
 settings-datetime-service-down-line = Der Zeitdienst reagiert nicht
@@ -99,7 +92,7 @@ settings-datetime-service-down-line = Der Zeitdienst reagiert nicht
 settings-datetime-needs-timesyncd = Installiere zuerst systemd-timesyncd.
 
 # Label of the switch for automatic time, and heading of its line.
-settings-datetime-set-auto = Uhrzeit automatisch einstellen
+settings-datetime-set-auto = Automatische Uhrzeit
 
 # Name of the list of time zones, and heading of its line.
 settings-datetime-time-zone = Zeitzone
@@ -108,21 +101,16 @@ settings-datetime-time-zone = Zeitzone
 settings-datetime-set-date-time = Datum und Uhrzeit einstellen
 
 # Heading of the line for setting the time by hand.
-settings-datetime-by-hand = Uhrzeit von Hand einstellen
-
-# Help text of the clock card (the information button) when the time service can keep the time from the internet.
-# SAFETY: needs a human review before it ships
-settings-datetime-about = Wenn die automatische Zeit an ist, gleicht sich die Uhr mit Zeitservern im Internet ab, sobald der Computer verbunden ist. Wenn sie aus ist, gibst du Datum und Uhrzeit von Hand ein. Die Zeitzone sagt dem Nachtlicht auch, wann die Sonne untergeht. Beides braucht das Passwort eines Administrators. Die Uhr in der Mitte des Rings kann 24 oder 12 Stunden anzeigen, mit oder ohne Sekunden. Das ändert nur die Uhr des Rings. Datum und Uhrzeit in Programmen folgen den Formaten, die du unter „Region und Sprache“ wählst.
-
-# Help text of the clock card (the information button) when the time service is not installed.
-# SAFETY: needs a human review before it ships
-settings-datetime-about-no-ntp = Wenn die automatische Zeit an ist, gleicht sich die Uhr mit Zeitservern im Internet ab, sobald der Computer verbunden ist. Wenn sie aus ist, gibst du Datum und Uhrzeit von Hand ein. Die Zeitzone sagt dem Nachtlicht auch, wann die Sonne untergeht. Beides braucht das Passwort eines Administrators. Um die Zeit aus dem Internet zu holen, brauchst du systemd-timesyncd: sudo apt install systemd-timesyncd. Die Uhr in der Mitte des Rings kann 24 oder 12 Stunden anzeigen, mit oder ohne Sekunden. Das ändert nur die Uhr des Rings. Datum und Uhrzeit in Programmen folgen den Formaten, die du unter „Region und Sprache“ wählst.
+settings-datetime-by-hand = Von Hand einstellen
 
 # An item in the list of ways to write the ring's clock: { $time } is the time written that way and { $what } its name.
 settings-datetime-clock-option = { $time }  ({ $what })
 
 # Name of the list of ways to write the ring's clock.
-settings-datetime-show-as = Anzeigen als
+settings-datetime-show-as = Uhrzeitformat
 
 # Heading of the line for the ring's clock.
-settings-datetime-rings-clock = Die Uhr des Rings
+settings-datetime-rings-clock = Ring-Uhr
+# Heading of the line for the ring's clock.
+# Shown instead of settings-datetime-rings-clock when the desktop has the bar.
+settings-datetime-rings-clock-bar = Uhr der Leiste

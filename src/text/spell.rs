@@ -1,6 +1,4 @@
-//! Spelling: a Hunspell dictionary installed on the computer, read by
-//! spellbook, and the words a person has said are right. Text brings no
-//! dictionaries of its own.
+//! Spelling.
 
 use crate::toolkit::t;
 use std::borrow::Cow;
@@ -13,7 +11,6 @@ use spellbook::Dictionary;
 use crate::common::files;
 
 pub const FOLDER: &str = "/usr/share/hunspell";
-
 const SUGGESTIONS: usize = 6;
 
 pub fn pick(installed: &[String], chosen: &str, system: Option<&str>) -> Option<String> {
@@ -68,7 +65,6 @@ pub struct Speller {
 }
 
 impl Speller {
-
     pub fn load(folder: &Path, lang: &str, own: &Path) -> Result<Speller, String> {
         if lang.is_empty() || !lang.chars().all(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-') {
             return Err(t!("text-no-dictionary", lang = lang));
@@ -85,7 +81,6 @@ impl Speller {
     }
 
     pub fn right(&self, word: &str) -> bool {
-
         let word: Cow<str> = if word.contains('\u{2019}') { Cow::Owned(word.replace('\u{2019}', "'")) } else { Cow::Borrowed(word) };
         self.own.contains(word.as_ref()) || self.own.contains(&word.to_lowercase()) || self.dict.check(&word)
     }
@@ -150,7 +145,6 @@ mod tests {
     #[test]
     fn a_small_dictionary_of_its_own() {
         let dir = scratch("small");
-
         std::fs::write(dir.join("xx.aff"), b"SET ISO8859-1\nTRY esianrtolcdugmfphbyvkw\n\nSFX S Y 1\nSFX S 0 s .\n").unwrap();
         std::fs::write(dir.join("xx.dic"), b"3\ncaf\xe9/S\nhouse/S\nit's\n").unwrap();
         std::fs::write(dir.join("broken.dic"), b"1\nword\n").unwrap();
@@ -174,7 +168,6 @@ mod tests {
 
     #[test]
     fn the_installed_english_dictionary() {
-
         let folder = Path::new(FOLDER);
         crate::common::needs::file(&folder.join("en_GB.dic"), "the British English dictionary (hunspell-en-gb)");
         let s = Speller::load(folder, "en_GB", Path::new("/nonexistent/words")).unwrap();

@@ -1,13 +1,13 @@
-//! Appearance: the icon set and the fonts, with a sample of each and the way to add fonts of the person's own.
+//! Appearance.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use super::{Appearance, icon_sets, write_ini};
+use super::{Appearance, icon_sets};
 use crate::common::files::{data_home, set_setting};
-use crate::common::{packs, run};
+use crate::common::{look, own_look, packs, run};
 use crate::settings::ui::{dropdown, group, help_link, icon, line, on, ran, replace_rows, Kit, Msg, Page, Raw, not_saved, no_chooser};
-use crate::toolkit::chooser::{self, Ask};
+use crate::common::file_ask::{self as chooser, Ask};
 use crate::toolkit::t;
 use crate::toolkit::widget::{self, button, column, label, note, row, Length, Node};
 
@@ -17,14 +17,17 @@ impl Appearance {
         run::capture(&["fc-list", ":", "family"], None, move |_, out, _| back(families(&out)));
     }
 
-    pub(super) fn ini(&self, kit: &Kit, key: &'static str, name: &'static str, value: String) {
+    fn save_font(&self, kit: &Kit, key: &'static str, value: String) {
         let back = kit.settles::<Appearance, (), std::io::Error>(key, not_saved(), |me, k, done| {
-
             if done.is_none() {
                 me.shown(k);
             }
         });
-        run::on_thread(move || write_ini(name, &value), back);
+        run::on_thread(move || {
+            set_setting(own_look::FONT_KEY, &value)?;
+            look::spread();
+            Ok(())
+        }, back);
     }
 
     pub(super) fn icon_set(&mut self, kit: &mut Kit, set: &'static str) {
@@ -40,7 +43,6 @@ impl Appearance {
         let back = kit.then::<Appearance, Result<(), Raw>>(|_, k, made| {
             k.finish(ICONS, made.is_ok(), if made.is_ok() { t!("settings-appearance-icons-changed") } else { "" });
             k.settle(ICONS, made, no_icons());
-
             run::spawn(&["trindle-ring", "--restyle"]);
         });
         run::capture(&["trindle-icons", "--quiet"], None, move |ok, _, err| back(ran(ok, &err)));
@@ -49,7 +51,7 @@ impl Appearance {
     fn set_font(&mut self, kit: &mut Kit, family: Option<String>, size: Option<String>) {
         let (f, s) = split_font(&self.font);
         self.font = format!("{} {}", family.unwrap_or(f), size.unwrap_or(s));
-        self.ini(kit, FONT, "gtk-font-name", self.font.clone());
+        self.save_font(kit, FONT, self.font.clone());
     }
 
     pub(super) fn skip_font(&mut self) {
@@ -82,7 +84,9 @@ impl Appearance {
     }
 
     fn take_fonts(&mut self, kit: &mut Kit) {
-        let Some(bus) = kit.session_for(ADD_FONTS) else { return };
+        if kit.session_for(ADD_FONTS).is_none() {
+            return;
+        }
         let ask = Ask { title: t!("settings-appearance-chooser-fonts").into(), ..Ask::default() };
         let back = kit.then::<Appearance, Option<PathBuf>>(|me, k, path| {
             me.asking = None;
@@ -102,7 +106,7 @@ impl Appearance {
             });
             run::on_thread(move || packs::add_fonts(&path), done);
         });
-        self.asking = chooser::open(&bus, &kit.events, ask, back);
+        self.asking = chooser::open(&kit.events, ask, back);
         kit.started(ADD_FONTS, self.asking.is_some(), no_chooser());
     }
 
@@ -111,7 +115,6 @@ impl Appearance {
             let set: &'static str = set;
             let chosen = self.set == set;
             let pick = || on::<Appearance>(move |me, k| me.icon_set(k, set));
-
             let pictures = match self.samples.get(i) {
                 Some(s) => s.iter().map(|p| icon(p.clone(), SAMPLE_SIZE)).collect(),
                 None => SAMPLES.iter().map(|p| icon(*p, SAMPLE_SIZE)).collect(),
@@ -119,7 +122,6 @@ impl Appearance {
             let head = row(vec![label(name).width(Length::Fill),
                                 crate::toolkit::widget::word_button(t!("settings-appearance-icons-set", name = name)).on(chosen).on_press(pick())])
                 .gap(8.0).width(Length::Fill);
-
             widget::card(column(vec![head, row(pictures).gap(8.0)]).gap(8.0)).on_press(pick())
                 .off_because(crate::common::ui::wait_while(kit.working(ICONS)))
         }).collect::<Vec<_>>();
@@ -133,7 +135,6 @@ impl Appearance {
             .below(column(cards).gap(8.0))
             .node(kit);
         group(t!("settings-appearance-icons-title")).icon("view-app-grid-symbolic")
-            .about(t!("settings-appearance-icons-about"))
             .rows(vec![shape])
             .node(kit)
     }
@@ -153,7 +154,6 @@ impl Appearance {
         }
         let size_at = sizes.iter().position(|s| *s == size);
         let names = fams.clone();
-
         let shown: Vec<String> = fams.iter().map(|f| if f.is_empty() { t!("settings-appearance-font-default").to_string() } else { f.clone() }).collect();
         let pick_family = dropdown(FONT, shown, at, t!("settings-appearance-font"), move |i| {
             let f = names[i].clone();
@@ -168,7 +168,7 @@ impl Appearance {
     }
 
     pub(super) fn text_card(&self, kit: &Kit) -> Node<Msg> {
-        let add = button("list-add-symbolic", t!("settings-appearance-add-fonts")).on_press(on::<Appearance>(|me, k| me.take_fonts(k)));
+        let add = button(crate::common::icons::ADD_ICON, t!("settings-appearance-add-fonts")).on_press(on::<Appearance>(|me, k| me.take_fonts(k)));
         let mut rows = vec![self.font_line(kit)];
         rows.extend(replace_rows(kit, REPLACE_FONT, &self.taken_fonts, Vec::new(), Vec::new(),
                                  on::<Appearance>(|me, _| me.skip_font()), on::<Appearance>(|me, k| me.replace_font(k)),
@@ -178,7 +178,6 @@ impl Appearance {
             .controls(vec![add, help_link(t!("settings-appearance-fonts-help"), "themes")])
             .node(kit));
         group(t!("settings-appearance-text-title")).icon("font-x-generic-symbolic")
-            .about(t!("settings-appearance-text-about"))
             .rows(rows)
             .node(kit)
     }
@@ -193,7 +192,6 @@ const ICONS: &str = "appearance:icons";
 const FONT: &str = "appearance:font";
 const FONT_SIZE: &str = "appearance:font-size";
 const ADD_FONTS: &str = "appearance:add-fonts";
-
 const REPLACE_FONT: &str = "appearance:replace-font";
 
 fn no_icons() -> &'static str {

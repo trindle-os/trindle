@@ -4,9 +4,6 @@
 # Name of the screenshot overlay that covers the screen (what a screen reader calls it).
 screenshot-name = اسکرین شاٹ
 
-# Note on the overlay before any part is chosen.
-screenshot-drag = جو حصہ رکھنا ہے اس پر ماؤس گھسیٹیں
-
 # Name of the round button that keeps the whole screen.
 screenshot-whole = پوری اسکرین
 
@@ -111,7 +108,7 @@ screenshot-not-saved = اسکرین شاٹ محفوظ نہیں ہوا
 screenshot-not-copied = اسکرین شاٹ کاپی نہیں ہوا
 
 # Words of that notice.
-screenshot-clipboard-refused = Trindle اسے کاپی نہیں کر سکا۔
+screenshot-clipboard-refused = Trindle اسکرین شاٹ کاپی نہیں کر سکا۔
 
 # Words of the notice that the screenshot could not be saved: the picture was not made.
 screenshot-no-picture = اسکرین شاٹ نہیں لیا جا سکا۔
@@ -123,7 +120,7 @@ screenshot-no-bus = Trindle یہ نہیں پوچھ سکتا کہ کہاں محف
 screenshot-no-chooser = فائل منتخب کرنے والا نہیں کھل سکا۔
 
 # Words of the notice that the screenshot could not be saved: every file name was taken.
-screenshot-no-free-name = کوئی خالی نام نہیں ملا
+screenshot-no-free-name = کوئی خالی فائل نام نہیں ملا۔
 
 # Words of the notice that the screenshot could not be saved: the path and why it failed.
 screenshot-write-failed = { $path }: { $why }
@@ -132,7 +129,7 @@ screenshot-write-failed = { $path }: { $why }
 screenshot-eye-title = رنگ چننے والا
 
 # Words that float beside the i of the eye dropper's window.
-screenshot-eye-help = رنگ چننے والے کو دبائیں، پھر اسکرین پر کہیں بھی کلک کریں تاکہ پوائنٹر کے نیچے کا رنگ اٹھا لیا جائے۔ منسوخ کرنے کے لیے Escape دبائیں۔ ہر رنگ فوراً ہیکس کوڈ کے طور پر کاپی ہو جاتا ہے اور نیچے فہرست میں، نیا سب سے اوپر، شامل ہو جاتا ہے تاکہ آپ اسے بعد میں دوبارہ کاپی کر سکیں۔
+screenshot-eye-help = رنگ چننے والا دبائیں، پھر پوائنٹر کے نیچے کا رنگ چننے کے لیے اسکرین پر کلک کریں۔ منسوخ کرنے کے لیے Escape دبائیں۔ ہر رنگ ہیکس کوڈ کے طور پر کاپی ہوتا ہے اور نیچے فہرست میں شامل ہوتا ہے، نیا سب سے اوپر۔
 
 # Name of the i button beside the title.
 screenshot-eye-about = رنگ چننے والے کے بارے میں
@@ -140,30 +137,27 @@ screenshot-eye-about = رنگ چننے والے کے بارے میں
 # Name of the main button that takes a colour.
 screenshot-eye-take = رنگ چنیں
 
-# Sentence under the title while no colour has been taken.
-screenshot-eye-none = اسکرین سے رنگ چنیں۔
-
 # Sentence under the title once colours have been taken.
 screenshot-eye-taken =
     { $n ->
-        [one] ایک رنگ چنا گیا: { $newest }۔
-       *[other] { $n } رنگ چنے گئے۔ سب سے نیا { $newest } ہے۔
+        [one] ایک رنگ چنا گیا: { $newest }
+       *[other] { $n } رنگ چنے گئے، سب سے نیا { $newest }
     }
 
 # Shown in the big card while no colour has been taken.
-screenshot-eye-latest-empty = ابھی کوئی رنگ نہیں چنا گیا۔
+screenshot-eye-latest-empty = ابھی کوئی رنگ نہیں چنا گیا
 
 # Name of the card that holds the latest colour.
 screenshot-eye-latest = تازہ ترین رنگ
 
 # Name of the round button that clears the list of colours.
-screenshot-eye-clear = فہرست صاف کریں
+screenshot-eye-clear = سب ہٹائیں
 
 # Head of the card with the list of colours taken.
-screenshot-eye-list = آپ کے رنگ
+screenshot-eye-list = رنگ
 
 # Shown in the list card while no colour has been taken.
-screenshot-eye-list-empty = ابھی کوئی رنگ نہیں چنا گیا۔
+screenshot-eye-list-empty = ابھی کوئی رنگ نہیں چنا گیا
 
 # SAFETY: needs a human review before it ships
 # Name of the round button that takes a colour out of the list.
@@ -172,17 +166,14 @@ screenshot-eye-remove = ہٹائیں
 # What the saved list of colours is called when it is found damaged and set aside.
 screenshot-eye-damaged = رنگ چننے والے کے رنگ
 
-# SAFETY: needs a human review before it ships
 # Title of the window that asks what an app may share.
-screenshot-pick-title = کیا { $app } کے ساتھ اپنی اسکرین شیئر کرنی ہے؟
+screenshot-pick-title = { $app } کے ساتھ اسکرین شیئر کریں؟
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title when several things can be picked.
-screenshot-pick-many = ایک یا زیادہ چنیں۔ جب تک ایپ شیئر کرنا بند نہ کر دے یا بند نہ ہو جائے، صرف وہی شیئر ہوتا ہے جو آپ چنیں۔
+screenshot-pick-many = ایک یا زیادہ چنیں۔ جب تک ایپ شیئر کرنا بند نہ کرے یا بند نہ ہو، صرف چنی گئی چیزیں شیئر ہوتی ہیں۔
 
-# SAFETY: needs a human review before it ships
 # Sentence under the title when one thing can be picked.
-screenshot-pick-one = ایک چنیں۔ جب تک ایپ شیئر کرنا بند نہ کر دے یا بند نہ ہو جائے، صرف وہی شیئر ہوتا ہے جو آپ چنیں۔
+screenshot-pick-one = ایک چنیں۔ جب تک ایپ شیئر کرنا بند نہ کرے یا بند نہ ہو، صرف چنی گئی چیز شیئر ہوتی ہے۔
 
 # Heading over the screens that can be shared.
 screenshot-pick-screens = اسکرینیں
@@ -191,7 +182,7 @@ screenshot-pick-screens = اسکرینیں
 screenshot-pick-windows = ونڈوز
 
 # Shown when there is nothing to share.
-screenshot-pick-nothing = شیئر کرنے کے لیے کچھ نہیں ہے۔
+screenshot-pick-nothing = شیئر کرنے کے لیے کچھ نہیں
 
 # Name of the choice that shares every screen at once.
 screenshot-pick-desktop = پورا ڈیسک ٹاپ
@@ -207,7 +198,7 @@ screenshot-pick-chosen = { $name }، منتخب
 
 # SAFETY: needs a human review before it ships
 # Name of the round button that refuses to share.
-screenshot-pick-refuse = شیئر نہ کریں
+screenshot-pick-refuse = اجازت نہ دیں
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that shares what is picked.
@@ -234,16 +225,14 @@ screenshot-portal-save = محفوظ کریں
 # Name of the box where a name is typed.
 screenshot-portal-name = نام
 
-# SAFETY: needs a human review before it ships
 # Heading when an unknown program asks who the person is.
-screenshot-account-asks-unknown = ایک پروگرام آپ کی معلومات مانگ رہا ہے
+screenshot-account-asks-unknown = ایک پروگرام اکاؤنٹ کی تفصیل مانگ رہا ہے
 
-# SAFETY: needs a human review before it ships
 # Heading when a program asks who the person is.
-screenshot-account-asks = { $who } آپ کی معلومات مانگ رہا ہے
+screenshot-account-asks = { $who } اکاؤنٹ کی تفصیل مانگ رہا ہے
 
 # Name the screen reader gives to the person's picture.
-screenshot-account-picture = آپ کی تصویر
+screenshot-account-picture = اکاؤنٹ کی تصویر
 
 # Words under the person's name.
 screenshot-account-signed-in = بطور { $id } لاگ اِن
@@ -255,13 +244,13 @@ screenshot-apps-search = ایپس تلاش کریں
 screenshot-apps-none = کوئی ایپ اسے نہیں کھول سکتی
 
 # Name of the switch that remembers the choice.
-screenshot-apps-always = اس قسم کی فائل کے لیے ہمیشہ یہی ایپ استعمال کریں
+screenshot-apps-always = اس فائل قسم کے لیے ہمیشہ استعمال کریں
 
 # Title of the window that asks which app should open a file.
 screenshot-apps-open-with = { $name } کو اس سے کھولیں
 
 # Title of that window when the file's name is not known.
-screenshot-apps-choose = ایک ایپ چنیں
+screenshot-apps-choose = ایپ چنیں
 
 # Name of the screen sharing that other programs see, and the name Trindle gives itself to PipeWire.
 screenshot-cast-name = Trindle اسکرین شیئرنگ
@@ -284,16 +273,14 @@ screenshot-files-folder = فولڈر چنیں
 # What a program holding the computer awake is called when it gave no name.
 screenshot-inhibit-who = ایک پروگرام
 
-# SAFETY: needs a human review before it ships
 # Heading when a program wants to add an app to the person's apps and cannot be named.
-screenshot-launcher-ask = کیا اسے اپنی ایپس میں شامل کرنا ہے؟
+screenshot-launcher-ask = ایپ شامل کریں؟
 
-# SAFETY: needs a human review before it ships
 # Heading when a named program wants to add an app to the person's apps.
-screenshot-launcher-asks = { $who } اسے آپ کی ایپس میں شامل کرنا چاہتا ہے
+screenshot-launcher-asks = { $who } ایک ایپ شامل کرنا چاہتا ہے
 
 # Name the screen reader gives to the app's icon.
-screenshot-launcher-icon = اس کا آئیکن
+screenshot-launcher-icon = ایپ کا آئیکن
 
 # Words under the name, when the app opens a web address.
 screenshot-launcher-opens = { $target } کھولتی ہے
@@ -305,9 +292,8 @@ screenshot-launcher-title = ایپ شامل کریں
 # Name of the main button that adds the app.
 screenshot-launcher-add = شامل کریں
 
-# SAFETY: needs a human review before it ships
 # Heading when a program that cannot be named offers a wallpaper.
-screenshot-wallpaper-ask = کیا اس تصویر کو اپنا والپیپر بنانا ہے؟
+screenshot-wallpaper-ask = والپیپر بنائیں؟
 
 # SAFETY: needs a human review before it ships
 # Heading when a program offers a wallpaper.
@@ -326,7 +312,7 @@ screenshot-print-no-printer = کوئی پرنٹر سیٹ اپ نہیں ہے۔ ت
 screenshot-print-not-answering = پرنٹنگ جواب نہیں دے رہی۔
 
 # Red line under the printer box when printing is not installed.
-screenshot-print-not-installed = اس کمپیوٹر پر پرنٹنگ انسٹال نہیں ہے۔
+screenshot-print-not-installed = کمپیوٹر پر پرنٹنگ انسٹال نہیں ہے۔
 
 # Red line under the printer box when the chosen printer is paused.
 screenshot-print-paused = { $name } رکا ہوا ہے۔
@@ -388,8 +374,8 @@ screenshot-chooser-paste = چسپاں کریں
 # Line in the menu and name of the round button: make a new folder.
 screenshot-chooser-new-folder = نیا فولڈر
 
+# Line in the menu: move to the Bin.
 # SAFETY: needs a human review before it ships
-# Line in the menu: move to the Trash.
 screenshot-chooser-trash = ردی دان میں ڈالیں
 
 # Name of the first place in the side bar, and of the only part of the path when Recent is shown.
@@ -424,7 +410,7 @@ screenshot-chooser-replace-ask = { $name } پہلے سے موجود ہے۔ اس�
 screenshot-chooser-recent-not-folder = حالیہ فولڈر نہیں ہے۔ پہلے کوئی فولڈر کھولیں۔
 
 # Words under the box when a key is pressed with nothing picked.
-screenshot-chooser-nothing-picked = کچھ منتخب نہیں ہے۔
+screenshot-chooser-nothing-picked = کچھ نہیں چنا گیا
 
 # Words under the box while a file by that name is already there.
 screenshot-chooser-there = { $name } پہلے سے موجود ہے۔
@@ -454,9 +440,9 @@ screenshot-chooser-both = دونوں رکھیں
 # Word on the button that replaces what is there.
 screenshot-chooser-replace = بدلیں
 
-# SAFETY: needs a human review before it ships
 # What the screen reader says for the button that replaces a folder.
-screenshot-chooser-replace-spoken = بدلیں۔ موجودہ فولڈر ردی دان میں منتقل ہو جائے گا۔
+# SAFETY: needs a human review before it ships
+screenshot-chooser-replace-spoken = بدلیں۔ موجودہ فولڈر ردی دان میں چلا جائے گا۔
 
 # SAFETY: needs a human review before it ships
 # Name of the main button that merges two folders.
@@ -469,7 +455,7 @@ screenshot-chooser-rest-folders = پہلے سے موجود ہر فولڈر کے 
 screenshot-chooser-rest-files = پہلے سے موجود ہر فائل کے لیے یہی کریں۔
 
 # Name of the switch that gives the same answer to the rest.
-screenshot-chooser-same = باقی کے لیے بھی یہی کریں
+screenshot-chooser-same = باقی پر لاگو کریں
 
 # Words under the box after Cut.
 screenshot-chooser-was-cut = منتقل کرنے کے لیے تیار: { $what }
@@ -478,7 +464,7 @@ screenshot-chooser-was-cut = منتقل کرنے کے لیے تیار: { $what }
 screenshot-chooser-was-copied = کاپی کرنے کے لیے تیار: { $what }
 
 # Words under the box when Paste is pressed and there is nothing to paste.
-screenshot-chooser-nothing-cut = کچھ کاٹا یا کاپی نہیں کیا گیا۔
+screenshot-chooser-nothing-cut = کچھ کاٹا یا کاپی نہیں کیا گیا
 
 # Words under the box when Paste is pressed while a paste is still going.
 screenshot-chooser-paste-busy = Trindle ابھی چسپاں کر رہا ہے۔
@@ -497,11 +483,11 @@ screenshot-chooser-not-copied =
        *[other] Trindle { $n } آئٹم کاپی نہیں کر سکا: { $names }۔
     }
 
-# Red line after some items could not be put in the Trash.
+# Red line after some items could not be put in the Bin.
 screenshot-chooser-not-trashed =
     { $n ->
-        [one] Trindle ایک آئٹم ردی دان میں منتقل نہیں کر سکا: { $names }۔
-       *[other] Trindle { $n } آئٹم ردی دان میں منتقل نہیں کر سکا: { $names }۔
+        [one] Trindle ایک آئٹم ردی دان میں نہیں ڈال سکا: { $names }۔
+       *[other] Trindle { $n } آئٹم ردی دان میں نہیں ڈال سکا: { $names }۔
     }
 
 # Name of the box where a file or folder is renamed.
@@ -518,7 +504,7 @@ screenshot-chooser-items =
 screenshot-mail-failed = ای میل نہیں بن سکی
 
 # Why: no mail program is chosen or installed.
-screenshot-mail-no-app = آپ نے کوئی میل پروگرام نہیں چنا۔ ترتیبات، پہلے سے طے ایپس میں ایک چنیں۔
+screenshot-mail-no-app = کوئی میل پروگرام نہیں چنا گیا۔ ترتیبات، پہلے سے طے ایپس میں ایک چنیں۔
 
 # Why: a program asked to attach more files than allowed.
 screenshot-mail-too-many = منسلک کرنے کے لیے بہت زیادہ فائلیں ہیں۔
@@ -530,13 +516,13 @@ screenshot-mail-too-big = فائلیں منسلک کرنے کے لیے بہت ب
 screenshot-mail-bad-file = ایک فائل منسلک نہیں ہو سکی۔
 
 # Why: an address was not a plain address.
-screenshot-mail-bad-address = ایک پتہ درست نہیں ہے۔
+screenshot-mail-bad-address = ایک ای میل پتا درست نہیں لکھا گیا۔
 
 # Why: the subject was too long or had odd characters.
-screenshot-mail-bad-subject = موضوع درست نہیں ہے۔
+screenshot-mail-bad-subject = موضوع بہت لمبا ہے یا اس میں غیر معمولی حروف ہیں۔
 
 # Why: the words were too long or had odd characters.
-screenshot-mail-bad-words = متن درست نہیں ہے۔
+screenshot-mail-bad-words = متن بہت لمبا ہے یا اس میں غیر معمولی حروف ہیں۔
 
 # Why: no private place to keep the files.
 screenshot-mail-no-place = فائلیں محفوظ طریقے سے رکھی نہیں جا سکیں۔

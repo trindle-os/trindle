@@ -13,15 +13,12 @@ pub(crate) struct RemoveAsk {
     pub(crate) id: String,
     name: String,
     app: Option<App>,
-    item: Option<updates::Installed>,
-
+    pub(crate) item: Option<updates::Installed>,
     pub(crate) bytes: Option<u64>,
-
     pub(crate) uncounted: bool,
-
     working: bool,
-
     said: Option<(String, Tone)>,
+    turn: u32,
 }
 
 pub(crate) fn ask_removing(s: &mut Store, app: Option<App>, item: Option<updates::Installed>) {
@@ -30,7 +27,7 @@ pub(crate) fn ask_removing(s: &mut Store, app: Option<App>, item: Option<updates
         (_, Some(i)) => (i.id.clone(), i.name.clone()),
         _ => return,
     };
-    s.owned.ask = Some(RemoveAsk { id: id.clone(), name, app, item, bytes: None, uncounted: false, working: false, said: None });
+    s.owned.ask = Some(RemoveAsk { id: id.clone(), name, app, item, bytes: None, uncounted: false, working: false, said: None, turn: crate::store::look::next_turn() });
     let back = s.then(move |s: &mut Store, bytes: std::io::Result<u64>| {
         if let Some(a) = s.owned.ask.as_mut().filter(|a| a.id == id) {
             match bytes {
@@ -99,9 +96,9 @@ pub(crate) fn remove_card(a: &RemoveAsk) -> Node<Msg> {
         main_word(t!("store-flatpak-keep")).on_press(go(|s| answer(s, false))).off_because(crate::common::ui::wait_while(a.working)).key("remove-keep"),
         main_word(t!("store-flatpak-wipe")).cannot_be_undone().on_press(go(|s| answer(s, true))).off_because(why).key("remove-wipe"),
         main_word(t!("store-flatpak-data-only")).cannot_be_undone().on_press(go(data_only)).off_because(why).key("remove-data-only"),
-        button("window-close-symbolic", t!("store-flatpak-cancel")).on_press(go(removal_cancelled)).key("remove-cancel"),
+        button(crate::common::icons::CLOSE_ICON, t!("store-flatpak-cancel")).on_press(go(removal_cancelled)).key("remove-cancel"),
     ]).gap(12.0).wraps());
-    rows.push(note(t!("store-flatpak-ask-undone")));
+    rows.push(crate::store::look::brought_into_view(note(t!("store-flatpak-ask-undone")), a.turn));
     card(column(rows).gap(12.0).width(Length::Fill)).on_escape(go(removal_cancelled))
 }
 
@@ -125,41 +122,34 @@ mod tests {
             with_named(true, Some(7), || with_press(Some(8), || act(s)));
             assert!(refused_act(), "a refused press asked for no words");
         };
-
         ask_removing(&mut s, None, Some(item.clone()));
         made_up(&mut s, &|s| answer(s, true));
         assert!(noted.borrow().is_empty() && s.owned.ask.is_some());
-
         s.owned.ask.as_mut().unwrap().bytes = Some(10);
         made_up(&mut s, &|s| data_only(s));
         assert!(s.owned.ask.as_ref().is_some_and(|a| !a.working && a.said.is_none()), "a made-up press began deleting data");
-
         with_named(true, Some(7), || with_press(Some(8), || answer(&mut s, false)));
         assert_eq!(*noted.borrow(), [(Removal::Flatpak { system: false }, item.id.clone(), false)]);
-
         ask_removing(&mut s, None, Some(item.clone()));
         s.owned.ask.as_mut().unwrap().bytes = Some(10);
         with_named(true, Some(7), || with_press(Some(7), || data_only(&mut s)));
         assert!(s.owned.ask.as_ref().is_some_and(|a| a.working && a.said.is_some()), "the person's own press was refused");
-
         noted.borrow_mut().clear();
         removal_cancelled(&mut s);
         assert!(s.owned.ask.is_none() && noted.borrow().is_empty());
-
         ask_removing(&mut s, None, Some(item.clone()));
         s.owned.ask.as_mut().unwrap().uncounted = true;
         let card = remove_card(s.owned.ask.as_ref().unwrap());
         let shut = card.shut();
-        for tip in ["Remove and delete its data", "Delete its data only"] {
-            assert!(shut.iter().any(|(t, off, _)| t == tip && !*off), "{tip} is greyed when the data could not be counted");
+        for tip in ["Uninstall with data", "Delete data only"] {
+            assert!(shut.iter().any(|(t, off, _)| t == tip && !*off),"{tip} is greyed when the data could not be counted");
         }
-
         let a = s.owned.ask.as_mut().unwrap();
         (a.uncounted, a.bytes) = (false, Some(0));
         let shut = remove_card(s.owned.ask.as_ref().unwrap()).shut();
-        for tip in ["Remove and delete its data", "Delete its data only"] {
+        for tip in ["Uninstall with data", "Delete data only"] {
             assert!(shut.iter().any(|(t, off, why)| t == tip && *off && why.as_deref() == Some("It has no saved data to delete.")), "{tip}: {shut:?}");
         }
-        assert!(shut.iter().any(|(t, off, _)| t.starts_with("Remove but keep data") && !*off));
+        assert!(shut.iter().any(|(t, off, _)| t.starts_with("Uninstall but keep data") && !*off));
     }
 }

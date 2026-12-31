@@ -1,7 +1,4 @@
-//! What Text keeps between runs: its settings beside Trindle's own, and in
-//! Trindle's state folder the recent files, the open tabs, and the text of
-//! any tab not yet saved to a file. Everything takes its folder, so tests
-//! never touch the real ones.
+//! What Text keeps between runs.
 
 use crate::toolkit::t;
 use std::fs;
@@ -16,16 +13,12 @@ pub const SIZE_MAX: f32 = 48.0;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
-
     pub reopen: bool,
     pub wrap: bool,
     pub numbers: bool,
-
     pub font: String,
-
     pub size: f32,
     pub spell: bool,
-
     pub lang: String,
 }
 
@@ -158,7 +151,6 @@ pub fn recent(dir: &Path) -> Vec<PathBuf> {
 }
 
 pub fn add_recent(dir: &Path, path: &Path) -> std::io::Result<Vec<PathBuf>> {
-
     let mut list = recent(dir);
     crate::common::damaged::may_write(&dir.join("recent"), recent_damaged())?;
     list.retain(|p| p != path);
@@ -182,21 +174,17 @@ pub fn write_recent(dir: &Path, list: &[PathBuf]) -> std::io::Result<()> {
 pub struct Entry {
     pub id: u64,
     pub path: Option<PathBuf>,
-
     pub enc: String,
     pub bom: bool,
     pub crlf: bool,
-
     pub unsaved: bool,
     pub caret: usize,
     pub markdown: bool,
-
     pub stamp: Option<Stamp>,
 }
 
 pub fn write_list(dir: &Path, tabs: &[Entry], active: usize) -> std::io::Result<()> {
     ensure(dir)?;
-
     files::read_small(&dir.join("session"))?;
     let mut out = format!("active\t{active}\n");
     for t in tabs {
@@ -219,7 +207,6 @@ pub fn read_list(dir: &Path) -> (Vec<Entry>, usize) {
             ["active", n] => active = n.parse().unwrap_or(0),
             ["tab", id, enc, bom, crlf, unsaved, caret, md, rest] => {
                 let Ok(id) = id.parse() else { continue };
-
                 let (stamp, path) = match rest.split_once('\t') {
                     Some((s, p)) if s == NO_STAMP || s.starts_with(STAMP_MARK) => (stamp_of(s), p),
                     _ => (None, *rest),
@@ -326,9 +313,7 @@ pub const LARGEST: u64 = 50 * 1024 * 1024;
 
 #[cfg(test)]
 thread_local! {
-
     static BREAKS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-
     pub(super) static CUT: std::cell::Cell<u8> = const { std::cell::Cell::new(0) };
 }
 
@@ -362,12 +347,10 @@ pub fn write_document(path: &Path, bytes: &[u8], state: &Path) -> std::io::Resul
     let real = fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
     let old = match fs::metadata(&real) {
         Ok(old) if old.is_file() => old,
-
         Ok(_) => {
             let mut out = fs::OpenOptions::new().write(true).truncate(true).custom_flags(libc::O_NONBLOCK).open(&real)?;
             return out.write_all(bytes);
         }
-
         Err(_) if fs::symlink_metadata(path).is_ok() => {
             let mut file = fs::File::create(path)?;
             file.write_all(bytes)?;
@@ -381,7 +364,6 @@ pub fn write_document(path: &Path, bytes: &[u8], state: &Path) -> std::io::Resul
             done => return done,
         }
     }
-
     let mut file = fs::OpenOptions::new().write(true).open(&real)?;
     let before = read_document(&real)?;
     let kept = Kept::keep(state, &real, &before, bytes)?;
@@ -391,7 +373,6 @@ pub fn write_document(path: &Path, bytes: &[u8], state: &Path) -> std::io::Resul
         Ok(()) => kept.forget(),
         Err(e) => match write(&mut file, &before, true) {
             Ok(()) => kept.forget(),
-
             Err(_) => return Err(std::io::Error::new(e.kind(), t!("text-kept-before", reason = e.to_string(), path = kept.old().display().to_string()))),
         },
     }
@@ -425,7 +406,6 @@ impl Kept {
         static SAVES: AtomicU64 = AtomicU64::new(0);
         ensure(state)?;
         let kept = Kept { stem: state.join(format!("{KEPT}{}-{}", std::process::id(), SAVES.fetch_add(1, Ordering::Relaxed))) };
-
         let written = files::write_whole(&Kept::part(&kept.stem, WHERE), document.as_os_str().as_bytes())
             .and_then(|()| files::write_whole(&Kept::part(&kept.stem, NEW), new))
             .and_then(|()| files::write_whole(&kept.old(), before));
@@ -452,11 +432,8 @@ const OLD: &str = ".old";
 
 #[derive(Debug, PartialEq)]
 pub struct Mended {
-
     pub document: PathBuf,
-
     pub words: Option<Vec<u8>>,
-
     pub problem: Option<String>,
 }
 
@@ -469,7 +446,6 @@ pub fn mend(state: &Path) -> Vec<Mended> {
 
 pub fn mend_as(state: &Path, running: impl Fn(u32) -> bool) -> Vec<Mended> {
     let Ok(entries) = fs::read_dir(state) else { return Vec::new() };
-
     let mut saves = std::collections::BTreeSet::new();
     for e in entries.flatten() {
         let name = e.file_name();
@@ -483,11 +459,9 @@ pub fn mend_as(state: &Path, running: impl Fn(u32) -> bool) -> Vec<Mended> {
 }
 
 impl Kept {
-
     fn mend(&self) -> Option<Mended> {
         use std::os::unix::ffi::OsStringExt;
         let (at, new, old) = (Kept::part(&self.stem, WHERE), Kept::part(&self.stem, NEW), self.old());
-
         let place = crate::common::files::read_file(&at).ok()?;
         if !old.exists() {
             let _ = fs::remove_file(&new);
@@ -523,7 +497,6 @@ impl Kept {
                 self.forget();
                 Some(Mended { document, words: Some(words), problem: None })
             }
-
             Err(e) => Some(Mended {
                 document, words: Some(words),
                 problem: Some(t!("text-saved-not-put-back", name = &shown, reason = e.to_string(), path = self.old().display().to_string())),
@@ -591,14 +564,12 @@ mod tests {
         assert_eq!(got.map_err(|e| e.raw_os_error()), Err(Some(libc::ENOSPC)));
         assert_eq!(fs::read_to_string(&file).unwrap(), "Dear John Smith,\nthe new words.\n", "the old words were lost");
         assert_eq!(names(&dir), before, "a half-written file was left");
-
         let groups = std::process::Command::new("id").arg("-G").output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
         if let Some(other) = groups.split_whitespace().filter_map(|g| g.parse::<u32>().ok()).find(|g| *g != meta.gid()) {
             std::os::unix::fs::chown(&file, None, Some(other)).unwrap();
             write_document(&file, b"Dear John Smith,\nthe new words.\n", &state).unwrap();
             assert_eq!(fs::metadata(&file).unwrap().gid(), other, "it was taken from its group");
         }
-
         write_document(&dir.join("new.txt"), b"first words\n", &state).unwrap();
         assert_eq!(fs::read_to_string(dir.join("new.txt")).unwrap(), "first words\n");
         fs::remove_dir_all(&dir).ok();
@@ -693,7 +664,7 @@ mod tests {
         std::thread::spawn(move || {
             let _ = tell.send(write_document(&pipe2, b"words", &state).is_err());
         });
-        assert_eq!(hear.recv_timeout(std::time::Duration::from_secs(5)), Ok(true));
+        assert_eq!(crate::common::test_clock::heard(&hear, 5000), Ok(true));
         fs::remove_dir_all(&dir).ok();
     }
 
@@ -718,10 +689,8 @@ mod tests {
         assert!(cut.is_err());
         let torn = fs::read(&file).unwrap();
         assert!(torn != old.as_bytes() && torn != new, "the save was not cut short part way");
-
         assert_eq!(mend_as(&state, |_| true), []);
         assert_eq!(fs::read(&file).unwrap(), torn);
-
         let real = fs::canonicalize(&file).unwrap();
         assert_eq!(mend_as(&state, |_| false), [Mended { document: real.clone(), words: Some(new.to_vec()), problem: None }]);
         assert_eq!(fs::read_to_string(&file).unwrap(), old, "the document was left half written");
@@ -784,12 +753,10 @@ mod tests {
         assert_eq!(read_list(&dir).0, tabs);
         write_recent(&dir, &odd).unwrap();
         assert_eq!(recent(&dir), odd);
-
         fs::write(dir.join("recent"), "/home/john/one.txt\n/home/john/a\\nb.txt\n").unwrap();
         assert_eq!(recent(&dir), [PathBuf::from("/home/john/one.txt"), PathBuf::from("/home/john/a\\nb.txt")]);
         fs::write(dir.join("session"), "active\t0\ntab\t4\tUTF-8\t0\t0\t0\t0\t0\t/home/john/a\\nb.txt\n").unwrap();
         assert_eq!(read_list(&dir).0[0].path, Some(PathBuf::from("/home/john/a\\nb.txt")));
-
         write_recent(&dir, &[PathBuf::from("/home/john/plain.txt")]).unwrap();
         assert_eq!(fs::read_to_string(dir.join("recent")).unwrap(), "/home/john/plain.txt\n");
         let _ = fs::remove_dir_all(&dir);
@@ -866,5 +833,14 @@ mod tests {
         write_list(&dir, std::slice::from_ref(&with), 0).unwrap();
         assert_eq!(read_list(&dir).0, vec![with]);
         let _ = fs::remove_dir_all(&dir);
+    }
+    #[test]
+    fn a_relative_path_that_starts_with_a_backslash_is_never_taken_for_an_escaped_one() {
+        for path in ["\\x2fetc/passwd", "\\", "relative/name", "/plain/name", "/with\nbreak", "/with\\slash"] {
+            let line = line_of(Path::new(path));
+            assert!(line.starts_with(ROOT) != line.starts_with(ESCAPED), "{path:?} was written as {line:?}");
+            assert_eq!(path_of(&line), Path::new(path), "{path:?} did not come back as itself through {line:?}");
+        }
+        assert_eq!(line_of(Path::new("/plain/name")), "/plain/name");
     }
 }

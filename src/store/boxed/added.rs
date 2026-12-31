@@ -1,4 +1,4 @@
-//! The programs the person added: which, where they came from, and how big each is.
+//! The programs the person added.
 
 use std::path::{Path, PathBuf};
 use super::first_apps::{offered_file};
@@ -13,16 +13,11 @@ pub fn came_with_trindle(name: &str, marked: bool, offered: &[String]) -> bool {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Program {
-
     pub package: String,
-
     pub name: String,
     pub version: String,
-
     pub size: u64,
-
     pub launcher: Option<PathBuf>,
-
     pub icon: Option<String>,
 }
 
@@ -31,21 +26,36 @@ pub fn added() -> Vec<Program> {
     let mut all: Vec<Program> = installed().into_iter()
         .filter(|name| !came_with_trindle(name, folder(name).join(ADDED).is_file(), &offered))
         .map(|package| {
-
-            let entries: Vec<(PathBuf, std::collections::BTreeMap<String, String>)> = launchers_of(&package).into_iter()
-                .map(|p| { let e = crate::icons::read_entry(&p); (p, e) }).collect();
-            let shown = entries.iter().find(|(_, e)| e.get("NoDisplay").map(String::as_str) != Some("true")).or(entries.first());
+            let face = face(&package);
             Program {
-                name: shown.and_then(|(_, e)| e.get("Name").cloned()).filter(|n| !n.is_empty()).unwrap_or_else(|| package.clone()),
                 version: version(&package).unwrap_or_default(),
                 size: size_of_tree(&folder(&package)),
-                launcher: shown.map(|(p, _)| p.clone()),
-                icon: shown.and_then(|(_, e)| e.get("Icon").cloned()).filter(|i| !i.is_empty()),
+                name: face.name,
+                launcher: face.launcher,
+                icon: face.icon,
                 package,
             }
         }).collect();
     all.sort_by_key(|p| p.name.to_lowercase());
     all
+}
+
+pub struct Face {
+    pub name: String,
+    pub launcher: Option<PathBuf>,
+    pub icon: Option<String>,
+}
+
+pub fn face(package: &str) -> Face {
+    let mut entries: Vec<(PathBuf, std::collections::BTreeMap<String, String>)> = launchers_of(package).into_iter()
+        .map(|p| { let e = crate::icons::read_entry(&p); (p, e) }).collect();
+    entries.sort_by(|a, b| a.0.file_stem().cmp(&b.0.file_stem()));
+    let shown = entries.iter().find(|(_, e)| e.get("NoDisplay").map(String::as_str) != Some("true")).or(entries.first());
+    Face {
+        name: shown.and_then(|(_, e)| e.get("Name").cloned()).filter(|n| !n.is_empty()).unwrap_or_else(|| package.to_string()),
+        launcher: shown.map(|(p, _)| p.clone()),
+        icon: shown.and_then(|(_, e)| e.get("Icon").cloned()).filter(|i| !i.is_empty()),
+    }
 }
 
 pub fn size_of_tree(top: &Path) -> u64 {

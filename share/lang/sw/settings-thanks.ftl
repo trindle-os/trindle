@@ -1,7 +1,7 @@
 # machine translated (Swahili), not yet reviewed by a person.
 
 # Heading of a card on the Thanks page that groups projects: "Underneath it all".
-settings-thanks-kind-underneath-it-all = Chini ya yote
+settings-thanks-kind-underneath-it-all = Misingi
 
 # Heading of a card on the Thanks page that groups projects: "The desktop".
 settings-thanks-kind-the-desktop = Eneo-kazi
@@ -73,7 +73,7 @@ settings-thanks-project-smithay = Vipande vya Rust vinavyojenga mfumo wa madiris
 settings-thanks-project-alacritty = Kituo cha amri, kilichoandikwa kwa Rust
 
 # What the project "systemd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-systemd = Huwasha kompyuta, hukuingiza na kuiweka usingizini
+settings-thanks-project-systemd = Huwasha kompyuta, huingiza watu na kuiweka usingizini
 
 # What the project "Mesa" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-mesa = Huendesha chipu ya michoro
@@ -145,14 +145,11 @@ settings-thanks-project-udisks = Diski na fimbo za USB
 settings-thanks-project-cups = Uchapishaji
 
 # What the project "polkit" does in Trindle, the line under its name on the Thanks page (also on the website).
-# SAFETY: needs a human review before it ships
-settings-thanks-project-polkit = Huuliza nenosiri lako kabla ya mabadiliko ya mfumo
+settings-thanks-project-polkit = Huuliza nenosiri kabla ya mabadiliko ya mfumo
 
 # What the project "Xwayland" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-xwayland = Huendesha programu za zamani za X11
 
-# What the project "wvkbd" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-wvkbd = Kibodi ya kwenye skrini kwa kugusa
 
 # What the project "snapper" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-snapper = Picha za hali ya mfumo (snapshots)
@@ -163,8 +160,6 @@ settings-thanks-project-btrfs = Umbizo la diski linalowezesha snapshots
 # What the project "fwupd and the LVFS" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-fwupd-and-the-lvfs = Masasisho ya firmware
 
-# What the project "GVfs" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-gvfs = Huruhusu programu nyingine kutumia mitandao iliyoshirikiwa na simu
 
 # What the project "ntfs-3g, exfatprogs, dosfstools" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ntfs-3g-exfatprogs-dosfstools = Huumbiza na kukagua diski ambazo Windows na kamera zinaweza kusoma
@@ -179,7 +174,7 @@ settings-thanks-project-avahi = Hupata printa kwenye mtandao
 settings-thanks-project-hplip = Printa na skana za HP
 
 # What the project "whisper.cpp" does in Trindle, the line under its name on the Thanks page (also on the website).
-settings-thanks-project-whisper-cpp = Udhibiti kwa sauti kwenye kompyuta hii
+settings-thanks-project-whisper-cpp = Udhibiti kwa sauti kwenye kompyuta
 
 # What the project "ab_glyph" does in Trindle, the line under its name on the Thanks page (also on the website).
 settings-thanks-project-ab-glyph = Huchora herufi kwenye pau za kichwa na skrini ya kuanzia, na huchora umbo la kila herufi ambayo Trindle inaonyesha
@@ -254,7 +249,7 @@ settings-thanks-included-voice-control-name = Udhibiti kwa sauti
 settings-thanks-included-voice-control = whisper.cpp (MIT) na modeli ya Whisper.
 
 # Where to read the licence of "Voice control", behind the info button of the Licences card.
-settings-thanks-included-voice-control-where = Vyote viwili hupakuliwa kwenye kompyuta hii tu unapowasha udhibiti kwa sauti. Leseni zake ziko kwenye folda ambamo vinapakuliwa.
+settings-thanks-included-voice-control-where = Vyote viwili hupakuliwa tu udhibiti kwa sauti ukiwashwa. Leseni zake ziko kwenye folda ya upakuaji.
 
 # Name of an included work in the Licences card on the Thanks page: "Papirus icons".
 settings-thanks-included-papirus-icons-name = Aikoni za Papirus
@@ -282,13 +277,13 @@ settings-thanks-keywords = shukrani asante miradi chanzo huria programu huria ch
 
 # Text behind the info button of the Thanks page.
 settings-thanks-help =
-    Asante kwa kila anayejenga miradi hii. Ikiwa mojawapo ina maana kwako, bofya moyo uone mahali unapoweza kutoa mchango.
+    Asante kwa kila anayejenga miradi iliyo kwenye orodha.
 
 # The sentence at the top of the Thanks page; n is how many projects are thanked.
 settings-thanks-headline =
     { $n ->
-        [one] Trindle imejengwa juu ya mradi huria { $n }, uliotengenezwa na wanaojitolea. Asante.
-       *[other] Trindle imejengwa juu ya miradi huria { $n }, mingi yao ikitengenezwa na wanaojitolea. Asante.
+        [one] Trindle imejengwa juu ya mradi huria { $n }, uliotengenezwa na wanaojitolea.
+       *[other] Trindle imejengwa juu ya miradi huria { $n }, mingi yao imetengenezwa na wanaojitolea.
     }
 
 # Tip of the heart button beside a project that takes donations; name is the project.
@@ -313,7 +308,7 @@ settings-thanks-where = { $name }: { $where_read }
 settings-thanks-rust = Maktaba za Rust
 
 # Quiet line under the Rust libraries while the list of licences is still being read.
-settings-thanks-rust-reading = Inasoma orodha.
+settings-thanks-rust-reading = Inasoma orodha
 
 # Quiet line under the Rust libraries: how many there are and how many are under the commonest licence.
 settings-thanks-rust-counts =
@@ -323,10 +318,10 @@ settings-thanks-rust-counts =
     }
 
 # Quiet line under the Rust libraries when the list of licences is not on this computer.
-settings-thanks-rust-missing = Trindle haikupata orodha kwenye kompyuta hii.
+settings-thanks-rust-missing = Imeshindwa kupata orodha kwenye kompyuta.
 
 # Tip of the button that opens the full list of licences as a text page.
-settings-thanks-open-list = Fungua orodha kamili kama maandishi
+settings-thanks-open-list = Fungua orodha kama maandishi
 
 # Red words under the Rust libraries line when the list could not be opened.
 settings-thanks-open-failed = Orodha haikuweza kufunguliwa.

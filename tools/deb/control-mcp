@@ -1,0 +1,20 @@
+Package: trindle-mcp
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Trindle <distro@trindle.org>
+Installed-Size: @SIZE@
+Depends: trindle (>= @VERSION@)
+Replaces: trindle (<< @VERSION@)
+Breaks: trindle (<< @VERSION@)
+Section: x11
+Priority: optional
+Homepage: https://trindle.org
+Description: Lets an AI assistant work Trindle, only when asked to
+ An optional extra for Trindle. It adds the trindle-mcp command, which an AI
+ assistant on this computer starts as a local MCP server. The assistant can
+ read how the computer is set up and, each time the person says yes in a small
+ window, change it. Nothing is changed without that yes.
+ .
+ The program itself is part of the trindle package; this package only puts
+ the command where an assistant can find it, so removing it takes the command
+ away again.

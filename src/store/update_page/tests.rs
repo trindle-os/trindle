@@ -13,23 +13,23 @@ use crate::common::held::{self, Thing};
 use crate::common::run;
 use crate::common::stopping::Stop;
 use crate::common::updating::{self, Part, Who};
+use crate::toolkit::t;
 use crate::toolkit::widget::{Node, Tone};
-use super::check::{answered, ask_start, check_all, gave_up, lists_fetched, looked_again, start_asked, start_is_waiting};
+use super::check::{answered, check_all, gave_up, lists_fetched};
 use super::hold::{keep_held, set_held};
 use super::install::{alone, apps_line, fetching, flatpaks_for_all, forget_failures, install_all, job_done, table_row, update_app, update_debian, update_device, update_part, update_plugin, update_trindle, went_in};
 use super::read::{bytes_from, flatpaks_heard, parse_flat_updates, parse_package_sizes};
 use super::rows::{app_name, held_row_key};
 use super::stopping::{stop_update, stopped};
 use super::view::view;
-use super::words::{found_sentence, from_words, headline, held_not_told, held_words, hold_why, never_held, no_flathub, no_lists, no_more, not_checked, not_fetched, not_told, nothing_held, nothing_known, release_why, released, released_not_told, status, too_long};
+use super::words::{found_sentence, from_words, headline, held_not_told, held_words, no_flathub, no_lists, no_more, not_checked, not_fetched, not_told, nothing_held, nothing_known, released, released_not_told, status, too_long};
 
 #[test]
 fn why_flatpak_could_not_be_told_is_said_with_what_it_means() {
     let said = not_told(true, "Looking for matches\u{2026}\nerror: Unable to load metadata: example reason\n\n");
-    assert_eq!(said, format!("{} Flatpak said: Unable to load metadata: example reason", held_not_told()));
+    assert_eq!(said, format!("{} Flatpak reported: Unable to load metadata: example reason", held_not_told()));
     let said = not_told(false, "error: example reason");
-    assert_eq!(said, format!("{} Flatpak said: example reason", released_not_told()));
-
+    assert_eq!(said, format!("{} Flatpak reported: example reason", released_not_told()));
     assert_eq!(not_told(true, " \n"), held_not_told());
     assert_eq!(not_told(false, ""), released_not_told());
 }
@@ -39,10 +39,8 @@ fn lists_refused_as_apps_opens_are_said_and_a_closed_box_is_not() {
     use crate::common::refused::{not_done, Refused};
     let mut s = store_with_updates();
     s.upd.failed.clear();
-
     assert!(!lists_fetched(&mut s, Err(not_done(Refused::Cancelled)), false));
     assert!(!s.upd.failed.contains_key(SYSTEM), "a closed box nobody asked for is no failure");
-
     for why in [not_done(Refused::Wrong), not_done(Refused::NotAllowed), "apt-get could not reach the servers.".to_string()] {
         s.upd.failed.clear();
         assert!(!lists_fetched(&mut s, Err(why.clone()), false));
@@ -52,14 +50,11 @@ fn lists_refused_as_apps_opens_are_said_and_a_closed_box_is_not() {
         lists_fetched(&mut s, Err(why), true);
         assert_eq!(s.upd.failed.get(SYSTEM), Some(&opened), "the same words either way");
     }
-
     s.upd.failed.clear();
     lists_fetched(&mut s, Err(not_done(Refused::Cancelled)), true);
     assert!(s.upd.failed.contains_key(SYSTEM));
-
     assert!(lists_fetched(&mut s, Ok(()), false));
     assert!(!s.upd.failed.contains_key(SYSTEM));
-
     let fetch = crate::common::source::code(include_str!("../updates.rs")).split_once("pub fn refresh_lists_if_stale(").unwrap().1.split_once("\n}\n").unwrap().0;
     assert!(fetch.contains("admin_watching(&[\"apt-refresh\"]") && !fetch.contains("pkexec"), "through the runner that says why");
     let opens = crate::common::source::code(include_str!("../reading.rs")).split_once("fn check_system(").unwrap().1.split_once("\n    }\n").unwrap().0;
@@ -70,7 +65,6 @@ pub(super) fn store_with_updates() -> Store {
     let events = crate::toolkit::event::Loop::new();
     let asks = events.post(|_: crate::store::Do| {});
     let mut s = Store::new(&events, asks, None);
-
     s.online = true;
     s.updatable = vec!["org.example.Calculator".into()];
     s.debian = vec!["bash".into(), "curl".into()];
@@ -87,7 +81,6 @@ fn update_buttons(page: &Node<Msg>) -> Vec<(String, bool)> {
 }
 
 fn headline_of(page: &Node<Msg>) -> String {
-
     page.said().into_iter().find(|w| w.ends_with('.')).unwrap_or_default()
 }
 
@@ -99,7 +92,7 @@ fn every_install_button_is_off_while_the_ring_installs_and_back_after() {
     s.notice_updating();
     let free = view(&s);
     let names: Vec<String> = update_buttons(&free).into_iter().map(|(tip, _)| tip).collect();
-    assert_eq!(names, ["Check again", "Install 6 updates", "Update org.example.Calculator", "Update Trindle", "Update Debian packages",
+    assert_eq!(names, ["Check for updates", "Install 6 updates", "Update org.example.Calculator", "Update Trindle", "Update Debian packages",
                        "Update Example keyboard", "Update org.example.One"],
                "the page's one main action, then each thing's own button; Debian's packages have one between them");
     assert!(update_buttons(&free).iter().all(|(_, can)| *can), "all can be pressed while nothing else updates");
@@ -109,23 +102,23 @@ fn every_install_button_is_off_while_the_ring_installs_and_back_after() {
     s.notice_updating();
     assert_eq!(s.other, Some(Who::Ring), "noticed on the next tick");
     let held = view(&s);
-    assert_eq!(headline_of(&held), "Updates are being installed from the ring. The buttons will come back when it has finished.");
+    assert_eq!(headline_of(&held), t!("store-installed-other-busy", who = Who::Ring.sentence(), back = plugin_page::come_back()));
     let buttons = update_buttons(&held);
     assert_eq!(buttons.iter().map(|(tip, _)| tip.clone()).collect::<Vec<_>>(), names, "each stays in its place with its words");
     assert!(buttons.iter().all(|(_, can)| !*can), "every one is off: {buttons:?}");
-
     let mut none = store_with_updates();
     (none.updatable, none.debian, none.trindle_waiting, none.firmware, none.plugins) = (Vec::new(), Vec::new(), None, Vec::new(), Default::default());
     none.notice_updating();
     assert_eq!(update_buttons(&view(&none)), [("Check for updates".to_string(), false)]);
     none.upd.restart = true;
-    assert_eq!(update_buttons(&view(&none)), [("Check again".to_string(), false), ("Restart now".to_string(), false)]);
-
-    let plugins = plugin_page::view(&s);
+    assert_eq!(update_buttons(&view(&none)), [("Check for updates".to_string(), false), ("Restart now".to_string(), false)]);
+    let plugins = crate::common::ring_or_bar::with_bar(false, || plugin_page::view(&s));
     let buttons = update_buttons(&plugins);
-    assert_eq!(buttons.len(), 2, "{buttons:?}");
+    assert_eq!(buttons.len(), 3, "two plugin buttons and the optional extra's Install: {buttons:?}");
     assert!(buttons.iter().all(|(_, can)| !*can), "{buttons:?}");
-    assert!(plugins.said().iter().any(|w| w.starts_with("Updates are being installed from the ring.")));
+    assert!(plugins.said().iter().any(|w| w.starts_with("Installing updates from the ring")));
+    let with_bar = crate::common::ring_or_bar::with_bar(true, || plugin_page::view(&s));
+    assert!(with_bar.said().iter().any(|w| w.starts_with("Installing updates from the bar")));
 
     drop(ring);
     s.notice_updating();
@@ -149,7 +142,6 @@ fn nothing_starts_from_any_entry_while_another_updates() {
     let ring = updating::Lock::take(&path, Who::Ring).expect("free");
     assert_eq!(updating::other(), Some(Who::Ring), "held, or the lines below would start real updates");
     let mut s = store_with_updates();
-
     assert_eq!(s.other, None);
     install_all(&mut s);
     assert_eq!((s.upd.jobs, s.working, s.dials.len()), (0, 0, 0), "Install all started nothing");
@@ -161,7 +153,6 @@ fn nothing_starts_from_any_entry_while_another_updates() {
     assert_eq!(s.other, Some(Who::Ring));
     check_all(&mut s);
     assert!(s.upd.checking.is_empty(), "nor does a check, which would fetch Debian's lists under the install");
-
     s.upd = std::mem::take(&mut s.upd).with_flats(&[("org.example.Calculator", true, "2.0", 0), ("org.example.Platform", false, "", 0)]);
     let part = s.upd.flats[1].key();
     let alone: [(&str, Box<dyn Fn(&mut Store)>); 6] = [
@@ -178,9 +169,7 @@ fn nothing_starts_from_any_entry_while_another_updates() {
         assert_eq!((s.upd.jobs, s.working, s.dials.len(), s.upd.one.clone()), (0, 0, 0, None), "{what} on its own started nothing");
         assert_eq!(s.other, Some(Who::Ring), "{what}: the page now says who has the turn");
     }
-
     assert!(updating::begin_waiting(Who::Boxes, std::time::Duration::ZERO).is_none());
-
     assert_eq!(updating::begin(Who::Ring).err(), Some(Who::Ring));
     drop(ring);
     updating::pretend(None, false);
@@ -201,13 +190,11 @@ fn one_update_alone_holds_the_turn_and_the_counts_drop_by_one() {
     let hold = alone(&mut s, "Calculator", || updating::begin(Who::Apps)).expect("free, so it starts");
     begin(&mut s, &app_key("org.example.Calculator"), |_| {});
     assert_eq!(updating::holder_at(&path), Some(Who::Apps), "the same lock Install all takes");
-    assert_eq!(headline_of(&view(&s)), "Updating Calculator. You can keep working while it installs.");
-
+    assert_eq!(headline_of(&view(&s)), "Updating Calculator.");
     let during = update_buttons(&view(&s));
     assert_eq!(during.len(), 8, "the greyed pill and the seven rows: {during:?}");
     assert!(during.iter().all(|(_, can)| !*can), "nothing else can be pressed while it goes in: {during:?}");
     assert!(during.iter().any(|(tip, _)| tip == "Update org.example.Calculator"), "{during:?}");
-
     assert!(alone(&mut s, "Paint", || updating::begin(Who::Apps)).is_none());
     install_all(&mut s);
     check_all(&mut s);
@@ -227,7 +214,6 @@ fn one_update_alone_holds_the_turn_and_the_counts_drop_by_one() {
     let buttons = update_buttons(&after);
     assert!(buttons.iter().all(|(_, can)| *can) && buttons.iter().any(|(tip, _)| tip == "Install 7 updates"), "{buttons:?}");
     assert!(!buttons.iter().any(|(tip, _)| tip == "Update org.example.Calculator"));
-
     let part = s.upd.flats.iter().find(|f| !f.app).unwrap().key();
     went_in(&mut s, &part);
     assert_eq!((s.waiting_updates(), s.upd.parts()), (6, 0));
@@ -239,12 +225,10 @@ fn one_update_alone_holds_the_turn_and_the_counts_drop_by_one() {
     let failed = view(&s);
     assert!(failed.said().iter().any(|w| w.starts_with("Flatpak didn't update it:")) && failed.said().iter().any(|w| w == "The device was unplugged."));
     assert!(update_buttons(&failed).iter().all(|(_, can)| *can));
-
     s.upd.restart = true;
     let wants = view(&s);
     assert!(headline_of(&wants).ends_with("Restart to finish installing."), "{}", headline_of(&wants));
     assert!(update_buttons(&wants).iter().any(|(tip, _)| tip == "Install 6 updates"), "Install all is still the main action");
-
     forget_failures(&mut s);
     assert!(!view(&s).said().iter().any(|w| w == "The device was unplugged."));
     updating::pretend(None, false);
@@ -255,7 +239,7 @@ fn debian_s_packages_have_one_button_and_are_listed_by_package_name_with_no_tick
     let s = store_with_updates();
     let page = view(&s);
     let said = page.said();
-    assert!(said.iter().any(|w| w == "2 updates, installed together"));
+    assert!(said.iter().any(|w| w == "2 updates"), "the status line counts them: {said:?}");
     assert!(["bash", "curl"].iter().all(|p| said.iter().any(|w| w == p)), "each package by its own name: {said:?}");
     assert!(!said.iter().any(|w| w.starts_with("tick: ") || w.starts_with("button: about")), "no tick and no i on the card: {said:?}");
     let tips: Vec<String> = page.buttons().into_iter().map(|(tip, _)| tip).collect();
@@ -294,7 +278,6 @@ fn no_card_repeats_what_the_commands_say_and_each_failure_says_why_where_it_is()
     let cards = |s: &Store| -> Vec<String> {
         view(s).said().into_iter().filter(|w| ["Apps", "Trindle and Debian", "Firmware", "Plugins", "Held back", "Security updates"].contains(&w.as_str())).collect()
     };
-
     let key = app_key("org.example.Calculator");
     let going = || {
         let mut d = crate::common::filling::Dial::default();
@@ -313,40 +296,33 @@ fn no_card_repeats_what_the_commands_say_and_each_failure_says_why_where_it_is()
         }
         let said = view(&s).said();
         assert_eq!(cards(&s).last().map(String::as_str), Some("Security updates"), "state {state}: {said:?}");
-
         let card = ["What it is ", "doing"].concat();
         for gone in [card.as_str(), "Nothing is going in now.", "Checking for updates.", "Checked.", "Done."] {
             assert!(!said.iter().any(|w| w == gone), "state {state} still says {gone:?}");
         }
         assert!(!said.iter().any(|w| w.starts_with("Updating 1/1")), "state {state}: a command's own line is on the page");
     }
-
     s.words.said.clear();
     s.dials.insert(key.clone(), going());
     assert!(view(&s).said().iter().any(|w| w == "42%"), "{:?}", view(&s).said());
-
     s.dials.clear();
     s.say(&key, why_not_updated(&["error: The disk is full".to_string()]), Tone::Problem);
     s.say(SYSTEM_ROW, Part::NoPassword.why().unwrap(), Tone::Problem);
     let said = view(&s).said();
     assert!(said.iter().any(|w| w == "Flatpak didn't update it: error: The disk is full"), "{said:?}");
     assert!(!said.iter().any(|w| w.contains("no administrator's password was given")), "a closed password box says nothing: {said:?}");
-
     assert_eq!(not_fetched(""), no_lists());
     assert_eq!(not_fetched("Not done: no administrator's password was given."), "Trindle couldn't get Debian's lists. Not done: no administrator's password was given.");
     assert_eq!(not_fetched("Temporary failure resolving 'deb.example.org'"), "Trindle couldn't get Debian's lists. Temporary failure resolving 'deb.example.org'.");
-
     assert_eq!(crate::store::pages::job_rows::no_reason(), "It didn't finish. No reason was given.");
     assert_eq!(why_not_updated(&[]), "It wasn't updated. No reason was given.");
     no_words_point_elsewhere_for_the_reason();
 }
 
 fn no_words_point_elsewhere_for_the_reason() {
-
     let trees = crate::common::source::trees();
     let pointers = [["What it is ", "doing"].concat(), ["page, says ", "why"].concat(), ["Tick the ", "box"].concat(), ["to see all it ", "said"].concat()];
     let mut wrong = Vec::new();
-
     for folder in ["store", "ring", "common", "toolkit/common"] {
         let (tree, name) = match folder.strip_prefix("toolkit/") {
             Some(rest) => (&trees[1].0, rest),
@@ -372,7 +348,6 @@ fn without_the_internet_what_is_known_is_shown_and_the_rest_said_plainly() {
     s.notice_updating();
     let with = update_buttons(&view(&s));
     assert!(with.iter().all(|(_, can)| *can));
-
     s.upd.failed.insert(APPS, no_flathub().into());
     s.online = false;
     let page = view(&s);
@@ -381,7 +356,6 @@ fn without_the_internet_what_is_known_is_shown_and_the_rest_said_plainly() {
     assert!(page.said().iter().any(|w| w == "button: Update org.example.Calculator"));
     assert!(!page.said().iter().any(|w| w.starts_with("Couldn't check")), "not being connected is no failure");
     assert_eq!(status(&s, APPS, None, 1, 0, 0).0, Dot::Waiting);
-
     updating::pretend(Some(path.clone()), true);
     s.notice_updating();
     assert!(update_buttons(&view(&s)).iter().all(|(_, can)| !*can));
@@ -399,7 +373,6 @@ fn without_the_internet_what_is_known_is_shown_and_the_rest_said_plainly() {
     assert!(!page.said().iter().any(|w| w == "Up to date" || w.starts_with("Everything is up to date")));
     assert_eq!(status(&s, APPS, None, 0, 0, 0), (Dot::Quiet, not_checked().to_string()));
     assert_eq!(update_buttons(&page), [("Check for updates".to_string(), true)], "looking can still be asked for");
-
     s.online = true;
     assert_eq!(status(&s, APPS, None, 0, 0, 0).0, Dot::UpToDate);
     updating::pretend(None, false);
@@ -418,13 +391,11 @@ fn with_looking_by_itself_off_nothing_claims_a_look_that_was_not_made() {
     assert_eq!((headline(&s).0, status(&s, APPS, None, 0, 0, 0)), (Dot::Quiet, (Dot::Quiet, "Not checked".to_string())));
     assert!(!page.said().iter().any(|w| w == "Up to date" || w.starts_with("Everything is up to date")));
     assert_eq!(update_buttons(&page), [("Check for updates".to_string(), true)], "the press still works");
-
     s.upd.checked_at = Some("14:32".into());
     assert_eq!(headline(&s).0, Dot::UpToDate);
     s.upd.off = false;
     s.upd.checked_at = None;
     assert_eq!(status(&s, APPS, None, 0, 0, 0).0, Dot::UpToDate);
-
     let mut waits = store_with_updates();
     waits.upd.off = true;
     assert!(waits.waiting_updates() > 0 && headline(&waits).1.contains("ready"), "{}", headline(&waits).1);
@@ -437,17 +408,13 @@ fn updates_already_known_stay_when_flathub_does_not_answer() {
     assert!(!flatpaks_heard(&mut s, true, true, ONE), "read from what Flatpak last fetched");
     assert_eq!(s.updatable, ["org.example.Paint"]);
     assert_eq!(newer_version(&s, "org.example.Paint"), Some("3.3"));
-
     assert!(flatpaks_heard(&mut s, false, false, ""));
     assert_eq!(s.updatable, ["org.example.Paint"]);
     assert_eq!(s.upd.failed.get(APPS).map(String::as_str), Some(no_flathub()));
-
     assert!(!flatpaks_heard(&mut s, true, false, ""));
     assert_eq!(s.updatable, ["org.example.Paint"]);
-
     assert!(!flatpaks_heard(&mut s, false, true, ""));
     assert!(s.updatable.is_empty() && s.upd.flats.is_empty() && s.upd.failed.is_empty());
-
     s.online = false;
     assert!(flatpaks_heard(&mut s, false, false, ""));
     assert!(s.upd.failed.is_empty());
@@ -465,12 +432,10 @@ fn a_check_that_never_answers_is_given_up_on() {
     assert_eq!(phase(&s), Phase::Found);
     assert_eq!(status(&s, APPS, None, 0, 0, 0), (Dot::Failed, format!("Couldn't check. {}", too_long())));
     assert!(s.upd.checked_at.is_some());
-
     s.upd.checked_at = None;
     assert!(!flatpaks_heard(&mut s, false, true, ""));
     answered(&mut s, APPS);
     assert!(!s.upd.failed.contains_key(APPS) && s.upd.checked_at.is_none());
-
     let mut s = store_with_updates();
     s.online = false;
     s.upd.round = 1;
@@ -530,14 +495,12 @@ fn the_holding_buttons_are_there_and_nothing_is_held(s: &Store) {
                 "Hold back org.example.One"],
                "an app, a shared part, a device's firmware and a plugin; not Trindle, and not Debian's packages");
     assert!(before.iter().all(|(_, can)| *can));
-    assert!(view(s).said().iter().any(|w| w == never_held()), "why the daily fixes are never held");
     assert_eq!(counts(s), (8, 0));
     assert_eq!(headline_of(&view(s)), "8 updates are ready, 350 MB in all. Restart to finish the firmware update.");
     assert_eq!(flatpaks_for_all(s), Some(Vec::new()), "nothing held: Flatpak updates everything, as ever");
 }
 
 fn one_of_each_kind_is_held_back(s: &mut Store, rows: &[String], path: &std::path::Path) {
-
     let part = s.upd.flats[2].clone();
     for (thing, key) in [(Thing::app("org.example.Calculator"), app_key("org.example.Calculator")), (part.thing(), part.key()),
                          (Thing::firmware("abc"), "fw:abc".to_string()), (Thing::plugin("org.example.One"), "pl:org.example.One".to_string())] {
@@ -561,23 +524,19 @@ fn one_of_each_kind_is_held_back(s: &mut Store, rows: &[String], path: &std::pat
                 ("Allow updates for Example keyboard", true), ("Allow updates for org.example.One", true)], "each hold button is where it was, now Allow updates");
     let said = page.said();
     for words in ["Held back at version 1.0; version 2.0 is waiting", "Held back; version 25.08.3 is waiting", "Held back at version 1; version 2 is waiting",
-                  "1 update, 10 MB; 2 held back", "1 held back", "1 plugin's update is held back.", hold_why()] {
+                  "1 update, 10 MB; 2 held back", "1 held back", "1 plugin's update is held back."] {
         assert!(said.iter().any(|w| w == words), "{words}: {said:?}");
     }
     assert!(!said.iter().any(|w| w.contains('\u{2014}')));
-
     assert_eq!(flatpaks_for_all(s), Some(vec!["org.example.Paint/x86_64/stable".to_string()]));
-
     assert_eq!(held::Held::read(), s.held);
     assert!(std::fs::read_to_string(path).unwrap().contains("part org.example.Platform 25.08\n"));
 }
 
 fn everything_of_flatpaks_is_held(s: &mut Store) {
-
     assert!(keep_held(s, &Thing::app("org.example.Paint").unwrap(), true, &app_key("org.example.Paint")));
     assert_eq!(flatpaks_for_all(s), None);
     assert_eq!(status(s, APPS, None, 0, 0, 3), (Dot::Quiet, "3 held back".to_string()), "a card with only held updates is not up to date");
-
     (s.debian, s.trindle_waiting) = (Vec::new(), None);
     assert_eq!(counts(s), (0, 5));
     assert_eq!(headline(s), (Dot::Quiet, "No updates are ready; 5 are held back.".to_string()));
@@ -590,13 +549,11 @@ fn everything_of_flatpaks_is_held(s: &mut Store) {
 }
 
 fn released_it_waits_again(s: &mut Store) {
-
     assert!(keep_held(s, &Thing::app("org.example.Calculator").unwrap(), false, &app_key("org.example.Calculator")));
     assert_eq!(counts(s), (1, 4));
     assert_eq!(headline_of(&view(s)), "1 update is ready, 40 MB in all; 4 are held back.");
     assert!(update_buttons(&view(s)).contains(&("Update org.example.Calculator".to_string(), true)));
     assert!(!held::Held::read().app("org.example.Calculator"));
-
     s.other = Some(Who::Ring);
     assert!(hold_buttons(s).iter().all(|(_, can)| !*can));
     set_held(s, &Thing::app("org.example.Calculator").unwrap(), true, "up:app:org.example.Calculator");
@@ -613,7 +570,6 @@ fn everything_held_back_is_listed_in_one_card_with_its_release() {
     s.installed.insert("org.example.Old".into(), ("user".into(), "7.1".into()));
     s.upd = std::mem::take(&mut s.upd).with_flats(&[("org.example.Calculator", true, "2.0", 40_000_000)]);
     let calculator = a_press_never_adds_the_card(&mut s);
-
     let old = Thing::app("org.example.Old").unwrap();
     let part = Thing::part("org.example.Platform", "25.08").unwrap();
     let device = Thing::firmware("zzz").unwrap();
@@ -625,7 +581,6 @@ fn everything_held_back_is_listed_in_one_card_with_its_release() {
 }
 
 fn a_press_never_adds_the_card(s: &mut Store) -> Thing {
-
     assert!(!held_card_shown(s));
     let calculator = Thing::app("org.example.Calculator").unwrap();
     assert!(keep_held(s, &calculator, true, &app_key("org.example.Calculator")));
@@ -638,12 +593,11 @@ fn the_card_lists_what_is_held(s: &mut Store, calculator: &Thing, old: &Thing, p
     for thing in [&calculator, &old, &part, &device] {
         assert!(keep_held(s, thing, true, &held_row_key(thing)));
     }
-
     s.upd = std::mem::take(&mut s.upd).opened_with(&s.held);
     assert!(held_card_shown(s));
     let said = view(s).said();
     for words in ["4 held back", "Held back at version 1.0; version 2.0 is waiting", "Held back at version 7.1. There's nothing newer yet.", "Held back; nothing newer yet",
-                  "Example Platform 25.08", "A device's firmware", release_why()] {
+                  "Example Platform 25.08", "A device's firmware"] {
         assert!(said.iter().any(|w| w == words), "{words}: {said:?}");
     }
     let in_card = ["Allow updates for org.example.Calculator", "Allow updates for org.example.Old", "Allow updates for Example Platform 25.08 (org.example.Platform)",
@@ -659,27 +613,23 @@ fn the_card_lists_what_is_held(s: &mut Store, calculator: &Thing, old: &Thing, p
 }
 
 fn one_released_from_the_card(s: &mut Store, old: &Thing, keys: &[String]) -> Thing {
-
     assert!(keep_held(s, old, false, &held_row_key(old)));
     assert!(!s.held.has(old) && !held::Held::read().has(old));
     let said = view(s).said();
     assert!(said.iter().any(|w| w == "3 held back") && said.iter().any(|w| w == released()), "{said:?}");
     assert!(hold_buttons(s).contains(&("Hold back org.example.Old".to_string(), true)));
     assert_eq!(s.upd.held_rows.iter().map(held_row_key).collect::<Vec<_>>(), keys, "no row has gone or moved");
-
     let paint = Thing::app("org.example.Paint").unwrap();
     assert!(keep_held(s, &paint, true, &app_key("org.example.Paint")));
     assert_eq!(s.upd.held_rows.len(), 5);
     assert_eq!(s.upd.held_rows.last(), Some(&paint));
     assert_eq!(s.upd.held_rows[..4].iter().map(held_row_key).collect::<Vec<_>>(), keys);
-
     assert!(keep_held(s, old, true, &held_row_key(old)));
     assert_eq!(s.upd.held_rows.len(), 5);
     paint
 }
 
 fn the_last_one_released(s: &mut Store, things: [&Thing; 5]) {
-
     for thing in things {
         assert!(keep_held(s, thing, false, &held_row_key(thing)));
     }
@@ -688,18 +638,15 @@ fn the_last_one_released(s: &mut Store, things: [&Thing; 5]) {
     assert!(said.iter().any(|w| w == nothing_held()), "{said:?}");
     assert_eq!(said.iter().filter(|w| *w == released()).count(), 5);
     assert!(!said.iter().any(|w| w.contains('\u{2014}')));
-
     s.other = Some(Who::Ring);
     assert!(hold_buttons(s).iter().all(|(_, can)| !*can));
     s.other = None;
-
     s.upd = std::mem::take(&mut s.upd).opened_with(&s.held);
     assert!(!held_card_shown(s));
 }
 
 #[test]
 fn a_hold_that_cannot_be_kept_is_said_in_red_and_changes_nothing() {
-
     let dir = held::temp("apps-held-refused");
     std::fs::write(&dir, "in the way").unwrap();
     held::pretend(Some(dir.join("held-updates")));
@@ -728,7 +675,6 @@ fn a_shared_part_goes_by_a_plain_name() {
     assert_eq!(found[0].size, 259_300_000, "the columns before the name are read as they were");
     assert_eq!((tidy_id("org.example.Platform"), tidy_id("example.Platform"), tidy_id("Platform"), tidy_id("")),
                ("Example Platform".to_string(), "Example Platform".to_string(), "Platform".to_string(), String::new()));
-
     held::pretend(None);
     let mut s = store_with_updates();
     s.upd = std::mem::take(&mut s.upd).with_flats(&[("org.example.Platform", false, "", 0)]).with_part_name("org.example.Platform", "Example Platform");
@@ -767,84 +713,21 @@ fn args(rest: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn the_rings_ways_of_opening_the_page_are_understood() {
+fn the_ways_of_opening_the_page_are_understood_and_none_starts_an_install() {
     use crate::store::opts::Opts;
     let o = Opts::read(&args(&["--updates"]));
-    assert_eq!((o.updates.as_deref(), o.update_now), (Some(""), false), "the page alone, which used to be dropped for want of a word");
+    assert_eq!(o.updates.as_deref(), Some(""), "the page alone, which used to be dropped for want of a word");
     let o = Opts::read(&args(&["--updates=firmware"]));
-    assert_eq!((o.updates.as_deref(), o.update_now), (Some("firmware"), false));
+    assert_eq!(o.updates.as_deref(), Some("firmware"));
     let o = Opts::read(&args(&["--updates", "--update-now"]));
-    assert_eq!((o.updates.as_deref(), o.update_now), (Some(""), true));
+    assert_eq!(o.updates.as_deref(), Some(""), "the page opens; the old option is not read");
     let o = Opts::read(&args(&["--update-now"]));
-    assert!(o.updates.is_none() && o.update_now, "alone it opens no page, and apply starts nothing without one");
-}
-
-#[test]
-fn a_start_is_asked_only_after_the_rings_note() {
-    let mut s = store_with_updates();
-    ask_start(&mut s);
-    assert!(!start_is_waiting(&s), "no note: the option alone starts nothing");
-    assert!(crate::common::update_asked::leave());
-    ask_start(&mut s);
-    assert!(start_is_waiting(&s));
-    ask_start(&mut s);
-    assert!(!start_is_waiting(&s), "the note was used up, so a second try asks for nothing");
-}
-
-#[test]
-fn a_start_asked_for_is_dropped_when_it_may_not_go_ahead() {
-    let path = updating::tests::temp("apps-asked");
-    updating::pretend(Some(path.clone()), false);
-    let quiet = |s: &Store| (s.upd.jobs, s.working, s.dials.len());
-    let asked = |s: &mut Store| { s.upd.start_asked = true; };
-
-    let mut s = store_with_updates();
-    s.view = crate::store::View::Updates;
-    asked(&mut s);
-    start_asked(&mut s);
-    assert_eq!((quiet(&s), start_is_waiting(&s)), ((0, 0, 0), false));
-
-    let mut none = store_with_updates();
-    (none.updatable, none.debian, none.trindle_waiting, none.firmware, none.plugins) = (Vec::new(), Vec::new(), None, Vec::new(), Default::default());
-    none.view = crate::store::View::Updates;
-    asked(&mut none);
-    start_asked(&mut none);
-    assert_eq!((quiet(&none), start_is_waiting(&none)), ((0, 0, 0), false));
-
-    let mut elsewhere = store_with_updates();
-    elsewhere.firmware.clear();
-    elsewhere.view = crate::store::View::Home;
-    asked(&mut elsewhere);
-    start_asked(&mut elsewhere);
-    assert_eq!((quiet(&elsewhere), start_is_waiting(&elsewhere)), ((0, 0, 0), false));
-
-    let apps_turn = updating::Lock::take(&path, Who::Boxes).expect("free");
-    let mut busy = store_with_updates();
-    busy.firmware.clear();
-    busy.view = crate::store::View::Updates;
-    asked(&mut busy);
-    start_asked(&mut busy);
-    assert_eq!((quiet(&busy), start_is_waiting(&busy)), ((0, 0, 0), false));
-    assert_eq!(busy.other, Some(Who::Boxes), "and the page says who has it");
-
-    let mut going = store_with_updates();
-    going.upd.jobs = 1;
-    asked(&mut going);
-    looked_again(&mut going);
-    assert!(!start_is_waiting(&going));
-    drop(apps_turn);
-    updating::pretend(None, false);
-}
-
-#[test]
-fn the_rings_start_is_the_pages_install_all() {
-    let source = crate::common::source::code(include_str!("install.rs"));
-    let start = crate::common::source::code(include_str!("check.rs")).split_once("fn start_asked(").unwrap().1.split_once("\n}\n").unwrap().0;
-    assert!(start.contains("install_all(s)"));
-    assert!(start.find("take(&mut s.upd.start_asked)").unwrap() < start.find("install_all").unwrap());
-    let inner = source.split_once("pub fn install_all(").unwrap().1.split_once("\n}\n").unwrap().0;
-    assert!(inner.contains("updating::begin(Who::Apps)") && inner.contains("!asks_more") && !inner.contains("left_to_look"));
-
+    assert!(o.updates.is_none(), "alone it opens no page");
+    let source = crate::common::source::code(include_str!("check.rs"));
+    assert!(!source.contains("start_asked") && !source.contains("update_asked"), "the page has no way to be asked to start");
+    let opts = crate::common::source::code(include_str!("../opts.rs"));
+    let opened = opts.split_once("if let Some(part) = o.updates {").unwrap().1.split_once("\n        }\n").unwrap().0;
+    assert!(!opened.contains("install_all") && opened.contains("select_nav(\"updates\")"));
     assert!(crate::common::source::code(include_str!("view.rs")).contains(".on_press(go(install_all))"));
 }
 
@@ -929,12 +812,11 @@ fn a_running_update_shows_stop_and_a_stopped_one_says_what_to_press() {
     drop(hold);
     assert_eq!(updating::holder_at(&path), None, "the turn is given back");
     let after = view(&s);
-    assert!(texts(&after).iter().any(|w| w == "Stopped. Press Update to carry on."), "{:?}", texts(&after));
+    assert!(texts(&after).iter().any(|w| w == "Stopped. Press Update to continue."), "{:?}", texts(&after));
     assert!(!after.buttons().iter().any(|(tip, _)| tip == "Stop"));
     assert!(!s.words.said.contains_key(&key) && !s.dials.contains_key(&key), "no red words and no ring");
     assert!(update_buttons(&after).iter().any(|(tip, can)| tip == "Update org.example.Calculator" && *can), "Update is back");
     assert_eq!(s.waiting_updates(), 6, "and it still waits, counted");
-
     forget_failures(&mut s);
     assert!(!texts(&view(&s)).iter().any(|w| w.starts_with("Stopped")));
 
@@ -942,7 +824,6 @@ fn a_running_update_shows_stop_and_a_stopped_one_says_what_to_press() {
     assert!(late.press());
     run::collect(&mut done, &proc);
     assert!(!stopped(&mut s, &key, &late, true), "it ended well");
-
     let (other, mut done, proc) = running_job();
     proc.end(std::time::Duration::from_millis(10));
     run::collect(&mut done, &proc);
@@ -953,7 +834,6 @@ fn a_running_update_shows_stop_and_a_stopped_one_says_what_to_press() {
 }
 
 fn install_all_has_its_own_stop(s: &mut Store) {
-
     let (all, mut child, proc) = running_job();
     s.upd.stops.insert(APPS_ROW.into(), all.clone());
     assert_eq!(view(s).buttons().iter().filter(|(tip, _)| tip == "Stop").count(), 1);
@@ -962,7 +842,7 @@ fn install_all_has_its_own_stop(s: &mut Store) {
     s.upd.jobs = 0;
     assert!(stopped(s, APPS_ROW, &all, false));
     let page = view(s);
-    assert!(texts(&page).iter().any(|w| w == "Stopped. Install again to carry on."), "{:?}", texts(&page));
+    assert!(texts(&page).iter().any(|w| w == "Stopped. Install again to continue."), "{:?}", texts(&page));
     assert!(!s.words.said.contains_key(APPS_ROW));
 }
 
@@ -970,7 +850,6 @@ fn install_all_has_its_own_stop(s: &mut Store) {
 fn stop_ends_a_running_update_for_good_and_gives_the_turn_back() {
     use crate::toolkit::event::{Flow, Loop};
     use std::time::Duration;
-
     const INNER: &str = "TRINDLE_STOP_TEST_IN_ITS_OWN_PROCESS";
     if std::env::var_os(INNER).is_none() {
         run_again_in_its_own_process(INNER);
@@ -1011,7 +890,6 @@ fn stop_ends_a_running_update_for_good_and_gives_the_turn_back() {
     events.every(Duration::from_millis(50), move || {
         count.set(count.get() + 1);
         let mut s = watch.borrow_mut();
-
         if !pressed && helper_pid(&file).is_some() {
             assert!(press(&mut s, "Stop"));
             assert!(!press(&mut s, "Stop"), "greyed from then on");
@@ -1039,7 +917,6 @@ fn run_again_in_its_own_process(inner: &str) {
 }
 
 fn the_stopped_update_has_ended_for_good(store: &Rc<RefCell<Store>>, key: String, path: &std::path::Path, helper: &std::path::Path, ticks: i32) {
-    use std::time::Duration;
     STAND_IN.with(|s| *s.borrow_mut() = None);
     let s = store.borrow();
     assert!(ticks <= 200, "it ended by itself, not by running out of time: jobs {}, turn {:?}, stops {:?}, pid {:?}",
@@ -1049,11 +926,10 @@ fn the_stopped_update_has_ended_for_good(store: &Rc<RefCell<Store>>, key: String
     assert!(s.upd.stopped.contains(&key) && s.upd.stops.is_empty());
     assert!(!s.words.said.contains_key(&key) && !s.dials.contains_key(&key), "no red words and no ring");
     drop(s);
-
     store.borrow_mut().updatable = vec!["org.example.Calculator".into()];
-    assert!(texts(&view(&store.borrow())).iter().any(|w| w == "Stopped. Press Update to carry on."));
+    assert!(texts(&view(&store.borrow())).iter().any(|w| w == "Stopped. Press Update to continue."));
     let pid = helper_pid(helper).expect("the helper ran");
-    assert!((0..100).any(|_| { std::thread::sleep(Duration::from_millis(50)); !alive(pid) }), "what the update started has ended too");
+    assert!(crate::common::test_clock::until(crate::common::test_clock::TURNS, || !alive(pid)), "what the update started has ended too");
     let _ = std::fs::remove_file(helper);
 }
 
@@ -1084,7 +960,6 @@ fn apps_updating_together_move_their_buttons_with_no_new_view() {
     let job = RefCell::new(crate::store::progress::Job::default());
     let mut built = 0;
     for n in 1..=12 {
-        std::thread::sleep(std::time::Duration::from_millis(40));
         apps_line(&mut s, &format!("Updating 1/1\u{2026} \u{2588}  {}%  9.8 MB/s", n * 8), &job);
         built += usize::from(s.moving() && s.turn());
     }
@@ -1103,9 +978,8 @@ fn the_security_switch_says_a_failure_under_its_card() {
 }
 
 #[test]
-fn restart_now_has_remind_me_later_beside_it_offering_exactly_five_times() {
-    assert_eq!(super::view::remind_choices(), ["In 1 hour", "In 3 hours", "In 6 hours", "In 12 hours", "In 24 hours"]);
-    assert_eq!(super::view::remind_choices().len(), crate::common::remind::HOURS.len());
+fn restart_now_has_remind_me_later_beside_it_offering_none_then_exactly_five_times() {
+    assert_eq!(crate::common::remind::choices(), ["None", "In 1 hour", "In 3 hours", "In 6 hours", "In 12 hours", "In 24 hours"]);
     let mut s = store_with_updates();
     (s.updatable, s.debian, s.trindle_waiting, s.firmware, s.plugins) = (Vec::new(), Vec::new(), None, Vec::new(), Default::default());
     s.notice_updating();
@@ -1132,4 +1006,269 @@ fn the_time_picked_shows_in_the_box_and_a_failed_save_is_said_in_red_and_keeps_t
     assert!(view(&s).said().contains(&words), "where the person is working");
     remind_saved(&mut s, 1, Ok(()));
     assert!(!view(&s).said().iter().any(|w| w.starts_with("Couldn't save the reminder")), "gone when a save works");
+}
+
+#[test]
+fn a_saved_reminder_says_when_it_comes_in_place_of_the_box_and_the_window_stays_open() {
+    use super::view::remind_saved;
+    let mut s = store_with_updates();
+    (s.updatable, s.debian, s.trindle_waiting, s.firmware, s.plugins) = (Vec::new(), Vec::new(), None, Vec::new(), Default::default());
+    s.upd.restart = true;
+    let hours = crate::common::remind::hours_of(2).unwrap();
+    remind_saved(&mut s, 2, Ok(()));
+    let said = view(&s).said();
+    assert!(said.iter().any(|w| *w == format!("The reminder appears in {hours} hours.")), "{said:?}");
+    assert!(!said.iter().any(|w| w == "dropdown: Remind me later"), "the line takes the box's place, so nothing moves");
+    for _ in 0..10 {
+        s.second();
+    }
+    assert!(view(&s).said().iter().any(|w| *w == format!("The reminder appears in {hours} hours.")), "the line stays");
+}
+
+#[test]
+fn none_says_no_line_and_keeps_the_box() {
+    use super::view::remind_saved;
+    let mut s = store_with_updates();
+    (s.updatable, s.debian, s.trindle_waiting, s.firmware, s.plugins) = (Vec::new(), Vec::new(), None, Vec::new(), Default::default());
+    s.upd.restart = true;
+    remind_saved(&mut s, 0, Ok(()));
+    let said = view(&s).said();
+    assert!(said.iter().any(|w| w == "dropdown: Remind me later"), "the box stays: {said:?}");
+    assert!(!said.iter().any(|w| w.starts_with("The reminder comes")), "{said:?}");
+}
+
+#[test]
+fn holding_an_update_back_never_touches_the_daily_security_fixes() {
+    let path = held::temp("security-untouched");
+    held::pretend(Some(path.clone()));
+    let mut s = store_with_updates();
+    for off in [false, true] {
+        s.upd.security_off = off;
+        let before = system_cards::security_card(&s).said();
+        for (thing, key) in [(Thing::app("org.example.Calculator"), app_key("org.example.Calculator")), (Thing::firmware("abc"), "fw:abc".to_string()),
+                             (Thing::plugin("org.example.One"), "pl:org.example.One".to_string())] {
+            assert!(keep_held(&mut s, &thing.expect("a plain name"), true, &key));
+        }
+        assert_eq!(s.upd.security_off, off, "holding moved the security switch");
+        assert_eq!(system_cards::security_card(&s).said(), before);
+        for thing in s.held.things().cloned().collect::<Vec<_>>() {
+            assert!(keep_held(&mut s, &thing, false, "x"));
+        }
+    }
+    let source = include_str!("hold.rs");
+    assert!(!source.contains("security"), "holding has nothing to do with the security fixes");
+    held::pretend(None);
+}
+
+#[test]
+fn apt_and_dpkg_are_never_signalled_by_apps_so_their_cards_have_no_stop() {
+    let mut s = store_with_updates();
+    for key in [SYSTEM_ROW, DEBIAN_ROW, TRINDLE_ROW] {
+        begin(&mut s, key, |d| d.by_steps());
+    }
+    assert!(!view(&s).buttons().iter().any(|(tip, _)| tip == "Stop"), "a Debian or Trindle step can be stopped");
+    let source = include_str!("install.rs");
+    for name in ["fn upgrade_system(", "fn update_firmware("] {
+        let body = source.split_once(name).expect(name).1.split_once("\n}\n").unwrap().0;
+        for stoppable in ["start_stoppable", "stream_group", "start_group", "Stop::", "stops.insert"] {
+            assert!(!body.contains(stoppable), "{name} uses {stoppable}");
+        }
+    }
+    let stoppable = source.matches("stops.insert(").count();
+    assert_eq!(stoppable, source.matches("start_stoppable(&stop").count(), "a Stop is made only where a person's own program is started");
+    assert!(!source.contains("stops.insert(SYSTEM_ROW") && !source.contains("stops.insert(DEBIAN_ROW") && !source.contains("stops.insert(TRINDLE_ROW"));
+}
+
+#[test]
+fn check_for_updates_checks_the_plugins_too_with_the_same_spinner_and_result() {
+    let code = crate::common::source::code(include_str!("check.rs"));
+    let check = code.split_once("pub fn check_all(").unwrap().1.split_once("\n}\n").unwrap().0;
+    assert!(check.contains("checking.extend([APPS, SYSTEM, PLUGINS])"), "the press waits on the plugins too");
+    let mut s = store_with_updates();
+    let said = |s: &Store| super::cards::plugins_card(s).said().join(" ");
+    s.upd.checking.insert(PLUGINS);
+    assert!(said(&s).contains(t!("store-upd-status-checking")), "{}", said(&s));
+    assert!(!super::view::checking(&s, PLUGINS).is_empty(), "the spinner turns");
+    super::catalogue_read(&mut s, None, true);
+    assert!(!s.upd.checking.contains(PLUGINS), "answered once the catalogue is read");
+    assert!(!said(&s).contains(t!("store-upd-status-checking")));
+    s.upd.checking.insert(PLUGINS);
+    super::catalogue_read(&mut s, Some("Refused."), true);
+    assert!(said(&s).contains("Couldn't check. Refused."), "{}", said(&s));
+    s.upd.failed.clear();
+    s.upd.checking.insert(PLUGINS);
+    super::catalogue_read(&mut s, None, false);
+    assert!(said(&s).contains(&format!("Couldn't check. {}", t!("store-upd-no-plugin-catalogue"))), "{}", said(&s));
+    assert!(!said(&s).contains(t!("store-upd-up-to-date")), "{}", said(&s));
+    s.upd.off = true;
+    s.upd.checking.insert(PLUGINS);
+    assert!(plugin_page::asks_the_network(&s), "the kept copy alone would have answered the check");
+    s.upd.checking.clear();
+    assert!(!plugin_page::asks_the_network(&s), "with no check waiting and looking off, only the kept copy");
+    s.upd.failed.clear();
+    super::catalogue_read(&mut s, Some("Refused."), false);
+    assert!(s.upd.failed.is_empty(), "a read nobody waited on says nothing on this page");
+}
+
+fn card_boxes(s: &Store, across: f32) -> Vec<(f32, f32, f32, f32)> {
+    crate::store::screen::new_page("updates".into(), across);
+    let mut ui = crate::toolkit::ui::Ui::new(view(s), crate::toolkit::theme::Theme::new(false, crate::common::style::DEFAULT_ACCENT));
+    ui.lay_at(crate::store::side::page_room(across) as u32, 900);
+    let mut cards: Vec<(f32, f32, f32, f32)> = ui.boxes().into_iter()
+        .filter(|(id, ..)| id.strip_prefix("page:updates/0.2.").is_some_and(|rest| rest.matches('.').count() == 1) || [crate::store::spot::SPOT, crate::store::spot::SPOT_PLUGINS, super::view::AUTO_CARD, super::view::SECURITY_CARD].contains(&id.as_str()))
+        .map(|(_, r, _)| (r.x, r.y, r.w, r.h)).collect();
+    cards.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.total_cmp(&b.1)));
+    cards
+}
+
+#[test]
+fn the_cards_stand_in_equal_columns_with_no_hole_at_every_width() {
+    let gap = crate::toolkit::theme::bento().page_gap;
+    for held in [false, true] {
+        let mut s = store_with_updates();
+        s.upd.held_card = held;
+        for across in [500.0f32, 700.0, 900.0, 1000.0, 1100.0, 1280.0, 1440.0, 1600.0, 1920.0, 2560.0] {
+            let cards = card_boxes(&s, across);
+            let total = 7 + usize::from(held);
+            assert_eq!(cards.len(), total, "every card is on the page at {across}");
+            let mut columns: Vec<Vec<(f32, f32, f32, f32)>> = Vec::new();
+            for c in &cards {
+                match columns.last_mut().filter(|col| (col[0].0 - c.0).abs() < 0.5) {
+                    Some(col) => col.push(*c),
+                    None => columns.push(vec![*c]),
+                }
+            }
+            assert_eq!(columns.len(), crate::store::screen::columns_for(across, total - 1), "{across}: one column of cards for each the window holds");
+            for col in &columns {
+                assert!(col.iter().all(|c| (c.2 - col[0].2).abs() < 0.5), "{across}: one width to a column: {col:?}");
+                assert!(col.windows(2).all(|p| (p[1].1 - (p[0].1 + p[0].3) - gap).abs() < 0.5), "{across}: no gap but the sheet's between cards: {col:?}");
+                assert!((col[0].1 - columns[0][0].1).abs() < 0.5, "{across}: every column starts at the same top");
+            }
+            for p in columns.windows(2) {
+                assert!((p[1][0].0 - (p[0][0].0 + p[0][0].2) - gap).abs() < 0.5, "{across}: the columns are the sheet's gap apart");
+                assert!((p[0][0].2 - p[1][0].2).abs() < 0.5, "{across}: the columns are as wide as each other");
+            }
+        }
+    }
+}
+
+#[test]
+fn debian_s_packages_are_plain_lines_under_its_one_button() {
+    let mut s = store_with_updates();
+    s.debian = vec!["claude-desktop".into()];
+    s.upd.origins.insert("claude-desktop".into(), "Anthropic".into());
+    let page = view(&s);
+    assert!(page.said().iter().any(|w| w == "claude-desktop") && page.said().iter().any(|w| w == "From Anthropic"), "{:?}", page.said());
+    let tips: Vec<String> = page.buttons().into_iter().map(|(tip, _)| tip).collect();
+    assert_eq!(tips.iter().filter(|t| t.contains("claude-desktop") || t.as_str() == "Update Debian packages").count(), 1, "one button for them all: {tips:?}");
+}
+
+#[test]
+fn every_card_with_nothing_waiting_says_up_to_date_with_no_full_stop() {
+    let mut s = store_with_updates();
+    s.plugins = plugin_page::tests::page_up_to_date();
+    (s.updatable, s.debian, s.trindle_waiting, s.firmware) = (Vec::new(), Vec::new(), None, Vec::new());
+    let page = view(&s);
+    let said = page.said();
+    assert!(!said.iter().any(|w| w.contains("Every plugin") || w == "Up to date."), "{said:?}");
+    assert!(said.iter().filter(|w| w.as_str() == "Up to date").count() >= 4, "Apps, Debian, Firmware and Plugins: {said:?}");
+}
+
+#[test]
+fn the_debian_card_never_repeats_its_heading_or_status() {
+    let s = store_with_updates();
+    let page = view(&s);
+    let said = page.said();
+    assert_eq!(said.iter().filter(|w| w.as_str() == "Debian packages").count(), 1, "{said:?}");
+    assert_eq!(said.iter().filter(|w| w.as_str() == "2 updates").count(), 1, "{said:?}");
+    assert!(!said.iter().any(|w| w.contains("installed on its own") || w.contains("installed together")), "{said:?}");
+    assert!(["bash", "curl"].iter().all(|p| said.iter().any(|w| w == p)));
+    assert!(update_buttons(&page).iter().any(|(tip, can)| tip == "Update Debian packages" && *can));
+}
+
+#[test]
+fn every_card_s_heading_controls_stand_at_its_right_edge() {
+    let pad = crate::toolkit::theme::sheet().card_padding;
+    for checking in [false, true] {
+        let mut s = store_with_updates();
+        s.debian = vec!["claude-desktop".into()];
+        if checking {
+            s.upd.checking.extend([APPS, SYSTEM, FIRMWARE, PLUGINS]);
+        }
+        for across in [760.0f32, 1100.0, 1600.0] {
+            crate::store::screen::new_page("updates".into(), across);
+            let mut ui = crate::toolkit::ui::Ui::new(view(&s), crate::toolkit::theme::Theme::new(false, crate::common::style::DEFAULT_ACCENT));
+            ui.lay_at(crate::store::side::page_room(across) as u32, 900);
+            let boxes = ui.boxes();
+            let cards: Vec<_> = boxes.iter().filter(|(id, ..)| id.strip_prefix("page:updates/0.2.").is_some_and(|rest| rest.matches('.').count() == 1)
+                || [crate::store::spot::SPOT, crate::store::spot::SPOT_PLUGINS, super::view::AUTO_CARD, super::view::SECURITY_CARD].contains(&id.as_str())).map(|(_, r, _)| *r).collect();
+            let mut with_controls = 0;
+            for card in &cards {
+                let right = card.x + card.w - pad;
+                let head = boxes.iter().map(|(_, r, _)| *r).filter(|r| r.x > card.x + card.w / 2.0 && r.y >= card.y && r.y + r.h <= card.y + pad + 60.0 && r.x + r.w <= card.x + card.w && r.w < 80.0)
+                    .map(|r| r.x + r.w).fold(f32::MIN, f32::max);
+                if head > f32::MIN {
+                    with_controls += 1;
+                    assert!((head - right).abs() < 0.6, "{across}, checking {checking}: a heading control ends at {head}, its card's inner edge is {right}");
+                }
+            }
+            assert!(with_controls >= 2, "{across}, checking {checking}: the Debian and Security cards have controls");
+        }
+    }
+}
+
+#[test]
+fn the_auto_update_card_stands_above_security_on_by_default() {
+    let mut s = store_with_updates();
+    assert!(!s.upd.auto_off, "on for a new install");
+    let said = view(&s).said();
+    let at = |w: &str| said.iter().position(|x| x == w).unwrap_or_else(|| panic!("{w}: {said:?}"));
+    let on: Vec<usize> = said.iter().enumerate().filter(|(_, w)| w.as_str() == "On, every day").map(|(i, _)| i).collect();
+    assert!(at("Auto update") < on[0] && on[0] < at("Security updates") && at("Security updates") < on[1], "each card has its own state under its own name: {said:?}");
+    assert!(at("Auto update") < at("Security updates"), "directly above Security's card");
+    assert_eq!(said.iter().filter(|w| w.as_str() == "On, every day").count(), 2, "each card says its own state");
+    s.upd.auto_off = true;
+    let said = view(&s).said();
+    assert!(said.iter().any(|w| w == "Off") && said.iter().filter(|w| w.as_str() == "On, every day").count() == 1, "{said:?}");
+}
+
+#[test]
+fn the_auto_update_switch_is_kept_like_the_security_one_and_its_helper_steps_ask_nothing() {
+    let code = crate::common::source::code(include_str!("system_cards.rs"));
+    assert!(code.contains("set_switch(s, AUTO_ROW, crate::common::auto_update::set, \"auto-update\""));
+    assert!(code.contains("set_switch(s, SECURITY_ROW, crate::common::security_updates::set, \"security-updates\""));
+    let steps = crate::common::source::code(include_str!("../../common/admin_words.rs"));
+    let internal = steps.split_once("pub const INTERNAL").unwrap().1.split_once("];").unwrap().0;
+    assert!(internal.contains("\"auto-update-run\"") && internal.contains("\"auto-update-end\""), "the two steps the system starts are never password steps");
+}
+
+#[test]
+fn auto_update_is_directly_above_security_updates_in_one_column_at_every_width() {
+    let gap = crate::toolkit::theme::bento().page_gap;
+    for across in [500.0f32, 760.0, 1100.0, 1600.0, 1920.0] {
+        let s = store_with_updates();
+        crate::store::screen::new_page("updates".into(), across);
+        let mut ui = crate::toolkit::ui::Ui::new(view(&s), crate::toolkit::theme::Theme::new(false, crate::common::style::DEFAULT_ACCENT));
+        ui.lay_at(crate::store::side::page_room(across) as u32, 900);
+        let boxes = ui.boxes();
+        let find = |key: &str| boxes.iter().find(|(id, ..)| id == key).map(|(_, r, _)| *r).unwrap_or_else(|| panic!("{key} is on the page"));
+        let (auto, security) = (find(super::view::AUTO_CARD), find(super::view::SECURITY_CARD));
+        assert!((auto.x - security.x).abs() < 0.5 && (auto.w - security.w).abs() < 0.5, "{across}: one column");
+        assert!((security.y - (auto.y + auto.h) - gap).abs() < 0.5, "{across}: Security is one gap under Auto update");
+    }
+}
+
+#[test]
+fn one_press_of_install_all_asks_once() {
+    let source = include_str!("install.rs");
+    let body = |name: &str| source.split_once(&format!("fn {name}(")).expect(name).1.split_once("\n}\n").unwrap().0.to_string();
+    for name in ["upgrade_system", "update_firmware"] {
+        let b = body(name);
+        assert_eq!(b.matches("_watching(").count(), 1, "{name} runs one step");
+        assert!(!b.contains("update_firmware(") && !b.contains("upgrade_system("), "{name} starts no second step");
+    }
+    let all = body("install_all");
+    assert!(all.contains("with_devices(") && all.contains("} else if !firmware.is_empty() {"), "the devices go in within the system's step");
+    let dev = |c: &str| firmware::Firmware { id: c.repeat(40), name: c.into(), current: String::new(), newest: String::new(), size: 0 };
+    assert_eq!(super::install::with_devices("x", &[dev("a"), dev("b")]), ["x".to_string(), "a".repeat(40), "b".repeat(40)]);
 }

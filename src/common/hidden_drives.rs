@@ -1,8 +1,4 @@
-//! The drives and parts a person has hidden: a hidden one stays in
-//! Drives, greyed, and is gone from Folders. They are kept in a small
-//! file of the person's own, `hidden-drives.conf`, a line for each, and
-//! read and written here, by code that travels with Folders: it needs
-//! nothing of the Drives program. With no file, nothing is hidden.
+//! The drives and parts a person has hidden.
 
 use crate::toolkit::t;
 use std::collections::BTreeSet;
@@ -38,7 +34,6 @@ pub fn set_in(file: &Path, key: &str, hidden: bool) -> std::io::Result<()> {
     if there == hidden {
         return Ok(());
     }
-
     let mut text: String = was.lines().filter(|l| hidden || l.trim() != key).flat_map(|l| [l, "\n"]).collect();
     if hidden {
         text.push_str(key);
@@ -93,7 +88,6 @@ mod tests {
         let dir = scratch("kept");
         let file = dir.join("deeper").join(FILE);
         assert!(read_in(&file).is_empty());
-
         set_in(&file, "drive:Example-123", false).unwrap();
         assert!(!file.exists());
         set_in(&file, "drive:Example-123", true).unwrap();
@@ -102,7 +96,6 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "drive:Example-123\nfs:1234-ABCD\n");
         set_in(&file, "drive:Example-123", false).unwrap();
         assert_eq!(read_in(&file), BTreeSet::from(["fs:1234-ABCD".to_string()]));
-
         assert!(set_in(&file, "", true).is_err());
         assert!(set_in(&file, "fs:a\nfs:b", true).is_err());
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "fs:1234-ABCD\n");
@@ -117,7 +110,6 @@ mod tests {
         set_in(&file, "stick-one", false).unwrap();
         assert_eq!(std::fs::read_to_string(&file).unwrap(), "# The spare stick, hidden on purpose.\n\n# and the old disk\ndisk-two\ndisk-three\n");
         assert_eq!(read_in(&file), BTreeSet::from(["disk-two".to_string(), "disk-three".to_string()]));
-
         let before = std::fs::metadata(&file).unwrap().modified().unwrap();
         set_in(&file, "disk-two", true).unwrap();
         set_in(&file, "never-there", false).unwrap();
@@ -133,12 +125,10 @@ mod tests {
         std::fs::write(&file, &was).unwrap();
         assert!(try_read_in(&file).is_err());
         let e = set_in(&file, "drive:Other-456", true).unwrap_err();
-        assert_eq!(e.to_string(), "The list of hidden drives was left as it was: the file it's saved in isn't text, so it can't be read");
+        assert_eq!(e.to_string(), "Trindle couldn't change the list of hidden drives: the file it's saved in isn't text, so it can't be read");
         assert!(set_in(&file, "drive:Example-123", false).is_err());
         assert_eq!(std::fs::read(&file).unwrap(), was, "the drives hidden before are all still there");
-
         assert!(read_in(&file).is_empty());
-
         assert_eq!(try_read_in(&dir.join("none.conf")).unwrap(), BTreeSet::new());
         std::fs::remove_dir_all(&dir).unwrap();
     }
@@ -150,12 +140,10 @@ mod tests {
         assert_eq!(drive_key(&one), drive_key(&other));
         let hidden = BTreeSet::from([drive_key(&one)]);
         assert!(hides(&hidden, &drive_key(&other), ""));
-
         let part = props(&[("IdUUID", "1234-ABCD")]);
         assert!(hides(&BTreeSet::from([part_key(&part, None)]), "drive:Another-0002", &part_key(&part, None)));
-
         assert_ne!(drive_key(&props(&[("Id", "Example-SSD-0001")])), drive_key(&props(&[("Id", "Example-SSD-0002")])));
-        assert!(not_a_lock().starts_with("Hiding does not lock or protect it.") && not_a_lock().contains("twin") && not_a_lock().contains("is hidden with it"));
+        assert!(not_a_lock().starts_with("Hiding a drive doesn't lock or protect it.") && not_a_lock().contains("looks identical") && not_a_lock().contains("is hidden too"));
     }
 
     #[test]
@@ -168,7 +156,6 @@ mod tests {
         assert_eq!(part_key(&props(&[("IdUUID", "1234-ABCD"), ("Device", "/dev/sdb1")]), Some(&table)), "fs:1234-ABCD");
         assert_eq!(part_key(&props(&[("IdUUID", "")]), Some(&table)), "part:0a0a0a0a-01");
         assert_eq!(part_key(&props(&[("Device", "/dev/sdb1")]), None), "", "never the device name");
-
         let hidden = BTreeSet::from(["drive:Example-SSD-0001".to_string(), "fs:1234-ABCD".to_string()]);
         assert!(hides(&hidden, "drive:Example-SSD-0001", "fs:other"));
         assert!(hides(&hidden, "drive:other", "fs:1234-ABCD"));

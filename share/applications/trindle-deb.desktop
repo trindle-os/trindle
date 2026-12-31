@@ -1,6 +1,6 @@
 [Desktop Entry]
 Name=Install a package
-Comment=Install a Debian package you have downloaded
+Comment=Install a downloaded Debian package
 Exec=trindle-apps --deb %f
 Icon=trindle-deb
 Terminal=false

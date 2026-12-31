@@ -33,7 +33,7 @@ plugins-refused-not-signed = Danh mục plugin của Trindle không được ký
 plugins-refused-no-number = Danh mục plugin của Trindle không có số phiên bản, nên Trindle không dùng nó.
 
 # Red line under Trindle's own plugins when the catalogue is older than one accepted before.
-plugins-refused-older = Trindle không dùng danh mục plugin này vì nó cũ hơn danh mục đã dùng trước đó.
+plugins-refused-older = Trindle không dùng danh mục plugin vì nó cũ hơn danh mục đã dùng trước đó.
 
 # Red line under Trindle's own plugins when the catalogue is signed but cannot be read. { $why } says what is wrong with it.
 plugins-refused-unreadable = Danh mục plugin của Trindle đã được ký nhưng không đọc được, nên Trindle không dùng nó: { $why }
@@ -51,7 +51,7 @@ plugins-catalogue-too-big = Danh mục quá lớn.
 plugins-catalogue-not-one = Đây không phải danh mục plugin, vì { $file } không có phần [Catalogue] với Format.
 
 # Why a catalogue cannot be read: it is of a newer kind. { $format } is the number of the kind this Trindle reads.
-plugins-catalogue-newer = Danh mục này dùng định dạng mới hơn định dạng mà phiên bản Trindle này đọc được. Trindle hỗ trợ Format={ $format }.
+plugins-catalogue-newer = Danh mục dùng định dạng mới hơn định dạng mà Trindle đã cài đọc được. Trindle hỗ trợ Format={ $format }.
 
 # Why one plugin of the catalogue is left out. { $id } is the plugin; { $why } says which part is wrong: id, needs, archive, hash, permission or icon.
 plugins-catalogue-left-out =

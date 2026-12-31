@@ -17,7 +17,6 @@ fn a_format_written_reads_back() {
     assert_eq!(pod.bytes().len() % 8, 0);
     let got = parse_format(pod.bytes()).expect("parsed");
     assert_eq!(got, (VideoFormat { width: 1920, height: 1080, modifier: None, rate: (60, 1) }, None));
-
     let pod = enum_format_card(64, 32, &[7, 0], false);
     let got = parse_format(pod.bytes()).expect("parsed");
     assert_eq!(got, (VideoFormat { width: 64, height: 32, modifier: Some(7), rate: (60, 1) }, Some(vec![7, 0])));
@@ -40,21 +39,18 @@ fn the_plain_layout_comes_first_and_is_tried_first() {
 
 #[test]
 fn a_reader_that_turns_the_layout_down_has_others_then_shared_memory() {
-
     let pods = offered(2235, 1482, Some(&[AMD_DCC, MOD_LINEAR]), None);
     let read: Vec<_> = pods.iter().map(|p| parse_format(p.bytes()).expect("parsed")).collect();
     assert_eq!(read.len(), 2);
     assert_eq!(read[0].0.modifier, Some(MOD_LINEAR));
     assert_eq!(read[0].1, Some(vec![MOD_LINEAR, AMD_DCC]));
     assert_eq!((read[1].0.modifier, read[1].0.width), (None, 2235));
-
     let pods = offered(2235, 1482, Some(&[AMD_DCC, MOD_LINEAR]), Some(AMD_DCC));
     let read: Vec<_> = pods.iter().map(|p| parse_format(p.bytes()).expect("parsed")).collect();
     assert_eq!(read.len(), 3);
     assert_eq!((read[0].0.modifier, read[0].1.clone()), (Some(AMD_DCC), None));
     assert_eq!(read[1].1, Some(vec![MOD_LINEAR, AMD_DCC]));
     assert_eq!(read[2].0.modifier, None);
-
     let pods = offered(2235, 1482, None, None);
     assert_eq!(pods.len(), 1);
     assert_eq!(parse_format(pods[0].bytes()).expect("parsed").0.modifier, None);
@@ -68,7 +64,6 @@ fn pictures_go_no_faster_than_the_rate_agreed() {
     assert_eq!(at((0, 1)), Duration::from_secs(1) / 60, "none named");
     assert_eq!(at((1000, 1)), Duration::from_secs(1) / 360, "never faster than 360");
     assert_eq!(at((1, 5)), Duration::from_secs(1), "never slower than one a second");
-
     let pod = Pod::object(OBJECT_FORMAT, PARAM_FORMAT, |p| {
         p.key(FORMAT_MEDIA_TYPE).id(MEDIA_TYPE_VIDEO);
         p.key(FORMAT_MEDIA_SUBTYPE).id(MEDIA_SUBTYPE_RAW);
@@ -85,7 +80,6 @@ fn buffers_ask_for_whole_rows_in_shared_memory() {
     let (kind, body, total) = read_pod(pod.bytes()).expect("pod");
     assert_eq!((kind, total), (POD_OBJECT, pod.bytes().len()));
     assert_eq!(word_at(body, 0), Some(OBJECT_PARAM_BUFFERS));
-
     let words: Vec<u32> = body.chunks(4).map(|c| u32::from_ne_bytes(c.try_into().unwrap())).collect();
     let at = words.windows(2).position(|w| w == [BUFFERS_SIZE, 0]).expect("size");
     assert_eq!(&words[at + 2..at + 5], &[4, POD_INT, 20000]);
@@ -118,10 +112,8 @@ fn the_pointer_goes_beside_the_picture() {
     let p = PointerMeta { over: true, at: (100, 50), hotspot: (1, 1), picture: &picture, size: (2, 2) };
     // SAFETY: room is a Vec of four-byte words, its whole length given.
     unsafe { write_pointer(room.as_mut_ptr() as *mut u8, room.len() * 4, &p) };
-
     assert_eq!(&room[..12], &[1, 0, 100, 50, 1, 1, 28, VIDEO_BGRA, 2, 2, 8, 20]);
     assert_eq!(room[12], u32::from_ne_bytes([7; 4]));
-
     let p = PointerMeta { over: false, ..p };
     // SAFETY: as above.
     unsafe { write_pointer(room.as_mut_ptr() as *mut u8, room.len() * 4, &p) };
@@ -153,12 +145,9 @@ struct Seen {
     format: Option<VideoFormat>,
     last: Vec<u8>,
     stride: u32,
-
     card: bool,
-
     pointer_only: u32,
     pointer: Option<(i32, i32, i32, i32, u32, u32)>,
-
     metas: Vec<u32>,
 }
 
@@ -171,7 +160,6 @@ unsafe extern "C" fn reader_param(data: Data, id: u32, param: *const u8) {
         let size = std::ptr::read_unaligned(param as *const u32) as usize;
         (*(data as *mut Seen)).format = parse_format(std::slice::from_raw_parts(param, 8 + size)).map(|f| f.0);
     }
-
     let Some((lib, raw)) = READER.get() else { return };
     let pods = metas(true);
     let params: Vec<*const u8> = pods.iter().map(|p| p.bytes().as_ptr()).collect();
@@ -184,7 +172,7 @@ static READER: OnceLock<(&'static Lib, usize)> = OnceLock::new();
 unsafe extern "C" fn reader_process(data: Data) {
     let Some((lib, raw)) = READER.get() else { return };
     // SAFETY: a capture stream's process: dequeued buffers are mapped
-
+    // (MAP_BUFFERS) and theirs to read until queued back.
     unsafe {
         let seen = &mut *(data as *mut Seen);
         let stream = *raw as *mut c_void;
@@ -213,7 +201,6 @@ unsafe extern "C" fn reader_process(data: Data) {
             if spa.n_datas >= 1 {
                 let d = &*spa.datas;
                 let chunk = &*d.chunk;
-
                 let len = chunk.offset as usize + chunk.size as usize;
                 let mapped = if d.kind == DATA_DMABUF && d.fd >= 0 && chunk.size > 0 {
                     seen.card = true;
@@ -260,7 +247,6 @@ fn reader_format() -> Pod {
         p.key(FORMAT_MEDIA_TYPE).id(MEDIA_TYPE_VIDEO);
         p.key(FORMAT_MEDIA_SUBTYPE).id(MEDIA_SUBTYPE_RAW);
         p.key(FORMAT_VIDEO_FORMAT).choice(CHOICE_ENUM, POD_ID, 4, &[&[VIDEO_BGRX], &[VIDEO_BGRX], &[VIDEO_BGRA]]);
-
         if std::env::var_os("TRINDLE_PW_READ_CARD").is_some() {
             p.key_with(FORMAT_VIDEO_MODIFIER, PROP_MANDATORY | PROP_DONT_FIXATE).choice_long(&[0]);
         }
@@ -296,7 +282,7 @@ fn a_reader_gets_frames() {
     let props = properties(lib, &[("media.class", "Stream/Input/Video"), ("node.name", "trindle-test-reader")]);
     let name = CString::new("trindle-test-reader").unwrap();
     // SAFETY: as in Stream::new: a stream on the live core, a static
-
+    // events table, and a box that outlives the stream (both end below).
     let seen = Box::into_raw(Box::new(Seen::default()));
     // SAFETY: an all-zero spa_hook is the unused hook PipeWire expects.
     let mut hook: Box<SpaHook> = Box::new(unsafe { std::mem::zeroed() });
@@ -312,9 +298,8 @@ fn a_reader_gets_frames() {
     // SAFETY: input (0), to no particular node, the POD alive for the call.
     let res = unsafe { (lib.stream_connect)(raw, 0, u32::MAX, MAP_BUFFERS, params.as_ptr(), 1) };
     assert!(res >= 0);
-    let start = std::time::Instant::now();
     let mut told = false;
-    while start.elapsed() < std::time::Duration::from_secs(secs) {
+    for _ in 0..secs * 20 {
         let mut fds = libc::pollfd { fd: pw.fd, events: libc::POLLIN, revents: 0 };
         // SAFETY: one pollfd this owns.
         unsafe { libc::poll(&mut fds, 1, 50) };
@@ -363,7 +348,7 @@ unsafe extern "C" fn choosy_param(data: Data, id: u32, param: *const u8) {
 unsafe extern "C" fn choosy_process(data: Data) {
     let Some((lib, raw)) = CHOOSY.get() else { return };
     // SAFETY: a capture stream's process: buffers dequeued are its own
-
+    // until queued back.
     unsafe {
         let seen = &mut *(data as *mut Turned);
         loop {
@@ -427,7 +412,7 @@ fn choosy_stream(pw: &PipeWire, lib: &'static Lib, seen: *mut Turned) -> (*mut c
     // SAFETY: an all-zero spa_hook is the unused hook PipeWire expects.
     let mut hook: Box<SpaHook> = Box::new(unsafe { std::mem::zeroed() });
     // SAFETY: a stream on the live core, a static events table, and a
-
+    // box that outlives the stream (both end below).
     let raw = unsafe { (lib.stream_new)(pw.core, name.as_ptr(), props) };
     assert!(!raw.is_null());
     let _ = CHOOSY.set((lib, raw as usize));
@@ -456,7 +441,6 @@ fn the_formats_walked_down(seen: &Turned, stale: i32) {
 #[ignore = "needs a real graphics card and PipeWire running: run by hand"]
 fn a_layout_turned_down_gives_way_to_the_next_then_shared_memory() {
     use std::os::unix::fs::MetadataExt;
-    use std::time::Instant;
     let card = std::env::var("TRINDLE_PW_CARD").unwrap_or_else(|_| "/dev/dri/renderD128".into());
     let rdev = std::fs::metadata(&card).expect("the card").rdev();
     let device = Rc::new(super::super::gbm::Device::open(rdev).expect("gbm"));
@@ -472,38 +456,35 @@ fn a_layout_turned_down_gives_way_to_the_next_then_shared_memory() {
     let params: Vec<*const u8> = pods.iter().map(|p| p.bytes().as_ptr()).collect();
     // SAFETY: input (0), to no particular node, the PODs alive for the call.
     assert!(unsafe { (lib.stream_connect)(raw, 0, u32::MAX, 0, params.as_ptr(), params.len() as u32) } >= 0);
-    let start = Instant::now();
-    let (mut linked, mut phase, mut phase_at, mut seq, mut stale) = (false, 0, Instant::now(), 0, 0);
+    let (mut linked, mut phase, mut phase_at, mut seq, mut stale) = (false, 0, 0, 0, 0);
     let mut link: Option<std::process::Child> = None;
-    while start.elapsed() < Duration::from_secs(10) {
+    for turn in 0..330 {
         let mut fds = libc::pollfd { fd: pw.fd, events: libc::POLLIN, revents: 0 };
         // SAFETY: one pollfd this owns.
         unsafe { libc::poll(&mut fds, 1, 10) };
         pw.dispatch();
         let _ = sender.take_events();
-        if !linked && start.elapsed() > Duration::from_millis(300) {
-
+        if !linked && turn >= 10 {
+            // needs this loop turning.
             link = std::process::Command::new("pw-link").args(["trindle-test-sender", "trindle-test-choosy"]).spawn().ok();
             linked = true;
-            phase_at = Instant::now();
+            phase_at = turn;
         }
-
         if let Some(b) = sender.dequeue() {
             seq += 1;
             if !sender.queue(b, &[], 0, seq, None, false) {
                 stale += 1;
             }
         }
-        std::thread::sleep(Duration::from_millis(20));
-
+        crate::common::test_clock::let_pass(20);
         // SAFETY: the box lives until the end; callbacks run only in dispatch.
         let settled = unsafe { (*seen).frames.last().and_then(|f| f.0) };
-        if linked && phase < 2 && phase_at.elapsed() > Duration::from_secs(3) {
+        if linked && phase < 2 && turn - phase_at > 100 {
             let left: Vec<u64> = if phase == 0 { vec![AMD_DCC] } else { Vec::new() };
             println!("turning down {settled:x?}, leaving {left:x?}");
             offer_only(lib, raw, &left);
             phase += 1;
-            phase_at = Instant::now();
+            phase_at = turn;
         }
     }
     if let Some(mut link) = link {
@@ -517,4 +498,21 @@ fn a_layout_turned_down_gives_way_to_the_next_then_shared_memory() {
     };
     drop(sender);
     the_formats_walked_down(&seen, stale);
+}
+
+#[test]
+fn a_buffer_from_an_earlier_round_is_never_filled_or_sent() {
+    let stream = crate::common::source::code(include_str!("stream.rs"));
+    let body = |head: &str| {
+        let from = &stream[stream.find(head).unwrap_or_else(|| panic!("{head} is gone"))..];
+        from[..from.find("\n    }\n").unwrap()].to_string()
+    };
+    let slot = body("pub fn slot(");
+    assert!(slot.contains("buffer.round != self.inner.round.get()") && slot.contains("return None"), "a buffer of another round has no memory to fill");
+    assert!(body("pub fn queue(").contains("let Some(slot) = self.slot(&buffer) else { return false }"), "a buffer of another round is not sent");
+    let dequeue = body("pub fn dequeue(");
+    assert!(dequeue.contains("round: self.inner.round.get()") && dequeue.contains("self.slot(&buffer).is_none()"), "a buffer is taken in the current round, or given back");
+    let callbacks = crate::common::source::code(include_str!("callbacks.rs"));
+    let removed = &callbacks[callbacks.find("fn on_remove_buffer").unwrap()..];
+    assert!(removed[..removed.find("live.remove").unwrap()].contains("inner.round.set(inner.round.get() + 1)"), "every buffer let go ends the round");
 }

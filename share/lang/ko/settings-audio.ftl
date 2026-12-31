@@ -7,10 +7,7 @@
 # Name of the Settings page about sound, in the list and as its heading.
 settings-audio-title = 오디오
 # Words a person might type into the Settings search to find the audio page; separate them with spaces.
-settings-audio-keywords = 소리 볼륨 스피커 헤드폰 마이크 음소거 테스트 sound volume speakers headphones microphone mic mute test
-# Introduction under the heading of the audio page, and the words behind the page i.
-settings-audio-help = 소리를 낼 스피커나 헤드폰과 사용할 마이크를 고르세요.
-
+settings-audio-keywords = 소리 볼륨 스피커 헤드폰 마이크 음소거 테스트 sound volume speakers headphones microphone mic mute test 텔레비전 티브이 TV 출력 hdmi tv television displayport output
 ## Top sentence
 
 # Red sentence at the top of the page when PipeWire, the sound system, is not installed.
@@ -45,7 +42,7 @@ settings-audio-in-plug = 마이크나 헤드셋을 연결하세요.
 # Heading of the line with the list of devices.
 settings-audio-device = 장치
 # Name of the list of speakers and headphones.
-settings-audio-out-device-name = 소리가 나는 곳
+settings-audio-out-device-name = 출력 장치
 # Name of the list of microphones.
 settings-audio-in-device-name = 마이크
 # Heading of the volume line.
@@ -64,12 +61,8 @@ settings-audio-in-mute-name = 마이크 음소거
 settings-audio-test = 테스트
 # Name of the button that plays a test sound.
 settings-audio-test-button = 테스트 소리 재생
-# Words behind the i of the speakers card.
-settings-audio-out-about = 소리를 낼 스피커나 헤드폰을 고르세요. 여기서 바꾸는 볼륨과 음소거는 키보드 키나 링의 소리 원과 똑같이 작동해요.
 # Heading of the line with the microphone level bar.
 settings-audio-level = 입력 수준
-# Words behind the i of the microphone card.
-settings-audio-in-about = 사용할 마이크를 고르세요. 이 페이지가 열려 있는 동안 막대가 마이크로 들어오는 소리를 보여 줘요. Trindle은 아무것도 녹음하거나 저장하지 않아요.
 # Title of the card shown when PipeWire is not answering.
 settings-audio-failed-title = 소리
 # Heading of the line in that card.
@@ -88,7 +81,7 @@ settings-audio-no-unmute = Trindle이 소리를 다시 켜지 못했어요. 소�
 # Red words under the device line when the device could not be chosen.
 settings-audio-not-chosen = 그 장치로 바꾸지 못했어요.
 # Red words under the test line when the test sound would not play.
-settings-audio-test-failed = 이 장치에서 테스트 소리가 재생되지 않았어요.
+settings-audio-test-failed = 테스트 소리가 재생되지 않았어요.
 
 ## Where sound goes
 
@@ -114,3 +107,9 @@ settings-audio-bt-silent = { $names }이(가) 연결되어 있지만 소리를 �
 settings-audio-bt-silent-about = 소리 설정이 안 되어 있을 수 있어요. 연결을 끊었다가 다시 연결하세요.
 # Red words when the sound devices could not be read.
 settings-audio-not-read = Trindle이 소리 장치를 찾지 못했어요.
+
+# Line on the speakers card with a switch that sends sound to a TV or screen plugged in by HDMI or DisplayPort. Under it, the screen's own name when it says one.
+settings-audio-hdmi = HDMI로 소리 내기
+
+# Screen reader name of that switch.
+settings-audio-hdmi-name = HDMI로 소리 재생

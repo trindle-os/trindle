@@ -23,7 +23,10 @@ voice-keep-awake-on = स्क्रीन चालू रखी जा रह
 voice-updates = अपडेट खोजे जा रहे हैं
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle आपको सुन नहीं सका। रिंग के बीच में टैप करें और बोलें।
+voice-nothing-heard = Trindle कुछ सुन नहीं सका। रिंग के बीच में टैप करें और बोलें।
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle कुछ सुन नहीं सका। मेनू बटन को दबाए रखें और बोलें।
 
 # Said under the ring when the volume goes up.
 voice-louder = ज़्यादा तेज़ आवाज़
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle “{ $heard }” कमांड को पहच�
 
 # Said in the ring when voice has not been added yet.
 voice-optional = आवाज़ एक वैकल्पिक अतिरिक्त सुविधा है। इसे Settings में, Ring पेज पर जोड़ें।
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = आवाज़ एक वैकल्पिक अतिरिक्त सुविधा है। इसे Settings में, बार पेज पर जोड़ें।
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = आवाज़ बंद है। इसे Settings में, Ring पेज पर चालू करें।
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = आवाज़ बंद है। इसे Settings में, बार पेज पर चालू करें।
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle माइक्रोफ़ोन तक नहीं पहुँच सका: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle माइक्रोफ़ोन तक नहीं
 voice-mic-not-started = Trindle माइक्रोफ़ोन तक नहीं पहुँच सका, क्योंकि रिकॉर्डिंग प्रोग्राम शुरू नहीं हुआ
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = कुछ भी रिकॉर्ड नहीं हुआ।
+voice-nothing-recorded = कुछ रिकॉर्ड नहीं हुआ
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle आपको सुन नहीं सका। रिंग के बीच में टैप करें और बोलें।
+voice-nothing-heard-after = Trindle कुछ सुन नहीं सका। रिंग के बीच में टैप करें और बोलें।
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle कुछ सुन नहीं सका। मेनू बटन को दबाए रखें और बोलें।
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper विफल रहा
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper विफल रहा
 voice-installing-tools = बिल्ड टूल अस्थायी रूप से जोड़े जा रहे हैं: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = आवाज़ से नियंत्रण के लिए whisper.cpp { $version } बनाया जा रहा है। इसमें एक-दो मिनट लगते हैं।
+voice-building = आवाज़ नियंत्रण के लिए whisper.cpp { $version } बनाया जा रहा है। एक-दो मिनट लगते हैं।
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = बोली पहचानने वाला मॉडल डाउनलोड हो रहा है (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = बिल्ड टूल अब हटाए जा र�
 
 # Said once voice is added and ready to use.
 voice-ready = आवाज़ नियंत्रण तैयार है। रिंग खोलें, बीच में टैप करें और बोलें।
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = आवाज़ नियंत्रण तैयार है। मेनू बटन को दबाए रखें और बोलें।
 
 # Said once voice is removed.
-voice-removed = आवाज़ नियंत्रण हटा दिया गया।
+voice-removed = आवाज़ नियंत्रण हटाया गया
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = बंद करने के लिए Enter दबाएँ।
@@ -134,7 +149,7 @@ voice-press-enter = बंद करने के लिए Enter दबाए�
 voice-usage = उपयोग: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } नहीं चला।
+voice-step-failed = { $program } विफल रहा।
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = whisper.cpp का डाउनलोड वह नहीं है जिसकी Trindle को उम्मीद थी, इसलिए उसे बनाया नहीं गया।

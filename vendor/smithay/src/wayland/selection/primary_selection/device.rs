@@ -62,6 +62,12 @@ where
                             client = ?client,
                             "denying setting selection by a non-focused client"
                         );
+                        if let Some(seat_data) = seat.user_data().get::<RefCell<SeatData<D::SelectionUserData>>>() {
+                            seat_data.borrow().refuse(
+                                SelectionTarget::Primary,
+                                source.map(SelectionSourceProvider::Primary),
+                            );
+                        }
                         return;
                     }
                 };
@@ -74,7 +80,6 @@ where
                     seat.clone(),
                 );
 
-                // The client has kbd focus, it can set the selection
                 seat_data
                     .borrow_mut()
                     .set_primary_selection::<D>(dh, source.map(OfferReplySource::Client));

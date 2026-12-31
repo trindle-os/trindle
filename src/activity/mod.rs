@@ -1,12 +1,4 @@
-//! trindle-activity: what the computer is doing right now, in a window of
-//! its own, drawn rather than listed, in the desktop style. A title and one
-//! plain sentence say what is going on; under them the computer is a room
-//! (see orbit/) where every program is a bubble as big as the memory it
-//! holds, glowing as it works, with the processor's threads round the rim,
-//! in a card whose i floats the longer words over the window; and under that
-//! four cards of an amount each, a ring of a limit, give the figures (see
-//! rings.rs). Every part of a program is added together, so Firefox is one
-//! bubble and not twenty helpers.
+//! trindle-activity.
 
 mod reading;
 mod headline;
@@ -14,6 +6,8 @@ mod page;
 mod stop;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+pub(crate) use tests::corner_walk;
 #[cfg(test)]
 mod language_tests;
 
@@ -29,10 +23,10 @@ use procs::Member;
 
 use crate::common::apps::Entry;
 use crate::toolkit::{popup, t};
-use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
+use crate::toolkit::bus::{Bus, Served};
 use crate::toolkit::event::{Flow, Loop, Post};
 use crate::toolkit::input::{Input, Keysym};
-use crate::toolkit::motion::{Ease, tween};
+use crate::toolkit::motion;
 use crate::toolkit::ui::{App, Shown};
 use crate::toolkit::widget::{Node, Pointer, Rect};
 use crate::toolkit::window::{Display, Kind as Window};
@@ -48,61 +42,46 @@ const EVERY_SECS: u32 = 2;
 
 const HOLD_LOOKS: u32 = 3;
 
-const STOP_ICON: &str = "media-playback-stop-symbolic";
+use crate::common::icons::STOP_ICON;
 
 const NAME: &str = "org.trindle.Activity";
 
 const PATH: &str = "/org/trindle/Activity";
 
-const XML: &str = r#"<node><interface name="org.trindle.Activity"><method name="Show"/></interface></node>"#;
+const PART: &str = "trindle-activity";
 
 const SIZE: (u32, u32) = (1280, 820);
 
 #[derive(Clone)]
 enum Msg {
-
     Idle,
     Pointer(Pointer),
-
     Keyed(bool),
-
     Press,
     Stop,
     Close,
-
     Pick(String),
-
     Help,
-
     Retry,
 }
 
 enum Do {
     Show,
     Tick,
-
     Look(Option<(procs::Look, (u64, u64))>),
     Disarm(u32),
-
     Force(Vec<Member>, String),
-
     Unforce(u32),
-
     Fade(f32),
 }
-
-const FADE_MS: u64 = 600;
 
 struct Info {
     title: String,
     icon: Vec<String>,
     heat: f64,
     effort: &'static str,
-
     working: bool,
-
     work: (String, String),
-
     holding: (String, String),
     running: String,
     parts: usize,
@@ -114,36 +93,25 @@ struct Activity {
     asks: Post<Do>,
     apps: Vec<Entry>,
     names: Arc<procs::Names>,
-
     reader: Arc<Mutex<procs::Reader>>,
     looking: bool,
-
     members: HashMap<String, Vec<Member>>,
     infos: HashMap<String, Info>,
-
     order: Vec<String>,
     rings: rings::Rings,
     orbit: Rc<orbit::Orbit>,
     headline: Headline,
-
     said: String,
     was: String,
-
     unread: String,
     fade: f32,
-
     looked: bool,
-
     failed: bool,
-
     help: bool,
     help_at: Rect,
     pressed_at: Rect,
-
     armed: bool,
-
     arms: u32,
-
     forced: String,
     forces: u32,
 }
@@ -231,13 +199,9 @@ impl Activity {
     }
 
     fn fade_in(&mut self) {
-        if !crate::common::graphics::moving() {
-            self.fade = 1.0;
-            return;
-        }
         self.fade = 0.0;
         let asks = self.asks.clone();
-        tween(&self.events, FADE_MS, Ease::Out, move |t| { asks.send(Do::Fade(t)); }, || {});
+        motion::fade(&self.events, move |t| { asks.send(Do::Fade(t)); }, || {});
     }
 }
 
@@ -304,20 +268,21 @@ impl App for Activity {
 
 struct Running {
     _shown: Rc<Shown<Activity>>,
-    _served: Option<Served>,
+    _heard: Option<crate::common::hand_on::Hearing>,
     _raise: Option<Served>,
 }
 
-pub fn main(_args: Vec<String>) -> i32 {
+pub fn main(args: Vec<String>) -> i32 {
+    if crate::common::handed::reopened(PART, &args) {
+        return 0;
+    }
     let events = Loop::new();
     let Some(bus) = Bus::session(&events).ok() else { return open(&events) };
     let code = Rc::new(Cell::new(0));
-    let code2 = code.clone();
     let (ev, c) = (events.clone(), code.clone());
     let kept = Rc::new(RefCell::new(None));
     let (k, b) = (kept.clone(), bus.clone());
-
-    let (ev2, b2) = (ev.clone(), b.clone());
+    let ev2 = ev.clone();
     crate::toolkit::once::claim(&bus, &events, NAME, PATH, move || {
         match start(&ev, &b) {
             Some(running) => *k.borrow_mut() = Some(running),
@@ -327,14 +292,8 @@ pub fn main(_args: Vec<String>) -> i32 {
             }
         }
     }, move || {
-        let (quit, c2) = (ev2.clone(), code2.clone());
-        b2.call(NAME, PATH, NAME).method("Show", &(), false, Some(Duration::from_secs(2)), &ev2, move |reply| {
-            if reply.is_err() {
-                eprintln!("trindle-activity: the window already open did not answer");
-                c2.set(1);
-            }
-            quit.quit();
-        });
+        crate::common::hand_on::hand_on(PART, &[]);
+        ev2.quit();
     });
     events.run();
     drop(kept);
@@ -343,18 +302,13 @@ pub fn main(_args: Vec<String>) -> i32 {
 
 fn start(events: &Loop, bus: &Bus) -> Option<Running> {
     let (shown, asks) = window(events)?;
-    let served = bus.serve(PATH, Offer {
-        name: NAME.into(),
-        xml: XML.into(),
-        call: Box::new(move |asked: Asked| {
+    let heard = crate::common::hand_on::hear(events, PART, move |_, unasked, _| {
+        if !unasked {
             asks.send(Do::Show);
-            asked.reply(&());
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).map_err(|e| eprintln!("trindle-activity: cannot be asked to show: {e:?}")).ok();
+        }
+    });
     let raise = crate::toolkit::once::serve_window(bus, PATH, &shown.window).map_err(|e| eprintln!("trindle-activity: cannot be raised: {e:?}")).ok();
-    Some(Running { _shown: shown, _served: served, _raise: raise })
+    Some(Running { _shown: shown, _heard: heard, _raise: raise })
 }
 
 fn open(events: &Loop) -> i32 {
@@ -374,7 +328,6 @@ fn window(events: &Loop) -> Option<(Rc<Shown<Activity>>, Post<Do>)> {
             Do::Show => {
                 shown.window.raise();
             }
-
             Do::Tick if !shown.window.seen() => {}
             ask => shown.change(|a| a.handle(ask)),
         }
@@ -385,7 +338,6 @@ fn window(events: &Loop) -> Option<(Rc<Shown<Activity>>, Post<Do>)> {
     let kind = Window::Window { title: t!("activity-title").into(), app_id: NAME.into() };
     let shown = Rc::new(Shown::open(events, &display, kind, SIZE, app)?);
     *slot.borrow_mut() = Rc::downgrade(&shown);
-
     let s = Rc::downgrade(&shown);
     let ev = events.clone();
     orbit.on_redraw(move || {
@@ -401,7 +353,6 @@ fn window(events: &Loop) -> Option<(Rc<Shown<Activity>>, Post<Do>)> {
             }
         });
     });
-
     let a = asks.clone();
     shown.window.on_suspended(move |suspended| {
         if !suspended {

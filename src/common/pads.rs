@@ -1,4 +1,4 @@
-//! Game controller profiles: several named ones per controller, chosen per Steam game, and Standard, which changes nothing.
+//! Game controller profiles.
 
 use std::path::PathBuf;
 
@@ -19,12 +19,9 @@ const KEY: &str = "Key";
 
 pub const EV_KEY: u16 = 1;
 pub const EV_ABS: u16 = 3;
-
 const MOST_LINES: usize = 512;
 pub const MOST_BYTES: u64 = 64 * 1024;
-
 const MOST_DEAD: u8 = 50;
-
 const LONGEST_NAME: usize = 64;
 
 const BUTTONS: &[(u16, &str, &[&str])] = &[
@@ -82,18 +79,74 @@ pub fn axis_name(code: u16) -> String {
     named(AXES, code)
 }
 
+fn way(vertical: bool, positive: bool) -> &'static str {
+    match (vertical, positive) {
+        (false, false) => t!("settings-pads-left"),
+        (false, true) => t!("settings-pads-right"),
+        (true, false) => t!("settings-pads-up"),
+        (true, true) => t!("settings-pads-down"),
+    }
+}
+
+pub fn shown_button(code: u16) -> String {
+    match code {
+        0x130 => t!("settings-pads-button-south"),
+        0x131 => t!("settings-pads-button-east"),
+        0x133 => t!("settings-pads-button-north"),
+        0x134 => t!("settings-pads-button-west"),
+        0x136 => t!("settings-pads-button-left-shoulder"),
+        0x137 => t!("settings-pads-button-right-shoulder"),
+        0x138 => t!("settings-pads-button-left-trigger"),
+        0x139 => t!("settings-pads-button-right-trigger"),
+        0x13a => t!("settings-pads-button-select"),
+        0x13b => t!("settings-pads-button-start"),
+        0x13c => t!("settings-pads-button-home"),
+        0x13d => t!("settings-pads-button-left-stick"),
+        0x13e => t!("settings-pads-button-right-stick"),
+        0x220..=0x223 => return t!("settings-pads-dpad", way = way(code < 0x222, code == 0x221 || code == 0x223)),
+        _ => return t!("settings-pads-button-unknown", code = code.to_string()),
+    }
+    .to_string()
+}
+
+pub fn shown_axis(code: u16) -> String {
+    match code {
+        0 => t!("settings-pads-axis-left-stick-x"),
+        1 => t!("settings-pads-axis-left-stick-y"),
+        2 => t!("settings-pads-axis-left-trigger"),
+        3 => t!("settings-pads-axis-right-stick-x"),
+        4 => t!("settings-pads-axis-right-stick-y"),
+        5 => t!("settings-pads-axis-right-trigger"),
+        16 => t!("settings-pads-axis-dpad-x"),
+        17 => t!("settings-pads-axis-dpad-y"),
+        _ => return t!("settings-pads-axis-unknown", axis = code.to_string()),
+    }
+    .to_string()
+}
+
+fn shown_direction(axis: u16, positive: bool) -> String {
+    let stick = if LEFT_STICK.contains(&axis) { t!("settings-pads-stick-left") } else { t!("settings-pads-stick-right") };
+    t!("settings-pads-stick-way", stick = stick, way = way(axis == LEFT_STICK[1] || axis == RIGHT_STICK[1], positive))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum To {
     Nothing,
-
     Button(u16),
-
     Trigger(u16),
-
     Keys(Vec<u32>),
 }
 
 impl To {
+    pub fn shown(&self) -> String {
+        match self {
+            To::Nothing => t!("settings-pads-nothing").to_string(),
+            To::Button(b) => shown_button(*b),
+            To::Trigger(a) => shown_axis(*a),
+            To::Keys(keys) => remap::To::Held(keys.clone()).shown(),
+        }
+    }
+
     pub fn words(&self) -> String {
         match self {
             To::Nothing => "Nothing".into(),
@@ -101,7 +154,6 @@ impl To {
             To::Trigger(a) => axis_name(*a),
             To::Keys(keys) => {
                 let words = remap::To::Held(keys.clone()).words();
-
                 if find(BUTTONS, &words).is_some() || find(AXES, &words).is_some_and(|a| TRIGGERS.contains(&a)) {
                     format!("{KEY} {words}")
                 } else {
@@ -137,13 +189,9 @@ impl To {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Change {
-
     Into { from: From, to: To },
-
     Inverted(u16),
-
     SticksSwapped,
-
     DeadZone { stick: u16, share: u8 },
 }
 
@@ -243,7 +291,6 @@ fn clean(name: &str) -> String {
 }
 
 pub const STANDARD: &str = "Standard";
-
 pub const FIRST: &str = "My keys";
 const PROFILE: &str = "Profile";
 const GAMES: &str = "[Games]";
@@ -264,7 +311,6 @@ pub struct Profiles {
     pub other: Option<String>,
     pub off: bool,
     pub unread: Vec<(usize, String, &'static str)>,
-
     pub kept: Vec<LineKept>,
 }
 
@@ -328,7 +374,6 @@ impl Profiles {
                 },
             }
         }
-
         if !games_seen && out.pads.iter().any(|p| p.name == FIRST) {
             out.other = Some(FIRST.into());
         }
@@ -530,9 +575,7 @@ pub fn swap_name(i: usize) -> &'static str {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Out {
-
     Pad(u16, u16, i32),
-
     Key(u32, bool),
 }
 
@@ -546,11 +589,9 @@ impl Range {
     fn middle(self) -> i32 {
         ((i64::from(self.min) + i64::from(self.max)) / 2) as i32
     }
-
     fn turned(self, v: i32) -> i32 {
         (i64::from(self.max) + i64::from(self.min) - i64::from(v)).clamp(i64::from(self.min), i64::from(self.max)) as i32
     }
-
     fn pulled(self, v: i32) -> bool {
         i64::from(v) * 2 >= i64::from(self.min) + i64::from(self.max) && v > self.min
     }
@@ -560,14 +601,11 @@ impl Range {
 pub struct Changer {
     changes: Vec<Change>,
     ranges: Vec<(u16, Range)>,
-
     pulled: Vec<(u16, bool)>,
-
     lit: Vec<(From, bool)>,
 }
 
 impl Changer {
-
     pub fn new(changes: &[Change], ranges: &[(u16, Range)]) -> Changer {
         Changer { changes: changes.to_vec(), ranges: ranges.to_vec(), pulled: Vec::new(), lit: Vec::new() }
     }
@@ -634,7 +672,6 @@ impl Changer {
         for (at, (from, now)) in ways.into_iter().enumerate() {
             take(self, at, from, now);
         }
-
         outs.sort_by_key(|o| matches!(o, Out::Key(_, true)));
         (outs, changed == [true, true])
     }
@@ -686,7 +723,6 @@ impl Changer {
 }
 
 impl Profiles {
-
     pub fn index_of(&self, pad: &Pad, name: &str) -> Option<usize> {
         self.pads.iter().position(|p| p.pad == *pad && p.name == name)
     }
@@ -722,7 +758,6 @@ impl Profiles {
 }
 
 impl From {
-
     pub fn name(self) -> String {
         match self {
             From::Button(b) => button_name(b),
@@ -730,10 +765,17 @@ impl From {
             From::Direction(a, positive) => direction_name(a, positive),
         }
     }
+
+    pub fn shown(self) -> String {
+        match self {
+            From::Button(b) => shown_button(b),
+            From::Trigger(a) => shown_axis(a),
+            From::Direction(a, positive) => shown_direction(a, positive),
+        }
+    }
 }
 
 impl To {
-
     pub fn named(name: &str) -> Option<To> {
         To::parse(name).ok()
     }
@@ -748,7 +790,6 @@ pub fn inputs() -> Vec<From> {
 }
 
 impl Profiles {
-
     pub fn changed_to(&self, pad: &Pad, name: &str, from: From) -> Option<&To> {
         let at = self.index_of(pad, name)?;
         self.pads[at].changes.iter().find_map(|c| match c {
@@ -876,7 +917,6 @@ mod tests {
         assert_eq!(c.event(EV_ABS, 1, 0), [Out::Key(17, false)]);
         assert_eq!(c.event(EV_ABS, 1, 30000), [Out::Key(31, true)], "S is key 31");
         assert_eq!(c.event(EV_ABS, 1, -30000), [Out::Key(31, false), Out::Key(17, true)]);
-
         let mut one = changer("Left Stick Up = Key W");
         assert_eq!(one.event(EV_ABS, 1, -30000), [Out::Key(17, true), Out::Pad(EV_ABS, 1, -30000)]);
         assert_eq!(one.event(EV_ABS, 1, 30000), [Out::Key(17, false), Out::Pad(EV_ABS, 1, 30000)]);
@@ -919,7 +959,6 @@ mod tests {
         assert_eq!(c.event(EV_KEY, 0x13a, 1), [Out::Key(1, true)]);
         assert_eq!(c.event(EV_KEY, 0x13a, 0), [Out::Key(1, false)]);
         assert_eq!(c.event(EV_KEY, 0x13c, 1), []);
-
         assert_eq!(c.event(EV_KEY, EAST, 1), [Out::Pad(EV_KEY, EAST, 1)]);
         assert_eq!(c.event(0, 0, 0), [Out::Pad(0, 0, 0)]);
     }
@@ -998,7 +1037,6 @@ mod tests {
         assert_eq!(force(&p, &[SANDS]), None, "the one switch left changes on");
         assert!(p.text().contains("Changes = off"));
         assert_eq!(Profiles::read(&p.text()), p);
-
         p.off = false;
         assert!(p.in_force(0x045e, 0x028e, "Xbox", &[SANDS]).is_none());
     }
@@ -1076,5 +1114,19 @@ mod tests {
         assert_eq!(Profiles::read(&saved).kept, p.kept);
         let beyond = format!("[0001:0002]\n{}# far\n", "South = East\n".repeat(MOST_LINES));
         assert!(Profiles::read(&beyond).text().contains("# far"));
+    }
+
+    #[test]
+    fn a_button_is_shown_in_the_language_and_kept_in_english() {
+        use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
+        let made_up = "settings-pads-button-south = Sud\nsettings-pads-axis-right-stick-y = Manche droit Y\nsettings-pads-button-unknown = Bouton { $code }\n\
+                       settings-pads-nothing = Rien\nsettings-pads-stick-way = { $way } du manche { $stick }\nsettings-pads-left = gauche\nsettings-pads-stick-right = droit\n";
+        with_catalogue(Catalogue::new(Bundle::from_text("xx", made_up), english()), || {
+            assert_eq!((shown_button(SOUTH), shown_axis(4), shown_button(0x1ff), To::Nothing.shown()), ("Sud".into(), "Manche droit Y".into(), "Bouton 511".into(), "Rien".into()));
+            assert_eq!(From::Direction(3, false).shown(), "gauche du manche droit");
+            assert_eq!(To::Keys(vec![17]).shown(), "W");
+            assert_eq!((button_name(SOUTH), From::Direction(3, false).name()), ("South".into(), "Right Stick Left".into()));
+        });
+        assert_eq!((shown_button(0x13a), shown_button(0x223), From::Direction(4, true).shown(), shown_axis(16)), ("Select".into(), "D-pad right".into(), "Right stick down".into(), "D-pad X".into()));
     }
 }

@@ -1,18 +1,12 @@
-//! The outer edges of the screens, where the ring is reached. A click at the
-//! very edge opens the ring. Pushing the pointer against the side a plugin
-//! named for another computer crosses to that computer (capture.rs). Pointer
-//! movement alone never opens the ring. Kept free of the compositor's state,
-//! so the rules can be tested on their own.
+//! The outer edges of the screens, where the ring is reached.
 
 use smithay::utils::{Logical, Point, Rectangle};
 
-pub const CROSS_PUSH: f64 = 48.0;
-
+pub const CROSS_PUSH: f64 = 24.0;
 pub const CORNER_GUARD: f64 = 140.0;
-
 const PUSH_PAUSE_MS: u32 = 300;
-
 const ALONG: f64 = 2.0;
+const GLANCE: f64 = 2.0;
 
 pub fn at_outer_edge(screens: &[Rectangle<i32, Logical>], pos: Point<f64, Logical>, band: i32) -> bool {
     !outer_sides(screens, pos, band).is_empty()
@@ -61,7 +55,6 @@ pub fn near_corner(screens: &[Rectangle<i32, Logical>], pos: Point<f64, Logical>
 
 pub fn outer_sides(screens: &[Rectangle<i32, Logical>], pos: Point<f64, Logical>, band: i32) -> Vec<Side> {
     let band = band.max(1);
-
     let p: Point<i32, Logical> = (pos.x.floor() as i32, pos.y.floor() as i32).into();
     let Some(s) = screens.iter().find(|s| s.contains(p)) else { return Vec::new() };
     let open = |x: i32, y: i32| !screens.iter().any(|o| o.contains(Point::from((x, y))));
@@ -86,7 +79,6 @@ pub enum Side {
 }
 
 impl Side {
-
     pub fn beyond(self, tried: Point<f64, Logical>, now: Point<f64, Logical>) -> (f64, f64) {
         let (dx, dy) = (tried.x - now.x, tried.y - now.y);
         match self {
@@ -103,11 +95,8 @@ pub struct EdgePush {
     side: Option<Side>,
     pushed: f64,
     last_ms: u32,
-
     told: bool,
-
     need: f64,
-
     resting: bool,
 }
 
@@ -121,11 +110,9 @@ impl EdgePush {
         let beyond = beyond.filter(|_| was);
         let Some((side, out)) = beyond.filter(|(_, out)| *out > 0.0) else {
             if !at_edge {
-
                 *self = EdgePush::needing(self.need);
                 self.resting = false;
             } else if along > ALONG {
-
                 self.pushed = 0.0;
             }
             return None;
@@ -136,8 +123,7 @@ impl EdgePush {
         }
         self.side = Some(side);
         self.last_ms = time_ms;
-        if out < along {
-
+        if out * GLANCE < along {
             self.pushed = 0.0;
             return None;
         }
@@ -215,24 +201,19 @@ mod tests {
         for (x, y) in [(6.0, 300.0), (640.0, 360.0), (1273.9, 300.0), (640.0, 6.0), (640.0, 713.9)] {
             assert!(!at_outer_edge(&one, at(x, y), 6), "{x},{y}");
         }
-
         assert!(!at_outer_edge(&one, at(-3.0, 300.0), 6));
     }
 
     #[test]
     fn where_two_screens_meet_is_not_an_edge() {
         let two = [r(0, 0, 1280, 720), r(1280, 0, 1920, 1080)];
-
         assert!(!at_outer_edge(&two, at(1279.4, 300.0), 6));
         assert!(!at_outer_edge(&two, at(1280.0, 300.0), 6));
         assert!(!at_outer_edge(&two, at(1283.0, 300.0), 6));
-
         assert!(at_outer_edge(&two, at(0.0, 300.0), 6));
         assert!(at_outer_edge(&two, at(3199.4, 300.0), 6));
-
         assert!(at_outer_edge(&two, at(600.0, 719.4), 6));
         assert!(at_outer_edge(&two, at(1280.0, 900.0), 6));
-
         let stacked = [r(0, 0, 1280, 720), r(0, 720, 1280, 720)];
         assert!(!at_outer_edge(&stacked, at(640.0, 719.4), 6));
         assert!(!at_outer_edge(&stacked, at(640.0, 720.0), 6));
@@ -249,9 +230,7 @@ mod tests {
         for (x, y) in [(0.0, 140.0), (140.0, 0.0), (0.0, 540.0), (1919.0, 540.0), (960.0, 0.0), (960.0, 1079.0), (100.0, 100.0 + 50.0)] {
             assert!(!near_corner(&one, at(x, y), CORNER_GUARD), "{x},{y}");
         }
-
         assert!(!near_corner(&one, at(-3.0, 0.0), CORNER_GUARD));
-
         let two = [r(0, 0, 1280, 720), r(1280, 0, 1920, 1080)];
         assert!(near_corner(&two, at(1280.0, 1079.0), CORNER_GUARD));
         assert!(!near_corner(&two, at(1280.0, 540.0), CORNER_GUARD));
@@ -263,10 +242,8 @@ mod tests {
             let mut p = EdgePush::needing(CROSS_PUSH);
             assert_eq!(p.feed(None, 0.0, false, 990), None);
             assert_eq!(p.feed(Some((Side::Left, far)), 2.0, true, 1000), None, "{far} past the edge on arriving there");
-
             assert_eq!(p.feed(None, 3.0, false, 1010), None);
             assert_eq!(p.feed(Some((Side::Left, far)), 2.0, true, 1020), None, "{far} past the edge on arriving there again");
-
             assert_eq!(p.feed(Some((Side::Left, 50.0)), 2.0, true, 1030), Some(Side::Left));
         }
     }
@@ -274,7 +251,6 @@ mod tests {
     #[test]
     fn moving_down_along_the_edge_never_crosses() {
         let mut p = EdgePush::needing(CROSS_PUSH);
-
         for i in 0..200u32 {
             let drift = if i % 3 == 0 { 2.0 } else { 0.0 };
             let beyond = (drift > 0.0).then_some((Side::Left, drift));
@@ -285,7 +261,6 @@ mod tests {
     #[test]
     fn being_near_the_edge_is_not_hitting_it() {
         let mut p = EdgePush::needing(CROSS_PUSH);
-
         for i in 0..100u32 {
             assert_eq!(p.feed(None, 1.0, false, 1000 + i * 8), None);
         }
@@ -300,7 +275,6 @@ mod tests {
         let two = [r(0, 0, 1280, 720), r(1280, 0, 1920, 1080)];
         assert_eq!(outer_sides(&two, at(1279.4, 300.0), 1), []);
         assert_eq!(outer_sides(&two, at(3199.4, 300.0), 1), [Side::Right]);
-
         assert_eq!(outer_sides(&two, at(1280.0, 900.0), 1), [Side::Left]);
     }
 
@@ -316,18 +290,15 @@ mod tests {
     #[test]
     fn crossing_needs_a_hard_push_and_any_side_will_do() {
         let mut p = EdgePush::needing(CROSS_PUSH);
-
         assert_eq!(p.feed(Some((Side::Top, 15.0)), 3.0, true, 990), None);
-        assert_eq!(p.feed(Some((Side::Top, 15.0)), 3.0, true, 1000), None);
-        assert_eq!(p.feed(Some((Side::Top, 15.0)), 3.0, true, 1010), None);
-        assert_eq!(p.feed(Some((Side::Top, 20.0)), 3.0, true, 1020), Some(Side::Top));
+        assert_eq!(p.feed(Some((Side::Top, 10.0)), 3.0, true, 1000), None);
+        assert_eq!(p.feed(Some((Side::Top, 10.0)), 3.0, true, 1010), None);
+        assert_eq!(p.feed(Some((Side::Top, 6.0)), 3.0, true, 1020), Some(Side::Top));
         assert_eq!(p.feed(Some((Side::Top, 40.0)), 0.0, true, 1030), None);
-
         assert_eq!(p.feed(None, 0.0, false, 1100), None);
         assert_eq!(p.feed(Some((Side::Bottom, 30.0)), 0.0, true, 1190), None);
-        assert_eq!(p.feed(Some((Side::Bottom, 30.0)), 0.0, true, 1200), None);
-        assert_eq!(p.feed(Some((Side::Bottom, 30.0)), 0.0, true, 1210), Some(Side::Bottom));
-
+        assert_eq!(p.feed(Some((Side::Bottom, 12.0)), 0.0, true, 1200), None);
+        assert_eq!(p.feed(Some((Side::Bottom, 12.0)), 0.0, true, 1210), Some(Side::Bottom));
         let mut q = EdgePush::needing(CROSS_PUSH);
         for i in 0..200u32 {
             let drift = if i % 3 == 0 { 2.0 } else { 0.0 };
@@ -336,12 +307,19 @@ mod tests {
     }
 
     #[test]
+    fn a_push_at_a_slant_crosses_soon() {
+        let mut p = EdgePush::needing(CROSS_PUSH);
+        assert_eq!(p.feed(Some((Side::Left, 10.0)), 15.0, true, 1000), None, "arriving");
+        let told: Vec<_> = (1..=3u32).filter_map(|i| p.feed(Some((Side::Left, 10.0)), 15.0, true, 1000 + i * 10)).collect();
+        assert_eq!(told, vec![Side::Left]);
+    }
+
+    #[test]
     fn little_pushes_far_apart_do_not_add_up() {
         let mut p = EdgePush::needing(CROSS_PUSH);
         for i in 0..20u32 {
             assert_eq!(p.feed(Some((Side::Right, 5.0)), 0.0, true, 1000 + i * 400), None);
         }
-
         let told: Vec<_> = (0..10u32).filter_map(|i| p.feed(Some((Side::Right, 5.0)), 0.0, true, 20000 + i * 10)).collect();
         assert_eq!(told, vec![Side::Right]);
     }

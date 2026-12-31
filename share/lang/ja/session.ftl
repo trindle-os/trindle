@@ -12,11 +12,9 @@
 ## The lock screen (src/session/lock.rs)
 
 # Heading of the card when the PIN is the way in.
-session-lock-enter-pin = PIN を入力してください
+session-lock-enter-pin = PIN を入力
 # Heading of the card when the password is the way in.
 session-lock-locked = ロック中
-# Under the heading of the password card: what to do.
-session-lock-type-password = パスワードを入力して、Enter を押してください
 # Button under the PIN card that changes to typing the password.
 session-lock-use-password = パスワードを使う
 # Button under the password card that changes to typing a PIN.
@@ -37,23 +35,25 @@ session-lock-wrong-pin =
 # Shown while the phone is asked to unlock the screen.
 session-lock-asking-phone = スマートフォンに問い合わせています…
 # Shown when the phone did not unlock the screen and the PIN may be typed.
-session-lock-phone-no-pin = Trindle はスマートフォンでロックを解除できませんでした。PIN を使ってください。
+session-lock-phone-no-pin = スマートフォンでロックを解除できませんでした。PIN を使ってください。
 # Shown when the phone did not unlock the screen and the password must be typed.
-session-lock-phone-no-password = Trindle はスマートフォンでロックを解除できませんでした。パスワードを入力してください。
+session-lock-phone-no-password = スマートフォンでロックを解除できませんでした。パスワードを入力してください。
 # Shown when the password typed is not the person's password.
 session-lock-wrong-password = パスワードが違います。
 
 ## One moment, please (src/session/starting.rs)
 
 # The card shown while the desktop comes up, with a ring turning.
-session-one-moment = しばらくお待ちください
+session-one-moment = デスクトップを起動しています
 
 ## Wallpapers that cost more than they need (src/session/wallpaper_limits.rs)
 
 # Said beside a picture bigger than the screen, which uses more memory than it needs.
-session-wallpaper-bigger-than-screen = この画像は画面より大きく、余分にメモリーを使います。
+session-wallpaper-bigger-than-screen = 画像は画面より大きく、余分にメモリーを使います。
 # Said beside a moving wallpaper, which uses more memory and battery than a still one.
 session-wallpaper-moving-costs = 動く壁紙は、メモリーとバッテリーを多く使います。
+# Said beside a moving wallpaper that holds still on its first frame because the processor draws everything, with no 3D.
+session-wallpaper-moving-still = 3D グラフィックスがないため、静止します。
 # A reason a wallpaper was left out: the picture is larger than 4K.
 session-wallpaper-larger-4k = 4K より大きい
 # A reason a wallpaper was left out: the film is bigger than the screen.
@@ -73,9 +73,9 @@ session-wallpaper-left-out =
     }
 
 # Under the lock screen when a phone or password check was given up on.
-session-lock-check-abandoned = 時間がかかりすぎました。もう一度お試しください。
+session-lock-check-abandoned = 確認に時間がかかりすぎました。もう一度試してください。
 # Under the lock screen when Enter is pressed while the last try, given up on, is still being checked.
-session-lock-still-checking = 前の入力をまだ確認しています。少し待ってから、もう一度お試しください。
+session-lock-still-checking = まだ確認しています。少し待ってから、もう一度試してください。
 # Under the lock screen after several wrong tries, with how many seconds to wait (1 is one second).
 session-lock-wait =
     { $n ->
@@ -92,3 +92,17 @@ session-restart-windows = 開いているウィンドウはすべて閉じます
 session-restart-cancel = キャンセル
 # Main button that restarts the whole desktop.
 session-restart-go = 再起動
+# The reason shown by the system while the screen locks before sleep.
+session-sleep-lock-reason = スリープ前に画面をロックしています
+
+# Shown under the clock while the fingerprint reader waits for a finger.
+session-lock-finger-ready = または指紋を使う
+
+# Shown when the finger on the reader is not one that was added.
+session-lock-finger-no-match = 指紋が認識されませんでした。
+
+# Shown when the reader could not read the finger well enough.
+session-lock-finger-not-read = 指紋を読み取れませんでした。もう一度試してください。
+
+# Shown when too many fingers were refused: only the password or PIN unlocks now.
+session-lock-finger-too-many = 指紋の試行が多すぎます。パスワードを使ってください。

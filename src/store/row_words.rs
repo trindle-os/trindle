@@ -1,10 +1,9 @@
-//! The words under a row: what it said, the page of Help that explains them and what lies behind them.
+//! The words under a row.
 
 use crate::toolkit::widget::Tone;
 use super::{help, pages, refusal, Msg, Store};
 
 impl Store {
-
     pub(super) fn say(&mut self, key: &str, words: impl Into<String>, tone: Tone) {
         let (words, behind) = refusal::apart(&words.into());
         if tone == Tone::Problem && crate::common::refused::closed_box(&words) {
@@ -20,6 +19,13 @@ impl Store {
         } else {
             self.words.behind.insert(key.to_string(), behind);
         }
+    }
+
+    pub(super) fn hush(&mut self, key: &str) {
+        self.words.said.remove(key);
+        self.words.behind.remove(key);
+        self.words.on.remove(key);
+        self.words.open.remove(key);
     }
 
     pub(super) fn say_on(&mut self, key: &str, words: impl Into<String>, page: &'static str) {

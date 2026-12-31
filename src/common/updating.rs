@@ -1,8 +1,4 @@
-//! One update at a time. The ring, Apps and the box patcher are separate
-//! programs, and each can put updates in. Before any of them starts it
-//! takes the one lock here, and holds it until it has finished; the others
-//! see who holds it and keep their own buttons off, or out of sight, until
-//! it is free.
+//! One update at a time.
 
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom, Write};
@@ -15,25 +11,18 @@ use super::refused::{self, Refused};
 use crate::toolkit::t;
 
 const LOOK_AGAIN: std::time::Duration = std::time::Duration::from_secs(15);
-
 const NAME: &str = "trindle-updating";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Who {
-
     Ring,
-
     Apps,
-
     Boxes,
-
     System,
-
     Unknown,
 }
 
 impl Who {
-
     fn word(self) -> &'static str {
         match self {
             Who::Ring => "ring",
@@ -60,7 +49,7 @@ impl Who {
 
     pub fn sentence(self) -> &'static str {
         match self {
-            Who::Ring => t!("common-updating-sentence-ring"),
+            Who::Ring => crate::common::t_ring_or_bar!(t!("common-updating-sentence-ring"), t!("common-updating-sentence-ring-bar")),
             Who::Apps => t!("common-updating-sentence-apps"),
             Who::Boxes => t!("common-updating-sentence-boxes"),
             Who::System => t!("common-updating-sentence-system"),
@@ -71,7 +60,7 @@ impl Who {
 
 fn whole(kind: libc::c_int) -> libc::flock {
     // SAFETY: flock is plain numbers, for which all zeros is a valid value;
-
+    // zeroing also covers the padding some processors add.
     let mut l: libc::flock = unsafe { std::mem::zeroed() };
     l.l_type = kind as libc::c_short;
     l.l_whence = libc::SEEK_SET as libc::c_short;
@@ -79,23 +68,20 @@ fn whole(kind: libc::c_int) -> libc::flock {
 }
 
 pub struct Lock {
-
     _file: Option<File>,
 }
 
 impl Drop for Lock {
-
     fn drop(&mut self) {
         let Some(file) = &self._file else { return };
         let ask = whole(libc::F_UNLCK);
         // SAFETY: fcntl reads `ask`, which lives until the call returns, and
-
+        // acts only on this open file, which this lock owns.
         unsafe { libc::fcntl(file.as_raw_fd(), libc::F_OFD_SETLK, &ask) };
     }
 }
 
 impl Lock {
-
     pub fn take(path: &Path, who: Who) -> Result<Lock, Who> {
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
@@ -105,13 +91,12 @@ impl Lock {
         let Ok(mut file) = opened else { return Ok(Lock { _file: None }) };
         let ask = whole(libc::F_WRLCK);
         // SAFETY: the descriptor is open for as long as `file` lives, and
-
+        // `ask` is a whole flock that outlives the call.
         if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_OFD_SETLK, &ask) } != 0 {
             let e = std::io::Error::last_os_error().raw_os_error();
             if e == Some(libc::EAGAIN) || e == Some(libc::EACCES) {
                 return Err(said(&mut file));
             }
-
             return Ok(Lock { _file: None });
         }
         let _ = file.set_len(0);
@@ -132,7 +117,7 @@ pub fn holder_at(path: &Path) -> Option<Who> {
     let mut file = std::fs::OpenOptions::new().read(true).custom_flags(libc::O_NOFOLLOW).open(path).ok()?;
     let mut ask = whole(libc::F_WRLCK);
     // SAFETY: the descriptor is open for as long as `file` lives, and `ask`
-
+    // is a whole flock the kernel writes its answer into.
     if unsafe { libc::fcntl(file.as_raw_fd(), libc::F_OFD_GETLK, &mut ask) } != 0 {
         return None;
     }
@@ -141,7 +126,6 @@ pub fn holder_at(path: &Path) -> Option<Who> {
 
 #[derive(Clone)]
 pub struct Hold {
-
     _lock: Arc<Lock>,
 }
 
@@ -218,12 +202,10 @@ fn other_at(path: &Path) -> Option<Who> {
 
 #[cfg(not(test))]
 const DPKG_LOCKS: [&str; 2] = ["/var/lib/dpkg/lock-frontend", "/var/lib/dpkg/lock"];
-
 #[cfg(not(test))]
 const KERNEL_LOCKS: &str = "/proc/locks";
 #[cfg(not(test))]
 const MOUNTS: &str = "/proc/self/mountinfo";
-
 #[cfg(not(test))]
 const KEYS_FOR: std::time::Duration = std::time::Duration::from_secs(600);
 
@@ -322,30 +304,15 @@ pub fn needs_password(system_waiting: usize) -> bool {
     system_waiting > 0
 }
 
-pub fn admin_reason(step: &str) -> Option<&'static str> {
-    match step {
-        "apt-upgrade" => Some(t!("common-updating-reason-all")),
-        "apt-upgrade-debian" => Some(t!("common-updating-reason-debian")),
-        "apt-upgrade-trindle" => Some(t!("common-updating-reason-trindle")),
-        "firmware-update" => Some(t!("common-updating-reason-firmware")),
-        "apt-refresh" => Some(t!("common-updating-reason-refresh")),
-        _ => None,
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub enum Part {
     Done,
-
     NoPassword,
-
     Refused(Refused),
-
     Failed(String),
 }
 
 impl Part {
-
     pub fn of_admin(res: Result<(), String>) -> Part {
         match res {
             Ok(()) => Part::Done,
@@ -384,7 +351,6 @@ pub mod tests {
     fn a_password_is_asked_for_only_when_the_system_has_updates() {
         assert!(!needs_password(0), "apps alone never bring the password box");
         assert!(needs_password(1) && needs_password(40));
-
         let src = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
         let ring = std::fs::read_to_string(src.join("ring/updates.rs")).unwrap();
         assert!(!ring.contains("pkexec") && !ring.contains("debian_watching(") && !ring.contains("admin_watching("), "the ring puts nothing in itself");
@@ -399,7 +365,7 @@ pub mod tests {
         let steps = [["\"apt-", "upgrade"].concat(), ["\"firmware-", "update\""].concat()];
         let mut wrong = Vec::new();
         for (name, file) in named_sources() {
-            if name.starts_with("admin/") || name == "common/updating.rs" || name == "common/run.rs" || name == "polkit/mod.rs" {
+            if name.starts_with("admin/") || name == "common/updating.rs" || name == "common/run.rs" || name == "common/admin_words.rs" || name == "polkit/mod.rs" {
                 continue;
             }
             let text = std::fs::read_to_string(&file).unwrap();
@@ -408,7 +374,6 @@ pub mod tests {
                 if line.trim_start().starts_with("//") {
                     continue;
                 }
-
                 if line.contains("_watching(") && line.trim_end().ends_with(DROPPED) {
                     wrong.push(format!("{name} {function}: its ending is thrown away: {}", line.trim()));
                 }
@@ -443,7 +408,6 @@ pub mod tests {
         assert_eq!(waiting_words(None, Some("3.3")), "version 3.3 is waiting");
         assert_eq!(waiting_words(Some("3.2"), None), "an update is waiting");
         assert_eq!(waiting_words(Some("3.2"), Some("")), "an update is waiting");
-
         for v in ["1", "1.3.8", "v0.41.0", "51.0", "2026.10.1-beta.3+build.20261001"] {
             for words in [change_words(Some(v), Some(v)).unwrap(), waiting_words(Some(v), Some(v))] {
                 assert!(!words.contains(&format!("{v} to {v}")) && !words.contains(&format!("version {v} is waiting")), "{words}");
@@ -454,11 +418,9 @@ pub mod tests {
     #[test]
     fn only_this_file_words_a_change_of_version() {
         let files: Vec<PathBuf> = named_sources().into_iter().map(|f| f.1).collect();
-
         let own = [["} is ", "waiting\""].concat(), ["update is ", "waiting"].concat(), ["build is ", "waiting"].concat()];
         let mut wrong = Vec::new();
         for file in files {
-
             if file.ends_with("common/updating.rs") || file.ends_with("store/update_page/tests.rs") {
                 continue;
             }
@@ -509,7 +471,6 @@ pub mod tests {
         assert_eq!(holder_at(&path), Some(Who::Apps), "held until the last job is over");
         drop(debian);
         assert_eq!(holder_at(&path), None);
-
         let ring = Lock::take(&path, Who::Ring).ok().unwrap();
         assert_eq!(begin(Who::Apps).err(), Some(Who::Ring));
         assert_eq!(other(), Some(Who::Ring));
@@ -528,7 +489,6 @@ pub mod tests {
         assert!(!path.exists(), "nothing was taken");
         pretend(Some(path.clone()), false);
         assert_eq!(other(), None);
-
         let ring = Lock::take(&path, Who::Ring).ok().unwrap();
         assert!(begin_waiting(Who::Boxes, std::time::Duration::ZERO).is_none());
         drop(ring);
@@ -543,7 +503,7 @@ pub mod tests {
     fn a_holder_for_the_test_below() {
         let Some(path) = std::env::var_os(HOLD_FOR_TEST) else { return };
         let _lock = Lock::take(Path::new(&path), Who::Apps).expect("free");
-        std::thread::sleep(std::time::Duration::from_secs(60));
+        crate::common::test_clock::let_pass(3 * crate::common::test_clock::TURNS);
     }
 
     #[test]
@@ -555,13 +515,9 @@ pub mod tests {
             .env_remove("DISPLAY").env_remove("WAYLAND_DISPLAY").env_remove("DBUS_SESSION_BUS_ADDRESS")
             .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null())
             .spawn().unwrap();
-        let waited = std::time::Instant::now();
-        while holder_at(&path).is_none() && waited.elapsed().as_secs() < 30 {
-            std::thread::sleep(std::time::Duration::from_millis(20));
-        }
+        crate::common::test_clock::until(crate::common::test_clock::TURNS, || holder_at(&path).is_some());
         assert_eq!(holder_at(&path), Some(Who::Apps), "the other program holds it");
         assert_eq!(Lock::take(&path, Who::Ring).err(), Some(Who::Apps));
-
         holder.kill().unwrap();
         holder.wait().unwrap();
         assert_eq!(holder_at(&path), None, "nothing is left behind by a program that died");
@@ -632,8 +588,7 @@ pub mod tests {
         let mut found: Vec<String> = Vec::new();
         let mut loose: Vec<String> = Vec::new();
         for (name, file) in named_sources() {
-
-            if name.starts_with("admin/") || name == "common/updating.rs" {
+            if name.starts_with("admin/") || name == "common/updating.rs" || name == "common/admin_words.rs" {
                 continue;
             }
             let text = std::fs::read_to_string(&file).unwrap();
@@ -644,7 +599,7 @@ pub mod tests {
                     continue;
                 }
                 let entry = format!("{name} {function}");
-
+                // Everything of this function down to the start itself.
                 let before: String = lines[..=i].iter().filter(|(f, _)| f == function).fold(String::new(), |mut s, (_, l)| { let _ = writeln!(s, "{l}"); s });
                 let holds = before.contains("hold: Hold") || before.contains("updating::begin(");
                 if !holds {
@@ -660,7 +615,6 @@ pub mod tests {
     }
 
     fn apps_page_takes_the_turn_first(src: &Path) {
-
         let page = std::fs::read_to_string(src.join("store/update_page/install.rs")).unwrap();
         let lines = functions(&page);
         let mut takers: Vec<&str> = lines.iter().filter(|(_, l)| l.contains("updating::begin(")).map(|(f, _)| f.as_str()).collect();
@@ -672,20 +626,17 @@ pub mod tests {
             let starts_at = ["update_flatpak(", "upgrade_system(", "update_firmware(", "update_apps("].iter().filter_map(|w| body.find(w)).min();
             assert!(starts_at.is_some_and(|at| body.find("updating::begin(").is_some_and(|took| took < at)), "{taker} takes the turn before it starts anything");
         }
-
+        // The plugin's own button goes to plugin_page's install, listed above.
         let plugin: String = lines.iter().filter(|(f, _)| f == "update_plugin").fold(String::new(), |mut s, (_, l)| { let _ = writeln!(s, "{l}"); s });
         assert!(plugin.contains("plugin_page::install("));
     }
 
     #[test]
     fn every_way_an_update_starts_goes_through_the_lock() {
-
         let quoted = |w: &str| format!("\"{w}\"");
         let starts = [
-
             ["\"apt-", "upgrade"].concat(),
             quoted("firmware-update"),
-
             ["update_", "argv(&"].concat(),
             ["fetch_", "install("].concat(),
             ["fetch_update_", "unseen("].concat(),
@@ -694,6 +645,7 @@ pub mod tests {
         let (found, loose) = scan_for_starts(&starts);
         assert!(loose.is_empty(), "an update is started without the lock: {loose:?}");
         assert_eq!(found, [
+            "store/auto_update.rs plugins_in",
             "store/plugin_page.rs install_as",
             "store/update_page/install.rs install_all",
             "store/update_page/install.rs update_apps",
@@ -702,7 +654,6 @@ pub mod tests {
             "store/update_page/install.rs update_flatpak",
             "store/update_page/install.rs update_trindle",
         ], "the ways an update starts have changed: each new one must hold the lock, then be listed here");
-
         let patch = std::fs::read_to_string(src.join("store/patch.rs")).unwrap();
         assert!(patch.contains("updating::begin_waiting("));
         apps_page_takes_the_turn_first(&src);
@@ -712,12 +663,14 @@ pub mod tests {
     fn each_holder_says_plainly_what_is_going_on() {
         for who in [Who::Ring, Who::Apps, Who::Boxes, Who::System, Who::Unknown] {
             let words = who.sentence();
-            assert!(words.ends_with('.') && !words.contains('\u{2014}'), "{words}");
+            assert!(!words.is_empty() && !words.contains('\u{2014}'), "{words}");
             if !who.word().is_empty() && who != Who::System {
                 assert_eq!(Who::from_word(who.word()), who);
             }
         }
         assert_eq!(Who::from_word("something else"), Who::Unknown);
-        assert_eq!(Who::Ring.sentence(), "Updates are being installed from the ring.");
+        use crate::common::ring_or_bar::with_bar;
+        assert_eq!(with_bar(false, || Who::Ring.sentence()), "Installing updates from the ring.");
+        assert_eq!(with_bar(true, || Who::Ring.sentence()), "Installing updates from the bar.");
     }
 }

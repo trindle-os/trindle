@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Windows and panels as the compositor holds them: surfaces, shells, placement and drawing.
 
 use std::cell::RefCell;
 
@@ -10,7 +11,7 @@ use smithay::{
         wl_buffer::WlBuffer, wl_output, wl_surface::WlSurface,
     },
     reexports::wayland_server::Resource,
-    utils::{IsAlive, Logical, Point, Rectangle},
+    utils::{IsAlive, Logical, Point, Rectangle, Size},
     wayland::{buffer::BufferHandler, seat::WaylandFocus},
 };
 
@@ -25,7 +26,9 @@ mod layers;
 #[cfg(test)]
 mod layer_tests;
 mod outline;
+mod fills;
 mod picture;
+mod older_front;
 mod placement;
 mod shadow;
 pub(crate) mod ssd;
@@ -33,9 +36,12 @@ mod x11;
 mod xdg;
 
 pub use self::element::*;
+pub use self::fills::{mark as mark_filling, Fills};
 pub use self::grabs::*;
 pub use self::layers::layer_taking_input;
-pub use self::placement::{dialogs_of, fixup_positions, place_keeping_order};
+pub use self::older_front::{OlderPrograms, PanelPresses};
+pub(crate) use self::older_front::{menus_over, OfABox};
+pub use self::placement::{dialogs_of, fixup_positions, fixup_windows, place_keeping_order, tell_x11_places, Serial};
 
 fn fullscreen_output_geometry(
     wl_surface: &WlSurface,
@@ -82,6 +88,10 @@ impl FullscreenSurface {
     }
 }
 
+pub fn screen_filled_by<'a>(space: &'a Space<WindowElement>, window: &WindowElement) -> Option<&'a Output> {
+    space.outputs().find(|o| o.user_data().get::<FullscreenSurface>().and_then(|f| f.get()).as_ref() == Some(window))
+}
+
 fn take_if_same<T: PartialEq>(slot: &RefCell<Option<T>>, held: &T) -> bool {
     let mut slot = slot.borrow_mut();
     let same = slot.as_ref() == Some(held);
@@ -125,6 +135,16 @@ impl<BackendData: Backend> Compose<BackendData> {
             .elements()
             .find(|window| window.wl_surface().map(|s| &*s == surface).unwrap_or(false))
             .cloned()
+    }
+
+    pub(crate) fn filled_by(&self, window: &WindowElement) -> Option<Rectangle<i32, Logical>> {
+        self.space.output_geometry(screen_filled_by(&self.space, window)?)
+    }
+
+    pub(crate) fn glide_from_full(&self, window: &WindowElement, screen: Option<Rectangle<i32, Logical>>, size: Option<Size<i32, Logical>>) {
+        let (Some(screen), Some(size), Some(loc)) = (screen, size, self.space.element_location(window)) else { return };
+        let extra = window.deco_extra_to_come();
+        crate::animate::reshaping(window, screen, Rectangle::new(loc, size + extra));
     }
 
     pub fn leave_fullscreen_slots(&mut self, window: &WindowElement, keep: Option<&Output>) {

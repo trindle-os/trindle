@@ -1,13 +1,9 @@
-//! Flow unlocking the lock screen with the PIN: Flow alone may do this, and
-//! never with the password. The compositor asks `judge` what to say to each
-//! request; this file holds the rule, the words and the note kept of each
-//! unlock, and knows nothing of Wayland.
+//! Flow unlocking the lock screen with the PIN.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub const TRIES: u32 = super::pin::TRIES;
-
 const KEPT: usize = 200;
 
 pub fn not_locked() -> String {
@@ -33,7 +29,6 @@ pub fn wrong(left: u32) -> String {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Verdict {
     Unlock,
-
     No(String, bool),
 }
 
@@ -89,7 +84,7 @@ mod tests {
         for words in [not_locked(), no_pin(), late(), too_many(), not_a_pin()] {
             assert!(words.split_whitespace().count() <= 5 && !words.contains('\u{2014}'), "{words}");
         }
-        assert_eq!(wrong(2), "Wrong PIN. 2 tries left.");
+        assert_eq!(wrong(2), "Incorrect PIN. 2 tries left.");
     }
 
     #[test]
@@ -102,7 +97,6 @@ mod tests {
         assert_eq!(go(false, true, SOON, 0, "1234", true), Verdict::No(not_locked(), false));
         assert_eq!(go(true, false, SOON, 0, "1234", true), Verdict::No(no_pin(), false));
         assert_eq!(go(true, true, Duration::from_secs(3600), 0, "1234", true), Verdict::No(late(), false));
-
         let never = judge(true, true, SOON, 60, 0, "correct horse", |_| panic!("asked about a password"));
         assert_eq!(never, Verdict::No(not_a_pin(), false));
     }

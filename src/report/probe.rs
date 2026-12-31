@@ -16,7 +16,7 @@ pub struct Crash {
 pub fn newest(json: &str) -> Option<(u64, String, i64)> {
     let all: Value = serde_json::from_str(json).ok()?;
     all.as_array()?.iter().filter_map(|e| {
-        let exe = e["exe"].as_str()?;
+        let exe = e["exe"].as_str().filter(|x| x.starts_with("/usr/"))?;
         let program = exe.rsplit('/').next()?.to_string();
         if !program.starts_with("trindle") {
             return None;
@@ -127,7 +127,6 @@ pub(super) fn log_argv(program: Option<&str>, at: Option<i64>, earlier_boot: boo
     argv.push(super::LOG_LINES.to_string());
     let mut own = super::programs();
     own.extend(["trindle", "trindle-compose", "trindle-unlock"]);
-
     if let Some(p) = program.and_then(|p| p.split_whitespace().next()).filter(|p| p.starts_with("trindle")) {
         own.push(p);
     }
@@ -138,7 +137,6 @@ pub(super) fn log_argv(program: Option<&str>, at: Option<i64>, earlier_boot: boo
     }
     match at {
         Some(t) => {
-
             if earlier_boot {
                 argv.extend(["-b".into(), "-1".into()]);
             }

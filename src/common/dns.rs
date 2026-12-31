@@ -1,27 +1,17 @@
-//! Blocking adverts and bad sites, with private DNS: what Settings, the admin
-//! helper and trindle-dns share. The name server itself is in src/dns.
+//! Blocking adverts and bad sites, with private DNS.
 
 use std::path::Path;
 
 pub const SERVICE: &str = "trindle-dns.service";
-
 pub const ADDRESS: &str = "127.0.2.53";
-
 pub const RESOLV: &str = "/run/trindle-dns/resolv.conf";
-
 pub const STATUS: &str = "/run/trindle-dns/status";
 pub const ETC_RESOLV: &str = "/etc/resolv.conf";
-
 pub const NAME_MOST: usize = 253;
-
 pub const ALLOW: &str = "/etc/trindle/dns-allow";
-
 pub const PROVIDER: &str = "/etc/trindle/dns-provider";
-
 pub const NM_DROP_IN: &str = "/etc/NetworkManager/conf.d/90-trindle-dns.conf";
-
 pub const NM_CHECK: &str = "http://network-test.debian.org/nm";
-
 pub const NM_SETTINGS: [&str; 5] = [
     "/usr/lib/NetworkManager/conf.d",
     "/run/NetworkManager/conf.d",
@@ -29,7 +19,6 @@ pub const NM_SETTINGS: [&str; 5] = [
     "/etc/NetworkManager/NetworkManager.conf",
     "/var/lib/NetworkManager/NetworkManager-intern.conf",
 ];
-
 pub const NETWORK_FILES: [&str; 5] = [
     "/run/NetworkManager/resolv.conf",
     "/run/NetworkManager/no-stub-resolv.conf",
@@ -37,13 +26,9 @@ pub const NETWORK_FILES: [&str; 5] = [
     "/run/resolvconf/resolv.conf",
     "/run/connman/resolv.conf",
 ];
-
 pub const RESOLV_BEFORE: &str = "/etc/trindle/resolv.conf.before";
-
 pub const RESOLVED_MARK: &str = "/etc/trindle/dns-resolved";
-
 pub const RESOLVED_DROP_IN: &str = "/run/systemd/resolved.conf.d/90-trindle-dns.conf";
-
 pub const TAILSCALE_MARK: &str = "/etc/trindle/dns-tailscale";
 
 pub fn on() -> bool {
@@ -106,7 +91,6 @@ pub enum Provider {
     Quad9,
     Mullvad,
     Cloudflare,
-
     Network,
 }
 
@@ -170,30 +154,21 @@ pub fn site(typed: &str) -> Option<String> {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Private {
-
     Yes,
-
     Fallback,
-
     Network,
-
     Vpn,
-
     #[default]
     Starting,
 }
 
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Status {
-
     pub listed: u64,
-
     pub fetched: u64,
-
     pub fetching: bool,
     pub today: u64,
     pub private: Private,
-
     pub recent: Vec<String>,
 }
 
@@ -282,17 +257,13 @@ mod tests {
             std::fs::create_dir_all(p.parent().unwrap()).unwrap();
             std::fs::write(p, text).unwrap();
         };
-
         put("/etc/NetworkManager/NetworkManager.conf", "[main]\nplugins=ifupdown,keyfile\n\n[ifupdown]\nmanaged=false\n");
         put("/usr/lib/NetworkManager/conf.d/no-mac-addr-change.conf", "[device]\nwifi.scan-rand-mac-address=no\n");
         assert!(!nm_check_chosen(&root));
-
         put(NM_DROP_IN, &nm_drop_in(true, true).unwrap());
         assert!(!nm_check_chosen(&root));
-
         put("/etc/NetworkManager/conf.d/50-mine.conf", "[connectivity]\n# uri=http://example.com/\n");
         assert!(!nm_check_chosen(&root));
-
         for (path, text) in [("/usr/lib/NetworkManager/conf.d/20-connectivity-debian.conf", "[connectivity]\nuri=http://network-test.debian.org/nm\n"),
                              ("/var/lib/NetworkManager/NetworkManager-intern.conf", "[connectivity]\n.set.enabled=false\n")] {
             put(path, text);

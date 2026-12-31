@@ -1,6 +1,5 @@
 //! Games: what the compositor owes a game, tested the way a game asks for it,
 //! over Wayland and through a real Xwayland.
-
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
 
 use std::os::fd::{AsFd, FromRawFd, OwnedFd};
@@ -200,7 +199,7 @@ impl Game {
     fn picture(&self, w: i32, h: i32) -> wl_buffer::WlBuffer {
         let qh = self.queue.handle();
         // SAFETY: memfd_create is handed a name that ends in NUL and gives
-
+        // back a new file that belongs to nothing else, or -1.
         let fd = unsafe { libc::memfd_create(c"trindle-game".as_ptr(), libc::MFD_CLOEXEC) };
         assert!(fd >= 0);
         // SAFETY: the number was just made by memfd_create and is owned here alone.
@@ -310,7 +309,6 @@ fn a_game_holds_the_pointer_only_while_it_has_the_keyboard_and_gets_it_back_afte
         nudge(&mut rig, &mut game, 500.0, 300.0);
         assert_eq!(at(&rig), still, "a locked pointer moved");
         assert_eq!(game.p.moved.last(), Some(&(500.0, 300.0)), "the game was not told how far the mouse moved");
-
         rig.move_by_hand(0.9, 0.1);
         game.turn(&mut rig);
         assert_eq!(at(&rig), still, "a pointer placed by a tablet escaped the lock");
@@ -466,15 +464,15 @@ pub(crate) mod older {
     }
 
     pub fn start(rig: &mut Rig, dir: &Path) -> u32 {
-
         std::env::set_var("TRINDLE_XWAYLAND_LATER", dir.join("no-stand-in"));
         rig.state.start_xwayland();
         assert!(rig.until(Duration::from_secs(30), |r| r.state.xdisplay.is_some()), "Xwayland did not start");
-        rig.state.xdisplay.unwrap()
+        let display = rig.state.xdisplay.unwrap();
+        rig.state.rooms.hold_for_the_rig(display);
+        display
     }
 
     impl Older {
-
         pub fn open(display: u32) -> Older {
             let (conn, screen) = x11rb::connect(Some(&format!(":{display}"))).unwrap();
             let root = conn.setup().roots[screen].root;

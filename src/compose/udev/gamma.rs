@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The colour ramps of a pipe: reading and setting them, and the straight line that stands in for an unreadable one.
 
 use std::io;
 

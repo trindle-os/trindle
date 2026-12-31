@@ -1,13 +1,13 @@
 # machine translated (Russian), not yet reviewed by a person.
 
 # Red words in Settings when a new person's login name has letters, digits or marks that are not allowed.
-admin-login-invalid = Недопустимое имя для входа.
+admin-login-invalid = Такое имя для входа использовать нельзя.
 
 # Red words in Settings when a new person's login name is longer than 32 letters.
 admin-login-too-long = Слишком длинное имя для входа.
 
 # Red words in Settings when the account asked about does not exist. { $name } is the login name.
-admin-user-none = Пользователя «{ $name }» нет.
+admin-user-none = Человека с именем { $name } нет.
 
 # Red words in Settings when the account asked about is the system's own and not a person's. { $name } is the login name.
 admin-user-system = «{ $name }» - системная учётная запись, поэтому Trindle не стала её менять.
@@ -38,8 +38,7 @@ admin-user-exists = «{ $name }» уже существует.
 admin-user-only-admin = «{ $name }» - единственный администратор, поэтому должен остаться администратором.
 
 # Red words in Settings when a person tries to delete the account they are signed in to.
-# SAFETY: needs a human review before it ships
-admin-delete-self = Нельзя удалить свою учётную запись.
+admin-delete-self = Нельзя удалить учётную запись, в которую выполнен вход.
 
 # Red words in Settings when an account was deleted but its picture on the login screen could not be removed. { $name } is the login name; { $why } is the system's reason.
 # SAFETY: needs a human review before it ships
@@ -100,6 +99,9 @@ admin-update-version-unknown = Ничего не обновлено: не уда
 # First line of the progress while Debian's updates go in.
 admin-step-installing-updates = Установка обновлений
 
+# Progress line while an update waits a few minutes after the last one finished, so two never run back to back.
+admin-step-waiting-last-update = Ожидание нескольких минут после последнего обновления
+
 # Last line of the progress after updates go in: what nothing needs any more is taken away.
 admin-step-tidying = Наведение порядка
 
@@ -119,7 +121,7 @@ admin-device-invalid = Это устройство неизвестно fwupd.
 admin-install-and-lists = { $first }; { $lists }
 
 # Red words in Settings when Tailscale cannot be turned on because it is not known who asked.
-admin-tailscale-who = Trindle не знает, кто запросил Tailscale.
+admin-tailscale-who = Trindle не может определить, кто попросил включить Tailscale.
 
 # Red words in Settings when the site blocking did not start in time.
 admin-blocking-late = Блокировка не запустилась вовремя.
@@ -147,7 +149,7 @@ admin-tool-failed = { $tool } завершился с ошибкой.
 
 # Red words when a file could not be taken away. { $path } is the file; { $why } is the system's reason.
 # SAFETY: needs a human review before it ships
-admin-file-not-removed = Не удалось удалить { $path }: { $why }
+admin-file-not-removed = Trindle не удалось удалить { $path }: { $why }
 
 # Red words when a system file could not be read, so nothing was changed. { $why } is the system's reason; { $path } is the file.
 admin-file-not-read = Ничего не изменено, потому что не удалось прочитать { $path }: { $why }
@@ -156,17 +158,17 @@ admin-file-not-read = Ничего не изменено, потому что н
 # SAFETY: needs a human review before it ships
 admin-undone-failed = { $why } Вернуть всё, как было, тоже не удалось: { $problem }
 
-# Red words in Settings when the time chosen for keeping earlier versions is not one on offer.
-admin-home-keep-invalid = Недопустимый срок хранения прежних версий.
+# Red words in Settings when the time chosen for keeping home folder snapshots is not one on offer.
+admin-home-keep-invalid = Такого срока нет среди вариантов.
 
-# Red words in Settings when the folder the earlier versions are kept in is not there.
-admin-home-folder-missing = Прежние версии не найдены.
+# Red words in Settings when the folder the home folder snapshots are kept in is not there.
+admin-home-folder-missing = Trindle не может найти снимки домашней папки.
 
-# Red words in Settings when something that is not a folder is where the earlier versions would go.
-admin-home-folder-blocked = На месте папки с прежними версиями лежит файл.
+# Red words in Settings when something that is not a folder is where the home folder snapshots would go.
+admin-home-folder-blocked = На месте папки для снимков домашней папки находится файл.
 
 # Red words in Folders when it is not known who asked for a step.
-admin-caller-unknown = Неизвестно, кто запросил.
+admin-caller-unknown = Trindle не может определить, кто просил.
 
 # Red words when a step that must go through the administrator's password was started another way.
 admin-pkexec-only = Работает только через pkexec.
@@ -205,22 +207,25 @@ admin-share-too-many = Открыто слишком много общих па�
 admin-tool-missing = { $tool } не установлен. Он входит в пакет Debian «{ $package }».
 
 # Red words in Folders when the login for a share could not be read.
-admin-login-unreadable = Не удалось прочитать данные для входа.
+admin-login-unreadable = Trindle не удалось прочитать данные для входа.
 
 # Red words in Folders when the list of what is open on this computer could not be read. { $why } is the system's reason.
-admin-mounts-unreadable = Не удалось прочитать, что подключено к этому компьютеру: { $why }
+admin-mounts-unreadable = Trindle не удалось прочитать, что смонтировано: { $why }
 
 # Red words in Folders when a shared folder cannot be closed because a program is using it.
-admin-share-busy = Какая-то программа ещё использует эту папку. Закройте её и повторите попытку.
+admin-share-busy = Программа ещё использует что-то в папке. Закройте программу и повторите попытку.
 
 # Red words in Folders when a shared folder's computer does not answer while it is being closed.
-admin-share-not-answering = Этот компьютер не отвечает. Общая папка закроется, когда вы выйдете из системы.
+admin-share-not-answering = Тот компьютер не отвечает. Общая папка закроется при выходе из системы.
+
+# Red words in Folders when a shared folder on a computer outside the local network was not opened, as no administrator's password was given.
+admin-share-outside = Для компьютера вне локальной сети требуется пароль администратора.
 
 # Red words when the number given for a person is not a user number.
 admin-user-id-invalid = Это не номер пользователя.
 
 # Red words in Settings when the group that may share folders could not be made.
-admin-sharing-group = Не удалось создать группу sambashare.
+admin-sharing-group = Trindle не удалось создать группу sambashare.
 
 # First line of the progress while sharing is set up: the sharing software is fetched.
 admin-step-fetching-samba = Загрузка Samba
@@ -232,7 +237,7 @@ admin-step-setting-up-sharing = Настройка общего доступа
 admin-sharing-not-set-up = Общий доступ ещё не настроен. Сначала откройте доступ к папке.
 
 # Red words in Settings when this computer could not be hidden from others on the network. { $why } is the system's reason.
-admin-sharing-still-shown = Этот компьютер всё ещё виден другим в сети: { $why }
+admin-sharing-still-shown = Компьютер всё ещё виден в сети: { $why }
 
 # Red words in Settings when the snapshot asked for has a number that cannot be one.
 admin-snapshot-number-invalid = Это не номер снимка.
@@ -252,6 +257,9 @@ admin-key-fetch = Не удалось получить ключ подписи �
 # Red words in Apps when the address given for a signing key gave back something else.
 admin-key-invalid = По этому адресу получен не ключ подписи.
 
+# Red words in Apps when a known source's signing key is not the one Trindle was built with. { $url } is the address.
+admin-key-changed = Ключ подписи с { $url } не совпадает с известным ключом. Ничего не добавлено.
+
 # Red words in Apps when a source's file could not be read, so nothing was changed. { $path } is the file; { $why } is the system's reason.
 admin-source-file-unreadable = Ничего не изменено, потому что файл { $path } не читается: { $why }
 
@@ -262,7 +270,7 @@ admin-step-fetching-key = Получение ключа подписи
 admin-step-adding-source = Добавление источника и чтение его списка
 
 # Red words in Apps when a source could not be used and an earlier one was kept. { $why } is the reason.
-admin-source-unusable = Не удалось использовать источник. { $why }
+admin-source-unusable = Trindle не удалось использовать источник. { $why }
 
 # Red words in Apps when a source could not be used and so was taken away again. { $why } is the reason.
 admin-source-unusable-removed = Не удалось использовать источник, поэтому он снова удалён. { $why }
@@ -292,7 +300,7 @@ admin-step-installing-it = Установка
 admin-source-unknown = Это не один из готовых источников.
 
 # Red words in Apps when a program is not made for this kind of computer. { $name } is the program; { $arch } is the kind of processor.
-admin-source-arch = «{ $name }» не предназначен для этого типа компьютера ({ $arch }).
+admin-source-arch = «{ $name }» не предназначен для такого типа компьютера ({ $arch }).
 
 # Last line of the progress while a program is installed.
 admin-step-setting-up = Настройка
@@ -349,15 +357,15 @@ admin-restore-in-place = Не удалось установить снимок �
 admin-restore-list = Не удалось обновить список отложенных систем: { $why }
 
 # Red words in Settings when systems set aside could not be removed. { $names } lists them.
-admin-restore-not-removed = Не удалось удалить: { $names }
+admin-restore-not-removed = Trindle не удалось удалить: { $names }.
 
 # Last line of an update's tidying when it took programs away: which, and that nothing needed them. Help address updates-removed.
-admin-tidied-away = Эти программы больше никому не нужны, поэтому они удалены: { $list }.
+admin-tidied-away = Удалено, больше не нужно: { $list }.
 
 # Red words in Settings and Apps when an update ended with packages still kept back. { $list } names them. Help address updates-kept-back.
 admin-update-kept-back = Установлены не все обновления. Отложены: { $list }.
 
-# Red words after an update when a driver (DKMS) would not build for the new kernel. The kernel and the rest of the update went in. { $driver } is the driver, { $feature } what is off. Help address updates-driver-off.
+# Red words after an update when a driver (DKMS) would not build for the new kernel. The kernel and the rest of the update went in. { $driver } is the driver, { $feature } what is off. Help address updates-driver-off. Keep "DKMS) will not build": Help finds its page by those words.
 admin-driver-off-known = Отключено: { $feature }, потому что драйвер ({ $driver }, DKMS) пока не собирается для нового ядра Linux.
 
 admin-driver-off = Драйвер ({ $driver }, DKMS) пока не собирается для нового ядра Linux. Функции, которым он нужен, отключены.
@@ -368,10 +376,10 @@ admin-driver-off-rest = Ядро и остальные обновления ус
 # The feature that the v4l2loopback driver gives.
 admin-driver-virtual-camera = виртуальная камера
 
-admin-language-in-use = { $code } - язык, на котором запускается этот компьютер, поэтому его нельзя удалить.
+admin-language-in-use = На языке { $code } запускается компьютер, поэтому его нельзя удалить.
 
 # The kernel or chip has no split-lock slowing to turn off.
-admin-split-lock-none = На этом компьютере нет замедления из-за split-lock, которое можно было бы отключить.
+admin-split-lock-none = Нет замедления split-lock, которое можно отключить.
 
 # The drive chosen for games is not there, or is the computer's own.
 admin-games-drive-not-found = Этот накопитель не найден или на нём находится система.
@@ -386,19 +394,19 @@ admin-system-busy = Сейчас выполняется другое измен�
 admin-system-not-opened = Ничего не изменено, потому что систему не удалось разблокировать: { $why }
 
 # The read-only system could not be locked again after a change.
-admin-system-left-open = Систему не удалось заблокировать снова. Она будет заблокирована при следующем запуске: { $why }
+admin-system-left-open = Trindle не удалось снова заблокировать систему. Она будет заблокирована при следующем запуске: { $why }
 
 # The system was locked, but /usr/local could not be kept writable on top of it.
 admin-system-local-locked = Не удалось оставить /usr/local доступным для записи: { $why }
 
 # A command that opens the system outside a software change, run other than by root itself.
-admin-system-root-only = Это может запустить только root, и не через pkexec.
+admin-system-root-only = Запускать может только root, и не через pkexec.
 
 # Switching the read-only system on where the system's disk is not Btrfs.
 admin-system-needs-btrfs = Нужна Btrfs.
 
 # Red words in Settings when a restore swapped the systems but could not finish tidying up. { $why } is the reason.
-admin-restore-finish-later = Снимок установлен на место, и компьютер запустится с него. Trindle не удалось закончить уборку старой системы. Попытка повторится при следующем запуске компьютера: { $why }
+admin-restore-finish-later = Снимок установлен, и компьютер запускается с него. Trindle не удалось закончить уборку старой системы, попытка повторится при следующем запуске компьютера: { $why }
 
 # Red words in Settings when too many ports are open already. { $most } is a number.
 admin-ports-too-many = Можно открыть не более { $most } портов.
@@ -410,7 +418,7 @@ admin-ports-not-kept = Не удалось сохранить список от�
 admin-firewall-still-on = Брандмауэр всё ещё включён: { $why }
 
 # Red line when a plugin now asks for other network ports than the ones the administrator's password was typed for.
-admin-plugin-ports-changed = Этому плагину теперь нужны другие сетевые порты, не те, что вы разрешили. Разрешите ему ещё раз, чтобы он мог их открыть.
+admin-plugin-ports-changed = Плагин теперь просит другие сетевые порты, не те, что были разрешены. Разрешите его снова, чтобы открыть их.
 
 # Red words when a program is asked to be set up for someone other than the person asking.
 admin-source-not-you = Программу можно добавить только для того человека, который об этом просит.
@@ -419,7 +427,7 @@ admin-source-not-you = Программу можно добавить тольк
 admin-restore-name-taken = Только что другое восстановление заняло это имя. Подождите несколько секунд и попробуйте ещё раз.
 
 # Said when a shared folder can't be disconnected. { $path } is the folder, { $error } the system's reason.
-admin-share-not-closed = Не удалось отключить { $path }: { $error }
+admin-share-not-closed = Trindle не удалось отключить { $path }: { $error }
 
 # Said when shared folders don't answer while they are being disconnected. { $n } is how many.
 admin-shares-left =
@@ -431,10 +439,10 @@ admin-shares-left =
     }
 
 # Red words in Drives when a swap file could not be switched off before making room. { $path } is the file, { $why } the system's reason.
-admin-swap-not-off = Не удалось отключить файл подкачки { $path }: { $why }
+admin-swap-not-off = Trindle не удалось отключить файл подкачки { $path }: { $why }
 
 # Red words in Drives when a swap file could not be switched back on after making room. { $path } is the file, { $why } the system's reason.
-admin-swap-not-on = Не удалось снова включить файл подкачки { $path }: { $why }
+admin-swap-not-on = Trindle не удалось снова включить файл подкачки { $path }: { $why }
 
 # Red words when Drives asks about a swap file that the system's own settings don't name.
 admin-swap-not-listed = { $path } не входит в файлы подкачки системы.
@@ -443,7 +451,7 @@ admin-swap-not-listed = { $path } не входит в файлы подкачк
 admin-swap-not-safe = Trindle не будет использовать файл подкачки { $path }: { $why } могут изменить или прочитать другие.
 
 # Red words in Drives when, after making room, Trindle couldn't find where the swap file now starts, which waking from hibernation needs.
-admin-swap-resume-unread = Не найдено, где теперь файл подкачки, поэтому выход из гибернации может не сработать.
+admin-swap-resume-unread = Trindle не удалось найти, где теперь файл подкачки. Выход из гибернации может не сработать.
 
 # Said when the swap file moved and the running system couldn't be told: hibernation is refused until the computer restarts.
 admin-swap-resume-restart = Гибернация снова заработает после перезагрузки.
@@ -452,7 +460,7 @@ admin-swap-resume-restart = Гибернация снова заработает
 admin-chip-busy = Чип уже настраивается. Дождитесь окончания.
 
 # Red words in Settings, Hardware, when the disk password typed for Use the chip again is wrong.
-admin-chip-wrong-password = Это не пароль диска.
+admin-chip-wrong-password = Неверный пароль диска.
 
 # Red words in Settings, Hardware, after several wrong disk passwords in a row.
 admin-chip-wait = Слишком много неверных паролей. Подождите минуту и повторите.
@@ -474,6 +482,160 @@ admin-chip-no-slot = На диске нет места для ещё одног�
 
 # Red words in Settings, Hardware, when the chip couldn't be set up. The disk still opens with its password.
 admin-chip-not-sealed = Чип не удалось настроить. Диск по-прежнему открывается паролем.
+# Red words in Settings, Hardware, when this start is not the recorded one, so it was not approved by the disk password.
+admin-chip-start-changed = Файлы запуска изменились вне обновления, поэтому чип не настроен.
+# Red words in Settings, Hardware: the start-up files were recorded after this start read its own (an update, a repair), so it was not kept for the chip.
+admin-chip-restart = Этот запуск не использовал текущие файлы запуска. Перезагрузите компьютер и повторите попытку.
+# Red words in Settings, Hardware: the firmware loaded a driver or program from a disk before Trindle, so this start was not kept for the chip.
+admin-chip-firmware-loads = BIOS загружает драйвер или программу с диска до Trindle, поэтому чип не настроен. Отключите это в BIOS, затем перезагрузите компьютер.
+# Red words in Settings, Hardware, beside Repair start-up files: this start is not the one the recorded start-up files make, for a reason a restart does not change.
+admin-chip-unusual-start = Это не обычный запуск Trindle, поэтому чип не настроен. Диск по-прежнему открывается паролем.
+# Red words in Settings, Hardware: this start has Secure Boot off, where it was on when the chip was set up or where nothing about its Secure Boot state was kept, so the chip was not set up.
+admin-chip-secure-boot-off = Безопасная загрузка выключена, поэтому чип не настроен. Включите её в BIOS, затем перезагрузите компьютер.
+# Red words in Settings, Hardware: Secure Boot's keys changed since the chip was set up, so nothing was sealed; the card then asks for a second press to approve the change.
+admin-chip-secure-boot = Ключи Secure Boot изменились, поэтому чип не настроен.
+# Red words in Settings, Hardware: a forgotten password is replaced with the older chip key, which no longer opens the disk.
+admin-chip-dead-password = Чип больше не открывает диск, поэтому забытый пароль нельзя заменить.
 
-# Red words in Settings, Hardware, when the chip works again but its old key couldn't be removed.
-admin-chip-old-kept = Чип снова работает, но старый ключ удалить не удалось.
+
+# Red words in Settings when the boot menu is changed on a computer that was started from a snapshot.
+admin-boot-menu-snapshot = Меню загрузки нельзя изменить, пока компьютер работает из снимка. Сначала перезапустите его обычным способом.
+
+# Red words in Settings when the computer has no GRUB boot menu to change.
+admin-boot-menu-no-grub = Нет меню загрузки, которое может изменить Trindle.
+
+# Red words in Settings when another change to the boot menu is still going on.
+admin-boot-menu-busy = Меню загрузки уже изменяется. Повторите попытку через минуту.
+
+# Red words in Settings when the boot menu choice could not be saved. { $why } is the system's reason.
+admin-boot-menu-not-kept = Trindle не удалось сохранить выбор меню загрузки: { $why }
+
+# Red words in Settings when making the boot menu took too long and was stopped. The old choice is back.
+admin-boot-menu-slow = Создание меню загрузки заняло слишком много времени, поэтому всё осталось как было.
+
+# Red words in Settings when the boot menu could not be made. { $why } is the last thing the system said. The old choice is back.
+admin-boot-menu-failed = Trindle не удалось создать меню загрузки: { $why }
+
+# Red words when installing an app from Debian would take other programs off the computer. { $list } names them.
+admin-install-would-remove = Не установлено, потому что это удалило бы { $list }.
+
+# Red words when the extra asked for is not one Apps offers.
+admin-extra-not-offered = Этого нет среди дополнений.
+
+# Red words when taking an extra off would take other programs with it. { $list } names them.
+admin-extra-would-remove = Не удалено, потому что вместе с этим удалились бы и { $list }.
+
+# Said when taking Flatpak off could not delete a folder of it; place is the folder, why the computer's own words.
+admin-flatpak-not-removed = Не удалось удалить { $place }: { $why }
+
+# Said when an account's home folder is not that account's own folder (or is a link), so nothing in it was touched; name is the account.
+admin-flatpak-not-theirs = Домашняя папка { $name } не принадлежит этой учётной записи, поэтому данные Flatpak в ней оставлены.
+
+# Said when an account's home folder could not be opened, so nothing in it was touched; name is the account, why the computer's own words.
+admin-flatpak-home-skipped = Не удалось открыть домашнюю папку { $name }, поэтому данные Flatpak в ней оставлены: { $why }
+
+# The feature that Broadcom's Wi-Fi driver (broadcom-sta) gives.
+admin-driver-wifi = Wi-Fi
+
+# Red words when the copy of the driver's packages isn't on this computer.
+admin-wl-missing = Копии драйвера Wi-Fi нет на компьютере.
+
+# Red words when a file in the copy could be changed by someone other than the administrator, or is a link. { $path } is the file.
+admin-wl-not-trusted = Не установлено, потому что { $path } могли изменить.
+
+# Red words when the list of the copy's packages is not as the install image wrote it.
+admin-wl-list-bad = Не установлено, потому что копия драйвера Wi-Fi повреждена.
+
+# Red words when installing would also bring in packages that aren't in the copy. { $list } names them.
+admin-wl-unlisted = Не установлено, потому что дополнительно понадобились бы { $list } из интернета.
+
+# Red words when the copy was made for another Linux kernel than the one running.
+admin-wl-other-kernel = Копия драйвера Wi-Fi предназначена для другого ядра Linux. Подключите кабель или телефон по USB, затем откройте «Ещё».
+
+# Red words when the driver didn't build. It was taken off again so updates still go in.
+admin-wl-not-built = Драйвер Wi-Fi не удаётся собрать для текущего ядра, поэтому он снова удалён.
+
+# Red words on the install stick with Secure Boot on: the driver's key can't be kept there.
+admin-wl-stick-secure-boot = При включённом Secure Boot драйвер работает только после установки Trindle. Установите Trindle, затем установите драйвер уже там.
+
+# Red words when the password for the blue screen has anything but letters and numbers, or is too long.
+admin-wl-key-password = Используйте только буквы и цифры, не больше 64.
+
+# Red words when the driver's key isn't there to approve.
+admin-wl-key-missing = Ключа драйвера нет на компьютере. Сначала установите драйвер.
+
+# Red words in Settings, Power, when the computer has no compressed memory to switch.
+admin-zram-none = Нет сжатой памяти, которую может изменить Trindle.
+
+# Red words in Settings, Power, when compressed memory couldn't be switched on. { $why } is the system's reason.
+admin-zram-not-started = Не удалось включить сжатую память: { $why }
+
+# Red words in Settings, Power, when compressed memory couldn't be switched off. { $why } is the system's reason.
+admin-zram-not-stopped = Не удалось выключить сжатую память: { $why }
+# Written to the system log at shut down, when a security update was still installing after the longest wait. { $seconds } is how long was waited, in seconds.
+admin-security-update-still = Обновление безопасности всё ещё устанавливалось через { $seconds } с, поэтому компьютер выключился, не дожидаясь дольше.
+
+# Red words when Flatpak is not switched off because Flatpak apps are running; { $list } names them.
+admin-flatpak-apps-open = Приложения Flatpak запущены: { $list }. Сначала закрыть их, затем выключить Flatpak.
+
+# Said after Flatpak is taken off when packages are still on the computer that were not there before Flatpak was put on; { $list } names them. Not a failure.
+admin-flatpak-left-behind = Эти пакеты не были на компьютере до установки Flatpak и остались: { $list }.
+
+# Said after Flatpak is taken off when the kept list of what the computer had before could not be read; { $why } is the reason. Not a failure.
+admin-flatpak-record-unread = Не удалось прочитать список пакетов, сохранённый до установки Flatpak, поэтому оставшееся не проверено: { $why }
+
+# Why a folder of Flatpak's was left when Flatpak was removed: it fills { $why } in "Couldn't remove { $place }: { $why }".
+admin-flatpak-mounted = внутри подключён диск или общая папка
+
+# Red words in Settings and Apps when Auto update did not run because the list of where updates come from could not be read.
+admin-update-sources-unknown = Ничего не обновлено. Не удалось прочитать источники обновлений.
+
+# Red words in Settings, Hardware: the new PIN for the security chip is not 6 to 12 digits.
+admin-chip-pin = PIN-код должен содержать от 6 до 12 цифр.
+
+# Red words in Settings when automatic login is asked for an account that cannot log in. { $name } is the login name.
+admin-autologin-no-shell = { $name } не может входить в систему, поэтому Trindle ничего не изменил.
+
+# Red words in Settings when the login screen's settings file is missing, so automatic login cannot be set.
+admin-autologin-no-config = Не удалось включить автоматический вход. Настройки экрана входа отсутствуют.
+
+# Red words in Settings when the login screen's settings already start someone automatically by another route.
+admin-autologin-other = Автоматический вход уже настроен другим способом, поэтому Trindle ничего не изменил.
+
+admin-cache-changed = Файлы в { $path } изменились во время копирования, поэтому ничего не перемещено.
+admin-cache-kept = { $path } сохранена: не всё из неё есть в новой папке.
+admin-cache-refused = { $path } оставлена как есть: это ссылка, точка монтирования или не собственная папка пользователя.
+admin-cache-failed = Кэш пользователя { $name } не преобразован в подтом: { $why }
+
+# Red words in Settings, Hardware, when the PIN typed for the security chip is wrong.
+admin-chip-wrong-pin = Неверный PIN-код.
+
+# Red words in Settings, Hardware, when a new disk password was set and works but the old password's key slot could not be told apart and removed.
+admin-chip-old-password = Новый пароль работает. Старый удалить не удалось.
+# Red words in Settings, Hardware, when a file of the packages that make the start-up files is not as installed.
+admin-chip-repair-unsafe = Файлы запуска не совпадают с установленными пакетами, поэтому ничего не исправлено.
+# Red words in Settings, Hardware, when the EFI partition's fallback folder holds another system's loader.
+admin-chip-repair-fallback = В резервной папке запуска находится загрузчик другой системы, поэтому ничего не исправлено.
+# Red words in Settings, Hardware, when the firmware's first boot entry is not Trindle's.
+admin-chip-repair-other-first = BIOS первым запускает не Trindle, поэтому ничего не исправлено.
+# Red words in Settings, Hardware, when the firmware is set to load a driver or program from a disk before any system starts.
+admin-chip-repair-firmware-loads = BIOS загружает драйвер или программу с диска раньше Trindle, поэтому ничего не исправлено.
+# Red words in Settings, Hardware, when the computer was started from a snapshot.
+admin-chip-repair-snapshot = Файлы запуска нельзя исправить из снимка. Сначала перезапустите компьютер обычным способом.
+# Red words in Folders when a shared folder on a computer not used before was not opened, as no administrator's password was given.
+admin-share-new = Для компьютера, который раньше не использовался, требуется пароль администратора.
+
+# Red words when a Bluetooth device's own name or kind changed between the password box and pairing.
+admin-bt-not-as-shown = Устройство изменилось после показа. Пара не создана.
+
+# Red words when pairing again would remove the only keyboard connected.
+admin-bt-only-keyboard = Единственная подключённая клавиатура. Сначала подключите другую клавиатуру.
+
+# Red words when a device paired before is not in pairing mode, so it is not removed.
+admin-bt-pairing-mode = Сначала переведите устройство в режим сопряжения. Ничего не удалено.
+
+# Red words when a typing device would be paired again with no screen to show its code on, so it is not removed.
+admin-bt-no-screen = Нет экрана для показа кода сопряжения. Ничего не удалено.
+
+# Red words when another file the system bus reads lets programs past Trindle's Bluetooth refusals, so nothing is paired.
+admin-bt-bus-open = Bluetooth открыт для других программ. Ничего не сопряжено.

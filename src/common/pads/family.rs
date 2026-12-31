@@ -10,7 +10,6 @@ pub enum Family {
 }
 
 impl Family {
-
     pub fn of(pad: &Pad) -> Family {
         match pad.vendor {
             0x054c => Family::PlayStation,

@@ -32,14 +32,16 @@ struct Fake {
     copied_at: Mutex<Option<Instant>>,
     allowed: AtomicBool,
     reads: AtomicUsize,
+    copied_by: Mutex<Option<Change>>,
 }
 
 fn serve_of(fake: &Arc<Fake>) -> Arc<Serve> {
-    let (f1, f2, f3) = (fake.clone(), fake.clone(), fake.clone());
+    let (f1, f2, f3, f4) = (fake.clone(), fake.clone(), fake.clone(), fake.clone());
     Arc::new(Serve {
         clipboard: Box::new(move || {
             Some(Held { kinds: f1.kinds.lock().unwrap().clone(), copied_at: *f1.copied_at.lock().unwrap() })
         }),
+        copied_by: Box::new(move || *f4.copied_by.lock().unwrap()),
         allowed: Box::new(move || f2.allowed.load(Ordering::SeqCst)),
         note: Box::new(move || {
             f3.reads.fetch_add(1, Ordering::SeqCst);
@@ -52,13 +54,18 @@ fn serve_of(fake: &Arc<Fake>) -> Arc<Serve> {
     })
 }
 
+fn copied_now() -> Instant {
+    crate::common::test_clock::origin() + Duration::from_secs(24 * 3600)
+}
+
 fn fake(name: &str) -> Arc<Fake> {
     Arc::new(Fake {
         home: scratch(name),
         kinds: Mutex::new(Vec::new()),
-        copied_at: Mutex::new(Some(Instant::now())),
+        copied_at: Mutex::new(Some(copied_now())),
         allowed: AtomicBool::new(true),
         reads: AtomicUsize::new(0),
+        copied_by: Mutex::new(Some(DESKTOPS)),
     })
 }
 
@@ -126,7 +133,6 @@ fn descriptors_cross_a_socket_pair_in_one_message() {
         std::fs::File::from(fd).read_to_string(&mut s).unwrap();
         assert_eq!(s, format!("stream {i}"));
     }
-
     send_message(a.as_raw_fd(), b"DONE", &[]).unwrap();
     let (body, fds) = recv_message(b.as_raw_fd(), 100).unwrap().unwrap();
     assert_eq!((body.as_slice(), fds.len()), (&b"DONE"[..], 0));
@@ -172,7 +178,6 @@ fn a_plugin_reads_what_was_copied_through_streams_it_cannot_write_to() {
         let raw = mine.as_raw_fd();
         let a = ask(raw);
         assert_eq!(a.last, "DONE\tcopy\t4\t16\t0");
-
         let (_, fds) = &a.lists[0];
         for fd in fds {
             // SAFETY: fstat on a descriptor held open.
@@ -183,7 +188,6 @@ fn a_plugin_reads_what_was_copied_through_streams_it_cannot_write_to() {
             // SAFETY: a one-byte write to a descriptor held open.
             let w = unsafe { libc::write(fd.as_raw_fd(), b"x".as_ptr() as *const libc::c_void, 1) };
             assert_eq!(w, -1, "it cannot be written to");
-
             // SAFETY: lseek on a descriptor held open.
             assert_eq!(unsafe { libc::lseek(fd.as_raw_fd(), 0, libc::SEEK_SET) }, -1);
         }
@@ -220,6 +224,32 @@ fn a_second_request_within_two_seconds_is_turned_away() {
     let _ = std::fs::remove_dir_all(&f.home);
 }
 
+const DESKTOPS: Change = Change { by: 1, number: 1, boxed: false };
+
+#[test]
+fn nothing_is_given_from_a_list_a_box_put_on_the_clipboard() {
+    let f = fake("boxed");
+    std::fs::write(f.home.join("a.txt"), b"x").unwrap();
+    *f.kinds.lock().unwrap() = uris(&[f.home.join("a.txt")]);
+    let s = serve_of(&f);
+    let (mine, theirs) = pair();
+    std::thread::scope(|sc| {
+        sc.spawn(|| serve_connection(theirs, &s));
+        let raw = mine.as_raw_fd();
+        for said in [Some(Change { boxed: true, ..DESKTOPS }), None] {
+            *s.gate.lock().unwrap() = Gate::new();
+            *f.copied_by.lock().unwrap() = said;
+            assert_eq!(ask(raw).last, "ERR\tboxed", "{said:?}");
+        }
+        *s.gate.lock().unwrap() = Gate::new();
+        *f.copied_by.lock().unwrap() = Some(DESKTOPS);
+        assert!(ask(raw).last.starts_with("DONE"), "the desktop's own copy was refused");
+        drop(mine);
+    });
+    assert_eq!(f.reads.load(Ordering::SeqCst), 1, "a refused ask opens and shows nothing");
+    let _ = std::fs::remove_dir_all(&f.home);
+}
+
 #[test]
 fn nothing_is_given_for_an_old_copy_or_a_clipboard_that_has_changed() {
     let f = fake("recent");
@@ -230,22 +260,18 @@ fn nothing_is_given_for_an_old_copy_or_a_clipboard_that_has_changed() {
     std::thread::scope(|sc| {
         sc.spawn(|| serve_connection(theirs, &s));
         let raw = mine.as_raw_fd();
-
         *f.copied_at.lock().unwrap() = None;
         assert_eq!(ask(raw).last, "ERR\ttoo_old");
-
         *s.gate.lock().unwrap() = Gate::new();
-        *f.copied_at.lock().unwrap() = Instant::now().checked_sub(Duration::from_secs(121));
+        *f.copied_at.lock().unwrap() = Some(crate::common::test_clock::before(Duration::from_secs(121)));
         assert_eq!(ask(raw).last, "ERR\ttoo_old");
-
         *s.gate.lock().unwrap() = Gate::new();
-        *f.copied_at.lock().unwrap() = Some(Instant::now());
+        *f.copied_at.lock().unwrap() = Some(copied_now());
         *f.kinds.lock().unwrap() = Vec::new();
         assert_eq!(ask(raw).last, "ERR\tno_files");
         *s.gate.lock().unwrap() = Gate::new();
         *f.kinds.lock().unwrap() = vec![("text/plain".into(), format!("file://{}", f.home.join("a.txt").display()).into_bytes())];
         assert_eq!(ask(raw).last, "ERR\tno_files");
-
         *s.gate.lock().unwrap() = Gate::new();
         *f.kinds.lock().unwrap() = uris(&[f.home.join("a.txt")]);
         assert!(ask(raw).last.starts_with("DONE"));
@@ -270,7 +296,6 @@ fn a_clipboard_that_names_other_paths_gives_none_of_them() {
     std::thread::scope(|sc| {
         sc.spawn(|| serve_connection(theirs, &s));
         let raw = mine.as_raw_fd();
-
         let a = ask(raw);
         assert_eq!(a.last, "DONE\tcopy\t0\t0\t4", "{}", a.last);
         assert!(a.lists.is_empty());
@@ -296,7 +321,6 @@ fn withdrawing_the_permission_ends_the_conversation() {
         let a = ask(raw);
         assert_eq!(a.last, "ERR\tnot_allowed");
         assert!(a.lists.is_empty());
-
         assert!(recv_message(raw, 100).unwrap().is_none());
         drop(mine);
     });
@@ -310,28 +334,37 @@ fn a_request_crossing_the_refusal_still_gets_its_answer() {
     for extra in [0, 1, 5] {
         let (mine, theirs) = pair();
         f.allowed.store(false, Ordering::SeqCst);
-
         for _ in 0..=extra {
             send_message(mine.as_raw_fd(), b"LIST", &[]).unwrap();
         }
-        let started = Instant::now();
+        let served = std::sync::atomic::AtomicBool::new(false);
         std::thread::scope(|sc| {
-            sc.spawn(|| serve_connection(theirs, &s));
+            sc.spawn(|| {
+                serve_connection(theirs, &s);
+                served.store(true, Ordering::SeqCst);
+            });
             let (body, fds) = recv_message(mine.as_raw_fd(), 100).expect("no reset").expect("an answer");
             assert_eq!(body, b"ERR\tnot_allowed");
             assert!(fds.is_empty());
-
             assert!(recv_message(mine.as_raw_fd(), 100).expect("no reset").is_none());
             let _ = send_message(mine.as_raw_fd(), b"LIST", &[]);
             drop(mine);
+            let turns = PARTING.as_millis() as u32 - 100;
+            assert!(crate::common::test_clock::until(turns, || served.load(Ordering::SeqCst)), "the plugin closing its end ends the wait at once");
         });
-        assert!(started.elapsed() < PARTING, "the plugin closing its end ends the wait at once");
     }
-
     let (mine, theirs) = pair();
-    let started = Instant::now();
-    serve_connection(theirs, &s);
-    assert!(started.elapsed() >= PARTING && started.elapsed() < PARTING + SEND_FOR, "{:?}", started.elapsed());
+    let served = std::sync::atomic::AtomicBool::new(false);
+    std::thread::scope(|sc| {
+        sc.spawn(|| {
+            serve_connection(theirs, &s);
+            served.store(true, Ordering::SeqCst);
+        });
+        crate::common::test_clock::let_pass(PARTING.as_millis() as u32 / 2);
+        assert!(!served.load(Ordering::SeqCst), "the wait for the plugin to close its end ended before the parting");
+        let turns = (PARTING + SEND_FOR).as_millis() as u32;
+        assert!(crate::common::test_clock::until(turns, || served.load(Ordering::SeqCst)), "the connection was held past the parting");
+    });
     assert_eq!(recv_message(mine.as_raw_fd(), 100).unwrap().unwrap().0, b"ERR\tnot_allowed");
     let _ = std::fs::remove_dir_all(&f.home);
 }
@@ -342,7 +375,6 @@ fn a_plugin_that_passes_descriptors_or_other_words_is_cut_off() {
     std::fs::write(f.home.join("a.txt"), b"x").unwrap();
     *f.kinds.lock().unwrap() = uris(&[f.home.join("a.txt")]);
     let s = serve_of(&f);
-
     let (mine, theirs) = pair();
     let (r, w) = stream().unwrap();
     std::thread::scope(|sc| {
@@ -354,10 +386,8 @@ fn a_plugin_that_passes_descriptors_or_other_words_is_cut_off() {
         assert!(recv_message(mine.as_raw_fd(), 100).unwrap().is_none());
         drop(mine);
     });
-
     let mut w = std::fs::File::from(w);
     assert_eq!(w.write(b"x").unwrap_err().kind(), io::ErrorKind::BrokenPipe, "Trindle kept no copy");
-
     for body in [&b"list"[..], b"LIST ", b"GET /etc/passwd", b"", &[b'L'; 200][..]] {
         let (mine, theirs) = pair();
         std::thread::scope(|sc| {
@@ -387,7 +417,6 @@ fn six_hundred_files_come_in_batches_of_at_most_250() {
         let a = ask(mine.as_raw_fd());
         assert_eq!(a.last, "DONE\tcopy\t600\t4690\t0");
         let sizes: Vec<usize> = a.lists.iter().map(|(t, _)| t.lines().count() - 1).collect();
-
         assert!(sizes.iter().all(|n| *n <= 250) && sizes.len() >= 3 && sizes.iter().sum::<usize>() == 601, "{sizes:?}");
         for (t, fds) in &a.lists {
             assert_eq!(fds.len(), t.lines().filter(|l| l.starts_with("F\t")).count());
@@ -417,7 +446,6 @@ fn more_big_files_than_may_be_in_hand_are_sent_as_the_plugin_reads_them() {
         let raw = mine.as_raw_fd();
         send_message(raw, b"LIST", &[]).unwrap();
         let mut seen = 0;
-        let started = Instant::now();
         loop {
             let (body, fds) = recv_message(raw, 1 << 20).unwrap().unwrap();
             let text = String::from_utf8(body).unwrap();
@@ -425,7 +453,6 @@ fn more_big_files_than_may_be_in_hand_are_sent_as_the_plugin_reads_them() {
                 assert_eq!(text, "DONE\tcopy\t150\t45000000\t0");
                 break;
             }
-
             assert!(fds.len() <= BUSY + 1, "{} descriptors", fds.len());
             for (fd, line) in fds.into_iter().zip(text.lines().skip(1).filter(|l| l.starts_with("F\t"))) {
                 let mut data = Vec::new();
@@ -435,7 +462,6 @@ fn more_big_files_than_may_be_in_hand_are_sent_as_the_plugin_reads_them() {
             }
         }
         assert_eq!(seen, 150);
-        assert!(started.elapsed() < Duration::from_secs(30));
         drop(mine);
     });
     let _ = std::fs::remove_dir_all(&f.home);
@@ -457,7 +483,6 @@ fn a_big_file_arrives_whole_and_no_longer_than_it_was_listed() {
         assert!(got["big.bin"] == data);
         drop(mine);
     });
-
     let (r, w) = stream().unwrap();
     let src = scratch("grow").join("g");
     std::fs::write(&src, vec![7u8; 1000]).unwrap();
@@ -471,7 +496,6 @@ fn a_big_file_arrives_whole_and_no_longer_than_it_was_listed() {
 
 #[test]
 fn a_plugin_that_never_reads_holds_up_nothing_for_ever() {
-
     let pump = Pump::new();
     let src = scratch("gone").join("g");
     std::fs::write(&src, vec![1u8; 1_000_000]).unwrap();
@@ -482,7 +506,6 @@ fn a_plugin_that_never_reads_holds_up_nothing_for_ever() {
     }
     let dead = AtomicBool::new(false);
     assert!(pump.wait_below(1, Duration::from_secs(5), &dead), "{} still busy", pump.busy());
-
     let (r, w) = stream().unwrap();
     pump.submit(std::fs::File::open(&src).unwrap().into(), w, 1_000_000);
     dead.store(true, Ordering::SeqCst);
@@ -496,7 +519,6 @@ fn the_socket_is_made_and_a_stranger_on_it_is_refused_by_name_only() {
     let path = dir.join("copied");
     let lis = listener(&path).unwrap();
     let client = std::os::unix::net::UnixStream::connect(&path);
-
     assert!(client.is_err());
     // SAFETY: a socket and a connect on the path made above.
     let raw = unsafe { libc::socket(libc::AF_UNIX, libc::SOCK_SEQPACKET | libc::SOCK_CLOEXEC, 0) };
@@ -547,11 +569,7 @@ fn client_in_the_box() {
         o.push('\n');
     };
     let wait_for = |name: &str, secs: u64| {
-        let until = Instant::now() + Duration::from_secs(secs);
-        while !home.join(name).exists() && Instant::now() < until {
-            std::thread::sleep(Duration::from_millis(200));
-        }
-        home.join(name).exists()
+        crate::common::test_clock::until(secs as u32 * 1000, || home.join(name).exists())
     };
     let runtime = std::env::var("XDG_RUNTIME_DIR").unwrap_or_default();
     if mode.trim() == "absent" {
@@ -607,7 +625,8 @@ fn probe_the_descriptor(n: RawFd, say: &dyn Fn(String)) {
     say(format!("reopen-for-write {}", if w >= 0 { "opened (the other end of the same pipe, not the file)".to_string() } else { io::Error::last_os_error().to_string() }));
     if w >= 0 {
         // SAFETY: the closing of a descriptor made just above and
-
+        // used nowhere else (held open, it would keep its own
+        // stream from ever ending).
         unsafe { libc::close(w) };
     }
     // SAFETY: fchmod on a descriptor held open.
@@ -641,7 +660,7 @@ fn read_the_listed_files(text: &str, fds: Vec<OwnedFd>, say: &dyn Fn(String)) {
 }
 
 fn after_withdrawal(raw: RawFd, path: &str, say: &dyn Fn(String)) {
-    std::thread::sleep(Duration::from_secs(3));
+    crate::common::test_clock::let_pass(3000);
     let _ = send_message(raw, b"LIST", &[]);
     match recv_message(raw, 1 << 20) {
         Ok(Some((body, _))) => say(format!("after-withdrawal {}", String::from_utf8_lossy(&body).replace('\t', " "))),

@@ -7,9 +7,6 @@ settings-sounds-title = Töne
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = ton töne klang signal start anmeldung abmeldung herunterfahren ladegerät eingesteckt abgezogen akku warnung piepton aus leise eigene hinzufügen datei wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = Wähle für jeden Moment einen Ton, zum Beispiel für die Anmeldung. Du kannst auch eigene Töne hinzufügen.
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = Aus
 
@@ -80,9 +77,6 @@ settings-sounds-moment-logout-short = Abmelden
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = Benachrichtigungen
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = Auch beim Neustarten und Herunterfahren.
-
 # Heading and slider name for the volume of the logging in and out sounds.
 settings-sounds-volume-coming = Lautstärke beim An- und Abmelden
 
@@ -99,35 +93,34 @@ settings-sounds-hear = Abspielen
 settings-sounds-add = Tondateien hinzufügen
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = Den Ordner für hinzugefügte Töne öffnen
+settings-sounds-open-folder = Tonordner öffnen
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = Der Ordner konnte nicht geöffnet werden.
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Trindle konnte den Ordner für deine Töne nicht anlegen.
+settings-sounds-folder-not-made = Ordner für hinzugefügte Töne ließ sich nicht anlegen.
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
-settings-sounds-hear-new = Den neuen Ton abspielen
+settings-sounds-hear-new = Neuen Ton abspielen
 
 # Name of the button that plays the sound already there, when one of the same name is being added.
-settings-sounds-hear-old = Den vorhandenen Ton abspielen
+settings-sounds-hear-old = Vorhandenen Ton abspielen
 
 # Heading of the line for adding sounds.
 settings-sounds-add-heading = Töne hinzufügen
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = Diesen Ton entfernen
+settings-sounds-remove = Ton entfernen
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = Noch keine hinzugefügt
+settings-sounds-none-yet = Keine hinzugefügt
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = Dieser Ton ist nicht mehr auf diesem Computer. Wähle einen anderen.
+settings-sounds-gone = Dieser Ton ist nicht mehr auf dem Computer. Einen anderen wählen.
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = Der Ton wurde nicht abgespielt. Prüfe deine Lautsprecher unter Audio.
+settings-sounds-would-not-play = Der Ton wurde nicht abgespielt. Lautsprecher unter Audio prüfen.
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = Tondateien auswählen
@@ -141,21 +134,21 @@ settings-sounds-not-playable = Trindle kann { $name } nicht abspielen, weil es d
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = { $name } konnte nicht kopiert werden.
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-        [one] { $n } Ton hinzugefügt. Oben kannst du ihn jetzt für jeden Moment auswählen.
-       *[other] { $n } Töne hinzugefügt. Oben kannst du sie jetzt für jeden Moment auswählen.
+        [one] { $n } Ton hinzugefügt
+       *[other] { $n } Töne hinzugefügt
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 settings-sounds-not-replaced = { $name } konnte nicht ersetzt werden.
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-settings-sounds-replaced-one = { $name } ersetzt.
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = { $name } ersetzt
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-settings-sounds-replaced-some = { $n } von { $total } ersetzt.
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = { $n } von { $total } ersetzt
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = Er konnte nicht entfernt werden.
@@ -166,17 +159,8 @@ settings-sounds-not-set-back = Trindle hat den Ton entfernt, konnte aber für di
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = An- und Abmelden
 
-# Words behind the i of that card.
-settings-sounds-coming-about = Jede Lautstärke reicht von 0 bis 100 in Zehnerschritten. Du hörst den Ton einmal, wenn du loslässt.
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = Strom
 
-# Words behind the i of that card.
-settings-sounds-power-about = Töne für das Einstecken und Abziehen des Ladegeräts und für einen fast leeren Akku. Die Lautstärke reicht von 0 bis 100 in Zehnerschritten. Du hörst den Ton einmal, wenn du loslässt.
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = Deine eigenen Töne
-
-# Words behind the i of that card.
-settings-sounds-own-about = WAV, OGG, Opus, FLAC oder MP3. Trindle kopiert sie in deinen eigenen Ordner, sodass du die Originale verschieben oder löschen kannst. Du kannst sie dann für jeden Moment auswählen wie die anderen. Wenn du einen entfernst, bekommt jeder Moment, der ihn nutzte, wieder seinen üblichen Ton.
+settings-sounds-own-title = Eigene Töne

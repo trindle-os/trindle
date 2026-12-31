@@ -11,6 +11,9 @@ compose-capture-unknown-program = Ein Programm
 
 # Notice shown when the ring stopped working.
 compose-stopped-ring = Der Ring wurde angehalten. Drücke Super, um ihn neu zu starten.
+# Notice shown when the ring stopped working.
+# Shown instead of compose-stopped-ring when the desktop has the bar.
+compose-stopped-ring-bar = Die Leiste wurde angehalten. Drücke Super, um sie neu zu starten.
 
 # Notice shown when the screenshot tool stopped working and was closed.
 compose-stopped-shot = Der Bildschirmfoto-Dienst wurde angehalten und geschlossen.
@@ -39,3 +42,9 @@ compose-flow-wrong-pin =
         [one] Falsche PIN. 1 Versuch übrig.
        *[other] Falsche PIN. { $left } Versuche übrig.
     }
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad on.
+compose-level-touchpad-on = Touchpad an
+
+# Shown beside the level pill's touchpad icon when the touchpad key has switched the touchpad off.
+compose-level-touchpad-off = Touchpad aus

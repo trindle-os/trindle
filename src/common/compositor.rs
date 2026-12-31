@@ -1,6 +1,4 @@
-//! Trindle's compositor, seen from the rest of Trindle: finding it, and
-//! ending the session, which is the compositor finishing. Changed settings
-//! need no telling: it notices their files change and takes them up.
+//! Trindle's compositor, seen from the rest of Trindle.
 
 use std::process::{Command, Stdio};
 
@@ -28,20 +26,16 @@ pub fn desktop() -> Option<u32> {
 }
 
 pub fn end_session() {
-
     let pid = desktop();
     let session = pid.and_then(session_of).or_else(seat_session);
     std::thread::spawn(move || {
         end_programs();
-
         if shares_open() {
-            within(SERVICES_WAIT, Command::new("pkexec").args([crate::common::run::admin_helper().as_str(), "smb-unmount-all"]));
+            within(SERVICES_WAIT, Command::new(super::system_programs::PKEXEC).args([crate::common::run::admin_helper().as_str(), "smb-unmount-all"]));
         }
-
         within(SERVICES_WAIT, Command::new("systemctl").args(["--user", "stop", crate::session::start::SESSION_TARGET]));
         if let Some(pid) = pid {
-            // SAFETY: kill only sends a signal.
-            unsafe { libc::kill(pid as libc::pid_t, libc::SIGTERM) };
+            super::run::signal_found(pid as libc::pid_t, libc::SIGTERM);
             let gone = Instant::now() + FINISH_WAIT;
             while named(pid) && Instant::now() < gone {
                 std::thread::sleep(Duration::from_millis(100));
@@ -49,8 +43,7 @@ pub fn end_session() {
             if !named(pid) {
                 return;
             }
-            // SAFETY: as above.
-            unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) };
+            super::run::signal_found(pid as libc::pid_t, libc::SIGKILL);
         }
         if let Some(id) = session {
             within(SERVICES_WAIT, Command::new("loginctl").args(["terminate-session", &id]));
@@ -65,7 +58,6 @@ fn shares_open() -> bool {
 }
 
 const SERVICES_WAIT: Duration = Duration::from_secs(8);
-
 const FINISH_WAIT: Duration = Duration::from_secs(5);
 
 fn within(limit: Duration, cmd: &mut Command) {
@@ -133,9 +125,8 @@ mod tests {
 
     #[test]
     fn a_command_that_hangs_is_ended_at_its_limit_and_one_that_answers_is_heard() {
-        let started = Instant::now();
-        assert_eq!(output_within(Duration::from_millis(300), Command::new("sleep").arg("30").stdout(Stdio::piped())), None);
-        assert!(started.elapsed() < Duration::from_secs(5), "it was waited for to its end");
+        let hung = crate::common::test_clock::prompt(5000, || output_within(Duration::from_millis(300), Command::new("sleep").arg("30").stdout(Stdio::piped())));
+        assert_eq!(hung, Some(None), "it was waited for to its end");
         assert_eq!(output_within(SERVICES_WAIT, Command::new("echo").arg("hi").stdout(Stdio::piped())).as_deref(), Some("hi\n"));
         assert_eq!(output_within(SERVICES_WAIT, Command::new("false").stdout(Stdio::piped())), None);
     }

@@ -1,6 +1,4 @@
-//! The microphone switch in the middle of the ring: off, every microphone
-//! is muted for every program, boxed, Flatpak, plugin or not, until it is
-//! pressed again. The compositor keeps them muted; this only sets the mark.
+//! The microphone switch in the middle of the ring.
 
 use crate::common::in_use;
 use crate::toolkit::widget::{button, Node};
@@ -14,7 +12,6 @@ pub fn off_tip() -> &'static str {
 pub fn on_tip() -> &'static str {
     t!("ring-mic-on-tip")
 }
-
 pub fn not_own() -> &'static str {
     t!("ring-mic-own-press")
 }
@@ -58,5 +55,13 @@ mod tests {
         assert_eq!(step(false, true), Step::Set(true));
         assert_eq!(step(true, true), Step::Set(false));
         assert_eq!(step(true, false), Step::Refuse);
+    }
+
+    #[test]
+    fn the_microphone_button_says_mute_and_unmute() {
+        let words = include_str!("../../share/lang/en/ring-notices.ftl");
+        assert!(words.lines().any(|l| l == "ring-mic-off-tip = Mute"));
+        assert!(words.lines().any(|l| l == "ring-mic-on-tip = Unmute"));
+        assert!(!words.contains("Switch off microphone") && !words.contains("Switch on microphone"));
     }
 }

@@ -8,7 +8,7 @@ plugins-check-no-manifest = Trindle, klasörün en üstündeki { $file } dosyas�
 plugins-check-no-plugin-part = { $file } içinde [Plugin] bölümü yok.
 
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = Bu Trindle sürümü Interface={ $known } değerini destekliyor, Interface={ $n } değerini değil.
+plugins-check-interface-other = Trindle Interface={ $n } değil, Interface={ $known } destekler.
 
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin] için Interface={ $known } gerekir.
@@ -23,7 +23,7 @@ plugins-check-needs-name = [Plugin] için bir Name gerekir.
 plugins-check-needs-version = [Plugin] için bir Version gerekir.
 
 # Red words when plugin.ini has a Summary that runs over more than one line.
-plugins-check-summary-one-line = [Plugin] Summary tek satırdır.
+plugins-check-summary-one-line = [Plugin] Summary tek satır olmalı.
 
 # Red words when a value of plugin.ini must be plain words on one line. { $group } is the part, { $key } the key and { $max } the most letters allowed.
 plugins-plain-line =
@@ -35,14 +35,24 @@ plugins-plain-line =
 # Red words when plugin.ini asks for a permission that does not exist. { $name } is what it asked for; { $list } is the permissions there are, with commas between.
 plugins-check-permission-unknown = { $name } diye bir izin yok. İzinler şunlardır: { $list }.
 
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring] için bir Icon gerekir: eklentinin klasöründe bir SVG veya PNG dosyası.
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }] için bir Icon gerekir: eklentinin klasöründe bir SVG veya PNG dosyası.
 
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = [Ring] Icon, { $icon } adını veriyor ama bu, eklentinin klasöründe yok.
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = [{ $part }] Icon, { $icon } adını veriyor ama bu, eklentinin klasöründe yok.
 
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring] için bir Label gerekir; imleç üzerinde durunca gösterilir.
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }] için bir Label gerekir; imleç üzerinde durunca gösterilir.
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float] için [Plugin] Permissions içinde { $word } gerekir.
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = [Plugin] Permissions içindeki { $word } için bir [Float] bölümü gerekir.
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = { $word } için [Plugin] Permissions içinde { $float } gerekir, çünkü yazma düğmeden başlar.
+plugins-selection-needs-float = Okuma düğmeden ya da kısayoldan başladığı için { $word }, [Plugin] Permissions içinde { $float } gerektirir.
 
 # Red words when the [Ring] part has no Run.
 
@@ -81,7 +91,7 @@ plugins-note-needs-textfrom = [{ $group }] bir nottur, bu yüzden TextFrom ile e
 plugins-note-default = [{ $group }] bir nottur, bu yüzden ayar saklamaz ve Default alamaz.
 
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] Kind değeri { $kind }, ama switch, text, choice veya note olmalıdır.
+plugins-field-kind = [{ $group }] Kind değeri { $kind }, ama switch, text, choice, note, button veya list olmalıdır.
 
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] bir anahtardır, bu yüzden Default değeri true veya false olmalıdır.
@@ -105,27 +115,46 @@ plugins-run-outside = [{ $group }] Run, eklentinin klasörü içindeki bir progr
 # Red words when a Run line names a program that is not there or cannot run. { $group } is the part; { $program } is the program named.
 plugins-run-missing = [{ $group }] Run, { $program } adını veriyor ama eklenti bu programı içermiyor (eksik veya çalıştırılabilir değil).
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-        [one] [Ring] Menu içinde { $n } öğe var. En fazla { $max } öğeye izin verilir.
-       *[other] [Ring] Menu içinde { $n } öğe var. En fazla { $max } öğeye izin verilir.
+        [one] [{ $part }] Menu içinde { $n } öğe var. En fazla { $max } öğeye izin verilir.
+       *[other] [{ $part }] Menu içinde { $n } öğe var. En fazla { $max } öğeye izin verilir.
     }
 
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = { $id } menü kimliği yalnızca harf, rakam, tire ve alt çizgi içerebilir.
 
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = [Ring] Menu, { $id } adını iki kez veriyor.
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = [{ $part }] Menu, { $id } adını iki kez veriyor.
 
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = [Ring] Menu, [{ $group }] bölümü olmayan { $id } adını veriyor.
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = [{ $part }] Menu, [{ $group }] bölümü olmayan { $id } adını veriyor.
 
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
         [one] [{ $group }] Label en fazla { $max } karakterlik tek bir kısa satır olmalı.
        *[other] [{ $group }] Label en fazla { $max } karakterlik tek bir kısa satır olmalı.
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask ve AskLabels aynı sayıda girdi içermeli (Ask: { $names }, AskLabels: { $labels }).
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask içinde { $n } ad var. En fazla { $max } ada izin verilir.
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Ask adı { $name } yalnızca harf, rakam, kısa çizgi ve alt çizgi içerebilir.
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask, { $name } adını iki kez veriyor.
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+        [one] [{ $group }] AskLabels etiketi { $label } en fazla { $max } karakterlik tek bir kısa satır olmalı.
+       *[other] [{ $group }] AskLabels etiketi { $label } en fazla { $max } karakterlik tek bir kısa satır olmalı.
     }
 
 # Red words when a menu item has no Run. { $group } is the part.
@@ -160,7 +189,7 @@ plugins-showwhen-value =
 plugins-showwhen-own = [{ $group }] ShowWhen kendi alanını adlandırıyor. Başka, daha önceki bir alanı adlandırmalı.
 
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] ShowWhen, bu eklentinin Fields listesinde olmayan { $other } alanını adlandırıyor.
+plugins-showwhen-unknown = [{ $group }] ShowWhen, eklentinin Fields listesinde olmayan { $other } alanını adlandırıyor.
 
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] ShowWhen, Fields içinde kendinden sonra gelen { $other } alanını adlandırıyor. Daha önceki bir alan olmalı.
@@ -176,6 +205,8 @@ plugins-showwhen-not-choice = [{ $group }] ShowWhen değeri { $value }, { $other
 
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] ShowWhen, ayar saklamayan { $other } notuna başvuruyor. Bunun yerine bir anahtar, seçim veya metin alanı kullanın.
+plugins-showwhen-button = [{ $group }] ShowWhen, { $other } düğmesine başvuruyor; düğme ayar saklamaz. Bunun yerine bir anahtar, seçim ya da metin alanı kullanın.
+plugins-showwhen-list = [{ $group }] ShowWhen, { $other } listesine başvuruyor; liste ayar saklamaz. Bunun yerine bir anahtar, seçim ya da metin alanı kullanın.
 
 # Red words when the ports a plugin asks to listen on are not good. { $why } says what is wrong with them.
 plugins-listen-fault = [Network] Listen: { $why }
@@ -193,7 +224,7 @@ plugins-listen-needs-listen = [Network] Listen için [Plugin] Permissions içind
 plugins-listen-needs-ports = listen izni için, eklentinin bağlantı alabileceği bağlantı noktalarını listeleyen [Network] Listen gerekir.
 
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = plugin.ini dosyası, bu Trindle sürümünün desteklemediği bir arayüzü kullanıyor.
+plugins-ports-interface = plugin.ini dosyası, Trindle'ın kurulu sürümünün desteklemediği bir arayüz kullanıyor.
 
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = Dinlenecek hiçbir bağlantı noktası listelemiyor.
@@ -206,20 +237,17 @@ plugins-ports-unreadable = plugin.ini dosyası okunamıyor.
 plugins-ports-not-allowed = Dinlemesine izin verilmedi.
 
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-# SAFETY: needs a human review before it ships
-plugins-ports-changed = Listelenen bağlantı noktaları değişti. Bu noktalardaki bağlantılara yeniden izin vermeniz gerekir.
+plugins-ports-changed = Listelenen bağlantı noktaları değişti. Bağlantılara yeniden izin verin.
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
-# SAFETY: needs a human review before it ships
 plugins-needs-none =
     { $n ->
-        [one] { $name } çalışabilmek için izninize ihtiyaç duyuyor. İstediği tek izne izin vermediniz.
-       *[other] { $name } çalışabilmek için izninize ihtiyaç duyuyor. İstediği { $n } izinden hiçbirine izin vermediniz.
+        [one] { $name } çalışabilmek için izin gerektiriyor. İstediği tek izin henüz verilmedi.
+       *[other] { $name } çalışabilmek için izin gerektiriyor. İstediği { $n } izinden hiçbiri henüz verilmedi.
     }
 
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-# SAFETY: needs a human review before it ships
-plugins-needs-some = { $name } için istenen { $n } izinden yalnızca { $a } tanesine izin verdiniz.
+plugins-needs-some = { $name } için istenen { $n } izinden yalnızca { $a } tanesi verildi.
 
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 # SAFETY: needs a human review before it ships
@@ -229,6 +257,14 @@ plugins-settled =
         [one] İstediği izne izin verildi.
        *[other] İstediği { $n } iznin hepsine izin verildi.
     }
+
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = Eklenti kataloğu alınana kadar { $name } bilgisayarı denetleyemez. “Uygulamalar” içinde “Güncellemeleri denetle” düğmesine basın.
+
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Trindle'ın eklenti kataloğu, { $name } eklentisinin bilgisayarı denetlemesine izin vermiyor.
 
 # Button that opens the window where a plugin's permissions are allowed.
 # SAFETY: needs a human review before it ships
@@ -276,7 +312,7 @@ plugins-bg-which-session = hangi masaüstü oturumuna katılacağını belirleye
 plugins-folder-in-the-way = dosyanın olması gereken yerde bir klasör var
 
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = geçerli bir kimlik değil
+plugins-not-an-id = kullanılabilir bir kimlik değil
 
 # Red words when a plugin asks for more shortcuts than are allowed. { $n } is how many it asks for; { $max } is the most allowed.
 plugins-shortcut-too-many =
@@ -298,7 +334,7 @@ plugins-shortcut-no-part = [Plugin] Shortcuts, [{ $group }] bölümü olmayan { 
 plugins-shortcut-keys-trindle = [{ $group }] Keys { $keys }, zaten Trindle'ın kısayollarından biri. Başka tuşlar seçin.
 
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] Keys { $keys }, bu eklentideki başka bir kısayol tarafından zaten kullanılıyor.
+plugins-shortcut-keys-twice = [{ $group }] Keys { $keys }, eklentideki başka bir kısayol tarafından zaten kullanılıyor.
 
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }] için Keys gerekir, örneğin Ctrl+Alt+S. { $why }
@@ -306,13 +342,13 @@ plugins-shortcut-keys-needed = [{ $group }] için Keys gerekir, örneğin Ctrl+A
 # Red words when a shortcut has no Run. { $group } is the part.
 
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = Bu tuş birleşimi geçerli bir kısayol değil. { $why }
+plugins-shortcut-typed-bad = Tuş birleşimi kısayol olarak kullanılamaz. { $why }
 
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } zaten Trindle'ın kısayollarından biri.
 
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } zaten kendi kısayollarınızdan biri.
+plugins-shortcut-yours = { $keys } zaten kişisel bir kısayol.
 
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } zaten { $holder } tarafından kullanılıyor.
@@ -336,7 +372,16 @@ plugins-ports-not-closed = Bağlantı noktaları kapatılamadı: { $why }.
 plugins-ports-not-opened = Trindle bağlantı noktalarını açamadı, bu yüzden dinleme yeniden kapatıldı: { $why }.
 
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = Bağlantı noktaları açılmadı ({ $why }) ve dinleme de yeniden kapatılamadı ({ $kept }). Hiçbir şey açık değil. Ayarlar, İzinler bölümünden kapatın.
+plugins-ports-not-opened-kept = Trindle bağlantı noktalarını açamadı: { $why }. Dinlemeyi de kapatamadı: { $kept }. Hiçbir şey açık değil. Ayarlar, İzinler bölümünden kapatın.
+plugins-button-default = [{ $group }] Düğmenin Default değeri olmaz.
+plugins-list-needs-rowsfrom = [{ $group }] Listenin RowsFrom değeri gerekir: history.txt gibi düz bir dosya adı.
+plugins-list-default = [{ $group }] Listenin Default değeri olmaz.
+plugins-list-ask-pairing = [{ $group }] Add ve Edit için Ask ve AskLabels gerekir, Ask ve AskLabels için de Add veya Edit gerekir.
+plugins-button-forgood = [{ $group }] ForGood true ya da false olur.
+plugins-list-window = [{ $group }] Window true ya da false olur.
+plugins-list-with-window = [{ $group }] With için Window=true gerekir.
+plugins-list-with-most = [{ $group }] With içinde en çok { $most } alan olur.
+plugins-list-with-field = [{ $group }] With bu eklentinin anahtarlarını ve düğmelerini, her birini bir kez adlandırır: { $name } bunlardan biri değil.
 
 
 

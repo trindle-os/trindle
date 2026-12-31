@@ -23,7 +23,10 @@ voice-keep-awake-on = Inabaki macho
 voice-updates = Inatafuta masasisho
 
 # Said under the ring when nothing was heard at all.
-voice-nothing-heard = Trindle haikukusikia. Gusa katikati ya pete kisha uongee.
+voice-nothing-heard = Trindle haikusikia chochote. Gusa katikati ya pete kisha ongea.
+# Said under the ring when nothing was heard at all.
+# Shown instead of voice-nothing-heard when the desktop has the bar.
+voice-nothing-heard-bar = Trindle haikusikia chochote. Bonyeza na ushikilie kitufe cha menyu kisha ongea.
 
 # Said under the ring when the volume goes up.
 voice-louder = Sauti juu zaidi
@@ -90,9 +93,15 @@ voice-heard-unknown = Trindle haikutambua amri “{ $heard }”
 
 # Said in the ring when voice has not been added yet.
 voice-optional = Sauti ni nyongeza ya hiari. Iongeze kwenye Mipangilio, ukurasa wa Pete.
+# Said in the ring when voice has not been added yet.
+# Shown instead of voice-optional when the desktop has the bar.
+voice-optional-bar = Sauti ni nyongeza ya hiari. Iongeze kwenye Mipangilio, ukurasa wa Upau.
 
 # Said in the ring when voice has been added but is switched off.
 voice-switched-off = Sauti imezimwa. Iwashe kwenye Mipangilio, ukurasa wa Pete.
+# Said in the ring when voice has been added but is switched off.
+# Shown instead of voice-switched-off when the desktop has the bar.
+voice-switched-off-bar = Sauti imezimwa. Iwashe kwenye Mipangilio, ukurasa wa Upau.
 
 # Said in the ring when the microphone cannot be opened; the reason comes after it.
 voice-mic-failed = Trindle haikuweza kutumia kipaza sauti: { $why }
@@ -101,10 +110,13 @@ voice-mic-failed = Trindle haikuweza kutumia kipaza sauti: { $why }
 voice-mic-not-started = Trindle haikuweza kutumia kipaza sauti kwa sababu programu ya kurekodi haikuanza
 
 # Said in the ring when listening stopped and nothing was recorded.
-voice-nothing-recorded = Hakuna kilichorekodiwa.
+voice-nothing-recorded = Hakuna kilichorekodiwa
 
 # Said in the ring when the recording had no speech in it.
-voice-nothing-heard-after = Trindle haikukusikia. Gusa katikati ya pete kisha uongee.
+voice-nothing-heard-after = Trindle haikusikia chochote. Gusa katikati ya pete kisha ongea.
+# Said in the ring when the recording had no speech in it.
+# Shown instead of voice-nothing-heard-after when the desktop has the bar.
+voice-nothing-heard-after-bar = Trindle haikusikia chochote. Bonyeza na ushikilie kitufe cha menyu kisha ongea.
 
 # Said in the ring when the speech engine failed and gave no reason.
 voice-whisper-failed = Whisper imeshindwa
@@ -113,7 +125,7 @@ voice-whisper-failed = Whisper imeshindwa
 voice-installing-tools = Inasakinisha zana za kujenga kwa muda: { $names }
 
 # Progress line while whisper.cpp is built; its version comes in.
-voice-building = Inajenga whisper.cpp { $version } kwa ajili ya udhibiti wa sauti. Hii huchukua dakika moja au mbili.
+voice-building = Inajenga whisper.cpp { $version } kwa udhibiti wa sauti. Huchukua dakika moja au mbili.
 
 # Progress line while the speech model is downloaded (148 MB).
 voice-fetching-model = Inapakua modeli ya usemi (148 MB)
@@ -123,9 +135,12 @@ voice-removing-tools = Inaondoa zana za kujenga sasa
 
 # Said once voice is added and ready to use.
 voice-ready = Udhibiti wa sauti uko tayari. Fungua pete, gusa katikati, kisha uongee.
+# Said once voice is added and ready to use.
+# Shown instead of voice-ready when the desktop has the bar.
+voice-ready-bar = Udhibiti wa sauti uko tayari. Bonyeza na ushikilie kitufe cha menyu, kisha uongee.
 
 # Said once voice is removed.
-voice-removed = Udhibiti wa sauti umeondolewa.
+voice-removed = Udhibiti wa sauti umeondolewa
 
 # Shown in the terminal window that stays open, asking for Enter to close it.
 voice-press-enter = Bonyeza Enter ili kufunga.
@@ -134,7 +149,7 @@ voice-press-enter = Bonyeza Enter ili kufunga.
 voice-usage = matumizi: trindle-voice-setup install | remove
 
 # Said when a step of the voice set-up fails. { $program } is the program that was run, with its first word.
-voice-step-failed = { $program } haikufanya kazi.
+voice-step-failed = { $program } imeshindwa.
 
 # Said when the whisper.cpp download isn't the one Trindle checks for, so nothing is built from it.
 voice-whisper-fingerprint = Upakuaji wa whisper.cpp si ule ambao Trindle ilitarajia, kwa hiyo haukujengwa.

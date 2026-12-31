@@ -1,4 +1,4 @@
-//! The methods of the ScreenCast interface: a session opened, sources selected, sharing started.
+//! The methods of the ScreenCast interface.
 
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -8,8 +8,8 @@ use std::time::Duration;
 use zbus::zvariant::{OwnedObjectPath, OwnedValue, Value};
 
 use crate::toolkit::t;
-use crate::toolkit::bus::{Asked, Bus, Offer, Props, Served};
-use crate::toolkit::event::{Flow, Loop};
+use crate::toolkit::bus::{Asked, Offer, Props};
+use crate::toolkit::event::Flow;
 use crate::toolkit::ui::Shown;
 use crate::toolkit::window::Kind;
 
@@ -18,7 +18,7 @@ use super::desktop::{desktop_layout, kept, recall};
 use super::super::cast_capture::{Capture, Source};
 use super::super::cast_pick::{Choice, Picked, Picker};
 use super::super::portal::{answer, CANCELLED, DONE, FAILED};
-use super::super::portal_ask::{get, APP_ID, Answer, Options, REQUEST, REQUEST_XML};
+use super::super::portal_ask::{get, APP_ID, Answer, Options, serve_request};
 
 fn app_label(app_id: &str, pid: Option<u32>) -> String {
     if !app_id.is_empty() {
@@ -37,13 +37,6 @@ fn app_label(app_id: &str, pid: Option<u32>) -> String {
     }
 }
 
-fn pid_of(bus: &Bus, events: &Loop, name: &str, done: impl FnOnce(Option<u32>) + 'static) {
-    bus.call("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus")
-        .method("GetConnectionUnixProcessID", &(name,), false, Some(Duration::from_secs(2)), events, move |r| {
-            done(r.ok().and_then(|m| m.body().deserialize::<u32>().ok()))
-        });
-}
-
 pub(super) fn create_session(casting: &Rc<Casting>, asked: Asked) {
     let Ok((_handle, session, app_id, _options)) = asked.message().body()
         .deserialize::<(OwnedObjectPath, OwnedObjectPath, String, Options)>() else {
@@ -53,7 +46,7 @@ pub(super) fn create_session(casting: &Rc<Casting>, asked: Asked) {
     let s = Rc::new(Session {
         path: path.clone(),
         app_name: app_label(&app_id, None),
-        app_pid: Cell::new(None),
+        app: RefCell::new(None),
         wants: RefCell::new(Wants::default()),
         casts: RefCell::new(Vec::new()),
         served: RefCell::new(None),
@@ -63,7 +56,7 @@ pub(super) fn create_session(casting: &Rc<Casting>, asked: Asked) {
         closed: Cell::new(false),
     });
     let (me, weak) = (Rc::downgrade(casting), Rc::downgrade(&s));
-    let served = casting.kit.bus.serve(&path, Offer {
+    let served = casting.kit.bus.serve(&path, crate::common::caller::only_from(asked.sender(), Offer {
         name: SESSION.into(),
         xml: SESSION_XML.into(),
         call: Box::new(move |asked: Asked| {
@@ -74,7 +67,7 @@ pub(super) fn create_session(casting: &Rc<Casting>, asked: Asked) {
         }),
         props: Box::new(|| Props::from([("version".to_string(), OwnedValue::from(1u32))])),
         set: None,
-    });
+    }));
     let Ok(served) = served else {
         return asked.reply(&answer(FAILED, HashMap::new()));
     };
@@ -83,9 +76,9 @@ pub(super) fn create_session(casting: &Rc<Casting>, asked: Asked) {
     casting.sessions.borrow_mut().insert(path.clone(), s.clone());
     if let Some(sender) = sender_of(&path) {
         let weak = Rc::downgrade(&s);
-        pid_of(&casting.kit.bus, &casting.kit.events, &sender, move |pid| {
+        crate::common::caller::process_of(&casting.kit.bus, &casting.kit.events, &sender, Some(Duration::from_secs(2)), move |held| {
             if let Some(s) = weak.upgrade() {
-                s.app_pid.set(pid);
+                *s.app.borrow_mut() = held;
             }
         });
     }
@@ -180,7 +173,6 @@ fn choices_to_offer(wants: &Wants, screens: Vec<cast_capture::Screen>, windows: 
 }
 
 fn ask_which(casting: &Rc<Casting>, s: &Rc<Session>, asked: Asked, capture: &Rc<Capture>, choices: Vec<Choice>, (handle, parent): (&str, &str)) {
-
     let asked = Rc::new(RefCell::new(Some(asked)));
     let (me, weak, a) = (Rc::downgrade(casting), Rc::downgrade(s), asked.clone());
     let decide = move |picked: Picked| {
@@ -219,24 +211,11 @@ fn ask_which(casting: &Rc<Casting>, s: &Rc<Session>, asked: Asked, capture: &Rc<
         let d = decide.clone();
         shown.window.on_close(move || d(None));
     }
-    let close = serve_request(casting, handle, decide);
+    let asker = asked.borrow().as_ref().map(Asked::sender).unwrap_or_default();
+    let close = serve_request(&casting.kit.bus, handle, asker, move || decide(None));
     show_pictures(capture, &choices, &shown);
-
     *s.picker.borrow_mut() = Some(shown);
     *s.request.borrow_mut() = close;
-}
-
-fn serve_request(casting: &Rc<Casting>, handle: &str, decide: Rc<dyn Fn(Picked)>) -> Option<Served> {
-    casting.kit.bus.serve(handle, Offer {
-        name: REQUEST.into(),
-        xml: REQUEST_XML.into(),
-        call: Box::new(move |asked: Asked| {
-            asked.reply(&());
-            decide(None);
-        }),
-        props: Box::new(Props::new),
-        set: None,
-    }).ok()
 }
 
 fn show_pictures(capture: &Rc<Capture>, choices: &[Choice], shown: &Rc<Shown<Picker>>) {

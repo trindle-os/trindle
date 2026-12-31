@@ -12,6 +12,9 @@ const NOT_DISK: &[(&str, usize, &str)] = &[];
 const POURS: [&str; 4] = ["io::copy(", "fs::copy(", "copy_file_range(", "sendfile("];
 
 const SHORT: &[(&str, usize, &str)] = &[
+    ("settings/panels/claude_backup.rs", 3, "the one-press copy of an AI program, started by the person on its own thread off the page; each file is capped, and it reads the person's own AI program folders into one new file"),
+    ("admin/driver.rs", 1, "the held copy of a package read into its sum through gentle::In; nothing is written"),
+    ("store/boxed/unboxed.rs", 1, "an AppImage read into its sum through gentle::In; nothing is written"),
     ("store/parts.rs", 1, "a .deb the person gave is read once into its hash on the install's own thread; nothing is written"),
     ("installer/steps.rs", 1, "one small settings file"),
     ("mcp/tools.rs", 1, "Trindle's own small settings files"),
@@ -23,6 +26,8 @@ const SHORT: &[(&str, usize, &str)] = &[
 const PROGRAMS: [&str; 7] = ["\"tar\"", "\"rsync\"", "\"cp\"", "\"dd\"", "\"sha256sum\"", "\"unzip\"", "\"dpkg-deb\""];
 
 const STARTED: &[(&str, usize, &str)] = &[
+    ("admin/home_cache.rs", 1, "the copy of a cache into its subvolume, started through gentle::argv, which shares the data on the disk and writes none"),
+    ("common/driver/look.rs", 1, "reads the few lines a package says of itself, and unpacks nothing"),
     ("common/packs.rs", 3, "unzip and tar, both started through program: by the one unpacking (gently) and by the listing made before it"),
     ("common/kinds.rs", 1, "a kind of file's name, and nothing started"),
     ("installer/steps.rs", 1, "the copy of the whole system, started through program"),
@@ -70,7 +75,6 @@ fn long_disk_work_is_started_only_through_the_gentle_rule() {
             wrong.push(format!("{name} starts {plain} threads that are not gentle, and {allowed} are listed in NOT_DISK"));
         }
     }
-
     for (name, _) in files.iter().filter(|(f, _)| f.starts_with("toolkit/common/file_work/work/") && !LONG.contains(&f.as_str())) {
         wrong.push(format!("{name} is part of the file work and is not listed in LONG"));
     }
@@ -126,6 +130,7 @@ fn every_flatpak_install_is_started_gentle() {
 
 const OUTS: [&str; 12] = ["settle(", "all_out(", "all_out_of(", "folder_out(", "sync_all(", "sync_data(", "syncfs(", "fsync(", "fdatasync(", "written(", "finish_now(", ".flush()"];
 
+/// The ways an answer is thrown away.
 const THROWS: [&str; 3] = ["let _ =", ".ok();", "drop("];
 
 const WIRES: [&str; 2] = ["conn.flush()", "queue.flush()"];
@@ -161,7 +166,6 @@ fn no_answer_of_a_drive_is_thrown_away_uncounted() {
     }
     assert!(files.len() > 200, "Trindle's code was not found");
     assert!(wrong.is_empty(), "a write the drive refuses is never counted as done: {wrong:#?}");
-
     let seen = |line: &str| thrown(&format!("fn f() {{\n    {line}\n}}\n"));
     for line in ["let _ = held.settle(&|n| {", "let _ = gentle::all_out(folder);", "file.sync_all().ok();", "drop(out.finish_now());", "let _ = folder_out(dir);", "let _ = out.flush();", "let _ = gentle::all_out_of(&dir);"] {
         assert_eq!(seen(line), 1, "{line}");

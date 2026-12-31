@@ -6,9 +6,6 @@ settings-wallpaper-title = 壁纸
 # Words a person might type into the Settings search to find the wallpaper page; separate them with spaces.
 settings-wallpaper-keywords = 背景 图片 幻灯片 照片
 
-# Introduction under the heading of the wallpaper page, and the words behind the page i.
-settings-wallpaper-help = 可以使用纯色、一张图片，或一个文件夹，其中的图片会按你设定的时间间隔更换。
-
 # Choice in the list of how long each picture stays.
 settings-wallpaper-every-10s = 10 秒
 
@@ -88,18 +85,23 @@ settings-wallpaper-plain-below = 纯色，在下方设置。
 settings-wallpaper-gone-below = 图片或文件夹已找不到。请另选一个。
 
 # Sentence about the wallpaper when it is a plain colour.
-settings-wallpaper-plain = 只有纯色。
-
-# Sentence about the wallpaper when Trindle's own pictures change; { $every } is how often, { $used } of { $all } pictures are used and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-own =
-    { $all ->
-       *[other] 每 { $every } 更换一张新图片，来自 Trindle 自带的 { $all } 张图片中的 { $used } 张。{ $extra }
-    }
-
-# Sentence about the wallpaper when a folder's pictures change; { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name and { $extra } is any added sentences, each after a space.
-settings-wallpaper-changing-folder =
-    { $all ->
-       *[other] 每 { $every } 更换一张新图片，来自 { $folder } 中 { $all } 张图片里的 { $used } 张。{ $extra }
+settings-wallpaper-plain = 纯色
+# Sentence about the wallpaper when pictures change; { $place } is own (Trindle's pictures) or folder, { $every } is how often, { $used } of { $all } pictures are used, { $folder } is the folder's name. { $tail } says which added sentences follow: none, more, left or both; { $more } and { $left } are those sentences.
+settings-wallpaper-changing =
+    { $place ->
+        [own]
+            { $all ->
+               *[other] 每 { $every } 换一张图片，从 Trindle 自带的 { $all } 张图片中选用 { $used } 张。
+            }
+       *[folder]
+            { $all ->
+               *[other] 每 { $every } 换一张图片，从 { $folder } 中的 { $all } 张图片中选用 { $used } 张。
+            }
+    }{ $tail ->
+        [more] { "" }{ $more }
+        [left] { "" }{ $left }
+        [both] { "" }{ $more }{ $left }
+       *[none] { "" }
     }
 
 # Sentence about the wallpaper when its folder has no pictures; { $folder } is the folder.
@@ -111,7 +113,7 @@ settings-wallpaper-more-than-looked-at = 该文件夹里的图片超出 Trindle 
 # Sentence about the wallpaper for one of Trindle's own pictures; { $name } is its name.
 settings-wallpaper-file-own-said = { $name }，Trindle 自带的图片之一。
 
-# Sentence about the wallpaper for one chosen picture; { $name } is its name, written to read in the middle of a sentence.
+# Sentence about the wallpaper for one chosen picture; { $name } is its name.
 settings-wallpaper-file-one = 始终显示 { $name }。
 
 # Sentence about the wallpaper when the chosen picture cannot be used; { $why } is the reason.
@@ -119,12 +121,6 @@ settings-wallpaper-file-refused = Trindle 不会使用该图片。{ $why } 现�
 
 # Sentence about the wallpaper when the picture has gone.
 settings-wallpaper-file-gone = 已找不到该图片。请选择一张图片或一个文件夹。
-
-# Said in green under a line after its choice was kept.
-settings-wallpaper-saved = 已保存
-
-# Said in green under the next picture line after the picture changed.
-settings-wallpaper-changed = 已更换
 
 # Small word drawn in the corner of a moving picture's tile.
 settings-wallpaper-animated = 动画
@@ -166,7 +162,7 @@ settings-wallpaper-own-pictures = Trindle 自带的图片
 settings-wallpaper-fit = 适应方式
 
 # Name of the list of how the picture fits the screen.
-settings-wallpaper-fit-name = 图片如何适应屏幕
+settings-wallpaper-fit-name = 适应方式
 
 # Heading of the colour line.
 settings-wallpaper-colour = 颜色
@@ -177,14 +173,11 @@ settings-wallpaper-colour-hidden = 被图片盖住了。
 # Placeholder and name of the box for typing the colour as a hex code; the example is a code.
 settings-wallpaper-colour-hex = 十六进制颜色代码，例如 #09090b
 
-# Words behind the i of the Wallpaper card.
-settings-wallpaper-card-about = 可以使用纯色、一张图片，或一个文件夹，其中的图片会按你设定的时间间隔更换。没有图片时，或图片没有盖满屏幕时，会显示这种颜色。请用十六进制代码输入，例如 #09090b。
-
 # Small words on the cards that are greyed while the wallpaper is off.
-settings-wallpaper-waits = 请先打开壁纸，再使用这些选项。
+settings-wallpaper-waits = 打开壁纸后才能使用。
 
 # Heading of the line, and name of its switch, for changing the picture now and then.
-settings-wallpaper-rotate = 定时更换图片
+settings-wallpaper-rotate = 更换图片
 
 # Heading of the line, and name of its list, for how long each picture stays.
 settings-wallpaper-every = 更换间隔
@@ -198,20 +191,11 @@ settings-wallpaper-next = 下一张图片
 # Title of the Changing pictures card.
 settings-wallpaper-changing-title = 更换图片
 
-# Words behind the i of that card.
-settings-wallpaper-changing-about = 依次使用文件夹中的每一张图片，按此处选定的时间更换，可随机或按文件名排列。
-
-# Words behind the i of the Pictures card when pictures change by themselves.
-settings-wallpaper-pictures-rotating = Trindle 会使用每一张没有变暗的图片。点按一张图片可跳过它，再点按一次可恢复。不会删除任何内容。大图是当前屏幕上的那一张。
-
-# Words behind the i of the Pictures card when one picture is on.
-settings-wallpaper-pictures-one = 点按一张图片即可使用它。
-
 # Title of the Pictures card.
 settings-wallpaper-pictures-title = 图片
 
 # Spoken description of the empty frame shown when there are no pictures.
-settings-wallpaper-no-pictures-name = 还没有图片
+settings-wallpaper-no-pictures-name = 没有图片
 
 # Heading of the line shown when there are no pictures to choose from.
 settings-wallpaper-no-pictures = 没有可选的图片

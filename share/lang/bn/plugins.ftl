@@ -8,7 +8,7 @@ plugins-check-no-manifest = Trindle ফোল্ডারের ওপরে { $
 plugins-check-no-plugin-part = { $file }-এ কোনো [Plugin] অংশ নেই।
 
 # Red words when plugin.ini is for another interface number. { $n } is the number it names; { $known } is the one this Trindle knows.
-plugins-check-interface-other = Trindle-এর এই সংস্করণ Interface={ $known } সমর্থন করে, Interface={ $n } নয়।
+plugins-check-interface-other = Trindle Interface={ $known } সমর্থন করে, Interface={ $n } নয়।
 
 # Red words when plugin.ini names no interface number. { $known } is the one this Trindle knows.
 plugins-check-interface-missing = [Plugin]-এ Interface={ $known } দরকার।
@@ -23,7 +23,7 @@ plugins-check-needs-name = [Plugin]-এ একটি Name দরকার।
 plugins-check-needs-version = [Plugin]-এ একটি Version দরকার।
 
 # Red words when plugin.ini has a Summary that runs over more than one line.
-plugins-check-summary-one-line = [Plugin] Summary হবে এক লাইনের।
+plugins-check-summary-one-line = [Plugin] Summary এক লাইনের হতে হবে।
 
 # Red words when a value of plugin.ini must be plain words on one line. { $group } is the part, { $key } the key and { $max } the most letters allowed.
 plugins-plain-line =
@@ -36,14 +36,24 @@ plugins-plain-line =
 # SAFETY: needs a human review before it ships
 plugins-check-permission-unknown = { $name } নামে কোনো অনুমতি নেই। অনুমতিগুলো হলো { $list }।
 
-# Red words when the [Ring] part has no usable Icon.
-plugins-ring-needs-icon = [Ring]-এ একটি Icon দরকার: প্লাগইনের ফোল্ডারে একটি SVG বা PNG ফাইল।
+# Red words when the [Ring] or [Float] part has no usable Icon. { $part } is the part.
+plugins-ring-needs-icon = [{ $part }]-এ একটি Icon দরকার: প্লাগইনের ফোল্ডারে একটি SVG বা PNG ফাইল।
 
-# Red words when the [Ring] Icon is not a file in the plugin's folder. { $icon } is the file name it gave.
-plugins-ring-icon-missing = [Ring] Icon-এ { $icon } লেখা, কিন্তু প্লাগইনের ফোল্ডারে সেটি নেই।
+# Red words when the Icon of [Ring] or [Float] is not a file in the plugin's folder. { $part } is the part; { $icon } is the file name it gave.
+plugins-ring-icon-missing = [{ $part }] Icon-এ { $icon } লেখা, কিন্তু প্লাগইনের ফোল্ডারে সেটি নেই।
 
-# Red words when the [Ring] part has no Label.
-plugins-ring-needs-label = [Ring]-এ একটি Label দরকার, পয়েন্টার এর ওপর থাকলে যা দেখানো হয়।
+# Red words when the [Ring] or [Float] part has no Label. { $part } is the part.
+plugins-ring-needs-label = [{ $part }]-এ একটি Label দরকার, পয়েন্টার এর ওপর থাকলে যা দেখানো হয়।
+
+# Red words when a [Float] part is there but float is not asked for. { $word } is the permission.
+plugins-float-needs-permission = [Float]-এর জন্য [Plugin] Permissions-এ { $word } দরকার।
+
+# Red words when float is asked for and there is no [Float] part. { $word } is the permission.
+plugins-float-needs-part = [Plugin] Permissions-এ { $word }-এর জন্য একটি [Float] অংশ দরকার।
+
+# Red words when type is asked for without float. { $word } is type; { $float } is float.
+plugins-type-needs-float = { $word }-এর জন্য [Plugin] Permissions-এ { $float } দরকার, কারণ টাইপ করা শুরু হয় বোতাম থেকে।
+plugins-selection-needs-float = { $word }-এর জন্য [Plugin] Permissions-এ { $float } দরকার, কারণ পড়া শুরু হয় বোতাম বা শর্টকাট থেকে।
 
 # Red words when the [Ring] part has no Run.
 
@@ -82,7 +92,7 @@ plugins-note-needs-textfrom = [{ $group }] একটি নোট, তাই এ
 plugins-note-default = [{ $group }] একটি নোট, তাই এটি কোনো সেটিং রাখে না এবং এর Default থাকতে পারে না।
 
 # Red words when a field's Kind is none of those there are. { $group } is the part; { $kind } is what it gave, in quotation marks.
-plugins-field-kind = [{ $group }] Kind হলো { $kind }, কিন্তু এটি switch, text, choice বা note হতে হবে।
+plugins-field-kind = [{ $group }] Kind হলো { $kind }, কিন্তু হতে হবে switch, text, choice, note, button বা list।
 
 # Red words when a switch field has a Default that is not true or false. { $group } is the part.
 plugins-switch-default = [{ $group }] একটি সুইচ, তাই এর Default অবশ্যই true বা false হতে হবে।
@@ -105,27 +115,46 @@ plugins-run-outside = [{ $group }] Run-এ প্লাগইনের ফোল
 # Red words when a Run line names a program that is not there or cannot run. { $group } is the part; { $program } is the program named.
 plugins-run-missing = [{ $group }] Run-এ { $program } লেখা, কিন্তু প্লাগইনে সেই প্রোগ্রাম নেই (ফাইলটি নেই বা চালানো যায় না)।
 
-# Red words when the [Ring] Menu lists too many items. { $n } is how many it lists; { $max } is the most allowed.
+# Red words when the Menu of [Ring] or [Float] lists too many items. { $part } is the part; { $n } is how many it lists; { $max } is the most allowed.
 plugins-menu-too-many =
     { $n ->
-        [one] [Ring] Menu-তে { $n }টি আইটেম আছে। সর্বোচ্চ { $max }টি চলবে।
-       *[other] [Ring] Menu-তে { $n }টি আইটেম আছে। সর্বোচ্চ { $max }টি চলবে।
+        [one] [{ $part }] Menu-তে { $n }টি আইটেম আছে। সর্বোচ্চ { $max }টি চলবে।
+       *[other] [{ $part }] Menu-তে { $n }টি আইটেম আছে। সর্বোচ্চ { $max }টি চলবে।
     }
 
 # Red words when a menu item's id has marks that are not allowed. { $id } is the id.
 plugins-menu-bad-id = Menu id { $id }-এ শুধু অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর থাকতে পারে।
 
-# Red words when the same menu item is named twice. { $id } is the id.
-plugins-menu-twice = [Ring] Menu-তে { $id } দুইবার আছে।
+# Red words when the same menu item is named twice. { $part } is the part; { $id } is the id.
+plugins-menu-twice = [{ $part }] Menu-তে { $id } দুইবার আছে।
 
-# Red words when a menu item is named and has no part of its own. { $id } is the item; { $group } is the part it should have.
-plugins-menu-no-part = [Ring] Menu-তে { $id } আছে, যার কোনো [{ $group }] অংশ নেই।
+# Red words when a menu item is named and has no part of its own. { $part } is the part that names it; { $id } is the item; { $group } is the part it should have.
+plugins-menu-no-part = [{ $part }] Menu-তে { $id } আছে, যার কোনো [{ $group }] অংশ নেই।
 
 # Red words when a menu item or shortcut has a Label that is not one short plain line. { $group } is the part; { $max } is the most letters.
 plugins-label-short-line =
     { $max ->
         [one] [{ $group }] Label এক লাইনের ছোট লেখা হতে হবে, { $max }টির বেশি অক্ষর চলবে না।
        *[other] [{ $group }] Label এক লাইনের ছোট লেখা হতে হবে, { $max }টির বেশি অক্ষর চলবে না।
+    }
+
+# Red words when Ask and AskLabels of a menu part do not have the same number of entries. { $group } is the part; { $names } and { $labels } are how many each has.
+plugins-menu-ask-counts = [{ $group }] Ask ও AskLabels-এ সমান সংখ্যক এন্ট্রি থাকতে হবে (Ask-এ { $names }টি, AskLabels-এ { $labels }টি)।
+
+# Red words when a menu part asks for too many things. { $group } is the part; { $n } is how many; { $max } is the most allowed.
+plugins-menu-ask-too-many = [{ $group }] Ask-এ { $n }টি নাম আছে। সর্বোচ্চ { $max }টি চলবে।
+
+# Red words when a name in Ask has marks that are not allowed. { $group } is the part; { $name } is the name.
+plugins-menu-ask-bad-name = [{ $group }] Ask নাম { $name }-এ শুধু অক্ষর, সংখ্যা, হাইফেন ও আন্ডারস্কোর থাকতে পারে।
+
+# Red words when the same name is in Ask twice. { $group } is the part; { $name } is the name.
+plugins-menu-ask-twice = [{ $group }] Ask-এ { $name } দুইবার আছে।
+
+# Red words when a label in AskLabels is not one short plain line. { $group } is the part; { $label } is the label; { $max } is the most letters.
+plugins-menu-ask-bad-label =
+    { $max ->
+        [one] [{ $group }] AskLabels লেবেল { $label } এক লাইনের ছোট লেখা হতে হবে, { $max }টির বেশি অক্ষর চলবে না।
+       *[other] [{ $group }] AskLabels লেবেল { $label } এক লাইনের ছোট লেখা হতে হবে, { $max }টির বেশি অক্ষর চলবে না।
     }
 
 # Red words when a menu item has no Run. { $group } is the part.
@@ -160,7 +189,7 @@ plugins-showwhen-value =
 plugins-showwhen-own = [{ $group }] ShowWhen নিজের ঘরের নাম দিয়েছে। এতে অন্য, আগের একটি ঘরের নাম দিতে হবে।
 
 # Red words when a ShowWhen names a field that is not there. { $group } is the part; { $other } is the field named.
-plugins-showwhen-unknown = [{ $group }] ShowWhen { $other } ঘরের নাম দিয়েছে, যা এই প্লাগইনের Fields-এ নেই।
+plugins-showwhen-unknown = [{ $group }] ShowWhen { $other } ঘরের নাম দিয়েছে, যা প্লাগইনের Fields-এ নেই।
 
 # Red words when a ShowWhen names a field that comes later. { $group } is the part; { $other } is the field named.
 plugins-showwhen-later = [{ $group }] ShowWhen { $other } ঘরের নাম দিয়েছে, যা Fields-এ এর পরে আসে। এতে আগের কোনো ঘরের নাম দিতে হবে।
@@ -176,6 +205,8 @@ plugins-showwhen-not-choice = [{ $group }] ShowWhen-এর মান { $value },
 
 # Red words when a ShowWhen names a note field. { $group } is the part; { $other } is the note.
 plugins-showwhen-note = [{ $group }] ShowWhen { $other } নোটের কথা বলেছে, যা কোনো সেটিং রাখে না। এর বদলে সুইচ, পছন্দ বা লেখার ঘর ব্যবহার করুন।
+plugins-showwhen-button = [{ $group }] ShowWhen { $other } বোতামের কথা বলেছে, যা কোনো সেটিং রাখে না। এর বদলে সুইচ, পছন্দ বা লেখার ঘর ব্যবহার করুন।
+plugins-showwhen-list = [{ $group }] ShowWhen { $other } তালিকার কথা বলেছে, যা কোনো সেটিং রাখে না। এর বদলে সুইচ, পছন্দ বা লেখার ঘর ব্যবহার করুন।
 
 # Red words when the ports a plugin asks to listen on are not good. { $why } says what is wrong with them.
 plugins-listen-fault = [Network] Listen: { $why }
@@ -192,7 +223,7 @@ plugins-listen-needs-listen = [Network] Listen-এর জন্য [Plugin] Perm
 plugins-listen-needs-ports = listen অনুমতির জন্য [Network] Listen দরকার, যাতে প্লাগইন যেসব পোর্টে সংযোগ নিতে পারবে সেগুলোর তালিকা দিতে হবে।
 
 # Red words when the ports to open for a plugin are asked of a plugin.ini for another interface.
-plugins-ports-interface = এর plugin.ini এমন একটি interface ব্যবহার করে যা Trindle-এর এই সংস্করণ সমর্থন করে না।
+plugins-ports-interface = এর plugin.ini এমন একটি interface ব্যবহার করে যা ইনস্টল করা Trindle সমর্থন করে না।
 
 # Red words when the ports to open for a plugin are asked and it names none.
 plugins-ports-none = এতে শোনার জন্য কোনো পোর্টের তালিকা নেই।
@@ -205,20 +236,17 @@ plugins-ports-unreadable = এর plugin.ini পড়া যাচ্ছে ন
 plugins-ports-not-allowed = এটিকে এখনও শোনার অনুমতি দেওয়া হয়নি।
 
 # Red words when the ports a plugin names are not the ones the person was shown when allowing it to listen.
-# SAFETY: needs a human review before it ships
-plugins-ports-changed = তালিকার পোর্টগুলো বদলে গেছে। সেগুলোতে আপনাকে আবার সংযোগের অনুমতি দিতে হবে।
+plugins-ports-changed = তালিকার পোর্টগুলো বদলে গেছে। সেগুলোতে আবার সংযোগের অনুমতি দিন।
 
 # Headline on a plugin that has been allowed none of what it asks for. { $name } is the plugin; { $n } is how many things it asks for.
-# SAFETY: needs a human review before it ships
 plugins-needs-none =
     { $n ->
-        [one] { $name }-কে কাজ করার আগে আপনার অনুমতি দিতে হবে। সে যে একটি অনুমতি চায় সেটি আপনি দেননি।
-       *[other] { $name }-কে কাজ করার আগে আপনার অনুমতি দিতে হবে। সে যে { $n }টি অনুমতি চায় তার একটিও আপনি দেননি।
+        [one] { $name } কাজ করার আগে অনুমতি দরকার। এটি যে একটি অনুমতি চায় তা এখনও দেওয়া হয়নি।
+       *[other] { $name } কাজ করার আগে অনুমতি দরকার। এটি যে { $n }টি অনুমতি চায় তার একটিও এখনও দেওয়া হয়নি।
     }
 
 # Headline on a plugin that has been allowed some of what it asks for. { $name } is the plugin; { $a } is how many are allowed; { $n } is how many it asks for.
-# SAFETY: needs a human review before it ships
-plugins-needs-some = { $name } যে { $n }টি অনুমতি চায় তার মধ্যে আপনি শুধু { $a }টি দিয়েছেন।
+plugins-needs-some = { $name } যে { $n }টি অনুমতি চায় তার মধ্যে শুধু { $a }টি দেওয়া হয়েছে।
 
 # Quiet line on a plugin that has been allowed all it asks for. { $n } is how many things it asks for.
 # SAFETY: needs a human review before it ships
@@ -228,6 +256,14 @@ plugins-settled =
         [one] এর যে অনুমতি দরকার তা দেওয়া আছে।
        *[other] এটি যে সব { $n }টি অনুমতি চায় তা দেওয়া আছে।
     }
+
+# On a plugin's card and in a notice: it is allowed to control the computer but goes without, since the signed plugin list is not on this computer. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-no-list = প্লাগইন তালিকা না আনা পর্যন্ত { $name } কম্পিউটার নিয়ন্ত্রণ করতে পারবে না। “অ্যাপ”-এ “আপডেট খুঁজুন” চাপুন।
+
+# The same where the signed plugin list is there and does not list control for it. { $name } is the plugin.
+# SAFETY: needs a human review before it ships
+plugins-not-listed = Trindle-এর প্লাগইন তালিকা { $name }-কে কম্পিউটার নিয়ন্ত্রণ করতে দেয় না।
 
 # Button that opens the window where a plugin's permissions are allowed.
 # SAFETY: needs a human review before it ships
@@ -274,7 +310,7 @@ plugins-bg-which-session = কোন ডেস্কটপ সেশনে য�
 plugins-folder-in-the-way = ফাইলের জায়গায় একটি ফোল্ডার আছে
 
 # Error text when a plugin's id is not an id.
-plugins-not-an-id = বৈধ id নয়
+plugins-not-an-id = ব্যবহারযোগ্য ID নয়
 
 # Red words when a plugin asks for more shortcuts than are allowed. { $n } is how many it asks for; { $max } is the most allowed.
 plugins-shortcut-too-many =
@@ -296,7 +332,7 @@ plugins-shortcut-no-part = [Plugin] Shortcuts-এ { $id } আছে, যার �
 plugins-shortcut-keys-trindle = [{ $group }] Keys { $keys } আগে থেকেই Trindle-এর একটি শর্টকাট। অন্য কী বেছে নিন।
 
 # Red words when the keys a plugin asks for are used by another shortcut of the same plugin. { $group } is the part; { $keys } are the keys.
-plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } এই প্লাগইনের আরেকটি শর্টকাট আগেই ব্যবহার করছে।
+plugins-shortcut-keys-twice = [{ $group }] Keys { $keys } প্লাগইনের আরেকটি শর্টকাট আগেই ব্যবহার করছে।
 
 # Red words when the keys a plugin asks for cannot be read as keys. { $group } is the part; { $why } says what is wrong with them.
 plugins-shortcut-keys-needed = [{ $group }]-এ Keys দরকার, যেমন Ctrl+Alt+S। { $why }
@@ -304,13 +340,13 @@ plugins-shortcut-keys-needed = [{ $group }]-এ Keys দরকার, যেম�
 # Red words when a shortcut has no Run. { $group } is the part.
 
 # Red words beside a shortcut in Settings when the keys the person typed are not a shortcut. { $why } says what is wrong with them.
-plugins-shortcut-typed-bad = ওই কী সমন্বয় বৈধ শর্টকাট নয়। { $why }
+plugins-shortcut-typed-bad = ওই কী সমন্বয় শর্টকাট হিসেবে ব্যবহার করা যায় না। { $why }
 
 # Red words in Settings when the keys typed are already one of Trindle's shortcuts. { $keys } are the keys.
 plugins-shortcut-trindle = { $keys } আগে থেকেই Trindle-এর একটি শর্টকাট।
 
 # Red words in Settings when the keys typed are already one of the person's own shortcuts. { $keys } are the keys.
-plugins-shortcut-yours = { $keys } আগে থেকেই আপনার নিজের একটি শর্টকাট।
+plugins-shortcut-yours = { $keys } আগে থেকেই একটি নিজস্ব শর্টকাট।
 
 # Red words in Settings when the keys typed are already used by another plugin's shortcut. { $keys } are the keys; { $holder } is the plugin and its shortcut.
 plugins-shortcut-used = { $keys } আগে থেকেই { $holder } ব্যবহার করছে।
@@ -334,7 +370,16 @@ plugins-ports-not-closed = এর পোর্ট বন্ধ করা যা�
 plugins-ports-not-opened = Trindle এর পোর্ট খুলতে পারেনি, তাই শোনা আবার বন্ধ করা হয়েছে: { $why }।
 
 # Said when a plugin's ports can't be opened and listening couldn't be switched off again. { $why } and { $kept } are the reasons.
-plugins-ports-not-opened-kept = এর পোর্ট খোলা হয়নি ({ $why }), আর শোনাও আবার বন্ধ করা যায়নি ({ $kept })। কিছুই খোলা নেই। সেটিংসের অনুমতি অংশে এটি বন্ধ করুন।
+plugins-ports-not-opened-kept = Trindle এর পোর্ট খুলতে পারেনি: { $why }। শোনাও বন্ধ করতে পারেনি: { $kept }। কিছুই খোলা নেই। সেটিংসের অনুমতি অংশে এটি বন্ধ করুন।
+plugins-button-default = [{ $group }] বোতামের কোনো Default থাকে না।
+plugins-list-needs-rowsfrom = [{ $group }] তালিকার RowsFrom দরকার, অর্থাৎ একটি সাধারণ ফাইলের নাম, যেমন history.txt।
+plugins-list-default = [{ $group }] তালিকার কোনো Default থাকে না।
+plugins-list-ask-pairing = [{ $group }] Add ও Edit প্রতিটির জন্য Ask ও AskLabels দরকার, আর Ask ও AskLabels-এর জন্য Add বা Edit দরকার।
+plugins-button-forgood = [{ $group }] ForGood হয় true নয়তো false।
+plugins-list-window = [{ $group }] Window হয় true নয়তো false।
+plugins-list-with-window = [{ $group }] With-এর জন্য Window=true দরকার।
+plugins-list-with-most = [{ $group }] With-এ সর্বোচ্চ { $most }টি ফিল্ড।
+plugins-list-with-field = [{ $group }] With এই প্লাগইনের সুইচ ও বোতামের নাম দেয়, প্রতিটি একবার: { $name } সেগুলোর একটি নয়।
 
 
 

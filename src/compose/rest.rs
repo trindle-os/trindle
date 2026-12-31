@@ -1,11 +1,4 @@
-//! A screen at rest. A screen whose picture has not changed for a moment is
-//! no longer looked at every frame: it rests, and is looked at again the
-//! moment anything at all happens in the compositor (a program draws, the
-//! mouse moves, a key is pressed, a timer goes off), and once a second
-//! whatever happens. Looking at it every frame, sixty or more times a second
-//! for every screen, kept a processor awake all day to find nothing new
-//! (about a twentieth of a processor on a laptop left alone, screen on or
-//! off).
+//! A screen at rest.
 
 use std::time::Duration;
 

@@ -1,11 +1,11 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! What only the person may press: questions on a panel and the windows and menus kept for them.
 
 use crate::{focus::PointerFocusTarget, state::Backend, Compose};
 
 use smithay::{desktop::{layer_map_for_output, WindowSurfaceType}, wayland::seat::WaylandFocus};
 
 impl<BackendData: Backend> Compose<BackendData> {
-
     pub(crate) fn only_the_person_answers(&self) -> bool {
         self.question_on_a_panel() || self.keys_kept_for_the_person()
     }
@@ -31,8 +31,22 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
+    pub(crate) fn key_kept_from_question(&self) -> bool {
+        let focused = self.seat.get_keyboard().and_then(|k| k.current_focus())
+            .is_some_and(|held| held.wl_surface().is_some_and(|s| crate::trusted::is_trusted(&s)));
+        let first = || !self.is_locked() && self.whole_keyboard_panels().first().is_some_and(|l| crate::trusted::is_trusted(l.wl_surface()));
+        !self.plugged.now && (focused || first())
+    }
+
     pub(super) fn question_on_a_panel(&self) -> bool {
         self.root_is_asking(crate::trusted::asks)
+    }
+
+    fn only_the_password_asked(&self) -> bool {
+        let password = |l: &smithay::desktop::LayerSurface| l.namespace() == crate::trusted::QUESTION && !crate::trusted::counts(l);
+        let mut asked = self.space.outputs().flat_map(|o| layer_map_for_output(o).layers().filter(|l| crate::trusted::asks(l)).map(password).collect::<Vec<_>>());
+        let first = asked.next();
+        first == Some(true) && asked.all(|p| p) && !self.root_is_asking(|_| false)
     }
 
     fn root_is_asking(&self, is_question: impl Fn(&smithay::desktop::LayerSurface) -> bool) -> bool {
@@ -58,13 +72,37 @@ impl<BackendData: Backend> Compose<BackendData> {
 
     pub(crate) fn not_for_a_made_up_press(&self, did: &crate::virtual_input::Did) -> bool {
         use crate::virtual_input::Did;
+        let password_only = || self.ring.carried_click && matches!(did, Did::Button(_)) && self.only_the_password_asked();
         did.is_press()
-            && (self.question_on_a_panel()
+            && !self.typed_into_the_password_box(did)
+            && ((self.question_on_a_panel() && !password_only())
                 || match did {
                     Did::Key(_) => self.keys_kept_for_the_person(),
                     Did::Button(_) => self.click_kept_for_the_person(),
                     _ => false,
                 })
+    }
+
+    fn typed_into_the_password_box(&self, did: &crate::virtual_input::Did) -> bool {
+        use crate::virtual_input::Did;
+        let password = |l: &smithay::desktop::LayerSurface| l.namespace() == crate::trusted::QUESTION && !crate::trusted::counts(l);
+        if !self.keys_changed.unmarked_bluetooth || !self.only_the_password_asked() {
+            return false;
+        }
+        match did {
+            Did::Key(_) => self.whole_keyboard_panels().first().is_some_and(password),
+            Did::Button(_) => match self.surface_under(self.pointer.current_location()).map(|under| under.0) {
+                Some(PointerFocusTarget::WlSurface(surface)) => {
+                    let mut root = surface;
+                    while let Some(parent) = smithay::wayland::compositor::get_parent(&root) {
+                        root = parent;
+                    }
+                    self.space.outputs().any(|o| layer_map_for_output(o).layer_for_surface(&root, WindowSurfaceType::TOPLEVEL).is_some_and(password))
+                }
+                _ => false,
+            },
+            _ => false,
+        }
     }
 
     pub(crate) fn kept_for_the_person(&self, surface: &smithay::reexports::wayland_server::protocol::wl_surface::WlSurface) -> bool {

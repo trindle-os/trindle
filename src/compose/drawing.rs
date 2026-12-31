@@ -1,4 +1,5 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Drawing the pointer, the windows and their layers into one list for a screen.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -21,7 +22,6 @@ pub static CLEAR_COLOR_FULLSCREEN: Color32F = Color32F::new(0.0, 0.0, 0.0, 0.0);
 
 pub struct PointerElement {
     buffer: Option<MemoryRenderBuffer>,
-
     hotspot: Point<i32, smithay::utils::Logical>,
     status: CursorImageStatus,
 }
@@ -91,7 +91,6 @@ where
     {
         match &self.status {
             CursorImageStatus::Hidden => vec![],
-
             CursorImageStatus::Named(_) => {
                 let Some(buffer) = self.buffer.as_ref() else { return vec![] };
                 let at = (location - self.hotspot.to_physical_precise_round(scale)).to_f64();

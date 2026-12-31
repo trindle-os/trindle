@@ -6,9 +6,10 @@ use std::path::{Path, PathBuf};
 use crate::store::parts;
 use crate::common::files::data_home;
 use super::install::{install_with};
-use super::launchers::{is_terminal, put_launchers, take_launchers};
+use super::launchers::{is_terminal, launchers_of, put_launchers, take_launchers};
 use super::needs::{answered, candidate, debs_in, download, providers};
-use super::run::{plain_command, run_boxed_bus};
+use super::opened;
+use super::run::{plain_command, run_boxed_handed, Desk};
 use super::x11::{run_own_x11};
 use super::{FIRST_APPS, allow, allowed, categories, folder, lines_at, mark_asked, version, write_kept_lines};
 
@@ -40,7 +41,6 @@ pub fn first_apps() -> i32 {
         .collect();
     let mut offered = lines_at(&offered_file());
     for (name, deb) in to_offer(&available, &offered) {
-
         offered.push(name.clone());
         let _ = write_kept_lines(&offered_file(), t!("common-unreadable-name-box-offered"), &offered);
         if version(&name).is_some() {
@@ -63,7 +63,19 @@ pub fn first_apps() -> i32 {
     for (name, _) in &available {
         let_terminal_out(name, &mut offered);
     }
+    mark_old_launchers();
     0
+}
+
+fn mark_old_launchers() {
+    let Some(word) = opened::word() else { return };
+    for name in super::installed() {
+        let old = launchers_of(&name).iter().any(|p| std::fs::read_to_string(p).is_ok_and(|t| opened::stale(&t, &word)));
+        if old {
+            take_launchers(&name);
+            let _ = put_launchers(&name, &folder(&name).join("files"));
+        }
+    }
 }
 
 fn keep_settings(name: &str) {
@@ -142,7 +154,9 @@ pub fn main(args: Vec<String>) -> i32 {
     match arg(1) {
         "--first" => return first_apps(),
         "--patch" => return crate::store::patch::main(),
+        "--auto-update" => return crate::store::auto_update::main(),
         "--ask" if !arg(2).is_empty() => return crate::store::asking::main(arg(2)),
+        "--allowed" if args.len() > 3 => return crate::store::first_opening::main(arg(2), arg(3)),
         "--gather" if !arg(2).is_empty() => return gather(Path::new(arg(2)), &args[3..]),
         "--own-x11" if args.len() > 3 => return run_own_x11(arg(2), &args[3..]),
         "--appimage" if !arg(2).is_empty() => return crate::store::loose::appimage(Path::new(arg(2)), &args[3..]),
@@ -161,14 +175,32 @@ pub fn main(args: Vec<String>) -> i32 {
     };
     if !crate::store::deb::valid_name(name) || version(name).is_none() {
         eprintln!("trindle-boxed: {name} is not installed in its own folder");
+        super::x11::tell(&t!("store-boxed-not-there", app = crate::store::sandbox_ask::one_line(name)), t!("store-boxed-not-there-package"));
+        return 1;
+    }
+    if super::is_anothers(name) {
+        eprintln!("trindle-boxed: {name} is a name another kind of app is known by; it does not start");
+        super::x11::tell(name, t!("store-fence-bad-name"));
         return 1;
     }
     let allowed = allowed(name);
+    let (command, given) = opened::split(&args[2..], opened::word().as_deref());
+    if command.is_empty() {
+        eprintln!("trindle-boxed: give a package installed in its own folder, then the command to run");
+        return 2;
+    }
     if allowed.iter().any(|a| a == "computer") {
         tell_once(&folder(name));
-        let e = plain_command(&folder(name), &args[2..]).exec();
-        eprintln!("trindle-boxed: could not start {}: {e}", args[2]);
+        let e = plain_command(&folder(name), &command).exec();
+        eprintln!("trindle-boxed: could not start {}: {e}", command[0]);
         return 1;
     }
-    run_boxed_bus(&folder(name), name, &allowed, &[], &args[2..])
+    let at = folder(name);
+    let handed = opened::for_box(&allowed, &given, &opened::Places::here(&at), &at);
+    if handed.refused > 0 {
+        eprintln!("trindle-boxed: {name}: {} of the files it was opened with were not handed in", handed.refused);
+        super::x11::tell(&t!("store-boxed-files-refused", app = name, n = handed.refused), t!("store-boxed-files-refused-why"));
+    }
+    let boxed = || if super::again::handed(name, &super::mic::before(allowed.clone()), &command, &given) { 0 } else { run_boxed_handed(&at, name, &allowed, (&handed.args, &handed.fds()), &command, Desk::WindowAndBus) };
+    super::opening::Opening::package(&at, name).run(name, boxed, |_| super::open::package(&at, &command))
 }

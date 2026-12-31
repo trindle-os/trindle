@@ -1,5 +1,4 @@
-//! Fonts people add themselves: unpacked into their own folder, checked for
-//! shape, and listed for Settings.
+//! Fonts people add themselves.
 
 use std::path::{Path, PathBuf};
 
@@ -30,7 +29,6 @@ fn gently(program: &str, args: &[&str]) -> std::io::Result<std::process::ExitSta
 
 const MOST_FILES: u64 = 5000;
 const MOST_UNPACKED: u64 = 1 << 30;
-
 const MOST_LISTING: usize = 4 << 20;
 
 fn zip_totals(listing: &str) -> Option<(u64, u64)> {
@@ -78,7 +76,6 @@ fn unpack(file: &Path, into: &Path) -> Result<(), String> {
         Some(_) => return Err(t!("common-fonts-too-big").to_string()),
         None => return Err(t!("common-fonts-unpack-failed").to_string()),
     }
-
     let done = if zip {
         gently("unzip", &["-q", "-o", &file, "-d", &out])
     } else {
@@ -131,7 +128,6 @@ pub fn add_fonts(file: &Path) -> Result<Added, String> {
         if added.made + added.already + added.taken.len() == 0 {
             return Err(t!("common-fonts-none").to_string());
         }
-
         for (n, t) in added.taken.iter_mut().enumerate() {
             let at = keep.join(n.to_string());
             std::fs::create_dir_all(&at).map_err(|e| e.to_string())?;
@@ -220,7 +216,6 @@ mod tests {
         let sh = crate::common::needs::program("sh");
         crate::common::needs::program("nice");
         assert!(gently(&sh.to_string_lossy(), &["-c", "test \"$(nice)\" = 19"]).unwrap().success());
-
         let code = crate::common::source::code(include_str!("packs.rs")).split_once("#[cfg(test)]").unwrap().0;
         assert_eq!(code.matches("Command::new(").count(), 2, "a program is started outside `gently` and the listing");
         assert_eq!(code.matches("gently(\"").count(), 2);
@@ -303,7 +298,6 @@ mod tests {
         let mut counted = Added::default();
         fonts_in(&work, &dest, &mut counted);
         assert_eq!((counted.made, counted.already, counted.taken.len()), (1, 0, 0));
-
         fonts_in(&work, &dest, &mut counted);
         assert_eq!((counted.made, counted.already, counted.taken.len()), (1, 1, 0));
         let mut added: Vec<String> = std::fs::read_dir(&dest).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();

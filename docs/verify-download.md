@@ -2,7 +2,7 @@
 
 The Trindle image comes with two more files next to it:
 
-- `SHA256SUMS`: the image's file name and its SHA-256, one line, in the form `<hash>  trindle-<version>-amd64.iso`, for example `trindle-0.9.1-beta.4-amd64.iso`.
+- `SHA256SUMS`: the image's file name and its SHA-256, one line, in the form `<hash>  trindle-<version>-build<number>-amd64.iso`, for example `trindle-0.9.5-build90-amd64.iso`.
 - `SHA256SUMS.sig`: a signature of that file, made with the Trindle Archive key.
 
 The key's fingerprint is:

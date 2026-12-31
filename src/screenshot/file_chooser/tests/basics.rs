@@ -1,4 +1,4 @@
-//! Tests: basics.
+//! Tests.
 
 #[cfg(test)]
 use super::*;
@@ -6,7 +6,6 @@ use super::*;
 #[test]
 fn a_files_size_and_day_follow_the_language() {
     use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
-
     let long_ago = 1_405_000_000;
     assert_eq!(crate::common::kinds::when_text(long_ago), "10 Jul 2014");
     let made_up = "kit-date-month-short-jul = Jlo\nkit-date-pattern-day-short-year = %Y/%b/%-d\nkit-number-decimal = ,\nkit-size-kb = { $size } Ko\n";
@@ -29,18 +28,14 @@ fn a_chooser_with_a_window_looks_at_the_disk_only_on_threads() {
     let chosen: Rc<RefCell<Option<Outcome>>> = Rc::default();
     let told = chosen.clone();
     let mut c = Chooser::new(ask, move |outcome| *told.borrow_mut() = Some(outcome));
-
     c.kept = std::env::temp_dir().join(format!("trindle-chooser-threads-kept-{}", std::process::id()));
-
     assert!(!c.listed && c.entries.is_empty() && c.looks.is_empty());
     assert_eq!((c.at.clone(), c.places.len()), (Where::Folder(dir.clone()), 3));
-
     let events = crate::toolkit::event::Loop::new();
     let heard: Rc<RefCell<Vec<Msg>>> = Rc::default();
     let hears = heard.clone();
     c.set_post(events.post(move |m: Msg| hears.borrow_mut().push(m)));
     assert!(!c.listed && c.entries.is_empty(), "the folder was read on the window's own loop");
-
     let turn = |c: &mut Chooser, done: &dyn Fn(&Chooser) -> bool| {
         for _ in 0..50 {
             if done(c) {
@@ -58,10 +53,8 @@ fn a_chooser_with_a_window_looks_at_the_disk_only_on_threads() {
     assert_eq!(c.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["Albums", "notes.txt"]);
     assert_eq!((c.places[0].label.as_str(), c.places[1].label.as_str(), c.places.last().map(|p| p.label.as_str())), ("Recent", "Home", Some("System disk")));
     assert!(c.watched.contains(&dir), "the folder shown is not watched");
-
     assert!(turn(&mut c, &|c| c.taken().is_some()), "the name typed was never looked at");
     assert_eq!(c.accept_words(), "Replace");
-
     c.update(Msg::Changed);
     c.update(Msg::Changed);
     assert_eq!((c.looks.len(), c.again), (1, true), "a place out being read was sent for again");
@@ -75,7 +68,6 @@ fn a_chooser_with_a_window_looks_at_the_disk_only_on_threads() {
 type Turn<'a> = &'a dyn Fn(&mut Chooser, &dyn Fn(&Chooser) -> bool) -> bool;
 
 fn into_a_folder(c: &mut Chooser, dir: &std::path::Path, turn: Turn) {
-
     let albums = c.entries.iter().position(|e| e.folder).unwrap();
     c.update(Msg::Open(albums));
     assert_eq!(c.at, Where::Folder(dir.join("Albums")));
@@ -84,7 +76,6 @@ fn into_a_folder(c: &mut Chooser, dir: &std::path::Path, turn: Turn) {
 }
 
 fn a_folder_made_and_a_save_held_back_and_made(c: &mut Chooser, dir: &std::path::Path, chosen: &std::rc::Rc<std::cell::RefCell<Option<Outcome>>>, turn: Turn) {
-
     let before = super::looks::ran_on::count();
     c.update(Msg::NewFolder);
     assert!(c.renaming.is_none() && !c.entries.iter().any(|e| e.name == "New folder"), "the folder was shown before a thread answered");
@@ -121,7 +112,6 @@ fn every_mode_has_one_line_rows_at_the_compact_level_and_no_folder_is_called_one
         let folder = c.entries.iter().find(|e| e.folder).expect("the folder is listed");
         let row = c.row(folder);
         assert!(row.under.is_none(), "{mode:?}: one line");
-
         assert!(row.folder && c.entries.iter().filter(|e| !e.folder).all(|e| !c.row(e).folder), "{mode:?}");
         for p in &c.places {
             let is = p.icon.starts_with("folder-") || p.icon == "user-home-symbolic";
@@ -145,7 +135,6 @@ fn every_mode_has_one_line_rows_at_the_compact_level_and_no_folder_is_called_one
         heights(&c.view(), &mut tall);
         assert_eq!(tall, [room.side_row, room.row], "{mode:?}: the places, then the folder's contents");
     }
-
     let before = theme::sheet().rich_row;
     assert!((8.0 * before / room.row).floor() >= 16.0, "{} against {before}", room.row);
     std::fs::remove_dir_all(&dir).unwrap();
@@ -172,13 +161,11 @@ fn the_main_button_says_replace_while_the_name_typed_is_taken() {
             let taken = *words == "Replace";
             assert_eq!(already(&c), if taken { vec![format!("{} already exists.", typed.trim())] } else { Vec::new() }, "{accept:?}: {typed:?} typed");
         }
-
         c.update(Msg::Name("new.txt".into()));
         let at = c.entries.iter().position(|e| e.name == "notes.txt").unwrap();
         c.update(Msg::Choose(at));
         assert_eq!((c.name.as_str(), main_button(&c)), ("notes.txt", ("Replace".to_string(), true)), "{accept:?}");
     }
-
     let ask = Ask { title: "Made up".into(), accept: None, mode: Mode::Open { many: false, folder: false }, filters: Vec::new(), filter: None,
                     choices: Vec::new(), folder: Some(dir.clone()), name: "notes.txt".into(), app_id: "org.example.Paint".into() };
     let mut c = Chooser::looked(ask, |_| {});
@@ -202,7 +189,6 @@ fn replace_is_one_press_on_its_button_and_two_by_enter_or_a_double_click() {
                         folder: Some(dir.join("in")), name: name.into(), app_id: "org.example.Paint".into() };
         let heard = chosen.clone();
         let mut c = Chooser::looked(ask, move |o| *heard.borrow_mut() = Some(o));
-
         c.kept = dir.join("folders");
         (c, chosen)
     };
@@ -211,12 +197,10 @@ fn replace_is_one_press_on_its_button_and_two_by_enter_or_a_double_click() {
         _ => Vec::new(),
     };
     let there = vec![dir.join("in/notes.txt")];
-
     let (mut c, chosen) = start("notes.txt");
     assert_eq!(main_button(&c).0, "Replace");
     c.update(Msg::Accept);
     assert_eq!(saved(&chosen), there);
-
     let (mut c, chosen) = start("notes.txt");
     let _ = c.view();
     c.update(Msg::Submit);
@@ -224,27 +208,22 @@ fn replace_is_one_press_on_its_button_and_two_by_enter_or_a_double_click() {
     assert_eq!(main_button(&c).0, "Replace");
     c.update(Msg::Submit);
     assert_eq!(saved(&chosen), there);
-
     let (mut c, chosen) = start("notes.txt");
     c.update(Msg::Submit);
     c.update(Msg::Accept);
     assert_eq!(saved(&chosen), there);
-
     let (mut c, chosen) = start("new.txt");
     let at = c.entries.iter().position(|e| e.name == "notes.txt").unwrap();
     c.update(Msg::Open(at));
     assert!(chosen.borrow().is_none() && c.name == "notes.txt");
-
     c.update(Msg::Name("notes.txt".into()));
     c.update(Msg::Submit);
     assert!(chosen.borrow().is_none(), "held back afresh after the name was typed again");
-
     let (mut c, chosen) = start("later.txt");
     assert_eq!(main_button(&c).0, "Save");
     std::fs::write(dir.join("in/later.txt"), b"came since").unwrap();
     c.update(Msg::Accept);
     assert!(chosen.borrow().is_none());
-
     let (mut c, chosen) = start("fresh.txt");
     c.update(Msg::Submit);
     assert_eq!(saved(&chosen), [dir.join("in/fresh.txt")]);

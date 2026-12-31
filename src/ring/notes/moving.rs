@@ -1,4 +1,4 @@
-//! Moving a pinned circle by hand: picking it up, dragging it, and dropping or putting it back.
+//! Moving a pinned circle by hand.
 
 use crate::toolkit::{t, theme};
 use crate::toolkit::window::Keys;
@@ -6,11 +6,10 @@ use crate::toolkit::window::Keys;
 use super::{Notes, now_ms};
 
 impl Notes {
-
     pub(super) fn pick_up(&self, id: u32) {
         let win = self.wins.borrow().get(&id).cloned();
         let Some(w) = win else { return };
-        let local = w.shown.with(|c| c.last.get());
+        let local = w.shown.with(|c| c.on_card(c.last.get().0, c.last.get().1));
         if !self.stack.borrow_mut().pick_up(id, local, self.corner.get(), self.screen(), now_ms()) {
             if !self.stack.borrow().pinned(id) {
                 self.say_why(id, t!("ring-notes-pin-to-move"));

@@ -7,9 +7,6 @@ settings-sounds-title = 声音
 # Words a person might type into the Settings search to find the sounds page; separate them with spaces.
 settings-sounds-keywords = 声音 提示音 启动 登录 注销 关机 充电器 插入 拔出 电池 警报 蜂鸣 关闭 安静 自己的 自定义 添加 文件 wav ogg mp3
 
-# Introduction under the heading of the sounds page, and the words behind the page i.
-settings-sounds-help = 为每个时刻（例如登录时）选择声音。你也可以添加自己的声音。
-
 # First choice in each moment's list of sounds: that moment makes no sound.
 settings-sounds-off = 关闭
 
@@ -79,17 +76,14 @@ settings-sounds-moment-logout-short = 注销
 # Heading of the notifications line.
 settings-sounds-moment-notification-short = 通知
 
-# Small words under the logging out line.
-settings-sounds-moment-logout-about = 重启和关机时也一样。
-
 # Heading and slider name for the volume of the logging in and out sounds.
-settings-sounds-volume-coming = 登录和注销声音的音量
+settings-sounds-volume-coming = 登录和注销音量
 
 # Heading and slider name for the volume of notification sounds.
-settings-sounds-volume-notifications = 通知的音量
+settings-sounds-volume-notifications = 通知音量
 
 # Heading and slider name for the volume of the charger and battery sounds.
-settings-sounds-volume-power = 电源声音的音量
+settings-sounds-volume-power = 电源声音音量
 
 # Name of the round button that plays the sound chosen for a moment, or an added sound.
 settings-sounds-hear = 播放
@@ -98,35 +92,34 @@ settings-sounds-hear = 播放
 settings-sounds-add = 添加声音文件
 
 # Name of the button that opens the folder where added sounds are kept.
-settings-sounds-open-folder = 打开存放已添加声音的文件夹
+settings-sounds-open-folder = 打开声音文件夹
 
 # Red words under the add sounds line when the folder could not be opened.
 settings-sounds-folder-not-opened = 无法打开该文件夹。
 
 # Red words under the add sounds line when the folder for added sounds could not be made.
-settings-sounds-folder-not-made = Trindle 无法创建存放你的声音的文件夹。
+settings-sounds-folder-not-made = 无法创建存放已添加声音的文件夹。
 
 # Name of the button that plays the sound being added, when one of the same name is already there.
-settings-sounds-hear-new = 播放新的声音
+settings-sounds-hear-new = 播放新声音
 
 # Name of the button that plays the sound already there, when one of the same name is being added.
-settings-sounds-hear-old = 播放已有的声音
+settings-sounds-hear-old = 播放已有声音
 
 # Heading of the line for adding sounds.
 settings-sounds-add-heading = 添加声音
 
 # Name of the bin button that removes a sound added by the person.
-# SAFETY: needs a human review before it ships
-settings-sounds-remove = 移除此声音
+settings-sounds-remove = 移除声音
 
 # Heading of the line shown when no sounds have been added.
-settings-sounds-none-yet = 还没有添加
+settings-sounds-none-yet = 尚未添加
 
 # Red words under a moment's line when its chosen sound file is gone.
-settings-sounds-gone = 这台电脑上已没有该声音。请另选一个。
+settings-sounds-gone = 电脑上已没有该声音。请另选一个。
 
 # Red words under a line when a sound would not play.
-settings-sounds-would-not-play = 声音没有播放。请在“音频”中检查你的扬声器。
+settings-sounds-would-not-play = 声音没有播放。请在“音频”中检查扬声器。
 
 # Title of the window for choosing sound files.
 settings-sounds-chooser-title = 选择声音文件
@@ -140,20 +133,20 @@ settings-sounds-not-playable = Trindle 无法识别 { $name } 的文件类型，
 # Red words under the add sounds line when a file could not be copied in; { $name } is the file name.
 settings-sounds-not-copied = 无法复制 { $name }。
 
-# Green words under the add sounds line after sounds were added; { $n } is how many.
+# Words under the add sounds line after sounds were added; { $n } is how many.
 settings-sounds-added =
     { $n ->
-       *[other] 已添加 { $n } 个声音。你现在可以在上方的任何时刻选用。
+       *[other] 已添加 { $n } 个声音
     }
 
 # Red words under the question about a sound of the same name when it could not be replaced; { $name } is the file name.
 settings-sounds-not-replaced = 无法替换 { $name }。
 
-# Green words after one sound took the place of the one there; { $name } is the file name.
-settings-sounds-replaced-one = 已替换 { $name }。
+# Words after one sound took the place of the one there; { $name } is the file name.
+settings-sounds-replaced-one = 已替换 { $name }
 
-# Green words after several sounds took the place of the ones there; { $n } of { $total } were done.
-settings-sounds-replaced-some = 已替换 { $total } 个中的 { $n } 个。
+# Words after several sounds took the place of the ones there; { $n } of { $total } were done.
+settings-sounds-replaced-some = 已替换 { $total } 个中的 { $n } 个
 
 # Red words under a sound's line when it could not be removed.
 settings-sounds-not-removed = 无法移除。
@@ -164,18 +157,8 @@ settings-sounds-not-set-back = Trindle 已移除该声音，但无法为那个�
 # Title of the card with the sounds for logging in and out and notifications.
 settings-sounds-coming-title = 登录和注销
 
-# Words behind the i of that card.
-settings-sounds-coming-about = 每个音量以十为单位，从 0 到 100。松开时你会听到一次该声音。
-
 # Title of the card with the charger and battery sounds.
 settings-sounds-power-title = 电源
 
-# Words behind the i of that card.
-settings-sounds-power-about = 插入和拔出充电器，以及电量低时的声音。音量以十为单位，从 0 到 100。松开时你会听到一次该声音。
-
 # Title of the card with the sounds the person added.
-settings-sounds-own-title = 你自己的声音
-
-# Words behind the i of that card.
-# SAFETY: needs a human review before it ships
-settings-sounds-own-about = WAV、OGG、Opus、FLAC 或 MP3。Trindle 会把它们复制到你自己的文件夹中，所以原文件可以移动或删除。之后你可以像选其他声音一样，为任何时刻选用它们。如果你移除某个声音，用到它的时刻会恢复为通常的声音。
+settings-sounds-own-title = 自己的声音

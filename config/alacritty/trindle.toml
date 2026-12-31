@@ -1,5 +1,4 @@
-# Trindle's look and habits for Alacritty, the terminal. Read through the
-# import in each person's own alacritty.toml, so anything they set there wins.
+# Trindle's look and habits for Alacritty, the terminal.
 
 [window]
 padding = { x = 8, y = 8 }
@@ -9,8 +8,6 @@ dynamic_title = true
 normal = { family = "monospace" }
 size = 11.0
 
-# Trindle's dark colours: the near-black page, its box and quiet greys, and
-# the highlight colours.
 [colors.primary]
 background = "#0e0f13"
 foreground = "#f4f4f6"
@@ -39,8 +36,6 @@ white = "#fafafa"
 text = "#09090b"
 background = "#fbc711"
 
-# Selecting text copies it; a right click pastes. Ctrl+Shift+C and V copy
-# and paste too, and Ctrl with + and - make the text bigger and smaller.
 [selection]
 save_to_clipboard = true
 

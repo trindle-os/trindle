@@ -1,13 +1,13 @@
-//! Appearance: the mouse pointer, its theme and its size, with a drawing of the pointer in use.
+//! Appearance.
 
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use super::{Appearance, write_ini};
+use super::Appearance;
 use crate::common::files::home;
-use crate::common::run;
+use crate::common::{look, own_look};
 use crate::settings::session_env;
-use crate::settings::ui::{dropdown, group, line, on, Kit, Msg, Page, not_saved};
+use crate::settings::ui::{dropdown, group, line, on, Kit, Msg, Page};
 use crate::toolkit::t;
 use crate::toolkit::widget::{self, drawing, note, row, Length, Node, Rect};
 use tiny_skia::Transform;
@@ -21,44 +21,24 @@ impl Appearance {
         if let Some(s) = &size {
             self.cursor_size = s.clone();
         }
-        let back = kit.then::<Appearance, std::io::Result<()>>(move |me, k, written| {
-
-            if k.settle_quietly(key, written, not_saved()).is_none() {
-                me.shown(k);
-                return;
-            }
-            let mut changes: Vec<(&str, Option<&str>)> = Vec::new();
-            if let Some(t) = &theme {
-                changes.push(("XCURSOR_THEME", Some(t)));
-            }
-            if let Some(s) = &size {
-                changes.push(("XCURSOR_SIZE", Some(s)));
-            }
-            if !session_env::update(&changes, k, key, "Saved") {
-                me.shown(k);
-            }
-        });
-        let (t, s) = (self.cursor.clone(), self.cursor_size.clone());
-        let (theme_set, size_set) = (key == CURSOR, key == CURSOR_SIZE);
-        run::on_thread(move || {
-            if theme_set {
-                write_ini("gtk-cursor-theme-name", &t)?;
-            }
-            if size_set {
-                write_ini("gtk-cursor-theme-size", &s)?;
-            }
-            Ok(())
-        }, back);
+        let mut changes: Vec<(&str, Option<&str>)> = Vec::new();
+        if let Some(t) = &theme {
+            changes.push((own_look::POINTER_KEY, Some(t)));
+        }
+        if let Some(s) = &size {
+            changes.push((own_look::POINTER_SIZE_KEY, Some(s)));
+        }
+        if !session_env::update(&changes, kit, key, "Saved") {
+            self.shown(kit);
+            return;
+        }
+        std::thread::spawn(look::spread);
     }
 
     pub(super) fn pointer_card(&self, kit: &Kit) -> Node<Msg> {
-
-        let shown: Vec<String> = self.cursors.iter()
-            .map(|t| if t == "Adwaita" { t!("settings-appearance-cursor-standard").to_string() } else { t.clone() })
-            .collect();
+        let shown: Vec<String> = self.cursors.iter().map(|t| theme_name(t)).collect();
         let at = self.cursors.iter().position(|t| *t == self.cursor);
         let themes = self.cursors.clone();
-
         let theme = if shown.len() < 2 {
             note(shown.first().cloned().unwrap_or_else(|| t!("settings-appearance-cursor-standard").to_string()))
         } else {
@@ -96,6 +76,11 @@ const CURSOR_SIZE: &str = "appearance:cursor-size";
 
 fn icon_dirs() -> [PathBuf; 3] {
     [home().join(".local/share/icons"), home().join(".icons"), PathBuf::from("/usr/share/icons")]
+}
+
+fn theme_name(set: &str) -> String {
+    use crate::common::pointer::{THEME, THEME_BIG};
+    if set == THEME { t!("settings-appearance-cursor-standard").to_string() } else if set == THEME_BIG { t!("settings-appearance-cursor-big").to_string() } else { set.to_string() }
 }
 
 pub(super) fn cursor_themes() -> Vec<String> {
@@ -145,7 +130,6 @@ fn arrow(img: &xcursor::parser::Image) -> Option<Arrow> {
         return None;
     }
     for (out, px) in pic.pixels_mut().iter_mut().zip(img.pixels_rgba.chunks_exact(4)) {
-
         let a = px[3];
         if let Some(c) = tiny_skia::PremultipliedColorU8::from_rgba(px[0].min(a), px[1].min(a), px[2].min(a), a) {
             *out = c;

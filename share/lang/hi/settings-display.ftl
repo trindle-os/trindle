@@ -7,13 +7,11 @@ settings-display-title = डिस्प्ले
 # Words a person might type into the Settings search to find the display page; separate them with spaces.
 settings-display-keywords = screen monitor resolution size scale zoom bigger smaller rotate refresh night light warm blue light evening eyes स्क्रीन मॉनिटर रिज़ॉल्यूशन आकार ज़ूम बड़ा छोटा घुमाएँ नाइट लाइट गर्म शाम आँखें
 
-# SAFETY: needs a human review before it ships
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = बदलाव तुरंत लागू होते हैं। अगर स्क्रीन गड़बड़ हो जाए तो कुछ न करें। जब तक आप रखें न दबाएँ, 15 सेकंड बाद वह अपने आप पहले जैसी हो जाती है। नाइट लाइट शाम को स्क्रीन को गर्म कर देती है।
+settings-display-help = बदलाव तुरंत लागू होते हैं। स्क्रीन गड़बड़ हो जाए तो कुछ न करें: रखें न दबाने पर 15 सेकंड बाद वह पहले जैसी हो जाती है।
 
-# SAFETY: needs a human review before it ships
 # Question along the bottom of the page while a change of displays waits to be kept.
-settings-display-foot-keep = क्या यह व्यवस्था रखें?
+settings-display-foot-keep = व्यवस्था रखें?
 
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = डिस्प्ले जाँचे जा रहे हैं…
@@ -104,20 +102,16 @@ settings-display-size = आकार
 settings-display-rotation = घुमाव
 
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = यह डिस्प्ले इस्तेमाल करें
+settings-display-use = डिस्प्ले इस्तेमाल करें
 
 # Small words under that line for the only display in use.
-settings-display-use-only = इस्तेमाल में अकेले डिस्प्ले को आप बंद नहीं कर सकते।
-
-# SAFETY: needs a human review before it ships
-# Words behind the i of a display's card.
-settings-display-card-about = बदलाव तुरंत लागू होते हैं। अगर स्क्रीन गड़बड़ हो जाए तो कुछ न करें। जब तक आप रखें न दबाएँ, 15 सेकंड बाद वह अपने आप पहले जैसी हो जाती है। अनुशंसित रिज़ॉल्यूशन वह है जिसके लिए स्क्रीन बनी है। मानक आकार वह है जो Trindle ने इस स्क्रीन के लिए चुना।
+settings-display-use-only = इस्तेमाल में अकेला डिस्प्ले बंद नहीं किया जा सकता।
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
 settings-display-place-name = { $display } को रखें
 
 # Heading of the line for placing the second display, when there are only two.
-settings-display-place-it = इसे रखें
+settings-display-place-it = जगह
 
 # Small words under a display's placing line; { $display } is the display and { $other } the one it is placed beside.
 settings-display-relative = { $display }, { $other } के सापेक्ष
@@ -125,16 +119,12 @@ settings-display-relative = { $display }, { $other } के सापेक्�
 # Title of the card about where displays sit.
 settings-display-arrangement-title = व्यवस्था
 
-# Words behind the i of that card.
-settings-display-arrangement-about = तय करें कि डिस्प्ले एक-दूसरे के बगल में कहाँ रखे हैं, ताकि पॉइंटर उनके साझा किनारे से एक से दूसरे पर जा सके।
-
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = एक को दूसरे के बगल में रखने के लिए दो डिस्प्ले चाहिए।
+settings-display-arrangement-waits = डिस्प्ले रखने के लिए दो डिस्प्ले चाहिए।
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = यह बदला नहीं जा सका।
+settings-display-refused = डिस्प्ले बदले नहीं जा सके। फिर कोशिश करें।
 
-# SAFETY: needs a human review before it ships
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
@@ -147,22 +137,16 @@ settings-display-aloud-changed =
 settings-display-not-undone = बदलाव वापस नहीं किया जा सका। { $why }
 
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = व्यवस्था अभी इस्तेमाल में है, पर Trindle उसे अगले लॉगिन के लिए सहेज नहीं सका।
+settings-display-not-kept = व्यवस्था इस्तेमाल में है, पर अगले लॉगिन के लिए सहेजी नहीं जा सकी। फिर कोशिश करें।
 
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = कुछ नहीं बदला
 
 # Small words under that line.
-settings-display-refused-change = यह बदलाव नहीं हो सका।
-
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = बदलाव तुरंत लागू होते हैं
+settings-display-refused-change = डिस्प्ले बदले नहीं जा सके। फिर कोशिश करें।
 
 # Title of the night light card.
 settings-display-night-title = नाइट लाइट
-
-# Words behind the i of that card.
-settings-display-night-about = शाम को स्क्रीन गर्म हो जाती है, जो आँखों के लिए आसान है। यह आपके टाइम ज़ोन से निकाले गए सूर्यास्त और सूर्योदय के साथ चलती है, या आपके तय किए समय पर। अगर Trindle आपके टाइम ज़ोन से यह नहीं जान पाता कि आप कहाँ हैं, तो वह आपके तय किए समय इस्तेमाल करता है।
 
 # Heading of the night light line, and name of its switch.
 settings-display-night = नाइट लाइट
@@ -180,7 +164,7 @@ settings-display-when-sun = सूर्यास्त से सूर्य�
 settings-display-when-times = तय समय
 
 # Heading of the When line, and name of its list.
-settings-display-when = कब
+settings-display-when = समय-सारणी
 
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = से
@@ -217,7 +201,7 @@ settings-display-many-displays-tip =
 settings-display-no-display = कोई डिस्प्ले नहीं
 
 # Name of the large picture of the displays.
-settings-display-your-displays = आपके डिस्प्ले
+settings-display-your-displays = डिस्प्ले
 
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle को कोई डिस्प्ले नहीं मिला।
@@ -232,13 +216,37 @@ settings-display-none-heading = कोई डिस्प्ले नहीं 
 settings-display-graphics-title = ग्राफ़िक्स
 
 # Words behind the i of that card.
-settings-display-graphics-about = इस कंप्यूटर में NVIDIA ग्राफ़िक्स कार्ड है जो ओपन ड्राइवर इस्तेमाल करता है। यह काम करता है, लेकिन लगभग 2022 या उसके बाद का कार्ड धीमा लगेगा, क्योंकि ओपन ड्राइवर कार्ड की गति नहीं बढ़ा सकता। आप इसकी जगह NVIDIA का अपना ड्राइवर इंस्टॉल कर सकते हैं।
+settings-display-graphics-about = NVIDIA ग्राफ़िक्स कार्ड ओपन ड्राइवर इस्तेमाल करता है। यह काम करता है, लेकिन लगभग 2022 या उसके बाद का कार्ड धीमा लगता है, क्योंकि ओपन ड्राइवर कार्ड की गति नहीं बढ़ा सकता। इसकी जगह NVIDIA का अपना ड्राइवर इंस्टॉल किया जा सकता है।
 
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = NVIDIA कार्ड, ओपन ड्राइवर के साथ
-
-# Small words under that line.
-settings-display-nvidia-about = 2022 से आगे के कार्ड धीमे चल सकते हैं।
+settings-display-nvidia = NVIDIA ओपन ड्राइवर
 
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = इसके बारे में क्या करें
+settings-display-nvidia-help = ड्राइवर के बारे में मदद
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = दोनों पर एक जैसा
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = मुख्य स्क्रीन
+
+# Name of the list of screens apps open on.
+settings-display-main = ऐप्स के लिए स्क्रीन
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = पॉइंटर वाली स्क्रीन
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = टच और पेन
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = अपने-आप
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = अपने-आप घुमाना
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = चमक की कुंजियाँ
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = बाहरी स्क्रीन

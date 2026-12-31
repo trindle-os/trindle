@@ -2,7 +2,6 @@
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
 
 use super::which::{is_game, parent_of, steam_game, Places, DEEPEST};
 use super::{hold_while_playing, mpsc, Duration, Filling, Program, ASK_AGAIN, PROFILES, PROFILES_PATH};
@@ -179,9 +178,11 @@ fn serve(address: &str, heard: &Arc<Mutex<Vec<String>>>) -> zbus::blocking::Conn
 }
 
 fn heard_until(heard: &Arc<Mutex<Vec<String>>>, count: usize) -> Vec<String> {
-    let start = Instant::now();
-    while heard.lock().unwrap().len() < count && start.elapsed() < Duration::from_secs(10) {
-        std::thread::sleep(Duration::from_millis(10));
+    for _ in 0..1000 {
+        if heard.lock().unwrap().len() >= count {
+            break;
+        }
+        crate::test_clock::let_pass(10);
     }
     heard.lock().unwrap().clone()
 }
@@ -223,10 +224,10 @@ fn with_no_daemon_the_hold_is_asked_for_again_later() {
     let heard = Arc::new(Mutex::new(Vec::new()));
     let (tx, thread) = holder(&daemon.1, desktop("later"), Duration::from_millis(50));
     tx.send(vec![shown(GAME)]).unwrap();
-    std::thread::sleep(Duration::from_millis(200));
+    crate::test_clock::let_pass(200);
     let _service = serve(&daemon.1, &heard);
     assert_eq!(heard_until(&heard, 1), ["hold performance trindle"]);
-    std::thread::sleep(Duration::from_millis(200));
+    crate::test_clock::let_pass(200);
     assert_eq!(heard.lock().unwrap().len(), 1, "a hold was asked for twice");
     drop(tx);
     thread.join().unwrap();
@@ -250,7 +251,7 @@ fn only_a_window_filling_a_screen_that_shows_is_looked_at() {
         rig.state.go_to_workspace(0);
         rig.state.tidy_after_a_turn();
         assert_eq!(programs(&rig), [me]);
-        let locker = rig.join(ClientState::default());
+        let locker = rig.lock_screen();
         rig.lock_by(locker);
         assert_eq!(programs(&rig), [], "a game behind the lock");
     });

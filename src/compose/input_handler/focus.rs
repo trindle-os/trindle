@@ -1,8 +1,10 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! Which surface the pointer is over and which window or panel a press gives the keyboard to.
 
-use crate::{focus::PointerFocusTarget, shell::FullscreenSurface, state::Backend, Compose};
+use crate::{focus::PointerFocusTarget, shell::{FullscreenSurface, WindowElement}, state::Backend, Compose};
 
 use smithay::{
+    desktop::space::SpaceElement as _,
     desktop::{layer_map_for_output, LayerMap, LayerSurface, WindowSurfaceType},
     input::keyboard::KeyboardHandle, output::Output,
     utils::{Logical, Point, Rectangle, Serial},
@@ -21,12 +23,10 @@ impl<BackendData: Backend> Compose<BackendData> {
             return;
         }
         let keyboard = self.seat.get_keyboard().unwrap();
-        let touch = self.seat.get_touch();
+        self.menu_loses_keys_to_a_press_elsewhere(&keyboard, location, serial);
         let input_method = self.seat.input_method();
-
         if !self.pointer.is_grabbed()
             && (!keyboard.is_grabbed() || input_method.keyboard_grabbed())
-            && !touch.map(|touch| touch.is_grabbed()).unwrap_or(false)
         {
             let output = self.space.output_under(location).next().cloned();
             if let Some(output) = output.as_ref() {
@@ -35,13 +35,11 @@ impl<BackendData: Backend> Compose<BackendData> {
                 }
             }
 
-            if let Some((window, _)) = self.space.element_under(location).map(|(w, p)| (w.clone(), p)) {
-
-                if crate::screen_edge::at_outer_edge(&self.screens(), location, self.config.gap) {
+            if let Some((window, _)) = self.window_under(location).map(|(w, p)| (w.clone(), p)) {
+                if self.at_ring_edge(location) {
                     return;
                 }
-
-                self.focus_window(&window);
+                self.choose_window(&window);
                 return;
             }
 
@@ -51,9 +49,19 @@ impl<BackendData: Backend> Compose<BackendData> {
         }
     }
 
+    fn menu_loses_keys_to_a_press_elsewhere(&mut self, keyboard: &KeyboardHandle<Self>, location: Point<f64, Logical>, serial: Serial) {
+        let Some(crate::focus::KeyboardFocusTarget::LayerSurface(menu)) = keyboard.current_focus() else { return };
+        if !crate::trusted::MENUS.contains(&menu.namespace()) {
+            return;
+        }
+        let on_it = self.surface_under(location).is_some_and(|(under, _)| matches!(under, PointerFocusTarget::WlSurface(s) if &s == menu.wl_surface()));
+        if !on_it {
+            keyboard.set_focus(self, None, serial);
+        }
+    }
+
     fn focus_above_windows(&mut self, keyboard: &KeyboardHandle<Self>, output: &Output, location: Point<f64, Logical>, serial: Serial) -> bool {
         let Some(output_geo) = self.space.output_geometry(output) else { return false };
-
         let full = output.user_data().get::<FullscreenSurface>().and_then(|f| f.get()).is_some();
         let trusted = {
             let layers = layer_map_for_output(output);
@@ -76,17 +84,32 @@ impl<BackendData: Backend> Compose<BackendData> {
             .get::<FullscreenSurface>()
             .and_then(|f| f.get())
         {
+            if self.menu_over_under(&window, location).is_some() {
+                return true;
+            }
             if let Some((_, _)) =
                 window.surface_under(location - output_geo.loc.to_f64(), WindowSurfaceType::ALL)
             {
                 if let Some(surface) = window.0.x11_surface() {
                     self.raise_x11(surface);
                 }
-                keyboard.set_focus(self, Some(window.into()), serial);
+                if self.ring.by_hand {
+                    crate::panel::chosen_now(&window);
+                }
+                if crate::panel::chosen(&window) {
+                    keyboard.set_focus(self, Some(window.into()), serial);
+                }
                 return true;
             }
         }
         self.focus_layer_at(keyboard, output, &ABOVE, location, serial)
+    }
+
+    fn menu_over_under(&self, window: &WindowElement, pos: Point<f64, Logical>) -> Option<Under> {
+        crate::shell::menus_over(&self.space, window).find_map(|menu| {
+            let loc = self.space.element_location(menu)? - menu.geometry().loc;
+            menu.surface_under(pos - loc.to_f64(), WindowSurfaceType::ALL).map(|(surface, at)| (surface, at + loc))
+        })
     }
 
     fn focus_layer_at(&mut self, keyboard: &KeyboardHandle<Self>, output: &Output, which: &[WlrLayer], location: Point<f64, Logical>, serial: Serial) -> bool {
@@ -112,14 +135,12 @@ impl<BackendData: Backend> Compose<BackendData> {
         if self.is_locked() {
             return self.lock_surface_under(pos);
         }
-
         if let Some(found) = self.modal_under(pos) {
             return found.and_then(|(layer, origin)| {
                 layer.surface_under(pos - origin, WindowSurfaceType::ALL)
                     .map(|(surface, loc)| (PointerFocusTarget::from(surface), (loc.to_f64() + origin)))
             });
         }
-
         let output = self.space.outputs().find(|o| {
             self.space.output_geometry(o).is_some_and(|geometry| geometry.contains(pos.to_i32_floor()))
         })?;
@@ -135,30 +156,30 @@ impl<BackendData: Backend> Compose<BackendData> {
             crate::trusted::over_full_screen_under(&layers, pos - output_geo.loc.to_f64(), full)
                 .and_then(|layer| layer_focus(&layers, output_geo, pos, layer))
         {
-
             return Some(focus);
         }
-        if let Some((surface, loc)) = output
-            .user_data()
-            .get::<FullscreenSurface>()
-            .and_then(|f| f.get())
-            .and_then(|w| w.surface_under(pos - output_geo.loc.to_f64(), WindowSurfaceType::ALL))
-        {
-            return Some((surface, loc + output_geo.loc));
+        if let Some(window) = output.user_data().get::<FullscreenSurface>().and_then(|f| f.get()) {
+            if let Some(menu) = self.menu_over_under(&window, pos) {
+                return Some(menu);
+            }
+            if let Some((surface, loc)) = window.surface_under(pos - output_geo.loc.to_f64(), WindowSurfaceType::ALL) {
+                return Some((surface, loc + output_geo.loc));
+            }
         }
         if let Some(focus) = layer_on(&layers, &ABOVE, output_geo, pos) {
             return Some(focus);
         }
         if self.edge_under(pos).is_some() {
-
             return None;
         }
-        if let Some(focus) = self.xdnd_element_under(pos).and_then(|(window, loc)| {
-            window
-                .surface_under(pos - loc.to_f64(), WindowSurfaceType::ALL)
-                .map(|(surface, surf_loc)| (surface, surf_loc + loc))
-        }) {
-            return Some(focus);
+        if let Some((window, loc)) = self.window_under(pos) {
+            let at = pos - loc.to_f64();
+            if let Some((surface, surf_loc)) = window.surface_under(at, WindowSurfaceType::ALL) {
+                return Some((surface, surf_loc + loc));
+            }
+            if window.undrawn_at(at) {
+                return None;
+            }
         }
         layer_on(&layers, &BELOW, output_geo, pos)
     }

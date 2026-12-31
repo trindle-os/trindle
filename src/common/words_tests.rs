@@ -1,6 +1,4 @@
-//! Every word a person reads is in a language file (share/lang/en/), and
-//! the files and the code agree: this runs the missing-words check over the
-//! whole checkout, the same one `trindle-lang-check` runs.
+//! Every word a person reads is in a language file (share/lang/en/), and the files and the code agree.
 
 use std::path::PathBuf;
 
@@ -24,7 +22,6 @@ fn the_program_gives_the_toolkit_its_english_words() {
 const CONVERTED: [&str; 85] = ["common/keyfile.rs", "common/screen_scale.rs", "report", "controller", "corner", "dns", "settings/panels/games.rs", "settings/panels/games", "settings/panels/pads.rs", "settings/panels/outside_card.rs", "settings/session_env.rs", "settings/pad_picture.rs", "settings/wordsheet.rs", "settings/wordsheet", "settings/ui", "settings/window.rs", "settings/command_line.rs", "settings/panels/network", "settings/panels/wallpaper", "settings/panels/appearance", "settings/panels/keyboard", "unlock", "greeter", "ring", "installer", "screenshot", "store", "settings/panels/network.rs",
     "settings/panels/bluetooth.rs", "settings/panels/tailscale.rs", "settings/panels/printers.rs", "settings/panels/blocking.rs",
     "common/cups.rs", "common/dns.rs", "common/home_snapshots.rs", "common/firewall.rs", "common/apps.rs", "common/drive_leave.rs", "common/hidden_drives.rs", "common/capture.rs", "common/screen_reader.rs", "common/sharing.rs", "common/volumes.rs", "common/ring_said.rs", "common/themes.rs", "keyring", "voice", "mcp", "session", "polkit", "admin", "disks", "compose", "plugins", "settings/ui.rs", "settings/pictures.rs", "settings/panels/users.rs", "settings/panels/permissions.rs", "settings/panels/plugin_rows.rs", "settings/panels/ai_programs.rs", "settings/panels/snapshots.rs", "settings/panels/region.rs", "settings/panels/datetime.rs", "settings/panels/plugins.rs", "activity", "text", "thunder", "usbretry", "icons", "settings/panels/display.rs", "settings/panels/wallpaper.rs", "settings/panels/appearance.rs", "settings/panels/audio.rs", "settings/panels/sounds.rs", "settings/panels/power.rs", "settings/panels/keyboard.rs", "settings/panels/ring.rs", "settings/panels/startup.rs", "settings/panels/default_apps.rs", "settings/mod.rs", "settings/help_topics.rs", "settings/panels/help.rs", "settings/panels/about.rs", "settings/panels/thanks.rs", "settings/panels/mod.rs"];
-
 const NOT_WORDS_BLUETOOTH: [&str; 5] = ["No row for this device", "Not supported", "That is not a number", "No PIN was given", "Numbers did not match"];
 
 const NOT_WORDS_SETTINGS: [&str; 3] = ["No such", "Accept: application/json\\n", "Taken in Settings"];
@@ -46,15 +43,13 @@ const NOT_WORDS: [&str; 12] = [
     "Pocketkey is switched off",
     "Closed", "Refused", "Trindle", "handed over", "The app {name} ({program}) crashed: {what}",
     "AuthenticationFailed", "Rejected", "Canceled", "Secrets were required",
-
     "No such file",
-
     "Remv ",
 ];
 
 const NOT_WORDS_LATE: [&str; 10] = ["Module ", "Default Applications", "Added Associations", "Authentication is required to ", "Stack trace of", "Command Line:", "PRI * HTTP/2.0\\r\\n\\r\\nSM\\r\\n\\r\\n", "Key ", "Trindle word sheet", "Closed"];
 
-const NOT_WORDS_SMALL_PROGRAMS: [&str; 49] = [
+const NOT_WORDS_SMALL_PROGRAMS: [&str; 50] = [
     "org.freedesktop.DBus.Error.InvalidArgs", "org.freedesktop.DBus.Error.UnknownMethod", "org.freedesktop.portal.Error.NotFound",
     "AccessDialog takes a handle, an app, a window, three lines of words and options",
     "GetUserInformation takes a handle, an app, a window and options", "Not part of Access", "Not part of Account",
@@ -68,12 +63,11 @@ const NOT_WORDS_SMALL_PROGRAMS: [&str; 49] = [
     "RemoveNotification takes an app and an id", "RemoveNotification", "Not part of Notification",
     "PreparePrint takes a handle, an app, a window, a title and three sets of options",
     "Print takes a handle, an app, a window, a title, a file and options", "Not part of Print", "DisplayName",
-    "Requested setting not found", "Desktop Entry",
+    "Requested setting not found", "Desktop Entry", "Desktop Action {a}",
     "PipeWire is not installed", "PipeWire's loop could not be made", "PipeWire could not be started here", "PipeWire is not running",
     "Text Editor", "Sat 10 Oct", "Arch Linux", "KDE neon", "Zorin OS", "Rocky Linux",
     "Norsk bokmål", "Norsk nynorsk", "Tiếng Việt",
     "SetWallpaperURI takes a handle, an app, a window, an address and options", "Not part of Wallpaper",
-
     "EFI System", "No destinations",
 ];
 
@@ -102,7 +96,8 @@ const NOT_WORDS_FILES: [&str; 22] = [
     "Trindle Folders",
 ];
 
-const NOT_WORDS_STORE: [&str; 29] = [
+const NOT_WORDS_STORE: [&str; 53] = [
+    "BROWSER", "XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID",
     "Another request is waiting for you to answer it.", "You did not allow this.", "It could not be started outside the fence.",
     "Give the full path of the folder.", "You did not share it.", "Shared. It is there the next time this program starts.",
     "Name the computer to reach.", "That is not a computer name ssh may reach from the fence.", "Name a command to run.",
@@ -112,7 +107,12 @@ const NOT_WORDS_STORE: [&str; 29] = [
     "GitHub key for Apps", "Reverse Provides:", "DISPLAY", "Exiting with failure status", "Permission denied",
     "No space left on device", "Read-only file system", "Disk quota exceeded", "No such file or directory", "Content-Type: application/json",
     "Content-Type: text/plain", "Icon", "No current mask", "The following packages have been kept back",
-    "Session Bus Policy", "System Bus Policy",
+    "Session Bus Policy", "System Bus Policy", "the catalogue is too big", "the catalogue holds too many apps",
+    "Could not resolve", "Temporary failure resolving", "Could not connect", "Unable to connect", "Network is unreachable", "No route to host", "Connection failed",
+    "the session's bus is not on a socket file", "the session's bus address is not a plain path", "{path} is not a socket",
+    "no program", "no pipe could be made", "{program} is not installed", "did not start in time", "ended as it started",
+    "it has {} names for the bus, more than {MOST_NAMES}", "{name} is a name other programs trust",
+    "{name} is another program's name", "{name} is in use by another program",
 ];
 
 const NOT_WORDS_KEYRING_MCP: [&str; 81] = [
@@ -166,7 +166,7 @@ const NOT_WORDS_SETTINGS_HELP: [&str; 11] = [
     "Skrifa (Fontations)", "Radio Canada", "HaGeZi's DNS Blocklists",
 ];
 
-fn rust_files(dir: &std::path::Path, into: &mut Vec<std::path::PathBuf>) {
+pub(super) fn rust_files(dir: &std::path::Path, into: &mut Vec<std::path::PathBuf>) {
     if dir.is_file() {
         into.push(dir.to_path_buf());
         return;
@@ -221,7 +221,7 @@ const NOT_PEOPLE_FILES: &[(&str, &str)] = &[
     ("keyring/service", "Secret Service D-Bus errors, read by the program that asked"),
     ("keyring/pam.rs", "errors written to the login log"),
     ("keyring/migrate.rs", "errors written to the log"),
-    ("keyring/store.rs", "errors handed to the keyring service, which answers programs"),
+    ("keyring/store", "errors handed to the keyring service, which answers programs"),
     ("screenshot/portal_", "desktop portal D-Bus errors, read by the program that asked"),
     ("screenshot/pw/", "errors handed back to the program that asked for the stream"),
     ("screenshot/mod.rs", "the name of a picture file, a file name and not a sentence"),
@@ -266,13 +266,9 @@ const NOT_PEOPLE_FILES: &[(&str, &str)] = &[
 ];
 
 const NOT_BUILT: &[&str] = &[
-
     "not a package's name",
-
     "screen {} {}",
-
     "circle-{:?}",
-
     "{sub} {}",
 ];
 
@@ -382,10 +378,9 @@ fn nothing_a_converted_program_shows_is_written_inline() {
                 if trimmed.starts_with('<') || trimmed.starts_with("//") {
                     continue;
                 }
-                let quiet = ["eprintln!", "println!", "panic!", "assert", "expect(", "unreachable!", ".context(", "info!(", "warn!(", "error!(", "debug!(", "trace!("].iter().any(|q| line.contains(q));
+                let quiet = ["eprintln!", "println!", "panic!", "assert", "expect(", "unreachable!", ".context(", "info!(", "warn!(", "error!(", "debug!(", "trace!(", "log_step("].iter().any(|q| line.contains(q));
                 let showing = SHOWING.iter().any(|c| line.contains(c));
                 let at = format!("{}:{}", file.strip_prefix(&root).unwrap().display(), n + 1);
-
                 let without_keys = strip_asked(&strip_keys(line));
                 for lit in literals(&without_keys) {
                     if not_for_people(&at, &lit) || NOT_WORDS.contains(&lit.as_str()) || NOT_WORDS_FONTS.contains(&lit.as_str()) || NOT_WORDS_LATE.contains(&lit.as_str()) || NOT_WORDS_SMALL_PROGRAMS.contains(&lit.as_str()) || NOT_WORDS_STORE.contains(&lit.as_str()) || NOT_WORDS_BLUETOOTH.contains(&lit.as_str()) || NOT_WORDS_COMPOSE.contains(&lit.as_str()) || NOT_WORDS_KEYRING_MCP.contains(&lit.as_str()) || NOT_WORDS_SETTINGS.contains(&lit.as_str()) || NOT_WORDS_FILES.contains(&lit.as_str()) || NOT_WORDS_SETTINGS_HELP.contains(&lit.as_str()) || lit.is_empty() {
@@ -409,12 +404,12 @@ fn nothing_a_converted_program_shows_is_written_inline() {
 fn the_rings_words_follow_the_language_and_fall_back_word_by_word() {
     use crate::ring::{circles::Snooze, lid, updates::Waiting};
     use crate::toolkit::lang::{english, with_catalogue, Bundle, Catalogue};
-    let french = "ring-snooze-1-hour = 1 heure\nring-updates-install =\n    { $n ->\n        [one] Installer { $n } mise à jour\n       *[other] Installer { $n } mises à jour\n    }\nring-lid-sleep = Veille\n";
+    let french = "ring-snooze-1-hour = 1 heure\nring-updates-see =\n    { $n ->\n        [one] Voir { $n } mise à jour\n       *[other] Voir { $n } mises à jour\n    }\nring-lid-sleep = Veille\n";
     with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
         assert_eq!(Snooze::Hour1.words(), "1 heure");
         assert_eq!(Snooze::Hours6.words(), "6 hours", "a word French lacks is English");
         let install = |n| Waiting { system: n, ..Waiting::default() }.words();
-        assert_eq!((install(1).as_str(), install(3).as_str()), ("Installer 1 mise à jour", "Installer 3 mises à jour"));
+        assert_eq!((install(1).as_str(), install(3).as_str()), ("Voir 1 mise à jour", "Voir 3 mises à jour"));
         let lid = lid::choices();
         assert_eq!((lid[0].1, lid[1].1), ("Veille", "Hibernate"));
     });
@@ -426,7 +421,7 @@ fn the_people_pages_follow_the_language_and_fall_back_word_by_word() {
     let french = "settings-users-title = Utilisateurs\nsettings-region-count =\n    { $n ->\n        [one] { $n } langue installée.\n       *[other] { $n } langues installées.\n    }\n";
     with_catalogue(Catalogue::new(Bundle::from_text("fr", french), english()), || {
         assert_eq!(crate::toolkit::t!("settings-users-title"), "Utilisateurs");
-        assert_eq!(crate::toolkit::t!("settings-users-help"), "You need an administrator's password to add people, change passwords or delete accounts.");
+        assert_eq!(crate::toolkit::t!("settings-users-administrator"), "Administrator");
         assert_eq!(crate::toolkit::t!("settings-region-count", n = 1), "1 langue installée.");
         assert_eq!(crate::toolkit::t!("settings-region-count", n = 3), "3 langues installées.");
     });
@@ -532,16 +527,125 @@ fn every_english_plural_choice_has_a_one_line() {
 fn the_plural_check_follows_nested_selects() {
     let ok = "a = { $n ->\n    [one] one\n   *[other] many\n  }\n";
     assert!(plural_choices_without_one(ok).is_empty());
-
     let nested_ok = "b = { $who ->\n    [him] { $n ->\n        [one] x\n       *[other] y\n    }\n   *[other] z\n  }\n";
     assert!(plural_choices_without_one(nested_ok).is_empty());
-
     let nested_bad = "c = { $who ->\n    [him] { $n ->\n        [few] x\n       *[other] y\n    }\n   *[her] z\n  }\n";
     assert_eq!(plural_choices_without_one(nested_bad), ["c"]);
-
     let named = "d = { $who ->\n    [him] x\n   *[her] y\n  }\n";
     assert!(plural_choices_without_one(named).is_empty());
-
     let numbered = "e = { $n ->\n    [1] x\n   *[other] y\n  }\n";
     assert_eq!(plural_choices_without_one(numbered), ["e"]);
+}
+
+#[test]
+fn pieces_joined_into_one_message_each_end_with_a_full_stop() {
+    use crate::common::updating::Who;
+    use crate::toolkit::t;
+    let ends = |s: &str| s.ends_with(['.', '?', '!']);
+    let mut pieces: Vec<String> = Vec::new();
+    pieces.extend([t!("settings-common-why-full"), t!("settings-common-why-read-only"), t!("settings-common-why-not-running"), t!("settings-common-why-slow"),
+                   t!("settings-common-why-password"), t!("settings-common-why-not-allowed"), t!("settings-common-why-missing")].map(str::to_string));
+    pieces.push(t!("settings-users-picture-not-changed").to_string());
+    pieces.push(t!("common-wifi-wrong-password").to_string());
+    pieces.push(t!("settings-network-join-password-kept").to_string());
+    pieces.push(t!("settings-network-join-not-found").to_string());
+    pieces.push(t!("settings-network-join-no-address").to_string());
+    pieces.push(t!("settings-network-join-failed").to_string());
+    pieces.push(t!("settings-network-security-unsupported").to_string());
+    pieces.push(crate::common::rfkill::refused_words(crate::common::rfkill::Radio::Wifi));
+    pieces.push(t!("store-plugins-come-back").to_string());
+    pieces.extend([Who::Ring, Who::Apps, Who::Boxes, Who::System, Who::Unknown].map(|w| w.sentence().to_string()));
+    pieces.extend([t!("store-upd-firmware-restart"), t!("store-upd-gone-in-restart"), t!("store-upd-no-more"), t!("store-upd-nothing-known"),
+                   t!("store-upd-current")].map(str::to_string));
+    pieces.push(t!("store-upd-last-checked", time = "10:00"));
+    pieces.push(t!("store-upd-sentence", text = "Two updates are ready"));
+    pieces.extend([t!("store-gh-wait-later").to_string(), t!("store-gh-wait-minutes", n = 1), t!("store-gh-wait-minutes", n = 5), t!("store-gh-limit-key-hint").to_string()]);
+    pieces.push(t!("text-saved-not-put-back", name = "a.txt", reason = "no room", path = "/x"));
+    pieces.push(t!("text-kept-before-that", why = "It stopped.", path = "/x"));
+    pieces.push(t!("settings-thanks-longer", name = "Smithay", what = "What Trindle's window system is built from"));
+    for p in &pieces {
+        assert!(!p.is_empty() && ends(p), "no full stop to join on: {p:?}");
+    }
+    let joined = t!("store-installed-other-busy", who = Who::Ring.sentence(), back = t!("store-plugins-come-back"));
+    assert!(joined.contains(". The"), "{joined}");
+    let joined = t!("store-upd-and-then", first = t!("store-upd-sentence", text = "Two updates are ready"), second = t!("store-upd-no-more"));
+    assert!(joined.contains(". Offline"), "{joined}");
+    let joined = t!("store-gh-limit-hint", which = t!("store-gh-limit-plain"), when = t!("store-gh-wait-later"), hint = t!("store-gh-limit-key-hint"));
+    assert!(joined.contains(". Try again later. A GitHub"), "{joined}");
+}
+
+const CHATTY: [&str; 37] = [
+    "room for", "make room", "making room", "made room", "no room", "has room", "plenty of room", "of room", "much work", "for good",
+    "by hand", "by itself", "on its own", "a moment", "a while", "comes back", "come back", "stay put",
+    "left alone", "turned down", "have a look", "needs a look", "need a look", "flat out", "put back", "plenty to spare",
+    "roomy", "let anyone in", "let others change files", "sort the other way", "good to know", "done for now", "yes, ask me", "keep old one", "forget",
+    "go back to before a change", "the computer needs it",
+];
+
+const CHATTY_ALLOWED: [(&str, &str); 2] = [
+    ("common-snap-own-part", "names the program's own part, not an action"),
+    ("settings-help-topics-look-p4", "a theme's colour on its own: a part standing separate, not an action"),
+];
+
+fn chatty_in(file: &str, text: &str) -> Vec<String> {
+    let word = |c: char| c.is_alphanumeric() || c == '\'';
+    let mut found = Vec::new();
+    let mut key = String::new();
+    for line in text.lines() {
+        if line.starts_with('#') {
+            continue;
+        }
+        let mut body = line;
+        if let Some((k, rest)) = line.split_once(" =").filter(|(k, _)| !k.contains(' ') && !k.is_empty() && !line.starts_with(' ')) {
+            key = k.to_string();
+            body = rest;
+        }
+        if key.ends_with("-keywords") || CHATTY_ALLOWED.iter().any(|(k, _)| *k == key) {
+            continue;
+        }
+        let lower = body.to_lowercase();
+        for phrase in CHATTY {
+            let mut from = 0;
+            while let Some(at) = lower[from..].find(phrase) {
+                let (start, end) = (from + at, from + at + phrase.len());
+                let before = lower[..start].chars().next_back().is_none_or(|c| !word(c));
+                let after = lower[end..].chars().next().is_none_or(|c| !word(c));
+                if before && after {
+                    found.push(format!("{file}: {key}: {phrase}"));
+                }
+                from = end;
+            }
+        }
+    }
+    found
+}
+
+#[test]
+fn the_english_sheets_use_desktop_wording_not_chatty_wording() {
+    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("share/lang/en");
+    let mut found = Vec::new();
+    for file in std::fs::read_dir(&dir).unwrap().flatten() {
+        let text = std::fs::read_to_string(file.path()).unwrap();
+        found.extend(chatty_in(&file.file_name().to_string_lossy(), &text));
+    }
+    assert!(found.is_empty(), "chatty wording in the English sheets:\n{}", found.join("\n"));
+}
+
+#[test]
+fn the_chatty_check_matches_whole_phrases_and_skips_comments_and_allowed_keys() {
+    assert_eq!(chatty_in("x.ftl", "a-key = There is no room left.\n"), ["x.ftl: a-key: no room"]);
+    assert_eq!(chatty_in("x.ftl", "a-key = It will stay put.\n"), ["x.ftl: a-key: stay put"]);
+    assert_eq!(chatty_in("x.ftl", "a-key =\n    one\n    Made ROOM now\n"), ["x.ftl: a-key: made room"]);
+    assert!(chatty_in("x.ftl", "# no room here\na-key = Bathroom, upstairs\n").is_empty());
+    assert!(chatty_in("x.ftl", "a-keywords = room for stay\n").is_empty());
+    assert!(chatty_in("x.ftl", "common-snap-own-part = on its own\n").is_empty());
+}
+
+#[test]
+fn the_full_notes_give_a_maximum_in_desktop_words() {
+    use crate::toolkit::t;
+    assert_eq!(t!("ring-middle-full", n = 12), "Maximum of 12 favourites reached");
+    assert_eq!(t!("ring-tray-full"), "Maximum of four tray icons reached.");
+    assert_eq!(t!("ring-tray-full-bar"), "Maximum number of tray icons reached.");
+    assert_eq!(t!("settings-users-fingers-full"), "Maximum number of fingerprints reached.");
 }

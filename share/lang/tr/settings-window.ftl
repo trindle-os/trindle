@@ -34,6 +34,12 @@ settings-window-in-folders-name = Folders'ın kendi ayarları
 settings-window-in-folders-keywords =
     folders klasörler dosyalar dosya yöneticisi başlangıç bölme ana klasör son kullanılan sürücüler usb bellek sd kart takılı aç çıkar liste uzantılar adlar onay kutuları seçme satırlar sıkışık normal geniş
 
+# The side bar row, found by a search, that opens Apps at the Flatpak switch.
+settings-window-flatpak-name = Flatpak
+
+# Words the Settings search matches the Flatpak row by, in lower case, separated by spaces.
+settings-window-flatpak-keywords = flathub uygulamalar yazılım kaynaklar kur kaldır anahtar aç kapat steam
+
 # Quiet line in the side bar when a search finds no page.
 settings-window-no-page = Eşleşen sayfa yok. Daha kısa bir sözcük deneyin ya da Yardım'a bakın.
 

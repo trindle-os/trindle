@@ -9,9 +9,9 @@ settings-display-title = 디스플레이
 # Words a person might type into the Settings search to find the display page; separate them with spaces.
 settings-display-keywords = 디스플레이 화면 모니터 해상도 크기 배율 확대 축소 회전 주사율 야간 조명 따뜻한 블루라이트 저녁 눈 screen monitor resolution size scale zoom bigger smaller rotate refresh night light warm blue light evening eyes
 # Introduction under the heading of the display page, and the words behind the page i.
-settings-display-help = 변경 사항은 바로 적용돼요. 화면이 이상해지면 아무것도 하지 마세요. 유지를 누르지 않으면 15초 뒤에 저절로 돌아가요. 야간 조명은 저녁에 화면을 따뜻한 색으로 바꿔 줘요.
+settings-display-help = 변경 사항은 바로 적용돼요. 화면이 이상해지면 아무것도 하지 마세요. 유지를 누르지 않으면 15초 뒤에 돌아가요.
 # Question along the bottom of the page while a change of displays waits to be kept.
-settings-display-foot-keep = 이 배치를 유지할까요?
+settings-display-foot-keep = 배치를 유지할까요?
 # Sentence at the top of the page while the displays are being found.
 settings-display-looking = 디스플레이를 확인하는 중…
 # Sentence at the top of the page when no display was found.
@@ -81,12 +81,9 @@ settings-display-size = 크기
 # Heading of the rotation line.
 settings-display-rotation = 회전
 # Heading of the line, and name of its switch, that turns a display on or off.
-settings-display-use = 이 디스플레이 사용
+settings-display-use = 디스플레이 사용
 # Small words under that line for the only display in use.
-settings-display-use-only = 사용 중인 하나뿐인 디스플레이는 끌 수 없어요.
-# Words behind the i of a display's card.
-settings-display-card-about = 변경 사항은 바로 적용돼요. 화면이 이상해지면 아무것도 하지 마세요. 유지를 누르지 않으면 15초 뒤에 저절로 돌아가요. 권장 해상도는 화면에 가장 알맞게 만들어진 해상도예요. 표준 크기는 Trindle이 이 화면에 맞게 고른 크기예요.
-
+settings-display-use-only = 사용 중인 유일한 디스플레이는 끌 수 없어요.
 ## Arrangement
 
 # Name of the list of where a display sits, and heading of its line when there are more than two displays; { $display } is the display.
@@ -97,15 +94,13 @@ settings-display-place-it = 위치
 settings-display-relative = { $other } 기준 { $display } 위치
 # Title of the card about where displays sit.
 settings-display-arrangement-title = 배치
-# Words behind the i of that card.
-settings-display-arrangement-about = 디스플레이가 서로 어느 쪽에 놓이는지 정해요. 그러면 맞닿은 가장자리를 넘어 포인터가 움직일 수 있어요.
 # Small words on that card while fewer than two displays are in use.
-settings-display-arrangement-waits = 한쪽 옆에 놓으려면 디스플레이가 두 대 필요해요.
+settings-display-arrangement-waits = 디스플레이를 배치하려면 디스플레이가 두 대 필요해요.
 
 ## Changes and keeping
 
 # Red words when the desktop refused a change of displays and gave no reason.
-settings-display-refused = 바꿀 수 없었어요.
+settings-display-refused = 디스플레이를 바꾸지 못했어요. 다시 시도하세요.
 # Said aloud after the displays changed; { $seconds } is how long until they go back.
 settings-display-aloud-changed =
     { $seconds ->
@@ -114,20 +109,15 @@ settings-display-aloud-changed =
 # Red words when a change of displays could not be undone; { $why } is the desktop's reason.
 settings-display-not-undone = 변경을 되돌릴 수 없었어요. { $why }
 # Red words when the arrangement could not be kept for the next login.
-settings-display-not-kept = 배치는 지금 적용 중이지만 Trindle이 다음 로그인을 위해 저장하지 못했어요.
+settings-display-not-kept = 배치는 적용 중이지만 다음 로그인을 위해 저장하지 못했어요. 다시 시도하세요.
 # Heading of the line under the picture of the displays when the desktop refused a change.
 settings-display-nothing-changed = 바뀐 것이 없어요
 # Small words under that line.
-settings-display-refused-change = 그 변경을 할 수 없었어요.
-# Heading of the line under the picture of the displays.
-settings-display-apply-at-once = 변경 사항은 바로 적용돼요
-
+settings-display-refused-change = 디스플레이를 바꾸지 못했어요. 다시 시도하세요.
 ## Night light
 
 # Title of the night light card.
 settings-display-night-title = 야간 조명
-# Words behind the i of that card.
-settings-display-night-about = 저녁에 화면이 따뜻한 색으로 바뀌어 눈이 편해요. 시간대로 계산한 해 질 때와 해 뜰 때를 따르거나, 직접 정한 시간을 따라요. Trindle이 시간대로 위치를 알 수 없으면 직접 정한 시간을 사용해요.
 # Heading of the night light line, and name of its switch.
 settings-display-night = 야간 조명
 # Small words under the When line; { $zone } is the time zone.
@@ -139,7 +129,7 @@ settings-display-when-sun = 해 질 때부터 해 뜰 때까지
 # Choice in the When list: between times the person sets.
 settings-display-when-times = 정한 시간
 # Heading of the When line, and name of its list.
-settings-display-when = 언제
+settings-display-when = 일정
 # Heading of the line, and name of its list, for the time night light starts.
 settings-display-from = 시작
 # Heading of the line, and name of its list, for the time night light ends.
@@ -167,7 +157,7 @@ settings-display-many-displays-tip =
 # Word drawn in the picture of the displays when none is in use.
 settings-display-no-display = 디스플레이 없음
 # Name of the large picture of the displays.
-settings-display-your-displays = 내 디스플레이
+settings-display-your-displays = 디스플레이
 # Small words under Nothing to show on when the desktop listed no displays.
 settings-display-listed-none = Trindle이 디스플레이를 찾지 못했어요.
 # Title of the card shown when no display was found.
@@ -177,10 +167,35 @@ settings-display-none-heading = 디스플레이를 찾지 못했어요
 # Title of the card about the graphics card.
 settings-display-graphics-title = 그래픽
 # Words behind the i of that card.
-settings-display-graphics-about = 이 컴퓨터에는 오픈 드라이버를 쓰는 NVIDIA 그래픽 카드가 있어요. 작동은 하지만 2022년 무렵 이후의 카드는 오픈 드라이버가 카드 속도를 높일 수 없어서 느리게 느껴질 수 있어요. 대신 NVIDIA의 드라이버를 설치할 수 있어요.
+settings-display-graphics-about = NVIDIA 그래픽 카드가 오픈 드라이버를 쓰고 있어요. 작동은 하지만 2022년 무렵 이후의 카드는 오픈 드라이버가 카드 속도를 높일 수 없어서 느리게 느껴져요. 대신 NVIDIA의 드라이버를 설치할 수 있어요.
 # Heading of the line about an NVIDIA card on the open driver.
-settings-display-nvidia = 오픈 드라이버를 쓰는 NVIDIA 카드
-# Small words under that line.
-settings-display-nvidia-about = 2022년 이후 카드는 느릴 수 있어요.
+settings-display-nvidia = NVIDIA 오픈 드라이버
 # Words of the link that opens help about the NVIDIA driver.
-settings-display-nvidia-help = 해결 방법
+settings-display-nvidia-help = 드라이버 도움말
+
+# Choice in the list of where a display sits: on top of the other, both showing the same picture.
+settings-display-place-same = 둘 다 같게
+
+# Title of the card, with more than one screen, that chooses where apps open.
+settings-display-main-title = 주 화면
+
+# Name of the list of screens apps open on.
+settings-display-main = 앱을 열 화면
+
+# Last choice in that list: apps open on the screen the pointer is on.
+settings-display-main-pointer = 포인터가 있는 화면
+
+# Title of the card that lists touch screens and pen devices.
+settings-display-touch-title = 터치와 펜
+
+# First choice in a touch or pen device's list: the computer picks the screen.
+settings-display-touch-auto = 자동
+
+# Name of the switch, on a tablet, that turns the picture when the tablet is turned. Off keeps the screen as it is.
+settings-display-auto-turn = 자동 회전
+
+# Title of the card with the switch for the brightness keys on external screens.
+settings-display-ddc-title = 밝기 키
+
+# Name of the switch that lets the brightness keys change external screens as well.
+settings-display-ddc = 외부 화면

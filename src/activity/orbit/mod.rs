@@ -1,10 +1,4 @@
-//! The computer drawn as a room. The big circle is the memory; each program
-//! is a bubble in it, as big as the memory it holds, so the room fills up as
-//! the memory does. A program that is working glows and gently beats, faster
-//! and brighter the harder it works. Round the rim sits one small bar for
-//! each of the processor's threads, growing outwards and warming from blue
-//! to red with how busy that thread is, so sixteen threads all flat out are
-//! seen at a glance, and the bubble glowing hardest says why.
+//! The computer drawn as a room.
 
 mod motion;
 pub(super) mod paint;
@@ -48,17 +42,11 @@ pub struct Note {
 pub struct Blob {
     pub key: String,
     pub title: String,
-
     pub icon: Vec<String>,
-
     pub memory: f64,
-
     pub figure: String,
-
     pub threads: f64,
-
     pub heat: f64,
-
     pub quiet: bool,
 }
 
@@ -68,16 +56,13 @@ struct Bubble {
     icon: Vec<String>,
     figure: String,
     quiet: bool,
-
     x: f64,
     y: f64,
-
     r: f64,
     target: f64,
     heat: f64,
     heat_to: f64,
     threads: f64,
-
     phase: f64,
     leaving: bool,
 }
@@ -101,42 +86,30 @@ pub struct Orbit {
     events: Loop,
     me: RefCell<Weak<Orbit>>,
     bubbles: RefCell<Vec<Bubble>>,
-
     threads: RefCell<Vec<(f64, f64)>>,
     notes: RefCell<Vec<Note>>,
     free: RefCell<String>,
     picked: RefCell<Option<String>>,
-
     keyed: RefCell<Option<String>>,
-
     card_at: Cell<Option<(f64, f64)>>,
-
     size: Cell<(f64, f64)>,
     last: Cell<Option<Instant>>,
-
     pace: Cell<u64>,
-
     run_no: Cell<u64>,
     moving: bool,
     redraw: RefCell<Option<Rc<dyn Fn()>>>,
     hover: RefCell<Option<Under>>,
     down: RefCell<Option<Under>>,
-
     tip: RefCell<Option<(String, Rect)>>,
     stamp: Cell<u64>,
-
     stays: bool,
-
     notes_at: RefCell<Vec<(Rect, usize)>>,
 }
 
 struct Placed {
     index: usize,
-
     rect: Rect,
-
     words: [(crate::toolkit::text::Layout, Colour); 3],
-
     line: (f64, f64, f64, f64),
 }
 
@@ -241,7 +214,6 @@ impl Orbit {
                 }
             }
         }
-
         if first || !self.moving {
             self.settle_now();
         }
@@ -260,9 +232,7 @@ impl Orbit {
     pub fn view<M: Clone + 'static>(self: &Rc<Self>, card: Option<Node<M>>, on_pointer: impl Fn(Pointer) -> M + 'static,
                                     on_key: impl Fn(bool) -> M + 'static, press: M) -> Node<M> {
         let (paint, cursor, keys) = (Rc::clone(self), Rc::clone(self), Rc::clone(self));
-
         let picture = drawing((0.0, SMALLEST), self.spoken(), move |canvas, pen| paint.paint(canvas, pen))
-
             .own_labels()
             .on_keys(move |input| keys.key(input).map(&on_key))
             .pressable(press)
@@ -293,7 +263,6 @@ impl Orbit {
         let found: Vec<Option<&Bubble>> = notes.iter().take(2).map(|n| {
             bubbles.iter().find(|b| b.key == n.key && !b.leaving).filter(|_| width >= NOTE_LEAST)
         }).collect();
-
         let sides: Vec<bool> = match found.as_slice() {
             [Some(a), Some(b)] if (a.x >= 0.0) == (b.x >= 0.0) => {
                 let a_out = a.x.abs() >= b.x.abs();
@@ -319,7 +288,6 @@ impl Orbit {
             let (px, py, rp) = (g.cx + b.x * g.radius, g.cy + b.y * g.radius, b.r * g.radius);
             let x = if right { g.cx + outside } else { g.cx - outside - width };
             let y = (py - nh / 2.0).clamp(8.0, (h - nh - 8.0).max(8.0));
-
             let (sx, sy) = (if right { x } else { x + width }, y + nh / 2.0);
             let (dx, dy) = (sx - px, sy - py);
             let d = dx.hypot(dy).max(1e-9);

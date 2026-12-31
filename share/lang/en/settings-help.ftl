@@ -15,13 +15,11 @@ settings-help-area-screen = Screen and looks
 # Heading of the card of Help topics about magnifying, screen reading and voice.
 settings-help-area-access = Seeing and hearing
 # Heading of the card of Help topics about networks, sound and connected devices.
-settings-help-area-devices = Networks, sound and devices
+settings-help-area-devices = Network, sound and devices
 # Heading of the card of Help topics about updates, snapshots and security.
-settings-help-area-safe = Keeping it safe
+settings-help-area-safe = Safety
 # Heading of the card of Help topics about this computer.
-settings-help-area-computer = This computer
-# The sentence at the top of Help before anything is typed.
-settings-help-start = New to Trindle? Start with Welcome, or type what you are looking for.
+settings-help-area-computer = Computer
 # The sentence at the top of Help when a search finds nothing; typed is what was typed.
 settings-help-found-none = Nothing matches “{ $typed }”. Try a shorter word.
 # The sentence at the top of Help when a search finds topics; n is how many and typed is what was typed.
@@ -46,8 +44,10 @@ settings-help-search = Search help
 settings-help-back = Back to { $title }
 
 # The row in the search card that opens the Help program, which holds every page and a search of them.
-settings-help-program = Help in its own window
+settings-help-program = Help window
 # The hint on that row's button.
 settings-help-program-open = Open Help
-# Red words under the line "Help in its own window" when the Help program could not be started.
+# Red words under the line "Help window" when the Help program could not be started.
 settings-help-program-not-opened = Couldn't open Help.
+# The number before a step in a help topic; { $n } is its place, so each language writes its own full stop or bracket.
+settings-help-step-number = { $n }.

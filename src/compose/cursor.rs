@@ -1,4 +1,6 @@
 // Origin: began from anvil, Smithay's example compositor (MIT, Copyright (c) 2017 Victor Berger and Victoria Brekenfeld), changed by Trindle. Licence text: THIRD-PARTY.txt.
+//! The pointer's pictures, read from the chosen set.
+//! The fallback pointer picture (resources/cursor.png) is anvil's cursor.rgba saved as a PNG.
 
 use std::{collections::HashMap, path::PathBuf, time::Duration};
 
@@ -15,21 +17,16 @@ fn fallback_pixels() -> Vec<u8> {
 }
 
 pub struct Cursor {
-
     name: String,
-
+    set: String,
     paths: Vec<PathBuf>,
-
     shapes: HashMap<CursorIcon, Vec<Image>>,
     size: u32,
 }
 
 impl Cursor {
-
     fn asked() -> (String, u32) {
-        let name = std::env::var("XCURSOR_THEME")
-            .ok()
-            .unwrap_or_else(|| "default".into());
+        let name = std::env::var("XCURSOR_THEME").ok().unwrap_or_else(|| crate::pointer::THEME.into());
         let size = std::env::var("XCURSOR_SIZE")
             .ok()
             .and_then(|s| s.parse().ok())
@@ -47,7 +44,8 @@ impl Cursor {
     }
 
     fn load_from(name: String, size: u32, paths: Vec<PathBuf>) -> Cursor {
-        let mut cursor = Cursor { name, paths, shapes: HashMap::new(), size };
+        let set = crate::pointer::sound_theme(Some(&name), |set| paths.iter().filter(|p| crate::files::here(p)).any(|p| p.join(set).is_dir()));
+        let mut cursor = Cursor { name, set, paths, shapes: HashMap::new(), size };
         let icons = cursor.read(&["default"]).unwrap_or_else(|| {
             warn!("Unable to load xcursor, using fallback cursor");
             vec![Image {
@@ -66,7 +64,7 @@ impl Cursor {
     }
 
     fn read(&mut self, names: &[&str]) -> Option<Vec<Image>> {
-        let (set, paths) = (self.name.clone(), self.paths.clone());
+        let (set, paths) = (self.set.clone(), self.paths.clone());
         let names: Vec<String> = names.iter().map(|n| n.to_string()).collect();
         let wanted = names.clone();
         if let Some(found) = crate::files::gently_over(&self.paths, crate::files::START_WAIT, move || first_of(&set, &wanted, &paths)) {
@@ -74,7 +72,7 @@ impl Cursor {
         }
         warn!("a folder of pointer sets did not answer; only those on this computer are used");
         self.paths.retain(|p| crate::files::here(p));
-        let (set, paths) = (self.name.clone(), self.paths.clone());
+        let (set, paths) = (self.set.clone(), self.paths.clone());
         crate::files::gently_over(&self.paths, crate::files::START_WAIT, move || first_of(&set, &names, &paths)).flatten()
     }
 
@@ -89,7 +87,6 @@ impl Cursor {
     pub fn picture(&mut self, icon: CursorIcon, scale: u32, time: Duration) -> (usize, &Image) {
         if !self.shapes.contains_key(&icon) {
             let names: Vec<&str> = std::iter::once(icon.name()).chain(icon.alt_names().iter().copied()).collect();
-
             let images = self.read(&names).unwrap_or_else(|| self.shapes[&CursorIcon::Default].clone());
             self.shapes.entry(icon).or_insert(images);
         }
@@ -194,6 +191,35 @@ fn frame_at(mut millis: u32, size: u32, images: &[Image]) -> usize {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_set_that_is_gone_gives_way_to_trindles_own() {
+        let dir = crate::files::private_temp("pointer-sets").unwrap();
+        std::fs::create_dir_all(dir.join("Other").join("cursors")).unwrap();
+        let read_from = |asked: &str| super::Cursor::load_from(asked.into(), 24, vec![dir.clone()]).set;
+        assert_eq!(read_from("Other"), "Other");
+        assert_eq!(read_from("Adwaita"), crate::pointer::THEME);
+        assert_eq!(read_from(""), crate::pointer::THEME);
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    #[ignore = "reads the pointer package, which is another project's: run it by name when that package changes"]
+    fn every_shape_is_in_trindles_own_sets() {
+        use super::CursorIcon as C;
+        let Some(dir) = std::env::var_os("TRINDLE_POINTER_SETS").map(std::path::PathBuf::from) else { return };
+        let shapes = [C::Default, C::ContextMenu, C::Help, C::Pointer, C::Progress, C::Wait, C::Cell, C::Crosshair, C::Text, C::VerticalText,
+                      C::Alias, C::Copy, C::Move, C::NoDrop, C::NotAllowed, C::Grab, C::Grabbing, C::EResize, C::NResize, C::NeResize,
+                      C::NwResize, C::SResize, C::SeResize, C::SwResize, C::WResize, C::EwResize, C::NsResize, C::NeswResize,
+                      C::NwseResize, C::ColResize, C::RowResize, C::AllScroll, C::ZoomIn, C::ZoomOut];
+        for set in [crate::pointer::THEME, crate::pointer::THEME_BIG] {
+            let missing: Vec<&str> = shapes.iter().filter(|icon| {
+                let names: Vec<String> = std::iter::once(icon.name()).chain(icon.alt_names().iter().copied()).map(str::to_string).collect();
+                super::first_of(set, &names, std::slice::from_ref(&dir)).is_none()
+            }).map(|icon| icon.name()).collect();
+            assert!(missing.is_empty(), "{set} lacks {missing:?}");
+        }
+    }
+
     #[test]
     fn a_shape_the_set_lacks_is_looked_for_once() {
         let mut cursor = super::Cursor::load_from("none".into(), 24, vec![]);
